@@ -1,0 +1,1 @@
+Выполни только DEV-00.1 BUILD CONTROL. Следуй AGENTS.md и docs/tasks/context/DEV-00.1.md; обязательная полная постановка — docs/tasks/DEV-00.1-CODEX.md. Проверь зависимости, выполни все gates, сохрани доказательства в docs/reviews/DEV-00.1.md и обнови PROJECT-STATE. Финансы не подключай. Не merge/deploy. Остановись после задачи; краткий отчёт по шаблону.

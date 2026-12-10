@@ -1,0 +1,37 @@
+# BUILD CONTROL — мастер-план разработки v1.0
+
+Дата 10.12.2026. Статус PLAN_READY, implementation NOT RUN. Основной контракт BUS-05 + утверждённые LC-F01/F02 (`specifications/APPROVALS.md`). 42 задач, dependency DAG, 22 OPS, 48 AT. Не заменяет исходные требования. Архитектура и версии: `architecture/MONOREPO.md`, `architecture/STACK.md`. Реестр: `tasks/REGISTRY.md` и machine-readable JSON. Трассировка: `acceptance/TRACEABILITY.md`.
+
+## Scope & milestones
+
+| Wave | Результат | Gate |
+|---|---|---|
+| DEV-00 | Репозиторий и health vertical slice | Чистый checkout, CI, DB migration + smoke, no finance |
+| DEV-01 | Экспорт действующего DS, выборочные эталоны экранов | Верифицированный контракт токенов, read-only |
+| DEV-02 | React DS + Storybook | Визуальная и компонентная приёмка, themes/a11y |
+| DEV-03 | Shell, i18n, маршруты | Responsive, no financial routes |
+| DEV-04 | IAM, RBAC, infra | Tenant isolation, policies, idempotency, real DB, files |
+| DEV-05/06 | Объекты, планы, бригады, шахматка | Реальное создание, scope, плановые лимиты |
+| DEV-07 | Сдача, частичная приёмка, дефекты | 80+20=100, offline drafts, no finance |
+| DEV-08 | Каталог, места, ledger | Decimal, stock holds, concurrency, opening balance |
+| DEV-09 | Нормы, заявки, выдача, расход, возврат, исключения | 300→280+20, LC-F01, actual vs acceptance, immutable corrections |
+| DEV-10 | Equipment | Unique asset, loan, condition, maintenance |
+| DEV-11 | Полная инвентаризация, отчёты, закрытие | R01–R06, LC-F02, all blockers, no forecasts |
+| DEV-12 | Production acceptance / pilot gate | 48 AT, 4 roles, restore, performance, security |
+
+Последовательность основного потока DEV-00→01→02→03→04→05→06→07→08→09→10→11→12. DAG допускает независимую IAM/schema работу только после foundation; не нужно параллелить без ресурсов. Каждый функциональный срез содержит API, migration, permissions, UI, тесты и UX gate. DEV-12.1 финализирует интеграцию, а не откладывает весь UI до конца. No separate release for financial module. Figma prototype can be deferred; real E2E mandatory. Старые макеты сохранять, визуальные пробелы BRG/WH решать непосредственно перед соответствующим срезом. Дизайн только RU, приложение RU/KY.
+
+## UX and data gates
+DIR: overview/project/matrix/brigades/exceptions/inventory/reporting/roles/audit. ENG: scoped projects, assignments, submissions/acceptance, defects, material requests & consumption. BRG: own tasks, reports, materials, tools; mobile-first. WH: simple catalog, stock, transfers/returns, equipment, count; only scoped warehouses. Auth common. No payroll/debt/payment/tariff. Existing DIR-10/13 and ACC remain reference-only. No Telegram requirement P0 (internal notification registry first).
+
+Business invariants I01–I15 from BUS-05 remain authoritative. DB transactions, scope, audit, idempotency, projection rebuild, rollback. LC test fixture 1000 bags, 100 m²; 220 consumed, 10 lost, 770 central after disposition; one returned asset. Model evidence 50 PASS/3 NOT_RUN, no application acceptance. Real E2E must run against PostgreSQL with separate role sessions, not the Python model alone. Acceptance traceability must include command, expected/actual, logs and test path. Separate smoke vs integration vs UI vs visual. For each wave use PR, review, owner acceptance. No destructive schema changes without review and backup. CI/Linux and local Windows reproducibility.
+
+## Open decisions and release blockers
+1. DEV-00: actual registry/engines/peer compatibility, repo location, local Docker availability. Proposed Node26/PG18/Prisma7, exact pins after proof. No need for new cloud account.
+2. DEV-04: approved OIDC provider/hosting/session policy, recovery, provisioning, tenancy, retention. Do not guess credentials. Prefer local developer provider with same protocol; no fake auth accepted in production.
+3. DEV-08/09: real decimal scales/units, stock policy, transaction isolation, cumulative rules, thresholds and reservation times. Fixture values 10% etc not production defaults; if policy missing, deny delegated excess and explicit independent decision.
+4. DEV-10/11: equipment critical inspection policy, full count periodicity, independent reviewers, opening/closure procedures, export formats PDF/XLSX confirmation, archive/reopen procedure. LC-F02 strict re-count initially; alternative requires separate proof. Legal requirements owner/specialist review before pilot.
+5. DEV-12: production hosting, backup RPO/RTO, SLA, retention, observability, restore, security and permission review, real performance data. Proposed targets in MONOREPO, not agreed SLA. No deployment until owner approval. BUS-02 remains separate future plan; do not wire event consumers for accruals.
+
+## Done definition per task
+Implementation and tests match gate. CI green, source checks intact, no secrets, no unwanted changes, evidence attached. Missing environment means BLOCKED or NOT_RUN, never PASS. Git branch+PR no merge without instruction. Review file and registry status updated, next task selected only from DAG with accepted dependencies.

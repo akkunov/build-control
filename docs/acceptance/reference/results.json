@@ -1,0 +1,385 @@
+{
+  "scope": "standalone reference model; not application acceptance",
+  "baseline_sha256": "19130b6146a9df3d9c58ae36efd7df93708ac4a4388566f4feb3c9a68f585485",
+  "results": [
+    {
+      "id": "AT-01",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-02",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-03",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-04",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-05",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-06",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-07",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-08",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-09",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-10",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-11",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-12",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-13",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-14",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-15",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-16",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-17",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-18",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-19",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-20",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-21",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-22",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-23",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-24",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-25",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-26",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-27",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-28",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-29",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-30",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-31",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-32",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-33",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-34",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-35",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-36",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-37",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-38",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-39",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-40",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-41",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-42",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "AT-43",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-44",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-46",
+      "result": "PASS",
+      "coverage": "PARTIAL_MODEL"
+    },
+    {
+      "id": "LC-X01",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "LC-X02",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "LC-X03",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "LC-X04",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "LC-X05",
+      "result": "PASS",
+      "coverage": "MODEL"
+    },
+    {
+      "id": "AT-45",
+      "result": "NOT_RUN",
+      "reason": "offline/client/version conflicts"
+    },
+    {
+      "id": "AT-47",
+      "result": "NOT_RUN",
+      "reason": "outbox/export worker retries"
+    },
+    {
+      "id": "AT-48",
+      "result": "NOT_RUN",
+      "reason": "actual UI/i18n/themes/responsive accessibility"
+    }
+  ],
+  "slices": [
+    {
+      "step": "LC-02",
+      "balance": [
+        1000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted": 0,
+      "asset": "S"
+    },
+    {
+      "step": "LC-04",
+      "balance": [
+        1000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted": 0,
+      "asset": "S"
+    },
+    {
+      "step": "LC-05",
+      "balance": [
+        700,
+        280,
+        20,
+        0,
+        0,
+        0,
+        0
+      ],
+      "accepted": 0,
+      "asset": "S"
+    },
+    {
+      "step": "LC-07",
+      "balance": [
+        700,
+        80,
+        20,
+        0,
+        200,
+        0,
+        0
+      ],
+      "accepted": 80,
+      "asset": "B"
+    },
+    {
+      "step": "LC-08",
+      "balance": [
+        700,
+        60,
+        20,
+        0,
+        220,
+        0,
+        0
+      ],
+      "accepted": 100,
+      "asset": "B"
+    },
+    {
+      "step": "LC-09",
+      "balance": [
+        730,
+        30,
+        20,
+        0,
+        220,
+        0,
+        0
+      ],
+      "accepted": 100,
+      "asset": "B"
+    },
+    {
+      "step": "LC-10–13",
+      "balance": [
+        730,
+        35,
+        0,
+        5,
+        220,
+        10,
+        0
+      ],
+      "accepted": 100,
+      "asset": "S"
+    },
+    {
+      "step": "LC-14",
+      "balance": [
+        0,
+        0,
+        0,
+        0,
+        220,
+        10,
+        770
+      ],
+      "accepted": 100,
+      "asset": "C"
+    }
+  ]
+}

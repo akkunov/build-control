@@ -1,0 +1,54 @@
+{
+  "status": "PASS_DOCUMENTATION_PACKAGE",
+  "version": "1.1",
+  "original_zip_sha256": "e805d472e893628b2311510cd5cdcc15b5790c3ca3c0741650fe6610cb97e80b",
+  "task_count": 42,
+  "task_context_count": 42,
+  "dag_acyclic": true,
+  "all_dependencies_exist": true,
+  "ops_covered": 22,
+  "at_covered": 48,
+  "source_hashes_match": true,
+  "unchanged_original_files": [
+    "SOURCE-HASHES.json",
+    "docs/DEV-PLAN.md",
+    "docs/acceptance/LIFECYCLE-01.md",
+    "docs/acceptance/TRACEABILITY.md",
+    "docs/acceptance/reference/results.json",
+    "docs/acceptance/reference/verify.py",
+    "docs/architecture/MONOREPO.md",
+    "docs/architecture/STACK.md",
+    "docs/design/CLEAN-05.1-preliminary.md",
+    "docs/specifications/APPROVALS.md",
+    "docs/specifications/BUS-05.md",
+    "docs/tasks/REGISTRY.md",
+    "docs/tasks/registry.json"
+  ],
+  "modified_original_files": [
+    "AGENTS.md",
+    "CODEX-START.txt",
+    "README.md",
+    "docs/tasks/DEV-00.1-CODEX.md",
+    "PACKAGE-VALIDATION.json"
+  ],
+  "engineering_policy_sections_2_to_6_preserved": true,
+  "foundation_scope_and_gates_preserved": true,
+  "context_registry_reader_checks": 42,
+  "reference_model_rerun": {
+    "PASS": 50,
+    "FAIL": 0,
+    "NOT_RUN": 3
+  },
+  "reference_results_equal_original": true,
+  "agents_utf8_bytes": {
+    "before": 10889,
+    "after": 4582,
+    "reduction_percent": 57.92
+  },
+  "startup_text_bytes_before": 157698,
+  "startup_text_bytes_after_before_expanding_required_sections": 20313,
+  "note": "Bytes are not tokens. Expanded mandatory readings not included in new startup metric. No Codex benchmark. No app changes.",
+  "application_tests": "NOT_RUN",
+  "registry_exact_install": "NOT_RUN",
+  "production_acceptance": "NOT_RUN"
+}
