@@ -1,32 +1,75 @@
-# BUILD CONTROL — DEV-00 v1.1 · Token Optimized Edition передачи Codex
+# BUILD CONTROL
 
-Пакет документации, не готовый репозиторий и не сгенерированное приложение. 42 задачи в DAG, BUS-05 и LIFECYCLE-01 приложены без изменений. Финансы не подключаются. Подготовлен 10.12.2026.
+DEV-00.1 поднимает веб-приложение Next.js, API NestJS и PostgreSQL. Веб показывает диагностическую страницу, API отдаёт liveness, readiness и OpenAPI. [Состояние проекта](docs/PROJECT-STATE.md) и [утверждённые решения](docs/specifications/APPROVALS.md) описывают границы проекта.
 
-## Как начать (Windows)
-1. Создай пустой private GitHub repository `build-control` (без генерации conflicting README) или используй существующий, если он уже создан. Не удаляй существующий код. Клонируй в отдельную папку (например D:\build-control); URL бери из своего GitHub, здесь он не выдуман.
-2. Распакуй ZIP. Скопируй **содержимое** папки `BUILD_CONTROL_DEV-00_v1.1` в корень репозитория; если файлы уже есть, сравни их вручную, не перезаписывай без проверки. `AGENTS.md` должен быть непосредственно в корне, `docs/` рядом.
-3. Открой весь repo в Codex (локальный workspace) или подключи GitHub и выбери этот repo. Для удалённого Codex предварительно commit/push именно этот пакет в согласованную ветку; не клади пароли в prompt. Ничего не запускай на production.
-4. Отправь содержимое `CODEX-START.txt`. Codex должен выполнить только DEV-00.1, используя компактный контекст и полную постановку с F-01–10. Если работа уже началась, сначала сравни актуальные статусы, не перезаписывай реализацию и не сбрасывай реестр. Не начинай весь план одновременно.
-5. После PASS и приёмки владельца — DEV-01.1, офлайн-экспорт DS. Следующая версия пакета отдельно; здесь экспортера нет.
+## Установка
 
-## Файлы
-- `AGENTS.md` — постоянные правила для агента.
-- `docs/DEV-PLAN.md` — мастер-план и gates.
-- `docs/architecture/MONOREPO.md` — архитектура, ADR proposals, границы.
-- `docs/architecture/STACK.md` — источники версий + registry preflight.
-- `docs/tasks/REGISTRY.md`, `registry.json` — реестр и зависимости.
-- `docs/tasks/DEV-00.1-CODEX.md` — первая реализация.
-- `docs/acceptance/TRACEABILITY.md` — связь 22 OPS/48 AT.
-- `docs/specifications/BUS-05.md`, `APPROVALS.md` — неизменённый контракт и решения.
-- `docs/acceptance/LIFECYCLE-01.md`, `reference/` — исходная модель и evidence; не production.
-- `docs/design/CLEAN-05.1-preliminary.md` — историческая карта, не визуальный PASS.
-- `SOURCE-HASHES.json`, `PACKAGE-VALIDATION.json` — проверка исходников, DAG, coverage, упаковки.
+Установите [Node.js 24.24.0](https://nodejs.org/en/blog/release/v24.24.0), Git и Docker с плагином Compose v2. В Windows используйте Docker Desktop в режиме Linux-контейнеров. В Linux используется Docker Engine и плагин Compose.
 
-Ограничения: версии exact после registry check и тестов на машине разработки; GitHub не изменялся, зависимости не установлены, app/CI ещё не запущены. AUTH provider и hosting не выбраны. Финансовый BUS-02 остаётся в исходных материалах, не переносим в активный код. Файлы Figma не изменялись. Принятие спецификации и модели не заменяет production acceptance.
+```text
+node --version
+npm install --global pnpm@12.28.0
+pnpm --version
+pnpm install --frozen-lockfile
+pnpm db:generate
+```
 
+Если PowerShell блокирует запуск файлов `.ps1`, используйте `npm.cmd` и `pnpm.cmd`. Генерация Prisma Client и сборка работают без запущенной БД.
 
-## Новое в v1.1
-- Короткий AGENTS; полный технический стандарт `docs/architecture/ENGINEERING-POLICY.md` (перенесены исходные правила, изменён только порядок чтения). Архив старого AGENTS — для сравнения, не рабочая инструкция.
-- `docs/PROJECT-STATE.md`, `docs/CONTEXT-MAP.md`, `docs/TOKEN-POLICY.md`, 42 адресных контекста `docs/tasks/context/`, `docs/reviews/REPORT-TEMPLATE.md`.
-- В следующей сессии достаточно указать ID; `python scripts/task-context.py DEV-01.1 --registry` покажет актуальную запись без всего реестра. `CODEX-START.txt` для первой задачи.
-- `PACKAGE-VALIDATION.json` — фактическая проверка упаковки, сохранности и контекстов. Экономия измеряется в реальном Codex; здесь только размеры текста. Нормализатор Figma остаётся в DEV-01.2, не реализован.
+Скопируйте настройки в корне репозитория.
+
+| Среда | Команда |
+| --- | --- |
+| Windows PowerShell | `Copy-Item .env.example .env` |
+| Linux | `cp .env.example .env` |
+
+В `.env` задайте два разных локальных пароля и повторите их в соответствующих URL. Для URL используйте пароли из букв и цифр либо заключите специальные символы в percent-encoding. `foundation_migrate` — владелец локальной базы и superuser этого изолированного контейнера. `foundation_runtime` умеет подключаться и выполнять `SELECT 1`. Доступа к таблице миграций и пробной таблице у этой роли нет.
+
+Файл инициализации ролей применяется при первом запуске пустого тома. Изменение `.env` при существующем томе требует отдельно сменить пароли в локальной БД. Не подключайте production DSN к этим командам.
+
+## Запуск
+
+```text
+docker compose config --quiet
+docker compose up -d --wait
+pnpm db:migrate:deploy
+pnpm dev
+```
+
+| Проверка | Адрес по умолчанию |
+| --- | --- |
+| Веб-страница | `http://127.0.0.1:3000/` |
+| Web health | `http://127.0.0.1:3000/health` |
+| API live | `http://127.0.0.1:4000/api/v1/health/live` |
+| API ready | `http://127.0.0.1:4000/api/v1/health/ready` |
+| OpenAPI JSON | `http://127.0.0.1:4000/api/v1/openapi.json` |
+
+Проверяйте эти адреса через `Invoke-RestMethod` в PowerShell или `curl -i` в Linux. Остановка PostgreSQL переводит readiness в HTTP 503, liveness продолжает отвечать HTTP 200. При необходимости повторите `pnpm db:migrate:deploy` и убедитесь, что Prisma сообщает об отсутствии ожидающих миграций.
+
+Измените `POSTGRES_PORT` и порт в обоих URL, если 5432 занят. Измените `API_PORT` в `.env`, если 4000 занят. Веб можно запустить отдельно на другом порту через `pnpm --filter @build-control/web dev --port 3100`. Если readiness вернул 503, проверьте `docker compose ps`, совпадение порта и пароль runtime-роли. При ошибке отсутствующего Prisma Client выполните `pnpm db:generate`.
+
+Для штатной остановки завершите `pnpm dev` через Ctrl+C и выполните `docker compose stop`. Именованный том с локальными данными сохранится.
+
+## Локальный прогон CI
+
+```text
+pnpm install --frozen-lockfile
+pnpm audit --audit-level high
+pnpm db:generate
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm test:integration
+pnpm test:smoke
+git diff --check
+```
+
+Для проверки секретов используйте Gitleaks 8.30.1 и команду `gitleaks git --redact --log-opts=--all`. В CI проверяется контрольная сумма его архива.
+
+`pnpm test` проверяет health, валидацию env, OpenAPI и SHA-256 оригиналов. `pnpm test:integration` создаёт отдельный Compose project со случайным именем, портом и паролями, дважды запускает migration deploy, проверяет права runtime, реальный rollback и HTTP-ответы при остановке БД. Команда удаляет только собственный временный том. Она не использует URL из локального `.env`.
+
+Без Docker можно указать каталог бинарников PostgreSQL 18.7 через `FOUNDATION_PG_BIN`. Скрипт создаст отдельный временный кластер и выполнит те же тесты. На Windows задайте `$env:FOUNDATION_PG_BIN = 'C:\path\to\pgsql\bin'`, на Linux — `export FOUNDATION_PG_BIN=/path/to/pgsql/bin`.
+
+`pnpm test:smoke` запускает собранный Next.js через `next start` и проверяет ответ диагностической страницы и `/health` по HTTP.

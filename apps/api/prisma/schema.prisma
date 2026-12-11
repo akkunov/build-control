@@ -1,0 +1,15 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model FoundationProbe {
+  id String @id @db.Uuid
+
+  @@map("foundation_probe")
+}

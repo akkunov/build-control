@@ -1,6 +1,6 @@
 # PROJECT-STATE — BUILD CONTROL
 
-Дата baseline: 10.12.2026. Пакет DEV-00 v1.1 (документация), реализация NOT_RUN. Обновлять после каждой задачи, не превращать в журнал.
+Дата baseline: 10.12.2026. Состояние проверено 11.12.2026. Обновлять после каждой задачи, не превращать в журнал.
 
 | Поле | Состояние |
 |---|---|
@@ -10,9 +10,9 @@
 | Активный scope | DIR / ENG / BRG / WH, RU/KY приложение, RU-only новые Figma; Light/Dark, responsive |
 | Финансы | PAUSED, никаких денежных эффектов |
 | Последняя принятая DEV-задача | Нет доказательств |
-| Текущая | DEV-00.1 READY_FOR_CODEX по реестру v1.0 |
-| Ветка / HEAD / remote | UNKNOWN — проверить фактический репозиторий |
-| Блокеры | Реальная установка зависимостей, Docker/PG, CI, smoke не проверялись; точные версии подтвердить |
+| Текущая | DEV-00.1 IN_REVIEW. Проверки Windows и Linux CI пройдены, включая PostgreSQL 18.7, миграции, rollback и HTTP smoke. [Отчёт](reviews/DEV-00.1.md), [PR №1](https://github.com/akkunov/build-control/pull/1) |
+| Ветка / проверенный коммит реализации / remote | `feat/dev-00-1-foundation` / `9afd62e` / `origin` (`akkunov/build-control`) |
+| Блокеры | Для перехода к DEV-01.1 ожидается приёмка DEV-00.1 владельцем. |
 | Следующая по основному маршруту | DEV-01.1 после принятия DEV-00.1 |
 | Production AT-01–48 | NOT_RUN_APP |
 
