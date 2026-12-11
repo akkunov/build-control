@@ -1,0 +1,575 @@
+[
+  {
+    "id": "S:de3126a83fb7f047671c3042dc8df99549288a75,",
+    "name": "BC / Type / Caption",
+    "key": "de3126a83fb7f047671c3042dc8df99549288a75",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 12/16",
+    "fontName": {
+      "family": "Inter",
+      "style": "Regular",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 400
+      }
+    },
+    "fontSize": 12,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 16
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:e5f5ada8ab3ff0fe64af05d4ea26128b2ee87892,",
+    "name": "BC / Type / Button",
+    "key": "e5f5ada8ab3ff0fe64af05d4ea26128b2ee87892",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 14/20",
+    "fontName": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 600
+      }
+    },
+    "fontSize": 14,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 20
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:f16df97758995791eae97bde1673ea48e2ad0059,",
+    "name": "BC / Type / Display/KPI",
+    "key": "f16df97758995791eae97bde1673ea48e2ad0059",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Числовые данные: в CSS использовать font-variant-numeric: tabular-nums; проверить фактическое отображение Inter.",
+    "fontName": {
+      "family": "Inter",
+      "style": "Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 700
+      }
+    },
+    "fontSize": 32,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 40
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:2c7e3fe5db46eeb933e99f3efde3739d29dce98c,",
+    "name": "BC / Type / Heading/Page",
+    "key": "2c7e3fe5db46eeb933e99f3efde3739d29dce98c",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 28/36",
+    "fontName": {
+      "family": "Inter",
+      "style": "Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 700
+      }
+    },
+    "fontSize": 28,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 36
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:9180225461d9dbb4de1fbceab05d51a027a7a36e,",
+    "name": "BC / Type / Heading/Mobile",
+    "key": "9180225461d9dbb4de1fbceab05d51a027a7a36e",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 24/32",
+    "fontName": {
+      "family": "Inter",
+      "style": "Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 700
+      }
+    },
+    "fontSize": 24,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 32
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:01d645def981ae72d9d1ae99eca5ae495bf7b7f0,",
+    "name": "BC / Type / Heading/Section",
+    "key": "01d645def981ae72d9d1ae99eca5ae495bf7b7f0",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 20/28",
+    "fontName": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 600
+      }
+    },
+    "fontSize": 20,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 28
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:3906c7c7f495fb38bfad712f4e72ea10757e1aad,",
+    "name": "BC / Type / Heading/Card",
+    "key": "3906c7c7f495fb38bfad712f4e72ea10757e1aad",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 16/24",
+    "fontName": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 600
+      }
+    },
+    "fontSize": 16,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 24
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:5a53dd45bf9ddecd56d98dc166e49a8c29d88e60,",
+    "name": "BC / Type / Body/Default",
+    "key": "5a53dd45bf9ddecd56d98dc166e49a8c29d88e60",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 14/20",
+    "fontName": {
+      "family": "Inter",
+      "style": "Regular",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 400
+      }
+    },
+    "fontSize": 14,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 20
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:9758dd0c984fc30cb6b6935abeaea868c37fd034,",
+    "name": "BC / Type / Body/Emphasis",
+    "key": "9758dd0c984fc30cb6b6935abeaea868c37fd034",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 14/20",
+    "fontName": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 600
+      }
+    },
+    "fontSize": 14,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 20
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:cf676fd5f591800498ff2730dc4d9b88f564a560,",
+    "name": "BC / Type / Body/Mobile",
+    "key": "cf676fd5f591800498ff2730dc4d9b88f564a560",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 16/24",
+    "fontName": {
+      "family": "Inter",
+      "style": "Regular",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 400
+      }
+    },
+    "fontSize": 16,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 24
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:92da6a2ef4d511486bbc4c43e0458819945b097b,",
+    "name": "BC / Type / Table/Body",
+    "key": "92da6a2ef4d511486bbc4c43e0458819945b097b",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 13/20",
+    "fontName": {
+      "family": "Inter",
+      "style": "Regular",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 400
+      }
+    },
+    "fontSize": 13,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 20
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:648eceac3acc792ba411b830e5b3cf5015815278,",
+    "name": "BC / Type / Table/Header",
+    "key": "648eceac3acc792ba411b830e5b3cf5015815278",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 12/16",
+    "fontName": {
+      "family": "Inter",
+      "style": "Medium",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 500
+      }
+    },
+    "fontSize": 12,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 16
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:76cee81a48cec7ff32c1b0aecb4f9afb62004478,",
+    "name": "BC / Type / Label/Default",
+    "key": "76cee81a48cec7ff32c1b0aecb4f9afb62004478",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 12/16",
+    "fontName": {
+      "family": "Inter",
+      "style": "Medium",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 500
+      }
+    },
+    "fontSize": 12,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 16
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:0e38bdab95ef3bb2b0e82bb928171d9dc97cd001,",
+    "name": "BC / Type / Number/Table",
+    "key": "0e38bdab95ef3bb2b0e82bb928171d9dc97cd001",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Числовые данные: в CSS использовать font-variant-numeric: tabular-nums; проверить фактическое отображение Inter.",
+    "fontName": {
+      "family": "Inter",
+      "style": "Medium",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 500
+      }
+    },
+    "fontSize": 14,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 20
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:6271275701de5615c12a82c6907074ca39470c00,",
+    "name": "BC / Type / Number/Balance",
+    "key": "6271275701de5615c12a82c6907074ca39470c00",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Числовые данные: в CSS использовать font-variant-numeric: tabular-nums; проверить фактическое отображение Inter.",
+    "fontName": {
+      "family": "Inter",
+      "style": "Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 700
+      }
+    },
+    "fontSize": 24,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 32
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:f63b977a6b0bd875f454304ec2c775dff6334121,",
+    "name": "BC / Grid / Desktop content · 12 columns",
+    "key": "f63b977a6b0bd875f454304ec2c775dff6334121",
+    "remote": false,
+    "type": "GRID",
+    "description": "",
+    "layoutGrids": [
+      {
+        "pattern": "COLUMNS",
+        "visible": true,
+        "color": {
+          "r": 0.14499999582767487,
+          "g": 0.3880000114440918,
+          "b": 0.921999990940094,
+          "a": 0.11999999731779099
+        },
+        "gutterSize": 12,
+        "alignment": "STRETCH",
+        "count": 12,
+        "offset": 28,
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:5ea3773f9ce7d7503a5e0ba4ada9a8678468fd63,",
+    "name": "BC / Grid / Mobile · 4 columns",
+    "key": "5ea3773f9ce7d7503a5e0ba4ada9a8678468fd63",
+    "remote": false,
+    "type": "GRID",
+    "description": "",
+    "layoutGrids": [
+      {
+        "pattern": "COLUMNS",
+        "visible": true,
+        "color": {
+          "r": 0.14499999582767487,
+          "g": 0.3880000114440918,
+          "b": 0.921999990940094,
+          "a": 0.11999999731779099
+        },
+        "gutterSize": 12,
+        "alignment": "STRETCH",
+        "count": 4,
+        "offset": 16,
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:5e6095708175cbfc80781d85062890275db983cd,",
+    "name": "BC / Grid / Tablet · 8 columns",
+    "key": "5e6095708175cbfc80781d85062890275db983cd",
+    "remote": false,
+    "type": "GRID",
+    "description": "",
+    "layoutGrids": [
+      {
+        "pattern": "COLUMNS",
+        "visible": true,
+        "color": {
+          "r": 0.14499999582767487,
+          "g": 0.3880000114440918,
+          "b": 0.921999990940094,
+          "a": 0.11999999731779099
+        },
+        "gutterSize": 16,
+        "alignment": "STRETCH",
+        "count": 8,
+        "offset": 24,
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "scopeComplete": true,
+  "documentComplete": false,
+  "realFigmaValidation": "REQUIRES_REVIEW",
+  "roots": [
+    {
+      "id": "9:30420",
+      "name": "DS-08 · Navigation & Application Shell · v1.0.1",
+      "type": "FRAME"
+    }
+  ],
+  "rootTotal": 43,
+  "visited": 8013,
+  "counts": {
+    "nodes": 7775,
+    "component-sets": 34,
+    "components": 204
+  },
+  "missingCount": 111,
+  "limits": [
+    {
+      "kind": "root-range",
+      "offset": 13,
+      "exported": 1,
+      "total": 43
+    }
+  ],
+  "assetBytes": 0,
+  "assetTargetCount": null,
+  "iconDiscovery": null,
+  "elapsedMs": 45460,
+  "instanceLinks": "REQUESTED",
+  "scope": "range",
+  "assetSelectionCount": 0,
+  "uniqueAssetFiles": 0,
+  "rawRecordCounts": {
+    "collections": 0,
+    "variables": 0,
+    "styles": 0,
+    "components": 204,
+    "component-sets": 34,
+    "nodes": 7775,
+    "references": 197,
+    "missing": 111
+  },
+  "nativeReadOnly": "NOT_INDEPENDENTLY_VERIFIED"
+}

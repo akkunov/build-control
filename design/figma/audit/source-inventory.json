@@ -1,0 +1,234 @@
+[
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_png_2026-12-11T16-23-02-623Z.zip",
+    "sha256": "61df392a4160a4849f6d97433946b55c4c28ec6b60345ee01cf118bacd878f97",
+    "checksums": 17,
+    "selected": true,
+    "scopeComplete": true,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_png_2026-12-11T16-26-25-122Z.zip",
+    "sha256": "4c10e6fb5632b98d31e93f07840ed40df38d53b6c8718f6611fc2f664da6c027",
+    "checksums": 17,
+    "selected": true,
+    "scopeComplete": true,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_svg_2026-12-11T16-03-26-176Z.zip",
+    "sha256": "0d27aa04bf91e1d9b0cf0cc6ace0dc1be4accff2c72c992c365211307bb9d863",
+    "checksums": 13,
+    "selected": false,
+    "scopeComplete": false,
+    "reason": "historical, redundant or outside initial handoff scope"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_svg_2026-12-11T16-04-47-764Z.zip",
+    "sha256": "184a01b67e6a2b1e616ae58c378c91e598299b45bedea32e1af3e15353547541",
+    "checksums": 14,
+    "selected": false,
+    "scopeComplete": true,
+    "reason": "historical, redundant or outside initial handoff scope"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_svg_2026-12-11T16-12-21-186Z.zip",
+    "sha256": "2cef18b14592a46be75b2a66a3d484b96d09b7edd09dd16a5c70716cc8655923",
+    "checksums": 14,
+    "selected": false,
+    "scopeComplete": true,
+    "reason": "historical, redundant or outside initial handoff scope"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_svg_2026-12-11T16-16-40-946Z.zip",
+    "sha256": "000b569d32f1c45cf93b86541500f20d05aaada64b6c55965f4558f39f8ef0b3",
+    "checksums": 14,
+    "selected": false,
+    "scopeComplete": true,
+    "reason": "historical, redundant or outside initial handoff scope"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_svg_2026-12-11T16-20-39-783Z.zip",
+    "sha256": "fdd8c1dc1c545906b16f553e5edda70f255e50080f8504c2035160141eac12dd",
+    "checksums": 135,
+    "selected": true,
+    "scopeComplete": true,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tokens_2026-12-11T15-12-22-818Z.zip",
+    "sha256": "0f4136070cf72de34170bc49adf16856383271b1618b24e447e288b66af185ca",
+    "checksums": 13,
+    "selected": true,
+    "scopeComplete": true,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T15-26-08-955Z.zip",
+    "sha256": "597b0aa6bcecd1481023e74309f923a4aeea98621561701312406080a20b2525",
+    "checksums": 13,
+    "selected": true,
+    "scopeComplete": false,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T15-27-03-085Z.zip",
+    "sha256": "cc65b68f9a3bc68d2db95a5dbe780b41ad28309282295d742058ef0347961f98",
+    "checksums": 13,
+    "selected": false,
+    "scopeComplete": false,
+    "reason": "historical, redundant or outside initial handoff scope"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T15-30-08-150Z.zip",
+    "sha256": "c1b8f699510808b8b4a64f1404cccb2940033953097fc21b473e991582f6c16e",
+    "checksums": 13,
+    "selected": false,
+    "scopeComplete": true,
+    "reason": "historical, redundant or outside initial handoff scope"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T15-33-36-861Z.zip",
+    "sha256": "d182e4dfbc3bc55aa983c3ab23993ce62c38b22f24753c66554552f256261d54",
+    "checksums": 13,
+    "selected": false,
+    "scopeComplete": true,
+    "reason": "historical, redundant or outside initial handoff scope"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T15-35-57-498Z.zip",
+    "sha256": "e56b09ad14b34969f51e55c352d8746f57fb23768e2843e6b75472e96035ab4a",
+    "checksums": 13,
+    "selected": false,
+    "scopeComplete": true,
+    "reason": "historical, redundant or outside initial handoff scope"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T15-40-12-095Z.zip",
+    "sha256": "d4d8ddbc9130f02c79e8237cb6162ddf44f0e7b89c90b7ecc319451a19a0b282",
+    "checksums": 13,
+    "selected": false,
+    "scopeComplete": true,
+    "reason": "historical, redundant or outside initial handoff scope"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T15-47-02-579Z.zip",
+    "sha256": "b410dd22ea5d80d70e27c8aa7d109975f0ff7a39b4f3bd01dc513942ddcc320c",
+    "checksums": 13,
+    "selected": false,
+    "scopeComplete": true,
+    "reason": "historical, redundant or outside initial handoff scope"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T15-52-50-383Z.zip",
+    "sha256": "427f7c1a85cbfddab8155e77acd4a00f51b16bd1878ee168bebbe2fcea4d4023",
+    "checksums": 13,
+    "selected": false,
+    "scopeComplete": true,
+    "reason": "historical, redundant or outside initial handoff scope"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T15-56-21-220Z.zip",
+    "sha256": "30bf655f576b4f956d9a2f6c20ecaac34de9dadbc3ae40dcead193dda64e0857",
+    "checksums": 13,
+    "selected": false,
+    "scopeComplete": true,
+    "reason": "historical, redundant or outside initial handoff scope"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T16-00-31-881Z.zip",
+    "sha256": "e2b8e1b5e18127ee9e653fe31240482e677c4ffcfe564ce6d9d9fbed899759a5",
+    "checksums": 13,
+    "selected": false,
+    "scopeComplete": true,
+    "reason": "historical, redundant or outside initial handoff scope"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T16-29-19-145Z.zip",
+    "sha256": "f73c9610099093c34545051b55fa847f4c73add331f88a221b465235b9a0c454",
+    "checksums": 13,
+    "selected": true,
+    "scopeComplete": true,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T16-31-21-977Z.zip",
+    "sha256": "51078d20111e3ea3715ed5db1d69b26137c53dc9ef9afdbc322f92a699ea1784",
+    "checksums": 13,
+    "selected": true,
+    "scopeComplete": true,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T16-33-29-102Z.zip",
+    "sha256": "d4f373e21e67bf05512b5a4c523e5c007d181478f4a1546410ad52d954190997",
+    "checksums": 13,
+    "selected": true,
+    "scopeComplete": true,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T16-35-20-342Z.zip",
+    "sha256": "d5628631f51bc2f78126f46baae15e4e33fcb8faee2cf39ccffd5fe2a39d8c9c",
+    "checksums": 13,
+    "selected": true,
+    "scopeComplete": true,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T16-37-18-507Z.zip",
+    "sha256": "2ad3cd400959f830a766c2833a5adb935cc8d38bfcd24635ff3ec0c93b071662",
+    "checksums": 13,
+    "selected": true,
+    "scopeComplete": true,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T16-39-39-336Z.zip",
+    "sha256": "3d7dc80bba1f3763c6774dd2393c3239e206e85051bf610e7eaf6f37015dd629",
+    "checksums": 13,
+    "selected": true,
+    "scopeComplete": true,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_01_-_BUILD_CONTROL_-_Authentication_tree_2026-12-11T16-43-13-892Z.zip",
+    "sha256": "02689d81afe0be5793925424f93e2e0bcec1c510439a3b4f11cd034cdd233d9f",
+    "checksums": 13,
+    "selected": true,
+    "scopeComplete": true,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_BUILD_CONTROL___Modern_Enterprise_UI_UX_v1_0_png_2026-12-11T16-48-17-369Z.zip",
+    "sha256": "4efa4b8727417a20f7ade4eda00455e6eec826fc2840b92e4eb561ea61434d16",
+    "checksums": 14,
+    "selected": true,
+    "scopeComplete": true,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_BUILD_CONTROL___Modern_Enterprise_UI_UX_v1_0_png_2026-12-11T16-49-38-042Z.zip",
+    "sha256": "eee0ceca8e072e3a0c23abb37b9bf555ada94c44010c450c3d95f155e4853bc9",
+    "checksums": 14,
+    "selected": true,
+    "scopeComplete": true,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_BUILD_CONTROL___Modern_Enterprise_UI_UX_v1_0_tokens_2026-12-11T15-07-53-927Z.zip",
+    "sha256": "6d2e22b226e2703430f82ef0c569d2cc7328fbdb240d8f6c6ef1d916d5cf6937",
+    "checksums": 13,
+    "selected": true,
+    "scopeComplete": true,
+    "reason": "primary or supplemental source"
+  },
+  {
+    "archive": "BUILD_CONTROL_DS_BUILD_CONTROL___Modern_Enterprise_UI_UX_v1_0_tree_2026-12-11T15-19-12-809Z.zip",
+    "sha256": "791c01317040c452273285de2e1a1d71892f6c30afb2a3cfedbe1d63840820ed",
+    "checksums": 13,
+    "selected": false,
+    "scopeComplete": false,
+    "reason": "historical, redundant or outside initial handoff scope"
+  }
+]

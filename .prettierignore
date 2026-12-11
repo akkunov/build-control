@@ -7,6 +7,9 @@ dist-test/
 .foundation-metadata.json
 apps/api/src/generated/
 docs/
+design/figma/
+tools/figma-export/figma-export-plugin/
+tools/figma-export/plugin-install/
 *.md
 SOURCE-HASHES.json
 PACKAGE-VALIDATION.json

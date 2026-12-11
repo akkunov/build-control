@@ -1,0 +1,1370 @@
+[
+  {
+    "id": "S:6951bcc21ec6258c5a952708d851f19d763cbd2d,",
+    "name": "BUILD CONTROL / Color / #F5F7FA",
+    "key": "6951bcc21ec6258c5a952708d851f19d763cbd2d",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.9607843160629272,
+          "g": 0.9686274528503418,
+          "b": 0.9803921580314636
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:b75c2978cb26a1a0e010ebb152503c0e4ad4d48a,",
+    "name": "BUILD CONTROL / Color / #2563EB",
+    "key": "b75c2978cb26a1a0e010ebb152503c0e4ad4d48a",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.14509804546833038,
+          "g": 0.38823530077934265,
+          "b": 0.9215686321258545
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:07a5925a4fad9eba1cf213f5101347a4b075e168,",
+    "name": "BUILD CONTROL / Color / #FFFFFF",
+    "key": "07a5925a4fad9eba1cf213f5101347a4b075e168",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:e904a454f34ec4d360967530c618e75d02b50c73,",
+    "name": "BUILD CONTROL / Color / #17212E",
+    "key": "e904a454f34ec4d360967530c618e75d02b50c73",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.09019608050584793,
+          "g": 0.12941177189350128,
+          "b": 0.18039216101169586
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:3fa74c3b259c2f49e403bf4c9d4dc724cdb1033b,",
+    "name": "BUILD CONTROL / Color / #596B80",
+    "key": "3fa74c3b259c2f49e403bf4c9d4dc724cdb1033b",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.3490196168422699,
+          "g": 0.41960784792900085,
+          "b": 0.501960813999176
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:689ef5c203460b60c3b0f9fc31ada22e5e5bb93b,",
+    "name": "BUILD CONTROL / Color / #E0E6EE",
+    "key": "689ef5c203460b60c3b0f9fc31ada22e5e5bb93b",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.8784313797950745,
+          "g": 0.9019607901573181,
+          "b": 0.9333333373069763
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:e2ab3b4be059e41668a135c56d260f18fbc04f45,",
+    "name": "BUILD CONTROL / Color / #EAF1FF",
+    "key": "e2ab3b4be059e41668a135c56d260f18fbc04f45",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.9176470637321472,
+          "g": 0.9450980424880981,
+          "b": 1
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:3163855fbb4730552bba7532daa36f9048ca6ae4,",
+    "name": "BUILD CONTROL / Color / #15803D",
+    "key": "3163855fbb4730552bba7532daa36f9048ca6ae4",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.08235294371843338,
+          "g": 0.501960813999176,
+          "b": 0.239215686917305
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:26c1bd261ba4a1399dd8aa70de42c33dad510c80,",
+    "name": "BUILD CONTROL / Color / #E7F5EB",
+    "key": "26c1bd261ba4a1399dd8aa70de42c33dad510c80",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.9058823585510254,
+          "g": 0.9607843160629272,
+          "b": 0.9215686321258545
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:1733f302b4b8f21d8b910416e3843dd132a028eb,",
+    "name": "BUILD CONTROL / Color / #B45309",
+    "key": "1733f302b4b8f21d8b910416e3843dd132a028eb",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.7058823704719543,
+          "g": 0.32549020648002625,
+          "b": 0.03529411926865578
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:1152cd639e4d049f8e8badf5d85f8535506524c1,",
+    "name": "BUILD CONTROL / Color / #FFF2D9",
+    "key": "1152cd639e4d049f8e8badf5d85f8535506524c1",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 1,
+          "g": 0.9490196108818054,
+          "b": 0.8509804010391235
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:b1063b7965d800b2ff28a40ce0af5e72f2a97f32,",
+    "name": "BUILD CONTROL / Color / #B91C1C",
+    "key": "b1063b7965d800b2ff28a40ce0af5e72f2a97f32",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.7254902124404907,
+          "g": 0.10980392247438431,
+          "b": 0.10980392247438431
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:f455685de86df5106fab797fcd39f181553cfd41,",
+    "name": "BUILD CONTROL / Color / #FDECEC",
+    "key": "f455685de86df5106fab797fcd39f181553cfd41",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.9921568632125854,
+          "g": 0.9254902005195618,
+          "b": 0.9254902005195618
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:39785d1a4692b85852e670075eb4bbb068af7b4a,",
+    "name": "BUILD CONTROL / Color / #64748B",
+    "key": "39785d1a4692b85852e670075eb4bbb068af7b4a",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.3921568691730499,
+          "g": 0.45490196347236633,
+          "b": 0.545098066329956
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:eb65d72081204ef5060fb81ca4d00a0378435116,",
+    "name": "BUILD CONTROL / Color / #EEF2F6",
+    "key": "eb65d72081204ef5060fb81ca4d00a0378435116",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.9333333373069763,
+          "g": 0.9490196108818054,
+          "b": 0.9647058844566345
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:e29499f687dd577bfda09ef06eecbac37dd71c44,",
+    "name": "BUILD CONTROL / Color / #111D2D",
+    "key": "e29499f687dd577bfda09ef06eecbac37dd71c44",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.06666667014360428,
+          "g": 0.11372549086809158,
+          "b": 0.1764705926179886
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:66ff62773b807128a850db9b55fd01ba15359e96,",
+    "name": "BUILD CONTROL / Color / #C7D4E4",
+    "key": "66ff62773b807128a850db9b55fd01ba15359e96",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.7803921699523926,
+          "g": 0.8313725590705872,
+          "b": 0.8941176533699036
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:bbcd34c7b3bda08595c18e0ffa00c9143dfcc8c3,",
+    "name": "BUILD CONTROL / Color / #1F3248",
+    "key": "bbcd34c7b3bda08595c18e0ffa00c9143dfcc8c3",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.12156862765550613,
+          "g": 0.19607843458652496,
+          "b": 0.2823529541492462
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:70c5530aa704b0c1a20fd63c758972ccb33dab23,",
+    "name": "BUILD CONTROL / Color / #254B7A",
+    "key": "70c5530aa704b0c1a20fd63c758972ccb33dab23",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.14509804546833038,
+          "g": 0.29411765933036804,
+          "b": 0.47843137383461
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:8ce0316141cb43541fd08e9a7c7a7db0b8e73e18,",
+    "name": "BUILD CONTROL / Color / #2F609B",
+    "key": "8ce0316141cb43541fd08e9a7c7a7db0b8e73e18",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.18431372940540314,
+          "g": 0.3764705955982208,
+          "b": 0.6078431606292725
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:3ff3e6031ba49a922ae3d67590ff645f3553086c,",
+    "name": "BUILD CONTROL / Color / #B9CBEC",
+    "key": "3ff3e6031ba49a922ae3d67590ff645f3553086c",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.7254902124404907,
+          "g": 0.7960784435272217,
+          "b": 0.9254902005195618
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:8c1bfdcca8c743755d55305187491fe8cca03632,",
+    "name": "BUILD CONTROL / Color / #DBEAFE",
+    "key": "8c1bfdcca8c743755d55305187491fe8cca03632",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.8588235378265381,
+          "g": 0.9176470637321472,
+          "b": 0.9960784316062927
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:6e81d2b6182feddcb39376689b30eac63d699539,",
+    "name": "BUILD CONTROL / Color / #91B8F3",
+    "key": "6e81d2b6182feddcb39376689b30eac63d699539",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.5686274766921997,
+          "g": 0.7215686440467834,
+          "b": 0.9529411792755127
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:8b1fb75ae2ea79249168ff2b25d9a86c3a31c5fa,",
+    "name": "BUILD CONTROL / Color / #D9E1EB",
+    "key": "8b1fb75ae2ea79249168ff2b25d9a86c3a31c5fa",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.8509804010391235,
+          "g": 0.8823529481887817,
+          "b": 0.9215686321258545
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:d741d27e83f06a5eb352df28e629df5019cff65c,",
+    "name": "BUILD CONTROL / Color / #FDE7B1",
+    "key": "d741d27e83f06a5eb352df28e629df5019cff65c",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.9921568632125854,
+          "g": 0.9058823585510254,
+          "b": 0.6941176652908325
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:0c1d157e43e2454918e8bb345461aa744d1911e5,",
+    "name": "BUILD CONTROL / Color / #E4B64F",
+    "key": "0c1d157e43e2454918e8bb345461aa744d1911e5",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.8941176533699036,
+          "g": 0.7137255072593689,
+          "b": 0.30980393290519714
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:7b2565e265bed36f3d51b6d64e6601e1bfd961bb,",
+    "name": "BUILD CONTROL / Color / #D9F2DF",
+    "key": "7b2565e265bed36f3d51b6d64e6601e1bfd961bb",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.8509804010391235,
+          "g": 0.9490196108818054,
+          "b": 0.8745098114013672
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:ec05c3a3bae47d32c42127f5f875fc7c9fbbed1e,",
+    "name": "BUILD CONTROL / Color / #8DC59B",
+    "key": "ec05c3a3bae47d32c42127f5f875fc7c9fbbed1e",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.5529412031173706,
+          "g": 0.772549033164978,
+          "b": 0.6078431606292725
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:12b1a0c4bd15e93ffdc04fc16cdf454d3dcf8c07,",
+    "name": "BUILD CONTROL / Color / #DCE5EC",
+    "key": "12b1a0c4bd15e93ffdc04fc16cdf454d3dcf8c07",
+    "remote": false,
+    "type": "PAINT",
+    "description": "",
+    "paints": [
+      {
+        "type": "SOLID",
+        "visible": true,
+        "opacity": 1,
+        "blendMode": "NORMAL",
+        "color": {
+          "r": 0.8627451062202454,
+          "g": 0.8980392217636108,
+          "b": 0.9254902005195618
+        },
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:d27a8a9fe742f5e270d999315ecff6a46e00e385,",
+    "name": "BUILD CONTROL / Heading",
+    "key": "d27a8a9fe742f5e270d999315ecff6a46e00e385",
+    "remote": false,
+    "type": "TEXT",
+    "description": "",
+    "fontName": {
+      "family": "Inter",
+      "style": "Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 700
+      }
+    },
+    "fontSize": 30,
+    "lineHeight": {
+      "unit": "AUTO"
+    },
+    "letterSpacing": {
+      "unit": "PERCENT",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:1c1f9755930336c437024cf707c2b01f3453dfc7,",
+    "name": "BUILD CONTROL / Title",
+    "key": "1c1f9755930336c437024cf707c2b01f3453dfc7",
+    "remote": false,
+    "type": "TEXT",
+    "description": "",
+    "fontName": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 600
+      }
+    },
+    "fontSize": 22,
+    "lineHeight": {
+      "unit": "AUTO"
+    },
+    "letterSpacing": {
+      "unit": "PERCENT",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:3d5148415e2254a62c75c9a755734d2389f1fae6,",
+    "name": "BUILD CONTROL / Body",
+    "key": "3d5148415e2254a62c75c9a755734d2389f1fae6",
+    "remote": false,
+    "type": "TEXT",
+    "description": "",
+    "fontName": {
+      "family": "Inter",
+      "style": "Regular",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 400
+      }
+    },
+    "fontSize": 14,
+    "lineHeight": {
+      "unit": "AUTO"
+    },
+    "letterSpacing": {
+      "unit": "PERCENT",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:d09e77d6375160d90c992944aa9a1093af4e4b27,",
+    "name": "BUILD CONTROL / Caption",
+    "key": "d09e77d6375160d90c992944aa9a1093af4e4b27",
+    "remote": false,
+    "type": "TEXT",
+    "description": "",
+    "fontName": {
+      "family": "Inter",
+      "style": "Medium",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 500
+      }
+    },
+    "fontSize": 12,
+    "lineHeight": {
+      "unit": "AUTO"
+    },
+    "letterSpacing": {
+      "unit": "PERCENT",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:699c51dc54d155ca5cb730d2351dee2dc7e1b2a0,",
+    "name": "BC / Type / Caption",
+    "key": "699c51dc54d155ca5cb730d2351dee2dc7e1b2a0",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 12/16",
+    "fontName": {
+      "family": "Inter",
+      "style": "Regular",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 400
+      }
+    },
+    "fontSize": 12,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 16
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:22eaac7f26134088db28c33de690e094d40712fa,",
+    "name": "BC / Type / Button",
+    "key": "22eaac7f26134088db28c33de690e094d40712fa",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 14/20",
+    "fontName": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 600
+      }
+    },
+    "fontSize": 14,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 20
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:38e49b64e53e13ca31727b5d52810ff7b97e89dc,",
+    "name": "BC / Type / Display/KPI",
+    "key": "38e49b64e53e13ca31727b5d52810ff7b97e89dc",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Числовые данные: в CSS использовать font-variant-numeric: tabular-nums; проверить фактическое отображение Inter.",
+    "fontName": {
+      "family": "Inter",
+      "style": "Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 700
+      }
+    },
+    "fontSize": 32,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 40
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:c082d3e5d64ed649b1f06a42cce2edd4c65ef846,",
+    "name": "BC / Type / Heading/Page",
+    "key": "c082d3e5d64ed649b1f06a42cce2edd4c65ef846",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 28/36",
+    "fontName": {
+      "family": "Inter",
+      "style": "Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 700
+      }
+    },
+    "fontSize": 28,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 36
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:c27953d38be633dc549a13c7fe2b733548fd1dcf,",
+    "name": "BC / Type / Heading/Mobile",
+    "key": "c27953d38be633dc549a13c7fe2b733548fd1dcf",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 24/32",
+    "fontName": {
+      "family": "Inter",
+      "style": "Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 700
+      }
+    },
+    "fontSize": 24,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 32
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:8a2cc0459665dfeeff5d5b66a0a3efefb836c953,",
+    "name": "BC / Type / Heading/Section",
+    "key": "8a2cc0459665dfeeff5d5b66a0a3efefb836c953",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 20/28",
+    "fontName": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 600
+      }
+    },
+    "fontSize": 20,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 28
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:5008f494b9fefe35d8feac638c442de7354972c6,",
+    "name": "BC / Type / Heading/Card",
+    "key": "5008f494b9fefe35d8feac638c442de7354972c6",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 16/24",
+    "fontName": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 600
+      }
+    },
+    "fontSize": 16,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 24
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:aa12fcfb28f7ca76e1e70f46804a6a7d303d78c1,",
+    "name": "BC / Type / Body/Default",
+    "key": "aa12fcfb28f7ca76e1e70f46804a6a7d303d78c1",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 14/20",
+    "fontName": {
+      "family": "Inter",
+      "style": "Regular",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 400
+      }
+    },
+    "fontSize": 14,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 20
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:a9288e44f7673e094272d0bd3622fe6d20c9f8dd,",
+    "name": "BC / Type / Body/Emphasis",
+    "key": "a9288e44f7673e094272d0bd3622fe6d20c9f8dd",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 14/20",
+    "fontName": {
+      "family": "Inter",
+      "style": "Semi Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 600
+      }
+    },
+    "fontSize": 14,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 20
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:864d2b5ee640bdf368365abce6eb2887dacd75fe,",
+    "name": "BC / Type / Body/Mobile",
+    "key": "864d2b5ee640bdf368365abce6eb2887dacd75fe",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 16/24",
+    "fontName": {
+      "family": "Inter",
+      "style": "Regular",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 400
+      }
+    },
+    "fontSize": 16,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 24
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:58d01336b0a5fa8f7987127e47a4034d8df2bc7b,",
+    "name": "BC / Type / Table/Body",
+    "key": "58d01336b0a5fa8f7987127e47a4034d8df2bc7b",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 13/20",
+    "fontName": {
+      "family": "Inter",
+      "style": "Regular",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 400
+      }
+    },
+    "fontSize": 13,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 20
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:b5894359214fafc436b669e354734a31ede1897e,",
+    "name": "BC / Type / Table/Header",
+    "key": "b5894359214fafc436b669e354734a31ede1897e",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 12/16",
+    "fontName": {
+      "family": "Inter",
+      "style": "Medium",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 500
+      }
+    },
+    "fontSize": 12,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 16
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:3b8b3690db4971c1657d905fdd34d050f1de0db8,",
+    "name": "BC / Type / Label/Default",
+    "key": "3b8b3690db4971c1657d905fdd34d050f1de0db8",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Inter · RU/KY · 12/16",
+    "fontName": {
+      "family": "Inter",
+      "style": "Medium",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 500
+      }
+    },
+    "fontSize": 12,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 16
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:6c59f8cb567f0ae0dfbfc0b300724847847e3408,",
+    "name": "BC / Type / Number/Table",
+    "key": "6c59f8cb567f0ae0dfbfc0b300724847847e3408",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Числовые данные: в CSS использовать font-variant-numeric: tabular-nums; проверить фактическое отображение Inter.",
+    "fontName": {
+      "family": "Inter",
+      "style": "Medium",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 500
+      }
+    },
+    "fontSize": 14,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 20
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:e757402713b80535b165c41fcc6a1f6bfbdd6837,",
+    "name": "BC / Type / Number/Balance",
+    "key": "e757402713b80535b165c41fcc6a1f6bfbdd6837",
+    "remote": false,
+    "type": "TEXT",
+    "description": "Числовые данные: в CSS использовать font-variant-numeric: tabular-nums; проверить фактическое отображение Inter.",
+    "fontName": {
+      "family": "Inter",
+      "style": "Bold",
+      "variationSettings": {
+        "slnt": 0,
+        "wght": 700
+      }
+    },
+    "fontSize": 24,
+    "lineHeight": {
+      "unit": "PIXELS",
+      "value": 32
+    },
+    "letterSpacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "paragraphSpacing": 0,
+    "paragraphIndent": 0,
+    "textCase": "ORIGINAL",
+    "textDecoration": "NONE",
+    "listSpacing": 0,
+    "hangingPunctuation": false,
+    "hangingList": false,
+    "boundVariables": {}
+  },
+  {
+    "id": "S:017e4497dd67c72134a5081c829917dc59852e2c,",
+    "name": "BC / Grid / Desktop content · 12 columns",
+    "key": "017e4497dd67c72134a5081c829917dc59852e2c",
+    "remote": false,
+    "type": "GRID",
+    "description": "",
+    "layoutGrids": [
+      {
+        "pattern": "COLUMNS",
+        "visible": true,
+        "color": {
+          "r": 0.14499999582767487,
+          "g": 0.3880000114440918,
+          "b": 0.921999990940094,
+          "a": 0.11999999731779099
+        },
+        "gutterSize": 12,
+        "alignment": "STRETCH",
+        "count": 12,
+        "offset": 28,
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:260c53eb4fe830cddf8fde28c6585618e3d3809f,",
+    "name": "BC / Grid / Mobile · 4 columns",
+    "key": "260c53eb4fe830cddf8fde28c6585618e3d3809f",
+    "remote": false,
+    "type": "GRID",
+    "description": "",
+    "layoutGrids": [
+      {
+        "pattern": "COLUMNS",
+        "visible": true,
+        "color": {
+          "r": 0.14499999582767487,
+          "g": 0.3880000114440918,
+          "b": 0.921999990940094,
+          "a": 0.11999999731779099
+        },
+        "gutterSize": 12,
+        "alignment": "STRETCH",
+        "count": 4,
+        "offset": 16,
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  },
+  {
+    "id": "S:abca0a140c81eb639e674040509197ecff80b60e,",
+    "name": "BC / Grid / Tablet · 8 columns",
+    "key": "abca0a140c81eb639e674040509197ecff80b60e",
+    "remote": false,
+    "type": "GRID",
+    "description": "",
+    "layoutGrids": [
+      {
+        "pattern": "COLUMNS",
+        "visible": true,
+        "color": {
+          "r": 0.14499999582767487,
+          "g": 0.3880000114440918,
+          "b": 0.921999990940094,
+          "a": 0.11999999731779099
+        },
+        "gutterSize": 16,
+        "alignment": "STRETCH",
+        "count": 8,
+        "offset": 24,
+        "boundVariables": {}
+      }
+    ],
+    "boundVariables": {}
+  }
+]

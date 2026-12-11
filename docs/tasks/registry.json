@@ -22,7 +22,7 @@
       "acceptance": [],
       "deliverable": "Offline Figma exporter: variables, aliases, modes, style IDs, component properties, SVG and selected PNG",
       "gate": "No mutation, hashes, coverage, missing resources explicit",
-      "status": "TODO"
+      "status": "BLOCKED"
     },
     {
       "id": "DEV-01.2",
@@ -34,7 +34,7 @@
       "acceptance": [],
       "deliverable": "Raw design export + normalized schema, token graph validator, screen-to-route map",
       "gate": "Aliases resolve, both themes, no invented tokens, owner visual source approval",
-      "status": "TODO"
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-02.1",

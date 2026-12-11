@@ -9,11 +9,11 @@
 | Figma | DS-01–10, DIR-01–17 structural; native/visual не подтверждены, ENG частично; не удалять старое |
 | Активный scope | DIR / ENG / BRG / WH, RU/KY приложение, RU-only новые Figma; Light/Dark, responsive |
 | Финансы | PAUSED, никаких денежных эффектов |
-| Последняя принятая DEV-задача | Нет доказательств |
-| Текущая | DEV-00.1 IN_REVIEW. Проверки Windows и Linux CI пройдены, включая PostgreSQL 18.7, миграции, rollback и HTTP smoke. [Отчёт](reviews/DEV-00.1.md), [PR №1](https://github.com/akkunov/build-control/pull/1) |
-| Ветка / проверенный коммит реализации / remote | `feat/dev-00-1-foundation` / `9afd62e` / `origin` (`akkunov/build-control`) |
-| Блокеры | Для перехода к DEV-01.1 ожидается приёмка DEV-00.1 владельцем. |
-| Следующая по основному маршруту | DEV-01.1 после принятия DEV-00.1 |
+| Последняя принятая DEV-задача | DEV-00.1. Владелец явно подтвердил приёмку в постановке DEV-01.1. Проверенный коммит `9afd62e` входит в `main` через [PR №1](https://github.com/akkunov/build-control/pull/1). [Доказательства](reviews/DEV-00.1.md) |
+| Текущая | DEV-01.2 IN_REVIEW для токенов. Владелец разрешил работу по handoff DEV-01.1 `PASS_SCOPED_WITH_LIMITATIONS`. Повторные проверки токенов, сборки и изолированного PostgreSQL 18.7 прошли. [Отчёт](reviews/DEV-01.2.md) |
+| Ветка / проверенная база / remote | `feat/dev-01-2-design-tokens` / `2f4e1bb` / `origin` (`akkunov/build-control`) |
+| Блокеры | Для полной карты экранов нужны деревья AUTH Desktop/Mobile и DIR. Независимая визуальная проверка Figma и приёмка токенов владельцем ожидаются. |
+| Следующая по основному маршруту | DEV-01.2b после получения его ТЗ. DEV-01.3 после отдельной приёмки. |
 | Production AT-01–48 | NOT_RUN_APP |
 
 Источник статуса задач — `docs/tasks/registry.json`; доказательства в `docs/reviews/`. Если пакет добавлен в существующую разработку, сверить факты и не сбрасывать актуальный статус. Обновлять только после проверки Git, тестов и решения владельца.

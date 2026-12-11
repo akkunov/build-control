@@ -1,0 +1,36 @@
+{
+  "scopeComplete": true,
+  "documentComplete": false,
+  "realFigmaValidation": "REQUIRES_REVIEW",
+  "roots": [
+    {
+      "id": "39:58269",
+      "name": "DIR-01 · Desktop · v1.0.0",
+      "type": "FRAME"
+    }
+  ],
+  "rootTotal": 1,
+  "visited": 1,
+  "counts": {
+    "assets": 1
+  },
+  "missingCount": 0,
+  "limits": [],
+  "assetBytes": 374727,
+  "elapsedMs": 2432,
+  "instanceLinks": "REQUESTED",
+  "scope": "range",
+  "assetSelectionCount": 1,
+  "uniqueAssetFiles": 1,
+  "rawRecordCounts": {
+    "collections": 0,
+    "variables": 0,
+    "styles": 0,
+    "components": 0,
+    "component-sets": 0,
+    "nodes": 0,
+    "references": 0,
+    "missing": 0
+  },
+  "nativeReadOnly": "NOT_INDEPENDENTLY_VERIFIED"
+}
