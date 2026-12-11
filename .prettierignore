@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+.next/
+dist/
+dist-test/
+.turbo/
+.foundation-cache/
+.foundation-metadata.json
+apps/api/src/generated/
+docs/
+*.md
+SOURCE-HASHES.json
+PACKAGE-VALIDATION.json

@@ -1,0 +1,159 @@
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  realpath,
+  rm,
+  writeFile,
+} from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { freeLoopbackPort, run, runPnpm, startServer } from "./process.mjs";
+
+const suffix = randomBytes(8).toString("hex");
+const database = `foundation_test_${suffix}`;
+const migrationPassword = randomBytes(24).toString("hex");
+const runtimePassword = randomBytes(24).toString("hex");
+const pgPort = await freeLoopbackPort();
+const apiPort = await freeLoopbackPort();
+const health = `http://127.0.0.1:${apiPort}/api/v1/health`;
+const databaseUrl = (user, password) =>
+  `postgresql://${user}:${password}@127.0.0.1:${pgPort}/${database}`;
+
+const env = {
+  ...process.env,
+  POSTGRES_DB: database,
+  POSTGRES_PORT: String(pgPort),
+  POSTGRES_MIGRATION_PASSWORD: migrationPassword,
+  POSTGRES_RUNTIME_PASSWORD: runtimePassword,
+  MIGRATION_DATABASE_URL: databaseUrl("foundation_migrate", migrationPassword),
+  DATABASE_URL: databaseUrl("foundation_runtime", runtimePassword),
+  FOUNDATION_TEST_DATABASE: database,
+  API_HOST: "127.0.0.1",
+  API_PORT: String(apiPort),
+};
+
+let cleanupDatabase;
+let stopDatabase;
+async function startDocker() {
+  const project = `foundation-test-${suffix}`;
+  const compose = (args) =>
+    run("docker", ["compose", "--project-name", project, ...args], { env });
+  await compose(["config", "--quiet"]);
+  cleanupDatabase = () => compose(["down", "--volumes"]);
+  await compose(["up", "-d", "--wait"]);
+  stopDatabase = () => compose(["stop", "postgres"]);
+}
+
+async function startNative(binDirectory) {
+  const cache = join(await realpath("."), ".foundation-cache");
+  await mkdir(cache, { recursive: true });
+  assert.equal(await realpath(cache), cache);
+  const directory = await mkdtemp(join(cache, "pg-test-"));
+  const data = join(directory, "data");
+  const passwordFile = join(directory, "password");
+  const executable = (name) =>
+    join(binDirectory, process.platform === "win32" ? `${name}.exe` : name);
+  const pgCtl = (args) =>
+    run(executable("pg_ctl"), ["-D", data, ...args], { env });
+  let running = false;
+
+  stopDatabase = async () => {
+    if (running) {
+      await pgCtl(["-w", "-m", "immediate", "stop"]);
+      running = false;
+    }
+  };
+  cleanupDatabase = async () => {
+    await stopDatabase();
+    assert.equal(dirname(await realpath(directory)), cache);
+    await rm(directory, { recursive: true, force: true });
+  };
+  await writeFile(passwordFile, migrationPassword, { mode: 0o600 });
+  await run(
+    executable("initdb"),
+    [
+      "-D",
+      data,
+      "-U",
+      "foundation_migrate",
+      "--auth=scram-sha-256",
+      "--encoding=UTF8",
+      "--no-locale",
+      `--pwfile=${passwordFile}`,
+    ],
+    { env },
+  );
+  await rm(passwordFile);
+  await pgCtl([
+    "-w",
+    "-l",
+    join(directory, "postgres.log"),
+    "-o",
+    `-h 127.0.0.1 -p ${pgPort}`,
+    "start",
+  ]);
+  running = true;
+
+  const psql = (db, input) =>
+    run(
+      executable("psql"),
+      [
+        "-X",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-h",
+        "127.0.0.1",
+        "-p",
+        String(pgPort),
+        "-U",
+        "foundation_migrate",
+        "-d",
+        db,
+      ],
+      { env: { ...env, PGPASSWORD: migrationPassword }, input },
+    );
+  await psql("postgres", `CREATE DATABASE "${database}";\n`);
+  await psql(database, await readFile("infra/postgres/10-runtime.sql", "utf8"));
+}
+
+async function check(path, code, status) {
+  const response = await fetch(`${health}/${path}`, {
+    signal: AbortSignal.timeout(3500),
+  });
+  assert.equal(response.status, code);
+  const body = await response.json();
+  assert.match(body.correlationId, /^[a-f0-9-]{36}$/);
+  assert.deepEqual(body, { status, correlationId: body.correlationId });
+  console.log(`GET /api/v1/health/${path}: ${code}`);
+}
+
+let stopApi;
+try {
+  if (process.env.FOUNDATION_PG_BIN)
+    await startNative(resolve(process.env.FOUNDATION_PG_BIN));
+  else await startDocker();
+
+  await runPnpm(["db:migrate:deploy"], { env });
+  await runPnpm(["db:migrate:deploy"], { env });
+  await runPnpm(["--filter", "@build-control/api", "test:db"], { env });
+
+  stopApi = await startServer(
+    ["dist/bootstrap/main.js"],
+    env,
+    `${health}/live`,
+    "apps/api",
+  );
+  await check("live", 200, "ok");
+  await check("ready", 200, "ok");
+  await stopDatabase();
+  await check("ready", 503, "unavailable");
+  await check("live", 200, "ok");
+} finally {
+  try {
+    await stopApi?.();
+  } finally {
+    await cleanupDatabase?.();
+  }
+}
