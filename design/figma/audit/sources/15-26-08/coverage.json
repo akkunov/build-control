@@ -1,0 +1,177 @@
+{
+  "scopeComplete": false,
+  "documentComplete": false,
+  "realFigmaValidation": "REQUIRES_REVIEW",
+  "roots": [
+    {
+      "id": "8:191",
+      "name": "DS-01 / DS-02 · Review",
+      "type": "FRAME"
+    },
+    {
+      "id": "8:320",
+      "name": "DS-03 · Layout & spacing review",
+      "type": "FRAME"
+    },
+    {
+      "id": "8:405",
+      "name": "DS-03 · Desktop content template",
+      "type": "FRAME"
+    },
+    {
+      "id": "8:406",
+      "name": "DS-03 · Mobile content template",
+      "type": "FRAME"
+    },
+    {
+      "id": "8:407",
+      "name": "DS-03 · Tablet content template",
+      "type": "FRAME"
+    },
+    {
+      "id": "8:408",
+      "name": "DS-04 · Lucide icon library",
+      "type": "FRAME"
+    },
+    {
+      "id": "8:3025",
+      "name": "DS-05 · UI Controls · v1.0.0",
+      "type": "FRAME"
+    },
+    {
+      "id": "8:9308",
+      "name": "DS-05 · Review · v1.0.0",
+      "type": "FRAME"
+    },
+    {
+      "id": "8:11531",
+      "name": "DS-06 · Data Display · v1.0.0",
+      "type": "FRAME"
+    },
+    {
+      "id": "8:17874",
+      "name": "DS-06 · Review · v1.0.0",
+      "type": "FRAME"
+    },
+    {
+      "id": "8:21013",
+      "name": "DS-07 · Modals & Overlays · v1.0.0",
+      "type": "FRAME"
+    },
+    {
+      "id": "8:27076",
+      "name": "DS-07 · Review · v1.0.0",
+      "type": "FRAME"
+    },
+    {
+      "id": "8:30402",
+      "name": "Review / Backdrop",
+      "type": "FRAME"
+    },
+    {
+      "id": "9:30420",
+      "name": "DS-08 · Navigation & Application Shell · v1.0.1",
+      "type": "FRAME"
+    },
+    {
+      "id": "9:45531",
+      "name": "DS-08 · Review · v1.0.1",
+      "type": "FRAME"
+    },
+    {
+      "id": "9:50171",
+      "name": "DS-09 · System States & Feedback · v1.0.0",
+      "type": "FRAME"
+    },
+    {
+      "id": "9:56716",
+      "name": "DS-09 · Review · v1.0.0",
+      "type": "FRAME"
+    },
+    {
+      "id": "2001:35441",
+      "name": "AUTH-01 · Login Form · v1.1.0 RU-only",
+      "type": "FRAME"
+    },
+    {
+      "id": "2001:35878",
+      "name": "AUTH-02 · Login States · v1.1.0 RU-only",
+      "type": "FRAME"
+    },
+    {
+      "id": "2001:39397",
+      "name": "AUTH-03 · Access Denied · v1.1.0 RU-only",
+      "type": "FRAME"
+    }
+  ],
+  "rootTotal": 43,
+  "visited": 3000,
+  "counts": {
+    "nodes": 2647,
+    "components": 342,
+    "component-sets": 11
+  },
+  "missingCount": 336,
+  "limits": [
+    {
+      "kind": "root-range",
+      "offset": 0,
+      "exported": 20,
+      "total": 43
+    },
+    {
+      "kind": "node-limit",
+      "max": 3000,
+      "pendingStack": [
+        "2001:39397",
+        "2001:35878",
+        "2001:35441",
+        "9:56716",
+        "9:50171",
+        "9:45531",
+        "9:30420",
+        "8:30402",
+        "8:27076",
+        "8:21013",
+        "8:17874",
+        "8:11531",
+        "8:9308",
+        "8:9004",
+        "8:8066",
+        "8:7128",
+        "8:6984",
+        "8:6858",
+        "8:6604",
+        "8:6222",
+        "8:5916",
+        "8:5784",
+        "8:5440",
+        "8:5086",
+        "8:4642",
+        "8:4504",
+        "8:4294",
+        "8:4284",
+        "8:4169",
+        "8:4164",
+        "I8:4160;8:1016"
+      ]
+    }
+  ],
+  "assetBytes": 0,
+  "elapsedMs": 14653,
+  "instanceLinks": "REQUESTED",
+  "scope": "range",
+  "assetSelectionCount": 0,
+  "uniqueAssetFiles": 0,
+  "rawRecordCounts": {
+    "collections": 0,
+    "variables": 0,
+    "styles": 0,
+    "components": 342,
+    "component-sets": 11,
+    "nodes": 2647,
+    "references": 136,
+    "missing": 336
+  },
+  "nativeReadOnly": "NOT_INDEPENDENTLY_VERIFIED"
+}

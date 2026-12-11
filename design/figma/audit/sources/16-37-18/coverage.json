@@ -1,0 +1,47 @@
+{
+  "scopeComplete": true,
+  "documentComplete": false,
+  "realFigmaValidation": "REQUIRES_REVIEW",
+  "roots": [
+    {
+      "id": "8:21013",
+      "name": "DS-07 · Modals & Overlays · v1.0.0",
+      "type": "FRAME"
+    }
+  ],
+  "rootTotal": 43,
+  "visited": 4835,
+  "counts": {
+    "nodes": 4609,
+    "component-sets": 30,
+    "components": 196
+  },
+  "missingCount": 163,
+  "limits": [
+    {
+      "kind": "root-range",
+      "offset": 10,
+      "exported": 1,
+      "total": 43
+    }
+  ],
+  "assetBytes": 0,
+  "assetTargetCount": null,
+  "iconDiscovery": null,
+  "elapsedMs": 26491,
+  "instanceLinks": "REQUESTED",
+  "scope": "range",
+  "assetSelectionCount": 0,
+  "uniqueAssetFiles": 0,
+  "rawRecordCounts": {
+    "collections": 0,
+    "variables": 0,
+    "styles": 0,
+    "components": 196,
+    "component-sets": 30,
+    "nodes": 4609,
+    "references": 203,
+    "missing": 163
+  },
+  "nativeReadOnly": "NOT_INDEPENDENTLY_VERIFIED"
+}

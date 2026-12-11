@@ -1,0 +1,52 @@
+{
+  "scopeComplete": true,
+  "documentComplete": false,
+  "realFigmaValidation": "REQUIRES_REVIEW",
+  "roots": [
+    {
+      "id": "2001:39397",
+      "name": "AUTH-03 · Access Denied · v1.1.0 RU-only",
+      "type": "FRAME"
+    },
+    {
+      "id": "2001:39602",
+      "name": "AUTH-04 · Offline & Sync Queue · v1.1.0 RU-only",
+      "type": "FRAME"
+    }
+  ],
+  "rootTotal": 43,
+  "visited": 2012,
+  "counts": {
+    "nodes": 1966,
+    "component-sets": 6,
+    "components": 40
+  },
+  "missingCount": 138,
+  "limits": [
+    {
+      "kind": "root-range",
+      "offset": 19,
+      "exported": 2,
+      "total": 43
+    }
+  ],
+  "assetBytes": 0,
+  "assetTargetCount": null,
+  "iconDiscovery": null,
+  "elapsedMs": 13708,
+  "instanceLinks": "REQUESTED",
+  "scope": "range",
+  "assetSelectionCount": 0,
+  "uniqueAssetFiles": 0,
+  "rawRecordCounts": {
+    "collections": 0,
+    "variables": 0,
+    "styles": 0,
+    "components": 40,
+    "component-sets": 6,
+    "nodes": 1966,
+    "references": 138,
+    "missing": 138
+  },
+  "nativeReadOnly": "NOT_INDEPENDENTLY_VERIFIED"
+}

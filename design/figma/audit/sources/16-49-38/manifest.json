@@ -1,0 +1,45 @@
+{
+  "schema": "bc-dev-01.1-raw-fast-v1",
+  "exporterVersion": "1.0.0",
+  "generatedAt": "2026-12-11T16:49:38.029Z",
+  "sourceLabel": "BUILD CONTROL — Modern Enterprise UI/UX v1.0",
+  "document": {
+    "name": "BUILD CONTROL — Modern Enterprise UI/UX v1.0",
+    "id": "0:0",
+    "fileKey": null,
+    "currentPageId": "1:161",
+    "pages": [
+      {
+        "id": "0:1",
+        "name": "00 · Design system"
+      },
+      {
+        "id": "1:160",
+        "name": "01 · Desktop"
+      },
+      {
+        "id": "1:161",
+        "name": "02 · Mobile"
+      }
+    ]
+  },
+  "request": {
+    "mode": "png",
+    "sourceLabel": "BUILD CONTROL — Modern Enterprise UI/UX v1.0",
+    "pageId": "1:161",
+    "scope": "range",
+    "offset": 0,
+    "rootLimit": 20,
+    "maxNodes": 3000,
+    "resolveInstances": true
+  },
+  "coverageStatus": "STAGE_EXTRACTED_REVIEW_REQUIRED",
+  "notes": [
+    "One stage only; file-wide coverage is not claimed.",
+    "Source IDs are scoped to sourceLabel; fileKey may be unavailable.",
+    "Raw values, aliases and mixed values preserved.",
+    "No import of remote libraries.",
+    "NOT_IN_STAGE references require cross-stage reconciliation.",
+    "No SHA-256 self-hash of checksums.json."
+  ]
+}

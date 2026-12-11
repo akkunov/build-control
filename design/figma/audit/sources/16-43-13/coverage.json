@@ -1,0 +1,47 @@
+{
+  "scopeComplete": true,
+  "documentComplete": false,
+  "realFigmaValidation": "REQUIRES_REVIEW",
+  "roots": [
+    {
+      "id": "9:50171",
+      "name": "DS-09 · System States & Feedback · v1.0.0",
+      "type": "FRAME"
+    }
+  ],
+  "rootTotal": 43,
+  "visited": 5259,
+  "counts": {
+    "nodes": 4953,
+    "component-sets": 34,
+    "components": 272
+  },
+  "missingCount": 94,
+  "limits": [
+    {
+      "kind": "root-range",
+      "offset": 15,
+      "exported": 1,
+      "total": 43
+    }
+  ],
+  "assetBytes": 0,
+  "assetTargetCount": null,
+  "iconDiscovery": null,
+  "elapsedMs": 28076,
+  "instanceLinks": "REQUESTED",
+  "scope": "range",
+  "assetSelectionCount": 0,
+  "uniqueAssetFiles": 0,
+  "rawRecordCounts": {
+    "collections": 0,
+    "variables": 0,
+    "styles": 0,
+    "components": 272,
+    "component-sets": 34,
+    "nodes": 4953,
+    "references": 178,
+    "missing": 94
+  },
+  "nativeReadOnly": "NOT_INDEPENDENTLY_VERIFIED"
+}

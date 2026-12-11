@@ -1,0 +1,47 @@
+{
+  "scopeComplete": true,
+  "documentComplete": false,
+  "realFigmaValidation": "REQUIRES_REVIEW",
+  "roots": [
+    {
+      "id": "8:3025",
+      "name": "DS-05 · UI Controls · v1.0.0",
+      "type": "FRAME"
+    }
+  ],
+  "rootTotal": 43,
+  "visited": 5857,
+  "counts": {
+    "nodes": 5199,
+    "component-sets": 38,
+    "components": 620
+  },
+  "missingCount": 88,
+  "limits": [
+    {
+      "kind": "root-range",
+      "offset": 6,
+      "exported": 1,
+      "total": 43
+    }
+  ],
+  "assetBytes": 0,
+  "assetTargetCount": null,
+  "iconDiscovery": null,
+  "elapsedMs": 30635,
+  "instanceLinks": "REQUESTED",
+  "scope": "range",
+  "assetSelectionCount": 0,
+  "uniqueAssetFiles": 0,
+  "rawRecordCounts": {
+    "collections": 0,
+    "variables": 0,
+    "styles": 0,
+    "components": 620,
+    "component-sets": 38,
+    "nodes": 5199,
+    "references": 90,
+    "missing": 88
+  },
+  "nativeReadOnly": "NOT_INDEPENDENTLY_VERIFIED"
+}

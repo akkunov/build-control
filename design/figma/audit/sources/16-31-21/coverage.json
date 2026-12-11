@@ -1,0 +1,52 @@
+{
+  "scopeComplete": true,
+  "documentComplete": false,
+  "realFigmaValidation": "REQUIRES_REVIEW",
+  "roots": [
+    {
+      "id": "2001:35441",
+      "name": "AUTH-01 · Login Form · v1.1.0 RU-only",
+      "type": "FRAME"
+    },
+    {
+      "id": "2001:35878",
+      "name": "AUTH-02 · Login States · v1.1.0 RU-only",
+      "type": "FRAME"
+    }
+  ],
+  "rootTotal": 43,
+  "visited": 1180,
+  "counts": {
+    "nodes": 1142,
+    "component-sets": 6,
+    "components": 32
+  },
+  "missingCount": 108,
+  "limits": [
+    {
+      "kind": "root-range",
+      "offset": 17,
+      "exported": 2,
+      "total": 43
+    }
+  ],
+  "assetBytes": 0,
+  "assetTargetCount": null,
+  "iconDiscovery": null,
+  "elapsedMs": 6080,
+  "instanceLinks": "REQUESTED",
+  "scope": "range",
+  "assetSelectionCount": 0,
+  "uniqueAssetFiles": 0,
+  "rawRecordCounts": {
+    "collections": 0,
+    "variables": 0,
+    "styles": 0,
+    "components": 32,
+    "component-sets": 6,
+    "nodes": 1142,
+    "references": 108,
+    "missing": 108
+  },
+  "nativeReadOnly": "NOT_INDEPENDENTLY_VERIFIED"
+}

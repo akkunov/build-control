@@ -22,7 +22,7 @@
       "acceptance": [],
       "deliverable": "Offline Figma exporter: variables, aliases, modes, style IDs, component properties, SVG and selected PNG",
       "gate": "No mutation, hashes, coverage, missing resources explicit",
-      "status": "TODO"
+      "status": "BLOCKED"
     },
     {
       "id": "DEV-01.2",
@@ -34,13 +34,24 @@
       "acceptance": [],
       "deliverable": "Raw design export + normalized schema, token graph validator, screen-to-route map",
       "gate": "Aliases resolve, both themes, no invented tokens, owner visual source approval",
-      "status": "TODO"
+      "status": "IN_REVIEW"
+    },
+    {
+      "id": "DEV-01.2b",
+      "title": "Internationalization Architecture",
+      "depends_on": ["DEV-01.2"],
+      "ops": [],
+      "acceptance": [],
+      "deliverable": "Typed RU/KY dictionaries, Intl formatters, SSR, locale persistence, backend code contract",
+      "gate": "docs/specifications/DEV-01.2b.md §11",
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-02.1",
       "title": "Tokens и typography",
       "depends_on": [
-        "DEV-01.2"
+        "DEV-01.2",
+        "DEV-01.2b"
       ],
       "ops": [],
       "acceptance": [

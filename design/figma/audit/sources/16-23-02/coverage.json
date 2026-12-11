@@ -1,0 +1,53 @@
+{
+  "scopeComplete": true,
+  "documentComplete": false,
+  "realFigmaValidation": "REQUIRES_REVIEW",
+  "roots": [
+    {
+      "id": "2001:35560",
+      "name": "AUTH-01 · Desktop · v1.1.0 RU-only",
+      "type": "FRAME"
+    },
+    {
+      "id": "2001:36939",
+      "name": "AUTH-02 · Desktop · v1.1.0 RU-only",
+      "type": "FRAME"
+    },
+    {
+      "id": "2001:39464",
+      "name": "AUTH-03 · Desktop · v1.1.0 RU-only",
+      "type": "FRAME"
+    },
+    {
+      "id": "2001:41547",
+      "name": "AUTH-04 · Desktop · v1.1.0 RU-only",
+      "type": "FRAME"
+    }
+  ],
+  "rootTotal": 4,
+  "visited": 4,
+  "counts": {
+    "assets": 4
+  },
+  "missingCount": 0,
+  "limits": [],
+  "assetBytes": 1682314,
+  "assetTargetCount": 4,
+  "iconDiscovery": null,
+  "elapsedMs": 14719,
+  "instanceLinks": "NOT_REQUESTED",
+  "scope": "selection",
+  "assetSelectionCount": 4,
+  "uniqueAssetFiles": 4,
+  "rawRecordCounts": {
+    "collections": 0,
+    "variables": 0,
+    "styles": 0,
+    "components": 0,
+    "component-sets": 0,
+    "nodes": 0,
+    "references": 0,
+    "missing": 0
+  },
+  "nativeReadOnly": "NOT_INDEPENDENTLY_VERIFIED"
+}
