@@ -24,8 +24,8 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
 
   const version = await owner.prisma.$queryRaw<
     { version: string }[]
-  >`SHOW server_version`;
-  assert.match(version[0]?.version ?? "", /^18\.7\b/);
+  >`SELECT current_setting('server_version_num') AS version`;
+  assert.deepEqual(version, [{ version: "180007" }]);
   const migrations = await owner.prisma.$queryRaw<
     { migration_name: string; finished: boolean }[]
   >`
@@ -58,8 +58,11 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
   );
   await assert.rejects(
     runtime.prisma.foundationProbe.create({ data: { id } }),
-    {
-      code: "P1010",
-    },
+    (error: unknown) =>
+      error instanceof Error &&
+      typeof error.cause === "object" &&
+      error.cause !== null &&
+      "originalCode" in error.cause &&
+      error.cause.originalCode === "42501",
   );
 });
