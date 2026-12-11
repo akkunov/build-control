@@ -10,9 +10,9 @@
 | Активный scope | DIR / ENG / BRG / WH, RU/KY приложение, RU-only новые Figma; Light/Dark, responsive |
 | Финансы | PAUSED, никаких денежных эффектов |
 | Последняя принятая DEV-задача | Нет доказательств |
-| Текущая | DEV-00.1 BLOCKED. Чистая установка, статические проверки, сборка, web smoke, миграции, rollback и API health на PostgreSQL 18.7 пройдены. [Отчёт](reviews/DEV-00.1.md) |
-| Ветка / проверенный коммит каркаса / remote | `feat/dev-00-1-foundation` / `4ff79ba` / `origin` (`akkunov/build-control`) |
-| Блокеры | Повторный CI после исправления интеграционного теста и PR. Предыдущий Linux CI запустил PostgreSQL и подтвердил первичную и повторную миграции. |
+| Текущая | DEV-00.1 IN_REVIEW. Проверки Windows и Linux CI пройдены, включая PostgreSQL 18.7, миграции, rollback и HTTP smoke. [Отчёт](reviews/DEV-00.1.md), [PR №1](https://github.com/akkunov/build-control/pull/1) |
+| Ветка / проверенный коммит реализации / remote | `feat/dev-00-1-foundation` / `9afd62e` / `origin` (`akkunov/build-control`) |
+| Блокеры | Для перехода к DEV-01.1 ожидается приёмка DEV-00.1 владельцем. |
 | Следующая по основному маршруту | DEV-01.1 после принятия DEV-00.1 |
 | Production AT-01–48 | NOT_RUN_APP |
 

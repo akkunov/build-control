@@ -10,7 +10,7 @@
       "acceptance": [],
       "deliverable": "Версии exact, web/API, pnpm/Turbo, PostgreSQL/Prisma, CI, README",
       "gate": "Чистый install; API+web health; реальная DB, rollback; lint/typecheck/test/build; PR",
-      "status": "BLOCKED"
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-01.1",

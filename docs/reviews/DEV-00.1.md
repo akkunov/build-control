@@ -1,7 +1,7 @@
 # DEV-00.1 — проверка foundation
 
-- Статус: BLOCKED до успешного GitHub Actions на исправлении и открытия PR. Приёмка владельцем ожидается.
-- Ветка `feat/dev-00-1-foundation`, база `864d519dd0bc22f17215bef59fc90a41cb3247c9`, проверенный исходный коммит каркаса `4ff79baddcf9cce894b1b6b9411d48cccccd2f0e`.
+- Статус: IN_REVIEW. Приёмка владельцем ожидается. [PR №1](https://github.com/akkunov/build-control/pull/1).
+- Ветка `feat/dev-00-1-foundation`, база `864d519dd0bc22f17215bef59fc90a41cb3247c9`, проверенный коммит реализации `9afd62ef2040b5dfb0f418e7e579de87b988e312`.
 - Объём: pnpm/Turbo workspace, диагностическая страница Next.js, health/OpenAPI NestJS, PostgreSQL/Prisma, миграция `foundation_probe`, CI и README. Исправление проверки версии PostgreSQL находится в `apps/api/test/postgres.integration.ts`.
 - Зависимостей в реестре нет. Для DEV-00.1 отдельных OPS/AT нет. Production AT-01–48 имеют статус `NOT_RUN_APP`.
 
@@ -14,13 +14,13 @@
 | F-05 | live/ready на реальной БД, 503 при остановке, live 200 | `pnpm test:integration` на Windows с PostgreSQL 18.7. До остановки БД live 200 и ready 200. После остановки ready 503 в пределах таймаута теста 3,5 с и live 200. | 0 / PASS |
 | F-06 | Реальный rollback и проверка прав | `pnpm test:integration` подтвердил одну завершённую миграцию, отсутствие строки после исключения внутри транзакции и запрет записи для `foundation_runtime` (`42501`). Временный кластер остановлен и удалён. | 0 / PASS |
 | F-07 | Production HTTP и отсутствие утечки | `pnpm test:smoke` на Windows. Next `/` и `/health` вернули 200. Русский заголовок присутствует в HTML, маркер серверных переменных отсутствует. | 0 / PASS |
-| F-08 | CI и PR | [GitHub Actions, push исходного коммита](https://github.com/akkunov/build-control/actions/runs/48768819046). Job прошёл frozen install, аудит, Gitleaks, генерацию, статические проверки, тесты, сборку, Compose и миграции. Проверка версии в интеграции упала, следующий шаг веб-smoke пропущен. | FAIL / исправление ожидает повторного CI |
+| F-08 | CI и PR | Повторный GitHub Actions на `9afd62e` прошёл frozen install, аудит, Gitleaks, генерацию, статические проверки, тесты, сборку, Compose, интеграцию PostgreSQL/API и web smoke. Открыт PR в `main` от базового коммита `864d519`. [Успешный push CI](https://github.com/akkunov/build-control/actions/runs/48771494285), [PR №1](https://github.com/akkunov/build-control/pull/1). | 0 / PASS |
 | F-09 | Хеши оригиналов, границы scope | `node scripts/check-sources.mjs` в `pnpm test` подтвердил все пять SHA-256 из `SOURCE-HASHES.json`. Единственная прикладная миграция создаёт инфраструктурную пробную таблицу. API ограничен health/OpenAPI, веб содержит диагностическую страницу. | 0 / PASS |
 | F-10 | Инструкции, отчёт и Git | Команды сверены с README, отчёт и статус подготовлены, `git diff --check` выполнен для исходного коммита и исправления. | 0 / PASS |
 
 ## Ошибки интеграционного теста
 
-- В Linux CI `SHOW server_version` вернул поле `server_version`, а тест читал `version`. Запрос теперь возвращает `current_setting('server_version_num') AS version`, а проверка требует точное значение `180007`.
+- В Linux CI `SHOW server_version` вернул поле `server_version`, а тест читал `version`. Запрос теперь возвращает `current_setting('server_version_num') AS version`, а проверка требует точное значение `180007`. [Исходный запуск `4ff79ba`](https://github.com/akkunov/build-control/actions/runs/48768819046).
 - В Windows после этой правки тест дошёл до проверки записи от runtime-роли. Драйвер вернул отказ PostgreSQL `42501` в `cause.originalCode`. Проверка теперь требует этот SQLSTATE. Запрос по-прежнему выполняется через Prisma и ту же runtime-роль.
 
 ## Безопасность и доказательства
