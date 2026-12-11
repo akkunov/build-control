@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Экспорт Design System</title>
+    <style>
+      body {
+        margin: 16px;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: var(--figma-color-text, #171717);
+        background: var(--figma-color-bg, #fff);
+      }
+      fieldset,
+      label,
+      input,
+      textarea,
+      button {
+        margin-block: 4px;
+      }
+      fieldset {
+        min-width: 0;
+      }
+      textarea,
+      input[type="text"] {
+        box-sizing: border-box;
+        width: 100%;
+      }
+      textarea,
+      input,
+      button {
+        font: inherit;
+        color: inherit;
+        background: inherit;
+      }
+      .pages {
+        max-height: 9em;
+        overflow: auto;
+        overflow-wrap: anywhere;
+      }
+      .pages label {
+        display: block;
+      }
+      a {
+        color: var(--figma-color-text-brand, #005ca8);
+      }
+      :focus-visible {
+        outline: 2px solid var(--figma-color-border-brand, #005ca8);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Экспорт Design System</h1>
+    <form>
+      <fieldset id="controls" disabled>
+        <legend>Параметры этапа</legend>
+        <p id="source"></p>
+        <label for="key">Ключ исходного файла</label>
+        <input id="key" type="text" required spellcheck="false" />
+        <fieldset>
+          <legend>Данные</legend>
+          <label
+            ><input id="tokens" type="checkbox" checked /> Переменные, коллекции
+            и стили файла</label
+          >
+          <div id="pages" class="pages"></div>
+        </fieldset>
+        <label for="svg">ID узлов для SVG</label>
+        <textarea
+          id="svg"
+          rows="2"
+          spellcheck="false"
+          aria-describedby="hint"
+        ></textarea>
+        <button id="svg-selection" type="button">
+          Добавить выделение в SVG
+        </button>
+        <br />
+        <label for="png">ID узлов для PNG</label>
+        <textarea
+          id="png"
+          rows="2"
+          spellcheck="false"
+          aria-describedby="hint"
+        ></textarea>
+        <button id="png-selection" type="button">
+          Добавить выделение в PNG
+        </button>
+        <p id="hint">
+          Укажите ID через пробел или запятую либо используйте выделение на
+          холсте.
+        </p>
+        <button type="submit">Экспортировать этап</button>
+      </fieldset>
+    </form>
+    <p id="status" role="status">Читаем сведения об открытом файле…</p>
+    <a id="download" hidden download="figma-export.zip">Скачать ZIP этапа</a>
+    <!-- EXPORTER_SCRIPT -->
+  </body>
+</html>
