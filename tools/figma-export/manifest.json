@@ -1,0 +1,10 @@
+{
+  "name": "Build Control — экспорт Design System",
+  "id": "1618015643389214701",
+  "api": "1.0.0",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "main": "code.js",
+  "ui": "ui.html",
+  "networkAccess": { "allowedDomains": ["none"] }
+}
