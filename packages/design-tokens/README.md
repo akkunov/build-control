@@ -14,7 +14,7 @@
 
 Цвет сериализуется как `color(srgb r g b / a)` с исходной точностью каналов. CSS сохраняет альфу и использует современный синтаксис Color 4. Значения всех 42 FLOAT получают `px` по подтверждённым Figma scopes `GAP`, `CORNER_RADIUS` и `WIDTH_HEIGHT`. Неизвестный или пустой scope FLOAT останавливает генерацию. Текстовые стили остаются в исходных каталогах, включая 29 PAINT и 4 дополнительных TEXT Director.
 
-Для будущих потребителей `tokens.mts` экспортирует типы `DesignToken`, `TokenKey`, `CssProperty` и функцию `tokenVar`, принимающую только известные CSS-свойства. CSS и TS пока не подключены в приложение.
+Пакет `@build-control/design-tokens` экспортирует `tokens`, типы `DesignToken`, `TokenKey`, `CssProperty` и функцию `tokenVar`, принимающую только известные CSS-свойства. Web и Storybook подключают `@build-control/design-tokens/tokens.css` и `@build-control/design-tokens/typography.css`. Подпуть `./typography` предоставляет 34 отображения TEXT с исходными ID, значениями и CSS-классами. Генерация типографики и SVG — `pnpm design:generate`.
 
 ## Команды
 

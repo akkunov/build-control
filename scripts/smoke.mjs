@@ -34,8 +34,12 @@ try {
   assert.equal(page.status, 200);
   assert.match(page.headers.get("content-type") ?? "", /^text\/html/);
   const html = await page.text();
-  assert.match(html, /<html lang="ru-KG">/);
-  assert.match(html, /<main><h1>BUILD CONTROL — основа проекта<\/h1>/);
+  assert.match(html, /<html\b[^>]*\blang="ru-KG"[^>]*>/);
+  assert.match(html, /<html\b[^>]*\bdata-theme-preference="system"[^>]*>/);
+  assert.match(
+    html,
+    /<main\b[^>]*><h1\b[^>]*>BUILD CONTROL — основа проекта<\/h1>/,
+  );
   assert.doesNotMatch(
     html,
     /DATABASE_URL|foundation-server-only-canary|postgres(?:ql)?:\/\//i,
@@ -45,7 +49,7 @@ try {
     signal: AbortSignal.timeout(5000),
   });
   assert.equal(kyrgyz.status, 200);
-  assert.match(await kyrgyz.text(), /<html lang="ky-KG">/);
+  assert.match(await kyrgyz.text(), /<html\b[^>]*\blang="ky-KG"[^>]*>/);
   console.log(
     "Production Next HTTP: / and /health returned 200; Russian heading rendered and no server canary exposed",
   );

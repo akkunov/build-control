@@ -50,19 +50,25 @@ test(
       await page.goto(origin, { waitUntil: "networkidle" });
       assert.equal(await page.locator("html").getAttribute("lang"), "ky-KG");
       const backgrounds = new Map();
+      const languageSelect = page.locator('select:has(option[value="ky"])');
+      const themeSelect = page.locator('select[name="bc-theme"]');
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 900 });
         for (const theme of ["light", "dark"]) {
-          await page.evaluate((value) => {
-            document.documentElement.dataset.theme = value;
-            document.querySelector("select").dataset.stateProbe = "retained";
+          await themeSelect.selectOption(theme);
+          await page.waitForFunction(
+            (value) => document.documentElement.dataset.theme === value,
+            theme,
+          );
+          await languageSelect.evaluate((node) => {
+            node.dataset.stateProbe = "retained";
             window.stateProbe = "retained";
-          }, theme);
+          });
           for (const [language, label, title] of [
             ["ru", "Язык интерфейса", "BUILD CONTROL — основа проекта"],
             ["ky", "Интерфейстин тили", "BUILD CONTROL — долбоордун негизи"],
           ]) {
-            await page.getByRole("combobox").selectOption(language);
+            await languageSelect.selectOption(language);
             await page
               .getByRole("heading", { name: title, exact: true })
               .waitFor();
@@ -88,7 +94,8 @@ test(
               theme: document.documentElement.dataset.theme,
               background: getComputedStyle(document.body).backgroundColor,
               width: document.documentElement.scrollWidth,
-              field: document.querySelector("select").dataset.stateProbe,
+              field: document.querySelector('select:has(option[value="ky"])')
+                .dataset.stateProbe,
               window: window.stateProbe,
             }));
             assert.equal(state.lang, `${language}-KG`);
@@ -137,7 +144,7 @@ test(
         assert.ok(locales.includes("ru-KG"));
       assert.match(runtime.exact, /9007199254740993[.,]17/);
       assert.deepEqual(errors, []);
-      await page.getByRole("combobox").selectOption("ru");
+      await languageSelect.selectOption("ru");
       await page
         .getByRole("heading", { name: "BUILD CONTROL — основа проекта" })
         .waitFor();

@@ -1,0 +1,24 @@
+{
+  "name": "@build-control/ui",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./icons": "./src/icons.generated.ts",
+    "./theme": "./src/theme.ts",
+    "./theme-client": "./src/theme-client.ts",
+    "./foundation.css": "./src/foundation.css"
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
