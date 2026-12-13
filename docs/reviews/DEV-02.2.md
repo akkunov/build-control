@@ -10,8 +10,8 @@
 
 | Семейство | Вариантов | Подтверждённая геометрия |
 | --- | ---: | --- |
-| Button | 144 | S/M/L 32/40/48, горизонтальный padding 8/12/12, gap 8, radius 8, иконки 16/20/24, стиль Button |
-| IconButton | 72 | Квадраты 32/40/48, radius 8, иконки 16/20/24 |
+| Button | 144 | S/M/L 32/40/48, горизонтальный padding 8/12/12, gap 8, radius 8, иконки 16/20/20, стиль Button |
+| IconButton | 72 | Квадраты 32/40/48, radius 8, иконки 16/20/20 |
 | Input | 28 | Desktop 320×40 и Mobile 358×48, padding 12, radius 8, border 1/2, Body Default/Mobile и Caption для ошибки |
 | Select | 32 | Те же trigger-метрики, trailing 20 px, панель 320×166 или 358×214, варианты 36/48 px, gap 4 |
 | Checkbox | 48 | Clickable row 40/48, индикатор 20/24, radius 4, Check/Minus 16 |
@@ -35,11 +35,11 @@ Axe-core 4.14.1 закреплён как тестовая зависимост�
 | Браузер Controls | `pnpm test:controls:browser`. 20 комбинаций языка, темы и ширины, активные hover и pressed, loading, native submit/reset, controlled и uncontrolled, поле ошибки, mixed, radio arrows, switch Space, picker, SSR/hydration и Axe |
 | Сборки и окружение | Foundation CI проверяет Prisma generate, Web/API, Storybook, PostgreSQL integration и HTTP smoke. Удалённый результат привязан к SHA в PR |
 
-Локальная статическая сборка показала порядка 14,44 kB JS stories (4,53 kB gzip), 11,51 kB CSS (2,28 kB gzip) и 4,03 kB JS поднабора иконок (1,67 kB gzip), без библиотек headless-компонентов. Полный каталог иконок загружается через отдельную story-галерею. Это размеры Storybook chunks, без измерения production web bundle.
+Локальная статическая сборка показала порядка 14,49 kB JS stories (4,54 kB gzip), 11,75 kB CSS (2,33 kB gzip) и 4,03 kB JS поднабора иконок (1,67 kB gzip). Полный каталог иконок загружается через отдельную story-галерею. Это размеры Storybook chunks, без измерения production web bundle.
 
 ## Визуальный QA
 
-Проверен AUTH-01 Mobile Light/Dark как смежное свидетельство формы, рамки, высоты полей и синей кнопки. Этот PNG не содержит DS-05 матриц. Для полного сравнения нужны read-only PNG следующих семейных фреймов в обеих темах и в Desktop/Mobile там, где есть density: Button `8:3028`, Icon Button `8:4082`, Input `8:4504`, Select `8:5916` включая Open `8:5972`, `8:6042` и соответствующие Dark-варианты, Checkbox `8:6604`, Radio `8:6858`, Switch `8:6984`. По этим кадрам нужно отдельно сверить визуальные состояния Default/Hover/Pressed/Focus/Disabled/Loading и Filled/Error/ReadOnly/Open, где они определены.
+Проверен AUTH-01 Mobile Light/Dark как смежное свидетельство формы, рамки, высоты полей и синей кнопки. Этот PNG не содержит DS-05 матриц. Для полного сравнения нужны read-only PNG следующих семейных фреймов в обеих темах и в Desktop/Mobile там, где есть density: Button `8:3028`, Icon Button `8:4082`, Input `8:4504`, Select `8:5916` включая Open `8:5972` и `8:6042` (Light Desktop/Mobile), `8:6124` и `8:6194` (Dark Desktop/Mobile), Checkbox `8:6604`, Radio `8:6858`, Switch `8:6984`. По этим кадрам нужно отдельно сверить визуальные состояния Default/Hover/Pressed/Focus/Disabled/Loading и Filled/Error/ReadOnly/Open, где они определены.
 
 | Канва | Mobile 390 | Desktop 1440 |
 | --- | --- | --- |

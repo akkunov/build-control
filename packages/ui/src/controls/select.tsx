@@ -113,7 +113,10 @@ export function Select({
             </option>
           ))}
         </select>
-        <span className={styles.fieldIcon}>
+        <span
+          className={styles.fieldIcon}
+          data-alert={Boolean(error) || undefined}
+        >
           <Icon icon={icon_chevron_down} size={20} decorative />
           {(error || readOnly) && (
             <Icon

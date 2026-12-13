@@ -211,6 +211,26 @@ test(
         const form = page.getByTestId("control-form");
         const button = form.getByTestId("loading-target");
         await button.waitFor();
+        for (const [size, expected] of [
+          ["s", "16"],
+          ["m", "20"],
+          ["l", "20"],
+        ]) {
+          const icons = page.locator('[data-matrix-size="' + size + '"] svg');
+          assert.equal(await icons.count(), 3);
+          assert.ok(
+            (
+              await icons.evaluateAll((nodes) =>
+                nodes.map((node) => [
+                  node.getAttribute("width"),
+                  node.getAttribute("height"),
+                ]),
+              )
+            ).every(
+              ([width, height]) => width === expected && height === expected,
+            ),
+          );
+        }
         const color = () =>
           button.evaluate((node) => getComputedStyle(node).backgroundColor);
         const initial = await color();

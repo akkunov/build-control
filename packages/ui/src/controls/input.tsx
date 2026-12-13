@@ -62,7 +62,10 @@ export function Input({
             .join(" ")}
         />
         {icon && (
-          <span className={styles.fieldIcon}>
+          <span
+            className={styles.fieldIcon}
+            data-alert={Boolean(error) || undefined}
+          >
             <Icon icon={icon} size={16} decorative />
           </span>
         )}

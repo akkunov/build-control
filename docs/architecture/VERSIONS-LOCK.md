@@ -40,6 +40,10 @@
 
 При обновлении Prisma проверить фактические зависимости CLI и убрать соответствующие overrides, когда upstream закрепит исправленные стабильные версии.
 
+## DEV-02.2 — Accessibility QA
+
+`axe-core@4.14.1` закреплён после проверки npm 13.12.2026 UTC. Engines — Node >=4, peer-зависимостей нет. Playwright Chromium загружает скрипт axe из devDependency только при тестировании Storybook. Аудит полного lockfile сохранён. [Метаданные npm](https://registry.npmjs.org/axe-core/4.14.1) · [Документация axe-core](https://github.com/dequelabs/axe-core).
+
 ## Источники
 
 - [Node.js 24.24.0](https://nodejs.org/en/blog/release/v24.24.0), [рассмотренный Node.js 26.15.0](https://nodejs.org/en/blog/release/v26.15.0), [pnpm 12.28](https://github.com/pnpm/pnpm/releases/tag/v12.28.0).

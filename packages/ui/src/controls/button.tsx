@@ -5,7 +5,7 @@ import styles from "./controls.module.css";
 
 export type ControlSize = "s" | "m" | "l";
 export type ButtonVariant = "primary" | "secondary" | "destructive" | "ghost";
-const iconSize = { s: 16, m: 20, l: 24 } as const;
+const iconSize = { s: 16, m: 20, l: 20 } as const;
 
 type Common = Omit<ComponentPropsWithRef<"button">, "children"> & {
   size?: ControlSize;

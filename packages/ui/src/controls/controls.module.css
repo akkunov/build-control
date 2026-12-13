@@ -82,6 +82,16 @@
   box-shadow: inset 0 0 0 2px var(--bc-control-focus-on-filled);
 }
 
+.button:is([data-variant="primary"], [data-variant="destructive"]):is(
+    :enabled,
+    [data-loading]
+  )
+  > svg,
+.button:is([data-variant="primary"], [data-variant="destructive"])[data-loading]
+  .loadingIndicator {
+  color: var(--bc-icon-on-action);
+}
+
 .button:disabled {
   cursor: default;
 }
@@ -224,10 +234,10 @@
   align-items: center;
   gap: var(--bc-space-8);
   pointer-events: none;
-  color: var(--bc-text-secondary);
+  color: var(--bc-icon-default);
 }
 
-.fieldControl[data-error] .fieldIcon,
+.fieldIcon[data-alert] > :last-child,
 .error {
   color: var(--bc-feedback-error-text);
 }

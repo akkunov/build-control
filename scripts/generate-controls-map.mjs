@@ -99,7 +99,7 @@ function geometry(node, depth = 0) {
       ),
     ),
   };
-  if (depth < 3 && node.childIds?.length) {
+  if (depth < 5 && node.childIds?.length) {
     layer.children = node.childIds.flatMap((id) => {
       const child = nodesById.get(id);
       if (child) return [geometry(child, depth + 1)];
@@ -130,6 +130,16 @@ for (const set of sets) {
     variantIds.add(componentId);
     const { Size, State, Density, Value } = node.variantProperties;
     assert.ok(Object.hasOwn(states, State), componentId);
+    if (component === "Button" || component === "IconButton") {
+      const icon = nodesById.get(node.childIds[0]);
+      const iconSize = { S: 16, M: 20, L: 20 }[Size];
+      assert.ok(
+        icon?.type === "INSTANCE" &&
+          icon.width === iconSize &&
+          icon.height === iconSize,
+        componentId,
+      );
+    }
     const props = {
       variant: kind,
       size: Size?.toLowerCase(),
