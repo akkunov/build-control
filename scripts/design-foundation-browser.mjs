@@ -277,6 +277,17 @@ test(
             .waitFor();
           assert.equal(await page.locator("main section").count(), 8);
           assert.equal(await page.locator("main section ul").count(), 8);
+          const overflow = await page.evaluate(() =>
+            [...document.querySelectorAll("main, main *")]
+              .filter((node) => node.getBoundingClientRect().right > innerWidth)
+              .map((node) => ({
+                tag: node.tagName,
+                text: node.textContent?.slice(0, 55),
+                right: node.getBoundingClientRect().right,
+              }))
+              .slice(0, 10),
+          );
+          assert.deepEqual(overflow, [], "Theme gallery at " + width + " px");
           assert.ok(
             await page.evaluate(
               () => document.documentElement.scrollWidth <= innerWidth,
