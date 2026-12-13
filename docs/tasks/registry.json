@@ -69,13 +69,24 @@
       ],
       "deliverable": "CSS/TS generation, theme provider, type scale, icons",
       "gate": "Deterministic generation, no unresolved alias, no hardcoded palette outside tokens",
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "DEV-02.1a",
+      "title": "Typography & Local Font Integration",
+      "depends_on": ["DEV-02.1"],
+      "ops": [],
+      "acceptance": ["AT-48"],
+      "deliverable": "Официальный локальный Inter Variable для web и Storybook, лицензия, manifest и проверки глифов",
+      "gate": "docs/specifications/DEV-02.1a.md, полный Foundation CI и приёмка владельца",
       "status": "IN_REVIEW"
     },
     {
       "id": "DEV-02.2",
       "title": "Controls",
       "depends_on": [
-        "DEV-02.1"
+        "DEV-02.1",
+        "DEV-02.1a"
       ],
       "ops": [],
       "acceptance": [

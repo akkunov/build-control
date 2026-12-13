@@ -2,6 +2,7 @@
 .bc-type-auth-caption {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 400;
+  font-optical-sizing: none;
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0px;
@@ -12,6 +13,7 @@
 .bc-type-auth-button {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 600;
+  font-optical-sizing: none;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0px;
@@ -22,6 +24,7 @@
 .bc-type-auth-display-kpi {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 700;
+  font-optical-sizing: none;
   font-size: 32px;
   line-height: 40px;
   letter-spacing: 0px;
@@ -32,6 +35,7 @@
 .bc-type-auth-heading-page {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 700;
+  font-optical-sizing: none;
   font-size: 28px;
   line-height: 36px;
   letter-spacing: 0px;
@@ -42,6 +46,7 @@
 .bc-type-auth-heading-mobile {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 700;
+  font-optical-sizing: none;
   font-size: 24px;
   line-height: 32px;
   letter-spacing: 0px;
@@ -52,6 +57,7 @@
 .bc-type-auth-heading-section {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 600;
+  font-optical-sizing: none;
   font-size: 20px;
   line-height: 28px;
   letter-spacing: 0px;
@@ -62,6 +68,7 @@
 .bc-type-auth-heading-card {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 600;
+  font-optical-sizing: none;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: 0px;
@@ -72,6 +79,7 @@
 .bc-type-auth-body-default {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 400;
+  font-optical-sizing: none;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0px;
@@ -82,6 +90,7 @@
 .bc-type-auth-body-emphasis {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 600;
+  font-optical-sizing: none;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0px;
@@ -92,6 +101,7 @@
 .bc-type-auth-body-mobile {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 400;
+  font-optical-sizing: none;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: 0px;
@@ -102,6 +112,7 @@
 .bc-type-auth-table-body {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 400;
+  font-optical-sizing: none;
   font-size: 13px;
   line-height: 20px;
   letter-spacing: 0px;
@@ -112,6 +123,7 @@
 .bc-type-auth-table-header {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 500;
+  font-optical-sizing: none;
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0px;
@@ -122,6 +134,7 @@
 .bc-type-auth-label-default {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 500;
+  font-optical-sizing: none;
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0px;
@@ -132,6 +145,7 @@
 .bc-type-auth-number-table {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 500;
+  font-optical-sizing: none;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0px;
@@ -142,6 +156,7 @@
 .bc-type-auth-number-balance {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 700;
+  font-optical-sizing: none;
   font-size: 24px;
   line-height: 32px;
   letter-spacing: 0px;
@@ -152,6 +167,7 @@
 .bc-type-director-build-control-heading {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 700;
+  font-optical-sizing: none;
   font-size: 30px;
   line-height: normal;
   letter-spacing: 0em;
@@ -162,6 +178,7 @@
 .bc-type-director-build-control-title {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 600;
+  font-optical-sizing: none;
   font-size: 22px;
   line-height: normal;
   letter-spacing: 0em;
@@ -172,6 +189,7 @@
 .bc-type-director-build-control-body {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 400;
+  font-optical-sizing: none;
   font-size: 14px;
   line-height: normal;
   letter-spacing: 0em;
@@ -182,6 +200,7 @@
 .bc-type-director-build-control-caption {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 500;
+  font-optical-sizing: none;
   font-size: 12px;
   line-height: normal;
   letter-spacing: 0em;
@@ -192,6 +211,7 @@
 .bc-type-director-caption {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 400;
+  font-optical-sizing: none;
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0px;
@@ -202,6 +222,7 @@
 .bc-type-director-button {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 600;
+  font-optical-sizing: none;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0px;
@@ -212,6 +233,7 @@
 .bc-type-director-display-kpi {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 700;
+  font-optical-sizing: none;
   font-size: 32px;
   line-height: 40px;
   letter-spacing: 0px;
@@ -222,6 +244,7 @@
 .bc-type-director-heading-page {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 700;
+  font-optical-sizing: none;
   font-size: 28px;
   line-height: 36px;
   letter-spacing: 0px;
@@ -232,6 +255,7 @@
 .bc-type-director-heading-mobile {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 700;
+  font-optical-sizing: none;
   font-size: 24px;
   line-height: 32px;
   letter-spacing: 0px;
@@ -242,6 +266,7 @@
 .bc-type-director-heading-section {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 600;
+  font-optical-sizing: none;
   font-size: 20px;
   line-height: 28px;
   letter-spacing: 0px;
@@ -252,6 +277,7 @@
 .bc-type-director-heading-card {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 600;
+  font-optical-sizing: none;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: 0px;
@@ -262,6 +288,7 @@
 .bc-type-director-body-default {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 400;
+  font-optical-sizing: none;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0px;
@@ -272,6 +299,7 @@
 .bc-type-director-body-emphasis {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 600;
+  font-optical-sizing: none;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0px;
@@ -282,6 +310,7 @@
 .bc-type-director-body-mobile {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 400;
+  font-optical-sizing: none;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: 0px;
@@ -292,6 +321,7 @@
 .bc-type-director-table-body {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 400;
+  font-optical-sizing: none;
   font-size: 13px;
   line-height: 20px;
   letter-spacing: 0px;
@@ -302,6 +332,7 @@
 .bc-type-director-table-header {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 500;
+  font-optical-sizing: none;
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0px;
@@ -312,6 +343,7 @@
 .bc-type-director-label-default {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 500;
+  font-optical-sizing: none;
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0px;
@@ -322,6 +354,7 @@
 .bc-type-director-number-table {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 500;
+  font-optical-sizing: none;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0px;
@@ -332,6 +365,7 @@
 .bc-type-director-number-balance {
   font-family: "Inter", system-ui, sans-serif;
   font-weight: 700;
+  font-optical-sizing: none;
   font-size: 24px;
   line-height: 32px;
   letter-spacing: 0px;

@@ -81,6 +81,7 @@ export async function typography() {
           "font-family":
             JSON.stringify(fontName.family) + ", " + displayFontFallback,
           "font-weight": weight,
+          "font-optical-sizing": "none",
           "font-size": number(fontSize) + "px",
           "line-height": length(lineHeight, "line-height"),
           "letter-spacing": length(letterSpacing, "letter-spacing"),

@@ -5,6 +5,7 @@
 - Dependencies: DEV-01.2; проверить принятие в registry и evidence.
 - Deliverable: CSS/TS generation, theme provider, type scale, icons
 - Gate: Deterministic generation, no unresolved alias, no hardcoded palette outside tokens
+- Приёмка владельцем: Storybook 10/10 в реализованном архитектурном объёме. Перед DEV-02.2 действует gate DEV-02.1a.
 - Reasoning (рекомендация): Low/Medium
 
 ## Обязательное чтение

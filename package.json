@@ -18,6 +18,8 @@
     "storybook": "pnpm --filter @build-control/storybook storybook",
     "build:storybook": "pnpm --filter @build-control/storybook build:storybook",
     "test:design:browser": "node --test scripts/design-foundation-browser.mjs",
+    "test:fonts": "node --test scripts/font-integrity.test.mjs",
+    "test:fonts:browser": "node --test scripts/font-browser.mjs",
     "tokens:generate": "node packages/design-tokens/generate.mjs",
     "tokens:check": "node packages/design-tokens/generate.mjs --check",
     "test:tokens": "pnpm tokens:check && node --test packages/design-tokens/test.mjs",

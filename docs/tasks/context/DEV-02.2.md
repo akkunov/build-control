@@ -2,7 +2,7 @@
 
 Компактный контекст; не меняет исходный реестр/ТЗ. Перед реализацией прочитать указанные разделы и при необходимости расширить контекст.
 
-- Dependencies: DEV-02.1; проверить принятие в registry и evidence.
+- Dependencies: DEV-02.1, DEV-02.1a; проверить принятие в registry и evidence.
 - Deliverable: Button/Input/Select/Checkbox/Radio/Switch, Storybook variants
 - Gate: Keyboard, focus, disabled/loading, RU/KY, visual references
 - Reasoning (рекомендация): Low/Medium

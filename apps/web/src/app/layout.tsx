@@ -12,6 +12,7 @@ import { getTranslator } from "@build-control/i18n/messages";
 import { requestLanguage } from "./locale-request";
 import "@build-control/design-tokens/tokens.css";
 import "@build-control/design-tokens/typography.css";
+import "@build-control/design-tokens/fonts.css";
 import "@build-control/ui/foundation.css";
 import "./globals.css";
 
