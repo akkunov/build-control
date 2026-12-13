@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./icons": "./src/icons.generated.ts",
+    "./control-icons": "./src/control-icons.generated.ts",
     "./theme": "./src/theme.ts",
     "./theme-client": "./src/theme-client.ts",
     "./foundation.css": "./src/foundation.css"

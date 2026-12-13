@@ -10,7 +10,7 @@
 | DEV-01.2b | Internationalization Architecture | DEV-01.2 | Типизированные словари RU/KY, Intl, SSR и переключение языка | [Acceptance Gate](../specifications/DEV-01.2b.md#11-acceptance-gate) |
 | DEV-02.1 | Tokens и typography | DEV-01.2, DEV-01.2b | CSS/TS generation, theme provider, type scale, icons | Deterministic generation, no unresolved alias, no hardcoded palette outside tokens |
 | DEV-02.1a | Typography & Local Font Integration | DEV-02.1 | Лицензированный локальный Inter Variable для web и Storybook | OFL, checksum, cmap, Chromium и Foundation CI |
-| DEV-02.2 | Controls | DEV-02.1, DEV-02.1a | Button/Input/Select/Checkbox/Radio/Switch, Storybook variants | Keyboard, focus, disabled/loading, RU/KY, visual references |
+| DEV-02.2 | Controls | DEV-02.1, DEV-02.1a | Button, IconButton, Input, Select, Checkbox, Radio/RadioGroup, Switch, Storybook | Keyboard, focus, disabled/loading, RU/KY, visual references |
 | DEV-02.3 | Data display | DEV-02.2 | Card, Badge, Table, filters, pagination, progress, empty/loading | Responsive 390/1440 and intermediate, visual and a11y |
 | DEV-02.4 | Overlay и feedback | DEV-02.2 | Dialog, drawer, popover, toast, skeleton, errors | Focus trap/restore, escape, no overflow, theme |
 | DEV-02.5 | DS release gate | DEV-02.3, DEV-02.4 | Storybook build, regression baselines, accessible states | Manual visual approval and tests, no fake native PASS |

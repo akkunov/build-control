@@ -13,17 +13,17 @@ export type IconDefinition = {
   }[];
 };
 
-type IconProps = { icon: IconDefinition } & (
+type IconProps = { icon: IconDefinition; size?: 16 | 20 | 24 } & (
   { decorative: true; label?: never } | { decorative?: false; label: string }
 );
 
-export function Icon({ icon, decorative, label }: IconProps) {
+export function Icon({ icon, decorative, label, size = 24 }: IconProps) {
   return (
     <svg
       className={styles.icon}
       viewBox={icon.viewBox}
-      width={24}
-      height={24}
+      width={size}
+      height={size}
       fill="none"
       stroke="currentColor"
       focusable="false"

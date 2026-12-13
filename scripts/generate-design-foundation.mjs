@@ -195,15 +195,28 @@ async function generate() {
     new Set(glyphs.map(({ name }) => identifier(name))).size,
     glyphs.length,
   );
+  const controlIcons = new Set([
+    "check",
+    "chevron-down",
+    "circle-alert",
+    "copy",
+    "download",
+    "loader-circle",
+    "lock",
+    "minus",
+    "plus",
+  ]);
+  const controls = glyphs.filter(({ name }) => controlIcons.has(name));
+  assert.equal(controls.length, controlIcons.size);
+  const declaration = (glyph) =>
+    "export const " +
+    identifier(glyph.name) +
+    " = " +
+    JSON.stringify(glyph) +
+    " as const;";
   const registry = glyphs
-    .map(
-      (glyph) =>
-        "export const " +
-        identifier(glyph.name) +
-        " = " +
-        JSON.stringify(glyph) +
-        " as const;",
-    )
+    .filter(({ name }) => !controlIcons.has(name))
+    .map(declaration)
     .join("\n");
   const outputs = [
     [
@@ -231,13 +244,21 @@ async function generate() {
       "css",
     ],
     [
+      "packages/ui/src/control-icons.generated.ts",
+      "// " + banner + "\n" + controls.map(declaration).join("\n"),
+      "typescript",
+    ],
+    [
       "packages/ui/src/icons.generated.ts",
       "// " +
         banner +
         "\nexport const iconNames = " +
         JSON.stringify(glyphs.map(({ name }) => name)) +
         " as const;\n" +
-        registry,
+        registry +
+        "\nexport { " +
+        controls.map(({ name }) => identifier(name)).join(", ") +
+        ' } from "./control-icons.generated";',
       "typescript",
     ],
   ];
