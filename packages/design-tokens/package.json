@@ -9,6 +9,7 @@
     ".": "./tokens.mts",
     "./tokens.css": "./tokens.css",
     "./typography": "./typography.mts",
-    "./typography.css": "./typography.css"
+    "./typography.css": "./typography.css",
+    "./fonts.css": "./fonts/fonts.css"
   }
 }

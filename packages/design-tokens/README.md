@@ -16,6 +16,12 @@
 
 Пакет `@build-control/design-tokens` экспортирует `tokens`, типы `DesignToken`, `TokenKey`, `CssProperty` и функцию `tokenVar`, принимающую только известные CSS-свойства. Web и Storybook подключают `@build-control/design-tokens/tokens.css` и `@build-control/design-tokens/typography.css`. Подпуть `./typography` предоставляет 34 отображения TEXT с исходными ID, значениями и CSS-классами. Генерация типографики и SVG — `pnpm design:generate`.
 
+## Локальная типографика
+
+Подключайте `@build-control/design-tokens/fonts.css` вместе с `typography.css`. Web и Storybook используют официальный неизменённый Inter Variable 4.1 из одного файла. [Manifest](fonts/manifest.json) фиксирует SHA-256, метаданные и provenance. [Лицензия OFL 1.1](fonts/LICENSE.txt) сохраняется в обоих артефактах сборки.
+
+Переменная ось веса покрывает 100–900, подтверждённые стили используют 400/500/600/700. `font-optical-sizing: none` сохраняет default 14 независимо от размера текста, поскольку экспорт Figma не фиксирует эту ось. Системная цепочка нужна для аварийной подстановки. `pnpm test:fonts` проверяет файлы, оси и cmap, `pnpm test:fonts:browser` подтверждает шрифт, который Chromium фактически использует.
+
 ## Команды
 
 - `pnpm tokens:generate` проверяет файлы пакета по SHA-256 и пересобирает CSS и TS.

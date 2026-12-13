@@ -19,6 +19,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 400,
+      "font-optical-sizing": "none",
       "font-size": "12px",
       "line-height": "16px",
       "letter-spacing": "0px",
@@ -45,6 +46,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 600,
+      "font-optical-sizing": "none",
       "font-size": "14px",
       "line-height": "20px",
       "letter-spacing": "0px",
@@ -71,6 +73,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 700,
+      "font-optical-sizing": "none",
       "font-size": "32px",
       "line-height": "40px",
       "letter-spacing": "0px",
@@ -97,6 +100,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 700,
+      "font-optical-sizing": "none",
       "font-size": "28px",
       "line-height": "36px",
       "letter-spacing": "0px",
@@ -123,6 +127,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 700,
+      "font-optical-sizing": "none",
       "font-size": "24px",
       "line-height": "32px",
       "letter-spacing": "0px",
@@ -149,6 +154,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 600,
+      "font-optical-sizing": "none",
       "font-size": "20px",
       "line-height": "28px",
       "letter-spacing": "0px",
@@ -175,6 +181,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 600,
+      "font-optical-sizing": "none",
       "font-size": "16px",
       "line-height": "24px",
       "letter-spacing": "0px",
@@ -201,6 +208,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 400,
+      "font-optical-sizing": "none",
       "font-size": "14px",
       "line-height": "20px",
       "letter-spacing": "0px",
@@ -227,6 +235,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 600,
+      "font-optical-sizing": "none",
       "font-size": "14px",
       "line-height": "20px",
       "letter-spacing": "0px",
@@ -253,6 +262,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 400,
+      "font-optical-sizing": "none",
       "font-size": "16px",
       "line-height": "24px",
       "letter-spacing": "0px",
@@ -279,6 +289,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 400,
+      "font-optical-sizing": "none",
       "font-size": "13px",
       "line-height": "20px",
       "letter-spacing": "0px",
@@ -305,6 +316,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 500,
+      "font-optical-sizing": "none",
       "font-size": "12px",
       "line-height": "16px",
       "letter-spacing": "0px",
@@ -331,6 +343,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 500,
+      "font-optical-sizing": "none",
       "font-size": "12px",
       "line-height": "16px",
       "letter-spacing": "0px",
@@ -357,6 +370,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 500,
+      "font-optical-sizing": "none",
       "font-size": "14px",
       "line-height": "20px",
       "letter-spacing": "0px",
@@ -383,6 +397,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 700,
+      "font-optical-sizing": "none",
       "font-size": "24px",
       "line-height": "32px",
       "letter-spacing": "0px",
@@ -409,6 +424,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 700,
+      "font-optical-sizing": "none",
       "font-size": "30px",
       "line-height": "normal",
       "letter-spacing": "0em",
@@ -435,6 +451,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 600,
+      "font-optical-sizing": "none",
       "font-size": "22px",
       "line-height": "normal",
       "letter-spacing": "0em",
@@ -461,6 +478,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 400,
+      "font-optical-sizing": "none",
       "font-size": "14px",
       "line-height": "normal",
       "letter-spacing": "0em",
@@ -487,6 +505,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 500,
+      "font-optical-sizing": "none",
       "font-size": "12px",
       "line-height": "normal",
       "letter-spacing": "0em",
@@ -513,6 +532,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 400,
+      "font-optical-sizing": "none",
       "font-size": "12px",
       "line-height": "16px",
       "letter-spacing": "0px",
@@ -539,6 +559,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 600,
+      "font-optical-sizing": "none",
       "font-size": "14px",
       "line-height": "20px",
       "letter-spacing": "0px",
@@ -565,6 +586,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 700,
+      "font-optical-sizing": "none",
       "font-size": "32px",
       "line-height": "40px",
       "letter-spacing": "0px",
@@ -591,6 +613,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 700,
+      "font-optical-sizing": "none",
       "font-size": "28px",
       "line-height": "36px",
       "letter-spacing": "0px",
@@ -617,6 +640,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 700,
+      "font-optical-sizing": "none",
       "font-size": "24px",
       "line-height": "32px",
       "letter-spacing": "0px",
@@ -643,6 +667,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 600,
+      "font-optical-sizing": "none",
       "font-size": "20px",
       "line-height": "28px",
       "letter-spacing": "0px",
@@ -669,6 +694,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 600,
+      "font-optical-sizing": "none",
       "font-size": "16px",
       "line-height": "24px",
       "letter-spacing": "0px",
@@ -695,6 +721,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 400,
+      "font-optical-sizing": "none",
       "font-size": "14px",
       "line-height": "20px",
       "letter-spacing": "0px",
@@ -721,6 +748,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 600,
+      "font-optical-sizing": "none",
       "font-size": "14px",
       "line-height": "20px",
       "letter-spacing": "0px",
@@ -747,6 +775,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 400,
+      "font-optical-sizing": "none",
       "font-size": "16px",
       "line-height": "24px",
       "letter-spacing": "0px",
@@ -773,6 +802,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 400,
+      "font-optical-sizing": "none",
       "font-size": "13px",
       "line-height": "20px",
       "letter-spacing": "0px",
@@ -799,6 +829,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 500,
+      "font-optical-sizing": "none",
       "font-size": "12px",
       "line-height": "16px",
       "letter-spacing": "0px",
@@ -825,6 +856,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 500,
+      "font-optical-sizing": "none",
       "font-size": "12px",
       "line-height": "16px",
       "letter-spacing": "0px",
@@ -851,6 +883,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 500,
+      "font-optical-sizing": "none",
       "font-size": "14px",
       "line-height": "20px",
       "letter-spacing": "0px",
@@ -877,6 +910,7 @@ export const typography = [
     css: {
       "font-family": '"Inter", system-ui, sans-serif',
       "font-weight": 700,
+      "font-optical-sizing": "none",
       "font-size": "24px",
       "line-height": "32px",
       "letter-spacing": "0px",

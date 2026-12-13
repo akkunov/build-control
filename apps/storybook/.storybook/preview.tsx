@@ -14,6 +14,7 @@ import {
 import { useDocumentTheme } from "@build-control/ui/theme-client";
 import "@build-control/design-tokens/tokens.css";
 import "@build-control/design-tokens/typography.css";
+import "@build-control/design-tokens/fonts.css";
 import "@build-control/ui/foundation.css";
 
 const translate = await getTranslator("ru", "design");

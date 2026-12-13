@@ -51,6 +51,8 @@ jobs:
         run: pnpm test
       - name: Test design foundation generation and SVG integrity
         run: pnpm test:design
+      - name: Verify local Inter license, OpenType metadata and glyph coverage
+        run: pnpm test:fonts
       - name: Build
         run: pnpm build
       - name: Build static Storybook
@@ -67,3 +69,5 @@ jobs:
         env:
           BC_DESIGN_ARTIFACTS: ${{ runner.temp }}/dev-02-1-screenshots
         run: pnpm test:design:browser
+      - name: Verify actual local Inter glyphs and requests in Chromium
+        run: pnpm test:fonts:browser

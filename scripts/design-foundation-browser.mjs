@@ -222,6 +222,7 @@ test(
               );
               try {
                 await page.locator("main h1").waitFor({ timeout: 10000 });
+                await page.evaluate(() => document.fonts.ready);
               } catch (error) {
                 throw new Error(
                   "Storybook did not render " +
@@ -244,14 +245,19 @@ test(
                 fg: getComputedStyle(document.body).color,
                 bg: getComputedStyle(document.body).backgroundColor,
                 motion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+                interLoaded: [...document.fonts].some(
+                  (face) =>
+                    face.family.replaceAll('"', "") === "Inter" &&
+                    face.status === "loaded",
+                ),
               }));
               assert.equal(result.language, language + "-KG");
               assert.equal(result.theme, theme);
               assert.ok(result.width <= width);
               assert.ok(result.motion);
+              assert.ok(result.interLoaded);
               assert.ok(contrast(result.fg, result.bg) >= 4.5);
               if ([390, 1440].includes(width)) {
-                await page.evaluate(() => document.fonts.ready);
                 await page.screenshot({
                   path: resolve(
                     artifacts,

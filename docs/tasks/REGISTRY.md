@@ -1,6 +1,6 @@
 # Реестр задач DEV-00–12
 
-43 задачи. Все production AT-01–48 открыты. READY_FOR_CODEX — постановка, не выполнение. Зависимости обязательны; следующая задача только после приёмки предшественников. Независимая ветка IAM schema возможна после DEV-00.1, но основной порядок — DS export и UI.
+Актуальный состав и статусы — в [registry.json](registry.json). Все production AT-01–48 открыты. READY_FOR_CODEX — постановка, не выполнение. Зависимости обязательны; следующая задача только после приёмки предшественников. Независимая ветка IAM schema возможна после DEV-00.1, но основной порядок — DS export и UI.
 
 | ID | Задача | Зависимости | Результат | Gate |
 |---|---|---|---|---|
@@ -9,7 +9,8 @@
 | DEV-01.2 | Импорт визуального контракта | DEV-01.1 | Raw design export + normalized schema, token graph validator, screen-to-route map | Aliases resolve, both themes, no invented tokens, owner visual source approval |
 | DEV-01.2b | Internationalization Architecture | DEV-01.2 | Типизированные словари RU/KY, Intl, SSR и переключение языка | [Acceptance Gate](../specifications/DEV-01.2b.md#11-acceptance-gate) |
 | DEV-02.1 | Tokens и typography | DEV-01.2, DEV-01.2b | CSS/TS generation, theme provider, type scale, icons | Deterministic generation, no unresolved alias, no hardcoded palette outside tokens |
-| DEV-02.2 | Controls | DEV-02.1 | Button/Input/Select/Checkbox/Radio/Switch, Storybook variants | Keyboard, focus, disabled/loading, RU/KY, visual references |
+| DEV-02.1a | Typography & Local Font Integration | DEV-02.1 | Лицензированный локальный Inter Variable для web и Storybook | OFL, checksum, cmap, Chromium и Foundation CI |
+| DEV-02.2 | Controls | DEV-02.1, DEV-02.1a | Button/Input/Select/Checkbox/Radio/Switch, Storybook variants | Keyboard, focus, disabled/loading, RU/KY, visual references |
 | DEV-02.3 | Data display | DEV-02.2 | Card, Badge, Table, filters, pagination, progress, empty/loading | Responsive 390/1440 and intermediate, visual and a11y |
 | DEV-02.4 | Overlay и feedback | DEV-02.2 | Dialog, drawer, popover, toast, skeleton, errors | Focus trap/restore, escape, no overflow, theme |
 | DEV-02.5 | DS release gate | DEV-02.3, DEV-02.4 | Storybook build, regression baselines, accessible states | Manual visual approval and tests, no fake native PASS |
