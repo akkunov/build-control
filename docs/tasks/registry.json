@@ -47,6 +47,16 @@
       "status": "IN_REVIEW"
     },
     {
+      "id": "DEV-01.2c",
+      "title": "Security & CI Recovery",
+      "depends_on": ["DEV-01.2b"],
+      "ops": [],
+      "acceptance": [],
+      "deliverable": "Аудит Gitleaks, точечные исторические исключения, свежая проверка LFS, анализ advisories и план консолидации веток",
+      "gate": "docs/specifications/DEV-01.2c.md, удалённый Foundation CI и приёмка владельца",
+      "status": "IN_REVIEW"
+    },
+    {
       "id": "DEV-02.1",
       "title": "Tokens и typography",
       "depends_on": [
