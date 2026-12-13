@@ -34,7 +34,7 @@
       "acceptance": [],
       "deliverable": "Raw design export + normalized schema, token graph validator, screen-to-route map",
       "gate": "Aliases resolve, both themes, no invented tokens, owner visual source approval",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-01.2b",
@@ -44,7 +44,7 @@
       "acceptance": [],
       "deliverable": "Typed RU/KY dictionaries, Intl formatters, SSR, locale persistence, backend code contract",
       "gate": "docs/specifications/DEV-01.2b.md §11",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-01.2c",
@@ -54,7 +54,7 @@
       "acceptance": [],
       "deliverable": "Аудит Gitleaks, точечные исторические исключения, свежая проверка LFS, анализ advisories и план консолидации веток",
       "gate": "docs/specifications/DEV-01.2c.md, удалённый Foundation CI и приёмка владельца",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-02.1",

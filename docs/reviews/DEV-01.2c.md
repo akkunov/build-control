@@ -1,6 +1,6 @@
 # DEV-01.2c — отчёт о проверке
 
-- Статус задачи **IN_REVIEW**. Удалённый Foundation CI для коммита исправления `86d279acfdf62325a412900c5d7f088f77b5b2ef` завершился с `success` и на push, и на PR. Последующий коммит фиксирует результаты в документации. [Push run](https://github.com/akkunov/build-control/actions/runs/49099239497), [PR run](https://github.com/akkunov/build-control/actions/runs/49099261882), [PR №4](https://github.com/akkunov/build-control/pull/4).
+- Статус задачи **ACCEPTED**. Владелец утвердил реализованный архитектурный объём 13.12.2026. Push CI и PR CI прошли на проверенном HEAD `dbfece2be7372158fbd07850b66620f9c5875be2`. PR №4 переведён в Ready for Review и слит merge-коммитом `c5567062b56ca2ee21f74713db22276f3a49c454` с сохранением родителей. [Push run](https://github.com/akkunov/build-control/actions/runs/49099570186), [PR run](https://github.com/akkunov/build-control/actions/runs/49099574880), [PR №4](https://github.com/akkunov/build-control/pull/4), [CI интеграционной ветки](https://github.com/akkunov/build-control/actions/runs/49100470678).
 - Ветка `feat/dev-01-2c-security-ci` создана в чистом клоне от `5af0977b94140efbcb4a746b366e0cffbb416317`, merge PR №3. В исходном рабочем каталоге HEAD `809eed3`, ветка `feat/dev-01-2b-internationalization`, remote `origin` указывает на `akkunov/build-control`.
 - Зависимость — реализованный [DEV-01.2b](DEV-01.2b.md), [PR №3](https://github.com/akkunov/build-control/pull/3). OPS и AT приложения вне области задачи.
 - Пути изменений — `.gitleaksignore`, `.github/workflows/ci.yml`, `scripts/test-gitleaks.sh`, настоящий отчёт, `docs/specifications/DEV-01.2c.md`, `docs/PROJECT-STATE.md`, `docs/tasks/registry.json`.
@@ -27,6 +27,8 @@
 
 В исходном рабочем каталоге `--all` охватывает ещё локальную линию DEV-01.2 до публикации LFS. Получено 10 955 отпечатков, включая 8470 дополнительных из `962c64a`: повтор импорта (2485) и дерево AUTH (5985). Сопоставление полей и точных значений показало, что в дереве повторяются ключи из структурных файлов того же пакета. Хеш восстановленного LFS-объекта дерева подтверждает его тождественность историческому блобу. Локальная линия не входит в чистый клон с GitHub, поэтому дополнительные отпечатки не включены в исключения. Отдельный локальный отчёт — `.foundation-cache/dev-01-2c-all-classified.json`.
 
+При консолидации восстановленный `design/figma/raw/auth/nodes.json` отдельно проверен командой `gitleaks dir --redact=100 --report-format=json --report-path=<local-report> design/figma/raw/auth/nodes.json` (8.30.1). Сканер прочитал 112,61 МБ и вернул 1 с 5979 срабатываниями. Каждое совпало по правилу и строке с ранее проверенным идентификатором в байтово идентичном историческом Git blob. Прямое сканирование файла дало на шесть совпадений меньше сканирования Git patch; все его совпадения входят в уже классифицированный набор. Подтверждённых секретов среди результатов отдельного сканирования — 0. Локальный отчёт без значений — `.foundation-cache/dev-01-2c-lfs-classified.json`. Исключения Gitleaks не расширялись.
+
 ## Dependency security
 
 `pnpm audit --json` и `pnpm audit --dev --json` вернули пять moderate, `pnpm audit --prod --json` — 0. Все пять проходят через `prisma → @prisma/dev`. Полный аудит также показывает peer-цепочку от `@prisma/client`; она помечена development. В production-графе аудит не обнаружил эти пакеты как уязвимые цепочки.
@@ -44,6 +46,8 @@ CI вызывает Prisma generate и миграции на отдельном 
 ## Ветки
 
 `git ls-remote --symref origin HEAD 'refs/heads/*'` подтвердил default `feat/dev-00-1-foundation` на `5af0977` и `main` на `2f4e1bb`. Расхождение `origin/main...origin/HEAD` равно `0 8`; `main` предок default. PR №2 и №3 видны как merge-коммиты актуальной линии. Branch API вернул `protected=false` для обеих веток. Запрос эффективных правил вернул HTTP 403, поэтому их полный состав требует доступа владельца.
+
+До консолидации повторная проверка Branch Protection и Rulesets API вернула HTTP 403 с требованием GitHub Pro для приватного репозитория. После включения подходящего тарифа владелец может в Settings → Branches → Add branch protection rule для точного шаблона `main` включить обязательный PR и обязательную проверку `foundation` приложения GitHub Actions (workflow Foundation CI). Для строгой проверки требуется актуальная база PR. Отключённые разрешения force push и удаления ветки сохраняют историю. [Инструкция GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule).
 
 1. После одобрения исправления и отдельного разрешения на консолидацию сверить refs, защиту и правила обеих веток. Зафиксировать текущие SHA и нужные approvals/status checks.
 2. Провести DEV-01.2c через один PR в текущую интеграционную ветку и проверить CI итогового SHA. Перенести интеграционный tip в `main` через проверяемый PR с сохранением истории. Повторно подтвердить ancestry и отсутствие неожиданной разницы.
