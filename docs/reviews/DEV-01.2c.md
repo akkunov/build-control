@@ -1,6 +1,6 @@
 # DEV-01.2c — отчёт о проверке
 
-- Статус задачи **IN_REVIEW**. Удалённый gate исправленной ветки фиксируется отдельно по SHA запуска.
+- Статус задачи **IN_REVIEW**. Удалённый Foundation CI для коммита исправления `86d279acfdf62325a412900c5d7f088f77b5b2ef` завершился с `success` и на push, и на PR. Последующий коммит фиксирует результаты в документации. [Push run](https://github.com/akkunov/build-control/actions/runs/49099239497), [PR run](https://github.com/akkunov/build-control/actions/runs/49099261882), [PR №4](https://github.com/akkunov/build-control/pull/4).
 - Ветка `feat/dev-01-2c-security-ci` создана в чистом клоне от `5af0977b94140efbcb4a746b366e0cffbb416317`, merge PR №3. В исходном рабочем каталоге HEAD `809eed3`, ветка `feat/dev-01-2b-internationalization`, remote `origin` указывает на `akkunov/build-control`.
 - Зависимость — реализованный [DEV-01.2b](DEV-01.2b.md), [PR №3](https://github.com/akkunov/build-control/pull/3). OPS и AT приложения вне области задачи.
 - Пути изменений — `.gitleaksignore`, `.github/workflows/ci.yml`, `scripts/test-gitleaks.sh`, настоящий отчёт, `docs/specifications/DEV-01.2c.md`, `docs/PROJECT-STATE.md`, `docs/tasks/registry.json`.
@@ -51,6 +51,8 @@ CI вызывает Prisma generate и миграции на отдельном 
 
 ## Проверки
 
+Все этапы ниже подтверждены на Ubuntu 24.04 в [журнале Foundation CI](https://github.com/akkunov/build-control/actions/runs/49099239497/job/151033306957). Дополнительно целостность LFS, все 224 SHA-256, frozen install, аудит и оба сценария Gitleaks проверены локально в чистом клоне. Git подтвердил идентичность манифеста HANDOFF между `77ffdc9` и `5af0977`, а восстановленный файл AUTH совпал с историческим Git blob из `962c64a`. `git diff --check` прошёл.
+
 | Gate | Среда и команда | Результат |
 | --- | --- | --- |
 | Git LFS checkout | Чистый клон с GitHub, checkout с отключёнными локальными hook, `git lfs fsck` | PASS, LFS-объект восстановлен |
@@ -59,5 +61,14 @@ CI вызывает Prisma generate и миграции на отдельном 
 | Dependency audit | `pnpm audit --audit-level high` | PASS, пять moderate |
 | Gitleaks | Полная история GitHub, Gitleaks 8.30.1 и `.gitleaksignore` | PASS, 0 оставшихся совпадений |
 | Тест обнаружения | `bash scripts/test-gitleaks.sh <scanner>` | PASS, один синтетический отпечаток |
-| Prisma generate, format, lint, typecheck, unit, Design Tokens, i18n | Foundation CI исправленной ветки | Ожидает результата workflow |
-| Production build, PostgreSQL integration, HTTP smoke, Chromium RU/KY | Foundation CI исправленной ветки | Ожидает результата workflow |
+| Prisma generate | `pnpm db:generate` | PASS, Prisma Client 7.8.0 |
+| Format check | `pnpm format:check` | PASS |
+| Lint | `pnpm lint` | PASS |
+| Typecheck | `pnpm typecheck` | PASS |
+| Unit и проверка источников | `pnpm test` | PASS, API 2/2, Figma exporter 4/4 |
+| Design Tokens | `pnpm test:tokens` в составе `pnpm test` | PASS, 4/4 и сверка генерации |
+| Internationalization | `pnpm test:i18n` в составе `pnpm test` | PASS, 5/5 |
+| Production build | `pnpm build` | PASS, 2/2 задач сборки |
+| PostgreSQL Integration | `pnpm test:integration` | PASS, миграции, rollback и runtime grants |
+| HTTP smoke | `pnpm test:smoke` | PASS |
+| Playwright Chromium RU/KY | `pnpm test:i18n:browser` | PASS, восемь сочетаний viewport и темы, сохранение выбора после перезапуска |
