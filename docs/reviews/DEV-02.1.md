@@ -1,6 +1,6 @@
 # DEV-02.1 — проверка фундамента Design System
 
-- Статус **IN_REVIEW**. Ветка `feat/dev-02-1-design-system-foundation`, база `aba18a1cd60579b6f9cbacdce539f5fdac5ac52c`. Итоговый SHA и удалённые ссылки фиксируются в PR.
+- Статус **IN_REVIEW**. Ветка `feat/dev-02-1-design-system-foundation`, база `aba18a1cd60579b6f9cbacdce539f5fdac5ac52c`. Проверки реализации прошли на `a991fd3614b11e0f3891f9acabed9e2c2fb044b9`; GitHub отклонил отдельную публикацию PNG из-за исчерпанной квоты артефактов. PNG приложены к отчёту. Итоговые SHA и CI на вкладке Checks. [Draft PR №7](https://github.com/akkunov/build-control/pull/7) · [Первый push CI](https://github.com/akkunov/build-control/actions/runs/49104875367) · [Первый PR CI](https://github.com/akkunov/build-control/actions/runs/49104898571).
 - DEV-00.1 принят владельцем в постановке DEV-01.1. У DEV-01.1 подтверждён `PASS_SCOPED_WITH_LIMITATIONS` для проверенных ресурсов, достаточных для DEV-01.2. Исторические native/visual проверки не получают полного PASS. [DEV-00.1](DEV-00.1.md) · [Аудит HANDOFF](../../design/figma/audit/DEV-01.1-FINAL-QA.json) · [Приёмка DEV-01.2–DEV-01.2c](DEV-01.2c.md).
 - DEV-02.1 следует существующему DAG. AT-48 частично проверен на демонстрационных поверхностях. Production AT-48 сохраняет `NOT_RUN_APP`. Controls, Application Shell, authentication и бизнес-процессы не реализованы в этом пакете.
 
@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
   H[224 файла Figma HANDOFF] --> T[Design tokens и typography]
-  H --> U[Генерируемые определения UI icons]
+  H --> U[UI: тема и определения иконок]
   W[Next.js web] --> T
   W --> U
   S[Storybook] --> T
@@ -43,9 +43,18 @@ Node 24.24.0, pnpm 12.28.0, TypeScript 6.0.3 и React/React DOM 19.3.1 сохр�
 | Типы, формат, lint | `pnpm typecheck`, `pnpm format:check`, `pnpm lint` | Локальные проверки и Foundation CI |
 | Production web/API и Storybook | `pnpm build`, `pnpm build:storybook` | PASS. Известные предупреждения локального изолированного пути Next и размера preview-chunk Storybook |
 | PostgreSQL и HTTP smoke | `pnpm test:integration`, `pnpm test:smoke` | PASS. Реальный PostgreSQL, rollback, grants, 200/503 readiness; web SSR и отсутствие серверного canary |
-| Browser | `pnpm test:i18n:browser`, `pnpm test:design:browser` | Playwright Chromium: RU/KY, Light/Dark, 320/390/768/1024/1440, SSR, сохранение темы, System, фокус, контраст текста на canvas, отсутствие overflow и ошибок. Итоговые прогоны фиксируются по SHA в PR |
+| Browser | `pnpm test:i18n:browser`, `pnpm test:design:browser` | Playwright Chromium: RU/KY, Light/Dark, 320/390/768/1024/1440, SSR, сохранение темы, System, фокус, контраст текста на canvas, отсутствие overflow и ошибок. Проверено управление языком, темой и шириной через панель Storybook. Итоговые прогоны фиксируются по SHA в PR |
 | Gitleaks и удалённый gate | Foundation CI | Сохраняются проверки истории, регрессионный тест и все предыдущие этапы. Итоговый URL фиксируется в PR |
 
 Chromium в Windows сообщает, что `Intl.NumberFormat` не предоставляет `ky-KG`. Storybook получает KGS-пример, сгенерированный из точной строки существующим серверным форматтером Node, как и SSR web. Существующий i18n engine сохранён.
 
-Скриншоты добираются из CI artifact `dev-02-1-storybook` или создаются локально командой `pnpm test:design:browser`. Файлы `{ru,ky}-{light,dark}-{390,1440}.png` показывают статически собранный Storybook. Контраст измерен для демонстрационного текста и фона; контраст будущих состояний контролов относится к DEV-02.2. Независимая визуальная проверка Figma и приёмка владельцем ожидаются.
+## Скриншоты Storybook
+
+| Канва | 390 × 900 | 1440 × 960 |
+|---|---|---|
+| RU Light | [PNG](assets/DEV-02.1/ru-light-390.png) | [PNG](assets/DEV-02.1/ru-light-1440.png) |
+| RU Dark | [PNG](assets/DEV-02.1/ru-dark-390.png) | [PNG](assets/DEV-02.1/ru-dark-1440.png) |
+| KY Light | [PNG](assets/DEV-02.1/ky-light-390.png) | [PNG](assets/DEV-02.1/ky-light-1440.png) |
+| KY Dark | [PNG](assets/DEV-02.1/ky-dark-390.png) | [PNG](assets/DEV-02.1/ky-dark-1440.png) |
+
+Снимки получены локальным Chromium из статической сборки Storybook командой `pnpm test:design:browser`. Контраст измерен для демонстрационного текста и фона. Контраст будущих состояний контролов относится к DEV-02.2. При проверке панели инструментов Storybook Chromium сообщает об устаревшем `position-visibility: anchors-visible` во встроенных стилях менеджера. Проверка игнорирует только это предупреждение внутри менеджера. Независимая визуальная проверка Figma и приёмка владельцем ожидаются.

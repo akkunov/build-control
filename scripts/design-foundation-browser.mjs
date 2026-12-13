@@ -45,8 +45,13 @@ test(
           reducedMotion: "reduce",
         });
         const early = await context.newPage();
-        await early.route("**/_next/**/*.js", (route) => route.abort());
+        let blockedScripts = 0;
+        await early.route("**/_next/**/*.js", (route) => {
+          blockedScripts += 1;
+          return route.abort();
+        });
         await early.goto(url);
+        assert.ok(blockedScripts > 0);
         assert.equal(
           await early.locator("html").getAttribute("data-theme"),
           "dark",
@@ -184,6 +189,18 @@ test(
         const errors = [];
         page.on("pageerror", (error) => errors.push(String(error)));
         page.on("console", (event) => {
+          if (
+            event.type() === "warning" &&
+            new URL(page.url()).searchParams.has("path") &&
+            event
+              .text()
+              .startsWith(
+                "The `position-visibility: anchors-visible` value has been deprecated.",
+              )
+          ) {
+            // Storybook's manager stylesheet uses this deprecated Chromium spelling.
+            return;
+          }
           if (["error", "warning"].includes(event.type()))
             errors.push(event.text());
         });
@@ -294,6 +311,25 @@ test(
             ),
           );
         }
+        await page.goto(
+          base + "/?path=/story/build-control-foundation--localized-typography",
+        );
+        const preview = page.frameLocator("#storybook-preview-iframe");
+        await preview.locator("main h1").waitFor();
+        await page.getByRole("button", { name: "RU RU" }).click();
+        await page.getByText("KY", { exact: true }).click();
+        await preview.locator('html[lang="ky-KG"]').waitFor();
+        await page.getByRole("button", { name: "Системная Системная" }).click();
+        await page.getByText("Тёмная", { exact: true }).click();
+        await preview.locator('html[data-theme="dark"]').waitFor();
+        await page.getByRole("button", { name: "Viewport size" }).click();
+        await page.getByText("390 px", { exact: true }).click();
+        await page.waitForFunction(
+          () =>
+            document
+              .querySelector("#storybook-preview-iframe")
+              ?.getBoundingClientRect().width === 390,
+        );
         assert.deepEqual(errors, []);
       } finally {
         await browser.close();

@@ -67,9 +67,3 @@ jobs:
         env:
           BC_DESIGN_ARTIFACTS: ${{ runner.temp }}/dev-02-1-screenshots
         run: pnpm test:design:browser
-      - name: Upload DEV-02.1 Storybook screenshots
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dev-02-1-storybook
-          path: ${{ runner.temp }}/dev-02-1-screenshots/*.png
-          if-no-files-found: error

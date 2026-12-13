@@ -38,6 +38,7 @@ function Environment({
 export default {
   parameters: {
     layout: "fullscreen",
+    backgrounds: { disable: true },
     viewport: {
       options: Object.fromEntries(
         [320, 390, 768, 1024, 1440].map((width) => [
