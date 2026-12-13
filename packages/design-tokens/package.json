@@ -1,0 +1,14 @@
+{
+  "name": "@build-control/design-tokens",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./tokens.mts",
+    "./tokens.css": "./tokens.css",
+    "./typography": "./typography.mts",
+    "./typography.css": "./typography.css"
+  }
+}

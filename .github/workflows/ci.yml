@@ -49,8 +49,12 @@ jobs:
         run: pnpm typecheck
       - name: Test health and source hashes
         run: pnpm test
+      - name: Test design foundation generation and SVG integrity
+        run: pnpm test:design
       - name: Build
         run: pnpm build
+      - name: Build static Storybook
+        run: pnpm build:storybook
       - name: Migrate and test disposable PostgreSQL and API
         run: pnpm test:integration
       - name: Smoke test production web build
@@ -59,3 +63,7 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm test:i18n:browser
+      - name: Test theme, typography and icons in Chromium
+        env:
+          BC_DESIGN_ARTIFACTS: ${{ runner.temp }}/dev-02-1-screenshots
+        run: pnpm test:design:browser

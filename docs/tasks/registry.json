@@ -10,7 +10,7 @@
       "acceptance": [],
       "deliverable": "Версии exact, web/API, pnpm/Turbo, PostgreSQL/Prisma, CI, README",
       "gate": "Чистый install; API+web health; реальная DB, rollback; lint/typecheck/test/build; PR",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-01.1",
@@ -22,7 +22,7 @@
       "acceptance": [],
       "deliverable": "Offline Figma exporter: variables, aliases, modes, style IDs, component properties, SVG and selected PNG",
       "gate": "No mutation, hashes, coverage, missing resources explicit",
-      "status": "BLOCKED"
+      "status": "PASS_SCOPED_WITH_LIMITATIONS"
     },
     {
       "id": "DEV-01.2",
@@ -69,7 +69,7 @@
       ],
       "deliverable": "CSS/TS generation, theme provider, type scale, icons",
       "gate": "Deterministic generation, no unresolved alias, no hardcoded palette outside tokens",
-      "status": "TODO"
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-02.2",

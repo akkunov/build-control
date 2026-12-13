@@ -1,6 +1,8 @@
 packages:
   - apps/*
   - packages/i18n
+  - packages/design-tokens
+  - packages/ui
 
 strictPeerDependencies: true
 engineStrict: true

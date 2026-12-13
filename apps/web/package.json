@@ -9,6 +9,8 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@build-control/design-tokens": "workspace:*",
+    "@build-control/ui": "workspace:*",
     "@build-control/i18n": "workspace:*",
     "next": "16.5.1",
     "react": "19.3.1",

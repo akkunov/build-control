@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
+import {
+  parseThemePreference,
+  resolveTheme,
+  themeBootstrap,
+  themePreferenceCookie,
+} from "@build-control/ui/theme";
 import { localeByLanguage } from "@build-control/i18n/locale";
 import { getTranslator } from "@build-control/i18n/messages";
 import { requestLanguage } from "./locale-request";
-import "../../../../packages/design-tokens/tokens.css";
+import "@build-control/design-tokens/tokens.css";
+import "@build-control/design-tokens/typography.css";
+import "@build-control/ui/foundation.css";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,8 +26,21 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
+  const preference = parseThemePreference(
+    (await cookies()).get(themePreferenceCookie)?.value,
+  );
   return (
-    <html lang={localeByLanguage[await requestLanguage()]}>
+    <html
+      lang={localeByLanguage[await requestLanguage()]}
+      data-theme={resolveTheme(preference, false)}
+      data-theme-preference={preference}
+      suppressHydrationWarning={preference === "system"}
+    >
+      <head>
+        {preference === "system" && (
+          <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
+        )}
+      </head>
       <body>{children}</body>
     </html>
   );
