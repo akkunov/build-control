@@ -19,6 +19,8 @@ jobs:
           fetch-depth: 0
           lfs: true
           persist-credentials: false
+      - name: Verify Git LFS checkout
+        run: git lfs fsck
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .node-version
@@ -34,7 +36,9 @@ jobs:
           curl --fail --silent --show-error --location --retry 3 "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/$archive" -o "$RUNNER_TEMP/$archive"
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/$archive" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
-          "$RUNNER_TEMP/gitleaks" git --redact --log-opts=--all
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --log-opts=--all --gitleaks-ignore-path=.gitleaksignore
+      - name: Test detection in a previously flagged Figma path
+        run: bash scripts/test-gitleaks.sh "$RUNNER_TEMP/gitleaks"
       - name: Generate Prisma client
         run: pnpm db:generate
       - name: Check formatting
