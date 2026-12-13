@@ -6,25 +6,82 @@ const status = byId("status");
 const splitIds = (value) => value.split(/[\s,]+/).filter(Boolean);
 let session = null;
 let requestSelection = null;
+const retry = byId("retry");
+const cancel = byId("cancel");
+const diagnostic = byId("diagnostic");
+const mode = byId("mode");
+const key = byId("key");
+let requestId = 0;
+let pending;
+let retryOperation = "init";
+let initialized = false;
+
+function request(operation) {
+  clearTimeout(pending?.timer);
+  const id = ++requestId;
+  retryOperation = operation;
+  retry.hidden = true;
+  controls.disabled = true;
+  pending = {
+    id,
+    timer: setTimeout(() => {
+      pending = undefined;
+      showDiagnostic(operation, "Figma не ответила за 5 секунд.");
+    }, 5000),
+  };
+  try {
+    send({ type: operation, requestId: id });
+  } catch {
+    clearTimeout(pending.timer);
+    pending = undefined;
+    showDiagnostic(operation, "Не удалось отправить сообщение в Figma.");
+  }
+}
+
+function showDiagnostic(operation, message) {
+  diagnostic.textContent = `Диагностика (${operation}): ${message}`;
+  status.textContent = "Запрос не завершён.";
+  retry.hidden = false;
+  controls.disabled = !initialized;
+}
+
+retry.addEventListener("click", () => request(retryOperation));
+cancel.addEventListener("click", () => {
+  cancel.disabled = true;
+  status.textContent = "Отменяем экспорт после текущей операции Figma…";
+  send({ type: "cancel" });
+});
+mode.addEventListener("change", () => {
+  byId("full-options").hidden = mode.value !== "full";
+  if (mode.value === "full") request("pages");
+  else {
+    retry.hidden = true;
+    diagnostic.textContent = "";
+  }
+});
 
 for (const format of ["svg", "png"]) {
   byId(`${format}-selection`).addEventListener("click", () => {
     requestSelection = format;
-    send({ type: "source" });
+    request("selection");
   });
 }
 
 document.querySelector("form").addEventListener("submit", (event) => {
   event.preventDefault();
   if (session) return;
+  const full = mode.value === "full";
   const values = {
     type: "export",
-    sourceKey: byId("key").value.trim(),
-    tokens: byId("tokens").checked,
-    pages: [...byId("pages").querySelectorAll(":checked")].map(
-      (input) => input.value,
-    ),
-    svg: splitIds(byId("svg").value),
+    mode: mode.value,
+    sourceKey: key.value.trim(),
+    tokens: full && byId("tokens").checked,
+    pages: full
+      ? [...byId("pages").querySelectorAll(":checked")].map(
+          (input) => input.value,
+        )
+      : [],
+    svg: full ? splitIds(byId("svg").value) : [],
     png: splitIds(byId("png").value),
   };
   if (!(
@@ -40,6 +97,9 @@ document.querySelector("form").addEventListener("submit", (event) => {
   download.removeAttribute("href");
   download.hidden = true;
   controls.disabled = true;
+  retry.hidden = true;
+  cancel.hidden = full;
+  cancel.disabled = false;
   status.textContent = "Читаем данные…";
   session = {
     files: new Map(),
@@ -61,6 +121,7 @@ document.querySelector("form").addEventListener("submit", (event) => {
 function finish(message) {
   status.textContent = message;
   session = null;
+  cancel.hidden = true;
   controls.disabled = false;
 }
 
@@ -68,21 +129,40 @@ window.addEventListener("message", async ({ source, data }) => {
   if (source !== parent) return;
   const message = data?.pluginMessage;
   if (!message) return;
-  if (message.type === "source") {
-    if (requestSelection) {
+  if (["init", "pages", "selection", "diagnostic"].includes(message.type)) {
+    if (!pending || pending.id !== message.requestId) return;
+    clearTimeout(pending.timer);
+    pending = undefined;
+    if (message.type === "diagnostic") {
+      showDiagnostic(message.operation, message.message);
+      return;
+    }
+    diagnostic.textContent = "";
+    if (message.type === "init") {
+      initialized = true;
+      byId("source").textContent = `Открытый файл: ${message.name}`;
+      if (message.fileKey) key.value = message.fileKey;
+      key.readOnly = Boolean(message.fileKey);
+      if (!message.fileKey)
+        diagnostic.textContent =
+          "Ключ недоступен через Figma API. Введите ключ исходного файла вручную.";
+      finish("Выберите режим и данные для экспорта.");
+      return;
+    }
+    if (message.type === "selection" && requestSelection) {
       const input = byId(requestSelection);
       input.value = [
         ...new Set([...splitIds(input.value), ...message.selection]),
       ].join(", ");
       requestSelection = null;
-      status.textContent = message.selection.length
-        ? "Выделение добавлено."
-        : "На холсте нет выделенных узлов.";
+      finish(
+        message.selection.length
+          ? "Выделение добавлено."
+          : "На холсте нет выделенных узлов.",
+      );
       return;
     }
-    byId("source").textContent = `Открытый файл: ${message.name}`;
-    byId("key").value = message.fileKey;
-    byId("key").readOnly = Boolean(message.fileKey);
+    byId("pages").replaceChildren();
     for (const page of message.pages) {
       const label = document.createElement("label");
       const input = document.createElement("input");
@@ -97,6 +177,8 @@ window.addEventListener("message", async ({ source, data }) => {
   }
   const current = session;
   if (!current) return;
+  if (message.type === "png-progress" && !cancel.disabled)
+    status.textContent = `PNG ${message.index}/${message.total} · ${message.id}`;
   if (message.type === "progress")
     status.textContent = `Обработано операций: ${message.operations}.`;
   if (message.type === "records")
@@ -113,6 +195,7 @@ window.addEventListener("message", async ({ source, data }) => {
   }
   if (message.type === "error") finish(`Ошибка экспорта: ${message.message}`);
   if (message.type === "complete") {
+    cancel.hidden = true;
     status.textContent = "Проверяем хеши и собираем ZIP…";
     try {
       await current.queue;
@@ -141,9 +224,11 @@ window.addEventListener("message", async ({ source, data }) => {
       download.hidden = false;
       const missing = current.records.missing.length;
       finish(
-        missing
-          ? `Частичный экспорт. Недоступных записей: ${missing}.`
-          : "Этап готов к скачиванию.",
+        message.data.cancelled
+          ? `Экспорт отменён. PNG в ZIP: ${current.assets.length}. Записей missing: ${missing}.`
+          : missing
+            ? `Частичный экспорт. Недоступных записей: ${missing}.`
+            : "Этап готов к скачиванию.",
       );
       download.focus();
     } catch (error) {
@@ -152,4 +237,4 @@ window.addEventListener("message", async ({ source, data }) => {
   }
 });
 
-send({ type: "source" });
+request("init");
