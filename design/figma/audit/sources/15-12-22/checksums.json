@@ -1,0 +1,21 @@
+{
+  "algorithm": "SHA-256",
+  "excludes": [
+    "checksums.json"
+  ],
+  "files": {
+    "manifest.json": "2e3c14b257be2cf206cd568afc62fb24e27d8c4eb4b6466e4da4e12da4a020d2",
+    "coverage.json": "83389c0ed06615b7033ed8d3b1968230adb65a7a0a30e10bdd8dbd675777cdba",
+    "raw/collections.json": "1adc443530a2dcaccd9481e2cdfbb422e10fb8d419f0cbf4d703078c8c5efb2c",
+    "raw/variables.json": "1d6a529ee9435ae69a010d35b672ab648bdbc4ccf84a72086975752a262ad441",
+    "raw/styles.json": "deee545b064a060241137c45b3a0ae655581eacd96ad77bae247ec0baefca026",
+    "raw/components.json": "2ba33ca0557f1bb5b7ba88d67f9d0093c7185a36ec51fe2b7bd9372d3e001d6d",
+    "raw/component-sets.json": "2ba33ca0557f1bb5b7ba88d67f9d0093c7185a36ec51fe2b7bd9372d3e001d6d",
+    "raw/nodes.json": "2ba33ca0557f1bb5b7ba88d67f9d0093c7185a36ec51fe2b7bd9372d3e001d6d",
+    "raw/references.json": "76deb179626b209a5f84bfb6f9911286dfb784266c593803d3104e5ed6d8de19",
+    "missing-resources.json": "2ba33ca0557f1bb5b7ba88d67f9d0093c7185a36ec51fe2b7bd9372d3e001d6d",
+    "assets/index.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "reports/validation.json": "e56e8d6cd04778c408974ed15286e25baca7a89fc0a29a772fdf8d25a5184400",
+    "reports/EXPORT-REPORT.md": "f2f0a1ba9e6545f519b19c7faa4cbfb10588907fe1cbbde81dc2591ad75866f0"
+  }
+}

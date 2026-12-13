@@ -1,8 +1,14 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {
-  font-family: system-ui, sans-serif;
+  color: var(--bc-text-primary);
+  background: var(--bc-surface-canvas);
+  font-family: Inter, system-ui, sans-serif;
   overflow-wrap: anywhere;
 }

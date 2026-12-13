@@ -1,0 +1,10 @@
+{
+  "status": "EXTRACTED_REVIEW_REQUIRED",
+  "documentComplete": false,
+  "scopeComplete": true,
+  "missingCount": 94,
+  "referenceVerification": "DEFERRED_CROSS_STAGE",
+  "figmaNativeValidation": "NOT_INDEPENDENTLY_VERIFIED",
+  "assetDeduplication": "SHA256_BY_BYTES_WITH_PER_NODE_INDEX",
+  "hashAlgorithm": "SHA-256"
+}

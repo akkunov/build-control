@@ -1,0 +1,25 @@
+{
+  "algorithm": "SHA-256",
+  "excludes": [
+    "checksums.json"
+  ],
+  "files": {
+    "manifest.json": "adc2395f429d91d3b0d82279b899b39cd8a7867b342a0f14c77f6c508cd2d18d",
+    "coverage.json": "4198f85dd8845f254ba698e21f82f4d06ba1895b62376a61540b1fb6054d9880",
+    "raw/collections.json": "2ba33ca0557f1bb5b7ba88d67f9d0093c7185a36ec51fe2b7bd9372d3e001d6d",
+    "raw/variables.json": "2ba33ca0557f1bb5b7ba88d67f9d0093c7185a36ec51fe2b7bd9372d3e001d6d",
+    "raw/styles.json": "2ba33ca0557f1bb5b7ba88d67f9d0093c7185a36ec51fe2b7bd9372d3e001d6d",
+    "raw/components.json": "2ba33ca0557f1bb5b7ba88d67f9d0093c7185a36ec51fe2b7bd9372d3e001d6d",
+    "raw/component-sets.json": "2ba33ca0557f1bb5b7ba88d67f9d0093c7185a36ec51fe2b7bd9372d3e001d6d",
+    "raw/nodes.json": "2ba33ca0557f1bb5b7ba88d67f9d0093c7185a36ec51fe2b7bd9372d3e001d6d",
+    "raw/references.json": "2ba33ca0557f1bb5b7ba88d67f9d0093c7185a36ec51fe2b7bd9372d3e001d6d",
+    "missing-resources.json": "2ba33ca0557f1bb5b7ba88d67f9d0093c7185a36ec51fe2b7bd9372d3e001d6d",
+    "assets/index.json": "1e04628d28de6e42de3cf7257809729a506093faf92df0dcd9ba56a07f1a5066",
+    "assets/references/fa2345ce13b5be8b8f63038e9df5a877d1a4a2c051d0f3576b7211669032fc11.png": "fa2345ce13b5be8b8f63038e9df5a877d1a4a2c051d0f3576b7211669032fc11",
+    "assets/references/2a2786f64977d24feb1a5085a61293c43c4050d0b94f45d72162322d5d1c0088.png": "2a2786f64977d24feb1a5085a61293c43c4050d0b94f45d72162322d5d1c0088",
+    "assets/references/e070f156bef921a4c54752b193622e5052d9c4e4667255b1a12144db2b312ba3.png": "e070f156bef921a4c54752b193622e5052d9c4e4667255b1a12144db2b312ba3",
+    "assets/references/f73e7cabfbcf6b02c18acc29fca386aeef0b8307a69cd0ea195bfd5cfdbfd9f8.png": "f73e7cabfbcf6b02c18acc29fca386aeef0b8307a69cd0ea195bfd5cfdbfd9f8",
+    "reports/validation.json": "e56e8d6cd04778c408974ed15286e25baca7a89fc0a29a772fdf8d25a5184400",
+    "reports/EXPORT-REPORT.md": "d65efd22d9b75ad49e6093ab320f46d978d1900cb0bf5b1c590337fc47dc603d"
+  }
+}

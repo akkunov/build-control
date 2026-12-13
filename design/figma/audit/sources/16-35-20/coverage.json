@@ -1,0 +1,47 @@
+{
+  "scopeComplete": true,
+  "documentComplete": false,
+  "realFigmaValidation": "REQUIRES_REVIEW",
+  "roots": [
+    {
+      "id": "8:11531",
+      "name": "DS-06 · Data Display · v1.0.0",
+      "type": "FRAME"
+    }
+  ],
+  "rootTotal": 43,
+  "visited": 4949,
+  "counts": {
+    "nodes": 4621,
+    "component-sets": 40,
+    "components": 288
+  },
+  "missingCount": 131,
+  "limits": [
+    {
+      "kind": "root-range",
+      "offset": 8,
+      "exported": 1,
+      "total": 43
+    }
+  ],
+  "assetBytes": 0,
+  "assetTargetCount": null,
+  "iconDiscovery": null,
+  "elapsedMs": 27575,
+  "instanceLinks": "REQUESTED",
+  "scope": "range",
+  "assetSelectionCount": 0,
+  "uniqueAssetFiles": 0,
+  "rawRecordCounts": {
+    "collections": 0,
+    "variables": 0,
+    "styles": 0,
+    "components": 288,
+    "component-sets": 40,
+    "nodes": 4621,
+    "references": 233,
+    "missing": 131
+  },
+  "nativeReadOnly": "NOT_INDEPENDENTLY_VERIFIED"
+}

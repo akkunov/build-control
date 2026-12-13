@@ -34,12 +34,18 @@ try {
   assert.equal(page.status, 200);
   assert.match(page.headers.get("content-type") ?? "", /^text\/html/);
   const html = await page.text();
-  assert.match(html, /<html lang="ru">/);
+  assert.match(html, /<html lang="ru-KG">/);
   assert.match(html, /<main><h1>BUILD CONTROL — основа проекта<\/h1>/);
   assert.doesNotMatch(
     html,
     /DATABASE_URL|foundation-server-only-canary|postgres(?:ql)?:\/\//i,
   );
+  const kyrgyz = await fetch(origin, {
+    headers: { "Accept-Language": "en;q=0.9, ky-KG;q=0.8" },
+    signal: AbortSignal.timeout(5000),
+  });
+  assert.equal(kyrgyz.status, 200);
+  assert.match(await kyrgyz.text(), /<html lang="ky-KG">/);
   console.log(
     "Production Next HTTP: / and /health returned 200; Russian heading rendered and no server canary exposed",
   );

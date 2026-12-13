@@ -1,13 +1,13 @@
 # BUILD CONTROL — мастер-план разработки v1.0
 
-Дата 10.12.2026. Статус PLAN_READY, implementation NOT RUN. Основной контракт BUS-05 + утверждённые LC-F01/F02 (`specifications/APPROVALS.md`). 42 задач, dependency DAG, 22 OPS, 48 AT. Не заменяет исходные требования. Архитектура и версии: `architecture/MONOREPO.md`, `architecture/STACK.md`. Реестр: `tasks/REGISTRY.md` и machine-readable JSON. Трассировка: `acceptance/TRACEABILITY.md`.
+Дата базового плана 10.12.2026. Основной контракт BUS-05 + утверждённые LC-F01/F02 (`specifications/APPROVALS.md`). 43 задачи, dependency DAG, 22 OPS, 48 AT. Актуальные статусы ведутся в `PROJECT-STATE.md` и реестре. Архитектура и версии: `architecture/MONOREPO.md`, `architecture/STACK.md`. Реестр: `tasks/REGISTRY.md` и machine-readable JSON. Трассировка: `acceptance/TRACEABILITY.md`.
 
 ## Scope & milestones
 
 | Wave | Результат | Gate |
 |---|---|---|
 | DEV-00 | Репозиторий и health vertical slice | Чистый checkout, CI, DB migration + smoke, no finance |
-| DEV-01 | Экспорт действующего DS, выборочные эталоны экранов | Верифицированный контракт токенов, read-only |
+| DEV-01 | Экспорт действующего DS, выборочные эталоны экранов, архитектурный фундамент RU/KY | Верифицированный контракт токенов, read-only, [DEV-01.2b](specifications/DEV-01.2b.md) перед UI Component Foundation |
 | DEV-02 | React DS + Storybook | Визуальная и компонентная приёмка, themes/a11y |
 | DEV-03 | Shell, i18n, маршруты | Responsive, no financial routes |
 | DEV-04 | IAM, RBAC, infra | Tenant isolation, policies, idempotency, real DB, files |

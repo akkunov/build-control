@@ -1,0 +1,38 @@
+{
+  "scopeComplete": true,
+  "documentComplete": false,
+  "realFigmaValidation": "REQUIRES_REVIEW",
+  "roots": [],
+  "rootTotal": null,
+  "visited": 297,
+  "counts": {
+    "available_Коллекции переменных": 7,
+    "collections": 7,
+    "available_Переменные": 239,
+    "variables": 239,
+    "available_Стили цвета": 29,
+    "styles": 51,
+    "available_Стили текста": 19,
+    "available_Стили эффектов": 0,
+    "available_Стили сеток": 3
+  },
+  "missingCount": 0,
+  "limits": [],
+  "assetBytes": 0,
+  "elapsedMs": 355,
+  "instanceLinks": "NOT_REQUESTED",
+  "scope": "LOCAL_FILE_VARIABLES_AND_STYLES",
+  "assetSelectionCount": 0,
+  "uniqueAssetFiles": 0,
+  "rawRecordCounts": {
+    "collections": 7,
+    "variables": 239,
+    "styles": 51,
+    "components": 0,
+    "component-sets": 0,
+    "nodes": 0,
+    "references": 246,
+    "missing": 0
+  },
+  "nativeReadOnly": "NOT_INDEPENDENTLY_VERIFIED"
+}

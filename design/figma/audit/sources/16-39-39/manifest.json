@@ -1,0 +1,47 @@
+{
+  "schema": "bc-dev-01.1-raw-fast-v1",
+  "exporterVersion": "1.1.0",
+  "generatedAt": "2026-12-11T16:39:37.839Z",
+  "sourceLabel": "01 - BUILD CONTROL - Authentication",
+  "document": {
+    "name": "01 - BUILD CONTROL - Authentication",
+    "id": "0:0",
+    "fileKey": null,
+    "currentPageId": "0:1",
+    "pages": [
+      {
+        "id": "0:1",
+        "name": "00 · Design system"
+      },
+      {
+        "id": "1:2",
+        "name": "01 · Desktop"
+      },
+      {
+        "id": "1:3",
+        "name": "02 · Mobile"
+      }
+    ]
+  },
+  "request": {
+    "mode": "tree",
+    "sourceLabel": "01 - BUILD CONTROL - Authentication",
+    "pageId": "0:1",
+    "scope": "range",
+    "offset": 13,
+    "rootLimit": 1,
+    "maxNodes": 20000,
+    "resolveInstances": true,
+    "assetScope": "selection",
+    "expectedIcons": 0
+  },
+  "coverageStatus": "STAGE_EXTRACTED_REVIEW_REQUIRED",
+  "notes": [
+    "One stage only; file-wide coverage is not claimed.",
+    "Source IDs are scoped to sourceLabel; fileKey may be unavailable.",
+    "Raw values, aliases and mixed values preserved.",
+    "No import of remote libraries.",
+    "NOT_IN_STAGE references require cross-stage reconciliation.",
+    "No SHA-256 self-hash of checksums.json."
+  ]
+}

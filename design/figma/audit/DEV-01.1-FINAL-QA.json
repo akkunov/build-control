@@ -1,0 +1,44 @@
+{
+  "status": "PASS_SCOPED_WITH_LIMITATIONS",
+  "integrity": {
+    "archives": 29,
+    "checksums": 512,
+    "mismatches": 0
+  },
+  "selected_archives": 15,
+  "auth_merged_counts": {
+    "collections": 7,
+    "variables": 239,
+    "styles": 18,
+    "components": 1834,
+    "component-sets": 190,
+    "nodes": 32024
+  },
+  "references_resolved": 1529,
+  "unresolved_references": 0,
+  "instances_resolved": 6240,
+  "missing_child_ids": 0,
+  "tokens": {
+    "auth": 239,
+    "director": 239,
+    "semantic_matches": 239,
+    "distinct_css_properties": 170,
+    "theme_pairs": 69,
+    "aliases_per_document": 138,
+    "missing_aliases": 0,
+    "type_mismatches": 0,
+    "cycles_in_variable_graph": 0
+  },
+  "assets": {
+    "svg": 122,
+    "png": 10
+  },
+  "limitations": [
+    "AUTH Desktop/Mobile PNG roots not exported as structural trees; AUTH component roots available",
+    "DIR-01 PNG only; DIR-01 structural tree and full director workspace absent",
+    "Early DS export hit node limit; use merged records, newer resolved exports take precedence; no claim of complete Figma document",
+    "Review frames and ACC not included in initial handoff",
+    "Figma native visual validation not independently performed; PNG integrity and asset index verified",
+    "Cross-document variable identity based on semantic collection/name, not raw ID; fileKey absent"
+  ]
+}

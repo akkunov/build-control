@@ -1,5 +1,6 @@
 packages:
   - apps/*
+  - packages/i18n
 
 strictPeerDependencies: true
 engineStrict: true
