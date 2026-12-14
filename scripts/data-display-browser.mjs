@@ -1247,8 +1247,7 @@ test(
               return {
                 columns: element.querySelectorAll("th[scope=col]").length,
                 headers: [...element.querySelectorAll("th")].every(
-                  (node) =>
-                    getComputedStyle(node).color === secondary,
+                  (node) => getComputedStyle(node).color === secondary,
                 ),
                 heights: [...element.querySelectorAll("tbody tr")].map(
                   (row) => row.getBoundingClientRect().height,
