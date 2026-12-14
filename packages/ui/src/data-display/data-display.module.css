@@ -272,6 +272,10 @@
   inline-size: 1%;
 }
 
+.selectionCell > label {
+  overflow-wrap: normal;
+}
+
 .sortButton {
   white-space: normal;
   text-align: inherit;

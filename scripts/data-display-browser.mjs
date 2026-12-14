@@ -140,6 +140,20 @@ test(
               width >= 768 ? 1 : 0,
               name,
             );
+            if (width >= 768) {
+              const labelFits = await page
+                .getByRole("table")
+                .getByRole("checkbox")
+                .first()
+                .evaluate((input) => {
+                  const text = input.labels[0].lastElementChild;
+                  return (
+                    text.getBoundingClientRect().height <=
+                    Number.parseFloat(getComputedStyle(text).lineHeight)
+                  );
+                });
+              assert.ok(labelFits, name + " selection label");
+            }
             assert.equal(
               await page
                 .locator('[data-family="mobile-record"]:visible')
