@@ -123,10 +123,14 @@ const loadingRefinement = process.argv[2] === "loading-refinement";
 const embeddedLoading = process.argv[2] === "embedded-loading";
 const loadingMode = loadingRefinement || embeddedLoading;
 const feedbackMode = process.argv[2] === "empty-error-refinement";
-const cardMode = process.argv[2] === "card-refinement";
+const projectCardMode = process.argv[2] === "project-card-refinement";
+const cardMode = process.argv[2] === "card-refinement" || projectCardMode;
 const scopedMode = loadingMode || feedbackMode || cardMode;
+const selectedCards = projectCardMode
+  ? cardVariants.filter(({ family }) => family === "Project Card")
+  : cardVariants;
 const scopedVariants = cardMode
-  ? cardVariants
+  ? selectedCards
   : feedbackMode
     ? feedbackVariants
     : loadingVariants;
@@ -143,7 +147,7 @@ const dir =
           : feedbackMode
             ? "/empty-error-refinement"
             : cardMode
-              ? "/card-refinement"
+              ? "/" + process.argv[2]
               : "/final");
 const captures = JSON.parse(await fs.readFile(`${dir}/captures.json`, "utf8"));
 const captureIds = new Set(captures.map(({ id }) => id));

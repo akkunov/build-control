@@ -1152,7 +1152,14 @@ test(
                       family === "brigade-card" && contact
                         ? typography(contact)
                         : null,
-                    icon: icon && colorMatches(icon, "--bc-text-secondary"),
+                    icon:
+                      icon &&
+                      colorMatches(
+                        icon,
+                        family === "project-card"
+                          ? "--bc-action-link"
+                          : "--bc-text-secondary",
+                      ),
                     progress: card
                       .querySelector('[role="progressbar"]')
                       ?.getAttribute("aria-valuenow"),

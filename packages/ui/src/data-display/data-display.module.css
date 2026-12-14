@@ -44,9 +44,12 @@
 }
 
 [data-family="kpi-card"] > .header > svg,
-[data-family="project-card"] > .header > svg,
 [data-family="material-card"] > .header > svg {
   color: var(--bc-text-secondary);
+}
+
+[data-family="project-card"] > .header > svg {
+  color: var(--bc-action-link);
 }
 
 .header > svg,

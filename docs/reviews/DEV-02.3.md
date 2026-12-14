@@ -31,7 +31,13 @@ ID: 9:51862, 9:51879, 9:51906, 9:51923, 9:51973, 9:51990, 9:52017, 9:52034, 9:52
 
 Baseline: [acceptance measurements](assets/DEV-02.3-visual/calibration/acceptance/measurements.json). 44 ACTIVE: KPI 12, Project 12, Brigade 8, Material 12. KPI и Material: исходная внешняя геометрия и типографика совпадают, цвет ведущих иконок отличается. Project: высота +4 px, Location 14/20/600 вместо Caption 12/16/400. Brigade: высота Desktop +4 px, Mobile совпадает за счёт аватара 48 px; Detail вместо Caption использует Body Emphasis, Contact вес 600 вместо 400, Initials 12/16/500 вместо 14/20/600, цвет текста не соответствует акценту. Исправлены приватная композиция заголовка, ведущие иконки, аватар и Contact; общий CardDescription, глобальные токены, Empty/Error/Loading и публичные контракты не изменены.
 
-8 Project Active/Completed: в Figma текст 0% при шкале 75/100%. Не подменять корректное значение прогресса; эти варианты требуют решения по источнику. Статус проекта в калибровочной записи также повторяет подпись эталона; реальные локализованные stories используют корректные статусы. Материальный пример исходника сохраняется для сравнения, бизнес-правила остатков не меняются. Новые измерения, браузерный тест и CI **NOT_RUN** на момент публикации патча.
+8 Project Active/Completed: в Figma текст 0% при шкале 75/100%. Не подменять корректное значение прогресса; эти варианты требуют решения по источнику. Статус проекта в калибровочной записи также повторяет подпись эталона; реальные локализованные stories используют корректные статусы. Материальный пример исходника сохраняется для сравнения, бизнес-правила остатков не меняются. Первичный патч `432308d119dd9882f54b8904414f46437575c154`: локальные format/lint/typecheck/Storybook PASS, unit 4/4, browser 14/14, калибровка 44/44 exit 0; [push CI](https://github.com/akkunov/build-control/actions/runs/49348336864) и [PR CI](https://github.com/akkunov/build-control/actions/runs/49348357028) success.
+
+Архив `DEV-02.3-Card-Evidence.zip` предоставлен владельцем: SHA-256 `a02fe0d426e3f7910f5f0cb102fa494b25289a998a66c1eea55d9e8148e315de`, 134 файла, CRC PASS, 132 PNG декодируются, размеры PNG совпадают с JSON, 44 уникальных ID, оба JSON совпадают с отдельно загруженными. Геометрия 44/44, параметры типографики 196/196, текст 188/196 (8 известных ошибок источника). Число отличающихся пикселей 261139 → 151546; вне текста 98161 → 17034. KPI 42122 → 41312, Project 130371 → 45000, Brigade 51182 → 29030, Material 37464 → 36204. Суммы абсолютных отличий, не доля визуальной точности.
+
+При непосредственном сравнении всех 44 пар PNG обнаружено, что ведущая иконка Project Card в Figma акцентная (#2563EB Light, #93C5FD Dark), а React использует secondary (#596B80 / #B8C6D8). Исправление: только Project Card использует `--bc-action-link`, KPI/Material сохраняют secondary. Браузерный тест различает семантический цвет по семейству. KPI/Brigade/Material (32 варианта) не требуют дополнительной правки по визуальному ревью, решение владельца ещё не принято. Сохранены правильные значения прогресса; контрастная граница заполнения в Dark остаётся, требует решения владельца как визуальное отклонение. В калибровке статус и количество воспроизводят исходные данные, не являются рабочими бизнес-данными. Исходник Figma не менялся.
+
+Новый режим `project-card-refinement` выбирает только 12 Project Card из уже проверенной карты 44 карточек, отдельный каталог, защита wx. Новый патч: проверки и калибровка NOT_RUN. Предыдущий архив пока не опубликован в ветке; не перезаписывать `card-refinement`. Утверждение владельца карточек PENDING.
 
 ```powershell
 pnpm build:storybook
@@ -41,7 +47,16 @@ node scripts/data-display-calibration.mjs card-refinement
 node scripts/data-display-calibration-measure.mjs card-refinement
 ```
 
-Каталог card-refinement отдельный, проверка всех 44 уникальных ACTIVE ID, защита wx. Предыдущие каталоги и классификации измерителя не перезаписываются. DEV-02.3 IN_REVIEW, AT-48 NOT_RUN_APP, manual screen reader NOT_RUN, финансы PAUSED.
+Каталог card-refinement отдельный, проверка всех 44 уникальных ACTIVE ID, защита wx. Для повторной проверки только Project Card после исправления цвета использовать:
+
+```powershell
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test:data-display:browser
+node scripts/data-display-calibration.mjs project-card-refinement
+node scripts/data-display-calibration-measure.mjs project-card-refinement
+``` Предыдущие каталоги и классификации измерителя не перезаписываются. DEV-02.3 IN_REVIEW, AT-48 NOT_RUN_APP, manual screen reader NOT_RUN, финансы PAUSED.
 
 ## Реализация
 
