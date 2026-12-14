@@ -49,7 +49,32 @@ Baseline: acceptance/measurements.json, 40 ACTIVE (16 Table Cell, 24 Table Row),
 
 Реализация: TableCell caption и opt-in tone, header secondary, badge vertical alignment; TableRow opt-in record layout с отступами существующих токенов, TableRowSummary внутри td. Desktop и Mobile track geometry только в калибровочной композиции, DataTable остаётся универсальным и нативным; числовое выравнивание end сохранено, статический sort glyph не изображает интерактивную кнопку. Новая локализованная RowCompositions story и браузерные тесты 8 сочетаний RU/KY, Light/Dark, Desktop/Mobile, hover и selected priority, typography, native headers, contrast/axe и overflow. Тест 320px включает новую story. Существующие проверки sorting/selection сохраняются.
 
-Режим `table-cell-row-refinement` — 40 уникальных ACTIVE ID, отдельный каталог и wx. Проверки и новые измерения **NOT_RUN**. AT-48 остаётся NOT_RUN_APP. Финансовые варианты не активированы. Предыдущие доказательства сохранены.
+Режим `table-cell-row-refinement` — 40 уникальных ACTIVE ID, отдельный каталог и wx. Foundation CI `01bcdd6d2b97830315fec749e7921cf82ce5268e`: [push](https://github.com/akkunov/build-control/actions/runs/49353285232) и [PR](https://github.com/akkunov/build-control/actions/runs/49353294248) success (включая browser suite). Геометрия 40/40, параметры типографики и текст 112/112, отличающиеся пиксели 126235 → 58666, вне текста 19718 → 3384; 32 улучшения, 8 без изменений. Измерения [опубликованы](assets/DEV-02.3-visual/calibration/table-cell-row-refinement/measurements.json) на `a918d6b27bbfb1abf2962c6cf32f21fe2c31b805`. AT-48 остаётся NOT_RUN_APP. Финансовые варианты не активированы.
+
+## Утверждение 40 вариантов таблиц
+
+15.12.2026: владелец утвердил остаточные визуальные отклонения 40 уникальных ID по опубликованному комплекту table-cell-row-refinement. Решение ACCEPTED_DEVIATION, отдельно от неизменённой классификации измерителя DEVIATION_PENDING_OWNER. Противоречивые исторические демонстрационные строки числовой ячейки и Badge не определяют бизнес-правила. Всего 128/196 ACTIVE утверждены владельцем. Merge не разрешён.
+
+## Mobile Record Refinement
+
+8 ACTIVE (Work 4, Material 4). Baseline: acceptance/measurements.json, 58006 отличающихся пикселей, вне текста 32072. Work 131 → целевые 127 px, Material 131 → 123 px. Subtitle 14/20/600 вместо Caption 12/16/400 уже исправлен приватным CardHeading в Card refinement. Value 16/24/400 вместо Body Emphasis 14/20/600. Stock без обёртки наследует Times New Roman 16/normal вместо Inter Caption 12/16/400 и primary вместо success. Chevron 16 вместо 20 px.
+
+Реализация: MobileRecord получает семантическую обёртку status с Caption и opt-in statusTone, Value использует Body Emphasis. Badge не переопределяется, детали dl/dt/dd, selected, пользовательские строки и actions сохранены. Гибкая ширина без фиксированной высоты. В standalone calibration и story Chevron 20 px, декоративный, без фиктивного действия. Цвет иконки не изменён без подтверждения. Вложенные ready DataTable используют тот же MobileRecord, поэтому общие проверки SSR, выбора и адаптивности обязательны; отдельный визуальный прогон ready DataTable остаётся для его итерации, принятые Empty/Error/Loading не изменяются. Исторические демонстрационные денежные строки и противоречивый Badge только в Figma-калибровке, не в бизнес-логике.
+
+Тест 12 сочетаний 320/390/1440, RU/KY, Light/Dark: типографика, точные текстовые значения, семантический цвет, details, selected, decorative icon, a11y и overflow. Отдельный режим `mobile-record-refinement` (8 уникальных ID, wx). Новый прогон CI, браузерные тесты и визуальные измерения **NOT_RUN**.
+
+```powershell
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm build:storybook
+pnpm test:data-display
+pnpm test:data-display:browser
+node scripts/data-display-calibration.mjs mobile-record-refinement
+node scripts/data-display-calibration-measure.mjs mobile-record-refinement
+```
+
+DEV-02.3 IN_REVIEW; AT-48 NOT_RUN_APP; manual screen reader NOT_RUN; финансы PAUSED. Предыдущие доказательства не перезаписываются.
 
 ```powershell
 pnpm format:check

@@ -43,7 +43,7 @@ Select и Checkbox содержат client boundary для событий readOn
 | `Badge` | `variant` neutral/info/review/success/danger, локализованные `children`, `icon` для переопределения или `false` для отключения иконки. |
 | `TableCell`, `TableRow` | Нативные `td`/`th` и `tr`. Варианты ячейки text/number/status/caption, `tone` secondary/success, `scope` для заголовка; `selected`, `density` и opt-in `layout="record"` для строки. `TableRowSummary` — вертикальная композиция title/description/value внутри нативной ячейки. |
 | `DataTable<Row>` | `columns` — непустой кортеж с ID, `header` и `cell(row)`, `sortLabel` включает сортировку колонки. `getRowId(row)` возвращает непустой уникальный стабильный ID. `sorting` и `selection` управляемые. `state`, `filters`, `pagination` и `mobileRecord` задаются потребителем. |
-| `MobileRecord` | Заголовок и описание, действия, пары `details`, `value` и `status`. |
+| `MobileRecord` | Заголовок и описание, действия, пары `details`, `value` и `status`; опциональный `statusTone` задаёт семантический тон текстового статуса. Badge сохраняет собственную семантику. |
 | `Pagination` | `page`, `pageSize`, `totalItems`, `onPageChange`, опциональные `pageSizes` и `onPageSizeChange`, локализованные `labels`. При уменьшении набора отображается допустимая страница без автоматического callback. |
 | `InlineFilters` | Управляемые `search` и список `filters`, глобальный `disabled`, локализованные подписи и `onApply`/`onReset`. |
 | `Progress` | `label`, `value`, `density`, опциональный `valueText` для ARIA и видимой подписи. Конечные значения ограничиваются 0–100, NaN и Infinity приводятся к 0. |

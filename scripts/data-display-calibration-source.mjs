@@ -108,6 +108,16 @@ if (
   tableVariants.filter(({ family }) => family === "Table Cell").length !== 16
 )
   throw new Error("expected 16 Table Cell and 24 Table Row ACTIVE variants");
+export const mobileRecordVariants = variants.filter(
+  ({ family }) => family === "Mobile Record",
+);
+if (
+  mobileRecordVariants.length !== 8 ||
+  new Set(mobileRecordVariants.map(({ id }) => id)).size !== 8 ||
+  mobileRecordVariants.filter(({ state }) => state === "Work").length !== 4 ||
+  mobileRecordVariants.filter(({ state }) => state === "Material").length !== 4
+)
+  throw new Error("expected 4 Work and 4 Material Mobile Record ACTIVE variants");
 export function source({ id }) {
   const root = nodesById.get(id);
   const parent = nodesById.get(root.parentId);

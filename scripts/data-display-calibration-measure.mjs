@@ -4,6 +4,7 @@ import {
   cardVariants,
   feedbackVariants,
   loadingVariants,
+  mobileRecordVariants,
   source,
   tableVariants,
   variants,
@@ -127,17 +128,21 @@ const feedbackMode = process.argv[2] === "empty-error-refinement";
 const projectCardMode = process.argv[2] === "project-card-refinement";
 const cardMode = process.argv[2] === "card-refinement" || projectCardMode;
 const tableMode = process.argv[2] === "table-cell-row-refinement";
-const scopedMode = loadingMode || feedbackMode || cardMode || tableMode;
+const mobileRecordMode = process.argv[2] === "mobile-record-refinement";
+const scopedMode =
+  loadingMode || feedbackMode || cardMode || tableMode || mobileRecordMode;
 const selectedCards = projectCardMode
   ? cardVariants.filter(({ family }) => family === "Project Card")
   : cardVariants;
-const scopedVariants = tableMode
-  ? tableVariants
-  : cardMode
-    ? selectedCards
-    : feedbackMode
-      ? feedbackVariants
-      : loadingVariants;
+const scopedVariants = mobileRecordMode
+  ? mobileRecordVariants
+  : tableMode
+    ? tableVariants
+    : cardMode
+      ? selectedCards
+      : feedbackMode
+        ? feedbackVariants
+        : loadingVariants;
 const dir =
   "docs/reviews/assets/DEV-02.3-visual/calibration" +
   (process.argv[2] === "pilot"
@@ -150,7 +155,7 @@ const dir =
           ? "/embedded-loading"
           : feedbackMode
             ? "/empty-error-refinement"
-            : cardMode || tableMode
+            : cardMode || tableMode || mobileRecordMode
               ? "/" + process.argv[2]
               : "/final");
 const captures = JSON.parse(await fs.readFile(`${dir}/captures.json`, "utf8"));

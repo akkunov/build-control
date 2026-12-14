@@ -328,12 +328,14 @@ export function Progress({ label, value, valueText, density }: ProgressProps) {
 export type MobileRecordProps = NamedCard & {
   value?: ReactNode;
   status?: ReactNode;
+  statusTone?: CardTone;
   details?: readonly { id: string; label: ReactNode; value: ReactNode }[];
   selected?: boolean;
 };
 export function MobileRecord({
   value,
   status,
+  statusTone,
   details,
   selected,
   ...heading
@@ -359,9 +361,28 @@ export function MobileRecord({
           {(value != null || status != null) && (
             <div className={styles.recordSummary}>
               {value != null && (
-                <div className="bc-type-auth-body-mobile">{value}</div>
+                <div
+                  className={"bc-type-auth-body-emphasis " + styles.recordValue}
+                  data-record-part="value"
+                >
+                  {value}
+                </div>
               )}
-              {status}
+              {status != null && (
+                <div
+                  className={[
+                    "bc-type-auth-caption",
+                    styles.recordStatus,
+                    statusTone && styles.tone,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  data-record-part="status"
+                  data-tone={statusTone}
+                >
+                  {status}
+                </div>
+              )}
             </div>
           )}
         </>

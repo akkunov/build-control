@@ -1306,3 +1306,96 @@ test(
     }
   },
 );
+
+test(
+  "mobile records preserve semantic status, exact values and responsive layout",
+  { timeout: 90000 },
+  async () => {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    const errors = errorsOn(page);
+    try {
+      for (const width of [320, 390, 1440]) {
+        await page.setViewportSize({ width, height: 960 });
+        for (const language of ["ru", "ky"]) {
+          for (const theme of ["light", "dark"]) {
+            await open(page, "mobile-records", language, theme);
+            const records = page.locator('[data-family="mobile-record"]');
+            assert.equal(await records.count(), 5);
+            const values = records.locator('[data-record-part="value"]');
+            assert.equal(await values.count(), 2);
+            const expected = (language === "ru" ? ru : ky).dataDisplay;
+            assert.deepEqual(await values.allTextContents(), [
+              "120",
+              "120 " + expected.bags,
+            ]);
+            assert.equal(await records.locator("dl").count(), 3);
+            const selected = page.locator(
+              '[data-family="mobile-record"][data-selected="true"]',
+            );
+            assert.equal(await selected.count(), 1);
+            const observed = await records.evaluateAll((nodes) => {
+              const type = (node) => {
+                const style = getComputedStyle(node);
+                return [style.fontSize, style.lineHeight, style.fontWeight];
+              };
+              return nodes.map((node) => {
+                const value = node.querySelector('[data-record-part="value"]');
+                const status = node.querySelector(
+                  '[data-record-part="status"]',
+                );
+                const stock = status?.dataset.tone === "success";
+                const icon = node.querySelector("header svg");
+                const probe = document.createElement("span");
+                probe.style.color = "var(--bc-feedback-success-text)";
+                node.append(probe);
+                const success = getComputedStyle(probe).color;
+                probe.remove();
+                return {
+                  heading: type(node.querySelector("header h3")),
+                  description: type(node.querySelector("header p")),
+                  value: value && type(value),
+                  status: status && type(status),
+                  stockColor:
+                    !stock || getComputedStyle(status).color === success,
+                  icon: icon && [
+                    icon.getBoundingClientRect().width,
+                    icon.getBoundingClientRect().height,
+                    icon.getAttribute("aria-hidden"),
+                  ],
+                  overflow: node.scrollWidth > node.clientWidth,
+                };
+              });
+            });
+            for (const record of observed) {
+              assert.deepEqual(record.heading, ["16px", "24px", "600"]);
+              assert.deepEqual(record.description, ["12px", "16px", "400"]);
+              assert.deepEqual(record.status, ["12px", "16px", "400"]);
+              if (record.value)
+                assert.deepEqual(record.value, ["14px", "20px", "600"]);
+              if (record.icon) assert.deepEqual(record.icon, [20, 20, "true"]);
+              assert.ok(record.stockColor);
+              assert.equal(record.overflow, false);
+            }
+            const material = records.last();
+            assert.equal(
+              await material
+                .locator('[data-record-part="status"]')
+                .textContent(),
+              expected.available,
+            );
+            assert.equal(await material.getByRole("button").count(), 0);
+            assert.deepEqual(await audit(page), []);
+            assert.ok(
+              await page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+              ),
+            );
+          }
+        }
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  },
+);

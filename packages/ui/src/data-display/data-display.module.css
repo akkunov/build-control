@@ -38,7 +38,7 @@
 
 .header > :first-child:not(svg, .avatar),
 .header > .heading,
-.recordSummary > div {
+.recordSummary > .recordValue {
   flex: 1 1 0;
   min-inline-size: 0;
 }
@@ -53,7 +53,6 @@
 }
 
 .header > svg,
-.recordSummary > :not(div),
 .badge > svg,
 .detail > svg {
   flex-shrink: 0;
@@ -369,6 +368,14 @@ th.cell,
 
 .recordList > li {
   min-inline-size: 0;
+}
+
+.recordStatus {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 .recordDetails > div {

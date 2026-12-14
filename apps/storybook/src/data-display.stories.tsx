@@ -16,6 +16,7 @@ import {
   DataTable,
   EmptyState,
   InlineFilters,
+  Icon,
   KpiCard,
   LoadingState,
   MaterialCard,
@@ -38,6 +39,7 @@ import {
   icon_arrow_up_right,
   icon_building_2,
   icon_chart_column,
+  icon_chevron_right,
   icon_circle_alert,
   icon_lock,
   icon_package,
@@ -917,14 +919,19 @@ export const MobileRecords = story("records", (text) => (
         <div key={row.id}>{record(row, text, row.id === "work-02")}</div>
       ))}
     <MobileRecord
+      title={text.longName}
+      description={text.blockOne}
+      value="120"
+      status={<WorkBadge status="inProgress" text={text} />}
+      actions={<Icon icon={icon_chevron_right} decorative size={20} />}
+    />
+    <MobileRecord
       title={text.material}
       description={text.updated}
       value={"120 " + text.bags}
-      status={
-        <Badge variant="success" icon={false}>
-          {text.available}
-        </Badge>
-      }
+      status={text.available}
+      statusTone="success"
+      actions={<Icon icon={icon_chevron_right} decorative size={20} />}
     />
   </div>
 ));
