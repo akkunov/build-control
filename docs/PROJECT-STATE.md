@@ -10,7 +10,7 @@
 | Активный scope | DIR / ENG / BRG / WH, RU/KY приложение, RU-only новые Figma; Light/Dark, responsive |
 | Финансы | PAUSED, никаких денежных эффектов |
 | Последняя принятая DEV-задача | DEV-02.2 ACCEPTED владельцем. Functional Acceptance 15/15 PASS, Final Visual Acceptance 5/5 PASS, Button и Select ACCEPTED_DEVIATION. [Отчёт](reviews/DEV-02.2.md) · [Visual QA](reviews/DEV-02.2-VISUAL-QA.md) |
-| Текущая | DEV-02.3 IN_REVIEW. Перенос кнопок Pagination исправлен, проверены 12 исходных вариантов и 160 дополнительных сценариев. Сопоставлены 196 ACTIVE по 14 семействам, Regression Gate 8/8 PASS. [Отчёт](reviews/DEV-02.3-VISUAL-CALIBRATION.md) |
+| Текущая | DEV-02.3 IN_REVIEW. Перенос кнопок Pagination исправлен, проверены 12 исходных вариантов и 160 дополнительных сценариев. Сопоставлены 196 ACTIVE по 14 семействам, Regression Gate 8/8 PASS. Loading/Embedded Loading: 12/12 измерений с совпадением геометрии и типографики; Foundation CI push/PR на `43d2cf7` PASS. Визуальная приёмка остаётся открыта. [Отчёт](reviews/DEV-02.3-VISUAL-CALIBRATION.md) |
 | Целевая ветка / проверенная интеграционная база / remote | `feat/dev-02-3-data-display` / `d1ee827` (`main`, merge PR №9, [Foundation CI PASS](https://github.com/akkunov/build-control/actions/runs/49209681523)) / `origin` (`akkunov/build-control`) |
 | Историческая приёмка | DEV-00.1 ACCEPTED по решению владельца при постановке DEV-01.1. Покрытие экспорта DEV-01.1 — PASS_SCOPED_WITH_LIMITATIONS для токенов и проверенных ресурсов; full native/visual не подтверждены. |
 | Блокеры | Для полной карты экранов нужны деревья AUTH Desktop/Mobile и DIR. Для DEV-02.3 требуется решение владельца по адаптивной высоте Pagination, ошибкам подписей Figma и остальным отклонениям калибровки. |

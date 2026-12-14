@@ -4,6 +4,10 @@
 - DEV-02.2 принят владельцем. Коммит решения `80eb08cfcf4e645022f6f11b970132a0f901bbb1`, merge `d1ee8273425064c04608cebd798101e23617cfd5`. [PR №9](https://github.com/akkunov/build-control/pull/9) · [Push CI](https://github.com/akkunov/build-control/actions/runs/49209131792) · [PR CI](https://github.com/akkunov/build-control/actions/runs/49209137880) · [Foundation CI main](https://github.com/akkunov/build-control/actions/runs/49209681523).
 - Контракт среза и публичный API описаны отдельно. Production AT-48 имеет статус **NOT_RUN_APP**. Финансы **PAUSED**. [Спецификация](../specifications/DEV-02.3.md) · [API](../../packages/ui/README.md#data-display).
 
+## Актуализация Loading
+
+На SHA `43d2cf72ad470ae719b07d2e939a1e8740de3a68` реализован отдельный Embedded Loading и доработан Standalone Loading. Сохранённые измерения 12/12 показывают совпадение внешней геометрии и типографики, при этом все 12 остаются DEVIATION_PENDING_OWNER. Foundation CI push и PR на этом SHA прошли. [Сверка, ссылки и ограничения](DEV-02.3-VISUAL-CALIBRATION.md#актуализация--loading-refinement-и-embedded-loading). Повторный локальный прогон в сеансе актуализации не выполнялся. Статус задачи IN_REVIEW.
+
 ## Реализация
 
 Перенос кнопок Pagination исправлен. Пройдены 12 исходных вариантов и 160 дополнительных сценариев. Сопоставлены 196 ACTIVE в Chromium. Regression Gate 8/8 PASS. Для владельца подготовлены парные PNG, индивидуальные статусы и список открытых решений. [Финальная калибровка](DEV-02.3-VISUAL-CALIBRATION.md)

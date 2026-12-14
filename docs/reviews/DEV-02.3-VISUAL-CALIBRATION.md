@@ -4,6 +4,24 @@
 
 Ветка `feat/dev-02-3-data-display`, HEAD `8f374d5ca52559f59cff80f9d0d3aafcadadc61f`. Принятая зависимость DEV-02.2. Node 24.24.0, pnpm 12.28.0, Chromium Playwright 1.65.2. Доказательства DEV-02.3e и более ранних этапов сохранены. Настройки OpenCode и исходники Figma сохранены. [DEV-02.2](DEV-02.2.md)
 
+## Актуализация — Loading Refinement и Embedded Loading
+
+Проверенный SHA `43d2cf72ad470ae719b07d2e939a1e8740de3a68`, 14.12.2026. Реализация и измерения уже находятся в этом commit. Повторный запуск браузера в текущем сеансе не выполнялся; ниже — сверка сохранённых JSON и статусов GitHub Actions для указанного SHA.
+
+| Состояние | Вариантов | Отклонение высоты до → после (CSS px) | Отличающиеся пиксели до → после (сумма) |
+| --- | ---: | --- | ---: |
+| Loading / Inline | 4 | +28 → 0 | 17934 → 2766 |
+| Loading / Page | 4 | +4 → 0 | 25082 → 12405 |
+| Data Table / Loading | 4 | −6 Desktop / −14 Mobile → 0 | 54383 → 13430 |
+
+Сравнение: [исходная приёмка](assets/DEV-02.3-visual/calibration/acceptance/measurements.json), [промежуточный прогон](assets/DEV-02.3-visual/calibration/loading-refinement/measurements.json), [последний прогон](assets/DEV-02.3-visual/calibration/embedded-loading/measurements.json). Суммы числа отличающихся пикселей не являются сравнением нормализованных процентов: до исправления размеры PNG отличались.
+
+- Все 12 Node ID уникальны и соответствуют исходному подмножеству ACTIVE. В последнем прогоне ширина, высота, текст, семейство шрифта, кегль, вес, высота строки и измеренные RGB текста совпадают для 12/12. Остаточное попиксельное расхождение: Inline 13,69–13,95%, Page 4,41–5,96%, Data Table 1,54–4,03%.
+- Для ручной сверки использовать новые парные PNG: [Inline](assets/DEV-02.3-visual/calibration/embedded-loading/actual/9-51556.png), [Page](assets/DEV-02.3-visual/calibration/embedded-loading/actual/9-51561.png), [Data Table](assets/DEV-02.3-visual/calibration/embedded-loading/actual/8-16859.png). Ссылки на reference/actual/diff каждого ID находятся в последнем JSON.
+- `LoadingState` имеет отдельный вариант `embedded` без собственной рамки, с описанием Body Default; standalone page использует Caption. Добавлена проверка единственного вложенного `role=status` и типографики описания. Изменения находятся в указанном SHA, а не в настоящей актуализации отчёта.
+- Foundation CI для проверенного SHA: [push](https://github.com/akkunov/build-control/actions/runs/49272931558) и [PR](https://github.com/akkunov/build-control/actions/runs/49272937903) завершены success. В PR job подтверждены formatting, lint, typecheck, tests, build, static Storybook, disposable PostgreSQL/API, Chromium i18n/theme/Controls/Data Display и другие обязательные шаги.
+- Новые измерения заменяют исторические только для этих 12 ID; старые доказательства не удаляются. Все 12 по-прежнему `DEVIATION_PENDING_OWNER`. Сводная классификация 196 ACTIVE остаётся 2 VISUAL_PASS, 170 DEVIATION_PENDING_OWNER, 24 BLOCKED_CONTENT; 32 замечания к исходнику учитываются отдельно. Повторный полный визуальный прогон на данном SHA не подтверждён. Ручная сверка и решение владельца по остаточным отличиям открыты; production AT-48 NOT_RUN_APP, manual screen reader NOT_RUN, DD-01 DEFERRED_BY_OWNER, финансы PAUSED.
+
 ## Итоговая классификация
 
 | Основной статус | ACTIVE | Основание |
