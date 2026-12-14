@@ -29,3 +29,26 @@ import { icon_arrow_left } from "@build-control/ui/icons";
 | `Switch` | Нативный checkbox с ролью switch, label, density и checked/defaultChecked. |
 
 Select и Checkbox содержат client boundary для событий readOnly и DOM indeterminate. Набор иконок для Controls доступен из `./control-icons`, полный каталог — из `./icons`. Карта соответствия — [AUTH DS-05](../../docs/reviews/DEV-02.2-figma-map.json).
+
+## Data Display
+
+Импорты и типы доступны из `@build-control/ui`. Строки, включая доступные имена, передаются из словаря потребителя. Входные количества можно передавать строками с сохранением точности.
+
+| Экспорт | Контракт |
+| --- | --- |
+| `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardActions` | Общая поверхность и области, `CardTitle.as` задаёт уровень заголовка h2–h6. |
+| `KpiCard` | `title`, `value`, опциональные `icon`, `detail`, `detailIcon`, `trend`. |
+| `ProjectCard` | `title`, `description`, `icon`, слоты `status`, `progress`, `owner`. |
+| `BrigadeCard`, `MaterialCard` | Готовые подписи, контакт или количество, состояние и тон от потребителя. Brigade принимает `initials` и `density`. |
+| `Badge` | `variant` neutral/info/review/success/danger, локализованные `children`, `icon` для переопределения или `false` для отключения иконки. |
+| `TableCell`, `TableRow` | Нативные `td`/`th` и `tr`. Варианты ячейки text/number/status, `scope` для заголовка, `selected` и `density` для строки. |
+| `DataTable<Row>` | `columns` — непустой кортеж с ID, `header` и `cell(row)`, `sortLabel` включает сортировку колонки. `getRowId(row)` возвращает непустой уникальный стабильный ID. `sorting` и `selection` управляемые. `state`, `filters`, `pagination` и `mobileRecord` задаются потребителем. |
+| `MobileRecord` | Заголовок и описание, действия, пары `details`, `value` и `status`. |
+| `Pagination` | `page`, `pageSize`, `totalItems`, `onPageChange`, опциональные `pageSizes` и `onPageSizeChange`, локализованные `labels`. При уменьшении набора отображается допустимая страница без автоматического callback. |
+| `InlineFilters` | Управляемые `search` и список `filters`, глобальный `disabled`, локализованные подписи и `onApply`/`onReset`. |
+| `Progress` | `label`, `value`, `density`, опциональный `valueText` для ARIA и видимой подписи. Конечные значения ограничиваются 0–100, NaN и Infinity приводятся к 0. |
+| `EmptyState`, `LoadingState` | Готовые `title` и `description`, опциональное действие у Empty State. Варианты Empty State no-data/no-results/error, Loading State inline/page. |
+
+Задавайте `state.kind` как `empty`, `loading` или `error` и передавайте соответствующую композицию в `content`. Desktop сохраняет таблицу, ниже 48 rem при наличии `mobileRecord` активируется список. В возвращаемой мобильной записи показывайте те же значимые данные и действия. Для локальной прокрутки передавайте `scrollLabel`, чтобы регион получил доступное имя и место в порядке Tab. Колбэки DataTable, Pagination и Inline Filters используются в клиентской композиции. HTML разметка поддерживает SSR и последующую гидратацию.
+
+[Контракт DEV-02.3](../../docs/specifications/DEV-02.3.md) · [Карта AUTH → React](../../docs/reviews/DEV-02.3-figma-map.json).

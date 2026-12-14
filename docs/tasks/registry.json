@@ -106,9 +106,9 @@
       "acceptance": [
         "AT-48"
       ],
-      "deliverable": "Card, Badge, Table, filters, pagination, progress, empty/loading",
-      "gate": "Responsive 390/1440 and intermediate, visual and a11y",
-      "status": "TODO"
+      "deliverable": "Card и четыре композиции, Badge, Table Cell/Row, DataTable, Mobile Record, Pagination, Progress, Inline Filters, Empty/Loading и композиция Error",
+      "gate": "Foundation CI, карта AUTH, 20 сочетаний RU/KY и тем, a11y, SSR, browser QA, отдельная визуальная приёмка после получения PNG Figma",
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-02.4",
