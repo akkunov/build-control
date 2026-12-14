@@ -37,7 +37,30 @@ Baseline: [acceptance measurements](assets/DEV-02.3-visual/calibration/acceptanc
 
 При непосредственном сравнении всех 44 пар PNG обнаружено, что ведущая иконка Project Card в Figma акцентная (#2563EB Light, #93C5FD Dark), а React использует secondary (#596B80 / #B8C6D8). Исправление: только Project Card использует `--bc-action-link`, KPI/Material сохраняют secondary. Браузерный тест различает семантический цвет по семейству. KPI/Brigade/Material (32 варианта) не требуют дополнительной правки по визуальному ревью, решение владельца ещё не принято. Сохранены правильные значения прогресса; контрастная граница заполнения в Dark остаётся, требует решения владельца как визуальное отклонение. В калибровке статус и количество воспроизводят исходные данные, не являются рабочими бизнес-данными. Исходник Figma не менялся.
 
-Новый режим `project-card-refinement` выбирает только 12 Project Card из уже проверенной карты 44 карточек, отдельный каталог, защита wx. Новый патч: проверки и калибровка NOT_RUN. Предыдущий архив пока не опубликован в ветке; не перезаписывать `card-refinement`. Утверждение владельца карточек PENDING.
+Новый режим `project-card-refinement` выбирает только 12 Project Card из уже проверенной карты 44 карточек, отдельный каталог, защита wx. HOTFIX `f2fe22e1b476b72ca2e46d2a7b8de78080c78e2a`: [push](https://github.com/akkunov/build-control/actions/runs/49350251050) и [PR](https://github.com/akkunov/build-control/actions/runs/49350267268) success. Целевая калибровка 12/12: 72/72 параметры типографики, 12/12 геометрия, акцентный цвет иконки во всех вариантах; 42660 отличающихся пикселей, 6014 вне текста. Доказательства обоих прогонов опубликованы в `4ccb0989f554704061e8e825732a545062962053`.
+
+## Утверждение 44 карточек
+
+Решение владельца от 14.12.2026: ACCEPTED_DEVIATION, корректные значения прогресса сохраняются несмотря на 8 ошибок эталонного текста. [44 исходных измерения](assets/DEV-02.3-visual/calibration/card-refinement/measurements.json) и [12 финальных измерений Project](assets/DEV-02.3-visual/calibration/project-card-refinement/measurements.json). Последние 12 заменяют только Project ID при актуальном анализе; 44 уникальных ID, не 56. Результаты измерителя и исходники неизменны; решение владельца отдельно от классификации измерителя. Вместе с ранее утверждёнными Empty/Error/Loading принято 88/196 ACTIVE.
+
+## Table Cell & Row Refinement
+
+Baseline: acceptance/measurements.json, 40 ACTIVE (16 Table Cell, 24 Table Row), 126235 отличающихся пикселей (8550 Cell + 117685 Row). Выявлены status cell +1 px, header primary вместо secondary и отсутствующий сортировочный glyph, Location primary вместо secondary, Stock 13/20 вместо Caption 12/16 и без семантического цвета, мобильный Title 13/20/400 вместо 14/20/600, Location 13/20 вместо 12/16, горизонтальные ячейки вместо вертикальной группы на Mobile, несогласованные Desktop track widths. Row 64/80 и hover/selected background уже совпадают.
+
+Реализация: TableCell caption и opt-in tone, header secondary, badge vertical alignment; TableRow opt-in record layout с отступами существующих токенов, TableRowSummary внутри td. Desktop и Mobile track geometry только в калибровочной композиции, DataTable остаётся универсальным и нативным; числовое выравнивание end сохранено, статический sort glyph не изображает интерактивную кнопку. Новая локализованная RowCompositions story и браузерные тесты 8 сочетаний RU/KY, Light/Dark, Desktop/Mobile, hover и selected priority, typography, native headers, contrast/axe и overflow. Тест 320px включает новую story. Существующие проверки sorting/selection сохраняются.
+
+Режим `table-cell-row-refinement` — 40 уникальных ACTIVE ID, отдельный каталог и wx. Проверки и новые измерения **NOT_RUN**. AT-48 остаётся NOT_RUN_APP. Финансовые варианты не активированы. Предыдущие доказательства сохранены.
+
+```powershell
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm build:storybook
+pnpm test:data-display
+pnpm test:data-display:browser
+node scripts/data-display-calibration.mjs table-cell-row-refinement
+node scripts/data-display-calibration-measure.mjs table-cell-row-refinement
+```
 
 ```powershell
 pnpm build:storybook
@@ -56,7 +79,9 @@ pnpm typecheck
 pnpm test:data-display:browser
 node scripts/data-display-calibration.mjs project-card-refinement
 node scripts/data-display-calibration-measure.mjs project-card-refinement
-``` Предыдущие каталоги и классификации измерителя не перезаписываются. DEV-02.3 IN_REVIEW, AT-48 NOT_RUN_APP, manual screen reader NOT_RUN, финансы PAUSED.
+```
+
+Предыдущие каталоги и классификации измерителя не перезаписываются. DEV-02.3 IN_REVIEW, AT-48 NOT_RUN_APP, manual screen reader NOT_RUN, финансы PAUSED.
 
 ## Реализация
 

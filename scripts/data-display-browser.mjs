@@ -396,6 +396,7 @@ test(
         "cards",
         "progress-variants",
         "cells-and-rows",
+        "row-compositions",
         "mobile-records",
         "pagination-states",
         "table-states",
@@ -1190,6 +1191,109 @@ test(
                 .map((card) => card.progress),
               ["75", "100", "0"],
             );
+            assert.deepEqual(await audit(page), []);
+            assert.ok(
+              await page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+              ),
+            );
+          }
+        }
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  },
+);
+
+test(
+  "table record compositions preserve native cells, density, semantic tones and selected hover",
+  { timeout: 90000 },
+  async () => {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    const errors = errorsOn(page);
+    try {
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 960 });
+        for (const language of ["ru", "ky"]) {
+          for (const theme of ["light", "dark"]) {
+            await open(page, "row-compositions", language, theme);
+            const table = page.getByRole("table");
+            const rows = table.locator("tbody tr");
+            assert.equal(await rows.count(), 3);
+            const desktop = width === 1440;
+            const observed = await table.evaluate((element) => {
+              const token = (name) => {
+                const probe = document.createElement("span");
+                probe.style.color = "var(" + name + ")";
+                element.parentElement.append(probe);
+                const color = getComputedStyle(probe).color;
+                probe.remove();
+                return color;
+              };
+              const type = (node) => {
+                const style = getComputedStyle(node);
+                return [style.fontSize, style.lineHeight, style.fontWeight];
+              };
+              const summary = element.querySelector(
+                '[data-family="table-row-summary"]',
+              );
+              const numeric = element.querySelector('td[data-variant="number"]');
+              const stock = element.querySelector('td[data-tone="success"]');
+              const location = element.querySelector('td[data-tone="secondary"]');
+              return {
+                columns: element.querySelectorAll("th[scope=col]").length,
+                headers: [...element.querySelectorAll("th")].every(
+                  (node) =>
+                    getComputedStyle(node).color === token("--bc-text-secondary"),
+                ),
+                heights: [...element.querySelectorAll("tbody tr")].map(
+                  (row) => row.getBoundingClientRect().height,
+                ),
+                summary: summary && [...summary.children].map(type),
+                summaryTone:
+                  summary &&
+                  getComputedStyle(summary.children[1]).color ===
+                    token("--bc-text-secondary"),
+                numeric: numeric && getComputedStyle(numeric).textAlign,
+                stock: type(stock),
+                stockTone:
+                  getComputedStyle(stock).color ===
+                  token("--bc-feedback-success-text"),
+                locationTone:
+                  location &&
+                  getComputedStyle(location).color === token("--bc-text-secondary"),
+              };
+            });
+            assert.equal(observed.columns, desktop ? 4 : 2);
+            assert.ok(observed.headers);
+            assert.ok(observed.heights.every((h) => h >= (desktop ? 64 : 80)));
+            assert.deepEqual(observed.stock, ["12px", "16px", "400"]);
+            assert.ok(observed.stockTone);
+            if (desktop) {
+              assert.equal(observed.numeric, "end");
+              assert.ok(observed.locationTone);
+              assert.equal(observed.summary, null);
+            } else {
+              assert.deepEqual(observed.summary, [
+                ["14px", "20px", "600"],
+                ["12px", "16px", "400"],
+                ["14px", "20px", "500"],
+              ]);
+              assert.ok(observed.summaryTone);
+            }
+            const selected = rows.nth(1);
+            const background = (row) =>
+              row.evaluate((node) => getComputedStyle(node).backgroundColor);
+            await page.mouse.move(0, 0);
+            const defaultColor = await background(rows.first());
+            const selectedColor = await background(selected);
+            assert.notEqual(defaultColor, selectedColor);
+            await rows.first().hover();
+            assert.notEqual(await background(rows.first()), defaultColor);
+            await selected.hover();
+            assert.equal(await background(selected), selectedColor);
             assert.deepEqual(await audit(page), []);
             assert.ok(
               await page.evaluate(

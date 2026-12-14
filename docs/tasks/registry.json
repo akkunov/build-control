@@ -107,7 +107,7 @@
         "AT-48"
       ],
       "deliverable": "Card и четыре композиции, Badge, Table Cell/Row, DataTable, Mobile Record, Pagination, Progress, Inline Filters, Empty/Loading и композиция Error",
-      "gate": "Foundation CI, карта AUTH, 20 сочетаний RU/KY и тем, a11y, SSR, browser QA, визуальная приёмка владельцем. Final Fix: Pagination исправлен, 12 исходных и 160 дополнительных проверок PASS, 196 ACTIVE сопоставлены, Regression Gate 8/8 PASS; Loading/Embedded Loading 12/12 geometry and typography match, Foundation CI 43d2cf7 push/PR PASS; Empty/Error + Loading 44 ACCEPTED_DEVIATION, browser 13/13 PASS, CI 651fbfd PASS; Card refinement 44/44 geometry, 196/196 typography, browser 14/14 CI 432308d PASS; Project icon hotfix 12 scoped measurements NOT_RUN, cards owner acceptance PENDING; остальные решения по отклонениям открыты",
+      "gate": "Foundation CI, карта AUTH, 20 сочетаний RU/KY и тем, a11y, SSR, browser QA, визуальная приёмка владельцем. Final Fix: Pagination исправлен, 12 исходных и 160 дополнительных проверок PASS, 196 ACTIVE сопоставлены, Regression Gate 8/8 PASS; Loading/Embedded Loading 12/12 geometry and typography match, Foundation CI 43d2cf7 push/PR PASS; Empty/Error + Loading 44 ACCEPTED_DEVIATION, browser 13/13 PASS, CI 651fbfd PASS; Card refinement 44/44 geometry, 196/196 typography, browser 14/14 CI 432308d PASS; Project icon hotfix 12/12 calibration and CI f2fe22e PASS, 44 cards ACCEPTED_DEVIATION; Table Cell/Row 40 ACTIVE checks NOT_RUN; остальные решения по отклонениям открыты",
       "status": "IN_REVIEW"
     },
     {

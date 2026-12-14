@@ -67,7 +67,9 @@ export {
 export {
   TableCell,
   TableRow,
+  TableRowSummary,
   type CellVariant,
   type TableCellProps,
   type TableRowProps,
+  type TableRowSummaryProps,
 } from "./data-display/table-elements";

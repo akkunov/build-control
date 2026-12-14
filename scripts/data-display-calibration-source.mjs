@@ -99,6 +99,15 @@ if (
   )
 )
   throw new Error("expected 44 unique ACTIVE Card variants");
+export const tableVariants = variants.filter(
+  ({ family }) => family === "Table Cell" || family === "Table Row",
+);
+if (
+  tableVariants.length !== 40 ||
+  new Set(tableVariants.map(({ id }) => id)).size !== 40 ||
+  tableVariants.filter(({ family }) => family === "Table Cell").length !== 16
+)
+  throw new Error("expected 16 Table Cell and 24 Table Row ACTIVE variants");
 export function source({ id }) {
   const root = nodesById.get(id);
   const parent = nodesById.get(root.parentId);

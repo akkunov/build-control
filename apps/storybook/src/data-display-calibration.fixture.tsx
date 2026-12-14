@@ -6,6 +6,7 @@ import {
   Pagination,
   KpiCard,
   TableRow,
+  TableRowSummary,
   TableCell,
   Badge,
   Icon,
@@ -23,6 +24,7 @@ import {
 } from "@build-control/ui";
 import {
   icon_wallet,
+  icon_arrow_up_down,
   icon_chevron_right,
   icon_arrow_down_left,
   icon_arrow_up_right,
@@ -315,6 +317,18 @@ function Fixture({ family, state, density, t, props }: Input) {
         >
           {state === "Work status" ? (
             <Badge variant="review">{t[0]}</Badge>
+          ) : header ? (
+            <span
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "var(--bc-space-4)",
+              }}
+            >
+              {t[0]}
+              <Icon icon={icon_arrow_up_down} decorative size={16} />
+            </span>
           ) : (
             t[0]
           )}
@@ -365,19 +379,56 @@ function Fixture({ family, state, density, t, props }: Input) {
               })}
         />
       );
-    case "Table Row":
+    case "Table Row": {
+      const desktop = density === "desktop";
+      // Column tracks are reference fixture geometry, not DataTable defaults.
+      const tracks = desktop
+        ? [348, 196, 160, 184, 32]
+        : material
+          ? [290, 68]
+          : [224, 134];
+      const status = material ? (
+        <TableCell variant="caption" tone="success">
+          {t[3]}
+        </TableCell>
+      ) : (
+        <TableCell variant="status">
+          <Badge variant="review">{t[3]}</Badge>
+        </TableCell>
+      );
       return (
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <table
+          style={{
+            width: "100%",
+            borderCollapse: "collapse",
+            tableLayout: "fixed",
+          }}
+        >
+          <colgroup>
+            {tracks.map((width, index) => (
+              <col key={index} style={{ width }} />
+            ))}
+          </colgroup>
           <tbody>
-            <TableRow density={density} selected={selected}>
-              <TableCell>{t[0]}</TableCell>
-              <TableCell>{t[1]}</TableCell>
-              <TableCell variant="number">{t[2]}</TableCell>
-              <TableCell>
-                {material ? t[3] : <Badge variant="review">{t[3]}</Badge>}
-              </TableCell>
-              {density === "desktop" && (
+            <TableRow density={density} selected={selected} layout="record">
+              {desktop ? (
+                <>
+                  <TableCell>{t[0]}</TableCell>
+                  <TableCell tone="secondary">{t[1]}</TableCell>
+                  <TableCell variant="number">{t[2]}</TableCell>
+                </>
+              ) : (
                 <TableCell>
+                  <TableRowSummary
+                    title={t[0]}
+                    description={t[1]}
+                    value={t[2]}
+                  />
+                </TableCell>
+              )}
+              {status}
+              {desktop && (
+                <TableCell tone="secondary">
                   <Icon icon={icon_chevron_right} decorative size={16} />
                 </TableCell>
               )}
@@ -385,6 +436,7 @@ function Fixture({ family, state, density, t, props }: Input) {
           </tbody>
         </table>
       );
+    }
     default:
       throw new Error(`Unmapped ${family}`);
   }

@@ -25,6 +25,7 @@ import {
   ProjectCard,
   TableCell,
   TableRow,
+  TableRowSummary,
   type BadgeVariant,
   type DataColumn,
   type DataSort,
@@ -836,6 +837,77 @@ export const CellsAndRows = story("cells", (text) => (
       </Card>
     ))}
   </div>
+));
+function RecordRows({ text }: { text: Text }) {
+  const density = useDensity();
+  const desktop = density === "desktop";
+  return (
+    <Card>
+      <CardTitle>{text.cells}</CardTitle>
+      <table aria-label={text.cells} className={styles.cells}>
+        <thead>
+          <tr>
+            <TableCell as="th" scope="col">
+              {text.name}
+            </TableCell>
+            {desktop && (
+              <>
+                <TableCell as="th" scope="col">
+                  {text.location}
+                </TableCell>
+                <TableCell as="th" scope="col" variant="number">
+                  {text.quantity}
+                </TableCell>
+              </>
+            )}
+            <TableCell as="th" scope="col">
+              {text.status}
+            </TableCell>
+          </tr>
+        </thead>
+        <tbody>
+          {records(text)
+            .slice(0, 3)
+            .map((row, index) => (
+              <TableRow
+                key={row.id}
+                density={density}
+                layout="record"
+                selected={index === 1}
+              >
+                {desktop ? (
+                  <>
+                    <TableCell>{row.name}</TableCell>
+                    <TableCell tone="secondary">{row.location}</TableCell>
+                    <TableCell variant="number">{row.quantity}</TableCell>
+                  </>
+                ) : (
+                  <TableCell>
+                    <TableRowSummary
+                      title={row.name}
+                      description={row.location}
+                      value={row.quantity}
+                    />
+                  </TableCell>
+                )}
+                {index === 2 ? (
+                  <TableCell variant="caption" tone="success">
+                    {text.available}
+                  </TableCell>
+                ) : (
+                  <TableCell variant="status">
+                    <WorkBadge status={row.status} text={text} />
+                  </TableCell>
+                )}
+              </TableRow>
+            ))}
+        </tbody>
+      </table>
+    </Card>
+  );
+}
+export const RowCompositions = story("cells", (text) => (
+  <RecordRows text={text} />
 ));
 export const MobileRecords = story("records", (text) => (
   <div className={styles.grid}>

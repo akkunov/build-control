@@ -285,6 +285,38 @@
   overflow-wrap: anywhere;
 }
 
+th.cell,
+.cell[data-tone="secondary"] {
+  color: var(--bc-text-secondary);
+}
+
+.cell[data-tone="success"] {
+  color: var(--bc-feedback-success-text);
+}
+
+.cell[data-variant="status"] > [data-family="badge"] {
+  vertical-align: top;
+}
+
+.row[data-layout="record"] > .cell {
+  padding-inline: var(--bc-space-4);
+}
+
+.row[data-layout="record"] > .cell:first-child {
+  padding-inline-start: var(--bc-space-12);
+}
+
+.row[data-layout="record"] > .cell:last-child {
+  padding-inline-end: var(--bc-space-12);
+}
+
+.rowSummary {
+  display: grid;
+  gap: var(--bc-space-4);
+  min-inline-size: 0;
+  text-align: start;
+}
+
 .cell[data-variant="number"] {
   text-align: end;
   font-variant-numeric: tabular-nums;

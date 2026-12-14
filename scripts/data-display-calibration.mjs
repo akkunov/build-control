@@ -11,6 +11,7 @@ import {
   feedbackVariants,
   loadingVariants,
   source,
+  tableVariants,
   variants,
 } from "./data-display-calibration-source.mjs";
 function inspect(root) {
@@ -284,15 +285,18 @@ const loadingMode = loadingRefinement || embeddedLoading;
 const feedbackMode = process.argv[2] === "empty-error-refinement";
 const projectCardMode = process.argv[2] === "project-card-refinement";
 const cardMode = process.argv[2] === "card-refinement" || projectCardMode;
-const scopedMode = loadingMode || feedbackMode || cardMode;
+const tableMode = process.argv[2] === "table-cell-row-refinement";
+const scopedMode = loadingMode || feedbackMode || cardMode || tableMode;
 const selectedCards = projectCardMode
   ? cardVariants.filter(({ family }) => family === "Project Card")
   : cardVariants;
-const scopedVariants = cardMode
-  ? selectedCards
-  : feedbackMode
-    ? feedbackVariants
-    : loadingVariants;
+const scopedVariants = tableMode
+  ? tableVariants
+  : cardMode
+    ? selectedCards
+    : feedbackMode
+      ? feedbackVariants
+      : loadingVariants;
 const base = "docs/reviews/assets/DEV-02.3-visual";
 const dir = `${base}/calibration/${
   pilot
@@ -305,7 +309,7 @@ const dir = `${base}/calibration/${
           ? "embedded-loading"
           : feedbackMode
             ? "empty-error-refinement"
-            : cardMode
+            : cardMode || tableMode
               ? process.argv[2]
               : "final"
 }`;

@@ -41,7 +41,7 @@ Select и Checkbox содержат client boundary для событий readOn
 | `ProjectCard` | `title`, `description`, `icon`, слоты `status`, `progress`, `owner`. |
 | `BrigadeCard`, `MaterialCard` | Готовые подписи, контакт или количество, состояние и тон от потребителя. Brigade принимает `initials` и `density`. |
 | `Badge` | `variant` neutral/info/review/success/danger, локализованные `children`, `icon` для переопределения или `false` для отключения иконки. |
-| `TableCell`, `TableRow` | Нативные `td`/`th` и `tr`. Варианты ячейки text/number/status, `scope` для заголовка, `selected` и `density` для строки. |
+| `TableCell`, `TableRow` | Нативные `td`/`th` и `tr`. Варианты ячейки text/number/status/caption, `tone` secondary/success, `scope` для заголовка; `selected`, `density` и opt-in `layout="record"` для строки. `TableRowSummary` — вертикальная композиция title/description/value внутри нативной ячейки. |
 | `DataTable<Row>` | `columns` — непустой кортеж с ID, `header` и `cell(row)`, `sortLabel` включает сортировку колонки. `getRowId(row)` возвращает непустой уникальный стабильный ID. `sorting` и `selection` управляемые. `state`, `filters`, `pagination` и `mobileRecord` задаются потребителем. |
 | `MobileRecord` | Заголовок и описание, действия, пары `details`, `value` и `status`. |
 | `Pagination` | `page`, `pageSize`, `totalItems`, `onPageChange`, опциональные `pageSizes` и `onPageSizeChange`, локализованные `labels`. При уменьшении набора отображается допустимая страница без автоматического callback. |
