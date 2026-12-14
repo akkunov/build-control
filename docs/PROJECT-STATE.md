@@ -10,7 +10,7 @@
 | Активный scope | DIR / ENG / BRG / WH, RU/KY приложение, RU-only новые Figma; Light/Dark, responsive |
 | Финансы | PAUSED, никаких денежных эффектов |
 | Последняя принятая DEV-задача | DEV-02.1a ACCEPTED в архитектурном объёме. Владелец утвердил интеграцию Inter, PR №8 слит и Foundation CI main прошёл. [Отчёт](reviews/DEV-02.1a.md) |
-| Текущая | DEV-02.2 IN_REVIEW. Интерактивные Controls и карта 388 вариантов AUTH DS-05. [Отчёт](reviews/DEV-02.2.md) |
+| Текущая | DEV-02.2 IN_REVIEW. Ручная приёмка Controls 15/15 PASS. Получены 11 дополнительных эталонов AUTH DS-05, остаточные отличия Button и Select Open зафиксированы в [Visual QA](reviews/DEV-02.2-VISUAL-QA.md). [Технический отчёт](reviews/DEV-02.2.md) |
 | Целевая ветка / проверенная интеграционная база / remote | `feat/dev-02-2-controls` / `e5acdc4` (`main`) / `origin` (`akkunov/build-control`) |
 | Историческая приёмка | DEV-00.1 ACCEPTED по решению владельца при постановке DEV-01.1. Покрытие экспорта DEV-01.1 — PASS_SCOPED_WITH_LIMITATIONS для токенов и проверенных ресурсов; full native/visual не подтверждены. |
 | Блокеры | Для полной карты экранов нужны деревья AUTH Desktop/Mobile и DIR. Независимая визуальная сверка Figma ожидается. |

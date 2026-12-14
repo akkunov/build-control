@@ -93,7 +93,7 @@
         "AT-48"
       ],
       "deliverable": "Button, IconButton, Input, Select, Checkbox, Radio/RadioGroup, Switch и Storybook",
-      "gate": "Keyboard, focus, disabled/loading, RU/KY, visual references",
+      "gate": "Keyboard, focus, disabled/loading, RU/KY, итоговая приёмка Visual QA по DS-05",
       "status": "IN_REVIEW"
     },
     {
