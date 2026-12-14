@@ -59,25 +59,32 @@
         <p id="source"></p>
         <label for="key">Ключ исходного файла</label>
         <input id="key" type="text" required spellcheck="false" />
-        <fieldset>
-          <legend>Данные</legend>
-          <label
-            ><input id="tokens" type="checkbox" checked /> Переменные, коллекции
-            и стили файла</label
-          >
-          <div id="pages" class="pages"></div>
-        </fieldset>
-        <label for="svg">ID узлов для SVG</label>
-        <textarea
-          id="svg"
-          rows="2"
-          spellcheck="false"
-          aria-describedby="hint"
-        ></textarea>
-        <button id="svg-selection" type="button">
-          Добавить выделение в SVG
-        </button>
-        <br />
+        <label for="mode">Режим экспорта</label>
+        <select id="mode">
+          <option value="png-only">PNG ONLY</option>
+          <option value="full">Полный экспорт</option>
+        </select>
+        <div id="full-options" hidden>
+          <fieldset>
+            <legend>Данные</legend>
+            <label
+              ><input id="tokens" type="checkbox" checked /> Переменные,
+              коллекции и стили файла</label
+            >
+            <div id="pages" class="pages"></div>
+          </fieldset>
+          <label for="svg">ID узлов для SVG</label>
+          <textarea
+            id="svg"
+            rows="2"
+            spellcheck="false"
+            aria-describedby="hint"
+          ></textarea>
+          <button id="svg-selection" type="button">
+            Добавить выделение в SVG
+          </button>
+          <br />
+        </div>
         <label for="png">ID узлов для PNG</label>
         <textarea
           id="png"
@@ -95,6 +102,9 @@
         <button type="submit">Экспортировать этап</button>
       </fieldset>
     </form>
+    <button id="retry" type="button" hidden>Повторить запрос</button>
+    <button id="cancel" type="button" hidden>Отменить PNG-экспорт</button>
+    <p id="diagnostic" role="status"></p>
     <p id="status" role="status">Читаем сведения об открытом файле…</p>
     <a id="download" hidden download="figma-export.zip">Скачать ZIP этапа</a>
     <!-- EXPORTER_SCRIPT -->

@@ -1,0 +1,511 @@
+/* DS-05 AUTH control geometry and paint bindings. See DEV-02.2 mapping. */
+.button {
+  --control-size: var(--bc-size-control-desktop);
+  --control-padding: var(--bc-space-12);
+  --button-bg: var(--bc-action-primary);
+  --button-hover: var(--bc-control-action-hover);
+  --button-pressed: var(--bc-control-action-pressed);
+  --button-text: var(--bc-text-on-action);
+  --button-border: transparent;
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bc-space-8);
+  min-block-size: var(--control-size);
+  min-inline-size: var(--control-size);
+  max-inline-size: 100%;
+  padding: 0 var(--control-padding);
+  border: 1px solid var(--button-border);
+  border-radius: var(--bc-radius-8);
+  background: var(--button-bg);
+  color: var(--button-text);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.button[data-size="s"] {
+  --control-size: var(--bc-size-control-compact);
+  --control-padding: var(--bc-space-8);
+}
+
+.button[data-size="l"] {
+  --control-size: var(--bc-size-control-mobile);
+}
+
+.iconButton {
+  inline-size: var(--control-size);
+  padding: 0;
+}
+
+.button[data-variant="secondary"],
+.button[data-variant="ghost"] {
+  --button-bg: var(--bc-surface-card);
+  --button-hover: var(--bc-surface-subtle);
+  --button-pressed: var(--bc-surface-selected);
+  --button-text: var(--bc-text-primary);
+  --button-border: var(--bc-control-field-border);
+}
+
+.button[data-variant="destructive"] {
+  --button-bg: var(--bc-control-danger-default);
+  --button-hover: var(--bc-control-danger-hover);
+  --button-pressed: var(--bc-control-danger-pressed);
+}
+
+.button[data-variant="ghost"] {
+  --button-bg: transparent;
+  --button-text: var(--bc-action-link);
+  --button-border: transparent;
+}
+
+.button:enabled:hover {
+  background: var(--button-hover);
+}
+
+.button:enabled:active {
+  background: var(--button-pressed);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--bc-control-field-focus);
+  outline-offset: 1px;
+}
+
+.iconButton:focus-visible {
+  outline-offset: -2px;
+}
+
+.button:is(
+    [data-variant="primary"],
+    [data-variant="destructive"]
+  ):focus-visible {
+  box-shadow: inset 0 0 0 2px var(--bc-control-focus-on-filled);
+}
+
+.button:is([data-variant="primary"], [data-variant="destructive"]):is(
+    :enabled,
+    [data-loading]
+  )
+  > svg,
+.button:is([data-variant="primary"], [data-variant="destructive"])[data-loading]
+  .loadingIndicator {
+  color: var(--bc-icon-on-action);
+}
+
+.button:disabled {
+  cursor: default;
+}
+
+.button:disabled:not([data-loading]) {
+  background: var(--bc-surface-subtle);
+  border-color: transparent;
+  color: var(--bc-control-disabled-text);
+}
+
+.loadingText {
+  opacity: 0;
+}
+
+.loadingIndicator {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.field {
+  display: grid;
+  gap: var(--bc-space-4);
+  inline-size: 100%;
+  max-inline-size: 320px;
+  min-inline-size: 0;
+  color: var(--bc-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.field[data-density="mobile"] {
+  max-inline-size: 358px;
+}
+
+.fieldControl {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: var(--bc-size-control-desktop);
+  border: 1px solid var(--bc-control-field-border);
+  border-radius: var(--bc-radius-8);
+  background: var(--bc-surface-card);
+}
+
+.field[data-density="mobile"] .fieldControl {
+  min-block-size: var(--bc-size-control-mobile);
+}
+
+.fieldControl:hover:not(:has(> :disabled), [data-readonly], [data-error]) {
+  border-color: var(--bc-control-field-hover);
+}
+
+.fieldControl:focus-within,
+.fieldControl:has(.select:open) {
+  border-color: var(--bc-control-field-focus);
+  outline: 2px solid var(--bc-control-field-focus);
+  outline-offset: -2px;
+}
+
+.fieldControl[data-error],
+.fieldControl:has([aria-invalid="true"]) {
+  border-color: var(--bc-control-field-error);
+}
+
+.fieldControl[data-readonly],
+.fieldControl:has(> :disabled) {
+  background: var(--bc-surface-subtle);
+}
+
+.fieldControl:has(> :disabled) {
+  border-color: var(--bc-border-default);
+  color: var(--bc-control-disabled-text);
+}
+
+.textInput,
+.select {
+  align-self: stretch;
+  box-sizing: border-box;
+  flex: 1;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0 var(--bc-space-12);
+  border: 0;
+  border-radius: inherit;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+}
+
+.textInput:focus-visible,
+.select:focus-visible {
+  outline: none;
+}
+
+.textInput::placeholder,
+.select:has(option[value=""]:checked) {
+  color: var(--bc-text-secondary);
+  opacity: 1;
+}
+
+.textInput:disabled::placeholder,
+.select:disabled:has(option[value=""]:checked) {
+  color: var(--bc-control-disabled-text);
+}
+
+.fieldControl:has(.fieldIcon) .textInput {
+  padding-inline-end: calc(
+    var(--bc-space-12) + var(--bc-size-icon-sm) + var(--bc-space-8)
+  );
+}
+
+.select {
+  --picker-height: 166px;
+  padding-inline-end: calc(
+    var(--bc-space-12) + var(--bc-size-icon-md) + var(--bc-space-8)
+  );
+}
+
+.field[data-density="mobile"] .select {
+  --picker-height: 214px;
+}
+
+.select[data-extra-icon] {
+  padding-inline-end: calc(
+    var(--bc-space-12) + var(--bc-size-icon-md) + var(--bc-size-icon-sm) + 2 *
+      var(--bc-space-8)
+  );
+}
+
+.select option {
+  color: var(--bc-text-primary);
+  background: var(--bc-surface-card);
+}
+
+.fieldIcon {
+  position: absolute;
+  inset-inline-end: var(--bc-space-12);
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-8);
+  pointer-events: none;
+  color: var(--bc-icon-default);
+}
+
+.fieldIcon[data-alert] > :last-child,
+.error {
+  color: var(--bc-feedback-error-text);
+}
+
+.helper,
+.error {
+  margin: 0;
+}
+
+.helper {
+  color: var(--bc-text-secondary);
+}
+
+@supports (appearance: base-select) {
+  .select,
+  .select::picker(select) {
+    appearance: base-select;
+  }
+
+  .select {
+    align-items: center;
+  }
+
+  .select::picker-icon {
+    display: none;
+  }
+
+  .select::picker(select) {
+    box-sizing: border-box;
+    /* The anchor is inside the field's 1px border on both sides. */
+    inline-size: min(calc(anchor-size(width) + 2px), 100vi);
+    justify-self: anchor-center;
+    max-block-size: min(50vb, var(--picker-height));
+    margin-block: var(--bc-space-4);
+    padding: var(--bc-space-4);
+    border: 1px solid var(--bc-border-default);
+    border-radius: var(--bc-radius-8);
+    background: var(--bc-surface-card);
+    color: var(--bc-text-primary);
+    overflow: auto;
+  }
+
+  .select option {
+    box-sizing: border-box;
+    min-block-size: 36px;
+    padding: var(--bc-space-8) var(--bc-space-12);
+    margin: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .select option:not([value=""]) + option {
+    margin-block-start: var(--bc-space-4);
+  }
+
+  .select option::checkmark {
+    order: 1;
+    margin: 0;
+    margin-inline-start: auto;
+    color: var(--bc-action-link);
+  }
+
+  .select option:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+  }
+
+  .select option[value=""] {
+    display: none;
+  }
+
+  .field[data-density="mobile"] .select option {
+    min-block-size: var(--bc-size-control-mobile);
+  }
+
+  .select option:is(:hover, :focus-visible, :checked):not(:disabled) {
+    background: var(--bc-surface-selected);
+  }
+
+  .select option:disabled {
+    color: var(--bc-control-disabled-text);
+  }
+}
+
+.choice {
+  --indicator-size: var(--bc-size-icon-md);
+  --choice-size: var(--bc-size-control-desktop);
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bc-space-8);
+  min-block-size: var(--choice-size);
+  min-inline-size: var(--choice-size);
+  max-inline-size: 100%;
+  padding-inline: var(--bc-space-8);
+  border-radius: var(--bc-radius-8);
+  color: var(--bc-text-primary);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.choice[data-density="mobile"] {
+  --indicator-size: var(--bc-size-icon-lg);
+  --choice-size: var(--bc-size-control-mobile);
+}
+
+.choice:has(.choiceInput:enabled):hover {
+  background: var(--bc-surface-subtle);
+}
+
+.choice:has(.choiceInput:disabled) {
+  color: var(--bc-control-disabled-text);
+  cursor: default;
+}
+
+.choice:has(.choiceInput:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 0 -2px;
+  border-radius: inherit;
+  outline: 2px solid var(--bc-control-field-focus);
+  outline-offset: -2px;
+  pointer-events: none;
+}
+
+.choiceInput {
+  position: absolute;
+  inset-inline-start: var(--bc-space-8);
+  inline-size: var(--indicator-size);
+  block-size: var(--indicator-size);
+  opacity: 0;
+  margin: 0;
+}
+
+.indicator {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--indicator-size);
+  block-size: var(--indicator-size);
+  border: 1px solid var(--bc-control-field-border);
+  border-radius: var(--bc-radius-4);
+  background: var(--bc-surface-card);
+  color: var(--bc-text-on-action);
+}
+
+.choiceInput:is(:checked, :indeterminate, [aria-checked="mixed"]) + .indicator {
+  background: var(--bc-action-primary);
+  border-color: var(--bc-action-primary);
+}
+
+.choiceInput:disabled + .indicator {
+  background: var(--bc-surface-card);
+  border-color: var(--bc-border-default);
+  color: var(--bc-control-disabled-text);
+}
+
+.checkMark,
+.mixedMark,
+.radioDot {
+  display: none;
+}
+
+.choiceInput:checked:not(:indeterminate, [aria-checked="mixed"])
+  + .indicator
+  :is(.checkMark, .radioDot),
+.choiceInput:is(:indeterminate, [aria-checked="mixed"])
+  + .indicator
+  .mixedMark {
+  display: flex;
+}
+
+.choice:is([data-kind="radio"], [data-kind="switch"]) .indicator,
+.radioDot,
+.thumb {
+  border-radius: var(--bc-radius-999);
+}
+
+.radioDot {
+  inline-size: 10px;
+  block-size: 10px;
+  background: var(--bc-control-switch-thumb);
+}
+
+.choiceInput:disabled + .indicator .radioDot {
+  background: var(--bc-control-disabled-text);
+}
+
+.choice[data-kind="switch"] .indicator {
+  display: flex;
+  align-items: center;
+  inline-size: 44px;
+  block-size: var(--bc-size-icon-lg);
+  padding-inline: var(--bc-space-4);
+  border: 0;
+  background: var(--bc-control-switch-off);
+}
+
+.choice[data-kind="switch"] .choiceInput:checked + .indicator {
+  justify-content: end;
+  background: var(--bc-action-primary);
+}
+
+.choice[data-kind="switch"] .choiceInput:disabled + .indicator {
+  background: var(--bc-surface-subtle);
+  box-shadow: inset 0 0 0 1px var(--bc-control-field-border);
+}
+
+.thumb {
+  box-sizing: border-box;
+  inline-size: var(--bc-size-icon-sm);
+  block-size: var(--bc-size-icon-sm);
+  background: var(--bc-control-switch-thumb);
+}
+
+.choiceInput:disabled + .indicator .thumb {
+  border: 1px solid var(--bc-control-field-border);
+}
+
+.radioGroup {
+  box-sizing: border-box;
+  display: grid;
+  justify-items: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+@media (forced-colors: active) {
+  .button,
+  .fieldControl,
+  .indicator,
+  .choice[data-kind="switch"] .indicator {
+    border: 1px solid ButtonText;
+  }
+
+  .button:focus-visible,
+  .fieldControl:focus-within,
+  .fieldControl:has(.select:open),
+  .choice:has(.choiceInput:focus-visible)::after {
+    outline-color: Highlight;
+  }
+
+  .choiceInput:is(:checked, :indeterminate, [aria-checked="mixed"])
+    + .indicator,
+  .choice[data-kind="switch"] .choiceInput:checked + .indicator {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .radioDot,
+  .choiceInput:checked + .indicator .thumb {
+    background: HighlightText;
+  }
+
+  .thumb {
+    border: 1px solid ButtonText;
+  }
+
+  .select option:focus-visible {
+    outline-color: Highlight;
+  }
+}

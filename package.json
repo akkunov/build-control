@@ -20,6 +20,9 @@
     "test:design:browser": "node --test scripts/design-foundation-browser.mjs",
     "test:fonts": "node --test scripts/font-integrity.test.mjs",
     "test:fonts:browser": "node --test scripts/font-browser.mjs",
+    "controls:generate": "node scripts/generate-controls-map.mjs",
+    "test:controls": "node scripts/generate-controls-map.mjs --check",
+    "test:controls:browser": "node --test scripts/controls-browser.mjs",
     "tokens:generate": "node packages/design-tokens/generate.mjs",
     "tokens:check": "node packages/design-tokens/generate.mjs --check",
     "test:tokens": "pnpm tokens:check && node --test packages/design-tokens/test.mjs",
@@ -34,6 +37,7 @@
   },
   "devDependencies": {
     "@next/eslint-plugin-next": "16.5.1",
+    "axe-core": "4.14.1",
     "eslint": "10.16.0",
     "playwright": "1.65.2",
     "prettier": "3.10.2",

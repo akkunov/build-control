@@ -10,6 +10,7 @@ type Lookup = (id: string) => Promise<Identified | null>;
 type Kind = "nodes" | "variables" | "collections" | "styles";
 type Format = "SVG" | "PNG";
 type Request = {
+  mode: "full" | "png-only";
   sourceKey: string;
   pages: string[];
   tokens: boolean;
@@ -119,6 +120,7 @@ function isIdentified(value: unknown): value is Identified {
 function parse(value: unknown): Request | null {
   if (read(value, "type") !== "export") return null;
   const sourceKey = read(value, "sourceKey");
+  const mode = read(value, "mode") ?? "full";
   const tokens = read(value, "tokens");
   const list = (key: string) => {
     const items: unknown = read(value, key);
@@ -140,10 +142,13 @@ function parse(value: unknown): Request | null {
     !pages ||
     !svg ||
     !png ||
-    !(tokens || pages.length || svg.length || png.length)
+    (mode !== "full" && mode !== "png-only") ||
+    (mode === "png-only"
+      ? !png.length || tokens || pages.length || svg.length
+      : !(tokens || pages.length || svg.length || png.length))
   )
     return null;
-  return { sourceKey: sourceKey.trim(), tokens, pages, svg, png };
+  return { mode, sourceKey: sourceKey.trim(), tokens, pages, svg, png };
 }
 
 function post(value: unknown) {
@@ -154,7 +159,7 @@ function errorText(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
 
-async function exportDocument(request: Request) {
+async function exportDocument(request: Request, fileKey: string | null) {
   const missing: { kind: string; id: string; field: string; reason: string }[] =
     [];
   const records = {
@@ -500,7 +505,7 @@ async function exportDocument(request: Request) {
     schemaVersion: 1,
     source: {
       key: request.sourceKey,
-      figmaFileKey: figma.fileKey ?? null,
+      figmaFileKey: fileKey,
       name: figma.root.name,
     },
     request,
@@ -551,36 +556,152 @@ async function exportDocument(request: Request) {
   post({ type: "complete", data });
 }
 
-function postSource() {
-  post({
-    type: "source",
-    fileKey: figma.fileKey ?? "",
+function getFileKey() {
+  try {
+    return figma.fileKey || null;
+  } catch {
+    return null;
+  }
+}
+
+async function exportPng(
+  request: Request,
+  fileKey: string | null,
+  job: { cancelled: boolean },
+) {
+  const source = {
+    key: request.sourceKey,
+    figmaFileKey: fileKey,
     name: figma.root.name,
-    currentPage: figma.currentPage.id,
-    pages: figma.root.children.map(({ id, name }) => ({ id, name })),
-    selection: figma.currentPage.selection.map(({ id }) => id),
+  };
+  const assets: { id: string; format: "PNG" }[] = [];
+  const missing: { kind: "PNG"; id: string; field: string; reason: string }[] =
+    [];
+  for (const [index, id] of request.png.entries()) {
+    // Yield even when cached lookups resolve immediately so Cancel can be delivered.
+    if (!job.cancelled)
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    if (job.cancelled) {
+      missing.push({ kind: "PNG", id, field: "export", reason: "cancelled" });
+      continue;
+    }
+    post({
+      type: "png-progress",
+      id,
+      index: index + 1,
+      total: request.png.length,
+    });
+    try {
+      const node = await figma.getNodeByIdAsync(id);
+      if (!node) throw new Error("node-not-found");
+      const method = read(node, "exportAsync");
+      if (typeof method !== "function")
+        throw new Error("node-export-unavailable");
+      if (job.cancelled) throw new Error("cancelled");
+      const bytes: unknown = await method.call(node, {
+        format: "PNG",
+        constraint: { type: "SCALE", value: 1 },
+      });
+      if (job.cancelled) throw new Error("cancelled");
+      if (!(bytes instanceof Uint8Array) || !bytes.length)
+        throw new Error("empty-export");
+      post({ type: "asset", id, format: "PNG", bytes });
+      assets.push({ id, format: "PNG" });
+    } catch (error) {
+      missing.push({
+        kind: "PNG",
+        id,
+        field: "export",
+        reason: job.cancelled ? "cancelled" : errorText(error),
+      });
+    }
+  }
+  for (let offset = 0; offset < missing.length; offset += batchSize)
+    post({
+      type: "records",
+      field: "missing",
+      batch: missing.slice(offset, offset + batchSize),
+    });
+  post({
+    type: "complete",
+    data: {
+      schemaVersion: 1,
+      source,
+      request,
+      cancelled: job.cancelled,
+      pages: [],
+      assets,
+      coverage: {
+        inventories: [],
+        pages: { requested: 0, exported: 0 },
+        nodes: { exported: 0 },
+        variables: { exported: 0 },
+        collections: { exported: 0 },
+        styles: { exported: 0 },
+        svg: { requested: 0, exported: 0 },
+        png: { requested: request.png.length, exported: assets.length },
+        references: { total: 0, resolved: 0 },
+        missing: missing.length,
+      },
+    },
   });
 }
 
-let running = false;
+let active: { mode: Request["mode"]; cancelled: boolean } | null = null;
 figma.showUI(__html__, { width: 440, height: 600, themeColors: true });
 figma.ui.onmessage = (value) => {
-  if (running) return;
-  if (read(value, "type") === "source") {
-    postSource();
+  const type = read(value, "type");
+  if (type === "cancel") {
+    if (active?.mode === "png-only") active.cancelled = true;
+    return;
+  }
+  if (active) return;
+  if (type === "init" || type === "pages" || type === "selection") {
+    const requestId = read(value, "requestId");
+    try {
+      if (type === "init") {
+        post({ type, requestId, fileKey: getFileKey(), name: figma.root.name });
+      } else if (type === "pages") {
+        post({
+          type,
+          requestId,
+          currentPage: figma.currentPage.id,
+          pages: figma.root.children.map(({ id, name }) => ({ id, name })),
+        });
+      } else {
+        post({
+          type,
+          requestId,
+          selection: figma.currentPage.selection.map(({ id }) => id),
+        });
+      }
+    } catch (error) {
+      post({
+        type: "diagnostic",
+        requestId,
+        operation: type,
+        message: errorText(error),
+      });
+    }
     return;
   }
   const request = parse(value);
-  if (!request || (figma.fileKey && figma.fileKey !== request.sourceKey)) {
+  const fileKey = getFileKey();
+  if (!request || (fileKey && fileKey !== request.sourceKey)) {
     post({ type: "error", message: "invalid-source-or-stage" });
     return;
   }
-  running = true;
-  void exportDocument(request)
+  const job = { mode: request.mode, cancelled: false };
+  active = job;
+  const result =
+    request.mode === "png-only"
+      ? exportPng(request, fileKey, job)
+      : exportDocument(request, fileKey);
+  void result
     .catch((error: unknown) =>
       post({ type: "error", message: errorText(error) }),
     )
     .finally(() => {
-      running = false;
+      active = null;
     });
 };

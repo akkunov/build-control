@@ -1,6 +1,6 @@
 # DEV-02.1a — локальный Inter Variable
 
-- Статус **IN_REVIEW**. Ветка `feat/dev-02-1a-font-integration`, проверенная база main `24a8d399853a3032401ffc67ba18dbb24bc42a60`. Итоговый SHA и ссылки CI зафиксированы в PR.
+- Статус **ACCEPTED**. Владелец принял реализованный архитектурный объём после независимой технической проверки. HEAD `14b6c0bb6f5d5e9037d12bc0e9f9aeec4645f000` слит с разрешения владельца, CI main на `e5acdc4419dd9068a286b5b66a9b5eafb69e75f3` прошёл. [PR №8](https://github.com/akkunov/build-control/pull/8) · [Push CI](https://github.com/akkunov/build-control/actions/runs/49138513980) · [PR CI](https://github.com/akkunov/build-control/actions/runs/49138585701) · [CI main](https://github.com/akkunov/build-control/actions/runs/49139367293).
 - Владелец подтвердил ручную приёмку DEV-02.1 **10/10 PASS** в архитектурном объёме. Проверенный HEAD PR №7 `8048dc0244f9d02c20c4ace953419a61a6dd0bba` прошёл push и PR CI. После разрешённого слияния прошёл итоговый CI main. [PR №7](https://github.com/akkunov/build-control/pull/7) · [Push CI](https://github.com/akkunov/build-control/actions/runs/49105493717) · [PR CI](https://github.com/akkunov/build-control/actions/runs/49105500327) · [CI main](https://github.com/akkunov/build-control/actions/runs/49137069463).
 - DEV-02.1a зависит от DEV-02.1 и добавлен отдельной зависимостью DEV-02.2. Другие рёбра DAG сохранены. Production AT-48 остаётся `NOT_RUN_APP`.
 
@@ -45,4 +45,4 @@ Web и Storybook импортируют `@build-control/design-tokens/fonts.css`
 | KY Light | [PNG](assets/DEV-02.1a/ky-light-390.png) | [PNG](assets/DEV-02.1a/ky-light-1440.png) |
 | KY Dark | [PNG](assets/DEV-02.1a/ky-dark-390.png) | [PNG](assets/DEV-02.1a/ky-dark-1440.png) |
 
-Снимки сделаны после загрузки Inter из статической сборки. Visual review исходной Figma остаётся отдельным gate. DEV-02.2 ожидает приёмки DEV-02.1a.
+Снимки сделаны после загрузки Inter из статической сборки. Visual review исходной Figma остаётся отдельным gate.

@@ -3,7 +3,7 @@
 Компактный контекст; не меняет исходный реестр/ТЗ. Перед реализацией прочитать указанные разделы и при необходимости расширить контекст.
 
 - Dependencies: DEV-02.1, DEV-02.1a; проверить принятие в registry и evidence.
-- Deliverable: Button/Input/Select/Checkbox/Radio/Switch, Storybook variants
+- Deliverable: Button, IconButton, Input, Select, Checkbox, Radio/RadioGroup, Switch, Storybook и карта вариантов AUTH DS-05. [Контракт](../../specifications/DEV-02.2.md)
 - Gate: Keyboard, focus, disabled/loading, RU/KY, visual references
 - Reasoning (рекомендация): Low/Medium
 

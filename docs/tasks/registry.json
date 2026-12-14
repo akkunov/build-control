@@ -79,7 +79,7 @@
       "acceptance": ["AT-48"],
       "deliverable": "Официальный локальный Inter Variable для web и Storybook, лицензия, manifest и проверки глифов",
       "gate": "docs/specifications/DEV-02.1a.md, полный Foundation CI и приёмка владельца",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-02.2",
@@ -92,9 +92,9 @@
       "acceptance": [
         "AT-48"
       ],
-      "deliverable": "Button/Input/Select/Checkbox/Radio/Switch, Storybook variants",
-      "gate": "Keyboard, focus, disabled/loading, RU/KY, visual references",
-      "status": "TODO"
+      "deliverable": "Button, IconButton, Input, Select, Checkbox, Radio/RadioGroup, Switch и Storybook",
+      "gate": "Keyboard, focus, disabled/loading, RU/KY, итоговая приёмка Visual QA по DS-05",
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-02.3",

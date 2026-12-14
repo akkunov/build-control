@@ -53,6 +53,8 @@ jobs:
         run: pnpm test:design
       - name: Verify local Inter license, OpenType metadata and glyph coverage
         run: pnpm test:fonts
+      - name: Check DS-05 Controls mapping
+        run: pnpm test:controls
       - name: Build
         run: pnpm build
       - name: Build static Storybook
@@ -71,3 +73,7 @@ jobs:
         run: pnpm test:design:browser
       - name: Verify actual local Inter glyphs and requests in Chromium
         run: pnpm test:fonts:browser
+      - name: Test interactive Controls, SSR and accessibility in Chromium
+        env:
+          BC_CONTROLS_ARTIFACTS: ${{ runner.temp }}/dev-02-2-screenshots
+        run: pnpm test:controls:browser

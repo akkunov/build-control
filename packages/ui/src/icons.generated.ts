@@ -506,20 +506,6 @@ export const icon_check_check = {
   source: "assets/icons/check-check.svg",
   sha256: "694930ea69b00417149c700f7fb769899a845817acf726a664e74c87b492ca25",
 } as const;
-export const icon_check = {
-  name: "check",
-  viewBox: "0 0 24 24",
-  paths: [{ d: "M20 6L9 17L4 12", width: "2", cap: "round", join: "round" }],
-  source: "assets/icons/check.svg",
-  sha256: "6009a64158854811742cd6f223ccfb7dfe25f85e7ce5dbc0cd08c0ef1aeae25d",
-} as const;
-export const icon_chevron_down = {
-  name: "chevron-down",
-  viewBox: "0 0 24 24",
-  paths: [{ d: "M6 9L12 15L18 9", width: "2", cap: "round", join: "round" }],
-  source: "assets/icons/chevron-down.svg",
-  sha256: "49b3945c0ab50f8f0c3b3c830600f300abe33d50df905864b7cb847a41b9aedf",
-} as const;
 export const icon_chevron_left = {
   name: "chevron-left",
   viewBox: "0 0 24 24",
@@ -540,22 +526,6 @@ export const icon_chevron_up = {
   paths: [{ d: "M18 15L12 9L6 15", width: "2", cap: "round", join: "round" }],
   source: "assets/icons/chevron-up.svg",
   sha256: "c73bc7f3b67153f981773290683ef15f4c824cb26f58a82c099e959afee2fe7a",
-} as const;
-export const icon_circle_alert = {
-  name: "circle-alert",
-  viewBox: "0 0 24 24",
-  paths: [
-    {
-      d: "M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z",
-      width: "2",
-      cap: "round",
-      join: "round",
-    },
-    { d: "M12 8V12", width: "2", cap: "round", join: "round" },
-    { d: "M12 16H12.01", width: "2", cap: "round", join: "round" },
-  ],
-  source: "assets/icons/circle-alert.svg",
-  sha256: "e7b8eb03928008ac650dbdce773c77cb17c2eae66febb0157218f7c6b0ad4a3b",
 } as const;
 export const icon_circle_check = {
   name: "circle-check",
@@ -845,26 +815,6 @@ export const icon_container = {
   source: "assets/icons/container.svg",
   sha256: "4ad4a4a144924d74a2fc57c794788dd2d6c5f879398607927a76ea42a30ff8d5",
 } as const;
-export const icon_copy = {
-  name: "copy",
-  viewBox: "0 0 24 24",
-  paths: [
-    {
-      d: "M10 8H20C21.1046 8 22 8.89543 22 10V20C22 21.1046 21.1046 22 20 22H10C8.89543 22 8 21.1046 8 20V10C8 8.89543 8.89543 8 10 8Z",
-      width: "2",
-      cap: "round",
-      join: "round",
-    },
-    {
-      d: "M4 16C2.9 16 2 15.1 2 14V4C2 2.9 2.9 2 4 2H14C15.1 2 16 2.9 16 4",
-      width: "2",
-      cap: "round",
-      join: "round",
-    },
-  ],
-  source: "assets/icons/copy.svg",
-  sha256: "93e06753747ab9fcf22cbbb1fd842daa7ed0db0d420d383d5c49768debcf0b67",
-} as const;
 export const icon_credit_card = {
   name: "credit-card",
   viewBox: "0 0 24 24",
@@ -879,22 +829,6 @@ export const icon_credit_card = {
   ],
   source: "assets/icons/credit-card.svg",
   sha256: "918fa05f4557136b473304dc791075e7212bc645f25a21b318efef0d86601efb",
-} as const;
-export const icon_download = {
-  name: "download",
-  viewBox: "0 0 24 24",
-  paths: [
-    {
-      d: "M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15",
-      width: "2",
-      cap: "round",
-      join: "round",
-    },
-    { d: "M7 10L12 15L17 10", width: "2", cap: "round", join: "round" },
-    { d: "M12 15V3", width: "2", cap: "round", join: "round" },
-  ],
-  source: "assets/icons/download.svg",
-  sha256: "e8bb01cb78336d9fd2c98e2c79032ac62102aa3b776e263d950c7b36ac7c1402",
 } as const;
 export const icon_ellipsis_vertical = {
   name: "ellipsis-vertical",
@@ -1496,40 +1430,6 @@ export const icon_list_filter = {
   source: "assets/icons/list-filter.svg",
   sha256: "3894e67472e0cb9cc1b3ab141fc53d7f44072549f8c647d6b76c8f540da9cbde",
 } as const;
-export const icon_loader_circle = {
-  name: "loader-circle",
-  viewBox: "0 0 24 24",
-  paths: [
-    {
-      d: "M21 12C20.9999 13.9005 20.3981 15.7523 19.2809 17.2899C18.1637 18.8274 16.5885 19.9719 14.7809 20.5591C12.9733 21.1464 11.0262 21.1463 9.21864 20.559C7.41109 19.9716 5.83588 18.8271 4.71876 17.2895C3.60165 15.7518 2.99999 13.9 3 11.9994C3.00001 10.0989 3.60171 8.24706 4.71884 6.70945C5.83598 5.17184 7.4112 4.02736 9.21877 3.44003C11.0263 2.8527 12.9734 2.85267 14.781 3.43995",
-      width: "2",
-      cap: "round",
-      join: "round",
-    },
-  ],
-  source: "assets/icons/loader-circle.svg",
-  sha256: "f9f2f6b52aa8fc801065cc6df15f54c3cdb2192605aaa3413a23855206dd7fe0",
-} as const;
-export const icon_lock = {
-  name: "lock",
-  viewBox: "0 0 24 24",
-  paths: [
-    {
-      d: "M5 11H19C20.1046 11 21 11.8954 21 13V20C21 21.1046 20.1046 22 19 22H5C3.89543 22 3 21.1046 3 20V13C3 11.8954 3.89543 11 5 11Z",
-      width: "2",
-      cap: "round",
-      join: "round",
-    },
-    {
-      d: "M7 11V7C7 5.67392 7.52678 4.40215 8.46447 3.46447C9.40215 2.52678 10.6739 2 12 2C13.3261 2 14.5979 2.52678 15.5355 3.46447C16.4732 4.40215 17 5.67392 17 7V11",
-      width: "2",
-      cap: "round",
-      join: "round",
-    },
-  ],
-  source: "assets/icons/lock.svg",
-  sha256: "0def7f89dbce5017d31ace7a7a827e01492e27e71877cd6b7d9ec591cb9baa70",
-} as const;
 export const icon_log_in = {
   name: "log-in",
   viewBox: "0 0 24 24",
@@ -1658,13 +1558,6 @@ export const icon_message_circle = {
   ],
   source: "assets/icons/message-circle.svg",
   sha256: "3d8eb8e9e7ac64134cb282b80ea65dae6e130ae4de9f48c15bbc494a522b310c",
-} as const;
-export const icon_minus = {
-  name: "minus",
-  viewBox: "0 0 24 24",
-  paths: [{ d: "M5 12H19", width: "2", cap: "round", join: "round" }],
-  source: "assets/icons/minus.svg",
-  sha256: "5d9d75de47107aa62e7b95c915be62de1c02fc2046ffaf5aac1d8a2754d7d511",
 } as const;
 export const icon_moon = {
   name: "moon",
@@ -1833,16 +1726,6 @@ export const icon_phone = {
   ],
   source: "assets/icons/phone.svg",
   sha256: "e490b8862b9755d1bc21e26786fb8e69869d0ce179fe88e5bb90e4ce8e47f864",
-} as const;
-export const icon_plus = {
-  name: "plus",
-  viewBox: "0 0 24 24",
-  paths: [
-    { d: "M5 12H19", width: "2", cap: "round", join: "round" },
-    { d: "M12 5V19", width: "2", cap: "round", join: "round" },
-  ],
-  source: "assets/icons/plus.svg",
-  sha256: "4cd12f7343b4cb04e0f51244b07f43ffef20f1fb975232754965b97618cb906c",
 } as const;
 export const icon_printer = {
   name: "printer",
@@ -2602,3 +2485,14 @@ export const icon_zoom_out = {
   source: "assets/icons/zoom-out.svg",
   sha256: "bbf15721926a594c03c013f8dd7fdd445e588a893463ab7c28d212379a329af8",
 } as const;
+export {
+  icon_check,
+  icon_chevron_down,
+  icon_circle_alert,
+  icon_copy,
+  icon_download,
+  icon_loader_circle,
+  icon_lock,
+  icon_minus,
+  icon_plus,
+} from "./control-icons.generated";

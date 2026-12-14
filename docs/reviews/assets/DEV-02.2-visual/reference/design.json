@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "exporter": "DS05-PNG-DIRECT-1.0.0",
+  "source": {
+    "key": null,
+    "figmaFileKey": null,
+    "name": "01 - BUILD CONTROL - Authentication",
+    "identity": "manual-source-label"
+  },
+  "request": {
+    "sourceKey": "01 - BUILD CONTROL - Authentication",
+    "tokens": false,
+    "pages": [],
+    "svg": [],
+    "png": [
+      "8:3028",
+      "8:4082",
+      "8:4504",
+      "8:5916",
+      "8:5972",
+      "8:6042",
+      "8:6124",
+      "8:6194",
+      "8:6604",
+      "8:6858",
+      "8:6984"
+    ]
+  },
+  "pages": [],
+  "nodes": [],
+  "variables": [],
+  "collections": [],
+  "styles": [],
+  "links": [],
+  "assets": [
+    {
+      "id": "8:3028",
+      "name": "Family / Button",
+      "format": "PNG",
+      "width": 2720,
+      "height": 2296,
+      "path": "assets/8-3028.png",
+      "sha256": "255569b66bd3727ed8b24ca19ecea200a2e04bf0f1409ad7a3e6a0490e5b67ba",
+      "byteLength": 243065
+    },
+    {
+      "id": "8:4082",
+      "name": "Family / Icon Button",
+      "format": "PNG",
+      "width": 2720,
+      "height": 1208,
+      "path": "assets/8-4082.png",
+      "sha256": "bbb0d5ba76666c94396851cdac6c46ea2d7e9106fea1e4807c3677380da9b772",
+      "byteLength": 66467
+    },
+    {
+      "id": "8:4504",
+      "name": "Family / Input",
+      "format": "PNG",
+      "width": 2720,
+      "height": 648,
+      "path": "assets/8-4504.png",
+      "sha256": "2ceb5f4bd306476955386d04b99c7acc3372611a30f025b1486e8917df3e0672",
+      "byteLength": 71955
+    },
+    {
+      "id": "8:5916",
+      "name": "Family / Select",
+      "format": "PNG",
+      "width": 2720,
+      "height": 1116,
+      "path": "assets/8-5916.png",
+      "sha256": "97918274db2fb9384bf98bac469211ee765076c9c8946013a3f7bb98b02b2f52",
+      "byteLength": 94853
+    },
+    {
+      "id": "8:5972",
+      "name": "Density=Desktop, State=Open",
+      "format": "PNG",
+      "width": 320,
+      "height": 210,
+      "path": "assets/8-5972.png",
+      "sha256": "e0ab5bd4d30d4db6a0bde690577e4d856269911aa77d5198f885c77d0d647afa",
+      "byteLength": 6567
+    },
+    {
+      "id": "8:6042",
+      "name": "Density=Mobile, State=Open",
+      "format": "PNG",
+      "width": 358,
+      "height": 266,
+      "path": "assets/8-6042.png",
+      "sha256": "eda273bd721dfbff0f0a11f7bf4896793676a176f818deedf6e2f41a8f172658",
+      "byteLength": 6987
+    },
+    {
+      "id": "8:6124",
+      "name": "Density=Desktop, State=Open",
+      "format": "PNG",
+      "width": 320,
+      "height": 210,
+      "path": "assets/8-6124.png",
+      "sha256": "5cf861220ca36e62c834c5277bdefccd5dd9df86f2390e812fdc45f32f61ab1e",
+      "byteLength": 6929
+    },
+    {
+      "id": "8:6194",
+      "name": "Density=Mobile, State=Open",
+      "format": "PNG",
+      "width": 358,
+      "height": 266,
+      "path": "assets/8-6194.png",
+      "sha256": "c139b8915d0f1479446e75d8c4a022c311676dfa01128ad9ce81e042650305ab",
+      "byteLength": 7336
+    },
+    {
+      "id": "8:6604",
+      "name": "Family / Checkbox",
+      "format": "PNG",
+      "width": 2720,
+      "height": 856,
+      "path": "assets/8-6604.png",
+      "sha256": "dac9fe370d287240f789b7c4a60181bf53b8609c80a08cdd001cfbe53e6add3c",
+      "byteLength": 52409
+    },
+    {
+      "id": "8:6858",
+      "name": "Family / Radio",
+      "format": "PNG",
+      "width": 2720,
+      "height": 856,
+      "path": "assets/8-6858.png",
+      "sha256": "a019c75706764b1beb869f9a5fd3af609ba51070c2e77e2373a73088eab9471c",
+      "byteLength": 62317
+    },
+    {
+      "id": "8:6984",
+      "name": "Family / Switch",
+      "format": "PNG",
+      "width": 2720,
+      "height": 856,
+      "path": "assets/8-6984.png",
+      "sha256": "463e4477f322586f8697ac4dea91c30b6b7bc3b8b517cdbe98e429e12ba0d38a",
+      "byteLength": 64511
+    }
+  ],
+  "coverage": {
+    "inventories": [],
+    "pages": {
+      "requested": 0,
+      "exported": 0
+    },
+    "nodes": {
+      "exported": 0
+    },
+    "variables": {
+      "exported": 0
+    },
+    "collections": {
+      "exported": 0
+    },
+    "styles": {
+      "exported": 0
+    },
+    "svg": {
+      "requested": 0,
+      "exported": 0
+    },
+    "png": {
+      "requested": 11,
+      "exported": 11
+    },
+    "references": {
+      "total": 0,
+      "resolved": 0
+    },
+    "missing": 0
+  },
+  "missing": []
+}
