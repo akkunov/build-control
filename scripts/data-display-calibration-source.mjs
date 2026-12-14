@@ -1,0 +1,103 @@
+﻿import fs from "node:fs/promises";
+import path from "node:path";
+const mapPath = path.resolve("docs/reviews/DEV-02.3-figma-map.json");
+const mapRaw = await fs.readFile(mapPath, "utf8");
+const map = JSON.parse(mapRaw);
+const AUTH = "design/figma/raw/auth";
+const authComponents = JSON.parse(
+  await fs.readFile(path.join(AUTH, "components.json"), "utf8"),
+);
+const authComponentSets = JSON.parse(
+  await fs.readFile(path.join(AUTH, "component-sets.json"), "utf8"),
+);
+const authNodes = JSON.parse(
+  await fs.readFile(path.join(AUTH, "nodes.json"), "utf8"),
+);
+const nodesById = new Map();
+for (const n of [...authComponents, ...authComponentSets, ...authNodes])
+  nodesById.set(n.id, n);
+const variants = map.variants.filter((v) => v.status === "ACTIVE");
+const ids = new Set(variants.map((v) => v.id));
+if (ids.size !== 196 || variants.length !== 196)
+  throw new Error(`expected 196 unique ACTIVE variants, got ${ids.size}`);
+for (const v of variants) {
+  const n = nodesById.get(v.id);
+  if (!n || n.parentId !== v.setId)
+    throw new Error(`variant ${v.id} parent mismatch`);
+  let cur = n;
+  let steps = 0;
+  while (cur && cur.parentId && steps < 3) {
+    cur = nodesById.get(cur.parentId);
+    steps++;
+  }
+  if (!cur || steps !== 3 || cur.id !== v.familyId)
+    throw new Error(`variant ${v.id} chain malformed`);
+  const fam = nodesById.get(v.familyId);
+  if (!fam || !fam.absoluteBoundingBox)
+    throw new Error(`family ${v.familyId} missing bbox`);
+  const vb = n.absoluteBoundingBox;
+  const fb = fam.absoluteBoundingBox;
+  const inside =
+    vb.x >= fb.x &&
+    vb.y >= fb.y &&
+    vb.x + vb.width <= fb.x + fb.width &&
+    vb.y + vb.height <= fb.y + fb.height;
+  if (!inside) throw new Error(`variant ${v.id} bbox outside family`);
+}
+export function source({ id }) {
+  const root = nodesById.get(id);
+  const parent = nodesById.get(root.parentId);
+  const solidRgb = (n) => {
+    const solid = n.fills?.find(
+      (f) =>
+        f.type === "SOLID" && f.visible !== false && (f.opacity ?? 1) === 1,
+    );
+    return solid
+      ? `rgb(${Math.round(solid.color.r * 255)},${Math.round(solid.color.g * 255)},${Math.round(solid.color.b * 255)})`
+      : null;
+  };
+  let background = null;
+  let cur = parent;
+  while (cur) {
+    background = solidRgb(cur);
+    if (background) break;
+    cur = nodesById.get(cur.parentId);
+  }
+  const rootBox = root.absoluteBoundingBox;
+  const layers = [];
+  (function dfs(currentId) {
+    const geo = map.geometry[currentId];
+    const node = nodesById.get(currentId);
+    const { absoluteBoundingBox: b, name, type } = node;
+    layers.push({
+      id: currentId,
+      name,
+      type,
+      x: b.x - rootBox.x,
+      y: b.y - rootBox.y,
+      width: b.width,
+      height: b.height,
+      gap: node.itemSpacing,
+      radius: node.cornerRadius,
+      padding: [
+        node.paddingTop,
+        node.paddingRight,
+        node.paddingBottom,
+        node.paddingLeft,
+      ],
+      text: node.characters,
+      fontName: node.fontName,
+      fontSize: node.fontSize,
+      lineHeight: node.lineHeight?.value,
+      color: node.fills?.[0]?.color,
+    });
+    (geo.children ?? []).forEach(dfs);
+  })(id);
+  return {
+    parent: { id: parent.id, width: parent.width, height: parent.height },
+    background,
+    layers,
+  };
+}
+export { variants };
+export const geometry = map.geometry;

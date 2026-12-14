@@ -331,6 +331,7 @@ function InteractiveTable({ text }: { text: Text }) {
       getRowId={getRowId}
       density={density}
       state={matches.length ? { kind: "ready" } : empty}
+      scrollLabel={text.scroll}
       mobileRecord={(row, { selected }) => record(row, text, selected)}
       sorting={{
         value: sort,
@@ -516,9 +517,14 @@ function Feedback({ text, matrix = false }: { text: Text; matrix?: boolean }) {
   const [retry, setRetry] = useState(false);
   return (
     <div className={styles.grid}>
-      <EmptyState title={text.empty} description={text.emptyDetail} />
+      <EmptyState
+        title={text.empty}
+        titleAs="h2"
+        description={text.emptyDetail}
+      />
       <EmptyState
         title={text.noResults}
+        titleAs="h2"
         description={text.noResultsDetail}
         variant="no-results"
       />
@@ -533,6 +539,7 @@ function Feedback({ text, matrix = false }: { text: Text; matrix?: boolean }) {
       ) : (
         <EmptyState
           title={text.error}
+          titleAs="h2"
           variant="error"
           icon={icon_circle_alert}
           action={<Button onClick={() => setRetry(true)}>{text.retry}</Button>}
@@ -542,11 +549,22 @@ function Feedback({ text, matrix = false }: { text: Text; matrix?: boolean }) {
         <>
           <EmptyState
             title={text.network}
+            titleAs="h2"
             variant="error"
             icon={icon_wifi_off}
           />
-          <EmptyState title={text.missing} variant="error" icon={icon_search} />
-          <EmptyState title={text.denied} variant="error" icon={icon_lock} />
+          <EmptyState
+            title={text.missing}
+            titleAs="h2"
+            variant="error"
+            icon={icon_search}
+          />
+          <EmptyState
+            title={text.denied}
+            titleAs="h2"
+            variant="error"
+            icon={icon_lock}
+          />
         </>
       )}
     </div>
@@ -618,6 +636,7 @@ function TableMatrix({ text }: { text: Text }) {
         rows={rows}
         state={{ kind: "ready" }}
         {...fixture}
+        scrollLabel={text.scroll}
         selection={{
           selectedIds,
           onChange,

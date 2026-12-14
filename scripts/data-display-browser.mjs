@@ -5,7 +5,11 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright";
+import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
+import { catalog as ky } from "../packages/i18n/src/dictionaries/ky.ts";
 import { freeLoopbackPort, startServer } from "./process.mjs";
+
+const text = ru.dataDisplay;
 
 const stories = fileURLToPath(new URL("../apps/storybook/", import.meta.url));
 const require = createRequire(resolve(stories, "package.json"));
@@ -464,39 +468,50 @@ test(
   },
 );
 
-test(
-  "SSR markup hydrates with the same names and exact decimal text",
-  { timeout: 45000 },
-  async () => {
-    const { createServer } = await import(
-      pathToFileURL(require.resolve("vite")).href
-    );
-    const { createElement } = require("react");
-    const { renderToString } = require("react-dom/server");
-    const port = await freeLoopbackPort();
-    const path = "/src/data-display-ssr.fixture.tsx";
-    const route = "/data-display-ssr";
-    const server = await createServer({
-      root: stories,
-      configFile: false,
-      server: { host: "127.0.0.1", port, strictPort: true },
-      plugins: [
-        {
-          name: "data-display-ssr",
-          configureServer(instance) {
+const FIXTURE_PATH = "/src/data-display-ssr.fixture.tsx";
+const SSR_ROUTE = "/data-display-ssr";
+const SSR_KY_ROUTE = "/data-display-ssr-ky";
+
+async function startSsrFixtures() {
+  const { createServer } = await import(
+    pathToFileURL(require.resolve("vite")).href
+  );
+  const { createElement } = require("react");
+  const { renderToString } = require("react-dom/server");
+  const port = await freeLoopbackPort();
+  const server = await createServer({
+    root: stories,
+    configFile: false,
+    server: { host: "127.0.0.1", port, strictPort: true },
+    plugins: [
+      {
+        name: "data-display-ssr",
+        configureServer(instance) {
+          function register(route, { name, language, title }) {
             instance.middlewares.use(
               route,
               async (_request, response, next) => {
                 try {
-                  const { default: Fixture } =
-                    await instance.ssrLoadModule(path);
+                  const loaded = await instance.ssrLoadModule(FIXTURE_PATH);
+                  const Fixture = name ? loaded[name] : loaded.default;
+                  if (typeof Fixture !== "function")
+                    throw new Error(
+                      `Missing fixture export: ${name ?? "default"}`,
+                    );
                   const initial = renderToString(createElement(Fixture));
+                  const hydrationImport = name
+                    ? `import { ${name} as Fixture } from "${FIXTURE_PATH}";`
+                    : `import Fixture from "${FIXTURE_PATH}";`;
                   const html =
-                    '<!doctype html><html lang="ru"><head><title>Data Display SSR</title><link rel="icon" href="data:,"></head><body><div id="root">' +
+                    '<!doctype html><html lang="' +
+                    language +
+                    '"><head><title>' +
+                    title +
+                    '</title><link rel="icon" href="data:,"></head><body><div id="root">' +
                     initial +
-                    '</div><script type="module">import {createElement} from "react"; import {hydrateRoot} from "react-dom/client"; import Fixture from "' +
-                    path +
-                    '"; hydrateRoot(document.getElementById("root"), createElement(Fixture));</script></body></html>';
+                    '</div><script type="module">import {createElement} from "react"; import {hydrateRoot} from "react-dom/client"; ' +
+                    hydrationImport +
+                    ' hydrateRoot(document.getElementById("root"), createElement(Fixture));</script></body></html>';
                   response.setHeader(
                     "Content-Type",
                     "text/html; charset=utf-8",
@@ -507,15 +522,33 @@ test(
                 }
               },
             );
-          },
+          }
+          register(SSR_ROUTE, {
+            language: "ru",
+            title: "Data Display SSR",
+          });
+          register(SSR_KY_ROUTE, {
+            name: "KyFixture",
+            language: "ky-KG",
+            title: "Data Display SSR KY",
+          });
         },
-      ],
-    });
+      },
+    ],
+  });
+  return { server, port, createElement, renderToString };
+}
+
+test(
+  "SSR markup hydrates with the same names and exact decimal text",
+  { timeout: 45000 },
+  async () => {
+    const { server, port } = await startSsrFixtures();
     const page = await browser.newPage();
     const errors = errorsOn(page);
     try {
       await server.listen();
-      const response = await page.goto("http://127.0.0.1:" + port + route);
+      const response = await page.goto("http://127.0.0.1:" + port + SSR_ROUTE);
       assert.ok(response.ok());
       const ssr = await response.text();
       const names = [...ssr.matchAll(/aria-labelledby="([^"]+)"/g)].map(
@@ -545,6 +578,436 @@ test(
     } finally {
       await page.close();
       await server.close();
+    }
+  },
+);
+
+test(
+  "KY fixture hydrates at 390px with localized mobile records and exact callbacks",
+  { timeout: 60000 },
+  async () => {
+    const { server, port } = await startSsrFixtures();
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 900 },
+      reducedMotion: "reduce",
+    });
+    const errors = errorsOn(page);
+    try {
+      await server.listen();
+      const response = await page.goto(
+        "http://127.0.0.1:" + port + SSR_KY_ROUTE,
+      );
+      assert.ok(response.ok());
+      const ssr = await response.text();
+      assert.match(ssr, /lang="ky-KG"/);
+      assert.match(ssr, /9007199254740993\.17/);
+      assert.ok(ssr.includes(ky.dataDisplay.table), "localized SSR title");
+      assert.equal(await page.locator("html").getAttribute("lang"), "ky-KG");
+
+      const list = page.getByRole("list").first();
+      assert.ok(await list.isVisible());
+      const labelId = await list.getAttribute("aria-labelledby");
+      assert.ok(labelId);
+      const listLabel = (
+        await page.locator(`[id="${labelId}"]`).textContent()
+      ).trim();
+      assert.ok(
+        [ky.dataDisplay.table, ky.dataDisplay.title].includes(listLabel),
+        listLabel,
+      );
+      const records = page.locator('[data-family="mobile-record"]:visible');
+      assert.ok((await records.count()) >= 1);
+      assert.ok(
+        (await records.first().textContent()).includes("9007199254740993.17"),
+      );
+
+      const pagesCalled = page.getByTestId("pages-called");
+      const sizesCalled = page.getByTestId("sizes-called");
+      assert.equal((await pagesCalled.textContent()).trim(), "[]");
+      assert.equal((await sizesCalled.textContent()).trim(), "[]");
+      await page
+        .getByRole("button", { name: ky.dataDisplay.previous })
+        .evaluate((button) => button.click());
+      assert.equal((await pagesCalled.textContent()).trim(), "[]");
+
+      const size = page.getByRole("combobox", {
+        name: ky.dataDisplay.perPage,
+      });
+      await size.selectOption("2");
+      assert.equal((await sizesCalled.textContent()).trim(), "[]");
+
+      await page.getByRole("button", { name: ky.dataDisplay.next }).click();
+      assert.equal((await pagesCalled.textContent()).trim(), "[2]");
+
+      await size.selectOption("3");
+      assert.equal((await sizesCalled.textContent()).trim(), "[3]");
+
+      const source = page.getByTestId("source-ids");
+      const selected = page.getByTestId("selected-ids");
+      assert.equal((await source.textContent()).trim(), "other-page");
+      await list
+        .locator('[data-row-id="foundation"]')
+        .getByRole("checkbox")
+        .press("Space");
+      assert.equal(
+        (await selected.textContent()).trim(),
+        "other-page,foundation",
+      );
+      assert.equal((await source.textContent()).trim(), "other-page");
+      assert.equal(
+        await list
+          .locator(
+            '[data-row-id="foundation"] [data-family="mobile-record"][data-selected="true"]',
+          )
+          .count(),
+        1,
+      );
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+      await server.close();
+    }
+  },
+);
+
+test(
+  "duplicate and empty row IDs throw the documented DataTable error",
+  { timeout: 45000 },
+  async () => {
+    const { server, createElement, renderToString } = await startSsrFixtures();
+    try {
+      await server.listen();
+      const { InvalidRowsFixture } = await server.ssrLoadModule(FIXTURE_PATH);
+      for (const [ids, message] of [
+        [
+          ["foundation", "foundation"],
+          'DataTable requires unique nonempty row IDs: "foundation"',
+        ],
+        [[""], 'DataTable requires unique nonempty row IDs: ""'],
+      ]) {
+        assert.throws(
+          () => renderToString(createElement(InvalidRowsFixture, { ids })),
+          (error) => error instanceof Error && error.message === message,
+        );
+      }
+    } finally {
+      await server.close();
+    }
+  },
+);
+
+async function rowIds(page) {
+  return page
+    .getByRole("table")
+    .locator("tbody tr")
+    .evaluateAll((rows) => rows.map((row) => row.dataset.rowId));
+}
+
+async function checkedRowIds(page) {
+  return page
+    .getByRole("table")
+    .locator("tbody tr")
+    .evaluateAll((rows) =>
+      rows
+        .filter((row) => row.querySelector('input[type="checkbox"]')?.checked)
+        .map((row) => row.dataset.rowId),
+    );
+}
+
+test(
+  "selection keeps the same row IDs when the page size changes",
+  { timeout: 60000 },
+  async () => {
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 960 },
+    });
+    const errors = errorsOn(page);
+    try {
+      await open(page);
+      const id = "work-01";
+      const checkbox = page
+        .getByRole("table")
+        .locator(`tbody tr[data-row-id="${id}"]`)
+        .getByRole("checkbox");
+      await checkbox.press("Space");
+      assert.ok(await checkbox.isChecked());
+      assert.deepEqual(await checkedRowIds(page), [id]);
+      const size = page.getByRole("combobox", { name: text.perPage });
+      await size.selectOption("6");
+      assert.deepEqual(await rowIds(page), [
+        "work-01",
+        "work-02",
+        "work-03",
+        "work-04",
+        "work-05",
+        "work-06",
+      ]);
+      assert.ok(
+        await page
+          .getByRole("table")
+          .locator(`tbody tr[data-row-id="${id}"]`)
+          .getByRole("checkbox")
+          .isChecked(),
+      );
+      assert.deepEqual(await checkedRowIds(page), [id]);
+      await size.selectOption("2");
+      assert.deepEqual(await checkedRowIds(page), [id]);
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  },
+);
+
+test(
+  "applied search and status must both match to keep a row",
+  { timeout: 60000 },
+  async () => {
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 960 },
+    });
+    const errors = errorsOn(page);
+    const form = () => page.getByRole("form", { name: text.filters });
+    const search = () => form().getByRole("searchbox", { name: text.search });
+    const status = () => form().getByRole("combobox", { name: text.status });
+    const apply = () => form().getByRole("button", { name: text.apply });
+    const reset = () => form().getByRole("button", { name: text.reset });
+    const empty = () =>
+      page
+        .locator('[data-family="data-table"]')
+        .getByRole("heading", { name: text.noResults });
+    try {
+      await open(page);
+      await status().selectOption("approved");
+      await apply().click();
+      assert.deepEqual(await rowIds(page), ["work-03"]);
+
+      await search().fill(text.workFive);
+      await apply().click();
+      assert.deepEqual(await rowIds(page), []);
+      await empty().waitFor();
+
+      await reset().click();
+      await search().fill(text.workSix);
+      await status().selectOption("approved");
+      await apply().click();
+      assert.deepEqual(await rowIds(page), []);
+      await empty().waitFor();
+
+      await reset().click();
+      await search().fill(text.workThree);
+      await status().selectOption("approved");
+      await apply().click();
+      assert.deepEqual(await rowIds(page), ["work-03"]);
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  },
+);
+
+test(
+  "table scroll region is named, tabbable and scrolls locally without page overflow",
+  { timeout: 60000 },
+  async () => {
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 960 },
+      reducedMotion: "reduce",
+    });
+    const errors = errorsOn(page);
+    const name = text.scroll;
+    try {
+      await open(page);
+      const region = page.getByRole("region", { name });
+      assert.equal(await region.count(), 1);
+      assert.equal(await region.getAttribute("aria-label"), name);
+      assert.equal(await region.getAttribute("tabindex"), "0");
+      await page
+        .getByRole("form", { name: text.filters })
+        .getByRole("button", { name: text.apply })
+        .focus();
+      await page.keyboard.press("Tab");
+      assert.ok(
+        await page.evaluate((expected) => {
+          const active = document.activeElement;
+          return (
+            active?.getAttribute("role") === "region" &&
+            active?.getAttribute("aria-label") === expected
+          );
+        }, name),
+      );
+      await region.evaluate((node) => {
+        node.querySelector("table").style.minWidth = "2400px";
+      });
+      const geometry = await region.evaluate((node) => ({
+        local: node.scrollWidth - node.clientWidth,
+        page: document.documentElement.scrollWidth - innerWidth,
+      }));
+      assert.ok(geometry.local > 0, JSON.stringify(geometry));
+      assert.ok(geometry.page <= 0, JSON.stringify(geometry));
+
+      await page.setViewportSize({ width: 390, height: 900 });
+      await open(page);
+      assert.equal(await page.getByRole("region", { name }).count(), 0);
+      const hidden = page.locator(`[role="region"][aria-label="${name}"]`);
+      assert.equal(await hidden.count(), 1);
+      assert.equal(
+        await hidden.evaluate((node) => node.getClientRects().length),
+        0,
+      );
+      await page
+        .getByRole("form", { name: text.filters })
+        .getByRole("button", { name: text.apply })
+        .focus();
+      await page.keyboard.press("Tab");
+      assert.ok(
+        await page.evaluate((expected) => {
+          const active = document.activeElement;
+          return !(
+            active?.getAttribute("role") === "region" &&
+            active?.getAttribute("aria-label") === expected
+          );
+        }, name),
+      );
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  },
+);
+
+test(
+  "standalone empty states are h2 while table states are h3 with labelled headings and no margin",
+  { timeout: 60000 },
+  async () => {
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 960 },
+    });
+    const errors = errorsOn(page);
+    try {
+      await open(page, "feedback-states");
+      const standalone = await page
+        .locator('[data-family="empty-state"]')
+        .evaluateAll((sections) =>
+          sections.map((section) => {
+            const heading = section.querySelector("h1,h2,h3,h4,h5,h6");
+            const style = heading && getComputedStyle(heading);
+            return {
+              level: heading?.tagName ?? null,
+              id: heading?.id ?? null,
+              label: section.getAttribute("aria-labelledby"),
+              title: heading?.textContent?.trim() ?? "",
+              margins: style ? [style.marginTop, style.marginBottom] : null,
+            };
+          }),
+        );
+      assert.ok(standalone.length >= 6, String(standalone.length));
+      for (const info of standalone) {
+        assert.equal(info.level, "H2", JSON.stringify(info));
+        assert.ok(info.id, JSON.stringify(info));
+        assert.equal(info.label, info.id, JSON.stringify(info));
+        assert.deepEqual(info.margins, ["0px", "0px"], JSON.stringify(info));
+      }
+      assert.ok(standalone.some(({ title }) => title === text.empty));
+
+      await open(page, "table-states");
+      const embedded = await page
+        .locator('[data-family="data-table"] [data-family="empty-state"]')
+        .first()
+        .evaluate((section) => {
+          const heading = section.querySelector("h1,h2,h3,h4,h5,h6");
+          const style = heading && getComputedStyle(heading);
+          return {
+            level: heading?.tagName ?? null,
+            id: heading?.id ?? null,
+            label: section.getAttribute("aria-labelledby"),
+            title: heading?.textContent?.trim() ?? "",
+            margins: style ? [style.marginTop, style.marginBottom] : null,
+          };
+        });
+      assert.equal(embedded.level, "H3", JSON.stringify(embedded));
+      assert.equal(embedded.title, text.empty);
+      assert.ok(embedded.id);
+      assert.equal(embedded.label, embedded.id);
+      assert.deepEqual(embedded.margins, ["0px", "0px"]);
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  },
+);
+
+test(
+  "loading states expose the localized message through a status role",
+  { timeout: 60000 },
+  async () => {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 900 },
+    });
+    const errors = errorsOn(page);
+    try {
+      await open(page, "feedback-states");
+      const statuses = page.getByRole("status");
+      assert.ok((await statuses.count()) >= 2);
+      for (const status of await statuses.all()) {
+        assert.ok((await status.textContent()).includes(text.loading));
+      }
+      const pageLoading = page.locator(
+        '[data-family="loading-state"][data-variant="page"]',
+      );
+      assert.equal(await pageLoading.getAttribute("role"), "status");
+      assert.ok((await pageLoading.textContent()).includes(text.loadingDetail));
+
+      await open(page, "table-states");
+      const tableLoading = page
+        .locator('[data-family="loading-state"][data-variant="page"]')
+        .first();
+      assert.equal(await tableLoading.getAttribute("role"), "status");
+      assert.ok((await tableLoading.textContent()).includes(text.loading));
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  },
+);
+
+test(
+  "error states expose the localized message and a working retry action",
+  { timeout: 60000 },
+  async () => {
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 960 },
+    });
+    const errors = errorsOn(page);
+    try {
+      await open(page, "table-states");
+      const error = page.locator(
+        '[data-family="data-table"] [data-family="empty-state"][data-variant="error"]',
+      );
+      assert.equal(await error.count(), 1);
+      assert.ok((await error.textContent()).includes(text.error));
+      const retry = error.getByRole("button", { name: text.retry });
+      assert.equal(await retry.count(), 1);
+      await retry.press("Enter");
+      const loading = page.locator(
+        '[data-family="data-table"] [data-family="loading-state"][data-variant="inline"]',
+      );
+      await loading.waitFor();
+      assert.equal(await loading.getAttribute("role"), "status");
+      assert.ok((await loading.textContent()).includes(text.loading));
+
+      await open(page, "feedback-states");
+      const feedback = page
+        .locator('[data-family="empty-state"][data-variant="error"]')
+        .first();
+      assert.ok((await feedback.textContent()).includes(text.error));
+      assert.equal(
+        await feedback.getByRole("button", { name: text.retry }).count(),
+        1,
+      );
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
     }
   },
 );

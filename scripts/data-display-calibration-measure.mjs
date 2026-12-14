@@ -1,0 +1,285 @@
+﻿import fs from "node:fs/promises";
+import { chromium } from "playwright";
+import { source, variants } from "./data-display-calibration-source.mjs";
+async function diff({ a, b, textBoxes, track }) {
+  const toBitmap = async (u) =>
+    createImageBitmap(await (await fetch(u)).blob());
+  const [A, B] = await Promise.all([toBitmap(a), toBitmap(b)]);
+  const w = Math.max(A.width, B.width),
+    h = Math.max(A.height, B.height);
+  const draw = (bmp) => {
+    const ctx = new OffscreenCanvas(w, h).getContext("2d");
+    ctx.drawImage(bmp, 0, 0);
+    return ctx.getImageData(0, 0, w, h).data;
+  };
+  const dataA = draw(A),
+    dataB = draw(B);
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  const ctx = out.getContext("2d"),
+    img = ctx.createImageData(w, h);
+  let changed = 0;
+  let outsideText = 0;
+  let outsideTextAndTrackCorners = 0;
+  const changedByRow = Array(h).fill(0);
+  const colorPairs = {};
+  const total = w * h;
+  for (let i = 0; i < total * 4; i += 4) {
+    const x = (i / 4) % w,
+      y = Math.floor(i / 4 / w);
+    if (
+      (x < A.width && y < A.height) !== (x < B.width && y < B.height) ||
+      dataA[i] !== dataB[i] ||
+      dataA[i + 1] !== dataB[i + 1] ||
+      dataA[i + 2] !== dataB[i + 2] ||
+      dataA[i + 3] !== dataB[i + 3]
+    ) {
+      changed++;
+      changedByRow[y]++;
+      if (
+        !textBoxes.some(
+          (box) =>
+            x >= box.x - 1 &&
+            x < box.x + box.width + 1 &&
+            y >= box.y - 1 &&
+            y < box.y + box.height + 1,
+        )
+      ) {
+        outsideText++;
+        const corner =
+          track &&
+          y >= track.y &&
+          y < track.y + track.height &&
+          (x < track.x + track.height / 2 ||
+            x >= track.x + track.width - track.height / 2);
+        const closeColor = [0, 1, 2, 3].every(
+          (channel) => Math.abs(dataA[i + channel] - dataB[i + channel]) <= 2,
+        );
+        if (!corner || !closeColor) outsideTextAndTrackCorners++;
+        const pair = `${dataA.slice(i, i + 4)} → ${dataB.slice(i, i + 4)}`;
+        colorPairs[pair] = (colorPairs[pair] ?? 0) + 1;
+      }
+      img.data[i] = 255;
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const referenceSize = [A.width, A.height];
+  const actualSize = [B.width, B.height];
+  A.close();
+  B.close();
+  return {
+    changed,
+    total,
+    outsideText,
+    outsideTextAndTrackCorners,
+    changedByRow,
+    outsideTextColors: Object.entries(colorPairs)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8),
+    referenceSize,
+    actualSize,
+    png: out.toDataURL().split(",")[1],
+  };
+}
+function textDelta(expected, actual) {
+  if (expected.length !== actual.length) return null;
+  const parseColor = (s) => {
+    const srgb = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\)$/i.exec(s);
+    if (srgb) return srgb.slice(1).map((v) => Math.round(+v * 255));
+    const rgb = /^rgb\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)$/i.exec(
+      s,
+    );
+    return rgb ? rgb.slice(1).map(Number) : null;
+  };
+  return expected.map((e, i) => {
+    const a = actual[i],
+      rgb = parseColor(a.color);
+    return {
+      sizeDelta: parseFloat(a.fontSize) - e.fontSize,
+      weightDelta:
+        parseInt(a.fontWeight, 10) - e.fontName?.variationSettings?.wght,
+      lineHeightDelta: parseFloat(a.lineHeight) - e.lineHeight,
+      familyMatch:
+        a.fontFamily.split(",")[0].trim().replaceAll('"', "") ===
+        e.fontName?.family,
+      rgbDelta:
+        rgb && e.color
+          ? ["r", "g", "b"].map((c, j) => rgb[j] - Math.round(e.color[c] * 255))
+          : null,
+      textMatch: a.text === e.text.trim(),
+    };
+  });
+}
+const acceptance = process.argv[2] === "acceptance";
+const dir =
+  "docs/reviews/assets/DEV-02.3-visual/calibration" +
+  (process.argv[2] === "pilot"
+    ? "/pilot"
+    : acceptance
+      ? "/acceptance"
+      : "/final");
+const captures = JSON.parse(await fs.readFile(`${dir}/captures.json`, "utf8"));
+const captureIds = new Set(captures.map(({ id }) => id));
+if (
+  process.argv[2] !== "pilot" &&
+  (captures.length !== variants.length ||
+    variants.some(({ id }) => !captureIds.has(id)))
+) {
+  throw new Error("Calibration must cover each ACTIVE variant exactly once");
+}
+const result = [];
+const writeOptions = process.argv[2] === "pilot" ? { flag: "wx" } : {};
+await fs.mkdir(`${dir}/diff`, { recursive: true });
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage();
+  for (const row of captures) {
+    const { id, actual, input } = row;
+    const expected = source({ id });
+    const file = id.replace(":", "-") + ".png";
+    const paths = {
+      reference: `reference/${file}`,
+      actual: `actual/${file}`,
+      diff: null,
+    };
+    const [refB64, actB64] = await Promise.all([
+      fs.readFile(`${dir}/${paths.reference}`, "base64"),
+      fs.readFile(`${dir}/${paths.actual}`, "base64"),
+    ]);
+    const texts = expected.layers.filter(
+      (l) => l.type === "TEXT" && l.text.trim(),
+    );
+    const { png, ...pixelMetrics } = await page.evaluate(diff, {
+      a: `data:image/png;base64,${refB64}`,
+      b: `data:image/png;base64,${actB64}`,
+      textBoxes: [...texts, ...actual.texts],
+      track: actual.progress,
+    });
+    const { changed } = pixelMetrics;
+    if (changed) {
+      paths.diff = `diff/${file}`;
+      await fs.writeFile(`${dir}/${paths.diff}`, Buffer.from(png, "base64"), {
+        ...writeOptions,
+      });
+    }
+    const layer = expected.layers[0];
+    const typography = textDelta(texts, actual.texts);
+    const delta = {
+      width: actual.box.width - layer.width,
+      height: actual.box.height - layer.height,
+      typography,
+    };
+    const textMatch = typography?.every((t) => t.textMatch) ?? false;
+    const metrics = { ...pixelMetrics, textMatch };
+    const referenceProgress = texts.find((text) =>
+      /^\d+%$/.test(text.text.trim()),
+    );
+    const badProgress =
+      actual.progress &&
+      referenceProgress &&
+      referenceProgress.text.trim() !== `${actual.progress.ariaValueNow}%`;
+    const referencePage = texts.find((text) =>
+      /\d+\s*\/\s*\d+/.test(text.text),
+    );
+    const badPage =
+      actual.pagination &&
+      referencePage &&
+      referencePage.text.replace(/\s/g, "") !==
+        actual.pagination.replace(/\s/g, "");
+    const wrap =
+      input.family === "Pagination" &&
+      actual.steps &&
+      new Set(actual.steps.buttons.map((button) => button.y)).size > 1;
+    const typographyMatch = typography?.every(
+      (t) =>
+        t.familyMatch &&
+        t.sizeDelta === 0 &&
+        t.weightDelta === 0 &&
+        t.lineHeightDelta === 0 &&
+        t.rgbDelta?.every((n) => Math.abs(n) <= 1),
+    );
+    const rasterOnly =
+      input.family === "Progress Bar" &&
+      input.props.value === 0 &&
+      pixelMetrics.outsideTextAndTrackCorners === 0 &&
+      typographyMatch &&
+      texts.every((text, index) => {
+        const observed = actual.texts[index];
+        const shift =
+          index === 0
+            ? text.x - observed.x
+            : text.x + text.width - observed.x - observed.width;
+        return Math.abs(shift) <= 1 && Math.abs(text.y - observed.y) <= 1;
+      });
+    const geometryMatch =
+      Math.abs(delta.width) <= 1 &&
+      Math.abs(delta.height) <= 1 &&
+      pixelMetrics.referenceSize.every(
+        (value, index) => value === pixelMetrics.actualSize[index],
+      );
+    const referenceFindings = [
+      ...(badProgress
+        ? [
+            {
+              kind: "PROGRESS_LABEL",
+              layerId: referenceProgress.id,
+              reference: referenceProgress.text.trim(),
+              actual: `${actual.progress.ariaValueNow}%`,
+            },
+          ]
+        : []),
+      ...(badPage
+        ? [
+            {
+              kind: "PAGINATION_LABEL",
+              layerId: referencePage.id,
+              reference: referencePage.text.trim(),
+              actual: actual.pagination,
+            },
+          ]
+        : []),
+    ];
+    const status = wrap
+      ? "IMPLEMENTATION_DEFECT"
+      : !acceptance && (badProgress || badPage)
+        ? "REFERENCE_INCONSISTENCY"
+        : !textMatch &&
+            !(acceptance && badPage && input.family === "Pagination")
+          ? "BLOCKED_CONTENT"
+          : textMatch && geometryMatch && (!changed || rasterOnly)
+            ? "VISUAL_PASS"
+            : "DEVIATION_PENDING_OWNER";
+    result.push({
+      ...row,
+      family: input.family,
+      state: input.state,
+      theme: input.theme,
+      density: input.density,
+      expected,
+      delta,
+      metrics,
+      status,
+      referenceFindings,
+      ...(status === "BLOCKED_CONTENT" && {
+        reason:
+          "Текстовые узлы эталона и DOM различаются. Геометрия и PNG сохранены для разбора.",
+      }),
+      paths,
+      findings: {
+        badProgress: Boolean(badProgress),
+        badPage: Boolean(badPage),
+        wrap: Boolean(wrap),
+        rasterOnly: Boolean(rasterOnly),
+      },
+    });
+  }
+  await fs.writeFile(
+    `${dir}/measurements.json`,
+    JSON.stringify(result, null, 2),
+    writeOptions,
+  );
+} finally {
+  await browser.close();
+}

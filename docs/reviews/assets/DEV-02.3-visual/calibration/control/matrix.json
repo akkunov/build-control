@@ -1,0 +1,162 @@
+[
+  {
+    "width": 320,
+    "language": "ru",
+    "theme": "light",
+    "axeViolations": 0,
+    "worstBadgeContrast": 4.532574129760465,
+    "progressContrast": 4.594364736859983
+  },
+  {
+    "width": 320,
+    "language": "ru",
+    "theme": "dark",
+    "axeViolations": 0,
+    "worstBadgeContrast": 6.878650112695778,
+    "progressContrast": 7.630144041877624
+  },
+  {
+    "width": 320,
+    "language": "ky",
+    "theme": "light",
+    "axeViolations": 0,
+    "worstBadgeContrast": 4.532574129760465,
+    "progressContrast": 4.594364736859983
+  },
+  {
+    "width": 320,
+    "language": "ky",
+    "theme": "dark",
+    "axeViolations": 0,
+    "worstBadgeContrast": 6.878650112695778,
+    "progressContrast": 7.630144041877624
+  },
+  {
+    "width": 390,
+    "language": "ru",
+    "theme": "light",
+    "axeViolations": 0,
+    "worstBadgeContrast": 4.532574129760465,
+    "progressContrast": 4.594364736859983
+  },
+  {
+    "width": 390,
+    "language": "ru",
+    "theme": "dark",
+    "axeViolations": 0,
+    "worstBadgeContrast": 6.878650112695778,
+    "progressContrast": 7.630144041877624
+  },
+  {
+    "width": 390,
+    "language": "ky",
+    "theme": "light",
+    "axeViolations": 0,
+    "worstBadgeContrast": 4.532574129760465,
+    "progressContrast": 4.594364736859983
+  },
+  {
+    "width": 390,
+    "language": "ky",
+    "theme": "dark",
+    "axeViolations": 0,
+    "worstBadgeContrast": 6.878650112695778,
+    "progressContrast": 7.630144041877624
+  },
+  {
+    "width": 768,
+    "language": "ru",
+    "theme": "light",
+    "axeViolations": 0,
+    "worstBadgeContrast": 4.532574129760465,
+    "progressContrast": 4.594364736859983
+  },
+  {
+    "width": 768,
+    "language": "ru",
+    "theme": "dark",
+    "axeViolations": 0,
+    "worstBadgeContrast": 6.878650112695778,
+    "progressContrast": 7.630144041877624
+  },
+  {
+    "width": 768,
+    "language": "ky",
+    "theme": "light",
+    "axeViolations": 0,
+    "worstBadgeContrast": 4.532574129760465,
+    "progressContrast": 4.594364736859983
+  },
+  {
+    "width": 768,
+    "language": "ky",
+    "theme": "dark",
+    "axeViolations": 0,
+    "worstBadgeContrast": 6.878650112695778,
+    "progressContrast": 7.630144041877624
+  },
+  {
+    "width": 1024,
+    "language": "ru",
+    "theme": "light",
+    "axeViolations": 0,
+    "worstBadgeContrast": 4.532574129760465,
+    "progressContrast": 4.594364736859983
+  },
+  {
+    "width": 1024,
+    "language": "ru",
+    "theme": "dark",
+    "axeViolations": 0,
+    "worstBadgeContrast": 6.878650112695778,
+    "progressContrast": 7.630144041877624
+  },
+  {
+    "width": 1024,
+    "language": "ky",
+    "theme": "light",
+    "axeViolations": 0,
+    "worstBadgeContrast": 4.532574129760465,
+    "progressContrast": 4.594364736859983
+  },
+  {
+    "width": 1024,
+    "language": "ky",
+    "theme": "dark",
+    "axeViolations": 0,
+    "worstBadgeContrast": 6.878650112695778,
+    "progressContrast": 7.630144041877624
+  },
+  {
+    "width": 1440,
+    "language": "ru",
+    "theme": "light",
+    "axeViolations": 0,
+    "worstBadgeContrast": 4.532574129760465,
+    "progressContrast": 4.594364736859983
+  },
+  {
+    "width": 1440,
+    "language": "ru",
+    "theme": "dark",
+    "axeViolations": 0,
+    "worstBadgeContrast": 6.878650112695778,
+    "progressContrast": 7.630144041877624
+  },
+  {
+    "width": 1440,
+    "language": "ky",
+    "theme": "light",
+    "axeViolations": 0,
+    "worstBadgeContrast": 4.532574129760465,
+    "progressContrast": 4.594364736859983
+  },
+  {
+    "width": 1440,
+    "language": "ky",
+    "theme": "dark",
+    "axeViolations": 0,
+    "worstBadgeContrast": 6.878650112695778,
+    "progressContrast": 7.630144041877624
+  }
+]

@@ -17,14 +17,13 @@
 }
 
 .card :where(h2, h3, h4, h5, h6, p, dl, dd),
-.state :where(h3, p) {
+.state :where(h2, h3, h4, h5, h6, p) {
   margin: 0;
 }
 
 .header,
 .recordSummary,
 .pagination,
-.paginationSteps,
 .actions {
   display: flex;
   align-items: center;
@@ -199,12 +198,25 @@
 }
 
 .paginationSteps {
-  justify-content: center;
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-8);
+  max-inline-size: 100%;
   text-align: center;
 }
 
 .pagination > * {
   min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.paginationSteps > button {
+  flex-shrink: 0;
+}
+
+.paginationSteps > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .filters {

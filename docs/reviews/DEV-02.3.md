@@ -6,6 +6,8 @@
 
 ## Реализация
 
+Перенос кнопок Pagination исправлен. Пройдены 12 исходных вариантов и 160 дополнительных сценариев. Сопоставлены 196 ACTIVE в Chromium. Regression Gate 8/8 PASS. Для владельца подготовлены парные PNG, индивидуальные статусы и список открытых решений. [Финальная калибровка](DEV-02.3-VISUAL-CALIBRATION.md)
+
 - `packages/ui/src/data-display/` содержит Card и области, KPI/Project/Brigade/Material Card, Badge, Table Cell, Table Row, DataTable, Mobile Record, Pagination, Progress, Inline Filters и Empty/Loading. Error State собирается из Empty State и слота DataTable. Клиентские границы ограничены таблицей и интерактивными композициями Controls.
 - `packages/i18n/` содержит типизированный namespace `dataDisplay` для RU/KY, включая длинные кыргызские подписи демонстрационных записей. Storybook использует существующую систему языка и темы. Сортировка числовых значений в демонстрации сравнивает точные целые строки через BigInt.
 - `apps/storybook/src/data-display*` содержит интерактивные примеры, матрицы, SSR fixture и негативные проверки типов. `scripts/*data-display*` и `.github/workflows/ci.yml` содержат проверку соответствия источника, unit, responsive, browser a11y и SSR.
@@ -66,3 +68,5 @@ Storybook предупреждает о размере существующег�
 | --- | --- | --- | --- | --- |
 | Desktop 1440×960 | [PNG](assets/DEV-02.3-visual/1440-ru-light.png) | [PNG](assets/DEV-02.3-visual/1440-ru-dark.png) | [PNG](assets/DEV-02.3-visual/1440-ky-light.png) | [PNG](assets/DEV-02.3-visual/1440-ky-dark.png) |
 | Mobile 390×900 | [PNG](assets/DEV-02.3-visual/390-ru-light.png) | [PNG](assets/DEV-02.3-visual/390-ru-dark.png) | [PNG](assets/DEV-02.3-visual/390-ky-light.png) | [PNG](assets/DEV-02.3-visual/390-ky-dark.png) |
+
+«DEV-02.3a (по данным владельца): Regression Gate 8/8 PASS; Source integrity 5/5 PASS; Data Display Browser 12/12 PASS (матрица, клавиатура, состояния, SSR, KY hydration, ID, selection, поиск, scroll, заголовки, loading, retry); Controls Browser 4/4 PASS; Unit 4/4 PASS. DD-01 DEFERRED_BY_OWNER; DD-02 и DD-03 PASS. DEV-02.3 IN_REVIEW; AT-48 NOT_RUN_APP; manual screen reader NOT_RUN.»

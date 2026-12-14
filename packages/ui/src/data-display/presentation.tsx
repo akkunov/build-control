@@ -369,6 +369,7 @@ export function MobileRecord({
 
 export type EmptyStateProps = {
   title: string;
+  titleAs?: CardTitleProps["as"];
   description?: string;
   action?: ReactNode;
   icon?: IconDefinition;
@@ -376,6 +377,7 @@ export type EmptyStateProps = {
 };
 export function EmptyState({
   title,
+  titleAs = "h3",
   description,
   action,
   icon,
@@ -397,7 +399,9 @@ export function EmptyState({
       className={styles.state}
     >
       <Icon icon={glyph} decorative />
-      <CardTitle id={labelId}>{title}</CardTitle>
+      <CardTitle as={titleAs} id={labelId}>
+        {title}
+      </CardTitle>
       {description && <CardDescription>{description}</CardDescription>}
       {action && <CardActions>{action}</CardActions>}
     </section>

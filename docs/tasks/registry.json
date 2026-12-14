@@ -107,7 +107,7 @@
         "AT-48"
       ],
       "deliverable": "Card и четыре композиции, Badge, Table Cell/Row, DataTable, Mobile Record, Pagination, Progress, Inline Filters, Empty/Loading и композиция Error",
-      "gate": "Foundation CI, карта AUTH, 20 сочетаний RU/KY и тем, a11y, SSR, browser QA, отдельная визуальная приёмка после получения PNG Figma",
+      "gate": "Foundation CI, карта AUTH, 20 сочетаний RU/KY и тем, a11y, SSR, browser QA, визуальная приёмка владельцем. Final Fix: Pagination исправлен, 12 исходных и 160 дополнительных проверок PASS, 196 ACTIVE сопоставлены, Regression Gate 8/8 PASS, решения по отклонениям открыты",
       "status": "IN_REVIEW"
     },
     {
