@@ -13,4 +13,4 @@
 
 ## Gate
 
-В дополнение к действующему Foundation CI проверяются генерация карты, типовые негативные сценарии, controlled/uncontrolled, формы, клавиатура, loading/disabled, picker и возврат фокуса, SSR/hydration, контраст, target size, forced colors, переносы, reduced motion и 20 сочетаний RU/KY × Light/Dark × пять ширин. Восемь снимков служат доказательством браузерного рендера. Production AT-48 остаётся `NOT_RUN_APP`, визуальная приёмка оригинальных DS-05 кадров проводится по отдельным референсам.
+В дополнение к действующему Foundation CI проверяются генерация карты, типовые негативные сценарии, controlled/uncontrolled, формы, клавиатура, loading/disabled, picker и возврат фокуса, SSR/hydration, контраст, target size, forced colors, переносы, reduced motion и 20 сочетаний RU/KY × Light/Dark × пять ширин. Восемь снимков служат доказательством браузерного рендера. Production AT-48 остаётся `NOT_RUN_APP`. Владелец принял DEV-02.2 в объёме, зафиксированном в [Visual QA](../reviews/DEV-02.2-VISUAL-QA.md).

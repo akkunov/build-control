@@ -1,6 +1,6 @@
 # PROJECT-STATE — BUILD CONTROL
 
-Дата baseline: 10.12.2026. Состояние проверено 13.12.2026. Обновлять после каждой задачи, не превращать в журнал.
+Дата baseline: 10.12.2026. Состояние проверено 14.12.2026. Обновлять после каждой задачи, не превращать в журнал.
 
 | Поле | Состояние |
 |---|---|
@@ -9,12 +9,12 @@
 | Figma | DS-01–10, DIR-01–17 structural; native/visual не подтверждены, ENG частично; не удалять старое |
 | Активный scope | DIR / ENG / BRG / WH, RU/KY приложение, RU-only новые Figma; Light/Dark, responsive |
 | Финансы | PAUSED, никаких денежных эффектов |
-| Последняя принятая DEV-задача | DEV-02.1a ACCEPTED в архитектурном объёме. Владелец утвердил интеграцию Inter, PR №8 слит и Foundation CI main прошёл. [Отчёт](reviews/DEV-02.1a.md) |
-| Текущая | DEV-02.2 IN_REVIEW. Ручная приёмка Controls 15/15 PASS. Получены 11 дополнительных эталонов AUTH DS-05, остаточные отличия Button и Select Open зафиксированы в [Visual QA](reviews/DEV-02.2-VISUAL-QA.md). [Технический отчёт](reviews/DEV-02.2.md) |
+| Последняя принятая DEV-задача | DEV-02.2 ACCEPTED владельцем. Functional Acceptance 15/15 PASS, Final Visual Acceptance 5/5 PASS, Button и Select ACCEPTED_DEVIATION. [Отчёт](reviews/DEV-02.2.md) · [Visual QA](reviews/DEV-02.2-VISUAL-QA.md) |
+| Текущая | Интеграция DEV-02.2 через PR №9. Решение владельца относится к `ed24edb9b67e8aa69f7c36bf773fd843c2905264`. |
 | Целевая ветка / проверенная интеграционная база / remote | `feat/dev-02-2-controls` / `e5acdc4` (`main`) / `origin` (`akkunov/build-control`) |
 | Историческая приёмка | DEV-00.1 ACCEPTED по решению владельца при постановке DEV-01.1. Покрытие экспорта DEV-01.1 — PASS_SCOPED_WITH_LIMITATIONS для токенов и проверенных ресурсов; full native/visual не подтверждены. |
 | Блокеры | Для полной карты экранов нужны деревья AUTH Desktop/Mobile и DIR. Независимая визуальная сверка Figma ожидается. |
-| Следующая по основному маршруту | DEV-02.3 после отдельной приёмки DEV-02.2. Требования DEV-03.1 к полной интеграции RU/KY действуют. |
+| Следующая по основному маршруту | DEV-02.3 после merge PR №9 и успешного Foundation CI на `main`. Требования DEV-03.1 к полной интеграции RU/KY действуют. |
 | Production AT-01–48 | NOT_RUN_APP |
 
 Источник статуса задач — `docs/tasks/registry.json`; доказательства в `docs/reviews/`. Если пакет добавлен в существующую разработку, сверить факты и не сбрасывать актуальный статус. Обновлять только после проверки Git, тестов и решения владельца.

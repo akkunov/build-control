@@ -1,6 +1,8 @@
 # DEV-02.2 — проверка интерактивных Controls
 
-- Статус **IN_REVIEW**. Ветка `feat/dev-02-2-controls`, проверенная база main `e5acdc4419dd9068a286b5b66a9b5eafb69e75f3`. Итоговые SHA, PR и CI указаны в черновом PR.
+- Статус **ACCEPTED** по решению владельца от 14.12.2026. Ручная Functional Acceptance **15/15 PASS**, Final Visual Acceptance **5/5 PASS**. Владелец разрешил merge с сохранением истории после успешного CI на новом HEAD. Проверенный владельцем HEAD `ed24edb9b67e8aa69f7c36bf773fd843c2905264`, ветка `feat/dev-02-2-controls`, база main `e5acdc4419dd9068a286b5b66a9b5eafb69e75f3`. [PR №9](https://github.com/akkunov/build-control/pull/9).
+- Button и Select получили **ACCEPTED_DEVIATION**. IconButton, Input, Checkbox, Radio и Switch получили **Visual PASS** в проверенном объёме Chromium. Исходные оценки и фактические замеры приведены в [Visual QA](DEV-02.2-VISUAL-QA.md). Покрытие ограничено наблюдаемой геометрией и состояниями.
+- Figma File Key отсутствует. Системный picker без `base-select` и нативный HOTFIX-01 в Figma Starter имеют статус `NOT_RUN`.
 - Владелец принял DEV-02.1a в архитектурном объёме. Проверенный HEAD `14b6c0bb6f5d5e9037d12bc0e9f9aeec4645f000` прошёл push и PR CI и слит с сохранением истории. [PR №8](https://github.com/akkunov/build-control/pull/8) · [Итоговый CI main](https://github.com/akkunov/build-control/actions/runs/49139367293).
 - Production AT-48 сохраняет `NOT_RUN_APP`. Задача покрывает доступность и локализованное поведение Controls на демонстрационных поверхностях.
 

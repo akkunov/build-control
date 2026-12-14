@@ -94,7 +94,7 @@
       ],
       "deliverable": "Button, IconButton, Input, Select, Checkbox, Radio/RadioGroup, Switch и Storybook",
       "gate": "Keyboard, focus, disabled/loading, RU/KY, итоговая приёмка Visual QA по DS-05",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-02.3",

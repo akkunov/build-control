@@ -1,6 +1,6 @@
 ﻿# DEV-02.2 — Final Visual QA
 
-Ручная приёмка Controls владельцем **15/15 PASS**. Статус задачи **IN_REVIEW**, production AT-48 **NOT_RUN_APP**. Для итогового Visual QA требуется отдельное решение владельца в PR №9.
+14.12.2026 владелец утвердил **DEV-02.2 ACCEPTED** по HEAD `ed24edb9b67e8aa69f7c36bf773fd843c2905264`. Ручная Functional Acceptance **15/15 PASS**, Final Visual Acceptance **5/5 PASS**. Button и Select — **ACCEPTED_DEVIATION**. IconButton, Input, Checkbox, Radio и Switch — **Visual PASS** в проверенном объёме Chromium. Production AT-48 — **NOT_RUN_APP**. [PR №9](https://github.com/akkunov/build-control/pull/9).
 
 ## Происхождение и целостность
 
@@ -11,6 +11,8 @@
 HOTFIX-01 `28452d09c038d83a8de0e50b204c09cb8c4895a9` оставлен отдельным коммитом. Первичное зависание связано с импортом манифеста из исходников, где отсутствовал указанный в нём `code.js`. ZIP содержит собранный файл. Нативная приёмка HOTFIX-01 в Figma Starter остаётся NOT_RUN. Автоматические тесты экспортёра 7/7 PASS.
 
 ## Сопоставление
+
+Столбец Visual QA фиксирует первоначальную оценку сравнения. Решение владельца по остаточным отклонениям приведено выше.
 
 Playwright отрендерил **388/388** вариантов на статическом Storybook с исходным кыргызским текстом AUTH, соответствующей темой, размером и density. Hover и Pressed вызваны мышью, Focus и Open клавиатурой. Тест проверяет Disabled, Loading, Error, ReadOnly, Mixed, Filled и Checked через DOM. Снимки собраны из отдельных кадров Chromium и подписаны исходными ID. [Карта](DEV-02.2-figma-map.json) и [замеры](assets/DEV-02.2-visual/actual/measurements.json).
 
