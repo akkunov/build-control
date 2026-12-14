@@ -44,6 +44,22 @@ for (const v of variants) {
     vb.y + vb.height <= fb.y + fb.height;
   if (!inside) throw new Error(`variant ${v.id} bbox outside family`);
 }
+const loading = variants.filter(({ family }) => family === "Loading");
+if (loading.length !== 8 || new Set(loading.map(({ id }) => id)).size !== 8)
+  throw new Error(
+    `expected 8 unique ACTIVE Loading variants, got ${loading.length}`,
+  );
+const dataTableLoading = variants.filter(
+  ({ family, state }) => family === "Data Table" && state === "Loading",
+);
+if (
+  dataTableLoading.length !== 4 ||
+  new Set(dataTableLoading.map(({ id }) => id)).size !== 4
+)
+  throw new Error(
+    `expected 4 unique ACTIVE Data Table Loading variants, got ${dataTableLoading.length}`,
+  );
+export const loadingVariants = [...loading, ...dataTableLoading];
 export function source({ id }) {
   const root = nodesById.get(id);
   const parent = nodesById.get(root.parentId);

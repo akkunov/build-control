@@ -6,9 +6,10 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { freeLoopbackPort } from "./process.mjs";
 import {
-  variants,
-  source,
   geometry,
+  loadingVariants,
+  source,
+  variants,
 } from "./data-display-calibration-source.mjs";
 function inspect(root) {
   const rect = (el) => el.getBoundingClientRect();
@@ -275,9 +276,22 @@ const pilotSet = new Set([
 ]);
 const pilot = process.argv[2] === "pilot";
 const acceptance = process.argv[2] === "acceptance";
+const loadingRefinement = process.argv[2] === "loading-refinement";
+const embeddedLoading = process.argv[2] === "embedded-loading";
+const loadingMode = loadingRefinement || embeddedLoading;
 const base = "docs/reviews/assets/DEV-02.3-visual";
-const dir = `${base}/calibration/${pilot ? "pilot" : acceptance ? "acceptance" : "final"}`;
-const writeOptions = pilot ? { flag: "wx" } : {};
+const dir = `${base}/calibration/${
+  pilot
+    ? "pilot"
+    : acceptance
+      ? "acceptance"
+      : loadingRefinement
+        ? "loading-refinement"
+        : embeddedLoading
+          ? "embedded-loading"
+          : "final"
+}`;
+const writeOptions = pilot || loadingMode ? { flag: "wx" } : {};
 const root = resolve("apps/storybook");
 const require = createRequire(resolve(root, "package.json"));
 const { createServer } = await import(
@@ -311,7 +325,8 @@ try {
   );
   await page.goto(`http://127.0.0.1:${port}/calibration.html`);
   const results = [];
-  for (const v of variants) {
+  const selectedVariants = loadingMode ? loadingVariants : variants;
+  for (const v of selectedVariants) {
     if (pilot && !pilotSet.has(v.id)) continue;
     const viewport = {
       width: v.density === "mobile" ? 390 : 1440,
@@ -416,6 +431,18 @@ try {
       widthProbe,
       viewport: page.viewportSize(),
     });
+  }
+  if (loadingMode) {
+    const expected = new Set(loadingVariants.map(({ id }) => id));
+    const captured = results.map(({ id }) => id);
+    if (
+      captured.length !== expected.size ||
+      new Set(captured).size !== captured.length ||
+      captured.some((id) => !expected.has(id))
+    )
+      throw new Error(
+        "Loading refinement must capture each selected ACTIVE variant exactly once",
+      );
   }
   if (pageErrors.length) throw new Error(pageErrors.join("\n"));
   await fs.writeFile(`${dir}/captures.json`, JSON.stringify(results, null, 2), {

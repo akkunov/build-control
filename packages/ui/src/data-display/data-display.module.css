@@ -343,7 +343,24 @@
   padding: var(--bc-space-24);
 }
 
-.state > svg {
+.loadingEmbedded {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--bc-space-8);
+  padding: var(--bc-space-24) var(--bc-space-16);
+  color: var(--bc-text-primary);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.loadingEmbedded > p {
+  margin: 0;
+}
+
+.state > svg,
+.loadingEmbedded > svg {
   inline-size: var(--bc-space-32);
   block-size: var(--bc-space-32);
   color: var(--bc-text-secondary);
@@ -355,6 +372,17 @@
   gap: var(--bc-space-8);
   flex-wrap: wrap;
   padding: var(--bc-space-8);
+}
+
+.loadingInline > svg,
+.state[data-family="loading-state"][data-variant="page"] > svg {
+  color: var(--bc-action-link);
+}
+
+.loadingInline > div:last-child {
+  /* Allow half a CSS pixel for rounding fractional glyph widths. */
+  margin-inline-end: -0.5px;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 47.999rem) {

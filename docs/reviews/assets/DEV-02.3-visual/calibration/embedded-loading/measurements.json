@@ -1,0 +1,6234 @@
+[
+  {
+    "id": "9:51556",
+    "input": {
+      "family": "Loading",
+      "state": "Inline",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "inline",
+        "selected": false
+      },
+      "t": [
+        "Жүктөлүүдө…"
+      ],
+      "width": 139,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 139,
+        "height": 36
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 139,
+        "height": 36
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "inline"
+      },
+      "texts": [
+        {
+          "text": "Жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 36,
+          "y": 9,
+          "width": 95.40625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 8,
+          "y": 8,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        }
+      ],
+      "padding": "8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Loading",
+    "state": "Inline",
+    "theme": "light",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "9:51590",
+        "width": 958,
+        "height": 448
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "9:51556",
+          "name": "Density=Desktop, State=Inline",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 139,
+          "height": 36,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            8,
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "id": "9:51557",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 8,
+          "y": 8,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51557;8:1115",
+          "name": "Glyph / loader-circle",
+          "type": "FRAME",
+          "x": 8,
+          "y": 8,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51557;8:1116",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 10.5,
+          "y": 10.499631881713867,
+          "width": 15,
+          "height": 15,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "9:51560",
+          "name": "Label",
+          "type": "TEXT",
+          "x": 36,
+          "y": 8,
+          "width": 95,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Жүктөлүүдө…",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 685,
+      "total": 5004,
+      "outsideText": 97,
+      "outsideTextAndTrackCorners": 97,
+      "changedByRow": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        5,
+        9,
+        13,
+        13,
+        12,
+        64,
+        69,
+        65,
+        69,
+        67,
+        64,
+        75,
+        70,
+        33,
+        25,
+        20,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "outsideTextColors": [
+        [
+          "206,219,247,255 → 223,230,248,255",
+          3
+        ],
+        [
+          "245,247,250,255 → 241,244,250,255",
+          3
+        ],
+        [
+          "245,247,250,255 → 242,245,250,255",
+          2
+        ],
+        [
+          "50,108,236,255 → 45,105,235,255",
+          2
+        ],
+        [
+          "167,192,244,255 → 171,195,245,255",
+          2
+        ],
+        [
+          "167,192,244,255 → 167,191,245,255",
+          2
+        ],
+        [
+          "37,99,235,255 → 45,105,235,255",
+          2
+        ],
+        [
+          "63,118,237,255 → 48,107,236,255",
+          2
+        ]
+      ],
+      "referenceSize": [
+        139,
+        36
+      ],
+      "actualSize": [
+        139,
+        36
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/9-51556.png",
+      "actual": "actual/9-51556.png",
+      "diff": "diff/9-51556.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "9:51561",
+    "input": {
+      "family": "Loading",
+      "state": "Page",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "page",
+        "selected": false
+      },
+      "t": [
+        "Маалымат жүктөлүүдө…",
+        "Маалымат даяр болгондо көрсөтүлөт."
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 24,
+      "y": 92,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 146
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 480,
+        "height": 146
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "page"
+      },
+      "texts": [
+        {
+          "text": "Маалымат жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 139.578125,
+          "y": 71,
+          "width": 200.828125,
+          "height": 20
+        },
+        {
+          "text": "Маалымат даяр болгондо көрсөтүлөт.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 128.03125,
+          "y": 105,
+          "width": 223.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Loading",
+    "state": "Page",
+    "theme": "light",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "9:51590",
+        "width": 958,
+        "height": 448
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "9:51561",
+          "name": "Density=Desktop, State=Page",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 480,
+          "height": 146,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "9:51562",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 224,
+          "y": 25,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51562;8:1115",
+          "name": "Glyph / loader-circle",
+          "type": "FRAME",
+          "x": 224,
+          "y": 25,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51562;8:1116",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 228,
+          "y": 28.999412536621094,
+          "width": 24,
+          "height": 24,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "9:51565",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 141,
+          "y": 69,
+          "width": 198,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Маалымат жүктөлүүдө…",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "9:51566",
+          "name": "Description",
+          "type": "TEXT",
+          "x": 25,
+          "y": 105,
+          "width": 430,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Маалымат даяр болгондо көрсөтүлөт.",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 3088,
+      "total": 70080,
+      "outsideText": 275,
+      "outsideTextAndTrackCorners": 275,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        7,
+        5,
+        11,
+        5,
+        4,
+        3,
+        2,
+        4,
+        2,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        6,
+        6,
+        4,
+        8,
+        6,
+        8,
+        8,
+        10,
+        12,
+        6,
+        6,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        12,
+        13,
+        158,
+        142,
+        154,
+        150,
+        130,
+        159,
+        165,
+        168,
+        151,
+        40,
+        15,
+        17,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        13,
+        14,
+        168,
+        194,
+        165,
+        169,
+        170,
+        173,
+        166,
+        56,
+        20,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "255,255,255,255 → 254,254,255,255",
+          7
+        ],
+        [
+          "253,254,254,255 → 255,255,255,255",
+          6
+        ],
+        [
+          "224,230,238,255 → 226,231,239,255",
+          5
+        ],
+        [
+          "255,255,255,255 → 252,252,253,255",
+          5
+        ],
+        [
+          "251,252,253,255 → 246,247,250,255",
+          4
+        ],
+        [
+          "251,252,253,255 → 246,248,250,255",
+          4
+        ],
+        [
+          "228,233,240,255 → 224,230,238,255",
+          4
+        ],
+        [
+          "237,241,246,255 → 244,246,249,255",
+          3
+        ]
+      ],
+      "referenceSize": [
+        480,
+        146
+      ],
+      "actualSize": [
+        480,
+        146
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/9-51561.png",
+      "actual": "actual/9-51561.png",
+      "diff": "diff/9-51561.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "9:51573",
+    "input": {
+      "family": "Loading",
+      "state": "Inline",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "inline",
+        "selected": false
+      },
+      "t": [
+        "Жүктөлүүдө…"
+      ],
+      "width": 139,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 211,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 139,
+        "height": 36
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 139,
+        "height": 36
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "inline"
+      },
+      "texts": [
+        {
+          "text": "Жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 36,
+          "y": 9,
+          "width": 95.40625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 8,
+          "y": 8,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        }
+      ],
+      "padding": "8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Loading",
+    "state": "Inline",
+    "theme": "light",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "9:51590",
+        "width": 958,
+        "height": 448
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "9:51573",
+          "name": "Density=Mobile, State=Inline",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 139,
+          "height": 36,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            8,
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "id": "9:51574",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 8,
+          "y": 8,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51574;8:1115",
+          "name": "Glyph / loader-circle",
+          "type": "FRAME",
+          "x": 8,
+          "y": 8,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51574;8:1116",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 10.5,
+          "y": 10.499631881713867,
+          "width": 15,
+          "height": 15,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "9:51577",
+          "name": "Label",
+          "type": "TEXT",
+          "x": 36,
+          "y": 8,
+          "width": 95,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Жүктөлүүдө…",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 685,
+      "total": 5004,
+      "outsideText": 97,
+      "outsideTextAndTrackCorners": 97,
+      "changedByRow": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        5,
+        9,
+        13,
+        13,
+        12,
+        64,
+        69,
+        65,
+        69,
+        67,
+        64,
+        75,
+        70,
+        33,
+        25,
+        20,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "outsideTextColors": [
+        [
+          "206,219,247,255 → 223,230,248,255",
+          3
+        ],
+        [
+          "245,247,250,255 → 241,244,250,255",
+          3
+        ],
+        [
+          "245,247,250,255 → 242,245,250,255",
+          2
+        ],
+        [
+          "50,108,236,255 → 45,105,235,255",
+          2
+        ],
+        [
+          "167,192,244,255 → 171,195,245,255",
+          2
+        ],
+        [
+          "167,192,244,255 → 167,191,245,255",
+          2
+        ],
+        [
+          "37,99,235,255 → 45,105,235,255",
+          2
+        ],
+        [
+          "63,118,237,255 → 48,107,236,255",
+          2
+        ]
+      ],
+      "referenceSize": [
+        139,
+        36
+      ],
+      "actualSize": [
+        139,
+        36
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/9-51573.png",
+      "actual": "actual/9-51573.png",
+      "diff": "diff/9-51573.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "9:51578",
+    "input": {
+      "family": "Loading",
+      "state": "Page",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "page",
+        "selected": false
+      },
+      "t": [
+        "Маалымат жүктөлүүдө…",
+        "Маалымат даяр болгондо көрсөтүлөт."
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 552,
+      "y": 92,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 146
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 358,
+        "height": 146
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "page"
+      },
+      "texts": [
+        {
+          "text": "Маалымат жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 78.578125,
+          "y": 71,
+          "width": 200.828125,
+          "height": 20
+        },
+        {
+          "text": "Маалымат даяр болгондо көрсөтүлөт.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 67.03125,
+          "y": 105,
+          "width": 223.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Loading",
+    "state": "Page",
+    "theme": "light",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "9:51590",
+        "width": 958,
+        "height": 448
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "9:51578",
+          "name": "Density=Mobile, State=Page",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 358,
+          "height": 146,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "9:51579",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 163,
+          "y": 25,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51579;8:1115",
+          "name": "Glyph / loader-circle",
+          "type": "FRAME",
+          "x": 163,
+          "y": 25,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51579;8:1116",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 167,
+          "y": 28.999412536621094,
+          "width": 24,
+          "height": 24,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "9:51582",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 80,
+          "y": 69,
+          "width": 198,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Маалымат жүктөлүүдө…",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "9:51583",
+          "name": "Description",
+          "type": "TEXT",
+          "x": 25,
+          "y": 105,
+          "width": 308,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Маалымат даяр болгондо көрсөтүлөт.",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 3087,
+      "total": 52268,
+      "outsideText": 274,
+      "outsideTextAndTrackCorners": 274,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        7,
+        4,
+        11,
+        5,
+        4,
+        3,
+        2,
+        4,
+        2,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        6,
+        6,
+        4,
+        8,
+        6,
+        8,
+        8,
+        10,
+        12,
+        6,
+        6,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        12,
+        13,
+        158,
+        142,
+        154,
+        150,
+        130,
+        159,
+        165,
+        168,
+        151,
+        40,
+        15,
+        17,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        13,
+        14,
+        168,
+        194,
+        165,
+        169,
+        170,
+        173,
+        166,
+        56,
+        20,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "224,230,238,255 → 226,231,239,255",
+          8
+        ],
+        [
+          "255,255,255,255 → 252,252,253,255",
+          8
+        ],
+        [
+          "255,255,255,255 → 254,254,255,255",
+          7
+        ],
+        [
+          "253,254,254,255 → 255,255,255,255",
+          6
+        ],
+        [
+          "251,252,253,255 → 246,247,250,255",
+          5
+        ],
+        [
+          "228,233,240,255 → 224,230,238,255",
+          4
+        ],
+        [
+          "37,99,235,255 → 57,113,236,255",
+          4
+        ],
+        [
+          "228,233,240,255 → 230,235,241,255",
+          3
+        ]
+      ],
+      "referenceSize": [
+        358,
+        146
+      ],
+      "actualSize": [
+        358,
+        146
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/9-51578.png",
+      "actual": "actual/9-51578.png",
+      "diff": "diff/9-51578.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "9:51607",
+    "input": {
+      "family": "Loading",
+      "state": "Inline",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "inline",
+        "selected": false
+      },
+      "t": [
+        "Жүктөлүүдө…"
+      ],
+      "width": 139,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 139,
+        "height": 36
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 139,
+        "height": 36
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "inline"
+      },
+      "texts": [
+        {
+          "text": "Жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 36,
+          "y": 9,
+          "width": 95.40625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 8,
+          "y": 8,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        }
+      ],
+      "padding": "8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Loading",
+    "state": "Inline",
+    "theme": "dark",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "9:51641",
+        "width": 958,
+        "height": 448
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "9:51607",
+          "name": "Density=Desktop, State=Inline",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 139,
+          "height": 36,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            8,
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "id": "9:51608",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 8,
+          "y": 8,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51608;8:1115",
+          "name": "Glyph / loader-circle",
+          "type": "FRAME",
+          "x": 8,
+          "y": 8,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51608;8:1116",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 10.5,
+          "y": 10.499631881713867,
+          "width": 15,
+          "height": 15,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "9:51611",
+          "name": "Label",
+          "type": "TEXT",
+          "x": 36,
+          "y": 8,
+          "width": 95,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Жүктөлүүдө…",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.7215686440467834,
+            "g": 0.7764706015586853,
+            "b": 0.8470588326454163
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 698,
+      "total": 5004,
+      "outsideText": 95,
+      "outsideTextAndTrackCorners": 95,
+      "changedByRow": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        5,
+        7,
+        15,
+        14,
+        12,
+        66,
+        72,
+        67,
+        70,
+        68,
+        64,
+        78,
+        69,
+        34,
+        24,
+        21,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "outsideTextColors": [
+        [
+          "56,77,104,255 → 48,67,91,255",
+          3
+        ],
+        [
+          "15,23,36,255 → 16,25,39,255",
+          3
+        ],
+        [
+          "15,23,36,255 → 16,25,38,255",
+          2
+        ],
+        [
+          "40,55,76,255 → 29,41,59,255",
+          2
+        ],
+        [
+          "139,186,239,255 → 141,189,244,255",
+          2
+        ],
+        [
+          "64,88,117,255 → 61,84,112,255",
+          2
+        ],
+        [
+          "147,197,253,255 → 141,189,244,255",
+          2
+        ],
+        [
+          "131,175,226,255 → 138,187,241,255",
+          2
+        ]
+      ],
+      "referenceSize": [
+        139,
+        36
+      ],
+      "actualSize": [
+        139,
+        36
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/9-51607.png",
+      "actual": "actual/9-51607.png",
+      "diff": "diff/9-51607.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "9:51612",
+    "input": {
+      "family": "Loading",
+      "state": "Page",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "page",
+        "selected": false
+      },
+      "t": [
+        "Маалымат жүктөлүүдө…",
+        "Маалымат даяр болгондо көрсөтүлөт."
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 24,
+      "y": 92,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 146
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 480,
+        "height": 146
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "page"
+      },
+      "texts": [
+        {
+          "text": "Маалымат жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 139.578125,
+          "y": 71,
+          "width": 200.828125,
+          "height": 20
+        },
+        {
+          "text": "Маалымат даяр болгондо көрсөтүлөт.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 128.03125,
+          "y": 105,
+          "width": 223.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Loading",
+    "state": "Page",
+    "theme": "dark",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "9:51641",
+        "width": 958,
+        "height": 448
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "9:51612",
+          "name": "Density=Desktop, State=Page",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 480,
+          "height": 146,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "9:51613",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 224,
+          "y": 25,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51613;8:1115",
+          "name": "Glyph / loader-circle",
+          "type": "FRAME",
+          "x": 224,
+          "y": 25,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51613;8:1116",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 228,
+          "y": 28.999412536621094,
+          "width": 24,
+          "height": 24,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "9:51616",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 141,
+          "y": 69,
+          "width": 198,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Маалымат жүктөлүүдө…",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "9:51617",
+          "name": "Description",
+          "type": "TEXT",
+          "x": 25,
+          "y": 105,
+          "width": 430,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Маалымат даяр болгондо көрсөтүлөт.",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.7215686440467834,
+            "g": 0.7764706015586853,
+            "b": 0.8470588326454163
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 3116,
+      "total": 70080,
+      "outsideText": 268,
+      "outsideTextAndTrackCorners": 268,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        7,
+        5,
+        11,
+        5,
+        4,
+        3,
+        2,
+        4,
+        2,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        6,
+        6,
+        4,
+        8,
+        4,
+        6,
+        6,
+        9,
+        12,
+        6,
+        6,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        12,
+        12,
+        160,
+        143,
+        156,
+        150,
+        130,
+        159,
+        170,
+        168,
+        150,
+        42,
+        15,
+        17,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        13,
+        14,
+        172,
+        196,
+        167,
+        170,
+        173,
+        180,
+        171,
+        57,
+        20,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "53,70,91,255 → 49,65,86,255",
+          8
+        ],
+        [
+          "23,33,46,255 → 25,36,50,255",
+          8
+        ],
+        [
+          "34,47,63,255 → 37,50,67,255",
+          4
+        ],
+        [
+          "25,35,49,255 → 23,33,46,255",
+          4
+        ],
+        [
+          "17,26,40,255 → 15,23,36,255",
+          3
+        ],
+        [
+          "48,64,84,255 → 42,57,76,255",
+          3
+        ],
+        [
+          "48,64,84,255 → 42,56,75,255",
+          3
+        ],
+        [
+          "30,43,59,255 → 23,33,46,255",
+          3
+        ]
+      ],
+      "referenceSize": [
+        480,
+        146
+      ],
+      "actualSize": [
+        480,
+        146
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/9-51612.png",
+      "actual": "actual/9-51612.png",
+      "diff": "diff/9-51612.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "9:51624",
+    "input": {
+      "family": "Loading",
+      "state": "Inline",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "inline",
+        "selected": false
+      },
+      "t": [
+        "Жүктөлүүдө…"
+      ],
+      "width": 139,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 211,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 139,
+        "height": 36
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 139,
+        "height": 36
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "inline"
+      },
+      "texts": [
+        {
+          "text": "Жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 36,
+          "y": 9,
+          "width": 95.40625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 8,
+          "y": 8,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        }
+      ],
+      "padding": "8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Loading",
+    "state": "Inline",
+    "theme": "dark",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "9:51641",
+        "width": 958,
+        "height": 448
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "9:51624",
+          "name": "Density=Mobile, State=Inline",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 139,
+          "height": 36,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            8,
+            8,
+            8,
+            8
+          ]
+        },
+        {
+          "id": "9:51625",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 8,
+          "y": 8,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51625;8:1115",
+          "name": "Glyph / loader-circle",
+          "type": "FRAME",
+          "x": 8,
+          "y": 8,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51625;8:1116",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 10.5,
+          "y": 10.499631881713867,
+          "width": 15,
+          "height": 15,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "9:51628",
+          "name": "Label",
+          "type": "TEXT",
+          "x": 36,
+          "y": 8,
+          "width": 95,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Жүктөлүүдө…",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.7215686440467834,
+            "g": 0.7764706015586853,
+            "b": 0.8470588326454163
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 698,
+      "total": 5004,
+      "outsideText": 95,
+      "outsideTextAndTrackCorners": 95,
+      "changedByRow": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        5,
+        7,
+        15,
+        14,
+        12,
+        66,
+        72,
+        67,
+        70,
+        68,
+        64,
+        78,
+        69,
+        34,
+        24,
+        21,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "outsideTextColors": [
+        [
+          "56,77,104,255 → 48,67,91,255",
+          3
+        ],
+        [
+          "15,23,36,255 → 16,25,39,255",
+          3
+        ],
+        [
+          "15,23,36,255 → 16,25,38,255",
+          2
+        ],
+        [
+          "40,55,76,255 → 29,41,59,255",
+          2
+        ],
+        [
+          "139,186,239,255 → 141,189,244,255",
+          2
+        ],
+        [
+          "64,88,117,255 → 61,84,112,255",
+          2
+        ],
+        [
+          "147,197,253,255 → 141,189,244,255",
+          2
+        ],
+        [
+          "131,175,226,255 → 138,187,241,255",
+          2
+        ]
+      ],
+      "referenceSize": [
+        139,
+        36
+      ],
+      "actualSize": [
+        139,
+        36
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/9-51624.png",
+      "actual": "actual/9-51624.png",
+      "diff": "diff/9-51624.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "9:51629",
+    "input": {
+      "family": "Loading",
+      "state": "Page",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "page",
+        "selected": false
+      },
+      "t": [
+        "Маалымат жүктөлүүдө…",
+        "Маалымат даяр болгондо көрсөтүлөт."
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 552,
+      "y": 92,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 146
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 358,
+        "height": 146
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "page"
+      },
+      "texts": [
+        {
+          "text": "Маалымат жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 78.578125,
+          "y": 71,
+          "width": 200.828125,
+          "height": 20
+        },
+        {
+          "text": "Маалымат даяр болгондо көрсөтүлөт.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 67.03125,
+          "y": 105,
+          "width": 223.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Loading",
+    "state": "Page",
+    "theme": "dark",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "9:51641",
+        "width": 958,
+        "height": 448
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "9:51629",
+          "name": "Density=Mobile, State=Page",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 358,
+          "height": 146,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "9:51630",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 163,
+          "y": 25,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51630;8:1115",
+          "name": "Glyph / loader-circle",
+          "type": "FRAME",
+          "x": 163,
+          "y": 25,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I9:51630;8:1116",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 167,
+          "y": 28.999412536621094,
+          "width": 24,
+          "height": 24,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "9:51633",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 80,
+          "y": 69,
+          "width": 198,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Маалымат жүктөлүүдө…",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "9:51634",
+          "name": "Description",
+          "type": "TEXT",
+          "x": 25,
+          "y": 105,
+          "width": 308,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Маалымат даяр болгондо көрсөтүлөт.",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.7215686440467834,
+            "g": 0.7764706015586853,
+            "b": 0.8470588326454163
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 3114,
+      "total": 52268,
+      "outsideText": 266,
+      "outsideTextAndTrackCorners": 266,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        7,
+        4,
+        11,
+        5,
+        4,
+        2,
+        2,
+        4,
+        2,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        6,
+        6,
+        4,
+        8,
+        4,
+        6,
+        6,
+        9,
+        12,
+        6,
+        6,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        12,
+        12,
+        160,
+        143,
+        156,
+        150,
+        130,
+        159,
+        170,
+        168,
+        150,
+        42,
+        15,
+        17,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        13,
+        14,
+        172,
+        196,
+        167,
+        170,
+        173,
+        180,
+        171,
+        57,
+        20,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "53,70,91,255 → 49,65,86,255",
+          8
+        ],
+        [
+          "23,33,46,255 → 25,36,50,255",
+          8
+        ],
+        [
+          "34,47,63,255 → 37,50,67,255",
+          4
+        ],
+        [
+          "25,35,49,255 → 23,33,46,255",
+          4
+        ],
+        [
+          "147,197,253,255 → 135,181,233,255",
+          4
+        ],
+        [
+          "17,26,40,255 → 15,23,36,255",
+          3
+        ],
+        [
+          "48,64,84,255 → 42,57,76,255",
+          3
+        ],
+        [
+          "48,64,84,255 → 42,56,75,255",
+          3
+        ]
+      ],
+      "referenceSize": [
+        358,
+        146
+      ],
+      "actualSize": [
+        358,
+        146
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/9-51629.png",
+      "actual": "actual/9-51629.png",
+      "diff": "diff/9-51629.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:16859",
+    "input": {
+      "family": "Data Table",
+      "state": "Loading",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "state": {
+          "kind": "loading"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Жүктөлүүдө",
+        "Маалымат ушул жерде көрсөтүлөт"
+      ],
+      "width": 960,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 24,
+      "y": 2051,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 960,
+        "height": 226
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 960,
+        "height": 226
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "desktop",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 27,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Жүктөлүүдө",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 430.28125,
+          "y": 135,
+          "width": 99.421875,
+          "height": 20
+        },
+        {
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 359.96875,
+          "y": 166,
+          "width": 240.046875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 913,
+          "y": 27,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 464,
+          "y": 93,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Data Table",
+    "state": "Loading",
+    "theme": "light",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "8:17162",
+        "width": 1414,
+        "height": 2583
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:16859",
+          "name": "Density=Desktop, State=Loading",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 960,
+          "height": 226,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "8:16860",
+          "name": "Table title",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 926,
+          "height": 40,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:16861",
+          "name": "Heading",
+          "type": "TEXT",
+          "x": 17,
+          "y": 25,
+          "width": 878,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Жумуштар",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:16862",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 903,
+          "y": 17,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "I8:16862;8:4116",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 913,
+          "y": 27,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:16862;8:4116;8:933",
+          "name": "Glyph / download",
+          "type": "FRAME",
+          "x": 913,
+          "y": 27,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:16862;8:4116;8:934",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 915.5,
+          "y": 39.5,
+          "width": 15,
+          "height": 5,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:16862;8:4116;8:935",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 918.8359375,
+          "y": 35.3330078125,
+          "width": 8.333333015441895,
+          "height": 4.166666507720947,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:16862;8:4116;8:936",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 923,
+          "y": 29.5,
+          "width": 0,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:16871",
+          "name": "Empty state",
+          "type": "FRAME",
+          "x": 17,
+          "y": 69,
+          "width": 926,
+          "height": 140,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            24,
+            16,
+            24,
+            16
+          ]
+        },
+        {
+          "id": "8:16872",
+          "name": "Icon / loader-circle",
+          "type": "INSTANCE",
+          "x": 464,
+          "y": 93,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:16872;8:1115",
+          "name": "Glyph / loader-circle",
+          "type": "FRAME",
+          "x": 464,
+          "y": 93,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:16872;8:1116",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 468,
+          "y": 96.9990234375,
+          "width": 24,
+          "height": 24,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:16875",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 33,
+          "y": 133,
+          "width": 894,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Жүктөлүүдө",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:16876",
+          "name": "Description",
+          "type": "TEXT",
+          "x": 33,
+          "y": 165,
+          "width": 894,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 3337,
+      "total": 216960,
+      "outsideText": 480,
+      "outsideTextAndTrackCorners": 480,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        8,
+        12,
+        8,
+        4,
+        6,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        12,
+        13,
+        11,
+        76,
+        72,
+        80,
+        66,
+        71,
+        74,
+        72,
+        66,
+        56,
+        34,
+        17,
+        26,
+        12,
+        0,
+        0,
+        4,
+        4,
+        4,
+        6,
+        4,
+        8,
+        12,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        7,
+        5,
+        11,
+        5,
+        4,
+        3,
+        2,
+        4,
+        2,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        6,
+        6,
+        4,
+        8,
+        6,
+        7,
+        8,
+        10,
+        12,
+        6,
+        6,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        9,
+        76,
+        63,
+        72,
+        65,
+        57,
+        73,
+        64,
+        66,
+        53,
+        23,
+        16,
+        16,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        8,
+        9,
+        177,
+        197,
+        164,
+        178,
+        181,
+        161,
+        189,
+        156,
+        48,
+        23,
+        21,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "168,172,176,255 → 196,199,202,255",
+          24
+        ],
+        [
+          "224,230,238,255 → 226,231,239,255",
+          8
+        ],
+        [
+          "255,255,255,255 → 252,252,253,255",
+          8
+        ],
+        [
+          "247,248,250,255 → 255,255,255,255",
+          8
+        ],
+        [
+          "247,248,249,255 → 255,255,255,255",
+          8
+        ],
+        [
+          "110,126,144,255 → 61,69,80,255",
+          7
+        ],
+        [
+          "110,125,144,255 → 62,70,81,255",
+          7
+        ],
+        [
+          "253,254,254,255 → 255,255,255,255",
+          6
+        ]
+      ],
+      "referenceSize": [
+        960,
+        226
+      ],
+      "actualSize": [
+        960,
+        226
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/8-16859.png",
+      "actual": "actual/8-16859.png",
+      "diff": "diff/8-16859.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:17124",
+    "input": {
+      "family": "Data Table",
+      "state": "Loading",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "state": {
+          "kind": "loading"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Жүктөлүүдө",
+        "Маалымат ушул жерде көрсөтүлөт"
+      ],
+      "width": 358,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 1032,
+      "y": 2051,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 234
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 358,
+        "height": 234
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "mobile",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 31,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Жүктөлүүдө",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 129.28125,
+          "y": 143,
+          "width": 99.421875,
+          "height": 20
+        },
+        {
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 58.96875,
+          "y": 174,
+          "width": 240.046875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 307,
+          "y": 31,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 101,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Data Table",
+    "state": "Loading",
+    "theme": "light",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "8:17162",
+        "width": 1414,
+        "height": 2583
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:17124",
+          "name": "Density=Mobile, State=Loading",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 358,
+          "height": 234,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "8:17125",
+          "name": "Table title",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 324,
+          "height": 48,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:17126",
+          "name": "Heading",
+          "type": "TEXT",
+          "x": 17,
+          "y": 29,
+          "width": 268,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Жумуштар",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:17127",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 293,
+          "y": 17,
+          "width": 48,
+          "height": 48,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "I8:17127;8:4145",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 307,
+          "y": 31,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:17127;8:4145;8:933",
+          "name": "Glyph / download",
+          "type": "FRAME",
+          "x": 307,
+          "y": 31,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:17127;8:4145;8:934",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 309.5,
+          "y": 43.5,
+          "width": 15,
+          "height": 5,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:17127;8:4145;8:935",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 312.8359375,
+          "y": 39.3330078125,
+          "width": 8.333333015441895,
+          "height": 4.166666507720947,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:17127;8:4145;8:936",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 317,
+          "y": 33.5,
+          "width": 0,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:17136",
+          "name": "Empty state",
+          "type": "FRAME",
+          "x": 17,
+          "y": 77,
+          "width": 324,
+          "height": 140,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            24,
+            16,
+            24,
+            16
+          ]
+        },
+        {
+          "id": "8:17137",
+          "name": "Icon / loader-circle",
+          "type": "INSTANCE",
+          "x": 163,
+          "y": 101,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:17137;8:1115",
+          "name": "Glyph / loader-circle",
+          "type": "FRAME",
+          "x": 163,
+          "y": 101,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:17137;8:1116",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 167,
+          "y": 104.9990234375,
+          "width": 24,
+          "height": 24,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:17140",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 33,
+          "y": 141,
+          "width": 292,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Жүктөлүүдө",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:17141",
+          "name": "Description",
+          "type": "TEXT",
+          "x": 33,
+          "y": 173,
+          "width": 292,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 3337,
+      "total": 83772,
+      "outsideText": 480,
+      "outsideTextAndTrackCorners": 480,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        8,
+        12,
+        8,
+        4,
+        6,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        12,
+        13,
+        11,
+        76,
+        72,
+        80,
+        66,
+        71,
+        74,
+        72,
+        66,
+        56,
+        34,
+        17,
+        26,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        6,
+        4,
+        8,
+        12,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        7,
+        4,
+        11,
+        5,
+        4,
+        3,
+        2,
+        4,
+        2,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        6,
+        6,
+        4,
+        8,
+        6,
+        8,
+        8,
+        10,
+        12,
+        6,
+        6,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        9,
+        9,
+        76,
+        63,
+        72,
+        65,
+        57,
+        73,
+        64,
+        66,
+        53,
+        23,
+        16,
+        16,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        8,
+        9,
+        177,
+        197,
+        164,
+        178,
+        181,
+        161,
+        189,
+        156,
+        48,
+        23,
+        21,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "168,172,176,255 → 196,199,202,255",
+          24
+        ],
+        [
+          "224,230,238,255 → 226,231,239,255",
+          8
+        ],
+        [
+          "255,255,255,255 → 252,252,253,255",
+          8
+        ],
+        [
+          "247,248,250,255 → 255,255,255,255",
+          8
+        ],
+        [
+          "247,248,249,255 → 255,255,255,255",
+          8
+        ],
+        [
+          "110,126,144,255 → 61,69,80,255",
+          7
+        ],
+        [
+          "110,125,144,255 → 62,70,81,255",
+          7
+        ],
+        [
+          "255,255,255,255 → 254,254,255,255",
+          7
+        ]
+      ],
+      "referenceSize": [
+        358,
+        234
+      ],
+      "actualSize": [
+        358,
+        234
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/8-17124.png",
+      "actual": "actual/8-17124.png",
+      "diff": "diff/8-17124.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:17487",
+    "input": {
+      "family": "Data Table",
+      "state": "Loading",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "state": {
+          "kind": "loading"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Жүктөлүүдө",
+        "Маалымат ушул жерде көрсөтүлөт"
+      ],
+      "width": 960,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 24,
+      "y": 2051,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 960,
+        "height": 226
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 960,
+        "height": 226
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "desktop",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 27,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Жүктөлүүдө",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 430.28125,
+          "y": 135,
+          "width": 99.421875,
+          "height": 20
+        },
+        {
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 359.96875,
+          "y": 166,
+          "width": 240.046875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 913,
+          "y": 27,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 464,
+          "y": 93,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Data Table",
+    "state": "Loading",
+    "theme": "dark",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "8:17790",
+        "width": 1414,
+        "height": 2583
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "8:17487",
+          "name": "Density=Desktop, State=Loading",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 960,
+          "height": 226,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:17488",
+          "name": "Table title",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 926,
+          "height": 40,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:17489",
+          "name": "Heading",
+          "type": "TEXT",
+          "x": 17,
+          "y": 25,
+          "width": 878,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Жумуштар",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:17490",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 903,
+          "y": 17,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "I8:17490;8:4326",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 913,
+          "y": 27,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:17490;8:4326;8:933",
+          "name": "Glyph / download",
+          "type": "FRAME",
+          "x": 913,
+          "y": 27,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:17490;8:4326;8:934",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 915.5,
+          "y": 39.5,
+          "width": 15,
+          "height": 5,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:17490;8:4326;8:935",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 918.8359375,
+          "y": 35.3330078125,
+          "width": 8.333333015441895,
+          "height": 4.166666507720947,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:17490;8:4326;8:936",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 923,
+          "y": 29.5,
+          "width": 0,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:17499",
+          "name": "Empty state",
+          "type": "FRAME",
+          "x": 17,
+          "y": 69,
+          "width": 926,
+          "height": 140,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            24,
+            16,
+            24,
+            16
+          ]
+        },
+        {
+          "id": "8:17500",
+          "name": "Icon / loader-circle",
+          "type": "INSTANCE",
+          "x": 464,
+          "y": 93,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:17500;8:1115",
+          "name": "Glyph / loader-circle",
+          "type": "FRAME",
+          "x": 464,
+          "y": 93,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:17500;8:1116",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 468,
+          "y": 96.9990234375,
+          "width": 24,
+          "height": 24,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:17503",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 33,
+          "y": 133,
+          "width": 894,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Жүктөлүүдө",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:17504",
+          "name": "Description",
+          "type": "TEXT",
+          "x": 33,
+          "y": 165,
+          "width": 894,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.7215686440467834,
+            "g": 0.7764706015586853,
+            "b": 0.8470588326454163
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 3379,
+      "total": 216960,
+      "outsideText": 472,
+      "outsideTextAndTrackCorners": 472,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        8,
+        12,
+        8,
+        4,
+        6,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        15,
+        13,
+        12,
+        77,
+        73,
+        77,
+        67,
+        69,
+        75,
+        73,
+        66,
+        57,
+        34,
+        19,
+        26,
+        12,
+        0,
+        0,
+        4,
+        4,
+        4,
+        6,
+        4,
+        8,
+        12,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        7,
+        5,
+        11,
+        5,
+        4,
+        3,
+        2,
+        4,
+        2,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        6,
+        6,
+        4,
+        8,
+        4,
+        6,
+        7,
+        9,
+        12,
+        6,
+        6,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        12,
+        10,
+        9,
+        77,
+        65,
+        73,
+        65,
+        59,
+        72,
+        68,
+        67,
+        53,
+        23,
+        16,
+        16,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        8,
+        9,
+        180,
+        198,
+        171,
+        181,
+        182,
+        163,
+        191,
+        159,
+        49,
+        24,
+        22,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "30,40,54,255 → 23,33,46,255",
+          16
+        ],
+        [
+          "105,113,122,255 → 78,86,97,255",
+          12
+        ],
+        [
+          "104,113,122,255 → 78,86,97,255",
+          12
+        ],
+        [
+          "53,70,91,255 → 49,65,86,255",
+          8
+        ],
+        [
+          "23,33,46,255 → 25,36,50,255",
+          8
+        ],
+        [
+          "214,219,223,255 → 204,209,215,255",
+          7
+        ],
+        [
+          "214,219,224,255 → 203,208,214,255",
+          7
+        ],
+        [
+          "129,147,169,255 → 118,136,157,255",
+          6
+        ]
+      ],
+      "referenceSize": [
+        960,
+        226
+      ],
+      "actualSize": [
+        960,
+        226
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/8-17487.png",
+      "actual": "actual/8-17487.png",
+      "diff": "diff/8-17487.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:17752",
+    "input": {
+      "family": "Data Table",
+      "state": "Loading",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "state": {
+          "kind": "loading"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Жүктөлүүдө",
+        "Маалымат ушул жерде көрсөтүлөт"
+      ],
+      "width": 358,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 1032,
+      "y": 2051,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 234
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 358,
+        "height": 234
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "mobile",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 31,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Жүктөлүүдө",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 129.28125,
+          "y": 143,
+          "width": 99.421875,
+          "height": 20
+        },
+        {
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 58.96875,
+          "y": 174,
+          "width": 240.046875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 307,
+          "y": 31,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 101,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Data Table",
+    "state": "Loading",
+    "theme": "dark",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "8:17790",
+        "width": 1414,
+        "height": 2583
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "8:17752",
+          "name": "Density=Mobile, State=Loading",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 358,
+          "height": 234,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:17753",
+          "name": "Table title",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 324,
+          "height": 48,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:17754",
+          "name": "Heading",
+          "type": "TEXT",
+          "x": 17,
+          "y": 29,
+          "width": 268,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Жумуштар",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:17755",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 293,
+          "y": 17,
+          "width": 48,
+          "height": 48,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "I8:17755;8:4355",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 307,
+          "y": 31,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:17755;8:4355;8:933",
+          "name": "Glyph / download",
+          "type": "FRAME",
+          "x": 307,
+          "y": 31,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:17755;8:4355;8:934",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 309.5,
+          "y": 43.5,
+          "width": 15,
+          "height": 5,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:17755;8:4355;8:935",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 312.8359375,
+          "y": 39.3330078125,
+          "width": 8.333333015441895,
+          "height": 4.166666507720947,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:17755;8:4355;8:936",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 317,
+          "y": 33.5,
+          "width": 0,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:17764",
+          "name": "Empty state",
+          "type": "FRAME",
+          "x": 17,
+          "y": 77,
+          "width": 324,
+          "height": 140,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            24,
+            16,
+            24,
+            16
+          ]
+        },
+        {
+          "id": "8:17765",
+          "name": "Icon / loader-circle",
+          "type": "INSTANCE",
+          "x": 163,
+          "y": 101,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:17765;8:1115",
+          "name": "Glyph / loader-circle",
+          "type": "FRAME",
+          "x": 163,
+          "y": 101,
+          "width": 32,
+          "height": 32,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:17765;8:1116",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 167,
+          "y": 104.9990234375,
+          "width": 24,
+          "height": 24,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:17768",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 33,
+          "y": 141,
+          "width": 292,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Жүктөлүүдө",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:17769",
+          "name": "Description",
+          "type": "TEXT",
+          "x": 33,
+          "y": 173,
+          "width": 292,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.7215686440467834,
+            "g": 0.7764706015586853,
+            "b": 0.8470588326454163
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 3377,
+      "total": 83772,
+      "outsideText": 470,
+      "outsideTextAndTrackCorners": 470,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        8,
+        12,
+        8,
+        4,
+        6,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        15,
+        13,
+        12,
+        77,
+        73,
+        77,
+        67,
+        69,
+        75,
+        73,
+        66,
+        57,
+        34,
+        19,
+        26,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        6,
+        4,
+        8,
+        12,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        7,
+        4,
+        11,
+        5,
+        4,
+        3,
+        2,
+        4,
+        2,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        6,
+        6,
+        4,
+        8,
+        4,
+        6,
+        6,
+        9,
+        12,
+        6,
+        6,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        12,
+        10,
+        9,
+        77,
+        65,
+        73,
+        65,
+        59,
+        72,
+        68,
+        67,
+        53,
+        23,
+        16,
+        16,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        8,
+        9,
+        180,
+        198,
+        171,
+        181,
+        182,
+        163,
+        191,
+        159,
+        49,
+        24,
+        22,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "30,40,54,255 → 23,33,46,255",
+          16
+        ],
+        [
+          "105,113,122,255 → 78,86,97,255",
+          12
+        ],
+        [
+          "104,113,122,255 → 78,86,97,255",
+          12
+        ],
+        [
+          "53,70,91,255 → 49,65,86,255",
+          8
+        ],
+        [
+          "23,33,46,255 → 25,36,50,255",
+          8
+        ],
+        [
+          "214,219,223,255 → 204,209,215,255",
+          7
+        ],
+        [
+          "214,219,224,255 → 203,208,214,255",
+          7
+        ],
+        [
+          "129,147,169,255 → 118,136,157,255",
+          6
+        ]
+      ],
+      "referenceSize": [
+        358,
+        234
+      ],
+      "actualSize": [
+        358,
+        234
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/8-17752.png",
+      "actual": "actual/8-17752.png",
+      "diff": "diff/8-17752.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  }
+]

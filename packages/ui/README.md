@@ -47,7 +47,7 @@ Select и Checkbox содержат client boundary для событий readOn
 | `Pagination` | `page`, `pageSize`, `totalItems`, `onPageChange`, опциональные `pageSizes` и `onPageSizeChange`, локализованные `labels`. При уменьшении набора отображается допустимая страница без автоматического callback. |
 | `InlineFilters` | Управляемые `search` и список `filters`, глобальный `disabled`, локализованные подписи и `onApply`/`onReset`. |
 | `Progress` | `label`, `value`, `density`, опциональный `valueText` для ARIA и видимой подписи. Конечные значения ограничиваются 0–100, NaN и Infinity приводятся к 0. |
-| `EmptyState`, `LoadingState` | Готовые `title` и `description`, опциональное действие у Empty State. Варианты Empty State no-data/no-results/error, Loading State inline/page. |
+| `EmptyState`, `LoadingState` | Готовые `title` и `description`, опциональное действие у Empty State. Варианты Empty State no-data/no-results/error, Loading State inline/page/embedded. `embedded` — неблокирующая композиция внутри контейнера без собственной рамки, с описанием Body Default. |
 
 Задавайте `state.kind` как `empty`, `loading` или `error` и передавайте соответствующую композицию в `content`. Desktop сохраняет таблицу, ниже 48 rem при наличии `mobileRecord` активируется список. В возвращаемой мобильной записи показывайте те же значимые данные и действия. Для локальной прокрутки передавайте `scrollLabel`, чтобы регион получил доступное имя и место в порядке Tab. Колбэки DataTable, Pagination и Inline Filters используются в клиентской композиции. HTML разметка поддерживает SSR и последующую гидратацию.
 

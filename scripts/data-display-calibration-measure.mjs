@@ -1,6 +1,10 @@
 ﻿import fs from "node:fs/promises";
 import { chromium } from "playwright";
-import { source, variants } from "./data-display-calibration-source.mjs";
+import {
+  loadingVariants,
+  source,
+  variants,
+} from "./data-display-calibration-source.mjs";
 async function diff({ a, b, textBoxes, track }) {
   const toBitmap = async (u) =>
     createImageBitmap(await (await fetch(u)).blob());
@@ -113,16 +117,33 @@ function textDelta(expected, actual) {
   });
 }
 const acceptance = process.argv[2] === "acceptance";
+const loadingRefinement = process.argv[2] === "loading-refinement";
+const embeddedLoading = process.argv[2] === "embedded-loading";
+const loadingMode = loadingRefinement || embeddedLoading;
 const dir =
   "docs/reviews/assets/DEV-02.3-visual/calibration" +
   (process.argv[2] === "pilot"
     ? "/pilot"
     : acceptance
       ? "/acceptance"
-      : "/final");
+      : loadingRefinement
+        ? "/loading-refinement"
+        : embeddedLoading
+          ? "/embedded-loading"
+          : "/final");
 const captures = JSON.parse(await fs.readFile(`${dir}/captures.json`, "utf8"));
 const captureIds = new Set(captures.map(({ id }) => id));
-if (
+if (loadingMode) {
+  const expectedIds = new Set(loadingVariants.map(({ id }) => id));
+  if (
+    captures.length !== expectedIds.size ||
+    captureIds.size !== captures.length ||
+    [...expectedIds].some((id) => !captureIds.has(id))
+  )
+    throw new Error(
+      "Loading refinement must cover each selected ACTIVE variant exactly once",
+    );
+} else if (
   process.argv[2] !== "pilot" &&
   (captures.length !== variants.length ||
     variants.some(({ id }) => !captureIds.has(id)))
@@ -130,7 +151,8 @@ if (
   throw new Error("Calibration must cover each ACTIVE variant exactly once");
 }
 const result = [];
-const writeOptions = process.argv[2] === "pilot" ? { flag: "wx" } : {};
+const writeOptions =
+  process.argv[2] === "pilot" || loadingMode ? { flag: "wx" } : {};
 await fs.mkdir(`${dir}/diff`, { recursive: true });
 const browser = await chromium.launch();
 try {

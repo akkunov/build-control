@@ -690,7 +690,13 @@ function TableMatrix({ text }: { text: Text }) {
         rows={[]}
         state={{
           kind: "loading",
-          content: <LoadingState title={text.loading} variant="page" />,
+          content: (
+            <LoadingState
+              title={text.loading}
+              description={text.loadingDetail}
+              variant="embedded"
+            />
+          ),
         }}
         {...fixture}
       />

@@ -411,7 +411,7 @@ export function EmptyState({
 export type LoadingStateProps = {
   title: string;
   description?: string;
-  variant?: "inline" | "page";
+  variant?: "inline" | "page" | "embedded";
 };
 export function LoadingState({
   title,
@@ -423,7 +423,13 @@ export function LoadingState({
       role="status"
       data-family="loading-state"
       data-variant={variant}
-      className={variant === "inline" ? styles.loadingInline : styles.state}
+      className={
+        variant === "inline"
+          ? styles.loadingInline
+          : variant === "embedded"
+            ? styles.loadingEmbedded
+            : styles.state
+      }
     >
       <Icon
         icon={icon_loader_circle}
@@ -433,13 +439,26 @@ export function LoadingState({
       <div
         className={
           variant === "inline"
-            ? "bc-type-auth-body-emphasis"
+            ? "bc-type-auth-body-default"
             : "bc-type-auth-heading-card"
         }
       >
         {title}
       </div>
-      {description && <CardDescription>{description}</CardDescription>}
+      {description &&
+        (variant === "inline" ? (
+          <CardDescription>{description}</CardDescription>
+        ) : (
+          <p
+            className={
+              (variant === "embedded"
+                ? "bc-type-auth-body-default "
+                : "bc-type-auth-caption ") + styles.secondary
+            }
+          >
+            {description}
+          </p>
+        ))}
     </div>
   );
 }

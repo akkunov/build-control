@@ -17,6 +17,7 @@ import {
   EmptyState,
   LoadingState,
   Button,
+  IconButton,
   DataTable,
   type DataTableState,
 } from "@build-control/ui";
@@ -30,6 +31,7 @@ import {
   icon_circle_alert,
   icon_lock,
   icon_plus,
+  icon_download,
   icon_search,
   icon_wifi_off,
 } from "@build-control/ui/icons";
@@ -38,6 +40,8 @@ import "@build-control/design-tokens/typography.css";
 import "@build-control/design-tokens/fonts.css";
 import "@build-control/ui/foundation.css";
 const translate = await getTranslator("ky", "dataDisplay");
+const translateControls = await getTranslator("ky", "controls");
+const exportLabel = await translateControls("ghost");
 const labels: PaginationProps["labels"] = {
   navigation: await translate("pages"),
   previous: await translate("previous"),
@@ -91,7 +95,7 @@ function CalibrationTable({
             <LoadingState
               title={t[1] ?? ""}
               description={t[2] ?? ""}
-              variant="page"
+              variant="embedded"
             />
           ),
         }
@@ -112,6 +116,15 @@ function CalibrationTable({
       getRowId={(row) => row.id}
       density={density}
       state={tableState}
+      actions={
+        state === "Loading" && (
+          <IconButton
+            icon={icon_download}
+            label={exportLabel}
+            size={desktop ? "m" : "l"}
+          />
+        )
+      }
       columns={[
         { id: "title", header: t[1], cell: (row) => row.fields[0] },
         { id: "location", header: t[2], cell: (row) => row.fields[1] },

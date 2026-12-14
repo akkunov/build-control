@@ -957,13 +957,32 @@ test(
       );
       assert.equal(await pageLoading.getAttribute("role"), "status");
       assert.ok((await pageLoading.textContent()).includes(text.loadingDetail));
+      const typography = (element) => {
+        const style = getComputedStyle(element);
+        return [style.fontSize, style.lineHeight, style.fontWeight];
+      };
+      assert.deepEqual(await pageLoading.locator("p").evaluate(typography), [
+        "12px",
+        "16px",
+        "400",
+      ]);
 
       await open(page, "table-states");
       const tableLoading = page
-        .locator('[data-family="loading-state"][data-variant="page"]')
-        .first();
+        .locator('[data-family="data-table"]')
+        .getByRole("status");
+      assert.equal(await tableLoading.count(), 1);
       assert.equal(await tableLoading.getAttribute("role"), "status");
       assert.ok((await tableLoading.textContent()).includes(text.loading));
+      assert.ok(
+        (await tableLoading.textContent()).includes(text.loadingDetail),
+      );
+      assert.equal(await tableLoading.getAttribute("data-variant"), "embedded");
+      assert.deepEqual(await tableLoading.locator("p").evaluate(typography), [
+        "14px",
+        "20px",
+        "400",
+      ]);
       assert.deepEqual(errors, []);
     } finally {
       await page.close();
