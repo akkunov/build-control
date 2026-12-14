@@ -12,7 +12,7 @@
 
 Подготовлено исправление 32 ACTIVE вариантов: описание Body Default, явная композиция embedded без рамки, семантическая ошибка standalone, размер действия по density, Secondary для очистки, без лишней иконки в калибровке. Заголовок DataTable в калибровке сохраняет действие экспорта в состояниях Empty/Error/Loading. Loading не изменён. Добавлены браузерные проверки и режим из 44 уникальных ID (32 Empty/Error + 12 Loading), который сохраняет доказательства в отдельном каталоге.
 
-Проверки нового патча и визуальные измерения пока **NOT_RUN**. Для воспроизведения после frozen install:
+Локально по журналу владельца: Storybook build PASS, unit 4/4 PASS, browser 13/13 PASS, обе команды калибровки exit 0. Foundation CI на форматирующем SHA `651fbfdd66cc965a91f8a2aa1b7c000dd5c01c09`: [push](https://github.com/akkunov/build-control/actions/runs/49345279424) и [PR](https://github.com/akkunov/build-control/actions/runs/49345298522) success. Геометрия 44/44, типографика 120/120. Для воспроизведения после frozen install:
 
 ```powershell
 pnpm build:storybook
@@ -21,7 +21,27 @@ node scripts/data-display-calibration.mjs empty-error-refinement
 node scripts/data-display-calibration-measure.mjs empty-error-refinement
 ```
 
-Новые PNG и JSON не созданы в текущем сеансе. Предыдущие доказательства и статусы не изменены. DEV-02.3 IN_REVIEW, AT-48 NOT_RUN_APP, manual screen reader NOT_RUN; финансы PAUSED.
+## Утверждение 44 вариантов
+
+14.12.2026: владелец утвердил остаточные визуальные отклонения. Решение **ACCEPTED_DEVIATION**, отдельно от неизменённого результата измерителя DEVIATION_PENDING_OWNER. Архив `DEV-02.3-Empty-Error-Evidence.zip`: SHA-256 `1ff45c51100aff5dcf42ee5e48845111c6cea21af3722effebb194f972ca00e0`. 134 файла, CRC PASS, 132 PNG декодируются, 44 уникальных ID, оба JSON совпадают с загруженными отдельно. Архив предоставлен владельцем. Полные доказательства опубликованы в коммите `001bddd19318cb9b8da5cbb6d9fb37196b79b34c`: [каталог empty-error-refinement](assets/DEV-02.3-visual/calibration/empty-error-refinement). Сохранить каталог и предыдущие измерения без перезаписи.
+
+ID: 9:51862, 9:51879, 9:51906, 9:51923, 9:51973, 9:51990, 9:52017, 9:52034, 9:52976, 9:52994, 9:53008, 9:53021, 9:53034, 9:53052, 9:53066, 9:53079, 9:53116, 9:53134, 9:53148, 9:53161, 9:53174, 9:53192, 9:53206, 9:53219, 8:16836, 8:16877, 8:17101, 8:17142, 8:17464, 8:17505, 8:17729, 8:17770, 9:51556, 9:51561, 9:51573, 9:51578, 9:51607, 9:51612, 9:51624, 9:51629, 8:16859, 8:17124, 8:17487, 8:17752.
+
+## Card Composition Refinement
+
+Baseline: [acceptance measurements](assets/DEV-02.3-visual/calibration/acceptance/measurements.json). 44 ACTIVE: KPI 12, Project 12, Brigade 8, Material 12. KPI и Material: исходная внешняя геометрия и типографика совпадают, цвет ведущих иконок отличается. Project: высота +4 px, Location 14/20/600 вместо Caption 12/16/400. Brigade: высота Desktop +4 px, Mobile совпадает за счёт аватара 48 px; Detail вместо Caption использует Body Emphasis, Contact вес 600 вместо 400, Initials 12/16/500 вместо 14/20/600, цвет текста не соответствует акценту. Исправлены приватная композиция заголовка, ведущие иконки, аватар и Contact; общий CardDescription, глобальные токены, Empty/Error/Loading и публичные контракты не изменены.
+
+8 Project Active/Completed: в Figma текст 0% при шкале 75/100%. Не подменять корректное значение прогресса; эти варианты требуют решения по источнику. Статус проекта в калибровочной записи также повторяет подпись эталона; реальные локализованные stories используют корректные статусы. Материальный пример исходника сохраняется для сравнения, бизнес-правила остатков не меняются. Новые измерения, браузерный тест и CI **NOT_RUN** на момент публикации патча.
+
+```powershell
+pnpm build:storybook
+pnpm test:data-display
+pnpm test:data-display:browser
+node scripts/data-display-calibration.mjs card-refinement
+node scripts/data-display-calibration-measure.mjs card-refinement
+```
+
+Каталог card-refinement отдельный, проверка всех 44 уникальных ACTIVE ID, защита wx. Предыдущие каталоги и классификации измерителя не перезаписываются. DEV-02.3 IN_REVIEW, AT-48 NOT_RUN_APP, manual screen reader NOT_RUN, финансы PAUSED.
 
 ## Реализация
 

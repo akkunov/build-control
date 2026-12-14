@@ -86,7 +86,9 @@ function CardHeading({
       <div className={styles.heading}>
         <CardTitle as={titleAs}>{title}</CardTitle>
         {description != null && (
-          <CardDescription>{description}</CardDescription>
+          <p className={"bc-type-auth-caption " + styles.secondary}>
+            {description}
+          </p>
         )}
       </div>
       {actions != null && <CardActions>{actions}</CardActions>}
@@ -195,7 +197,7 @@ export function BrigadeCard({
         leading={
           initials && (
             <span
-              className={"bc-type-auth-label-default " + styles.avatar}
+              className={"bc-type-auth-body-emphasis " + styles.avatar}
               aria-hidden="true"
             >
               {initials}
@@ -205,7 +207,7 @@ export function BrigadeCard({
       />
       <div className={styles.rule} />
       {contact != null && (
-        <p className="bc-type-auth-body-emphasis">{contact}</p>
+        <p className="bc-type-auth-body-default">{contact}</p>
       )}
       {status != null && (
         <p

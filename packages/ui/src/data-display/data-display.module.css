@@ -43,6 +43,12 @@
   min-inline-size: 0;
 }
 
+[data-family="kpi-card"] > .header > svg,
+[data-family="project-card"] > .header > svg,
+[data-family="material-card"] > .header > svg {
+  color: var(--bc-text-secondary);
+}
+
 .header > svg,
 .recordSummary > :not(div),
 .badge > svg,
@@ -108,6 +114,7 @@
   block-size: var(--bc-space-32);
   border-radius: var(--bc-radius-999);
   background: var(--bc-surface-selected);
+  color: var(--bc-action-link);
 }
 
 [data-density="mobile"] .avatar {

@@ -1100,3 +1100,101 @@ test(
     }
   },
 );
+
+test(
+  "card compositions preserve caption typography, avatar density and semantic icon colors",
+  { timeout: 90000 },
+  async () => {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    const errors = errorsOn(page);
+    try {
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 960 });
+        for (const language of ["ru", "ky"]) {
+          for (const theme of ["light", "dark"]) {
+            await open(page, "cards", language, theme);
+            const observed = await page
+              .locator(
+                '[data-family="kpi-card"], [data-family="project-card"], [data-family="brigade-card"], [data-family="material-card"]',
+              )
+              .evaluateAll((cards) => {
+                const typography = (node) => {
+                  const style = getComputedStyle(node);
+                  return [style.fontSize, style.lineHeight, style.fontWeight];
+                };
+                const colorMatches = (node, token) => {
+                  const probe = document.createElement("span");
+                  probe.style.color = "var(" + token + ")";
+                  node.parentElement.append(probe);
+                  const color = getComputedStyle(probe).color;
+                  probe.remove();
+                  return getComputedStyle(node).color === color;
+                };
+                return cards.map((card) => {
+                  const family = card.dataset.family;
+                  const header = card.querySelector("header");
+                  const description = header.querySelector("p");
+                  const avatar = header.querySelector('[aria-hidden="true"]');
+                  const contact = card.querySelector(":scope > p");
+                  const icon = header.querySelector("svg");
+                  return {
+                    family,
+                    description: description && typography(description),
+                    avatar:
+                      family === "brigade-card" && avatar
+                        ? {
+                            type: typography(avatar),
+                            size: avatar.getBoundingClientRect().width,
+                            color: colorMatches(avatar, "--bc-action-link"),
+                          }
+                        : null,
+                    contact:
+                      family === "brigade-card" && contact
+                        ? typography(contact)
+                        : null,
+                    icon: icon && colorMatches(icon, "--bc-text-secondary"),
+                    progress: card
+                      .querySelector('[role="progressbar"]')
+                      ?.getAttribute("aria-valuenow"),
+                  };
+                });
+              });
+            assert.equal(observed.length, 11);
+            for (const card of observed) {
+              if (
+                card.family === "project-card" ||
+                card.family === "brigade-card"
+              )
+                assert.deepEqual(card.description, ["12px", "16px", "400"]);
+              if (card.family === "brigade-card") {
+                assert.deepEqual(card.avatar, {
+                  type: ["14px", "20px", "600"],
+                  size: width === 390 ? 48 : 32,
+                  color: true,
+                });
+                assert.deepEqual(card.contact, ["14px", "20px", "400"]);
+              } else {
+                assert.equal(card.icon, true);
+              }
+            }
+            assert.deepEqual(
+              observed
+                .filter((card) => card.family === "project-card")
+                .map((card) => card.progress),
+              ["75", "100", "0"],
+            );
+            assert.deepEqual(await audit(page), []);
+            assert.ok(
+              await page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+              ),
+            );
+          }
+        }
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  },
+);

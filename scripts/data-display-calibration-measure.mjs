@@ -1,6 +1,7 @@
 ﻿import fs from "node:fs/promises";
 import { chromium } from "playwright";
 import {
+  cardVariants,
   feedbackVariants,
   loadingVariants,
   source,
@@ -122,7 +123,13 @@ const loadingRefinement = process.argv[2] === "loading-refinement";
 const embeddedLoading = process.argv[2] === "embedded-loading";
 const loadingMode = loadingRefinement || embeddedLoading;
 const feedbackMode = process.argv[2] === "empty-error-refinement";
-const scopedVariants = feedbackMode ? feedbackVariants : loadingVariants;
+const cardMode = process.argv[2] === "card-refinement";
+const scopedMode = loadingMode || feedbackMode || cardMode;
+const scopedVariants = cardMode
+  ? cardVariants
+  : feedbackMode
+    ? feedbackVariants
+    : loadingVariants;
 const dir =
   "docs/reviews/assets/DEV-02.3-visual/calibration" +
   (process.argv[2] === "pilot"
@@ -135,10 +142,12 @@ const dir =
           ? "/embedded-loading"
           : feedbackMode
             ? "/empty-error-refinement"
-            : "/final");
+            : cardMode
+              ? "/card-refinement"
+              : "/final");
 const captures = JSON.parse(await fs.readFile(`${dir}/captures.json`, "utf8"));
 const captureIds = new Set(captures.map(({ id }) => id));
-if (loadingMode || feedbackMode) {
+if (scopedMode) {
   const expectedIds = new Set(scopedVariants.map(({ id }) => id));
   if (
     captures.length !== expectedIds.size ||
@@ -157,9 +166,7 @@ if (loadingMode || feedbackMode) {
 }
 const result = [];
 const writeOptions =
-  process.argv[2] === "pilot" || loadingMode || feedbackMode
-    ? { flag: "wx" }
-    : {};
+  process.argv[2] === "pilot" || scopedMode ? { flag: "wx" } : {};
 await fs.mkdir(`${dir}/diff`, { recursive: true });
 const browser = await chromium.launch();
 try {

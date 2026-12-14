@@ -80,6 +80,25 @@ if (
   new Set(feedbackVariants.map(({ id }) => id)).size !== 44
 )
   throw new Error("expected 32 Empty/Error and 12 Loading ACTIVE variants");
+const cardFamilies = new Map([
+  ["KPI Card", 12],
+  ["Project Card", 12],
+  ["Brigade Card", 8],
+  ["Material Card", 12],
+]);
+export const cardVariants = variants.filter(({ family }) =>
+  cardFamilies.has(family),
+);
+if (
+  cardVariants.length !== 44 ||
+  new Set(cardVariants.map(({ id }) => id)).size !== 44 ||
+  [...cardFamilies].some(
+    ([family, count]) =>
+      cardVariants.filter((variant) => variant.family === family).length !==
+      count,
+  )
+)
+  throw new Error("expected 44 unique ACTIVE Card variants");
 export function source({ id }) {
   const root = nodesById.get(id);
   const parent = nodesById.get(root.parentId);

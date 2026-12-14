@@ -7,6 +7,7 @@ import { chromium } from "playwright";
 import { freeLoopbackPort } from "./process.mjs";
 import {
   geometry,
+  cardVariants,
   feedbackVariants,
   loadingVariants,
   source,
@@ -281,7 +282,13 @@ const loadingRefinement = process.argv[2] === "loading-refinement";
 const embeddedLoading = process.argv[2] === "embedded-loading";
 const loadingMode = loadingRefinement || embeddedLoading;
 const feedbackMode = process.argv[2] === "empty-error-refinement";
-const scopedVariants = feedbackMode ? feedbackVariants : loadingVariants;
+const cardMode = process.argv[2] === "card-refinement";
+const scopedMode = loadingMode || feedbackMode || cardMode;
+const scopedVariants = cardMode
+  ? cardVariants
+  : feedbackMode
+    ? feedbackVariants
+    : loadingVariants;
 const base = "docs/reviews/assets/DEV-02.3-visual";
 const dir = `${base}/calibration/${
   pilot
@@ -294,9 +301,11 @@ const dir = `${base}/calibration/${
           ? "embedded-loading"
           : feedbackMode
             ? "empty-error-refinement"
-            : "final"
+            : cardMode
+              ? "card-refinement"
+              : "final"
 }`;
-const writeOptions = pilot || loadingMode || feedbackMode ? { flag: "wx" } : {};
+const writeOptions = pilot || scopedMode ? { flag: "wx" } : {};
 const root = resolve("apps/storybook");
 const require = createRequire(resolve(root, "package.json"));
 const { createServer } = await import(
@@ -330,8 +339,7 @@ try {
   );
   await page.goto(`http://127.0.0.1:${port}/calibration.html`);
   const results = [];
-  const selectedVariants =
-    loadingMode || feedbackMode ? scopedVariants : variants;
+  const selectedVariants = scopedMode ? scopedVariants : variants;
   for (const v of selectedVariants) {
     if (pilot && !pilotSet.has(v.id)) continue;
     const viewport = {
@@ -438,7 +446,7 @@ try {
       viewport: page.viewportSize(),
     });
   }
-  if (loadingMode || feedbackMode) {
+  if (scopedMode) {
     const expected = new Set(scopedVariants.map(({ id }) => id));
     const captured = results.map(({ id }) => id);
     if (
