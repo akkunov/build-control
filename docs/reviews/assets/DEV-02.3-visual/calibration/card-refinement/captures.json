@@ -1,0 +1,5794 @@
+[
+  {
+    "id": "8:13156",
+    "input": {
+      "family": "KPI Card",
+      "state": "Neutral",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "trend": "neutral",
+        "selected": false
+      },
+      "t": [
+        "Жалпы аткарылды",
+        "1 284 500",
+        "сом · ушул ай"
+      ],
+      "width": 281,
+      "parentWidth": 735,
+      "parentHeight": 522,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 281,
+        "height": 134
+      },
+      "parent": {
+        "width": 735,
+        "height": 522
+      },
+      "slot": {
+        "width": 281,
+        "height": 134
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "kpi-card"
+      },
+      "texts": [
+        {
+          "text": "Жалпы аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 111.015625,
+          "height": 15
+        },
+        {
+          "text": "1 284 500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 49,
+          "width": 154.640625,
+          "height": 39
+        },
+        {
+          "text": "сом · ушул ай",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 101,
+          "width": 80.25,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 244,
+          "y": 17,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13166",
+    "input": {
+      "family": "KPI Card",
+      "state": "Increase",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "trend": "increase",
+        "selected": false
+      },
+      "t": [
+        "Жалпы аткарылды",
+        "1 284 500",
+        "сом · ушул ай"
+      ],
+      "width": 281,
+      "parentWidth": 735,
+      "parentHeight": 522,
+      "x": 24,
+      "y": 190,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 281,
+        "height": 134
+      },
+      "parent": {
+        "width": 735,
+        "height": 522
+      },
+      "slot": {
+        "width": 281,
+        "height": 134
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "kpi-card"
+      },
+      "texts": [
+        {
+          "text": "Жалпы аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 111.015625,
+          "height": 15
+        },
+        {
+          "text": "1 284 500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 49,
+          "width": 154.640625,
+          "height": 39
+        },
+        {
+          "text": "сом · ушул ай",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 37,
+          "y": 101,
+          "width": 80.25,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 244,
+          "y": 17,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 17,
+          "y": 101,
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "stroke": "color(srgb 0.0784314 0.478431 0.223529)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13180",
+    "input": {
+      "family": "KPI Card",
+      "state": "Decrease",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "trend": "decrease",
+        "selected": false
+      },
+      "t": [
+        "Жалпы аткарылды",
+        "1 284 500",
+        "сом · ушул ай"
+      ],
+      "width": 281,
+      "parentWidth": 735,
+      "parentHeight": 522,
+      "x": 24,
+      "y": 356,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 281,
+        "height": 134
+      },
+      "parent": {
+        "width": 735,
+        "height": 522
+      },
+      "slot": {
+        "width": 281,
+        "height": 134
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "kpi-card"
+      },
+      "texts": [
+        {
+          "text": "Жалпы аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 111.015625,
+          "height": 15
+        },
+        {
+          "text": "1 284 500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 49,
+          "width": 154.640625,
+          "height": 39
+        },
+        {
+          "text": "сом · ушул ай",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "lineCount": 1,
+          "x": 37,
+          "y": 101,
+          "width": 80.25,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 244,
+          "y": 17,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 17,
+          "y": 101,
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "stroke": "color(srgb 0.72549 0.109804 0.109804)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13194",
+    "input": {
+      "family": "KPI Card",
+      "state": "Neutral",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "trend": "neutral",
+        "selected": false
+      },
+      "t": [
+        "Жалпы аткарылды",
+        "1 284 500",
+        "сом · ушул ай"
+      ],
+      "width": 358,
+      "parentWidth": 735,
+      "parentHeight": 522,
+      "x": 353,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 134
+      },
+      "parent": {
+        "width": 735,
+        "height": 522
+      },
+      "slot": {
+        "width": 358,
+        "height": 134
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "kpi-card"
+      },
+      "texts": [
+        {
+          "text": "Жалпы аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 111.015625,
+          "height": 15
+        },
+        {
+          "text": "1 284 500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 49,
+          "width": 154.640625,
+          "height": 39
+        },
+        {
+          "text": "сом · ушул ай",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 101,
+          "width": 80.25,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 321,
+          "y": 17,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13204",
+    "input": {
+      "family": "KPI Card",
+      "state": "Increase",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "trend": "increase",
+        "selected": false
+      },
+      "t": [
+        "Жалпы аткарылды",
+        "1 284 500",
+        "сом · ушул ай"
+      ],
+      "width": 358,
+      "parentWidth": 735,
+      "parentHeight": 522,
+      "x": 353,
+      "y": 190,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 134
+      },
+      "parent": {
+        "width": 735,
+        "height": 522
+      },
+      "slot": {
+        "width": 358,
+        "height": 134
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "kpi-card"
+      },
+      "texts": [
+        {
+          "text": "Жалпы аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 111.015625,
+          "height": 15
+        },
+        {
+          "text": "1 284 500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 49,
+          "width": 154.640625,
+          "height": 39
+        },
+        {
+          "text": "сом · ушул ай",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 37,
+          "y": 101,
+          "width": 80.25,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 321,
+          "y": 17,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 17,
+          "y": 101,
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "stroke": "color(srgb 0.0784314 0.478431 0.223529)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13218",
+    "input": {
+      "family": "KPI Card",
+      "state": "Decrease",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "trend": "decrease",
+        "selected": false
+      },
+      "t": [
+        "Жалпы аткарылды",
+        "1 284 500",
+        "сом · ушул ай"
+      ],
+      "width": 358,
+      "parentWidth": 735,
+      "parentHeight": 522,
+      "x": 353,
+      "y": 356,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 134
+      },
+      "parent": {
+        "width": 735,
+        "height": 522
+      },
+      "slot": {
+        "width": 358,
+        "height": 134
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "kpi-card"
+      },
+      "texts": [
+        {
+          "text": "Жалпы аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 111.015625,
+          "height": 15
+        },
+        {
+          "text": "1 284 500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 49,
+          "width": 154.640625,
+          "height": 39
+        },
+        {
+          "text": "сом · ушул ай",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "lineCount": 1,
+          "x": 37,
+          "y": 101,
+          "width": 80.25,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 321,
+          "y": 17,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 17,
+          "y": 101,
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "stroke": "color(srgb 0.72549 0.109804 0.109804)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13248",
+    "input": {
+      "family": "KPI Card",
+      "state": "Neutral",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "trend": "neutral",
+        "selected": false
+      },
+      "t": [
+        "Жалпы аткарылды",
+        "1 284 500",
+        "сом · ушул ай"
+      ],
+      "width": 281,
+      "parentWidth": 735,
+      "parentHeight": 522,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 281,
+        "height": 134
+      },
+      "parent": {
+        "width": 735,
+        "height": 522
+      },
+      "slot": {
+        "width": 281,
+        "height": 134
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "kpi-card"
+      },
+      "texts": [
+        {
+          "text": "Жалпы аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 111.015625,
+          "height": 15
+        },
+        {
+          "text": "1 284 500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 49,
+          "width": 154.640625,
+          "height": 39
+        },
+        {
+          "text": "сом · ушул ай",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 101,
+          "width": 80.25,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 244,
+          "y": 17,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13258",
+    "input": {
+      "family": "KPI Card",
+      "state": "Increase",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "trend": "increase",
+        "selected": false
+      },
+      "t": [
+        "Жалпы аткарылды",
+        "1 284 500",
+        "сом · ушул ай"
+      ],
+      "width": 281,
+      "parentWidth": 735,
+      "parentHeight": 522,
+      "x": 24,
+      "y": 190,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 281,
+        "height": 134
+      },
+      "parent": {
+        "width": 735,
+        "height": 522
+      },
+      "slot": {
+        "width": 281,
+        "height": 134
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "kpi-card"
+      },
+      "texts": [
+        {
+          "text": "Жалпы аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 111.015625,
+          "height": 15
+        },
+        {
+          "text": "1 284 500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 49,
+          "width": 154.640625,
+          "height": 39
+        },
+        {
+          "text": "сом · ушул ай",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 37,
+          "y": 101,
+          "width": 80.25,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 244,
+          "y": 17,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 17,
+          "y": 101,
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "stroke": "color(srgb 0.52549 0.937255 0.67451)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13272",
+    "input": {
+      "family": "KPI Card",
+      "state": "Decrease",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "trend": "decrease",
+        "selected": false
+      },
+      "t": [
+        "Жалпы аткарылды",
+        "1 284 500",
+        "сом · ушул ай"
+      ],
+      "width": 281,
+      "parentWidth": 735,
+      "parentHeight": 522,
+      "x": 24,
+      "y": 356,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 281,
+        "height": 134
+      },
+      "parent": {
+        "width": 735,
+        "height": 522
+      },
+      "slot": {
+        "width": 281,
+        "height": 134
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "kpi-card"
+      },
+      "texts": [
+        {
+          "text": "Жалпы аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 111.015625,
+          "height": 15
+        },
+        {
+          "text": "1 284 500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 49,
+          "width": 154.640625,
+          "height": 39
+        },
+        {
+          "text": "сом · ушул ай",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "lineCount": 1,
+          "x": 37,
+          "y": 101,
+          "width": 80.25,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 244,
+          "y": 17,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 17,
+          "y": 101,
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "stroke": "color(srgb 0.988235 0.647059 0.647059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13286",
+    "input": {
+      "family": "KPI Card",
+      "state": "Neutral",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "trend": "neutral",
+        "selected": false
+      },
+      "t": [
+        "Жалпы аткарылды",
+        "1 284 500",
+        "сом · ушул ай"
+      ],
+      "width": 358,
+      "parentWidth": 735,
+      "parentHeight": 522,
+      "x": 353,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 134
+      },
+      "parent": {
+        "width": 735,
+        "height": 522
+      },
+      "slot": {
+        "width": 358,
+        "height": 134
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "kpi-card"
+      },
+      "texts": [
+        {
+          "text": "Жалпы аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 111.015625,
+          "height": 15
+        },
+        {
+          "text": "1 284 500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 49,
+          "width": 154.640625,
+          "height": 39
+        },
+        {
+          "text": "сом · ушул ай",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 101,
+          "width": 80.25,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 321,
+          "y": 17,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13296",
+    "input": {
+      "family": "KPI Card",
+      "state": "Increase",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "trend": "increase",
+        "selected": false
+      },
+      "t": [
+        "Жалпы аткарылды",
+        "1 284 500",
+        "сом · ушул ай"
+      ],
+      "width": 358,
+      "parentWidth": 735,
+      "parentHeight": 522,
+      "x": 353,
+      "y": 190,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 134
+      },
+      "parent": {
+        "width": 735,
+        "height": 522
+      },
+      "slot": {
+        "width": 358,
+        "height": 134
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "kpi-card"
+      },
+      "texts": [
+        {
+          "text": "Жалпы аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 111.015625,
+          "height": 15
+        },
+        {
+          "text": "1 284 500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 49,
+          "width": 154.640625,
+          "height": 39
+        },
+        {
+          "text": "сом · ушул ай",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 37,
+          "y": 101,
+          "width": 80.25,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 321,
+          "y": 17,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 17,
+          "y": 101,
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "stroke": "color(srgb 0.52549 0.937255 0.67451)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13310",
+    "input": {
+      "family": "KPI Card",
+      "state": "Decrease",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "trend": "decrease",
+        "selected": false
+      },
+      "t": [
+        "Жалпы аткарылды",
+        "1 284 500",
+        "сом · ушул ай"
+      ],
+      "width": 358,
+      "parentWidth": 735,
+      "parentHeight": 522,
+      "x": 353,
+      "y": 356,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 134
+      },
+      "parent": {
+        "width": 735,
+        "height": 522
+      },
+      "slot": {
+        "width": 358,
+        "height": 134
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "kpi-card"
+      },
+      "texts": [
+        {
+          "text": "Жалпы аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 111.015625,
+          "height": 15
+        },
+        {
+          "text": "1 284 500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 49,
+          "width": 154.640625,
+          "height": 39
+        },
+        {
+          "text": "сом · ушул ай",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "lineCount": 1,
+          "x": 37,
+          "y": 101,
+          "width": 80.25,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 321,
+          "y": 17,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 17,
+          "y": 101,
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "stroke": "color(srgb 0.988235 0.647059 0.647059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13342",
+    "input": {
+      "family": "Project Card",
+      "state": "Active",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "info"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "desktop",
+          "value": 75
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 384,
+        "height": 195
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "75%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 231.09375,
+          "y": 109,
+          "width": 25.90625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 180,
+        "ariaValueNow": 75,
+        "width": 240,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13372",
+    "input": {
+      "family": "Project Card",
+      "state": "Completed",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "success"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "desktop",
+          "value": 100
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 24,
+      "y": 251,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 384,
+        "height": 195
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "100%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 224.609375,
+          "y": 109,
+          "width": 32.390625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 240,
+        "ariaValueNow": 100,
+        "width": 240,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "stroke": "color(srgb 0.0784314 0.478431 0.223529)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13400",
+    "input": {
+      "family": "Project Card",
+      "state": "Planned",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "neutral"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "desktop",
+          "value": 0
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 24,
+      "y": 478,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 384,
+        "height": 195
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.321569 0.384314 0.466667)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "0%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 237.328125,
+          "y": 109,
+          "width": 19.671875,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 0,
+        "ariaValueNow": 0,
+        "width": 240,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.321569 0.384314 0.466667)",
+          "stroke": "color(srgb 0.321569 0.384314 0.466667)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13427",
+    "input": {
+      "family": "Project Card",
+      "state": "Active",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "info"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "mobile",
+          "value": 75
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 456,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 358,
+        "height": 195
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "75%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 291.09375,
+          "y": 109,
+          "width": 25.90625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 225,
+        "ariaValueNow": 75,
+        "width": 300,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13457",
+    "input": {
+      "family": "Project Card",
+      "state": "Completed",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "success"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "mobile",
+          "value": 100
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 456,
+      "y": 251,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 358,
+        "height": 195
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "100%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 284.609375,
+          "y": 109,
+          "width": 32.390625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 300,
+        "ariaValueNow": 100,
+        "width": 300,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "stroke": "color(srgb 0.0784314 0.478431 0.223529)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13485",
+    "input": {
+      "family": "Project Card",
+      "state": "Planned",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "neutral"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "mobile",
+          "value": 0
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 456,
+      "y": 478,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 358,
+        "height": 195
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.321569 0.384314 0.466667)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "0%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 297.328125,
+          "y": 109,
+          "width": 19.671875,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 0,
+        "ariaValueNow": 0,
+        "width": 300,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.321569 0.384314 0.466667)",
+          "stroke": "color(srgb 0.321569 0.384314 0.466667)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13548",
+    "input": {
+      "family": "Project Card",
+      "state": "Active",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "info"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "desktop",
+          "value": 75
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 384,
+        "height": 195
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "75%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 231.09375,
+          "y": 109,
+          "width": 25.90625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 180,
+        "ariaValueNow": 75,
+        "width": 240,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13578",
+    "input": {
+      "family": "Project Card",
+      "state": "Completed",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "success"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "desktop",
+          "value": 100
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 24,
+      "y": 251,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 384,
+        "height": 195
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "100%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 224.609375,
+          "y": 109,
+          "width": 32.390625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 240,
+        "ariaValueNow": 100,
+        "width": 240,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "stroke": "color(srgb 0.52549 0.937255 0.67451)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13606",
+    "input": {
+      "family": "Project Card",
+      "state": "Planned",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "neutral"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "desktop",
+          "value": 0
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 24,
+      "y": 478,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 384,
+        "height": 195
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "0%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 237.328125,
+          "y": 109,
+          "width": 19.671875,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 0,
+        "ariaValueNow": 0,
+        "width": 240,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "stroke": "color(srgb 0.662745 0.72549 0.8)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13633",
+    "input": {
+      "family": "Project Card",
+      "state": "Active",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "info"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "mobile",
+          "value": 75
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 456,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 358,
+        "height": 195
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "75%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 291.09375,
+          "y": 109,
+          "width": 25.90625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 225,
+        "ariaValueNow": 75,
+        "width": 300,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13663",
+    "input": {
+      "family": "Project Card",
+      "state": "Completed",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "success"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "mobile",
+          "value": 100
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 456,
+      "y": 251,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 358,
+        "height": 195
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "100%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 284.609375,
+          "y": 109,
+          "width": 32.390625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 300,
+        "ariaValueNow": 100,
+        "width": 300,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "stroke": "color(srgb 0.52549 0.937255 0.67451)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13691",
+    "input": {
+      "family": "Project Card",
+      "state": "Planned",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "neutral"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "mobile",
+          "value": 0
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 456,
+      "y": 478,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 358,
+        "height": 195
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "0%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 297.328125,
+          "y": 109,
+          "width": 19.671875,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 0,
+        "ariaValueNow": 0,
+        "width": 300,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "stroke": "color(srgb 0.662745 0.72549 0.8)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14096",
+    "input": {
+      "family": "Brigade Card",
+      "state": "Active",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "tone": "success",
+        "selected": false
+      },
+      "t": [
+        "Б7",
+        "Бригада №07",
+        "12 жумушчу · Арматура",
+        "Бригадир: +996 555 000 000",
+        "Активдүү"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 398,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 151
+      },
+      "parent": {
+        "width": 838,
+        "height": 398
+      },
+      "slot": {
+        "width": 384,
+        "height": 151
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "brigade-card",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Б7",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "lineCount": 1,
+          "x": 24.4375,
+          "y": 30,
+          "width": 17.125,
+          "height": 17
+        },
+        {
+          "text": "Бригада №07",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 57,
+          "y": 19,
+          "width": 106.90625,
+          "height": 20
+        },
+        {
+          "text": "12 жумушчу · Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 57,
+          "y": 45,
+          "width": 139.765625,
+          "height": 15
+        },
+        {
+          "text": "Бригадир: +996 555 000 000",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 87,
+          "width": 198.296875,
+          "height": 17
+        },
+        {
+          "text": "Активдүү",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 118,
+          "width": 56.21875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14106",
+    "input": {
+      "family": "Brigade Card",
+      "state": "Inactive",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "tone": "neutral",
+        "selected": false
+      },
+      "t": [
+        "Б7",
+        "Бригада №07",
+        "12 жумушчу · Арматура",
+        "Бригадир: +996 555 000 000",
+        "Активдүү эмес"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 398,
+      "x": 24,
+      "y": 211,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 151
+      },
+      "parent": {
+        "width": 838,
+        "height": 398
+      },
+      "slot": {
+        "width": 384,
+        "height": 151
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "brigade-card",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Б7",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "lineCount": 1,
+          "x": 24.4375,
+          "y": 30,
+          "width": 17.125,
+          "height": 17
+        },
+        {
+          "text": "Бригада №07",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 57,
+          "y": 19,
+          "width": 106.90625,
+          "height": 20
+        },
+        {
+          "text": "12 жумушчу · Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 57,
+          "y": 45,
+          "width": 139.765625,
+          "height": 15
+        },
+        {
+          "text": "Бригадир: +996 555 000 000",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 87,
+          "width": 198.296875,
+          "height": 17
+        },
+        {
+          "text": "Активдүү эмес",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 118,
+          "width": 89.71875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14116",
+    "input": {
+      "family": "Brigade Card",
+      "state": "Active",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "tone": "success",
+        "selected": false
+      },
+      "t": [
+        "Б7",
+        "Бригада №07",
+        "12 жумушчу · Арматура",
+        "Бригадир: +996 555 000 000",
+        "Активдүү"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 398,
+      "x": 456,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 155
+      },
+      "parent": {
+        "width": 838,
+        "height": 398
+      },
+      "slot": {
+        "width": 358,
+        "height": 155
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "brigade-card",
+        "density": "mobile"
+      },
+      "texts": [
+        {
+          "text": "Б7",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "lineCount": 1,
+          "x": 32.4375,
+          "y": 32,
+          "width": 17.125,
+          "height": 17
+        },
+        {
+          "text": "Бригада №07",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 73,
+          "y": 21,
+          "width": 106.90625,
+          "height": 20
+        },
+        {
+          "text": "12 жумушчу · Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 73,
+          "y": 47,
+          "width": 139.765625,
+          "height": 15
+        },
+        {
+          "text": "Бригадир: +996 555 000 000",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 91,
+          "width": 198.296875,
+          "height": 17
+        },
+        {
+          "text": "Активдүү",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 122,
+          "width": 56.21875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14126",
+    "input": {
+      "family": "Brigade Card",
+      "state": "Inactive",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "tone": "neutral",
+        "selected": false
+      },
+      "t": [
+        "Б7",
+        "Бригада №07",
+        "12 жумушчу · Арматура",
+        "Бригадир: +996 555 000 000",
+        "Активдүү эмес"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 398,
+      "x": 456,
+      "y": 211,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 155
+      },
+      "parent": {
+        "width": 838,
+        "height": 398
+      },
+      "slot": {
+        "width": 358,
+        "height": 155
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "brigade-card",
+        "density": "mobile"
+      },
+      "texts": [
+        {
+          "text": "Б7",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "lineCount": 1,
+          "x": 32.4375,
+          "y": 32,
+          "width": 17.125,
+          "height": 17
+        },
+        {
+          "text": "Бригада №07",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 73,
+          "y": 21,
+          "width": 106.90625,
+          "height": 20
+        },
+        {
+          "text": "12 жумушчу · Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 73,
+          "y": 47,
+          "width": 139.765625,
+          "height": 15
+        },
+        {
+          "text": "Бригадир: +996 555 000 000",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 91,
+          "width": 198.296875,
+          "height": 17
+        },
+        {
+          "text": "Активдүү эмес",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 122,
+          "width": 89.71875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14149",
+    "input": {
+      "family": "Brigade Card",
+      "state": "Active",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "tone": "success",
+        "selected": false
+      },
+      "t": [
+        "Б7",
+        "Бригада №07",
+        "12 жумушчу · Арматура",
+        "Бригадир: +996 555 000 000",
+        "Активдүү"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 398,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 151
+      },
+      "parent": {
+        "width": 838,
+        "height": 398
+      },
+      "slot": {
+        "width": 384,
+        "height": 151
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "brigade-card",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Б7",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "lineCount": 1,
+          "x": 24.4375,
+          "y": 30,
+          "width": 17.125,
+          "height": 17
+        },
+        {
+          "text": "Бригада №07",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 57,
+          "y": 19,
+          "width": 106.90625,
+          "height": 20
+        },
+        {
+          "text": "12 жумушчу · Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 57,
+          "y": 45,
+          "width": 139.765625,
+          "height": 15
+        },
+        {
+          "text": "Бригадир: +996 555 000 000",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 87,
+          "width": 198.296875,
+          "height": 17
+        },
+        {
+          "text": "Активдүү",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 118,
+          "width": 56.21875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14159",
+    "input": {
+      "family": "Brigade Card",
+      "state": "Inactive",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "tone": "neutral",
+        "selected": false
+      },
+      "t": [
+        "Б7",
+        "Бригада №07",
+        "12 жумушчу · Арматура",
+        "Бригадир: +996 555 000 000",
+        "Активдүү эмес"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 398,
+      "x": 24,
+      "y": 211,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 151
+      },
+      "parent": {
+        "width": 838,
+        "height": 398
+      },
+      "slot": {
+        "width": 384,
+        "height": 151
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "brigade-card",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Б7",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "lineCount": 1,
+          "x": 24.4375,
+          "y": 30,
+          "width": 17.125,
+          "height": 17
+        },
+        {
+          "text": "Бригада №07",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 57,
+          "y": 19,
+          "width": 106.90625,
+          "height": 20
+        },
+        {
+          "text": "12 жумушчу · Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 57,
+          "y": 45,
+          "width": 139.765625,
+          "height": 15
+        },
+        {
+          "text": "Бригадир: +996 555 000 000",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 87,
+          "width": 198.296875,
+          "height": 17
+        },
+        {
+          "text": "Активдүү эмес",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 118,
+          "width": 89.71875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14169",
+    "input": {
+      "family": "Brigade Card",
+      "state": "Active",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "tone": "success",
+        "selected": false
+      },
+      "t": [
+        "Б7",
+        "Бригада №07",
+        "12 жумушчу · Арматура",
+        "Бригадир: +996 555 000 000",
+        "Активдүү"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 398,
+      "x": 456,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 155
+      },
+      "parent": {
+        "width": 838,
+        "height": 398
+      },
+      "slot": {
+        "width": 358,
+        "height": 155
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "brigade-card",
+        "density": "mobile"
+      },
+      "texts": [
+        {
+          "text": "Б7",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "lineCount": 1,
+          "x": 32.4375,
+          "y": 32,
+          "width": 17.125,
+          "height": 17
+        },
+        {
+          "text": "Бригада №07",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 73,
+          "y": 21,
+          "width": 106.90625,
+          "height": 20
+        },
+        {
+          "text": "12 жумушчу · Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 73,
+          "y": 47,
+          "width": 139.765625,
+          "height": 15
+        },
+        {
+          "text": "Бригадир: +996 555 000 000",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 91,
+          "width": 198.296875,
+          "height": 17
+        },
+        {
+          "text": "Активдүү",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 122,
+          "width": 56.21875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14179",
+    "input": {
+      "family": "Brigade Card",
+      "state": "Inactive",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "tone": "neutral",
+        "selected": false
+      },
+      "t": [
+        "Б7",
+        "Бригада №07",
+        "12 жумушчу · Арматура",
+        "Бригадир: +996 555 000 000",
+        "Активдүү эмес"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 398,
+      "x": 456,
+      "y": 211,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 155
+      },
+      "parent": {
+        "width": 838,
+        "height": 398
+      },
+      "slot": {
+        "width": 358,
+        "height": 155
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "brigade-card",
+        "density": "mobile"
+      },
+      "texts": [
+        {
+          "text": "Б7",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "lineCount": 1,
+          "x": 32.4375,
+          "y": 32,
+          "width": 17.125,
+          "height": 17
+        },
+        {
+          "text": "Бригада №07",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 73,
+          "y": 21,
+          "width": 106.90625,
+          "height": 20
+        },
+        {
+          "text": "12 жумушчу · Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 73,
+          "y": 47,
+          "width": 139.765625,
+          "height": 15
+        },
+        {
+          "text": "Бригадир: +996 555 000 000",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 91,
+          "width": 198.296875,
+          "height": 17
+        },
+        {
+          "text": "Активдүү эмес",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 122,
+          "width": 89.71875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14204",
+    "input": {
+      "family": "Material Card",
+      "state": "Available",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "tone": "success",
+        "selected": false
+      },
+      "t": [
+        "Цемент М500",
+        "120 кап",
+        "Кампада бар",
+        "Киреше · 30.11.2026"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 633,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 171
+      },
+      "parent": {
+        "width": 838,
+        "height": 633
+      },
+      "slot": {
+        "width": 384,
+        "height": 171
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "material-card"
+      },
+      "texts": [
+        {
+          "text": "Цемент М500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 111.09375,
+          "height": 20
+        },
+        {
+          "text": "120 кап",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "24px",
+          "lineHeight": "32px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 54,
+          "width": 89.984375,
+          "height": 29
+        },
+        {
+          "text": "Кампада бар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 97,
+          "width": 77.4375,
+          "height": 15
+        },
+        {
+          "text": "Киреше · 30.11.2026",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 138,
+          "width": 116.546875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 17,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14217",
+    "input": {
+      "family": "Material Card",
+      "state": "Low stock",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "tone": "warning",
+        "selected": false
+      },
+      "t": [
+        "Цемент М500",
+        "120 кап",
+        "Аз калды",
+        "Киреше · 30.11.2026"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 633,
+      "x": 24,
+      "y": 227,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 171
+      },
+      "parent": {
+        "width": 838,
+        "height": 633
+      },
+      "slot": {
+        "width": 384,
+        "height": 171
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "material-card"
+      },
+      "texts": [
+        {
+          "text": "Цемент М500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 111.09375,
+          "height": 20
+        },
+        {
+          "text": "120 кап",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "24px",
+          "lineHeight": "32px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 54,
+          "width": 89.984375,
+          "height": 29
+        },
+        {
+          "text": "Аз калды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.705882 0.32549 0.0352941)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 97,
+          "width": 54.8125,
+          "height": 15
+        },
+        {
+          "text": "Киреше · 30.11.2026",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 138,
+          "width": 116.546875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 17,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14230",
+    "input": {
+      "family": "Material Card",
+      "state": "Out of stock",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "tone": "error",
+        "selected": false
+      },
+      "t": [
+        "Цемент М500",
+        "120 кап",
+        "Калдык жок",
+        "Киреше · 30.11.2026"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 633,
+      "x": 24,
+      "y": 430,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 171
+      },
+      "parent": {
+        "width": 838,
+        "height": 633
+      },
+      "slot": {
+        "width": 384,
+        "height": 171
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "material-card"
+      },
+      "texts": [
+        {
+          "text": "Цемент М500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 111.09375,
+          "height": 20
+        },
+        {
+          "text": "120 кап",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "24px",
+          "lineHeight": "32px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 54,
+          "width": 89.984375,
+          "height": 29
+        },
+        {
+          "text": "Калдык жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 97,
+          "width": 72.21875,
+          "height": 15
+        },
+        {
+          "text": "Киреше · 30.11.2026",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 138,
+          "width": 116.546875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 17,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14243",
+    "input": {
+      "family": "Material Card",
+      "state": "Available",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "tone": "success",
+        "selected": false
+      },
+      "t": [
+        "Цемент М500",
+        "120 кап",
+        "Кампада бар",
+        "Киреше · 30.11.2026"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 633,
+      "x": 456,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 171
+      },
+      "parent": {
+        "width": 838,
+        "height": 633
+      },
+      "slot": {
+        "width": 358,
+        "height": 171
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "material-card"
+      },
+      "texts": [
+        {
+          "text": "Цемент М500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 111.09375,
+          "height": 20
+        },
+        {
+          "text": "120 кап",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "24px",
+          "lineHeight": "32px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 54,
+          "width": 89.984375,
+          "height": 29
+        },
+        {
+          "text": "Кампада бар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 97,
+          "width": 77.4375,
+          "height": 15
+        },
+        {
+          "text": "Киреше · 30.11.2026",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 138,
+          "width": 116.546875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 17,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14256",
+    "input": {
+      "family": "Material Card",
+      "state": "Low stock",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "tone": "warning",
+        "selected": false
+      },
+      "t": [
+        "Цемент М500",
+        "120 кап",
+        "Аз калды",
+        "Киреше · 30.11.2026"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 633,
+      "x": 456,
+      "y": 227,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 171
+      },
+      "parent": {
+        "width": 838,
+        "height": 633
+      },
+      "slot": {
+        "width": 358,
+        "height": 171
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "material-card"
+      },
+      "texts": [
+        {
+          "text": "Цемент М500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 111.09375,
+          "height": 20
+        },
+        {
+          "text": "120 кап",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "24px",
+          "lineHeight": "32px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 54,
+          "width": 89.984375,
+          "height": 29
+        },
+        {
+          "text": "Аз калды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.705882 0.32549 0.0352941)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 97,
+          "width": 54.8125,
+          "height": 15
+        },
+        {
+          "text": "Киреше · 30.11.2026",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 138,
+          "width": 116.546875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 17,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14269",
+    "input": {
+      "family": "Material Card",
+      "state": "Out of stock",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "tone": "error",
+        "selected": false
+      },
+      "t": [
+        "Цемент М500",
+        "120 кап",
+        "Калдык жок",
+        "Киреше · 30.11.2026"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 633,
+      "x": 456,
+      "y": 430,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 171
+      },
+      "parent": {
+        "width": 838,
+        "height": 633
+      },
+      "slot": {
+        "width": 358,
+        "height": 171
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "material-card"
+      },
+      "texts": [
+        {
+          "text": "Цемент М500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 111.09375,
+          "height": 20
+        },
+        {
+          "text": "120 кап",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "24px",
+          "lineHeight": "32px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 54,
+          "width": 89.984375,
+          "height": 29
+        },
+        {
+          "text": "Калдык жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 97,
+          "width": 72.21875,
+          "height": 15
+        },
+        {
+          "text": "Киреше · 30.11.2026",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 138,
+          "width": 116.546875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 17,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14301",
+    "input": {
+      "family": "Material Card",
+      "state": "Available",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "tone": "success",
+        "selected": false
+      },
+      "t": [
+        "Цемент М500",
+        "120 кап",
+        "Кампада бар",
+        "Киреше · 30.11.2026"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 633,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 171
+      },
+      "parent": {
+        "width": 838,
+        "height": 633
+      },
+      "slot": {
+        "width": 384,
+        "height": 171
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "material-card"
+      },
+      "texts": [
+        {
+          "text": "Цемент М500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 111.09375,
+          "height": 20
+        },
+        {
+          "text": "120 кап",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "24px",
+          "lineHeight": "32px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 54,
+          "width": 89.984375,
+          "height": 29
+        },
+        {
+          "text": "Кампада бар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 97,
+          "width": 77.4375,
+          "height": 15
+        },
+        {
+          "text": "Киреше · 30.11.2026",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 138,
+          "width": 116.546875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 17,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14314",
+    "input": {
+      "family": "Material Card",
+      "state": "Low stock",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "tone": "warning",
+        "selected": false
+      },
+      "t": [
+        "Цемент М500",
+        "120 кап",
+        "Аз калды",
+        "Киреше · 30.11.2026"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 633,
+      "x": 24,
+      "y": 227,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 171
+      },
+      "parent": {
+        "width": 838,
+        "height": 633
+      },
+      "slot": {
+        "width": 384,
+        "height": 171
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "material-card"
+      },
+      "texts": [
+        {
+          "text": "Цемент М500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 111.09375,
+          "height": 20
+        },
+        {
+          "text": "120 кап",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "24px",
+          "lineHeight": "32px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 54,
+          "width": 89.984375,
+          "height": 29
+        },
+        {
+          "text": "Аз калды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.988235 0.827451 0.301961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 97,
+          "width": 54.8125,
+          "height": 15
+        },
+        {
+          "text": "Киреше · 30.11.2026",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 138,
+          "width": 116.546875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 17,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14327",
+    "input": {
+      "family": "Material Card",
+      "state": "Out of stock",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "tone": "error",
+        "selected": false
+      },
+      "t": [
+        "Цемент М500",
+        "120 кап",
+        "Калдык жок",
+        "Киреше · 30.11.2026"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 633,
+      "x": 24,
+      "y": 430,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 171
+      },
+      "parent": {
+        "width": 838,
+        "height": 633
+      },
+      "slot": {
+        "width": 384,
+        "height": 171
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "material-card"
+      },
+      "texts": [
+        {
+          "text": "Цемент М500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 111.09375,
+          "height": 20
+        },
+        {
+          "text": "120 кап",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "24px",
+          "lineHeight": "32px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 54,
+          "width": 89.984375,
+          "height": 29
+        },
+        {
+          "text": "Калдык жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 97,
+          "width": 72.21875,
+          "height": 15
+        },
+        {
+          "text": "Киреше · 30.11.2026",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 138,
+          "width": 116.546875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 17,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14340",
+    "input": {
+      "family": "Material Card",
+      "state": "Available",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "tone": "success",
+        "selected": false
+      },
+      "t": [
+        "Цемент М500",
+        "120 кап",
+        "Кампада бар",
+        "Киреше · 30.11.2026"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 633,
+      "x": 456,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 171
+      },
+      "parent": {
+        "width": 838,
+        "height": 633
+      },
+      "slot": {
+        "width": 358,
+        "height": 171
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "material-card"
+      },
+      "texts": [
+        {
+          "text": "Цемент М500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 111.09375,
+          "height": 20
+        },
+        {
+          "text": "120 кап",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "24px",
+          "lineHeight": "32px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 54,
+          "width": 89.984375,
+          "height": 29
+        },
+        {
+          "text": "Кампада бар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 97,
+          "width": 77.4375,
+          "height": 15
+        },
+        {
+          "text": "Киреше · 30.11.2026",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 138,
+          "width": 116.546875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 17,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14353",
+    "input": {
+      "family": "Material Card",
+      "state": "Low stock",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "tone": "warning",
+        "selected": false
+      },
+      "t": [
+        "Цемент М500",
+        "120 кап",
+        "Аз калды",
+        "Киреше · 30.11.2026"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 633,
+      "x": 456,
+      "y": 227,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 171
+      },
+      "parent": {
+        "width": 838,
+        "height": 633
+      },
+      "slot": {
+        "width": 358,
+        "height": 171
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "material-card"
+      },
+      "texts": [
+        {
+          "text": "Цемент М500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 111.09375,
+          "height": 20
+        },
+        {
+          "text": "120 кап",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "24px",
+          "lineHeight": "32px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 54,
+          "width": 89.984375,
+          "height": 29
+        },
+        {
+          "text": "Аз калды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.988235 0.827451 0.301961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 97,
+          "width": 54.8125,
+          "height": 15
+        },
+        {
+          "text": "Киреше · 30.11.2026",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 138,
+          "width": 116.546875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 17,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:14366",
+    "input": {
+      "family": "Material Card",
+      "state": "Out of stock",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "tone": "error",
+        "selected": false
+      },
+      "t": [
+        "Цемент М500",
+        "120 кап",
+        "Калдык жок",
+        "Киреше · 30.11.2026"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 633,
+      "x": 456,
+      "y": 430,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 171
+      },
+      "parent": {
+        "width": 838,
+        "height": 633
+      },
+      "slot": {
+        "width": 358,
+        "height": 171
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "material-card"
+      },
+      "texts": [
+        {
+          "text": "Цемент М500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 111.09375,
+          "height": 20
+        },
+        {
+          "text": "120 кап",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "24px",
+          "lineHeight": "32px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 54,
+          "width": 89.984375,
+          "height": 29
+        },
+        {
+          "text": "Калдык жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 97,
+          "width": 72.21875,
+          "height": 15
+        },
+        {
+          "text": "Киреше · 30.11.2026",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 138,
+          "width": 116.546875,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 17,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  }
+]
