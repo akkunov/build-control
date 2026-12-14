@@ -1,5 +1,5 @@
-import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+﻿import assert from "node:assert/strict";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -497,6 +497,303 @@ test(
       }
     } finally {
       await server.close();
+    }
+  },
+);
+
+test(
+  "DS-05 source cases exercise all mapped variants",
+  { timeout: 240000 },
+  async () => {
+    const map = JSON.parse(
+      await readFile(
+        new URL("../docs/reviews/DEV-02.2-figma-map.json", import.meta.url),
+      ),
+    );
+    const nodes = new Map(
+      JSON.parse(
+        await readFile(
+          new URL("../design/figma/raw/auth/nodes.json", import.meta.url),
+        ),
+      ).map((node) => [node.id, node]),
+    );
+    const characters = (geometry) => nodes.get(geometry?.id)?.characters;
+    const byName = (geometry, name) =>
+      geometry.children?.find((child) => child.name === name);
+    const options = byName(
+      map.variants.find(({ state }) => state === "Open").geometry,
+      "Options",
+    ).children.map((item) => characters(byName(item, "Option label")));
+    const output = process.env.BC_DS05_VISUAL_ARTIFACTS;
+    async function loadCases(page, fixtures, theme) {
+      await page.addInitScript((data) => {
+        window.ds05VisualFixtures = data;
+      }, fixtures);
+      await page.goto(
+        origin +
+          "/iframe.html?id=build-control-ds-05-visual-qa--source-cases&viewMode=story&globals=language:ky;theme:" +
+          theme,
+      );
+      await page.locator("[data-fixture]").first().waitFor();
+      await page.evaluate(() => document.fonts.ready);
+    }
+    const { origin, stop } = await preview();
+    const browser = await chromium.launch();
+    try {
+      if (output) await mkdir(output, { recursive: true });
+      const measurements = [];
+      const counts = {};
+      const charts = new Map();
+      for (const theme of ["light", "dark"]) {
+        const page = await browser.newPage({
+          viewport: { width: 2048, height: 1000 },
+          reducedMotion: "reduce",
+        });
+        const consoleErrors = errorsOn(page);
+        const rows = map.variants.filter((variant) => variant.theme === theme);
+        const fixtures = rows.map(
+          ({ componentId, component, props, state, geometry }) => {
+            const fieldValue = characters(
+              byName(byName(geometry, "Control") ?? {}, "Value"),
+            );
+            return {
+              id: componentId,
+              component,
+              state,
+              props,
+              label: component,
+              text:
+                characters(byName(geometry, "Label")) ??
+                fieldValue ??
+                component,
+              error: characters(byName(geometry, "Error message")),
+              options:
+                fieldValue && ["Filled", "ReadOnly", "Error"].includes(state)
+                  ? [fieldValue, ...options]
+                  : options,
+              width: props.density === "mobile" ? 358 : 320,
+            };
+          },
+        );
+        await loadCases(page, fixtures, theme);
+        assert.equal(await page.locator("[data-fixture]").count(), rows.length);
+        assert.equal(
+          await page.locator("html").getAttribute("data-theme"),
+          theme,
+        );
+        for (const row of rows) {
+          const { componentId, component, state, geometry, props } = row;
+          const fixture = page.locator(`[data-fixture="${componentId}"]`);
+          const control = fixture.locator("button, input, select");
+          const choice = fixture.locator("label[data-kind]");
+          const target = ["Checkbox", "Radio", "Switch"].includes(component)
+            ? choice
+            : control;
+          await fixture.scrollIntoViewIfNeeded();
+          await page.mouse.move(1, 1);
+          await page.evaluate(() => document.activeElement?.blur());
+          if (state === "Hover" || state === "Pressed") await target.hover();
+          if (state === "Pressed") await page.mouse.down();
+          if (state === "Focus" || state === "Open") {
+            await page.keyboard.press("Tab");
+            await control.focus();
+          }
+          if (state === "Open") await page.keyboard.press("Space");
+          const result = await control.evaluate((element) => {
+            const choice = element.closest("[data-kind]");
+            const frame = element.matches(
+              'input:not([type="checkbox"],[type="radio"]), select',
+            )
+              ? element.parentElement
+              : (choice ?? element);
+            const bounds = frame.getBoundingClientRect();
+            const picker = element.matches("select:open")
+              ? getComputedStyle(element, "::picker(select)")
+              : null;
+            const option = element.querySelector('option[value="0"]');
+            const optionBounds = picker && option.getBoundingClientRect();
+            const lastBounds =
+              picker && element.lastElementChild.getBoundingClientRect();
+            const number = (value) => Number.parseFloat(value) || 0;
+            return {
+              width: bounds.width,
+              height: bounds.height,
+              hover: frame.matches(":hover"),
+              active: element.matches(":active"),
+              focus: element.matches(":focus-visible"),
+              disabled: element.matches(":disabled"),
+              busy: element.getAttribute("aria-busy") === "true",
+              invalid: element.getAttribute("aria-invalid") === "true",
+              readOnly:
+                element.readOnly ||
+                element.getAttribute("aria-readonly") === "true",
+              mixed: !!element.indeterminate,
+              checked: !!element.checked,
+              value: element.value,
+              outline: getComputedStyle(frame, choice ? "::after" : null)
+                .outlineStyle,
+              picker: picker && {
+                appearance: picker.appearance,
+                height: number(picker.height),
+                width: number(picker.width),
+                background: picker.backgroundColor,
+                padding: number(picker.paddingTop),
+                radius: number(picker.borderRadius),
+                gap:
+                  optionBounds.y -
+                  bounds.bottom -
+                  number(picker.paddingTop) -
+                  number(picker.borderTopWidth),
+                optionHeight: optionBounds.height,
+                optionWidth: optionBounds.width,
+                firstBackground: getComputedStyle(option).backgroundColor,
+                firstFocused: option.matches(":focus-visible"),
+                lastBottom: lastBounds.bottom - bounds.top,
+              },
+            };
+          });
+          const context = componentId + " " + component + " " + state;
+          if (state === "Hover") assert.ok(result.hover, context);
+          if (state === "Pressed") assert.ok(result.active, context);
+          if (state === "Focus") {
+            assert.ok(result.focus, context);
+            assert.equal(result.outline, "solid", context);
+          }
+          if (state === "Disabled" || state === "Loading")
+            assert.ok(result.disabled, context);
+          if (state === "Loading") assert.ok(result.busy, context);
+          if (state === "Error") assert.ok(result.invalid, context);
+          if (state === "ReadOnly") assert.ok(result.readOnly, context);
+          if (state === "Filled") assert.ok(result.value, context);
+          if (state === "Open")
+            assert.equal(result.picker?.appearance, "base-select", context);
+          if (props.indeterminate) assert.ok(result.mixed, context);
+          if (typeof props.defaultChecked === "boolean")
+            assert.equal(result.checked, props.defaultChecked, context);
+          counts[component] = (counts[component] ?? 0) + 1;
+          measurements.push({
+            id: componentId,
+            component,
+            theme,
+            state,
+            reference: [geometry.width, geometry.height],
+            ...result,
+          });
+          if (output) {
+            const section = fixture.locator("..");
+            const shot = await section.screenshot({ animations: "disabled" });
+            if (!charts.has(component)) charts.set(component, []);
+            charts.get(component).push({
+              png: shot.toString("base64"),
+              theme,
+              canvas: await fixture.evaluate(
+                (element) =>
+                  getComputedStyle(element.closest("main")).backgroundColor,
+              ),
+            });
+            if (state === "Open") {
+              const isolated = await browser.newPage({
+                reducedMotion: "reduce",
+              });
+              await loadCases(
+                isolated,
+                fixtures.filter(({ id }) => id === componentId),
+                theme,
+              );
+              const select = isolated.locator("select");
+              await select.focus();
+              await isolated.keyboard.press("Space");
+              await isolated.locator("select:open").waitFor();
+              const box = await select.boundingBox();
+              const stem = componentId.replace(":", "-");
+              const clip = {
+                x: box.x - 1,
+                y: box.y - 1,
+                width: geometry.width,
+                height: geometry.height,
+              };
+              await isolated.screenshot({
+                path: resolve(output, stem + ".png"),
+                clip,
+              });
+              await isolated.keyboard.press("Home");
+              await isolated.keyboard.press("Enter");
+              assert.equal(await select.inputValue(), "0");
+              await isolated.keyboard.press("Space");
+              await isolated.locator("select:open").waitFor();
+              const check = await select
+                .locator("option:checked")
+                .evaluate((option) => {
+                  const style = getComputedStyle(option, "::checkmark");
+                  return [
+                    style.order,
+                    style.color,
+                    getComputedStyle(option).backgroundColor,
+                  ];
+                });
+              assert.equal(check[0], "1");
+              measurements.at(-1).selected = {
+                checkColor: check[1],
+                background: check[2],
+              };
+              await isolated.screenshot({
+                path: resolve(output, stem + "-selected.png"),
+                clip,
+              });
+              await isolated.close();
+            }
+          }
+          if (state === "Open") await page.keyboard.press("Escape");
+          if (state === "Pressed") await page.mouse.up();
+        }
+        assert.deepEqual(consoleErrors, []);
+        await page.close();
+      }
+      assert.deepEqual(counts, map.counts);
+      if (output) {
+        const canvasPage = await browser.newPage();
+        for (const [component, shots] of charts) {
+          const png = await canvasPage.evaluate(async (entries) => {
+            const images = await Promise.all(
+              entries.map(async ({ png }) => {
+                const img = new Image();
+                img.src = "data:image/png;base64," + png;
+                await img.decode();
+                return img;
+              }),
+            );
+            const width = Math.max(...images.map((img) => img.width));
+            const height = Math.max(...images.map((img) => img.height));
+            const columns = 5;
+            const rows = Math.ceil(images.length / 2 / columns);
+            const canvas = document.createElement("canvas");
+            canvas.width = columns * width;
+            canvas.height = rows * 2 * height;
+            const context = canvas.getContext("2d");
+            images.forEach((img, index) => {
+              const local = index % (images.length / 2);
+              const offset = entries[index].theme === "dark" ? rows : 0;
+              const x = (local % columns) * width;
+              const y = (Math.floor(local / columns) + offset) * height;
+              context.fillStyle = entries[index].canvas;
+              context.fillRect(x, y, width, height);
+              context.drawImage(img, x, y);
+            });
+            return canvas.toDataURL().split(",")[1];
+          }, shots);
+          await writeFile(
+            resolve(output, component + ".png"),
+            Buffer.from(png, "base64"),
+          );
+        }
+        await writeFile(
+          resolve(output, "measurements.json"),
+          JSON.stringify(measurements, null, 2) + "\n",
+        );
+      }
+    } finally {
+      await browser.close();
+      await stop();
     }
   },
 );

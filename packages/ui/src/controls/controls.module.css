@@ -68,11 +68,13 @@
   background: var(--button-pressed);
 }
 
-.button:focus-visible,
-.fieldControl:focus-within,
-.choice:has(.choiceInput:focus-visible) {
+.button:focus-visible {
   outline: 2px solid var(--bc-control-field-focus);
   outline-offset: 1px;
+}
+
+.iconButton:focus-visible {
+  outline-offset: -2px;
 }
 
 .button:is(
@@ -150,6 +152,8 @@
 .fieldControl:focus-within,
 .fieldControl:has(.select:open) {
   border-color: var(--bc-control-field-focus);
+  outline: 2px solid var(--bc-control-field-focus);
+  outline-offset: -2px;
 }
 
 .fieldControl[data-error],
@@ -267,8 +271,9 @@
 
   .select::picker(select) {
     box-sizing: border-box;
-    min-inline-size: anchor-size(width);
-    max-inline-size: min(anchor-size(width), 100vi);
+    /* The anchor is inside the field's 1px border on both sides. */
+    inline-size: min(calc(anchor-size(width) + 2px), 100vi);
+    justify-self: anchor-center;
     max-block-size: min(50vb, var(--picker-height));
     margin-block: var(--bc-space-4);
     padding: var(--bc-space-4);
@@ -288,8 +293,20 @@
     overflow-wrap: anywhere;
   }
 
-  .select option + option {
+  .select option:not([value=""]) + option {
     margin-block-start: var(--bc-space-4);
+  }
+
+  .select option::checkmark {
+    order: 1;
+    margin: 0;
+    margin-inline-start: auto;
+    color: var(--bc-action-link);
+  }
+
+  .select option:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
   }
 
   .select option[value=""] {
@@ -339,6 +356,16 @@
 .choice:has(.choiceInput:disabled) {
   color: var(--bc-control-disabled-text);
   cursor: default;
+}
+
+.choice:has(.choiceInput:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 0 -2px;
+  border-radius: inherit;
+  outline: 2px solid var(--bc-control-field-focus);
+  outline-offset: -2px;
+  pointer-events: none;
 }
 
 .choiceInput {
@@ -456,7 +483,8 @@
 
   .button:focus-visible,
   .fieldControl:focus-within,
-  .choice:has(.choiceInput:focus-visible) {
+  .fieldControl:has(.select:open),
+  .choice:has(.choiceInput:focus-visible)::after {
     outline-color: Highlight;
   }
 
@@ -475,5 +503,9 @@
 
   .thumb {
     border: 1px solid ButtonText;
+  }
+
+  .select option:focus-visible {
+    outline-color: Highlight;
   }
 }

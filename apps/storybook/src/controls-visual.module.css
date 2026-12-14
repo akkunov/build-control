@@ -1,0 +1,21 @@
+﻿.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 380px);
+  gap: 20px;
+  padding: 20px;
+  color: var(--bc-text-primary);
+  background: var(--bc-surface-canvas);
+}
+
+.crop {
+  margin: 5px;
+}
+
+/* The supplied component frames omit the parent form label. Keep it accessible. */
+.crop:has(:is(input:not([type="checkbox"], [type="radio"]), select)) label {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+}
