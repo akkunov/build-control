@@ -296,8 +296,7 @@ const dir = `${base}/calibration/${
             ? "empty-error-refinement"
             : "final"
 }`;
-const writeOptions =
-  pilot || loadingMode || feedbackMode ? { flag: "wx" } : {};
+const writeOptions = pilot || loadingMode || feedbackMode ? { flag: "wx" } : {};
 const root = resolve("apps/storybook");
 const require = createRequire(resolve(root, "package.json"));
 const { createServer } = await import(
