@@ -1239,14 +1239,16 @@ test(
               const summary = element.querySelector(
                 '[data-family="table-row-summary"]',
               );
-              const numeric = element.querySelector('td[data-variant="number"]');
-              const stock = element.querySelector('td[data-tone="success"]');
-              const location = element.querySelector('td[data-tone="secondary"]');
+              const numeric = element.querySelector("td[data-variant=number]");
+              const stock = element.querySelector("td[data-tone=success]");
+              const location = element.querySelector("td[data-tone=secondary]");
+              const secondary = token("--bc-text-secondary");
+              const success = token("--bc-feedback-success-text");
               return {
                 columns: element.querySelectorAll("th[scope=col]").length,
                 headers: [...element.querySelectorAll("th")].every(
                   (node) =>
-                    getComputedStyle(node).color === token("--bc-text-secondary"),
+                    getComputedStyle(node).color === secondary,
                 ),
                 heights: [...element.querySelectorAll("tbody tr")].map(
                   (row) => row.getBoundingClientRect().height,
@@ -1254,16 +1256,12 @@ test(
                 summary: summary && [...summary.children].map(type),
                 summaryTone:
                   summary &&
-                  getComputedStyle(summary.children[1]).color ===
-                    token("--bc-text-secondary"),
+                  getComputedStyle(summary.children[1]).color === secondary,
                 numeric: numeric && getComputedStyle(numeric).textAlign,
                 stock: type(stock),
-                stockTone:
-                  getComputedStyle(stock).color ===
-                  token("--bc-feedback-success-text"),
+                stockTone: getComputedStyle(stock).color === success,
                 locationTone:
-                  location &&
-                  getComputedStyle(location).color === token("--bc-text-secondary"),
+                  location && getComputedStyle(location).color === secondary,
               };
             });
             assert.equal(observed.columns, desktop ? 4 : 2);
