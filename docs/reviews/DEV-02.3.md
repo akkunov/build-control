@@ -8,6 +8,21 @@
 
 На SHA `43d2cf72ad470ae719b07d2e939a1e8740de3a68` реализован отдельный Embedded Loading и доработан Standalone Loading. Сохранённые измерения 12/12 показывают совпадение внешней геометрии и типографики, при этом все 12 остаются DEVIATION_PENDING_OWNER. Foundation CI push и PR на этом SHA прошли. [Сверка, ссылки и ограничения](DEV-02.3-VISUAL-CALIBRATION.md#актуализация--loading-refinement-и-embedded-loading). Повторный локальный прогон в сеансе актуализации не выполнялся. Статус задачи IN_REVIEW.
 
+## Empty & Error State Refinement
+
+Подготовлено исправление 32 ACTIVE вариантов: описание Body Default, явная композиция embedded без рамки, семантическая ошибка standalone, размер действия по density, Secondary для очистки, без лишней иконки в калибровке. Заголовок DataTable в калибровке сохраняет действие экспорта в состояниях Empty/Error/Loading. Loading не изменён. Добавлены браузерные проверки и режим из 44 уникальных ID (32 Empty/Error + 12 Loading), который сохраняет доказательства в отдельном каталоге.
+
+Проверки нового патча и визуальные измерения пока **NOT_RUN**. Для воспроизведения после frozen install:
+
+```powershell
+pnpm build:storybook
+pnpm test:data-display:browser
+node scripts/data-display-calibration.mjs empty-error-refinement
+node scripts/data-display-calibration-measure.mjs empty-error-refinement
+```
+
+Новые PNG и JSON не созданы в текущем сеансе. Предыдущие доказательства и статусы не изменены. DEV-02.3 IN_REVIEW, AT-48 NOT_RUN_APP, manual screen reader NOT_RUN; финансы PAUSED.
+
 ## Реализация
 
 Перенос кнопок Pagination исправлен. Пройдены 12 исходных вариантов и 160 дополнительных сценариев. Сопоставлены 196 ACTIVE в Chromium. Regression Gate 8/8 PASS. Для владельца подготовлены парные PNG, индивидуальные статусы и список открытых решений. [Финальная калибровка](DEV-02.3-VISUAL-CALIBRATION.md)

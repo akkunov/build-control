@@ -1,6 +1,7 @@
 ﻿import fs from "node:fs/promises";
 import { chromium } from "playwright";
 import {
+  feedbackVariants,
   loadingVariants,
   source,
   variants,
@@ -120,6 +121,8 @@ const acceptance = process.argv[2] === "acceptance";
 const loadingRefinement = process.argv[2] === "loading-refinement";
 const embeddedLoading = process.argv[2] === "embedded-loading";
 const loadingMode = loadingRefinement || embeddedLoading;
+const feedbackMode = process.argv[2] === "empty-error-refinement";
+const scopedVariants = feedbackMode ? feedbackVariants : loadingVariants;
 const dir =
   "docs/reviews/assets/DEV-02.3-visual/calibration" +
   (process.argv[2] === "pilot"
@@ -130,18 +133,20 @@ const dir =
         ? "/loading-refinement"
         : embeddedLoading
           ? "/embedded-loading"
-          : "/final");
+          : feedbackMode
+            ? "/empty-error-refinement"
+            : "/final");
 const captures = JSON.parse(await fs.readFile(`${dir}/captures.json`, "utf8"));
 const captureIds = new Set(captures.map(({ id }) => id));
-if (loadingMode) {
-  const expectedIds = new Set(loadingVariants.map(({ id }) => id));
+if (loadingMode || feedbackMode) {
+  const expectedIds = new Set(scopedVariants.map(({ id }) => id));
   if (
     captures.length !== expectedIds.size ||
     captureIds.size !== captures.length ||
     [...expectedIds].some((id) => !captureIds.has(id))
   )
     throw new Error(
-      "Loading refinement must cover each selected ACTIVE variant exactly once",
+      "Scoped refinement must cover each selected ACTIVE variant exactly once",
     );
 } else if (
   process.argv[2] !== "pilot" &&
@@ -152,7 +157,9 @@ if (loadingMode) {
 }
 const result = [];
 const writeOptions =
-  process.argv[2] === "pilot" || loadingMode ? { flag: "wx" } : {};
+  process.argv[2] === "pilot" || loadingMode || feedbackMode
+    ? { flag: "wx" }
+    : {};
 await fs.mkdir(`${dir}/diff`, { recursive: true });
 const browser = await chromium.launch();
 try {

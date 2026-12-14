@@ -60,6 +60,26 @@ if (
     `expected 4 unique ACTIVE Data Table Loading variants, got ${dataTableLoading.length}`,
   );
 export const loadingVariants = [...loading, ...dataTableLoading];
+const empty = variants.filter(({ family }) => family === "Empty State");
+const error = variants.filter(({ family }) => family === "Error State");
+const tableFeedback = variants.filter(
+  ({ family, state }) =>
+    family === "Data Table" && (state === "Empty" || state === "Error"),
+);
+export const feedbackVariants = [
+  ...empty,
+  ...error,
+  ...tableFeedback,
+  ...loadingVariants,
+];
+if (
+  empty.length !== 8 ||
+  error.length !== 16 ||
+  tableFeedback.length !== 8 ||
+  feedbackVariants.length !== 44 ||
+  new Set(feedbackVariants.map(({ id }) => id)).size !== 44
+)
+  throw new Error("expected 32 Empty/Error and 12 Loading ACTIVE variants");
 export function source({ id }) {
   const root = nodesById.get(id);
   const parent = nodesById.get(root.parentId);

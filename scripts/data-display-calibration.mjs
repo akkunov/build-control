@@ -7,6 +7,7 @@ import { chromium } from "playwright";
 import { freeLoopbackPort } from "./process.mjs";
 import {
   geometry,
+  feedbackVariants,
   loadingVariants,
   source,
   variants,
@@ -279,6 +280,8 @@ const acceptance = process.argv[2] === "acceptance";
 const loadingRefinement = process.argv[2] === "loading-refinement";
 const embeddedLoading = process.argv[2] === "embedded-loading";
 const loadingMode = loadingRefinement || embeddedLoading;
+const feedbackMode = process.argv[2] === "empty-error-refinement";
+const scopedVariants = feedbackMode ? feedbackVariants : loadingVariants;
 const base = "docs/reviews/assets/DEV-02.3-visual";
 const dir = `${base}/calibration/${
   pilot
@@ -289,9 +292,12 @@ const dir = `${base}/calibration/${
         ? "loading-refinement"
         : embeddedLoading
           ? "embedded-loading"
-          : "final"
+          : feedbackMode
+            ? "empty-error-refinement"
+            : "final"
 }`;
-const writeOptions = pilot || loadingMode ? { flag: "wx" } : {};
+const writeOptions =
+  pilot || loadingMode || feedbackMode ? { flag: "wx" } : {};
 const root = resolve("apps/storybook");
 const require = createRequire(resolve(root, "package.json"));
 const { createServer } = await import(
@@ -325,7 +331,8 @@ try {
   );
   await page.goto(`http://127.0.0.1:${port}/calibration.html`);
   const results = [];
-  const selectedVariants = loadingMode ? loadingVariants : variants;
+  const selectedVariants =
+    loadingMode || feedbackMode ? scopedVariants : variants;
   for (const v of selectedVariants) {
     if (pilot && !pilotSet.has(v.id)) continue;
     const viewport = {
@@ -432,8 +439,8 @@ try {
       viewport: page.viewportSize(),
     });
   }
-  if (loadingMode) {
-    const expected = new Set(loadingVariants.map(({ id }) => id));
+  if (loadingMode || feedbackMode) {
+    const expected = new Set(scopedVariants.map(({ id }) => id));
     const captured = results.map(({ id }) => id);
     if (
       captured.length !== expected.size ||
@@ -441,7 +448,7 @@ try {
       captured.some((id) => !expected.has(id))
     )
       throw new Error(
-        "Loading refinement must capture each selected ACTIVE variant exactly once",
+        "Scoped refinement must capture each selected ACTIVE variant exactly once",
       );
   }
   if (pageErrors.length) throw new Error(pageErrors.join("\n"));

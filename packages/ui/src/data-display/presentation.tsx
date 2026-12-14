@@ -3,6 +3,7 @@ import { Icon, type IconDefinition } from "../icon";
 import type { Density } from "../controls/field";
 import { icon_loader_circle } from "../control-icons.generated";
 import {
+  icon_circle_alert,
   icon_circle_check,
   icon_circle_x,
   icon_clipboard_list,
@@ -374,6 +375,7 @@ export type EmptyStateProps = {
   action?: ReactNode;
   icon?: IconDefinition;
   variant?: "no-data" | "no-results" | "error";
+  layout?: "standalone" | "embedded";
 };
 export function EmptyState({
   title,
@@ -382,6 +384,7 @@ export function EmptyState({
   action,
   icon,
   variant = "no-data",
+  layout = "standalone",
 }: EmptyStateProps) {
   const labelId = useId();
   const glyph =
@@ -389,20 +392,27 @@ export function EmptyState({
     (variant === "no-results"
       ? icon_search
       : variant === "error"
-        ? icon_triangle_alert
+        ? layout === "embedded"
+          ? icon_circle_alert
+          : icon_triangle_alert
         : icon_clipboard_list);
   return (
     <section
       data-family="empty-state"
       data-variant={variant}
+      data-layout={layout}
       aria-labelledby={labelId}
-      className={styles.state}
+      className={layout === "embedded" ? styles.emptyEmbedded : styles.state}
     >
       <Icon icon={glyph} decorative />
       <CardTitle as={titleAs} id={labelId}>
         {title}
       </CardTitle>
-      {description && <CardDescription>{description}</CardDescription>}
+      {description && (
+        <p className={"bc-type-auth-body-default " + styles.secondary}>
+          {description}
+        </p>
+      )}
       {action && <CardActions>{action}</CardActions>}
     </section>
   );

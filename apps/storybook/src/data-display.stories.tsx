@@ -315,8 +315,13 @@ function InteractiveTable({ text }: { text: Text }) {
         title={text.noResults}
         description={text.noResultsDetail}
         variant="no-results"
+        layout="embedded"
         action={
-          <Button variant="secondary" onClick={reset}>
+          <Button
+            variant="secondary"
+            size={density === "mobile" ? "l" : "m"}
+            onClick={reset}
+          >
             {text.reset}
           </Button>
         }
@@ -514,6 +519,7 @@ function CardsMatrix({
 }
 
 function Feedback({ text, matrix = false }: { text: Text; matrix?: boolean }) {
+  const density = useDensity();
   const [retry, setRetry] = useState(false);
   return (
     <div className={styles.grid}>
@@ -542,7 +548,14 @@ function Feedback({ text, matrix = false }: { text: Text; matrix?: boolean }) {
           titleAs="h2"
           variant="error"
           icon={icon_circle_alert}
-          action={<Button onClick={() => setRetry(true)}>{text.retry}</Button>}
+          action={
+            <Button
+              size={density === "mobile" ? "l" : "m"}
+              onClick={() => setRetry(true)}
+            >
+              {text.retry}
+            </Button>
+          }
         />
       )}
       {matrix && (
@@ -680,7 +693,11 @@ function TableMatrix({ text }: { text: Text }) {
         state={{
           kind: "empty",
           content: (
-            <EmptyState title={text.empty} description={text.emptyDetail} />
+            <EmptyState
+              title={text.empty}
+              description={text.emptyDetail}
+              layout="embedded"
+            />
           ),
         }}
         {...fixture}
@@ -715,8 +732,12 @@ function TableMatrix({ text }: { text: Text }) {
                   <EmptyState
                     title={text.error}
                     variant="error"
+                    layout="embedded"
                     action={
-                      <Button onClick={() => setLoading(true)}>
+                      <Button
+                        size={density === "mobile" ? "l" : "m"}
+                        onClick={() => setLoading(true)}
+                      >
                         {text.retry}
                       </Button>
                     }

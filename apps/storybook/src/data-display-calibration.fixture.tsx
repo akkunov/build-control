@@ -30,7 +30,6 @@ import {
   icon_package,
   icon_circle_alert,
   icon_lock,
-  icon_plus,
   icon_download,
   icon_search,
   icon_wifi_off,
@@ -106,6 +105,7 @@ function CalibrationTable({
               title={t[1] ?? ""}
               description={t[2] ?? ""}
               variant={state === "Error" ? "error" : "no-data"}
+              layout="embedded"
             />
           ),
         };
@@ -117,7 +117,7 @@ function CalibrationTable({
       density={density}
       state={tableState}
       actions={
-        state === "Loading" && (
+        !ready && (
           <IconButton
             icon={icon_download}
             label={exportLabel}
@@ -287,7 +287,16 @@ function Fixture({ family, state, density, t, props }: Input) {
                 : "no-data"
           }
           {...(icon ? { icon } : {})}
-          action={t[2] && <Button icon={icon_plus}>{t[2]}</Button>}
+          action={
+            t[2] && (
+              <Button
+                size={density === "mobile" ? "l" : "m"}
+                variant={state === "No results" ? "secondary" : "primary"}
+              >
+                {t[2]}
+              </Button>
+            )
+          }
         />
       );
     }

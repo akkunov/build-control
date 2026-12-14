@@ -343,7 +343,8 @@
   padding: var(--bc-space-24);
 }
 
-.loadingEmbedded {
+.loadingEmbedded,
+.emptyEmbedded {
   box-sizing: border-box;
   min-inline-size: 0;
   display: grid;
@@ -355,15 +356,21 @@
   overflow-wrap: anywhere;
 }
 
-.loadingEmbedded > p {
+.loadingEmbedded > p,
+.emptyEmbedded :where(h2, h3, h4, h5, h6, p) {
   margin: 0;
 }
 
 .state > svg,
-.loadingEmbedded > svg {
+.loadingEmbedded > svg,
+.emptyEmbedded > svg {
   inline-size: var(--bc-space-32);
   block-size: var(--bc-space-32);
   color: var(--bc-text-secondary);
+}
+
+.state[data-family="empty-state"][data-variant="error"] > svg {
+  color: var(--bc-feedback-error-text);
 }
 
 .loadingInline {

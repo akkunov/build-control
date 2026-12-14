@@ -930,6 +930,26 @@ test(
       assert.ok(embedded.id);
       assert.equal(embedded.label, embedded.id);
       assert.deepEqual(embedded.margins, ["0px", "0px"]);
+      const states = page.locator(
+        '[data-family="data-table"] [data-family="empty-state"]',
+      );
+      assert.equal(await states.count(), 2);
+      for (const state of await states.all()) {
+        assert.equal(await state.getAttribute("data-layout"), "embedded");
+        assert.equal(
+          await state.evaluate(
+            (element) => getComputedStyle(element).borderTopWidth,
+          ),
+          "0px",
+        );
+      }
+      assert.equal(
+        await states
+          .first()
+          .locator("p")
+          .evaluate((element) => getComputedStyle(element).fontWeight),
+        "400",
+      );
       assert.deepEqual(errors, []);
     } finally {
       await page.close();
@@ -1024,6 +1044,56 @@ test(
         await feedback.getByRole("button", { name: text.retry }).count(),
         1,
       );
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  },
+);
+
+test(
+  "feedback actions keep density, accessible labels and standalone error color",
+  { timeout: 90000 },
+  async () => {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    const errors = errorsOn(page);
+    try {
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 960 });
+        for (const theme of ["light", "dark"]) {
+          await open(page, "feedback-states", "ru", theme);
+          const empty = page.locator('[data-family="empty-state"]').first();
+          assert.equal(await empty.getAttribute("data-layout"), "standalone");
+          const description = empty.locator("p");
+          assert.equal(
+            await description.evaluate((el) => getComputedStyle(el).fontWeight),
+            "400",
+          );
+          const error = page
+            .locator('[data-family="empty-state"][data-variant="error"]')
+            .first();
+          const colorMatches = await error.evaluate((section) => {
+            const probe = document.createElement("span");
+            probe.style.color = "var(--bc-feedback-error-text)";
+            section.append(probe);
+            const expected = getComputedStyle(probe).color;
+            probe.remove();
+            return (
+              getComputedStyle(section.querySelector("svg")).color === expected
+            );
+          });
+          assert.ok(colorMatches);
+          const retry = error.getByRole("button", { name: text.retry });
+          assert.equal(
+            await retry.getAttribute("data-size"),
+            width === 390 ? "l" : "m",
+          );
+          assert.equal(await retry.locator("svg").count(), 0);
+          assert.ok(
+            (await retry.boundingBox()).height >= (width === 390 ? 48 : 40),
+          );
+        }
+      }
       assert.deepEqual(errors, []);
     } finally {
       await page.close();
