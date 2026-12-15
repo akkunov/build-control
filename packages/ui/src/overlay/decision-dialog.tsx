@@ -59,7 +59,8 @@ function DecisionSurface(props: DecisionProps) {
   const primary = useRef<HTMLButtonElement>(null);
   const pending = props.status === "pending";
   const isConfirmation = props.family === "confirmation";
-  const destructive = props.variant === "reject" || props.variant === "destructive";
+  const destructive =
+    props.variant === "reject" || props.variant === "destructive";
   const density = props.density ?? "desktop";
   const formId = id + "-form";
   const titleId = id + "-title";

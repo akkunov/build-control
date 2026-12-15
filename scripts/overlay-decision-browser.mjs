@@ -16,7 +16,14 @@ const fixture = "/src/overlay-decision.fixture.tsx";
 const route = "/decision-fixture";
 const catalogs = { ru, ky };
 const densities = ["desktop", "mobile"];
-const variants = ["approve", "reject", "info", "warning", "destructive", "error"];
+const variants = [
+  "approve",
+  "reject",
+  "info",
+  "warning",
+  "destructive",
+  "error",
+];
 const artifacts = resolve(
   process.env.BC_DECISION_ARTIFACTS ?? ".foundation-cache/dev-02-4-decision",
 );
@@ -139,40 +146,65 @@ test(
                   errors.push(message.text());
               });
               try {
-                const query = new URLSearchParams({ lang: language, theme, density });
+                const query = new URLSearchParams({
+                  lang: language,
+                  theme,
+                  density,
+                });
                 const response = await page.goto(origin + route + "?" + query);
                 assert.ok(response?.ok());
                 await page.waitForFunction(() => {
-                  const node = document.querySelector('[data-testid="fixture-ready"]');
+                  const node = document.querySelector(
+                    '[data-testid="fixture-ready"]',
+                  );
                   return node?.textContent === "true";
                 });
                 await page.evaluate(() => document.fonts.ready);
                 await page.addScriptTag({ path: axePath });
                 const text = catalogs[language].overlay;
                 for (const variant of variants) {
-                  const confirmation = variant === "approve" || variant === "reject";
+                  const confirmation =
+                    variant === "approve" || variant === "reject";
                   const dual = confirmation || variant === "destructive";
                   const [titleKey, actionKey] = keys[variant];
                   const trigger = page.getByTestId("open-" + variant);
-                  const modal = page.getByRole(confirmation ? "dialog" : "alertdialog", { name: text[titleKey] });
-                  const layout = page.locator("[data-decision-variant=" + variant + "]");
-                  const action = modal.getByRole("button", { name: text[actionKey] });
+                  const modal = page.getByRole(
+                    confirmation ? "dialog" : "alertdialog",
+                    { name: text[titleKey] },
+                  );
+                  const layout = page.locator(
+                    "[data-decision-variant=" + variant + "]",
+                  );
+                  const action = modal.getByRole("button", {
+                    name: text[actionKey],
+                  });
                   const safe = dual
                     ? modal.getByRole("button", { name: text.cancel })
                     : action;
                   await trigger.click();
                   await modal.waitFor();
-                  assert.ok(await safe.evaluate((node) => node === document.activeElement));
+                  assert.ok(
+                    await safe.evaluate(
+                      (node) => node === document.activeElement,
+                    ),
+                  );
                   assert.ok(await modal.getAttribute("aria-describedby"));
                   const box = await layout.boundingBox();
                   assert.ok(box);
-                  const sourceWidth = density === "mobile" ? 358 : confirmation ? 480 : 440;
+                  const sourceWidth =
+                    density === "mobile" ? 358 : confirmation ? 480 : 440;
                   assert.equal(box.width, Math.min(sourceWidth, width - 32));
                   assert.ok(box.x >= 0 && box.x + box.width <= width);
-                  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+                  assert.ok(
+                    await page.evaluate(
+                      () => document.documentElement.scrollWidth <= innerWidth,
+                    ),
+                  );
                   assert.deepEqual(await axeViolations(page), []);
                   if (width === 1440) {
-                    const filename = [language, theme, density, variant].join("-");
+                    const filename = [language, theme, density, variant].join(
+                      "-",
+                    );
                     await page.mouse.move(0, 0);
                     await layout.screenshot({
                       path: resolve(artifacts, filename + ".png"),
@@ -184,7 +216,9 @@ test(
                   if (variant === "reject") {
                     await action.click();
                     assert.equal(await count(page), before);
-                    const input = modal.getByRole("textbox", { name: text.reason });
+                    const input = modal.getByRole("textbox", {
+                      name: text.reason,
+                    });
                     await input.fill("QA");
                   }
                   await page.mouse.click(2, 2);
@@ -192,11 +226,20 @@ test(
                   assert.equal(await count(page), before);
                   await action.click();
                   assert.equal(await count(page), before + 1);
-                  assert.equal(await layout.getAttribute("data-decision-status"), "pending");
-                  const pending = modal.getByRole("button", { name: text.loading });
+                  assert.equal(
+                    await layout.getAttribute("data-decision-status"),
+                    "pending",
+                  );
+                  const pending = modal.getByRole("button", {
+                    name: text.loading,
+                  });
                   assert.ok(await pending.isDisabled());
                   if (dual)
-                    assert.ok(await modal.getByRole("button", { name: text.cancel }).isDisabled());
+                    assert.ok(
+                      await modal
+                        .getByRole("button", { name: text.cancel })
+                        .isDisabled(),
+                    );
                   if (variant === "reject")
                     assert.ok(await modal.getByRole("textbox").isDisabled());
                   await page.keyboard.press("Escape");
@@ -204,24 +247,50 @@ test(
                   await pending.evaluate((node) => node.click());
                   assert.equal(await modal.count(), 1);
                   assert.equal(await count(page), before + 1);
-                  await page.evaluate(() => document.dispatchEvent(new Event("fixture-fail")));
+                  await page.evaluate(() =>
+                    document.dispatchEvent(new Event("fixture-fail")),
+                  );
                   await modal.getByRole("alert").waitFor();
-                  assert.equal(await layout.getAttribute("data-decision-status"), "error");
+                  assert.equal(
+                    await layout.getAttribute("data-decision-status"),
+                    "error",
+                  );
                   if (variant === "reject")
-                    assert.equal(await modal.getByRole("textbox").inputValue(), "QA");
+                    assert.equal(
+                      await modal.getByRole("textbox").inputValue(),
+                      "QA",
+                    );
                   await action.click();
                   assert.equal(await count(page), before + 2);
-                  await page.evaluate(() => document.dispatchEvent(new Event("fixture-complete")));
+                  await page.evaluate(() =>
+                    document.dispatchEvent(new Event("fixture-complete")),
+                  );
                   await modal.waitFor({ state: "hidden" });
-                  assert.ok(await trigger.evaluate((node) => node === document.activeElement));
-                  assert.equal(await page.evaluate(() => document.documentElement.style.overflowY), "");
+                  assert.ok(
+                    await trigger.evaluate(
+                      (node) => node === document.activeElement,
+                    ),
+                  );
+                  assert.equal(
+                    await page.evaluate(
+                      () => document.documentElement.style.overflowY,
+                    ),
+                    "",
+                  );
                   await trigger.click();
                   await modal.waitFor();
-                  if (dual) await modal.getByRole("button", { name: text.cancel }).click();
+                  if (dual)
+                    await modal
+                      .getByRole("button", { name: text.cancel })
+                      .click();
                   else await page.keyboard.press("Escape");
                   await modal.waitFor({ state: "hidden" });
                   assert.equal(await count(page), before + 2);
-                  assert.ok(await trigger.evaluate((node) => node === document.activeElement));
+                  assert.ok(
+                    await trigger.evaluate(
+                      (node) => node === document.activeElement,
+                    ),
+                  );
                 }
                 assert.deepEqual(errors, []);
               } finally {
