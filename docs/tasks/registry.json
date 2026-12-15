@@ -121,7 +121,7 @@
         "AT-48"
       ],
       "deliverable": "Dialog, drawer, popover, toast, skeleton, errors",
-      "gate": "Focus trap/restore, escape, no overflow, theme; Source Preflight owner-approved 15.12.2026 PASS_SCOPED_WITH_LIMITATIONS (196 NEW, 16 Error State regression, 16 reuse: 8 Loading + 8 Empty State, 4 finance excluded, 236 deferred; 212/212 PNG); DEV-02.4.1 native spike with limitations; document stack/scroll lock implemented, local isolated Chromium 13/13 assertions; full foundation lifecycle and CI pending; parent remains TODO until full implementation",
+      "gate": "Focus trap/restore, escape, no overflow, theme; Source Preflight owner-approved 15.12.2026 PASS_SCOPED_WITH_LIMITATIONS (196 NEW, 16 Error State regression, 16 reuse: 8 Loading + 8 Empty State, 4 finance excluded, 236 deferred; 212/212 PNG); DEV-02.4.1 IN_PROGRESS: native spike with limitations; document stack/scroll lock implemented, previous Foundation CI #119/#120 success; native modal lifecycle/focus/dismissal and descendant cleanup implemented, local isolated Chromium 6/6 tests PASS; React integration, host, Backdrop and full gate/CI pending; parent remains TODO until full implementation",
       "status": "TODO"
     },
     {
