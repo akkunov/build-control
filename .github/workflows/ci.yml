@@ -140,3 +140,17 @@ jobs:
             ${{ runner.temp }}/dev-02-4-decision/*.png
           if-no-files-found: error
           retention-days: 30
+      - name: Test Drawer Bottom Sheet and Popover lifecycle and accessibility
+        env:
+          BC_ADVANCED_ARTIFACTS: ${{ runner.temp }}/dev-02-4-advanced
+        run: pnpm test:overlay:advanced
+      - name: Verify 80 localized Advanced Overlay screenshots
+        run: test "$(find "$RUNNER_TEMP/dev-02-4-advanced" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 80
+      - name: Preserve Package B visual evidence
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: overlay-package-b-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev-02-4-advanced/*.png
+          if-no-files-found: error
+          retention-days: 30

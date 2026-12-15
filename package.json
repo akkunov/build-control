@@ -33,6 +33,7 @@
     "test:overlay:chrome": "node --test scripts/overlay-chrome-browser.mjs",
     "test:overlay:dialog": "node --test scripts/dialog-browser.mjs",
     "test:overlay:decision": "node --test scripts/overlay-decision-browser.mjs",
+    "test:overlay:advanced": "node --test scripts/overlay-advanced-browser.mjs",
     "tokens:generate": "node packages/design-tokens/generate.mjs",
     "tokens:check": "node packages/design-tokens/generate.mjs --check",
     "test:tokens": "pnpm tokens:check && node --test packages/design-tokens/test.mjs",

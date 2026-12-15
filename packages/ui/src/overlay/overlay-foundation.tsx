@@ -41,6 +41,10 @@ export type OverlaySurfaceProps = AccessibleName &
 // Child layout effects can run before parent effects on initial mount.
 const ParentReady = createContext(true);
 
+export function useOverlayParentReady() {
+  return useContext(ParentReady);
+}
+
 export function OverlaySurface(props: OverlaySurfaceProps) {
   const {
     open,

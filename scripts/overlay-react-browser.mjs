@@ -43,8 +43,7 @@ before(async () => {
                 url.searchParams.get("theme") === "dark" ? "dark" : "light";
               const requestedPlacement = url.searchParams.get("placement");
               const placement =
-                requestedPlacement === "end" ||
-                requestedPlacement === "bottom"
+                requestedPlacement === "end" || requestedPlacement === "bottom"
                   ? requestedPlacement
                   : "center";
               const props = {
