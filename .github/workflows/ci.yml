@@ -94,5 +94,7 @@ jobs:
         run: pnpm test:overlay:document-state
       - name: Test native modal lifecycle and focus management in Chromium
         run: pnpm test:overlay:modal
+      - name: Test classic scrollbar compensation in headed Chromium
+        run: xvfb-run -a pnpm test:overlay:scroll-gutter
       - name: Test Overlay React hydration, StrictMode, scrim and accessibility
         run: pnpm test:overlay:react
