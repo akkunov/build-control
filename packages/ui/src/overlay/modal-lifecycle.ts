@@ -6,10 +6,7 @@ import {
 import { asHTMLElement, cycleTab, focusInitial, tryFocus } from "./focus";
 
 export type ModalDismissReason =
-  | "escape"
-  | "outside"
-  | "close-button"
-  | "programmatic";
+  "escape" | "outside" | "close-button" | "programmatic";
 
 type ModalOptions = {
   onOpenChange: (open: false, reason: ModalDismissReason) => void;
