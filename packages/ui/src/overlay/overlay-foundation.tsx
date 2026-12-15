@@ -33,6 +33,7 @@ export type OverlaySurfaceProps = AccessibleName &
     scrim?: "dimmed" | "transparent";
     children: ReactNode;
     hostContent?: ReactNode;
+    panelClassName?: string;
   };
 
 // The parent becomes ready only after entering the native top layer.
@@ -49,6 +50,7 @@ export function OverlaySurface(props: OverlaySurfaceProps) {
     scrim = "dimmed",
     children,
     hostContent,
+    panelClassName,
   } = props;
   const parentReady = useContext(ParentReady);
   const effectiveOpen = open && parentReady;
@@ -104,7 +106,11 @@ export function OverlaySurface(props: OverlaySurfaceProps) {
       data-overlay-scrim={scrim}
     >
       <ParentReady.Provider value={ready}>
-        <div className={styles.panel}>{children}</div>
+        <div
+          className={[styles.panel, panelClassName].filter(Boolean).join(" ")}
+        >
+          {children}
+        </div>
         <div className={styles.host} data-overlay-host="">
           {hostContent}
         </div>
