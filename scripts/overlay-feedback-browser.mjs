@@ -247,7 +247,8 @@ test(
                     const message = id && document.getElementById(id);
                     return (
                       message &&
-                      message.getAttribute("data-feedback-family") === "inline" &&
+                      message.getAttribute("data-feedback-family") ===
+                        "inline" &&
                       message.getAttribute("data-tone") === "error"
                     );
                   }),

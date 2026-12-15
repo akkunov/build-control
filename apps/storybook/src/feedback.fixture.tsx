@@ -69,9 +69,9 @@ export default function FeedbackFixture({
   const [announcement, setAnnouncement] = useState<FeedbackAnnouncement | null>(
     null,
   );
-  const [dismissedAlerts, setDismissedAlerts] = useState<readonly FeedbackTone[]>(
-    [],
-  );
+  const [dismissedAlerts, setDismissedAlerts] = useState<
+    readonly FeedbackTone[]
+  >([]);
   const [actionDisabled, setActionDisabled] = useState(false);
   const restore = useRef<HTMLButtonElement>(null);
   const fieldMessageId = useId();

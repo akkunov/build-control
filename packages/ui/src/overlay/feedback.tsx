@@ -33,11 +33,7 @@ type Message = {
 
 type TextMessage = Omit<Message, "tone"> & { tone: FeedbackTone };
 
-function FeedbackContent({
-  tone,
-  title,
-  description,
-}: Message) {
+function FeedbackContent({ tone, title, description }: Message) {
   return (
     <div className={styles.content}>
       <Icon icon={icons[tone]} decorative size={20} />
@@ -126,7 +122,11 @@ export function Toast({ open, dismissLabel, onDismiss, ...props }: ToastProps) {
       data-tone={props.tone}
       data-density={props.density ?? "desktop"}
     >
-      <FeedbackRow {...props} dismissLabel={dismissLabel} onDismiss={onDismiss} />
+      <FeedbackRow
+        {...props}
+        dismissLabel={dismissLabel}
+        onDismiss={onDismiss}
+      />
     </div>
   );
 }
@@ -152,7 +152,11 @@ export function Alert({
       data-tone={props.tone}
       data-density={props.density ?? "desktop"}
     >
-      <FeedbackRow {...props} dismissLabel={dismissLabel} onDismiss={onDismiss} />
+      <FeedbackRow
+        {...props}
+        dismissLabel={dismissLabel}
+        onDismiss={onDismiss}
+      />
       {action && (
         <div className={styles.actions}>
           <Button
