@@ -15,3 +15,7 @@ DS09_LIGHT(2).zip SHA-256 aa2080bb946bc5ad741a8506d5535c8c63bb9670e8be5474da6059
 ## Formatting checkpoint
 
 77bfad23ee68ca36fb1dd98ddfbe2e967f4f01b4: [CI #288 push](https://github.com/akkunov/build-control/actions/runs/49602311743), [CI #289 PR](https://github.com/akkunov/build-control/actions/runs/49602331123) both completed failure at Check formatting, identical three-file Prettier diffs. Applied all five exact hunks after checking old context and hunk line counts. No runtime or test assertion change. Subsequent gates NOT_RUN. New full CI and 136 candidate PNG pending; previous evidence and owner approvals preserved. No merge.
+
+## Local runtime and raster checkpoint
+
+Local Windows at 36278c9816a105ddb989a9c7ea03fca65735e8c9: Prisma 7.8.0 generation, Prettier and full typecheck PASS; Feedback browser 17/17, 0 failures/skips, 272 state/configuration combinations. ZIP 136/136 PNG decoded, exact commit and SHA-256. 68 KY pairs and 68 RU captures reviewed; 68/68 widths exact, all heights +1px, 68/68 RU sizes equal KY, 0 exact geometry/pixels. #290 success (48/48 success steps; active: none; failed: none); #291 in_progress (39/47 success steps; active: Test Drawer Bottom Sheet and Popover lifecycle and accessibility; failed: none). LOCAL_RUNTIME_PASS_VISUAL_REVIEWED_CI_PENDING, no owner acceptance. [Detailed QA](DEV-02.4.4-package-c-qa.md). Historical evidence and approvals retained. No merge.

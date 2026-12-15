@@ -8,7 +8,7 @@
 | --- | --- | ---: | --- |
 | A | Dialog 16, Confirmation 8, Alert Dialog 16 | 40 | ACCEPTED_WITH_DEVIATIONS |
 | B | Drawer 16, Bottom Sheet 12, Popover 12 | 40 | ACCEPTED_WITH_DEVIATIONS |
-| C | Feedback Message 16, Toast 20, Alert 16, Inline Feedback 16 | 68 | IN_PROGRESS — source refinement, runtime/visual QA pending |
+| C | Feedback Message 16, Toast 20, Alert 16, Inline Feedback 16 | 68 | LOCAL_RUNTIME_PASS_VISUAL_REVIEWED_CI_PENDING |
 | D | Skeleton 16, Error State regression 16, Loading reuse 8, Empty State reuse 8 | 48 | TODO |
 | E | Backdrop 8, consolidated DEV-02.4 audit and DEV-02.5 DS release | 8 + release gate | TODO |
 
@@ -41,3 +41,7 @@ Package B source follow-up: original DS07_02 archives restored, 48/48 PNG verifi
 15.12.2026. Package B accepted by owner. Date locale verification remains mandatory before production. Package C authorized; 68 unique source roots mapped, shared semantic feedback candidate and browser matrix added. Raw DS09 PNG unavailable in current session; no source raster or runtime PASS for new candidate. [DEV-02.4.4](DEV-02.4.4.md). No merge.
 
 Package C source follow-up: original DS09 ZIPs verified 100/100 PNG, 68 active C and 32 D references. Source-refined four families, explicit controlled dismiss, field association and focus fallback fixture tests. CI #284/#285 success; #286/#287 formatting failure, corrections incorporated. New CI and 68-pair visual review pending. No Package D yet.
+
+## Package C local QA checkpoint
+
+15.12.2026. Local Windows at 36278c9816a105ddb989a9c7ea03fca65735e8c9: Prisma 7.8.0 generation, Prettier and full typecheck PASS; Feedback browser 17/17, 0 failures/skips, 272 state/configuration combinations. ZIP 136/136 PNG decoded, exact commit and SHA-256. 68 KY pairs and 68 RU captures reviewed; 68/68 widths exact, all heights +1px, 68/68 RU sizes equal KY, 0 exact geometry/pixels. #290 success (48/48 success steps; active: none; failed: none); #291 in_progress (39/47 success steps; active: Test Drawer Bottom Sheet and Popover lifecycle and accessibility; failed: none). LOCAL_RUNTIME_PASS_VISUAL_REVIEWED_CI_PENDING, no owner acceptance. See [QA report](../reviews/DEV-02.4.4-package-c-qa.md). Mandatory full CI and owner gate before Package D; date localization gate unchanged.
