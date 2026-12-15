@@ -8,9 +8,8 @@ const source = await readFile(
   new URL("../packages/ui/src/overlay/document-state.ts", import.meta.url),
   "utf8",
 );
-const moduleUrl =
-  "data:text/javascript;base64," +
-  Buffer.from(stripTypeScriptTypes(source)).toString("base64");
+const encoded = Buffer.from(stripTypeScriptTypes(source)).toString("base64");
+const moduleUrl = "data:text/javascript;base64," + encoded;
 
 test("document stack and nested scroll lock in Chromium", async () => {
   const browser = await chromium.launch({
@@ -25,8 +24,8 @@ test("document stack and nested scroll lock in Chromium", async () => {
       '<html style="overflow-x: auto !important; overflow-y: scroll; padding-right: 7px"><body><div style="height:3000px"></div><iframe></iframe></body></html>',
     );
     const checks = await page.evaluate(async (url) => {
-      const { registerOverlay, isTopOverlay, acquireScrollLock } =
-        await import(url);
+      const overlay = await import(url);
+      const { registerOverlay, isTopOverlay, acquireScrollLock } = overlay;
       const a = Symbol();
       const b = Symbol();
       const c = Symbol();
@@ -35,11 +34,11 @@ test("document stack and nested scroll lock in Chromium", async () => {
       const releaseA = registerOverlay(document, a);
       results.firstTop = isTopOverlay(document, a);
       const releaseB = registerOverlay(document, b);
-      results.nestedTop =
-        isTopOverlay(document, b) && !isTopOverlay(document, a);
+      const topB = isTopOverlay(document, b);
+      results.nestedTop = topB && !isTopOverlay(document, a);
       const releaseC = registerOverlay(other, c);
-      results.documentIsolation =
-        isTopOverlay(other, c) && isTopOverlay(document, b);
+      const topC = isTopOverlay(other, c);
+      results.documentIsolation = topC && isTopOverlay(document, b);
       try {
         registerOverlay(document, b);
         results.duplicateRejected = false;
@@ -65,8 +64,8 @@ test("document stack and nested scroll lock in Chromium", async () => {
       const original = JSON.stringify(snapshot());
       const releaseFirst = acquireScrollLock(document);
       const releaseSecond = acquireScrollLock(document);
-      results.locked =
-        style.overflowY === "hidden" && style.overflowX === "hidden";
+      const hiddenY = style.overflowY === "hidden";
+      results.locked = hiddenY && style.overflowX === "hidden";
       releaseFirst();
       releaseFirst();
       results.refcount = style.overflowY === "hidden";
