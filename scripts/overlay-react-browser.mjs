@@ -1,0 +1,302 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { after, before, test } from "node:test";
+import { chromium } from "playwright";
+import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
+import { catalog as ky } from "../packages/i18n/src/dictionaries/ky.ts";
+import { freeLoopbackPort } from "./process.mjs";
+
+const stories = fileURLToPath(new URL("../apps/storybook/", import.meta.url));
+const require = createRequire(resolve(stories, "package.json"));
+const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+const fixturePath = "/src/overlay-foundation.fixture.tsx";
+const route = "/overlay-foundation-ssr";
+const catalogs = { ru, ky };
+let browser;
+let server;
+let origin;
+
+before(async () => {
+  const { createServer } = await import(
+    pathToFileURL(require.resolve("vite")).href
+  );
+  const { createElement, StrictMode } = require("react");
+  const { renderToString } = require("react-dom/server");
+  const port = await freeLoopbackPort();
+  origin = "http://127.0.0.1:" + port;
+  server = await createServer({
+    root: stories,
+    configFile: false,
+    server: { host: "127.0.0.1", port, strictPort: true },
+    plugins: [
+      {
+        name: "overlay-foundation-ssr",
+        configureServer(instance) {
+          instance.middlewares.use(route, async (request, response, next) => {
+            try {
+              const url = new URL(request.url, origin);
+              const language = url.searchParams.get("lang") === "ky" ? "ky" : "ru";
+              const theme = url.searchParams.get("theme") === "dark" ? "dark" : "light";
+              const props = {
+                language,
+                initialOpen: url.searchParams.get("initial") === "1",
+              };
+              const { default: Fixture } = await instance.ssrLoadModule(fixturePath);
+              const element = createElement(
+                StrictMode,
+                null,
+                createElement(Fixture, props),
+              );
+              const markup = renderToString(element);
+              const script =
+                'import {createElement,StrictMode} from "react";' +
+                'import {hydrateRoot} from "react-dom/client";' +
+                'import Fixture from "' +
+                fixturePath +
+                '";hydrateRoot(document.getElementById("root"),' +
+                "createElement(StrictMode,null,createElement(Fixture," +
+                JSON.stringify(props) +
+                ")));";
+              const html =
+                '<!doctype html><html lang="' +
+                language +
+                '-KG" data-theme="' +
+                theme +
+                '"><head><title>Overlay Foundation</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><style>html,body{margin:0}</style></head><body><div id="root">' +
+                markup +
+                '</div><script type="module">' +
+                script +
+                "</script></body></html>";
+              response.setHeader("Content-Type", "text/html; charset=utf-8");
+              response.end(await instance.transformIndexHtml(route, html));
+            } catch (error) {
+              next(error);
+            }
+          });
+        },
+      },
+    ],
+  });
+  await server.listen();
+  browser = await chromium.launch({
+    channel: process.env.BC_BROWSER_CHANNEL,
+    executablePath: process.env.BC_BROWSER_EXECUTABLE_PATH,
+  });
+});
+
+after(async () => {
+  try {
+    await browser?.close();
+  } finally {
+    await server?.close();
+  }
+});
+
+async function loadFixture(page, language, theme, initial = false) {
+  const response = await page.goto(
+    origin +
+      route +
+      "?lang=" +
+      language +
+      "&theme=" +
+      theme +
+      "&initial=" +
+      Number(initial),
+  );
+  assert.ok(response?.ok());
+  const markup = await response.text();
+  assert.match(markup, /<dialog\b/);
+  assert.doesNotMatch(markup, /<dialog\b[^>]*\sopen(?:=|\s|>)/);
+  await page.waitForFunction(() => {
+    const value = document.querySelector('[data-testid="effects"]')?.textContent;
+    return Number(value) >= 2;
+  });
+}
+
+function errorsOn(page) {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (["warning", "error"].includes(message.type())) errors.push(message.text());
+  });
+  return errors;
+}
+
+const active = (page) =>
+  page.evaluate(() => document.activeElement?.getAttribute("data-testid"));
+const overflow = (page) =>
+  page.evaluate(() => document.documentElement.style.overflowY);
+
+async function requests(page) {
+  const text = await page.getByTestId("requests").textContent();
+  return JSON.parse(text);
+}
+
+async function probePixel(page) {
+  const png = await page.screenshot({
+    clip: { x: 2, y: 2, width: 1, height: 1 },
+    scale: "css",
+  });
+  return page.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = "data:image/png;base64," + base64;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    return Array.from(context.getImageData(0, 0, 1, 1).data);
+  }, png.toString("base64"));
+}
+
+async function backdropPixel(dialog) {
+  return dialog.evaluate((element) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const context = canvas.getContext("2d");
+    context.fillStyle = getComputedStyle(element, "::backdrop").backgroundColor;
+    context.fillRect(0, 0, 1, 1);
+    return Array.from(context.getImageData(0, 0, 1, 1).data);
+  });
+}
+
+test(
+  "React StrictMode, hydration, focus, host and scrim in 20 combinations",
+  { timeout: 180000 },
+  async (t) => {
+    for (const language of ["ru", "ky"]) {
+      for (const theme of ["light", "dark"]) {
+        for (const width of [320, 390, 768, 1024, 1440]) {
+          await t.test(language + "/" + theme + "/" + width, async () => {
+            const page = await browser.newPage({
+              viewport: { width, height: 844 },
+              reducedMotion: "reduce",
+            });
+            const errors = errorsOn(page);
+            try {
+              await loadFixture(page, language, theme);
+              const text = catalogs[language].dataDisplay;
+              const outer = page.getByRole("dialog", { name: text.table });
+              const inner = page.getByRole("dialog", { name: text.filters });
+              await page.evaluate(() => {
+                const probe = document.createElement("div");
+                probe.setAttribute("aria-hidden", "true");
+                Object.assign(probe.style, {
+                  position: "fixed",
+                  inset: "0 auto auto 0",
+                  width: "8px",
+                  height: "8px",
+                  background: "white",
+                  pointerEvents: "none",
+                });
+                document.body.append(probe);
+              });
+              const baseline = await probePixel(page);
+              assert.deepEqual(baseline, [255, 255, 255, 255]);
+              await page.getByTestId("trigger").click();
+              await outer.waitFor();
+              assert.equal(await active(page), "host");
+              assert.equal(await overflow(page), "hidden");
+              const rgba = await backdropPixel(outer);
+              assert.equal(rgba[3], 143);
+              const dimmed = await probePixel(page);
+              const expected = [15, 23, 36].map((value) =>
+                Math.round(value * 0.56 + 255 * 0.44),
+              );
+              for (let channel = 0; channel < 3; channel += 1) {
+                assert.ok(Math.abs(dimmed[channel] - expected[channel]) <= 2);
+              }
+              const fits = await outer.evaluate((element) => {
+                const rect = element.getBoundingClientRect();
+                return (
+                  rect.left >= 0 &&
+                  rect.right <= innerWidth &&
+                  rect.top >= 0 &&
+                  rect.bottom <= innerHeight &&
+                  document.documentElement.scrollWidth <= innerWidth
+                );
+              });
+              assert.ok(fits);
+              await page.keyboard.press("Escape");
+              assert.equal(await outer.count(), 1);
+              assert.deepEqual(await requests(page), ["outer:escape"]);
+
+              await page.getByTestId("host").click();
+              await inner.waitFor();
+              assert.equal(await page.locator("dialog[open]").count(), 2);
+              await page.keyboard.press("Escape");
+              await inner.waitFor({ state: "hidden" });
+              assert.equal(await active(page), "host");
+              assert.equal(await overflow(page), "hidden");
+              assert.equal(await page.locator("dialog[open]").count(), 1);
+
+              await page.getByTestId("scrim").click();
+              assert.equal((await backdropPixel(outer))[3], 0);
+              assert.deepEqual(await probePixel(page), baseline);
+              await page.addScriptTag({ path: axePath });
+              const violations = await page.evaluate(async () => {
+                const result = await window.axe.run(document, {
+                  runOnly: {
+                    type: "tag",
+                    values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+                  },
+                });
+                return result.violations.map((item) => item.id);
+              });
+              assert.deepEqual(violations, []);
+              await page.getByTestId("allow").click();
+              await page.keyboard.press("Escape");
+              await outer.waitFor({ state: "hidden" });
+              assert.equal(await active(page), "trigger");
+              assert.equal(await overflow(page), "");
+              assert.deepEqual(await requests(page), [
+                "outer:escape",
+                "inner:escape",
+                "outer:escape",
+              ]);
+              assert.deepEqual(errors, []);
+            } finally {
+              await page.close();
+            }
+          });
+        }
+      }
+    }
+  },
+);
+
+test("initial nested SSR, ancestor close and React unmount cleanup", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = errorsOn(page);
+  try {
+    await loadFixture(page, "ru", "light", true);
+    await page.locator("dialog[open]").nth(1).waitFor();
+    assert.equal(await page.locator("dialog[open]").count(), 2);
+    assert.deepEqual(await requests(page), []);
+    await page.getByTestId("close-parent").click();
+    await page.locator("dialog[open]").first().waitFor({ state: "hidden" });
+    assert.equal(await overflow(page), "");
+    assert.equal(await active(page), "trigger");
+    assert.deepEqual(await requests(page), ["inner:programmatic"]);
+    await page.getByTestId("trigger").click();
+    await page.locator("dialog[open]").waitFor();
+    assert.equal(await page.locator("dialog[open]").count(), 1);
+    await page.getByTestId("unmount").click();
+    await page.locator("dialog").first().waitFor({ state: "detached" });
+    assert.equal(await overflow(page), "");
+    assert.equal(await active(page), "trigger");
+    await page.getByTestId("trigger").click();
+    await page.locator("dialog[open]").waitFor();
+    await page.getByTestId("close").click();
+    await page.locator("dialog[open]").first().waitFor({ state: "hidden" });
+    assert.equal(await overflow(page), "");
+    assert.equal(await active(page), "trigger");
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
