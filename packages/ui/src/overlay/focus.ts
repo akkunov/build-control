@@ -30,12 +30,8 @@ export function tryFocus(
 
 function namedRadio(element: HTMLElement): element is HTMLInputElement {
   const view = element.ownerDocument.defaultView;
-  return Boolean(
-    view &&
-      element instanceof view.HTMLInputElement &&
-      element.type === "radio" &&
-      element.name,
-  );
+  if (!view || !(element instanceof view.HTMLInputElement)) return false;
+  return element.type === "radio" && element.name !== "";
 }
 
 export function tabStops(dialog: HTMLDialogElement): HTMLElement[] {
@@ -48,15 +44,11 @@ export function tabStops(dialog: HTMLDialogElement): HTMLElement[] {
     });
   const stops = candidates.filter((element) => {
     if (!namedRadio(element)) return true;
-    const group = candidates.filter(
-      (candidate) =>
-        namedRadio(candidate) &&
-        candidate.name === element.name &&
-        candidate.form === element.form,
-    );
-    const checked = group.find(
-      (candidate) => namedRadio(candidate) && candidate.checked,
-    );
+    const group = candidates.filter((radio) => {
+      if (!namedRadio(radio)) return false;
+      return radio.name === element.name && radio.form === element.form;
+    });
+    const checked = group.find((radio) => namedRadio(radio) && radio.checked);
     return element === (checked ?? group[0]);
   });
   // Positive tabindex precedes natural DOM order; stable sort preserves ties.
@@ -92,11 +84,11 @@ export function cycleTab(dialog: HTMLDialogElement, backwards: boolean): void {
   }
   const current = asHTMLElement(document.activeElement, document);
   const index = current ? stops.indexOf(current) : -1;
-  const start = backwards
-    ? index < 0
-      ? stops.length - 1
-      : (index + stops.length - 1) % stops.length
-    : (index + 1) % stops.length;
+  let start = (index + 1) % stops.length;
+  if (backwards) {
+    const previous = index < 0 ? stops.length - 1 : index - 1;
+    start = (previous + stops.length) % stops.length;
+  }
   for (let step = 0; step < stops.length; step += 1) {
     const offset = backwards ? -step : step;
     const next = (start + offset + stops.length) % stops.length;
