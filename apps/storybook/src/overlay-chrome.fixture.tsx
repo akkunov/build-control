@@ -30,12 +30,7 @@ const translations = {
 };
 
 const densities: readonly Density[] = ["desktop", "mobile"];
-const footerStates = [
-  "default",
-  "loading",
-  "destructive",
-  "single",
-] as const;
+const footerStates = ["default", "loading", "destructive", "single"] as const;
 
 export default function OverlayChromeFixture({
   language,
@@ -74,10 +69,7 @@ export default function OverlayChromeFixture({
           {[true, false].map((close) => {
             const state = close ? "default" : "no-close";
             return (
-              <div
-                key={state}
-                data-testid={density + "-header-" + state}
-              >
+              <div key={state} data-testid={density + "-header-" + state}>
                 <OverlayHeader
                   density={density}
                   title={text.title}
@@ -106,10 +98,7 @@ export default function OverlayChromeFixture({
                   ? text.acknowledge
                   : text.save;
             return (
-              <div
-                key={state}
-                data-testid={density + "-footer-" + state}
-              >
+              <div key={state} data-testid={density + "-footer-" + state}>
                 <OverlayFooter
                   density={density}
                   loading={loading}
