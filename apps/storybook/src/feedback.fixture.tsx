@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { getTranslator } from "@build-control/i18n/messages";
-import { Button, type Density } from "@build-control/ui";
+import { Button, Input, type Density } from "@build-control/ui";
 import {
   Alert,
   FeedbackAnnouncer,
@@ -47,6 +47,8 @@ async function labels(language: "ru" | "ky") {
     messages,
     close: await t("close"),
     retry: await t("retry"),
+    check: await t("feedbackCheck"),
+    field: await t("objectName"),
     show: await t("feedbackShow"),
   };
 }
@@ -64,8 +66,15 @@ export default function FeedbackFixture({
   const [ready, setReady] = useState(false);
   const [dismissed, setDismissed] = useState<readonly ToastTone[]>([]);
   const [actions, setActions] = useState(0);
-  const [announcement, setAnnouncement] =
-    useState<FeedbackAnnouncement | null>(null);
+  const [announcement, setAnnouncement] = useState<FeedbackAnnouncement | null>(
+    null,
+  );
+  const [dismissedAlerts, setDismissedAlerts] = useState<readonly FeedbackTone[]>(
+    [],
+  );
+  const [actionDisabled, setActionDisabled] = useState(false);
+  const restore = useRef<HTMLButtonElement>(null);
+  const fieldMessageId = useId();
 
   useEffect(() => setReady(true), []);
 
@@ -99,6 +108,7 @@ export default function FeedbackFixture({
         {tones.map((tone) => (
           <Button
             key={tone}
+            ref={tone === "success" ? restore : undefined}
             data-testid={"announce-" + tone}
             onClick={() => announce(tone)}
           >
@@ -123,6 +133,7 @@ export default function FeedbackFixture({
           open={!dismissed.includes(tone)}
           dismissLabel={text.close}
           onDismiss={() => {
+            restore.current?.focus({ preventScroll: true });
             setDismissed((items) => [...items, tone]);
           }}
         />
@@ -133,22 +144,40 @@ export default function FeedbackFixture({
           tone={tone}
           density={density}
           {...text.messages[tone]}
+          open={!dismissedAlerts.includes(tone)}
+          dismissLabel={text.close}
+          onDismiss={() => {
+            restore.current?.focus({ preventScroll: true });
+            setDismissedAlerts((items) => [...items, tone]);
+          }}
           {...(tone === "error" || tone === "warning"
             ? {
                 action: {
-                  label: text.retry,
-                  onClick: () => setActions((n) => n + 1),
+                  label: tone === "warning" ? text.check : text.retry,
+                  disabled: actionDisabled,
+                  onClick: () => {
+                    setActions((n) => n + 1);
+                    setActionDisabled(true);
+                  },
                 },
               }
             : {})}
         />
       ))}
+      <Input
+        data-testid="described-field"
+        label={text.field}
+        density={density}
+        aria-describedby={fieldMessageId}
+        aria-invalid="true"
+      />
       {tones.map((tone) => (
         <InlineFeedback
           key={tone}
           tone={tone}
           density={density}
-          text={text.messages[tone].title}
+          {...(tone === "error" ? { id: fieldMessageId } : {})}
+          text={text.messages[tone].description}
         />
       ))}
     </main>

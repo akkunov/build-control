@@ -62,6 +62,8 @@
 }
 
 .copy {
+  display: grid;
+  gap: var(--bc-space-4);
   min-inline-size: 0;
 }
 
@@ -77,10 +79,6 @@
   background: var(--feedback-bg);
 }
 
-.surface .content {
-  gap: var(--bc-space-12);
-}
-
 .surface[data-feedback-family="toast"] {
   max-inline-size: 480px;
 }
@@ -93,29 +91,25 @@
   max-inline-size: 358px;
 }
 
-.toastRow {
+.surfaceRow {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--bc-space-12);
   min-inline-size: 0;
 }
 
-.toastRow > .content {
+.surfaceRow > .content {
   flex: 1;
 }
 
-.toastRow > button {
+.surfaceRow > button {
   flex-shrink: 0;
 }
 
 .actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   min-inline-size: 0;
-}
-
-.surface[data-density="mobile"] .actions > button {
-  inline-size: 100%;
 }
 
 .srOnly {

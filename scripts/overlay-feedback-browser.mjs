@@ -169,6 +169,16 @@ test(
                     assert.equal(box.width, Math.min(max, width - 32));
                     assert.ok(box.x >= 0 && box.x + box.width <= width);
                     assert.ok(box.height > 0);
+                    if (family === "toast" || family === "alert") {
+                      const close = layout.getByRole("button", {
+                        name: catalogs[language].overlay.close,
+                      });
+                      const closeBox = await close.boundingBox();
+                      const size = density === "mobile" ? 48 : 40;
+                      assert.ok(closeBox);
+                      assert.equal(closeBox.width, size);
+                      assert.equal(closeBox.height, size);
+                    }
                     if (width === 1440) {
                       const filename = [
                         language,
@@ -220,16 +230,51 @@ test(
                   })
                   .click();
                 assert.equal(await offline.count(), 0);
+                assert.ok(
+                  await announce.evaluate(
+                    (element) => element === document.activeElement,
+                  ),
+                );
                 assert.equal(
                   await page.locator('[data-feedback-family="toast"]').count(),
                   4,
                 );
-                await page
-                  .locator('[data-feedback-family="alert"][data-tone="error"]')
+                const field = page.getByTestId("described-field");
+                assert.equal(await field.getAttribute("aria-invalid"), "true");
+                assert.ok(
+                  await field.evaluate((element) => {
+                    const id = element.getAttribute("aria-describedby");
+                    const message = id && document.getElementById(id);
+                    return (
+                      message &&
+                      message.getAttribute("data-feedback-family") === "inline" &&
+                      message.getAttribute("data-tone") === "error"
+                    );
+                  }),
+                );
+                const errorAlert = page.locator(
+                  '[data-feedback-family="alert"][data-tone="error"]',
+                );
+                const retry = errorAlert.getByRole("button", {
+                  name: catalogs[language].overlay.retry,
+                });
+                await retry.click();
+                assert.ok(await retry.isDisabled());
+                await errorAlert
                   .getByRole("button", {
-                    name: catalogs[language].overlay.retry,
+                    name: catalogs[language].overlay.close,
                   })
                   .click();
+                assert.equal(await errorAlert.count(), 0);
+                assert.equal(
+                  await page.locator('[data-feedback-family="alert"]').count(),
+                  3,
+                );
+                assert.ok(
+                  await announce.evaluate(
+                    (element) => element === document.activeElement,
+                  ),
+                );
                 assert.equal(
                   await page.getByTestId("actions").textContent(),
                   "1",

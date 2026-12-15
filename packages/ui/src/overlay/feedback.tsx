@@ -1,11 +1,11 @@
 "use client";
 
 import { Button, IconButton } from "../controls/button";
-import { bodyType, type Density } from "../controls/field";
+import type { Density } from "../controls/field";
+import { icon_circle_alert } from "../control-icons.generated";
 import { Icon } from "../icon";
 import {
   icon_circle_check,
-  icon_circle_x,
   icon_info,
   icon_triangle_alert,
   icon_wifi_off,
@@ -20,7 +20,7 @@ const icons = {
   success: icon_circle_check,
   info: icon_info,
   warning: icon_triangle_alert,
-  error: icon_circle_x,
+  error: icon_circle_alert,
   offline: icon_wifi_off,
 } as const;
 
@@ -37,14 +37,13 @@ function FeedbackContent({
   tone,
   title,
   description,
-  density = "desktop",
 }: Message) {
   return (
     <div className={styles.content}>
       <Icon icon={icons[tone]} decorative size={20} />
       <div className={styles.copy}>
         <p className="bc-type-auth-body-emphasis">{title}</p>
-        {description && <p className={bodyType[density]}>{description}</p>}
+        {description && <p className="bc-type-auth-caption">{description}</p>}
       </div>
     </div>
   );
@@ -90,19 +89,35 @@ export function InlineFeedback({
   );
 }
 
-export type ToastProps = Message & {
+type Dismiss = {
   open: boolean;
   dismissLabel: string;
   onDismiss: () => void;
 };
 
-/** Controlled notification. No automatic dismissal, focus steal or modal lock. */
-export function Toast({
-  open,
+export type ToastProps = Message & Dismiss;
+
+function FeedbackRow({
   dismissLabel,
   onDismiss,
   ...props
-}: ToastProps) {
+}: Message & Omit<Dismiss, "open">) {
+  return (
+    <div className={styles.surfaceRow}>
+      <FeedbackContent {...props} />
+      <IconButton
+        icon={icon_x}
+        variant="secondary"
+        size={props.density === "mobile" ? "l" : "m"}
+        label={dismissLabel}
+        onClick={onDismiss}
+      />
+    </div>
+  );
+}
+
+/** Controlled notification. No automatic dismissal, focus steal or modal lock. */
+export function Toast({ open, dismissLabel, onDismiss, ...props }: ToastProps) {
   if (!open) return null;
   return (
     <div
@@ -111,26 +126,25 @@ export function Toast({
       data-tone={props.tone}
       data-density={props.density ?? "desktop"}
     >
-      <div className={styles.toastRow}>
-        <FeedbackContent {...props} />
-        <IconButton
-          icon={icon_x}
-          variant="ghost"
-          size={props.density === "mobile" ? "m" : "s"}
-          label={dismissLabel}
-          onClick={onDismiss}
-        />
-      </div>
+      <FeedbackRow {...props} dismissLabel={dismissLabel} onDismiss={onDismiss} />
     </div>
   );
 }
 
-export type AlertProps = TextMessage & {
-  action?: { label: string; onClick: () => void; disabled?: boolean };
-};
+export type AlertProps = TextMessage &
+  Dismiss & {
+    action?: { label: string; onClick: () => void; disabled?: boolean };
+  };
 
-/** In-flow persistent feedback, not an alertdialog or an automatic operation. */
-export function Alert({ action, ...props }: AlertProps) {
+/** Persistent controlled in-flow feedback, not an alertdialog. */
+export function Alert({
+  action,
+  open,
+  dismissLabel,
+  onDismiss,
+  ...props
+}: AlertProps) {
+  if (!open) return null;
   return (
     <div
       className={styles.surface}
@@ -138,7 +152,7 @@ export function Alert({ action, ...props }: AlertProps) {
       data-tone={props.tone}
       data-density={props.density ?? "desktop"}
     >
-      <FeedbackContent {...props} />
+      <FeedbackRow {...props} dismissLabel={dismissLabel} onDismiss={onDismiss} />
       {action && (
         <div className={styles.actions}>
           <Button
