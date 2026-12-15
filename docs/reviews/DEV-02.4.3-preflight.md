@@ -22,3 +22,7 @@ ba59ba4f7b9a3fb3e270e26fcb17543d70856edf: [#278 push](https://github.com/akkunov
 ## Formatting checkpoint
 
 6eea67c6e6efc2d1c7f4b667de2b8059143bc183: [#280 push](https://github.com/akkunov/build-control/actions/runs/49595217477) and [#281 PR](https://github.com/akkunov/build-control/actions/runs/49595236035) completed failure at Check formatting. Diagnostic glob now includes fixture. Both logs report identical diff in advanced-overlay.fixture.tsx and overlay-advanced-browser.mjs. Applied all six exact hunks with context and line-count verification; no runtime or test assertion changes. Later gates NOT_RUN, new CI pending. Package A acceptance and prior evidence retained. No merge.
+
+## Local runtime and raster checkpoint
+
+Local Windows at 1c50cc3: Prettier PASS, Modal 7/7, React 29/29, Advanced 19/19, total 55/55, no failed/skipped; full local typecheck FAIL (missing generated Prisma client TS2307 and consequent TS7006), CI Generate Prisma client and Check types passed in both jobs at observed snapshot. ZIP 80/80 PNG decoded and commit.txt exact. 40 KY pairs measured, 40 RU reviewed, 30/40 PNG widths exact, 10 Popover +1px; heights 24 -2px, 12 -1px, 4 Drawer Details -6px; 36/40 height within 2px; 0 exact geometry/pixels. #282 success (45/45 success steps; active: none; failed: none); #283 success (45/45 success steps; active: none; failed: none). READY_FOR_OWNER_REVIEW_WITH_DEVIATIONS, no acceptance. Original historical evidence unchanged. See [QA report](DEV-02.4.3-package-b-qa.md).
