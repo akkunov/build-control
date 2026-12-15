@@ -1,0 +1,27 @@
+# FAST-TRACK-01 — Batch Development
+
+15.12.2026. Owner approved accelerated batch route. Baseline a309cf2b96272fb7bc20501cb8aa579580a41099: Foundation CI #258/#259 success. DEV-TOOLING-01 PAUSED. This is a process decision, not component acceptance or merge authorization.
+
+## Batches
+
+| Package | Scope | Variants | Status |
+| --- | --- | ---: | --- |
+| A | Dialog 16, Confirmation 8, Alert Dialog 16 | 40 | IN_PROGRESS |
+| B | Drawer 16, Bottom Sheet 12, Popover 12 | 40 | TODO |
+| C | Feedback Message 16, Toast 20, Alert 16, Inline Feedback 16 | 68 | TODO |
+| D | Skeleton 16, Error State regression 16, Loading reuse 8, Empty State reuse 8 | 48 | TODO |
+| E | Backdrop 8, consolidated DEV-02.4 audit and DEV-02.5 DS release | 8 + release gate | TODO |
+
+Header/Footer 24 previously accepted with deviations, retained separately. Scope accounting: 24 + 40 + 40 + 68 + 16 + 8 = 196 NEW; 16 regression + 16 reuse = 228 total in scope. Four finance variants excluded; 236 deferred. Backdrop runtime foundation accepted, remaining source calibration included in E. Eight Menu Item references only as internal Popover composition, no expansion of public scope.
+
+## Package A source preflight
+
+Read-only source map docs/reviews/DEV-02.4-overlay-map.json reviewed on baseline. Root geometry (both themes): Confirmation Approve work 480x351 desktop, 358x451 mobile; Reject work 480x519 desktop, 358x619 mobile. Alert Dialog Info/Warning/Error 440x202 desktop, 358x214 mobile; Destructive 440x202 desktop, 358x270 mobile. Padding and gap 16, radius 12. Confirmation IDs 8:22220, 8:22299, 8:22351, 8:22430, 8:22530, 8:22609, 8:22661, 8:22740. Alert Dialog IDs 8:22854, 8:22872, 8:22890, 8:22917, 8:22935, 8:22953, 8:22971, 8:22998, 8:23052, 8:23070, 8:23088, 8:23115, 8:23133, 8:23151, 8:23169, 8:23196. Excluded Confirm payment IDs 8:22262, 8:22393, 8:22572, 8:22703. These are reference sizes, not hardcoded height requirements. Original PNG and descendant-level reference access pending. Do not fabricate visual PASS.
+
+Reuse OverlaySurface, OverlayHeader/Footer and existing controls. Controlled caller-owned state, role dialog/alertdialog as appropriate, accessible label and description, safe cancel initial focus for irreversible actions, pending guard on all actions and dismissal, explicit retry/error, no persistence or domain operations in UI. RU/KY, Light/Dark, desktop/mobile, 320 and 1440 browser checks. No financial content or effects. Preserve Dialog evidence, diagnose height discrepancy rather than add unexplained pixel compensation.
+
+## Execution and acceptance
+
+Keep existing workflow gates and exact package versions. Group implementation and targeted regression changes into coherent commits; avoid unnecessary remote intermediate pushes. Existing push and PR workflows remain unchanged, both required at batch acceptance. Where local formatter/build/test execution is unavailable, mark NOT_RUN and use CI evidence; never claim execution. Preserve raw evidence, source IDs, measurements and previous approvals. Minor visual differences require documented owner acceptance; functional, accessibility, safety and business invariants cannot be waived by this plan. No Figma writes, no dependency changes without review, no merge or deployment without explicit authorization.
+
+Independent preparation of DEV-04.1 IAM schema and auth ADR may use a separate branch based on accepted main. Do not merge or choose a provider/production session policy without owner approval. DEV-03.1 still depends on DEV-02.5; DEV-04.2 on DEV-04.1 and DEV-03.1. No parallel execution is claimed by this document.

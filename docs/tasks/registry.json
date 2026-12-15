@@ -121,7 +121,7 @@
         "AT-48"
       ],
       "deliverable": "Dialog, drawer, popover, toast, skeleton, errors",
-      "gate": "Focus trap/restore, escape, no overflow, theme; Source Preflight owner-approved 15.12.2026 PASS_SCOPED_WITH_LIMITATIONS (196 NEW, 16 Error State regression, 16 reuse: 8 Loading + 8 Empty State, 4 finance excluded, 236 deferred; 212/212 PNG); DEV-02.4.1 ACCEPTED on 65d6c4b (CI #178/#179 31/31 each, automated scope); DEV-02.4.2 IN_PROGRESS 64 active (Header/Footer 24 ACCEPTED_WITH_DEVIATIONS on c6b189b CI #226/#227 success, Dialog 16 IMPLEMENTED_PENDING_QA, Confirmation 8 TODO, Alert Dialog 16 TODO), 4 finance excluded; parent remains TODO until full implementation",
+      "gate": "Focus trap/restore, escape, no overflow, theme; Source Preflight owner-approved 15.12.2026 PASS_SCOPED_WITH_LIMITATIONS (196 NEW, 16 Error State regression, 16 reuse: 8 Loading + 8 Empty State, 4 finance excluded, 236 deferred; 212/212 PNG); DEV-02.4.1 ACCEPTED on 65d6c4b (CI #178/#179 31/31 each, automated scope); DEV-02.4.2 IN_PROGRESS 64 active (Header/Footer 24 ACCEPTED_WITH_DEVIATIONS on c6b189b CI #226/#227 success, Dialog 16 RUNTIME_PASS_VISUAL_PENDING, Confirmation 8 TODO, Alert Dialog 16 TODO), 4 finance excluded; a309cf2 Foundation CI #258/#259 success; FAST-TRACK-01 owner approved 15.12.2026 batch acceptance; parent remains TODO until full implementation",
       "status": "TODO"
     },
     {

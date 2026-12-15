@@ -21,6 +21,10 @@
 
 Последовательность основного потока DEV-00→01→02→03→04→05→06→07→08→09→10→11→12. DAG допускает независимую IAM/schema работу только после foundation; не нужно параллелить без ресурсов. Каждый функциональный срез содержит API, migration, permissions, UI, тесты и UX gate. DEV-12.1 финализирует интеграцию, а не откладывает весь UI до конца. No separate release for financial module. Figma prototype can be deferred; real E2E mandatory. Старые макеты сохранять, визуальные пробелы BRG/WH решать непосредственно перед соответствующим срезом. Дизайн только RU, приложение RU/KY.
 
+## FAST-TRACK-01 — Batch Development
+
+15.12.2026: владелец утвердил пакетный маршрут DEV-02.4–02.5 и независимую подготовку DEV-04.1. Идентификаторы и зависимости реестра сохраняются; меняется гранулярность реализации и приёмки, не состав обязательных gates. [Пакеты и правила](specifications/FAST-TRACK-01.md). DEV-TOOLING-01 PAUSED.
+
 ## UX and data gates
 DIR: overview/project/matrix/brigades/exceptions/inventory/reporting/roles/audit. ENG: scoped projects, assignments, submissions/acceptance, defects, material requests & consumption. BRG: own tasks, reports, materials, tools; mobile-first. WH: simple catalog, stock, transfers/returns, equipment, count; only scoped warehouses. Auth common. No payroll/debt/payment/tariff. Existing DIR-10/13 and ACC remain reference-only. No Telegram requirement P0 (internal notification registry first).
 
