@@ -1,0 +1,8 @@
+# DEV-02.4.3 — Package B preflight / edge placement checkpoint
+
+Status: IN_PROGRESS, 15.12.2026. Base f04a5e0ff905c1c906dc91cc391c4355cdaca10f (final Package A QA; CI #274 in_progress, #275 in_progress). Owner accepted Package A 40/40 WITH_DEVIATIONS at verified evidence 11f95a2, approved Package B and prohibited merge.
+
+- Source map checked 40 unique IDs, 16/12/12 families, all 16 padding/gap and 12 radius, 40 root widths/heights documented in [spec](../specifications/DEV-02.4.3.md). Existing REV-01 evidence preserved. Current original DS07_02 ZIPs unavailable; raw PNG gate NOT_RUN in this session. No source mutation.
+- Foundation opt-in placement uses existing native modal and viewport gutter, no duplicate lifecycle; provisional end/top and bottom alignment. Isolated real Chromium 144.0.7559.96 CSS diagnostic 9/9 for centered/end/bottom across 320x320, 390x844, 1440x844; short viewport scroll inside panel. Test only HTML/CSS, not full React.
+- Actual React StrictMode browser regression appended to test:overlay:react: six edge configurations, bounds, controlled outside dismissal, focus restore and scroll cleanup; not executed with locked project dependencies in this environment. Full CI pending. No change to previous assertions or existing accepted implementation behavior by default.
+- Full Drawer/Bottom Sheet/Popover compositions NOT_STARTED beyond shared placement. Next: verify raw source PNG and implement modal families plus nonmodal Popover feasibility; integrated batch QA, not intermediate owner gate. Manual screen reader, physical mobile, Safari, production AT-48 NOT_RUN. No merge.

@@ -41,9 +41,16 @@ before(async () => {
                 url.searchParams.get("lang") === "ky" ? "ky" : "ru";
               const theme =
                 url.searchParams.get("theme") === "dark" ? "dark" : "light";
+              const requestedPlacement = url.searchParams.get("placement");
+              const placement =
+                requestedPlacement === "end" ||
+                requestedPlacement === "bottom"
+                  ? requestedPlacement
+                  : "center";
               const props = {
                 language,
                 initialOpen: url.searchParams.get("initial") === "1",
+                placement,
               };
               const { default: Fixture } =
                 await instance.ssrLoadModule(fixturePath);
@@ -97,7 +104,13 @@ after(async () => {
   }
 });
 
-async function loadFixture(page, language, theme, initial = false) {
+async function loadFixture(
+  page,
+  language,
+  theme,
+  initial = false,
+  placement = "center",
+) {
   const response = await page.goto(
     origin +
       route +
@@ -106,7 +119,9 @@ async function loadFixture(page, language, theme, initial = false) {
       "&theme=" +
       theme +
       "&initial=" +
-      Number(initial),
+      Number(initial) +
+      "&placement=" +
+      placement,
   );
   assert.ok(response?.ok());
   const markup = await response.text();
@@ -304,5 +319,50 @@ test("initial nested SSR, ancestor close and React unmount cleanup", async () =>
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
+  }
+});
+
+test("Edge modal placement preserves bounds and lifecycle", async (t) => {
+  for (const placement of ["end", "bottom"]) {
+    for (const [width, height] of [
+      [320, 320],
+      [390, 844],
+      [1440, 844],
+    ]) {
+      await t.test(placement + "/" + width + "/" + height, async () => {
+        const page = await browser.newPage({ viewport: { width, height } });
+        const errors = errorsOn(page);
+        try {
+          await loadFixture(page, "ru", "light", false, placement);
+          const outer = page.getByRole("dialog", {
+            name: catalogs.ru.dataDisplay.table,
+          });
+          await page.getByTestId("trigger").click();
+          await outer.waitFor();
+          const box = await outer.boundingBox();
+          assert.ok(box);
+          assert.ok(box.x >= 15 && box.y >= 15);
+          assert.ok(box.x + box.width <= width - 15);
+          assert.ok(box.y + box.height <= height - 15);
+          if (placement === "end") {
+            assert.ok(Math.abs(width - box.x - box.width - 16) <= 1);
+            assert.ok(Math.abs(box.y - 16) <= 1);
+          } else {
+            assert.ok(Math.abs(height - box.y - box.height - 16) <= 1);
+            assert.ok(Math.abs(width - 2 * box.x - box.width) <= 1);
+          }
+          assert.equal(await active(page), "host");
+          assert.equal(await overflow(page), "hidden");
+          await page.mouse.click(2, 2);
+          await outer.waitFor({ state: "hidden" });
+          assert.equal(await active(page), "trigger");
+          assert.equal(await overflow(page), "");
+          assert.deepEqual(await requests(page), ["outer:outside"]);
+          assert.deepEqual(errors, []);
+        } finally {
+          await page.close();
+        }
+      });
+    }
   }
 });

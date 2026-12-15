@@ -65,3 +65,8 @@ Runtime and candidate SHA 11f95a2a659da5d12f761530cbfc1a7937b55458. PR #11 open.
 - Scope limitations: PNG-only reference, Figma tree/descendant properties and file key not verified; manual screen reader/Safari/physical mobile and application AT-48 NOT_RUN. Five moderate dependency advisories remain for pre-production review. No finance effect, no Figma mutation, no merge.
 
 Recommendation: accept 40 variants WITH_DEVIATIONS, subject to explicit owner decision. Do not label VISUAL_PASS; no new acceptance recorded. Next Package B — Drawer 16 / Bottom Sheet 12 / Popover 12 — source preflight then combined implementation, targeted tests, visual QA and Foundation CI. DEV-TOOLING-01 remains PAUSED.
+
+## Owner decision — 15.12.2026
+
+15.12.2026 владелец явно утвердил Package A: Dialog 16, Confirmation 8, Alert Dialog 16, всего 40/40 ACCEPTED_WITH_DEVIATIONS. Runtime/evidence SHA 11f95a2a659da5d12f761530cbfc1a7937b55458, Foundation CI #270/#271 success, Windows 34/34, 80 PNG, 40 KY comparison + 40 RU reviews. 40/40 width exact, 24 heights −1px, 14 −2px, 2 mobile Warning +22px; 0 exact geometry/pixels. Приняты документированные переносы текста, безопасные pending guards, neutral Badge, nonfinancial examples, исправленные сообщения и остаточные raster/border различия. CI #272/#273 success на docs-only 15d4a06. Владелец разрешил Package B (Drawer 16, Bottom Sheet 12, Popover 12) в FAST-TRACK-01. Не разрешены merge, изменения Figma, финансы, изменение бизнес-правил. [Final QA](../reviews/DEV-02.4.2-package-a-final-qa.md).
+Historical measurements and original QA status at report creation retained. No conversion to exact VISUAL_PASS. Manual and production gates unchanged.

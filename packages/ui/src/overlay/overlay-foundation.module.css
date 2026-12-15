@@ -19,6 +19,15 @@
   color: var(--bc-text-primary);
 }
 
+.surface[data-overlay-placement="end"] {
+  margin-inline: auto var(--bc-overlay-gutter);
+  margin-block: var(--bc-overlay-gutter) auto;
+}
+
+.surface[data-overlay-placement="bottom"] {
+  margin-block: auto var(--bc-overlay-gutter);
+}
+
 .surface[data-overlay-scrim="transparent"] {
   --bc-overlay-scrim: transparent;
 }

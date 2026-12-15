@@ -1,0 +1,67 @@
+# DEV-02.4.3 — FAST-TRACK-01 Package B: Advanced Overlay
+
+15.12.2026. Owner authorized Package B after Package A ACCEPTED_WITH_DEVIATIONS (40/40, evidence SHA 11f95a2, CI #270/#271). PR #11 remains draft, no merge. No changes to previously accepted visual evidence. This specification covers internal UI only, not domain actions or public export.
+
+## Source preflight
+
+40 active root IDs mapped directly from DEV-02.4-overlay-map.json at f04a5e0. Both themes, desktop/mobile, all root padding 16, gap 16, radius 12, stroke 1. 16 Drawer (Details/Edit/Loading/Error); 12 Bottom Sheet (Actions/Details/Form); 12 Popover (Info/Actions/Filter). The original map is historical and remains unchanged. The source heights are diagnostic references, not fixed CSS heights.
+
+| ID | Family | Theme | Density | State | Source width × height |
+| --- | --- | --- | --- | --- | --- |
+| 8:23264 | Drawer | light | desktop | Details | 464 × 319 |
+| 8:23301 | Drawer | light | desktop | Edit | 464 × 399 |
+| 8:23339 | Drawer | light | desktop | Loading | 464 × 243 |
+| 8:23365 | Drawer | light | desktop | Error | 464 × 243 |
+| 8:23392 | Drawer | light | mobile | Details | 358 × 387 |
+| 8:23429 | Drawer | light | mobile | Edit | 358 × 471 |
+| 8:23467 | Drawer | light | mobile | Loading | 358 × 311 |
+| 8:23493 | Drawer | light | mobile | Error | 358 × 311 |
+| 8:23584 | Drawer | dark | desktop | Details | 464 × 319 |
+| 8:23621 | Drawer | dark | desktop | Edit | 464 × 399 |
+| 8:23659 | Drawer | dark | desktop | Loading | 464 × 243 |
+| 8:23685 | Drawer | dark | desktop | Error | 464 × 243 |
+| 8:23712 | Drawer | dark | mobile | Details | 358 × 387 |
+| 8:23749 | Drawer | dark | mobile | Edit | 358 × 471 |
+| 8:23787 | Drawer | dark | mobile | Loading | 358 × 311 |
+| 8:23813 | Drawer | dark | mobile | Error | 358 × 311 |
+| 8:23882 | Bottom Sheet | light | desktop | Actions | 420 × 250 |
+| 8:23925 | Bottom Sheet | light | desktop | Details | 420 × 274 |
+| 8:23951 | Bottom Sheet | light | desktop | Form | 420 × 302 |
+| 8:24005 | Bottom Sheet | light | mobile | Actions | 358 × 294 |
+| 8:24048 | Bottom Sheet | light | mobile | Details | 358 × 294 |
+| 8:24074 | Bottom Sheet | light | mobile | Form | 358 × 390 |
+| 8:24165 | Bottom Sheet | dark | desktop | Actions | 420 × 250 |
+| 8:24208 | Bottom Sheet | dark | desktop | Details | 420 × 274 |
+| 8:24234 | Bottom Sheet | dark | desktop | Form | 420 × 302 |
+| 8:24288 | Bottom Sheet | dark | mobile | Actions | 358 × 294 |
+| 8:24331 | Bottom Sheet | dark | mobile | Details | 358 × 294 |
+| 8:24357 | Bottom Sheet | dark | mobile | Form | 358 × 390 |
+| 8:24450 | Popover | light | desktop | Info | 320 × 118 |
+| 8:24456 | Popover | light | desktop | Actions | 320 × 166 |
+| 8:24480 | Popover | light | desktop | Filter | 320 × 194 |
+| 8:24499 | Popover | light | mobile | Info | 358 × 126 |
+| 8:24505 | Popover | light | mobile | Actions | 358 × 190 |
+| 8:24529 | Popover | light | mobile | Filter | 358 × 210 |
+| 8:24557 | Popover | dark | desktop | Info | 320 × 118 |
+| 8:24563 | Popover | dark | desktop | Actions | 320 × 166 |
+| 8:24587 | Popover | dark | desktop | Filter | 320 × 194 |
+| 8:24606 | Popover | dark | mobile | Info | 358 × 126 |
+| 8:24612 | Popover | dark | mobile | Actions | 358 × 190 |
+| 8:24636 | Popover | dark | mobile | Filter | 358 × 210 |
+
+Original corrected DS07_02 archives historically verified in REV-01; current raw files not found in mounted files/Library search:
+- DEV-02.4_DS07_LIGHT_02(1).zip — SHA-256 49258e6fbcf83cc0edea4cd636ce9d5ad201bb041c138a9f4045599b9956d08d
+- DEV-02.4_DS07_DARK_02(1).zip — SHA-256 e49590424de80f41fa9a4a21223a6fa5b77e8d582cf297524aaa11483f36be28
+
+Require direct CRC, manifest SHA/dimensions, 40 root PNG coverage and visual hierarchy before final family calibration. Descendant-level current validation pending; earlier hydrated source audit preserved. Eight nested Menu Item references allowed internally as already approved, not a separate public family. Drawer 4 and Bottom Sheet 8 historic money-string candidates must not be copied into runtime fixtures.
+
+## Architecture and execution
+
+1. Modal placement extension: opt-in internal OverlaySurface placement center/end/bottom. Default center unchanged; drawer aligns logical inline-end and block-start with existing 16px gutter, bottom sheet aligns block-end centered. This is a provisional runtime placement decision, not inferred Figma screen position from isolated component PNG. Preserve max viewport bounds, panel scrolling, native top layer, focus/stack/scroll lock and controlled dismiss. No swipe-to-dismiss requirement from source; do not invent gesture-only behavior.
+2. Drawer: modal composition using shared OverlayHeader/Footer and existing content/field primitives. Width 464 desktop / 358 mobile; content-driven height. Details/Edit/Loading/Error; caller-owned form and transitions; pending disables all dismiss/actions and inputs, explicit retry and focus management. Bottom Sheet: modal composition sharing edge primitive, 420/358 widths; Actions/Details/Form, explicit close and controlled submit. Preserve underlying parent focus/scroll. Source-specific composition after PNG review.
+3. Popover: nonmodal anchored surface, 320/358 widths. No scroll lock, no separate focus trap; existing document stack and descendant host when opened in modal. Native popover feasibility spike first (top layer, ancestor dismissal, event ordering, Escape propagation and focus restoration). Need explicit owner-controlled open/dismiss, viewport collision/flip/shift on resize/scroll, anchor removal, disabled actions and keyboard interaction. Use semantic buttons/list or dialog region according to content, not role=menu without complete menu keyboard model. No body portal over a native modal; no new dependency without review.
+4. All 10 states across 16 RU/KY × Light/Dark × desktop/mobile × 1440/320 configs; 80 candidate PNG at reference viewport. Targeted regressions for position, short viewport scroll, nested lifecycle, safe pending, keyboard/pointer dismissal, Popover collision/anchor lifecycle, SSR/hydration, axe, no overflow. Full Foundation CI push and PR, 40 source comparisons and 40 RU reviews, owner approval of any deviations. No package C before gate.
+
+## First implementation checkpoint
+
+Added internal placement to OverlaySurface, default center. CSS native dialog diagnostic on Chromium 144.0.7559.96, 320×320 / 390×844 / 1440×844, center/end/bottom: 9/9 PASS for geometry; at 320×320 content scrolls inside panel. Isolated HTML/CSS test, not React or full project PASS. Added actual React browser regression to existing test:overlay:react (6 edge placement configurations, outside close, focus restore, scroll unlock). Existing tests unchanged. Pinned local pnpm unavailable; new project-level gate NOT_RUN. Drawer, Bottom Sheet and Popover full compositions remain TODO. CI on new candidate pending. Figma read-only and finance/DEV-TOOLING-01 PAUSED. No public exports, new dependencies or workflow weakening.

@@ -34,6 +34,7 @@ export type OverlaySurfaceProps = AccessibleName &
     children: ReactNode;
     hostContent?: ReactNode;
     panelClassName?: string;
+    placement?: "center" | "end" | "bottom";
   };
 
 // The parent becomes ready only after entering the native top layer.
@@ -51,6 +52,7 @@ export function OverlaySurface(props: OverlaySurfaceProps) {
     children,
     hostContent,
     panelClassName,
+    placement = "center",
   } = props;
   const parentReady = useContext(ParentReady);
   const effectiveOpen = open && parentReady;
@@ -104,6 +106,7 @@ export function OverlaySurface(props: OverlaySurfaceProps) {
       aria-modal="true"
       role={role}
       data-overlay-scrim={scrim}
+      data-overlay-placement={placement}
     >
       <ParentReady.Provider value={ready}>
         <div

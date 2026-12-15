@@ -7,9 +7,9 @@
 | Slice | Family | Active | Status |
 | --- | --- | ---: | --- |
 | DEV-02.4.2a | Header / Footer | 24 | ACCEPTED_WITH_DEVIATIONS |
-| DEV-02.4.2b | Dialog Form / Details / Loading / Error | 16 | RUNTIME_PASS_VISUAL_PENDING |
-| DEV-02.4.2c | Confirmation Approve work / Reject work | 8 | IMPLEMENTED_PENDING_QA |
-| DEV-02.4.2d | Alert Dialog Info / Warning / Destructive / Error | 16 | IMPLEMENTED_PENDING_QA |
+| DEV-02.4.2b | Dialog Form / Details / Loading / Error | 16 | ACCEPTED_WITH_DEVIATIONS |
+| DEV-02.4.2c | Confirmation Approve work / Reject work | 8 | ACCEPTED_WITH_DEVIATIONS |
+| DEV-02.4.2d | Alert Dialog Info / Warning / Destructive / Error | 16 | ACCEPTED_WITH_DEVIATIONS |
 
 All families use internal native OverlaySurface, existing controls and shared composition. No duplicate stack/focus/scroll lock/dismissal. No domain operations in UI, no financial workflow or money demo text. Controlled state and all labels from caller; RU/KY runtime. Destructive and alert dialogs default to no outside dismissal; safe initial focus for irreversible actions; async actions disabled while pending, explicit error and retry, no automatic acceptance on completion. Final family API and exact visual calibration still to be developed. Figma remains read-only.
 
@@ -66,3 +66,7 @@ Targeted test pnpm test:overlay:dialog, Vite SSR/hydration fixture, 16 language/
 ## Package A — final scoped QA (15.12.2026)
 
 Local Windows on 11f95a2: Dialog 17/17, Decision 17/17, 80/80 PNG verified in uploaded ZIP; 40/40 KY comparisons, 40 RU reviewed, 40/40 width exact, 24 heights -1px, 14 heights -2px, 2 mobile Warning +22px (text wrap), 0 exact dimensions/pixels. CI #272/#273 success on docs-only 15d4a06. READY_FOR_OWNER_REVIEW_WITH_DEVIATIONS, not ACCEPTED. [Per-variant measurements and review](../reviews/DEV-02.4.2-package-a-final-qa.md). Source Figma PNG-only limitations remain; no native descendant validation, physical mobile, Safari, manual screen reader or application AT-48 acceptance. Owner decision required; Package B not started. No merge.
+
+## Owner acceptance — 15.12.2026
+
+15.12.2026 владелец явно утвердил Package A: Dialog 16, Confirmation 8, Alert Dialog 16, всего 40/40 ACCEPTED_WITH_DEVIATIONS. Runtime/evidence SHA 11f95a2a659da5d12f761530cbfc1a7937b55458, Foundation CI #270/#271 success, Windows 34/34, 80 PNG, 40 KY comparison + 40 RU reviews. 40/40 width exact, 24 heights −1px, 14 −2px, 2 mobile Warning +22px; 0 exact geometry/pixels. Приняты документированные переносы текста, безопасные pending guards, neutral Badge, nonfinancial examples, исправленные сообщения и остаточные raster/border различия. CI #272/#273 success на docs-only 15d4a06. Владелец разрешил Package B (Drawer 16, Bottom Sheet 12, Popover 12) в FAST-TRACK-01. Не разрешены merge, изменения Figma, финансы, изменение бизнес-правил. [Final QA](../reviews/DEV-02.4.2-package-a-final-qa.md).

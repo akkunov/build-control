@@ -6,8 +6,8 @@
 
 | Package | Scope | Variants | Status |
 | --- | --- | ---: | --- |
-| A | Dialog 16, Confirmation 8, Alert Dialog 16 | 40 | READY_FOR_OWNER_REVIEW_WITH_DEVIATIONS |
-| B | Drawer 16, Bottom Sheet 12, Popover 12 | 40 | TODO |
+| A | Dialog 16, Confirmation 8, Alert Dialog 16 | 40 | ACCEPTED_WITH_DEVIATIONS |
+| B | Drawer 16, Bottom Sheet 12, Popover 12 | 40 | IN_PROGRESS — source map + edge placement candidate |
 | C | Feedback Message 16, Toast 20, Alert 16, Inline Feedback 16 | 68 | TODO |
 | D | Skeleton 16, Error State regression 16, Loading reuse 8, Empty State reuse 8 | 48 | TODO |
 | E | Backdrop 8, consolidated DEV-02.4 audit and DEV-02.5 DS release | 8 + release gate | TODO |
@@ -25,3 +25,7 @@ Reuse OverlaySurface, OverlayHeader/Footer and existing controls. Controlled cal
 Keep existing workflow gates and exact package versions. Group implementation and targeted regression changes into coherent commits; avoid unnecessary remote intermediate pushes. Existing push and PR workflows remain unchanged, both required at batch acceptance. Where local formatter/build/test execution is unavailable, mark NOT_RUN and use CI evidence; never claim execution. Preserve raw evidence, source IDs, measurements and previous approvals. Minor visual differences require documented owner acceptance; functional, accessibility, safety and business invariants cannot be waived by this plan. No Figma writes, no dependency changes without review, no merge or deployment without explicit authorization.
 
 Independent preparation of DEV-04.1 IAM schema and auth ADR may use a separate branch based on accepted main. Do not merge or choose a provider/production session policy without owner approval. DEV-03.1 still depends on DEV-02.5; DEV-04.2 on DEV-04.1 and DEV-03.1. No parallel execution is claimed by this document.
+
+## Package B authorization and checkpoint
+
+15.12.2026: Package A explicitly accepted by owner WITH_DEVIATIONS, no merge. Package B started, [DEV-02.4.3](DEV-02.4.3.md). All 40 source IDs and root geometry mapped; original DS07_02 ZIPs not accessible in current session. Native modal edge positioning candidate and regression test added; full composition, nonmodal Popover lifecycle, runtime CI and final visual gate remain pending. Previous evidence preserved.

@@ -29,9 +29,11 @@ const translations = {
 export default function OverlayFoundationFixture({
   language,
   initialOpen = false,
+  placement = "center",
 }: {
   language: "ru" | "ky";
   initialOpen?: boolean;
+  placement?: "center" | "end" | "bottom";
 }) {
   const text = translations[language];
   const [open, setOpen] = useState(initialOpen);
@@ -77,6 +79,7 @@ export default function OverlayFoundationFixture({
       {mounted && (
         <OverlaySurface
           open={open}
+          placement={placement}
           label={text.table}
           scrim={transparent ? "transparent" : "dimmed"}
           initialFocus={() => nestedTrigger.current}
