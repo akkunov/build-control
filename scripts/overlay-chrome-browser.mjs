@@ -153,6 +153,33 @@ test("localized overlay chrome: source geometry, interaction and accessibility",
                 assert.equal((await geometry(normal)).height, 48);
                 assert.equal((await geometry(noClose)).height, 48);
               }
+              if (width === 1440) {
+                await page.mouse.move(0, 0);
+                await page.evaluate(() => {
+                  if (document.activeElement instanceof HTMLElement)
+                    document.activeElement.blur();
+                });
+                const prefix = language + "-" + theme + "-" + density + "-";
+                for (const variant of ["default", "no-close"]) {
+                  const name = density + "-header-" + variant;
+                  await page.getByTestId(name).screenshot({
+                    path: resolve(
+                      artifacts,
+                      prefix + "header-" + variant + ".png",
+                    ),
+                  });
+                }
+                for (const state of states) {
+                  await page
+                    .getByTestId(density + "-footer-" + state)
+                    .screenshot({
+                      path: resolve(
+                        artifacts,
+                        prefix + "footer-" + state + ".png",
+                      ),
+                    });
+                }
+              }
               await close.click();
               await page.waitForFunction(
                 (entry) =>
@@ -215,28 +242,7 @@ test("localized overlay chrome: source geometry, interaction and accessibility",
                   );
                 }
               }
-              if (width === 1440) {
-                const prefix = language + "-" + theme + "-" + density + "-";
-                for (const variant of ["default", "no-close"]) {
-                  const name = density + "-header-" + variant;
-                  await page.getByTestId(name).screenshot({
-                    path: resolve(
-                      artifacts,
-                      prefix + "header-" + variant + ".png",
-                    ),
-                  });
-                }
-                for (const state of states) {
-                  await page
-                    .getByTestId(density + "-footer-" + state)
-                    .screenshot({
-                      path: resolve(
-                        artifacts,
-                        prefix + "footer-" + state + ".png",
-                      ),
-                    });
-                }
-              }
+
             }
             assert.ok(
               await page.evaluate(
