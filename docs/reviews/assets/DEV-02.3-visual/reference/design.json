@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "exporter": "DS05-PNG-DIRECT-1.0.0",
+  "source": {
+    "key": null,
+    "figmaFileKey": null,
+    "name": "01 - BUILD CONTROL - Authentication",
+    "identity": "manual-source-label"
+  },
+  "request": {
+    "sourceKey": "01 - BUILD CONTROL - Authentication",
+    "tokens": false,
+    "pages": [],
+    "svg": [],
+    "png": [
+      "8:11534",
+      "8:11790",
+      "8:12112",
+      "8:12240",
+      "8:12710",
+      "8:12932",
+      "8:13152",
+      "8:13338",
+      "8:14092",
+      "8:14200",
+      "8:16616",
+      "8:25422",
+      "9:51552",
+      "9:51858",
+      "9:52972",
+      "8:5440"
+    ]
+  },
+  "pages": [],
+  "nodes": [],
+  "variables": [],
+  "collections": [],
+  "styles": [],
+  "links": [],
+  "assets": [
+    {
+      "id": "8:11534",
+      "name": "Family / Work Badge",
+      "format": "PNG",
+      "width": 808,
+      "height": 432,
+      "path": "assets/8-11534.png",
+      "sha256": "a3ca0494d2cd1eafe13dd3b54d135db2a378bad1c987936f783f6391f51be6e8",
+      "byteLength": 22104
+    },
+    {
+      "id": "8:11790",
+      "name": "Family / Progress Bar",
+      "format": "PNG",
+      "width": 1416,
+      "height": 452,
+      "path": "assets/8-11790.png",
+      "sha256": "480d9a92f84334433195932d507936a64e9a2af52997e9733957d487695de569",
+      "byteLength": 23872
+    },
+    {
+      "id": "8:12112",
+      "name": "Family / Table Cell",
+      "format": "PNG",
+      "width": 1136,
+      "height": 456,
+      "path": "assets/8-12112.png",
+      "sha256": "b01be884a8044cee9ca1593d31d4da72910c454423bba6ffd2b377693489772e",
+      "byteLength": 19095
+    },
+    {
+      "id": "8:12240",
+      "name": "Family / Table Row",
+      "format": "PNG",
+      "width": 2892,
+      "height": 1160,
+      "path": "assets/8-12240.png",
+      "sha256": "f7fdca1e6b56cb119a2a0efd2ab88f05b143e6594e6750eedd965443141926cd",
+      "byteLength": 198558
+    },
+    {
+      "id": "8:12710",
+      "name": "Family / Mobile Record",
+      "format": "PNG",
+      "width": 1820,
+      "height": 625,
+      "path": "assets/8-12710.png",
+      "sha256": "3ae21f22745ab81f84bcc8693a9719d696975051fed7909a75bb973e3d357a85",
+      "byteLength": 49235
+    },
+    {
+      "id": "8:12932",
+      "name": "Family / Pagination",
+      "format": "PNG",
+      "width": 892,
+      "height": 392,
+      "path": "assets/8-12932.png",
+      "sha256": "e7d46b5f6c59a3f2850fa9b4cb7e0b73915dfabc53cea69b2f9026b424849da2",
+      "byteLength": 15862
+    },
+    {
+      "id": "8:13152",
+      "name": "Family / KPI Card",
+      "format": "PNG",
+      "width": 1614,
+      "height": 650,
+      "path": "assets/8-13152.png",
+      "sha256": "4114318eb198d3a7b92dbbcf0c9d77cc42ffd3574b9a2894aec77377a13e2d0a",
+      "byteLength": 47121
+    },
+    {
+      "id": "8:13338",
+      "name": "Family / Project Card",
+      "format": "PNG",
+      "width": 1820,
+      "height": 833,
+      "path": "assets/8-13338.png",
+      "sha256": "ddad910a0637338b1f5cf0ab8f245a3b94ee4fe247441b54f08025880e940795",
+      "byteLength": 69709
+    },
+    {
+      "id": "8:14092",
+      "name": "Family / Brigade Card",
+      "format": "PNG",
+      "width": 1820,
+      "height": 526,
+      "path": "assets/8-14092.png",
+      "sha256": "b761f155c571d5e4b0ad1f1fb4a397d2a4e9e93502b3d40cb48a1f0937fbe77d",
+      "byteLength": 52664
+    },
+    {
+      "id": "8:14200",
+      "name": "Family / Material Card",
+      "format": "PNG",
+      "width": 1820,
+      "height": 761,
+      "path": "assets/8-14200.png",
+      "sha256": "5249086399ed990639b799d78cca9c2dd981f41fcd1b02948007bcdc6bc78bac",
+      "byteLength": 56229
+    },
+    {
+      "id": "8:16616",
+      "name": "Family / Data Table",
+      "format": "PNG",
+      "width": 2972,
+      "height": 2711,
+      "path": "assets/8-16616.png",
+      "sha256": "721d9a9490b84c836455431cc8e346146c90f4b4efc1d12c94e656963c6124b6",
+      "byteLength": 377075
+    },
+    {
+      "id": "8:25422",
+      "name": "Family / Filter Panel",
+      "format": "PNG",
+      "width": 1932,
+      "height": 1746,
+      "path": "assets/8-25422.png",
+      "sha256": "09ee9a2622a1d70e4f691b25287e1644fa85ac5b408894ee3d5606a2233616e7",
+      "byteLength": 215130
+    },
+    {
+      "id": "9:51552",
+      "name": "Family / Loading",
+      "format": "PNG",
+      "width": 2060,
+      "height": 576,
+      "path": "assets/9-51552.png",
+      "sha256": "77768bb0b16e91a944d2f88484718da3954956f226e70635d2cd0657434336e5",
+      "byteLength": 38757
+    },
+    {
+      "id": "9:51858",
+      "name": "Family / Empty State",
+      "format": "PNG",
+      "width": 2060,
+      "height": 1000,
+      "path": "assets/9-51858.png",
+      "sha256": "6c4b47d20e186ae2a53cdb9e95fc962038579cfc36cfbd88d909b3b64d3c4fcd",
+      "byteLength": 76571
+    },
+    {
+      "id": "9:52972",
+      "name": "Family / Error State",
+      "format": "PNG",
+      "width": 2060,
+      "height": 1200,
+      "path": "assets/9-52972.png",
+      "sha256": "75952c852df70fd1e6090945db0805ea2a64835f7094367c6802c1faec922c8c",
+      "byteLength": 91948
+    },
+    {
+      "id": "8:5440",
+      "name": "Family / Search Input",
+      "format": "PNG",
+      "width": 2720,
+      "height": 648,
+      "path": "assets/8-5440.png",
+      "sha256": "62a8cfb73c3cf5e474bee5ada9aff6ec57e4a6504f54eb022b777cf3306639e8",
+      "byteLength": 78465
+    }
+  ],
+  "coverage": {
+    "inventories": [],
+    "pages": {
+      "requested": 0,
+      "exported": 0
+    },
+    "nodes": {
+      "exported": 0
+    },
+    "variables": {
+      "exported": 0
+    },
+    "collections": {
+      "exported": 0
+    },
+    "styles": {
+      "exported": 0
+    },
+    "svg": {
+      "requested": 0,
+      "exported": 0
+    },
+    "png": {
+      "requested": 16,
+      "exported": 16
+    },
+    "references": {
+      "total": 0,
+      "resolved": 0
+    },
+    "missing": 0
+  },
+  "missing": []
+}

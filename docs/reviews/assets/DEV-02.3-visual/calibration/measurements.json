@@ -1,0 +1,6051 @@
+[
+  {
+    "id": "8:11538",
+    "family": "Work Badge",
+    "state": "Not started",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11612",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11538.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11544",
+    "family": "Work Badge",
+    "state": "In progress",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11612",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11544.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11552",
+    "family": "Work Badge",
+    "state": "In review",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11612",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11552.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11562",
+    "family": "Work Badge",
+    "state": "Approved",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11612",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11562.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11568",
+    "family": "Work Badge",
+    "state": "Rejected",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11612",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11568.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11575",
+    "family": "Work Badge",
+    "state": "Not started",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11612",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11575.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11581",
+    "family": "Work Badge",
+    "state": "In progress",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11612",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11581.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11589",
+    "family": "Work Badge",
+    "state": "In review",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11612",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11589.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11599",
+    "family": "Work Badge",
+    "state": "Approved",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11612",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11599.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11605",
+    "family": "Work Badge",
+    "state": "Rejected",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11612",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11605.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11621",
+    "family": "Work Badge",
+    "state": "Not started",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11695",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11621.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11627",
+    "family": "Work Badge",
+    "state": "In progress",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11695",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11627.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11635",
+    "family": "Work Badge",
+    "state": "In review",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11695",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11635.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11645",
+    "family": "Work Badge",
+    "state": "Approved",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11695",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11645.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11651",
+    "family": "Work Badge",
+    "state": "Rejected",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11695",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11651.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11658",
+    "family": "Work Badge",
+    "state": "Not started",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11695",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11658.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11664",
+    "family": "Work Badge",
+    "state": "In progress",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11695",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11664.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11672",
+    "family": "Work Badge",
+    "state": "In review",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11695",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11672.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11682",
+    "family": "Work Badge",
+    "state": "Approved",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11695",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11682.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11688",
+    "family": "Work Badge",
+    "state": "Rejected",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11695",
+      "width": 332,
+      "height": 304
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11688.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11794",
+    "family": "Progress Bar",
+    "state": "0",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "input": {
+      "family": "Progress Bar",
+      "state": "0",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "value": 0
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 240,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 240,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 240,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1
+        },
+        {
+          "text": "0%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 0,
+        "ariaValueNow": 0
+      },
+      "disabledButtons": []
+    },
+    "expected": {
+      "parent": {
+        "id": "8:11852",
+        "width": 636,
+        "height": 324
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:11794",
+          "name": "Density=Desktop, State=0",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 28,
+          "gap": 4,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:11795",
+          "name": "Progress label",
+          "type": "FRAME",
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 16,
+          "gap": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:11796",
+          "name": "Label",
+          "type": "TEXT",
+          "x": 0,
+          "y": 0,
+          "width": 214,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Аткарылды",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        },
+        {
+          "id": "8:11797",
+          "name": "Value",
+          "type": "TEXT",
+          "x": 222,
+          "y": 0,
+          "width": 18,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "0%",
+          "fontName": {
+            "family": "Inter",
+            "style": "Medium",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 500
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:11798",
+          "name": "Track",
+          "type": "FRAME",
+          "x": 0,
+          "y": 20,
+          "width": 240,
+          "height": 8,
+          "gap": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.9333333373069763,
+            "g": 0.9490196108818054,
+            "b": 0.9647058844566345
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 588,
+      "total": 6720,
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "paths": {
+      "reference": "pilot/reference/8-11794.png",
+      "actual": "pilot/actual/8-11794.png",
+      "diff": "pilot/diff/8-11794.png"
+    }
+  },
+  {
+    "id": "8:11799",
+    "family": "Progress Bar",
+    "state": "25",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "input": {
+      "family": "Progress Bar",
+      "state": "25",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "value": 25
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 240,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 24,
+      "y": 84,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 240,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 240,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1
+        },
+        {
+          "text": "25%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 60,
+        "ariaValueNow": 25
+      },
+      "disabledButtons": []
+    },
+    "expected": {
+      "parent": {
+        "id": "8:11852",
+        "width": 636,
+        "height": 324
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:11799",
+          "name": "Density=Desktop, State=25",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 28,
+          "gap": 4,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:11800",
+          "name": "Progress label",
+          "type": "FRAME",
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 16,
+          "gap": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:11801",
+          "name": "Label",
+          "type": "TEXT",
+          "x": 0,
+          "y": 0,
+          "width": 214,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Аткарылды",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        },
+        {
+          "id": "8:11802",
+          "name": "Value",
+          "type": "TEXT",
+          "x": 222,
+          "y": 0,
+          "width": 18,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "0%",
+          "fontName": {
+            "family": "Inter",
+            "style": "Medium",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 500
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:11803",
+          "name": "Track",
+          "type": "FRAME",
+          "x": 0,
+          "y": 20,
+          "width": 240,
+          "height": 8,
+          "gap": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.9333333373069763,
+            "g": 0.9490196108818054,
+            "b": 0.9647058844566345
+          }
+        },
+        {
+          "id": "8:11804",
+          "name": "Rectangle",
+          "type": "RECTANGLE",
+          "x": 0,
+          "y": 20,
+          "width": 60,
+          "height": 8,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "color": {
+            "r": 0.14509804546833038,
+            "g": 0.38823530077934265,
+            "b": 0.9215686321258545
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": false
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 641,
+      "total": 6720,
+      "textMatch": false
+    },
+    "status": "REFERENCE_INCONSISTENCY",
+    "paths": {
+      "reference": "pilot/reference/8-11799.png",
+      "actual": "pilot/actual/8-11799.png",
+      "diff": "pilot/diff/8-11799.png"
+    }
+  },
+  {
+    "id": "8:11805",
+    "family": "Progress Bar",
+    "state": "50",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11852",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11805.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11811",
+    "family": "Progress Bar",
+    "state": "75",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11852",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11811.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11817",
+    "family": "Progress Bar",
+    "state": "100",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11852",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11817.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11823",
+    "family": "Progress Bar",
+    "state": "0",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11852",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11823.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11828",
+    "family": "Progress Bar",
+    "state": "25",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11852",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11828.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11834",
+    "family": "Progress Bar",
+    "state": "50",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11852",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11834.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11840",
+    "family": "Progress Bar",
+    "state": "75",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11852",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11840.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11846",
+    "family": "Progress Bar",
+    "state": "100",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11852",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11846.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11860",
+    "family": "Progress Bar",
+    "state": "0",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11918",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11860.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11865",
+    "family": "Progress Bar",
+    "state": "25",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11918",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11865.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11871",
+    "family": "Progress Bar",
+    "state": "50",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11918",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11871.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11877",
+    "family": "Progress Bar",
+    "state": "75",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11918",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11877.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11883",
+    "family": "Progress Bar",
+    "state": "100",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11918",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11883.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11889",
+    "family": "Progress Bar",
+    "state": "0",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11918",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11889.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11894",
+    "family": "Progress Bar",
+    "state": "25",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11918",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11894.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11900",
+    "family": "Progress Bar",
+    "state": "50",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11918",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11900.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11906",
+    "family": "Progress Bar",
+    "state": "75",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11918",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11906.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:11912",
+    "family": "Progress Bar",
+    "state": "100",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:11918",
+      "width": 636,
+      "height": 324
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-11912.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12116",
+    "family": "Table Cell",
+    "state": "Text",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12174",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12116.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12118",
+    "family": "Table Cell",
+    "state": "Number",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12174",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12118.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12120",
+    "family": "Table Cell",
+    "state": "Work status",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12174",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12120.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12137",
+    "family": "Table Cell",
+    "state": "Header",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12174",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12137.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12145",
+    "family": "Table Cell",
+    "state": "Text",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12174",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12145.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12147",
+    "family": "Table Cell",
+    "state": "Number",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12174",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12147.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12149",
+    "family": "Table Cell",
+    "state": "Work status",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12174",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12149.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12166",
+    "family": "Table Cell",
+    "state": "Header",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12174",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12166.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12179",
+    "family": "Table Cell",
+    "state": "Text",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12237",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12179.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12181",
+    "family": "Table Cell",
+    "state": "Number",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12237",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12181.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12183",
+    "family": "Table Cell",
+    "state": "Work status",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12237",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12183.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12200",
+    "family": "Table Cell",
+    "state": "Header",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12237",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12200.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12208",
+    "family": "Table Cell",
+    "state": "Text",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12237",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12208.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12210",
+    "family": "Table Cell",
+    "state": "Number",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12237",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12210.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12212",
+    "family": "Table Cell",
+    "state": "Work status",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12237",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12212.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12229",
+    "family": "Table Cell",
+    "state": "Header",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12237",
+      "width": 496,
+      "height": 328
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12229.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12244",
+    "family": "Table Row",
+    "state": "Default",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "input": {
+      "family": "Table Row",
+      "state": "Default",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Баштала элек"
+      ],
+      "width": 920,
+      "parentWidth": 1374,
+      "parentHeight": 1032,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 920,
+        "height": 64
+      },
+      "parent": {
+        "width": 1374,
+        "height": 1032
+      },
+      "slot": {
+        "width": 920,
+        "height": 64.5
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "13px",
+          "lineHeight": "20px",
+          "color": "rgb(0, 0, 0)",
+          "lineCount": 1
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "13px",
+          "lineHeight": "20px",
+          "color": "rgb(0, 0, 0)",
+          "lineCount": 1
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "rgb(0, 0, 0)",
+          "lineCount": 1
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.705882 0.32549 0.0352941)",
+          "lineCount": 1
+        }
+      ],
+      "progress": null,
+      "disabledButtons": []
+    },
+    "expected": {
+      "parent": {
+        "id": "8:12457",
+        "width": 1374,
+        "height": 1032
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:12244",
+          "name": "Density=Desktop, State=Default",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 920,
+          "height": 64,
+          "gap": 8,
+          "padding": [
+            8,
+            12,
+            8,
+            12
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "8:12245",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 12,
+          "y": 22,
+          "width": 332,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Арматура",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 13,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12246",
+          "name": "Location",
+          "type": "TEXT",
+          "x": 352,
+          "y": 22,
+          "width": 188,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "27-блок · 4-этаж",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 13,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        },
+        {
+          "id": "8:12247",
+          "name": "Amount",
+          "type": "TEXT",
+          "x": 548,
+          "y": 22,
+          "width": 152,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "100 000 сом",
+          "fontName": {
+            "family": "Inter",
+            "style": "Medium",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 500
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12248",
+          "name": "Status cell",
+          "type": "FRAME",
+          "x": 708,
+          "y": 20,
+          "width": 176,
+          "height": 24,
+          "gap": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12249",
+          "name": "Work Badge / In review",
+          "type": "INSTANCE",
+          "x": 708,
+          "y": 20,
+          "width": 118,
+          "height": 24,
+          "gap": 4,
+          "padding": [
+            4,
+            8,
+            4,
+            8
+          ],
+          "color": {
+            "r": 1,
+            "g": 0.9490196108818054,
+            "b": 0.8509804010391235
+          }
+        },
+        {
+          "id": "I8:12249;8:11553",
+          "name": "Icon / clipboard-list",
+          "type": "INSTANCE",
+          "x": 716,
+          "y": 24,
+          "width": 16,
+          "height": 16,
+          "gap": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12249;8:11553;8:441",
+          "name": "Glyph / clipboard-list",
+          "type": "FRAME",
+          "x": 716,
+          "y": 24,
+          "width": 16,
+          "height": 16,
+          "gap": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12249;8:11553;8:442",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 721.3359375,
+          "y": 25.333328247070312,
+          "width": 5.333333492279053,
+          "height": 2.6666667461395264,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:12249;8:11553;8:443",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 718.6640625,
+          "y": 26.666671752929688,
+          "width": 10.666666984558105,
+          "height": 12,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:12249;8:11553;8:444",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 724,
+          "y": 31.333328247070312,
+          "width": 2.6666667461395264,
+          "height": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:12249;8:11553;8:445",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 724,
+          "y": 34.66667175292969,
+          "width": 2.6666667461395264,
+          "height": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:12249;8:11553;8:446",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 721.3359375,
+          "y": 31.333328247070312,
+          "width": 0.00666681956499815,
+          "height": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:12249;8:11553;8:447",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 721.3359375,
+          "y": 34.66667175292969,
+          "width": 0.00666681956499815,
+          "height": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:12249;8:11561",
+          "name": "Label",
+          "type": "TEXT",
+          "x": 736,
+          "y": 24,
+          "width": 82,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Баштала элек",
+          "fontName": {
+            "family": "Inter",
+            "style": "Medium",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 500
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.7058823704719543,
+            "g": 0.32549020648002625,
+            "b": 0.03529411926865578
+          }
+        },
+        {
+          "id": "8:12259",
+          "name": "Icon / chevron-right",
+          "type": "INSTANCE",
+          "x": 892,
+          "y": 24,
+          "width": 16,
+          "height": 16,
+          "gap": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12259;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 892,
+          "y": 24,
+          "width": 16,
+          "height": 16,
+          "gap": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12259;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 898,
+          "y": 28,
+          "width": 4,
+          "height": 8,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            -23,
+            -33,
+            -46
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            -89,
+            -107,
+            -128
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            -23,
+            -33,
+            -46
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 7203,
+      "total": 58880,
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "paths": {
+      "reference": "pilot/reference/8-12244.png",
+      "actual": "pilot/actual/8-12244.png",
+      "diff": "pilot/diff/8-12244.png"
+    }
+  },
+  {
+    "id": "8:12262",
+    "family": "Table Row",
+    "state": "Hover",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12457",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12262.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12280",
+    "family": "Table Row",
+    "state": "Selected",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12457",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12280.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12337",
+    "family": "Table Row",
+    "state": "Material default",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12457",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12337.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12346",
+    "family": "Table Row",
+    "state": "Material hover",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12457",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12346.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12355",
+    "family": "Table Row",
+    "state": "Material selected",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12457",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12355.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12364",
+    "family": "Table Row",
+    "state": "Default",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12457",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12364.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12379",
+    "family": "Table Row",
+    "state": "Hover",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12457",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12379.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12394",
+    "family": "Table Row",
+    "state": "Selected",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12457",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12394.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12439",
+    "family": "Table Row",
+    "state": "Material default",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12457",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12439.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12445",
+    "family": "Table Row",
+    "state": "Material hover",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12457",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12445.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12451",
+    "family": "Table Row",
+    "state": "Material selected",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12457",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12451.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12478",
+    "family": "Table Row",
+    "state": "Default",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12691",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12478.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12496",
+    "family": "Table Row",
+    "state": "Hover",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12691",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12496.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12514",
+    "family": "Table Row",
+    "state": "Selected",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12691",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12514.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12571",
+    "family": "Table Row",
+    "state": "Material default",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12691",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12571.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12580",
+    "family": "Table Row",
+    "state": "Material hover",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12691",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12580.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12589",
+    "family": "Table Row",
+    "state": "Material selected",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12691",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12589.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12598",
+    "family": "Table Row",
+    "state": "Default",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12691",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12598.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12613",
+    "family": "Table Row",
+    "state": "Hover",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12691",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12613.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12628",
+    "family": "Table Row",
+    "state": "Selected",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12691",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12628.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12673",
+    "family": "Table Row",
+    "state": "Material default",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12691",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12673.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12679",
+    "family": "Table Row",
+    "state": "Material hover",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12691",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12679.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12685",
+    "family": "Table Row",
+    "state": "Material selected",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12691",
+      "width": 1374,
+      "height": 1032
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12685.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12714",
+    "family": "Mobile Record",
+    "state": "Work",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12804",
+      "width": 838,
+      "height": 497
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12714.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12747",
+    "family": "Mobile Record",
+    "state": "Material",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12804",
+      "width": 838,
+      "height": 497
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12747.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12759",
+    "family": "Mobile Record",
+    "state": "Work",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12804",
+      "width": 838,
+      "height": 497
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12759.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12792",
+    "family": "Mobile Record",
+    "state": "Material",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12804",
+      "width": 838,
+      "height": 497
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12792.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12824",
+    "family": "Mobile Record",
+    "state": "Work",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12914",
+      "width": 838,
+      "height": 497
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12824.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12857",
+    "family": "Mobile Record",
+    "state": "Material",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12914",
+      "width": 838,
+      "height": 497
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12857.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12869",
+    "family": "Mobile Record",
+    "state": "Work",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12914",
+      "width": 838,
+      "height": 497
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12869.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12902",
+    "family": "Mobile Record",
+    "state": "Material",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:12914",
+      "width": 838,
+      "height": 497
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12902.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12936",
+    "family": "Pagination",
+    "state": "First",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13032",
+      "width": 374,
+      "height": 264
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12936.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12952",
+    "family": "Pagination",
+    "state": "Middle",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "input": {
+      "family": "Pagination",
+      "state": "Middle",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "page": 6,
+        "pageSize": 10,
+        "totalItems": 120
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 131,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 24,
+      "y": 104,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 131,
+        "height": 88
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 131,
+        "height": 88
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "6 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "rgb(0, 0, 0)",
+          "lineCount": 1
+        }
+      ],
+      "progress": null,
+      "pagination": "6 / 12",
+      "disabledButtons": [
+        false,
+        false
+      ]
+    },
+    "expected": {
+      "parent": {
+        "id": "8:13032",
+        "width": 374,
+        "height": 264
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:12952",
+          "name": "Density=Desktop, State=Middle",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 131,
+          "height": 40,
+          "gap": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12953",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "I8:12953;8:4116",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12953;8:4116;8:1261",
+          "name": "Glyph / chevron-left",
+          "type": "FRAME",
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12953;8:4116;8:1262",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 17.5,
+          "y": 15,
+          "width": 5,
+          "height": 10,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:12960",
+          "name": "Page",
+          "type": "TEXT",
+          "x": 48,
+          "y": 10,
+          "width": 35,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "1 / 12",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12961",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 91,
+          "y": 0,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "I8:12961;8:4116",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 101,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12961;8:4116;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 101,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12961;8:4116;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 108.5,
+          "y": 15,
+          "width": 5,
+          "height": 10,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 48,
+      "typography": [
+        {
+          "sizeDelta": 2,
+          "weightDelta": -200,
+          "lineHeightDelta": 4,
+          "familyMatch": true,
+          "rgbDelta": [
+            -23,
+            -33,
+            -46
+          ],
+          "textMatch": false
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 9873,
+      "total": 11528,
+      "textMatch": false
+    },
+    "status": "REFERENCE_INCONSISTENCY",
+    "paths": {
+      "reference": "pilot/reference/8-12952.png",
+      "actual": "pilot/actual/8-12952.png",
+      "diff": "pilot/diff/8-12952.png"
+    }
+  },
+  {
+    "id": "8:12968",
+    "family": "Pagination",
+    "state": "Last",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13032",
+      "width": 374,
+      "height": 264
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12968.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:12984",
+    "family": "Pagination",
+    "state": "First",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13032",
+      "width": 374,
+      "height": 264
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-12984.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13000",
+    "family": "Pagination",
+    "state": "Middle",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13032",
+      "width": 374,
+      "height": 264
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13000.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13016",
+    "family": "Pagination",
+    "state": "Last",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13032",
+      "width": 374,
+      "height": 264
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13016.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13045",
+    "family": "Pagination",
+    "state": "First",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13141",
+      "width": 374,
+      "height": 264
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13045.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13061",
+    "family": "Pagination",
+    "state": "Middle",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13141",
+      "width": 374,
+      "height": 264
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13061.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13077",
+    "family": "Pagination",
+    "state": "Last",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13141",
+      "width": 374,
+      "height": 264
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13077.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13093",
+    "family": "Pagination",
+    "state": "First",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13141",
+      "width": 374,
+      "height": 264
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13093.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13109",
+    "family": "Pagination",
+    "state": "Middle",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13141",
+      "width": 374,
+      "height": 264
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13109.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13125",
+    "family": "Pagination",
+    "state": "Last",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13141",
+      "width": 374,
+      "height": 264
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13125.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13156",
+    "family": "KPI Card",
+    "state": "Neutral",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "input": {
+      "family": "KPI Card",
+      "state": "Neutral",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "trend": "neutral"
+      },
+      "t": [
+        "Жалпы аткарылды",
+        "1 284 500",
+        "сом · ушул ай"
+      ],
+      "width": 281,
+      "parentWidth": 735,
+      "parentHeight": 522,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 281,
+        "height": 134
+      },
+      "parent": {
+        "width": 735,
+        "height": 522
+      },
+      "slot": {
+        "width": 281,
+        "height": 134
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "kpi-card"
+      },
+      "texts": [
+        {
+          "text": "Жалпы аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1
+        },
+        {
+          "text": "1 284 500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1
+        },
+        {
+          "text": "сом · ушул ай",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1
+        }
+      ],
+      "progress": null,
+      "disabledButtons": []
+    },
+    "expected": {
+      "parent": {
+        "id": "8:13232",
+        "width": 735,
+        "height": 522
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:13156",
+          "name": "Density=Desktop, State=Neutral",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 281,
+          "height": 134,
+          "gap": 12,
+          "padding": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "8:13157",
+          "name": "KPI header",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 247,
+          "height": 20,
+          "gap": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:13158",
+          "name": "Label",
+          "type": "TEXT",
+          "x": 17,
+          "y": 19,
+          "width": 219,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Жалпы аткарылды",
+          "fontName": {
+            "family": "Inter",
+            "style": "Medium",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 500
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        },
+        {
+          "id": "8:13159",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 244,
+          "y": 17,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13159;8:459",
+          "name": "Glyph / wallet",
+          "type": "FRAME",
+          "x": 244,
+          "y": 17,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13159;8:460",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 246.5,
+          "y": 19.5,
+          "width": 15.833333015441895,
+          "height": 10.833333015441895,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:13159;8:461",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 246.5,
+          "y": 21.166748046875,
+          "width": 15,
+          "height": 13.333333015441895,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:13163",
+          "name": "Value",
+          "type": "TEXT",
+          "x": 17,
+          "y": 49,
+          "width": 247,
+          "height": 40,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "1 284 500",
+          "fontName": {
+            "family": "Inter",
+            "style": "Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 700
+            }
+          },
+          "fontSize": 32,
+          "lineHeight": 40,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:13164",
+          "name": "KPI detail",
+          "type": "FRAME",
+          "x": 17,
+          "y": 101,
+          "width": 247,
+          "height": 16,
+          "gap": 4,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:13165",
+          "name": "Detail",
+          "type": "TEXT",
+          "x": 17,
+          "y": 101,
+          "width": 247,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "сом · ушул ай",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 3480,
+      "total": 37654,
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "paths": {
+      "reference": "pilot/reference/8-13156.png",
+      "actual": "pilot/actual/8-13156.png",
+      "diff": "pilot/diff/8-13156.png"
+    }
+  },
+  {
+    "id": "8:13166",
+    "family": "KPI Card",
+    "state": "Increase",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13232",
+      "width": 735,
+      "height": 522
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13166.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13180",
+    "family": "KPI Card",
+    "state": "Decrease",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13232",
+      "width": 735,
+      "height": 522
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13180.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13194",
+    "family": "KPI Card",
+    "state": "Neutral",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13232",
+      "width": 735,
+      "height": 522
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13194.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13204",
+    "family": "KPI Card",
+    "state": "Increase",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13232",
+      "width": 735,
+      "height": 522
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13204.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13218",
+    "family": "KPI Card",
+    "state": "Decrease",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13232",
+      "width": 735,
+      "height": 522
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13218.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13248",
+    "family": "KPI Card",
+    "state": "Neutral",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13324",
+      "width": 735,
+      "height": 522
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13248.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13258",
+    "family": "KPI Card",
+    "state": "Increase",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13324",
+      "width": 735,
+      "height": 522
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13258.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13272",
+    "family": "KPI Card",
+    "state": "Decrease",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13324",
+      "width": 735,
+      "height": 522
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13272.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13286",
+    "family": "KPI Card",
+    "state": "Neutral",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13324",
+      "width": 735,
+      "height": 522
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13286.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13296",
+    "family": "KPI Card",
+    "state": "Increase",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13324",
+      "width": 735,
+      "height": 522
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13296.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13310",
+    "family": "KPI Card",
+    "state": "Decrease",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13324",
+      "width": 735,
+      "height": 522
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13310.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13342",
+    "family": "Project Card",
+    "state": "Active",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13512",
+      "width": 838,
+      "height": 705
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13342.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13372",
+    "family": "Project Card",
+    "state": "Completed",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13512",
+      "width": 838,
+      "height": 705
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13372.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13400",
+    "family": "Project Card",
+    "state": "Planned",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13512",
+      "width": 838,
+      "height": 705
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13400.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13427",
+    "family": "Project Card",
+    "state": "Active",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13512",
+      "width": 838,
+      "height": 705
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13427.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13457",
+    "family": "Project Card",
+    "state": "Completed",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13512",
+      "width": 838,
+      "height": 705
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13457.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13485",
+    "family": "Project Card",
+    "state": "Planned",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13512",
+      "width": 838,
+      "height": 705
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13485.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13548",
+    "family": "Project Card",
+    "state": "Active",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13718",
+      "width": 838,
+      "height": 705
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13548.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13578",
+    "family": "Project Card",
+    "state": "Completed",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13718",
+      "width": 838,
+      "height": 705
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13578.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13606",
+    "family": "Project Card",
+    "state": "Planned",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13718",
+      "width": 838,
+      "height": 705
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13606.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13633",
+    "family": "Project Card",
+    "state": "Active",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13718",
+      "width": 838,
+      "height": 705
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13633.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13663",
+    "family": "Project Card",
+    "state": "Completed",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13718",
+      "width": 838,
+      "height": 705
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13663.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:13691",
+    "family": "Project Card",
+    "state": "Planned",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:13718",
+      "width": 838,
+      "height": 705
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-13691.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14096",
+    "family": "Brigade Card",
+    "state": "Active",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14136",
+      "width": 838,
+      "height": 398
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14096.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14106",
+    "family": "Brigade Card",
+    "state": "Inactive",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14136",
+      "width": 838,
+      "height": 398
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14106.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14116",
+    "family": "Brigade Card",
+    "state": "Active",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14136",
+      "width": 838,
+      "height": 398
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14116.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14126",
+    "family": "Brigade Card",
+    "state": "Inactive",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14136",
+      "width": 838,
+      "height": 398
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14126.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14149",
+    "family": "Brigade Card",
+    "state": "Active",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14189",
+      "width": 838,
+      "height": 398
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14149.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14159",
+    "family": "Brigade Card",
+    "state": "Inactive",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14189",
+      "width": 838,
+      "height": 398
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14159.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14169",
+    "family": "Brigade Card",
+    "state": "Active",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14189",
+      "width": 838,
+      "height": 398
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14169.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14179",
+    "family": "Brigade Card",
+    "state": "Inactive",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14189",
+      "width": 838,
+      "height": 398
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14179.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14204",
+    "family": "Material Card",
+    "state": "Available",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14282",
+      "width": 838,
+      "height": 633
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14204.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14217",
+    "family": "Material Card",
+    "state": "Low stock",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14282",
+      "width": 838,
+      "height": 633
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14217.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14230",
+    "family": "Material Card",
+    "state": "Out of stock",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14282",
+      "width": 838,
+      "height": 633
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14230.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14243",
+    "family": "Material Card",
+    "state": "Available",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14282",
+      "width": 838,
+      "height": 633
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14243.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14256",
+    "family": "Material Card",
+    "state": "Low stock",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14282",
+      "width": 838,
+      "height": 633
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14256.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14269",
+    "family": "Material Card",
+    "state": "Out of stock",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14282",
+      "width": 838,
+      "height": 633
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14269.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14301",
+    "family": "Material Card",
+    "state": "Available",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14379",
+      "width": 838,
+      "height": 633
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14301.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14314",
+    "family": "Material Card",
+    "state": "Low stock",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14379",
+      "width": 838,
+      "height": 633
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14314.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14327",
+    "family": "Material Card",
+    "state": "Out of stock",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14379",
+      "width": 838,
+      "height": 633
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14327.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14340",
+    "family": "Material Card",
+    "state": "Available",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14379",
+      "width": 838,
+      "height": 633
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14340.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14353",
+    "family": "Material Card",
+    "state": "Low stock",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14379",
+      "width": 838,
+      "height": 633
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14353.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:14366",
+    "family": "Material Card",
+    "state": "Out of stock",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:14379",
+      "width": 838,
+      "height": 633
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-14366.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:16620",
+    "family": "Data Table",
+    "state": "Works",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17162",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-16620.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:16777",
+    "family": "Data Table",
+    "state": "Materials",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17162",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-16777.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:16836",
+    "family": "Data Table",
+    "state": "Empty",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17162",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-16836.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:16859",
+    "family": "Data Table",
+    "state": "Loading",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17162",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-16859.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:16877",
+    "family": "Data Table",
+    "state": "Error",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17162",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-16877.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:16897",
+    "family": "Data Table",
+    "state": "Works",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17162",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-16897.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:17042",
+    "family": "Data Table",
+    "state": "Materials",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17162",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-17042.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:17101",
+    "family": "Data Table",
+    "state": "Empty",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17162",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-17101.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:17124",
+    "family": "Data Table",
+    "state": "Loading",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17162",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-17124.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:17142",
+    "family": "Data Table",
+    "state": "Error",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17162",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-17142.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:17248",
+    "family": "Data Table",
+    "state": "Works",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17790",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-17248.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:17405",
+    "family": "Data Table",
+    "state": "Materials",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17790",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-17405.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:17464",
+    "family": "Data Table",
+    "state": "Empty",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17790",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-17464.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:17487",
+    "family": "Data Table",
+    "state": "Loading",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17790",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-17487.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:17505",
+    "family": "Data Table",
+    "state": "Error",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17790",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-17505.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:17525",
+    "family": "Data Table",
+    "state": "Works",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17790",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-17525.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:17670",
+    "family": "Data Table",
+    "state": "Materials",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17790",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-17670.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:17729",
+    "family": "Data Table",
+    "state": "Empty",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17790",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-17729.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:17752",
+    "family": "Data Table",
+    "state": "Loading",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17790",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-17752.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "8:17770",
+    "family": "Data Table",
+    "state": "Error",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "8:17790",
+      "width": 1414,
+      "height": 2583
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/8-17770.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:51556",
+    "family": "Loading",
+    "state": "Inline",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:51590",
+      "width": 958,
+      "height": 448
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-51556.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:51561",
+    "family": "Loading",
+    "state": "Page",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:51590",
+      "width": 958,
+      "height": 448
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-51561.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:51573",
+    "family": "Loading",
+    "state": "Inline",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:51590",
+      "width": 958,
+      "height": 448
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-51573.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:51578",
+    "family": "Loading",
+    "state": "Page",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:51590",
+      "width": 958,
+      "height": 448
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-51578.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:51607",
+    "family": "Loading",
+    "state": "Inline",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:51641",
+      "width": 958,
+      "height": 448
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-51607.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:51612",
+    "family": "Loading",
+    "state": "Page",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:51641",
+      "width": 958,
+      "height": 448
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-51612.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:51624",
+    "family": "Loading",
+    "state": "Inline",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:51641",
+      "width": 958,
+      "height": 448
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-51624.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:51629",
+    "family": "Loading",
+    "state": "Page",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:51641",
+      "width": 958,
+      "height": 448
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-51629.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:51862",
+    "family": "Empty State",
+    "state": "No data",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:51950",
+      "width": 958,
+      "height": 872
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-51862.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:51879",
+    "family": "Empty State",
+    "state": "No results",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:51950",
+      "width": 958,
+      "height": 872
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-51879.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:51906",
+    "family": "Empty State",
+    "state": "No data",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:51950",
+      "width": 958,
+      "height": 872
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-51906.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:51923",
+    "family": "Empty State",
+    "state": "No results",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:51950",
+      "width": 958,
+      "height": 872
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-51923.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:51973",
+    "family": "Empty State",
+    "state": "No data",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:52061",
+      "width": 958,
+      "height": 872
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-51973.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:51990",
+    "family": "Empty State",
+    "state": "No results",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:52061",
+      "width": 958,
+      "height": 872
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-51990.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:52017",
+    "family": "Empty State",
+    "state": "No data",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:52061",
+      "width": 958,
+      "height": 872
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-52017.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:52034",
+    "family": "Empty State",
+    "state": "No results",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:52061",
+      "width": 958,
+      "height": 872
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-52034.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:52976",
+    "family": "Error State",
+    "state": "Network",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53092",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-52976.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:52994",
+    "family": "Error State",
+    "state": "Server",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53092",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-52994.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:53008",
+    "family": "Error State",
+    "state": "Not found",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53092",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-53008.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:53021",
+    "family": "Error State",
+    "state": "Forbidden",
+    "theme": "light",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53092",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-53021.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:53034",
+    "family": "Error State",
+    "state": "Network",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53092",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-53034.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:53052",
+    "family": "Error State",
+    "state": "Server",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53092",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-53052.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:53066",
+    "family": "Error State",
+    "state": "Not found",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53092",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-53066.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:53079",
+    "family": "Error State",
+    "state": "Forbidden",
+    "theme": "light",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53092",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-53079.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:53116",
+    "family": "Error State",
+    "state": "Network",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53232",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-53116.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:53134",
+    "family": "Error State",
+    "state": "Server",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53232",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-53134.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:53148",
+    "family": "Error State",
+    "state": "Not found",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53232",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-53148.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:53161",
+    "family": "Error State",
+    "state": "Forbidden",
+    "theme": "dark",
+    "density": "desktop",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53232",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-53161.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:53174",
+    "family": "Error State",
+    "state": "Network",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53232",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-53174.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:53192",
+    "family": "Error State",
+    "state": "Server",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53232",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-53192.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:53206",
+    "family": "Error State",
+    "state": "Not found",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53232",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-53206.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  },
+  {
+    "id": "9:53219",
+    "family": "Error State",
+    "state": "Forbidden",
+    "theme": "dark",
+    "density": "mobile",
+    "source": "design/figma/raw/auth",
+    "status": "NOT_RUN",
+    "reason": "BLOCKED_QUOTA: frontend OTPM",
+    "parent": {
+      "id": "9:53232",
+      "width": 958,
+      "height": 1072
+    },
+    "paths": {
+      "reference": "../recovery-02/crops/9-53219.png",
+      "actual": null,
+      "diff": null
+    },
+    "actual": null,
+    "delta": null,
+    "metrics": null
+  }
+]

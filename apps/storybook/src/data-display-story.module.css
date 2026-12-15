@@ -1,0 +1,48 @@
+.page {
+  box-sizing: border-box;
+  min-block-size: 100vh;
+  inline-size: 100%;
+  display: grid;
+  align-content: start;
+  gap: var(--bc-space-24);
+  padding: var(--bc-layout-padding-mobile);
+  background: var(--bc-surface-canvas);
+  color: var(--bc-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.page > h1 {
+  margin: 0;
+}
+
+.page > * {
+  min-inline-size: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--bc-space-12);
+}
+
+.stack {
+  display: grid;
+  gap: var(--bc-space-12);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bc-space-8);
+}
+
+.cells {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+
+@media (min-width: 48rem) {
+  .page {
+    padding-inline: var(--bc-layout-padding-desktop);
+  }
+}

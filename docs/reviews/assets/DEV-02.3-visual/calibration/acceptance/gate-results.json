@@ -1,0 +1,38 @@
+﻿[
+    {
+        "command":  "pnpm format:check",
+        "exit":  0
+    },
+    {
+        "command":  "pnpm lint",
+        "exit":  0
+    },
+    {
+        "command":  "pnpm typecheck",
+        "exit":  0
+    },
+    {
+        "command":  "pnpm test:data-display",
+        "exit":  0
+    },
+    {
+        "command":  "pnpm test",
+        "exit":  0
+    },
+    {
+        "command":  "pnpm build:storybook",
+        "exit":  0
+    },
+    {
+        "command":  "pnpm test:data-display:browser",
+        "exit":  0
+    },
+    {
+        "command":  "pnpm test:controls:browser",
+        "exit":  0
+    },
+    {
+        "command":  "pnpm build",
+        "exit":  0
+    }
+]

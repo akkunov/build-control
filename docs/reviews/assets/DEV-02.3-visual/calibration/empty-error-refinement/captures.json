@@ -1,0 +1,4710 @@
+[
+  {
+    "id": "9:51862",
+    "input": {
+      "family": "Empty State",
+      "state": "No data",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "no-data",
+        "selected": false
+      },
+      "t": [
+        "Маалымат жок",
+        "Биринчи жазууну кошуңуз.",
+        "Жаңы жазуу"
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 872,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 202
+      },
+      "parent": {
+        "width": 958,
+        "height": 872
+      },
+      "slot": {
+        "width": 480,
+        "height": 202
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "no-data",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Маалымат жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 179.421875,
+          "y": 71,
+          "width": 121.140625,
+          "height": 20
+        },
+        {
+          "text": "Биринчи жазууну кошуңуз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 146.84375,
+          "y": 106,
+          "width": 186.3125,
+          "height": 17
+        },
+        {
+          "text": "Жаңы жазуу",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 195.828125,
+          "y": 148,
+          "width": 88.328125,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:51879",
+    "input": {
+      "family": "Empty State",
+      "state": "No results",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "no-results",
+        "selected": false
+      },
+      "t": [
+        "Маалымат табылган жок",
+        "Издөө шарттарын өзгөртүңүз.",
+        "Чыпканы тазалоо"
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 872,
+      "x": 24,
+      "y": 266,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 202
+      },
+      "parent": {
+        "width": 958,
+        "height": 872
+      },
+      "slot": {
+        "width": 480,
+        "height": 202
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "no-results",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Маалымат табылган жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 140.09375,
+          "y": 71,
+          "width": 199.8125,
+          "height": 20
+        },
+        {
+          "text": "Издөө шарттарын өзгөртүңүз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 136.640625,
+          "y": 106,
+          "width": 206.71875,
+          "height": 17
+        },
+        {
+          "text": "Чыпканы тазалоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 178.109375,
+          "y": 148,
+          "width": 123.765625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:51906",
+    "input": {
+      "family": "Empty State",
+      "state": "No data",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "no-data",
+        "selected": false
+      },
+      "t": [
+        "Маалымат жок",
+        "Биринчи жазууну кошуңуз.",
+        "Жаңы жазуу"
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 872,
+      "x": 552,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 210
+      },
+      "parent": {
+        "width": 958,
+        "height": 872
+      },
+      "slot": {
+        "width": 358,
+        "height": 210
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "no-data",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Маалымат жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 118.421875,
+          "y": 71,
+          "width": 121.140625,
+          "height": 20
+        },
+        {
+          "text": "Биринчи жазууну кошуңуз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 85.84375,
+          "y": 106,
+          "width": 186.3125,
+          "height": 17
+        },
+        {
+          "text": "Жаңы жазуу",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 134.828125,
+          "y": 152,
+          "width": 88.328125,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:51923",
+    "input": {
+      "family": "Empty State",
+      "state": "No results",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "no-results",
+        "selected": false
+      },
+      "t": [
+        "Маалымат табылган жок",
+        "Издөө шарттарын өзгөртүңүз.",
+        "Чыпканы тазалоо"
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 872,
+      "x": 552,
+      "y": 266,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 210
+      },
+      "parent": {
+        "width": 958,
+        "height": 872
+      },
+      "slot": {
+        "width": 358,
+        "height": 210
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "no-results",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Маалымат табылган жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 79.09375,
+          "y": 71,
+          "width": 199.8125,
+          "height": 20
+        },
+        {
+          "text": "Издөө шарттарын өзгөртүңүз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 75.640625,
+          "y": 106,
+          "width": 206.71875,
+          "height": 17
+        },
+        {
+          "text": "Чыпканы тазалоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 117.109375,
+          "y": 152,
+          "width": 123.765625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:51973",
+    "input": {
+      "family": "Empty State",
+      "state": "No data",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "no-data",
+        "selected": false
+      },
+      "t": [
+        "Маалымат жок",
+        "Биринчи жазууну кошуңуз.",
+        "Жаңы жазуу"
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 872,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 202
+      },
+      "parent": {
+        "width": 958,
+        "height": 872
+      },
+      "slot": {
+        "width": 480,
+        "height": 202
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "no-data",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Маалымат жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 179.421875,
+          "y": 71,
+          "width": 121.140625,
+          "height": 20
+        },
+        {
+          "text": "Биринчи жазууну кошуңуз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 146.84375,
+          "y": 106,
+          "width": 186.3125,
+          "height": 17
+        },
+        {
+          "text": "Жаңы жазуу",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 195.828125,
+          "y": 148,
+          "width": 88.328125,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:51990",
+    "input": {
+      "family": "Empty State",
+      "state": "No results",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "no-results",
+        "selected": false
+      },
+      "t": [
+        "Маалымат табылган жок",
+        "Издөө шарттарын өзгөртүңүз.",
+        "Чыпканы тазалоо"
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 872,
+      "x": 24,
+      "y": 266,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 202
+      },
+      "parent": {
+        "width": 958,
+        "height": 872
+      },
+      "slot": {
+        "width": 480,
+        "height": 202
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "no-results",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Маалымат табылган жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 140.09375,
+          "y": 71,
+          "width": 199.8125,
+          "height": 20
+        },
+        {
+          "text": "Издөө шарттарын өзгөртүңүз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 136.640625,
+          "y": 106,
+          "width": 206.71875,
+          "height": 17
+        },
+        {
+          "text": "Чыпканы тазалоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 178.109375,
+          "y": 148,
+          "width": 123.765625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:52017",
+    "input": {
+      "family": "Empty State",
+      "state": "No data",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "no-data",
+        "selected": false
+      },
+      "t": [
+        "Маалымат жок",
+        "Биринчи жазууну кошуңуз.",
+        "Жаңы жазуу"
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 872,
+      "x": 552,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 210
+      },
+      "parent": {
+        "width": 958,
+        "height": 872
+      },
+      "slot": {
+        "width": 358,
+        "height": 210
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "no-data",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Маалымат жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 118.421875,
+          "y": 71,
+          "width": 121.140625,
+          "height": 20
+        },
+        {
+          "text": "Биринчи жазууну кошуңуз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 85.84375,
+          "y": 106,
+          "width": 186.3125,
+          "height": 17
+        },
+        {
+          "text": "Жаңы жазуу",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 134.828125,
+          "y": 152,
+          "width": 88.328125,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:52034",
+    "input": {
+      "family": "Empty State",
+      "state": "No results",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "no-results",
+        "selected": false
+      },
+      "t": [
+        "Маалымат табылган жок",
+        "Издөө шарттарын өзгөртүңүз.",
+        "Чыпканы тазалоо"
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 872,
+      "x": 552,
+      "y": 266,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 210
+      },
+      "parent": {
+        "width": 958,
+        "height": 872
+      },
+      "slot": {
+        "width": 358,
+        "height": 210
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "no-results",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Маалымат табылган жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 79.09375,
+          "y": 71,
+          "width": 199.8125,
+          "height": 20
+        },
+        {
+          "text": "Издөө шарттарын өзгөртүңүз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 75.640625,
+          "y": 106,
+          "width": 206.71875,
+          "height": 17
+        },
+        {
+          "text": "Чыпканы тазалоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 117.109375,
+          "y": 152,
+          "width": 123.765625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:52976",
+    "input": {
+      "family": "Error State",
+      "state": "Network",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "error",
+        "icon": "wifi-off",
+        "selected": false
+      },
+      "t": [
+        "Байланыш үзүлдү",
+        "Интернетти текшерип, кайра аракет кылыңыз.",
+        "Кайра аракет"
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 202
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 480,
+        "height": 202
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Байланыш үзүлдү",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 168.796875,
+          "y": 71,
+          "width": 142.390625,
+          "height": 20
+        },
+        {
+          "text": "Интернетти текшерип, кайра аракет кылыңыз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 80.390625,
+          "y": 106,
+          "width": 319.203125,
+          "height": 17
+        },
+        {
+          "text": "Кайра аракет",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 192.640625,
+          "y": 148,
+          "width": 94.71875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "stroke": "color(srgb 0.72549 0.109804 0.109804)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:52994",
+    "input": {
+      "family": "Error State",
+      "state": "Server",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "error",
+        "icon": "circle-alert",
+        "selected": false
+      },
+      "t": [
+        "Сервер жооп бербейт",
+        "Маалымат азыр жеткиликсиз.",
+        "Кайра аракет"
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 24,
+      "y": 286,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 202
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 480,
+        "height": 202
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Сервер жооп бербейт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 151.875,
+          "y": 71,
+          "width": 176.25,
+          "height": 20
+        },
+        {
+          "text": "Маалымат азыр жеткиликсиз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 136.96875,
+          "y": 106,
+          "width": 206.0625,
+          "height": 17
+        },
+        {
+          "text": "Кайра аракет",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 192.640625,
+          "y": 148,
+          "width": 94.71875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "stroke": "color(srgb 0.72549 0.109804 0.109804)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:53008",
+    "input": {
+      "family": "Error State",
+      "state": "Not found",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "error",
+        "icon": "search",
+        "selected": false
+      },
+      "t": [
+        "Барак табылган жок",
+        "Шилтеме эскирген же жазуу жок.",
+        "Артка"
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 24,
+      "y": 548,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 202
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 480,
+        "height": 202
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Барак табылган жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 158.625,
+          "y": 71,
+          "width": 162.734375,
+          "height": 20
+        },
+        {
+          "text": "Шилтеме эскирген же жазуу жок.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 123.265625,
+          "y": 106,
+          "width": 233.46875,
+          "height": 17
+        },
+        {
+          "text": "Артка",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 218.984375,
+          "y": 148,
+          "width": 42.015625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "stroke": "color(srgb 0.72549 0.109804 0.109804)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:53021",
+    "input": {
+      "family": "Error State",
+      "state": "Forbidden",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "error",
+        "icon": "lock",
+        "selected": false
+      },
+      "t": [
+        "Кирүүгө уруксат жок",
+        "Бул бөлүмгө кирүү укугуңуз жок.",
+        "Артка"
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 24,
+      "y": 810,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 202
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 480,
+        "height": 202
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Кирүүгө уруксат жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 154.96875,
+          "y": 71,
+          "width": 170.046875,
+          "height": 20
+        },
+        {
+          "text": "Бул бөлүмгө кирүү укугуңуз жок.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 125.375,
+          "y": 106,
+          "width": 229.25,
+          "height": 17
+        },
+        {
+          "text": "Артка",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 218.984375,
+          "y": 148,
+          "width": 42.015625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "stroke": "color(srgb 0.72549 0.109804 0.109804)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:53034",
+    "input": {
+      "family": "Error State",
+      "state": "Network",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "error",
+        "icon": "wifi-off",
+        "selected": false
+      },
+      "t": [
+        "Байланыш үзүлдү",
+        "Интернетти текшерип, кайра аракет кылыңыз.",
+        "Кайра аракет"
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 552,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 230
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 358,
+        "height": 230
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Байланыш үзүлдү",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 107.796875,
+          "y": 71,
+          "width": 142.390625,
+          "height": 20
+        },
+        {
+          "text": "Интернетти текшерип, кайра аракет кылыңыз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 2,
+          "x": 54.34375,
+          "y": 106,
+          "width": 249.296875,
+          "height": 37
+        },
+        {
+          "text": "Кайра аракет",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 131.640625,
+          "y": 172,
+          "width": 94.71875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "stroke": "color(srgb 0.72549 0.109804 0.109804)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:53052",
+    "input": {
+      "family": "Error State",
+      "state": "Server",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "error",
+        "icon": "circle-alert",
+        "selected": false
+      },
+      "t": [
+        "Сервер жооп бербейт",
+        "Маалымат азыр жеткиликсиз.",
+        "Кайра аракет"
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 552,
+      "y": 286,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 210
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 358,
+        "height": 210
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Сервер жооп бербейт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 90.875,
+          "y": 71,
+          "width": 176.25,
+          "height": 20
+        },
+        {
+          "text": "Маалымат азыр жеткиликсиз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 75.96875,
+          "y": 106,
+          "width": 206.0625,
+          "height": 17
+        },
+        {
+          "text": "Кайра аракет",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 131.640625,
+          "y": 152,
+          "width": 94.71875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "stroke": "color(srgb 0.72549 0.109804 0.109804)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:53066",
+    "input": {
+      "family": "Error State",
+      "state": "Not found",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "error",
+        "icon": "search",
+        "selected": false
+      },
+      "t": [
+        "Барак табылган жок",
+        "Шилтеме эскирген же жазуу жок.",
+        "Артка"
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 552,
+      "y": 548,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 210
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 358,
+        "height": 210
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Барак табылган жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 97.625,
+          "y": 71,
+          "width": 162.734375,
+          "height": 20
+        },
+        {
+          "text": "Шилтеме эскирген же жазуу жок.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 62.265625,
+          "y": 106,
+          "width": 233.46875,
+          "height": 17
+        },
+        {
+          "text": "Артка",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 157.984375,
+          "y": 152,
+          "width": 42.015625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "stroke": "color(srgb 0.72549 0.109804 0.109804)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:53079",
+    "input": {
+      "family": "Error State",
+      "state": "Forbidden",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "error",
+        "icon": "lock",
+        "selected": false
+      },
+      "t": [
+        "Кирүүгө уруксат жок",
+        "Бул бөлүмгө кирүү укугуңуз жок.",
+        "Артка"
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 552,
+      "y": 810,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 210
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 358,
+        "height": 210
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Кирүүгө уруксат жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 93.96875,
+          "y": 71,
+          "width": 170.046875,
+          "height": 20
+        },
+        {
+          "text": "Бул бөлүмгө кирүү укугуңуз жок.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 64.375,
+          "y": 106,
+          "width": 229.25,
+          "height": 17
+        },
+        {
+          "text": "Артка",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 157.984375,
+          "y": 152,
+          "width": 42.015625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "stroke": "color(srgb 0.72549 0.109804 0.109804)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:53116",
+    "input": {
+      "family": "Error State",
+      "state": "Network",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "error",
+        "icon": "wifi-off",
+        "selected": false
+      },
+      "t": [
+        "Байланыш үзүлдү",
+        "Интернетти текшерип, кайра аракет кылыңыз.",
+        "Кайра аракет"
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 202
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 480,
+        "height": 202
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Байланыш үзүлдү",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 168.796875,
+          "y": 71,
+          "width": 142.390625,
+          "height": 20
+        },
+        {
+          "text": "Интернетти текшерип, кайра аракет кылыңыз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 80.390625,
+          "y": 106,
+          "width": 319.203125,
+          "height": 17
+        },
+        {
+          "text": "Кайра аракет",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 192.640625,
+          "y": 148,
+          "width": 94.71875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "stroke": "color(srgb 0.988235 0.647059 0.647059)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:53134",
+    "input": {
+      "family": "Error State",
+      "state": "Server",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "error",
+        "icon": "circle-alert",
+        "selected": false
+      },
+      "t": [
+        "Сервер жооп бербейт",
+        "Маалымат азыр жеткиликсиз.",
+        "Кайра аракет"
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 24,
+      "y": 286,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 202
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 480,
+        "height": 202
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Сервер жооп бербейт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 151.875,
+          "y": 71,
+          "width": 176.25,
+          "height": 20
+        },
+        {
+          "text": "Маалымат азыр жеткиликсиз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 136.96875,
+          "y": 106,
+          "width": 206.0625,
+          "height": 17
+        },
+        {
+          "text": "Кайра аракет",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 192.640625,
+          "y": 148,
+          "width": 94.71875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "stroke": "color(srgb 0.988235 0.647059 0.647059)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:53148",
+    "input": {
+      "family": "Error State",
+      "state": "Not found",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "error",
+        "icon": "search",
+        "selected": false
+      },
+      "t": [
+        "Барак табылган жок",
+        "Шилтеме эскирген же жазуу жок.",
+        "Артка"
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 24,
+      "y": 548,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 202
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 480,
+        "height": 202
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Барак табылган жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 158.625,
+          "y": 71,
+          "width": 162.734375,
+          "height": 20
+        },
+        {
+          "text": "Шилтеме эскирген же жазуу жок.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 123.265625,
+          "y": 106,
+          "width": 233.46875,
+          "height": 17
+        },
+        {
+          "text": "Артка",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 218.984375,
+          "y": 148,
+          "width": 42.015625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "stroke": "color(srgb 0.988235 0.647059 0.647059)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:53161",
+    "input": {
+      "family": "Error State",
+      "state": "Forbidden",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "error",
+        "icon": "lock",
+        "selected": false
+      },
+      "t": [
+        "Кирүүгө уруксат жок",
+        "Бул бөлүмгө кирүү укугуңуз жок.",
+        "Артка"
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 24,
+      "y": 810,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 202
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 480,
+        "height": 202
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Кирүүгө уруксат жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 154.96875,
+          "y": 71,
+          "width": 170.046875,
+          "height": 20
+        },
+        {
+          "text": "Бул бөлүмгө кирүү укугуңуз жок.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 125.375,
+          "y": 106,
+          "width": 229.25,
+          "height": 17
+        },
+        {
+          "text": "Артка",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 218.984375,
+          "y": 148,
+          "width": 42.015625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "stroke": "color(srgb 0.988235 0.647059 0.647059)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:53174",
+    "input": {
+      "family": "Error State",
+      "state": "Network",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "error",
+        "icon": "wifi-off",
+        "selected": false
+      },
+      "t": [
+        "Байланыш үзүлдү",
+        "Интернетти текшерип, кайра аракет кылыңыз.",
+        "Кайра аракет"
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 552,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 230
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 358,
+        "height": 230
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Байланыш үзүлдү",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 107.796875,
+          "y": 71,
+          "width": 142.390625,
+          "height": 20
+        },
+        {
+          "text": "Интернетти текшерип, кайра аракет кылыңыз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 2,
+          "x": 54.34375,
+          "y": 106,
+          "width": 249.296875,
+          "height": 37
+        },
+        {
+          "text": "Кайра аракет",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 131.640625,
+          "y": 172,
+          "width": 94.71875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "stroke": "color(srgb 0.988235 0.647059 0.647059)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:53192",
+    "input": {
+      "family": "Error State",
+      "state": "Server",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "error",
+        "icon": "circle-alert",
+        "selected": false
+      },
+      "t": [
+        "Сервер жооп бербейт",
+        "Маалымат азыр жеткиликсиз.",
+        "Кайра аракет"
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 552,
+      "y": 286,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 210
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 358,
+        "height": 210
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Сервер жооп бербейт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 90.875,
+          "y": 71,
+          "width": 176.25,
+          "height": 20
+        },
+        {
+          "text": "Маалымат азыр жеткиликсиз.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 75.96875,
+          "y": 106,
+          "width": 206.0625,
+          "height": 17
+        },
+        {
+          "text": "Кайра аракет",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 131.640625,
+          "y": 152,
+          "width": 94.71875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "stroke": "color(srgb 0.988235 0.647059 0.647059)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:53206",
+    "input": {
+      "family": "Error State",
+      "state": "Not found",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "error",
+        "icon": "search",
+        "selected": false
+      },
+      "t": [
+        "Барак табылган жок",
+        "Шилтеме эскирген же жазуу жок.",
+        "Артка"
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 552,
+      "y": 548,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 210
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 358,
+        "height": 210
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Барак табылган жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 97.625,
+          "y": 71,
+          "width": 162.734375,
+          "height": 20
+        },
+        {
+          "text": "Шилтеме эскирген же жазуу жок.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 62.265625,
+          "y": 106,
+          "width": 233.46875,
+          "height": 17
+        },
+        {
+          "text": "Артка",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 157.984375,
+          "y": 152,
+          "width": 42.015625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "stroke": "color(srgb 0.988235 0.647059 0.647059)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:53219",
+    "input": {
+      "family": "Error State",
+      "state": "Forbidden",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "error",
+        "icon": "lock",
+        "selected": false
+      },
+      "t": [
+        "Кирүүгө уруксат жок",
+        "Бул бөлүмгө кирүү укугуңуз жок.",
+        "Артка"
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 1072,
+      "x": 552,
+      "y": 810,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 210
+      },
+      "parent": {
+        "width": 958,
+        "height": 1072
+      },
+      "slot": {
+        "width": 358,
+        "height": 210
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "empty-state",
+        "variant": "error",
+        "layout": "standalone"
+      },
+      "texts": [
+        {
+          "text": "Кирүүгө уруксат жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 93.96875,
+          "y": 71,
+          "width": 170.046875,
+          "height": 20
+        },
+        {
+          "text": "Бул бөлүмгө кирүү укугуңуз жок.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 64.375,
+          "y": 106,
+          "width": 229.25,
+          "height": 17
+        },
+        {
+          "text": "Артка",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 1 1 1)",
+          "lineCount": 1,
+          "x": 157.984375,
+          "y": 152,
+          "width": 42.015625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "stroke": "color(srgb 0.988235 0.647059 0.647059)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:16836",
+    "input": {
+      "family": "Data Table",
+      "state": "Empty",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "state": {
+          "kind": "empty"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Маалымат жок",
+        "Маалымат ушул жерде көрсөтүлөт"
+      ],
+      "width": 960,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 24,
+      "y": 1785,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 960,
+        "height": 226
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 960,
+        "height": 226
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "desktop",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 27,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Маалымат жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 419.421875,
+          "y": 135,
+          "width": 121.140625,
+          "height": 20
+        },
+        {
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 359.96875,
+          "y": 166,
+          "width": 240.046875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 913,
+          "y": 27,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 464,
+          "y": 93,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:16877",
+    "input": {
+      "family": "Data Table",
+      "state": "Error",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "state": {
+          "kind": "error"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Ката кетти",
+        "Кайра аракет кылыңыз"
+      ],
+      "width": 960,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 24,
+      "y": 2317,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 960,
+        "height": 226
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 960,
+        "height": 226
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "desktop",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 27,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Ката кетти",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 437.125,
+          "y": 135,
+          "width": 85.734375,
+          "height": 20
+        },
+        {
+          "text": "Кайра аракет кылыңыз",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 400.84375,
+          "y": 166,
+          "width": 158.3125,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 913,
+          "y": 27,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 464,
+          "y": 93,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:17101",
+    "input": {
+      "family": "Data Table",
+      "state": "Empty",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "state": {
+          "kind": "empty"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Маалымат жок",
+        "Маалымат ушул жерде көрсөтүлөт"
+      ],
+      "width": 358,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 1032,
+      "y": 1785,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 234
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 358,
+        "height": 234
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "mobile",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 31,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Маалымат жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 118.421875,
+          "y": 143,
+          "width": 121.140625,
+          "height": 20
+        },
+        {
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 58.96875,
+          "y": 174,
+          "width": 240.046875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 307,
+          "y": 31,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 101,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:17142",
+    "input": {
+      "family": "Data Table",
+      "state": "Error",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "state": {
+          "kind": "error"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Ката кетти",
+        "Кайра аракет кылыңыз"
+      ],
+      "width": 358,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 1032,
+      "y": 2317,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 234
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 358,
+        "height": 234
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "mobile",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 31,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Ката кетти",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 136.125,
+          "y": 143,
+          "width": 85.734375,
+          "height": 20
+        },
+        {
+          "text": "Кайра аракет кылыңыз",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 99.84375,
+          "y": 174,
+          "width": 158.3125,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 307,
+          "y": 31,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 101,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:17464",
+    "input": {
+      "family": "Data Table",
+      "state": "Empty",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "state": {
+          "kind": "empty"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Маалымат жок",
+        "Маалымат ушул жерде көрсөтүлөт"
+      ],
+      "width": 960,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 24,
+      "y": 1785,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 960,
+        "height": 226
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 960,
+        "height": 226
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "desktop",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 27,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Маалымат жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 419.421875,
+          "y": 135,
+          "width": 121.140625,
+          "height": 20
+        },
+        {
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 359.96875,
+          "y": 166,
+          "width": 240.046875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 913,
+          "y": 27,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 464,
+          "y": 93,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:17505",
+    "input": {
+      "family": "Data Table",
+      "state": "Error",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "state": {
+          "kind": "error"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Ката кетти",
+        "Кайра аракет кылыңыз"
+      ],
+      "width": 960,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 24,
+      "y": 2317,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 960,
+        "height": 226
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 960,
+        "height": 226
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "desktop",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 27,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Ката кетти",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 437.125,
+          "y": 135,
+          "width": 85.734375,
+          "height": 20
+        },
+        {
+          "text": "Кайра аракет кылыңыз",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 400.84375,
+          "y": 166,
+          "width": 158.3125,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 913,
+          "y": 27,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 464,
+          "y": 93,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:17729",
+    "input": {
+      "family": "Data Table",
+      "state": "Empty",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "state": {
+          "kind": "empty"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Маалымат жок",
+        "Маалымат ушул жерде көрсөтүлөт"
+      ],
+      "width": 358,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 1032,
+      "y": 1785,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 234
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 358,
+        "height": 234
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "mobile",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 31,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Маалымат жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 118.421875,
+          "y": 143,
+          "width": 121.140625,
+          "height": 20
+        },
+        {
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 58.96875,
+          "y": 174,
+          "width": 240.046875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 307,
+          "y": 31,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 101,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:17770",
+    "input": {
+      "family": "Data Table",
+      "state": "Error",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "state": {
+          "kind": "error"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Ката кетти",
+        "Кайра аракет кылыңыз"
+      ],
+      "width": 358,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 1032,
+      "y": 2317,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 234
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 358,
+        "height": 234
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "mobile",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 31,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Ката кетти",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 136.125,
+          "y": 143,
+          "width": 85.734375,
+          "height": 20
+        },
+        {
+          "text": "Кайра аракет кылыңыз",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 99.84375,
+          "y": 174,
+          "width": 158.3125,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 307,
+          "y": 31,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 101,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:51556",
+    "input": {
+      "family": "Loading",
+      "state": "Inline",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "inline",
+        "selected": false
+      },
+      "t": [
+        "Жүктөлүүдө…"
+      ],
+      "width": 139,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 139,
+        "height": 36
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 139,
+        "height": 36
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "inline"
+      },
+      "texts": [
+        {
+          "text": "Жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 36,
+          "y": 9,
+          "width": 95.40625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 8,
+          "y": 8,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        }
+      ],
+      "padding": "8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:51561",
+    "input": {
+      "family": "Loading",
+      "state": "Page",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "page",
+        "selected": false
+      },
+      "t": [
+        "Маалымат жүктөлүүдө…",
+        "Маалымат даяр болгондо көрсөтүлөт."
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 24,
+      "y": 92,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 146
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 480,
+        "height": 146
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "page"
+      },
+      "texts": [
+        {
+          "text": "Маалымат жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 139.578125,
+          "y": 71,
+          "width": 200.828125,
+          "height": 20
+        },
+        {
+          "text": "Маалымат даяр болгондо көрсөтүлөт.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 128.03125,
+          "y": 105,
+          "width": 223.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:51573",
+    "input": {
+      "family": "Loading",
+      "state": "Inline",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "inline",
+        "selected": false
+      },
+      "t": [
+        "Жүктөлүүдө…"
+      ],
+      "width": 139,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 211,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 139,
+        "height": 36
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 139,
+        "height": 36
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "inline"
+      },
+      "texts": [
+        {
+          "text": "Жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 36,
+          "y": 9,
+          "width": 95.40625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 8,
+          "y": 8,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        }
+      ],
+      "padding": "8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:51578",
+    "input": {
+      "family": "Loading",
+      "state": "Page",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "page",
+        "selected": false
+      },
+      "t": [
+        "Маалымат жүктөлүүдө…",
+        "Маалымат даяр болгондо көрсөтүлөт."
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 552,
+      "y": 92,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 146
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 358,
+        "height": 146
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "page"
+      },
+      "texts": [
+        {
+          "text": "Маалымат жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 78.578125,
+          "y": 71,
+          "width": 200.828125,
+          "height": 20
+        },
+        {
+          "text": "Маалымат даяр болгондо көрсөтүлөт.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 67.03125,
+          "y": 105,
+          "width": 223.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:51607",
+    "input": {
+      "family": "Loading",
+      "state": "Inline",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "inline",
+        "selected": false
+      },
+      "t": [
+        "Жүктөлүүдө…"
+      ],
+      "width": 139,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 139,
+        "height": 36
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 139,
+        "height": 36
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "inline"
+      },
+      "texts": [
+        {
+          "text": "Жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 36,
+          "y": 9,
+          "width": 95.40625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 8,
+          "y": 8,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        }
+      ],
+      "padding": "8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:51612",
+    "input": {
+      "family": "Loading",
+      "state": "Page",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "page",
+        "selected": false
+      },
+      "t": [
+        "Маалымат жүктөлүүдө…",
+        "Маалымат даяр болгондо көрсөтүлөт."
+      ],
+      "width": 480,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 24,
+      "y": 92,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 480,
+        "height": 146
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 480,
+        "height": 146
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "page"
+      },
+      "texts": [
+        {
+          "text": "Маалымат жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 139.578125,
+          "y": 71,
+          "width": 200.828125,
+          "height": 20
+        },
+        {
+          "text": "Маалымат даяр болгондо көрсөтүлөт.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 128.03125,
+          "y": 105,
+          "width": 223.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 224,
+          "y": 25,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:51624",
+    "input": {
+      "family": "Loading",
+      "state": "Inline",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "inline",
+        "selected": false
+      },
+      "t": [
+        "Жүктөлүүдө…"
+      ],
+      "width": 139,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 211,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 139,
+        "height": 36
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 139,
+        "height": 36
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "inline"
+      },
+      "texts": [
+        {
+          "text": "Жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 36,
+          "y": 9,
+          "width": 95.40625,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 8,
+          "y": 8,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        }
+      ],
+      "padding": "8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "9:51629",
+    "input": {
+      "family": "Loading",
+      "state": "Page",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "page",
+        "selected": false
+      },
+      "t": [
+        "Маалымат жүктөлүүдө…",
+        "Маалымат даяр болгондо көрсөтүлөт."
+      ],
+      "width": 358,
+      "parentWidth": 958,
+      "parentHeight": 448,
+      "x": 552,
+      "y": 92,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 146
+      },
+      "parent": {
+        "width": 958,
+        "height": 448
+      },
+      "slot": {
+        "width": 358,
+        "height": 146
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "loading-state",
+        "variant": "page"
+      },
+      "texts": [
+        {
+          "text": "Маалымат жүктөлүүдө…",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 78.578125,
+          "y": 71,
+          "width": 200.828125,
+          "height": 20
+        },
+        {
+          "text": "Маалымат даяр болгондо көрсөтүлөт.",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 67.03125,
+          "y": 105,
+          "width": 223.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 25,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        }
+      ],
+      "padding": "24px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:16859",
+    "input": {
+      "family": "Data Table",
+      "state": "Loading",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "state": {
+          "kind": "loading"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Жүктөлүүдө",
+        "Маалымат ушул жерде көрсөтүлөт"
+      ],
+      "width": 960,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 24,
+      "y": 2051,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 960,
+        "height": 226
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 960,
+        "height": 226
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "desktop",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 27,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Жүктөлүүдө",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 430.28125,
+          "y": 135,
+          "width": 99.421875,
+          "height": 20
+        },
+        {
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 359.96875,
+          "y": 166,
+          "width": 240.046875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 913,
+          "y": 27,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 464,
+          "y": 93,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:17124",
+    "input": {
+      "family": "Data Table",
+      "state": "Loading",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "state": {
+          "kind": "loading"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Жүктөлүүдө",
+        "Маалымат ушул жерде көрсөтүлөт"
+      ],
+      "width": 358,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 1032,
+      "y": 2051,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 234
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 358,
+        "height": 234
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "mobile",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 31,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Жүктөлүүдө",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 129.28125,
+          "y": 143,
+          "width": 99.421875,
+          "height": 20
+        },
+        {
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 58.96875,
+          "y": 174,
+          "width": 240.046875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 307,
+          "y": 31,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 101,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:17487",
+    "input": {
+      "family": "Data Table",
+      "state": "Loading",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "state": {
+          "kind": "loading"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Жүктөлүүдө",
+        "Маалымат ушул жерде көрсөтүлөт"
+      ],
+      "width": 960,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 24,
+      "y": 2051,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 960,
+        "height": 226
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 960,
+        "height": 226
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "desktop",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 27,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Жүктөлүүдө",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 430.28125,
+          "y": 135,
+          "width": 99.421875,
+          "height": 20
+        },
+        {
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 359.96875,
+          "y": 166,
+          "width": 240.046875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 913,
+          "y": 27,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 464,
+          "y": 93,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:17752",
+    "input": {
+      "family": "Data Table",
+      "state": "Loading",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "state": {
+          "kind": "loading"
+        },
+        "selected": false
+      },
+      "t": [
+        "Жумуштар",
+        "Жүктөлүүдө",
+        "Маалымат ушул жерде көрсөтүлөт"
+      ],
+      "width": 358,
+      "parentWidth": 1414,
+      "parentHeight": 2583,
+      "x": 1032,
+      "y": 2051,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 234
+      },
+      "parent": {
+        "width": 1414,
+        "height": 2583
+      },
+      "slot": {
+        "width": 358,
+        "height": 234
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "data-table",
+        "density": "mobile",
+        "mobileRecords": "true"
+      },
+      "texts": [
+        {
+          "text": "Жумуштар",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 31,
+          "width": 88.359375,
+          "height": 20
+        },
+        {
+          "text": "Жүктөлүүдө",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 129.28125,
+          "y": 143,
+          "width": 99.421875,
+          "height": 20
+        },
+        {
+          "text": "Маалымат ушул жерде көрсөтүлөт",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 58.96875,
+          "y": 174,
+          "width": 240.046875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 307,
+          "y": 31,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "x": 163,
+          "y": 101,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  }
+]

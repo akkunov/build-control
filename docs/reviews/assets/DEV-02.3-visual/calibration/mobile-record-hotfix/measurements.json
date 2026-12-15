@@ -1,0 +1,5538 @@
+[
+  {
+    "id": "8:12714",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Work",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "value": "localized quantity",
+        "status": "Work Badge",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Баштала элек"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 127
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 384,
+        "height": 127
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 89,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 277.1875,
+          "y": 90,
+          "width": 81.8125,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 347,
+          "y": 29,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 257.1875,
+          "y": 90,
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "stroke": "color(srgb 0.0784314 0.478431 0.223529)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Mobile Record",
+    "state": "Work",
+    "theme": "light",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "8:12804",
+        "width": 838,
+        "height": 497
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:12714",
+          "name": "Density=Desktop, State=Work",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 127,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "8:12715",
+          "name": "Record header",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 350,
+          "height": 44,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12716",
+          "name": "Record title",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 322,
+          "height": 44,
+          "gap": 4,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12717",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 17,
+          "y": 17,
+          "width": 322,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Арматура",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12718",
+          "name": "Subtitle",
+          "type": "TEXT",
+          "x": 17,
+          "y": 45,
+          "width": 322,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "27-блок · 4-этаж",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        },
+        {
+          "id": "8:12719",
+          "name": "Icon / chevron-right",
+          "type": "INSTANCE",
+          "x": 347,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12719;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 347,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12719;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 354.5,
+          "y": 34,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:12722",
+          "name": "Rectangle",
+          "type": "RECTANGLE",
+          "x": 17,
+          "y": 73,
+          "width": 350,
+          "height": 1,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "color": {
+            "r": 0.8784313797950745,
+            "g": 0.9019607901573181,
+            "b": 0.9333333373069763
+          }
+        },
+        {
+          "id": "8:12723",
+          "name": "Value and status",
+          "type": "FRAME",
+          "x": 17,
+          "y": 86,
+          "width": 350,
+          "height": 24,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12724",
+          "name": "Value",
+          "type": "TEXT",
+          "x": 17,
+          "y": 88,
+          "width": 224,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "100 000 сом",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12725",
+          "name": "Work Badge / Approved",
+          "type": "INSTANCE",
+          "x": 249,
+          "y": 86,
+          "width": 118,
+          "height": 24,
+          "gap": 4,
+          "radius": 6,
+          "padding": [
+            4,
+            8,
+            4,
+            8
+          ],
+          "color": {
+            "r": 0.9058823585510254,
+            "g": 0.9607843160629272,
+            "b": 0.9215686321258545
+          }
+        },
+        {
+          "id": "I8:12725;8:11563",
+          "name": "Icon / circle-check",
+          "type": "INSTANCE",
+          "x": 257,
+          "y": 90,
+          "width": 16,
+          "height": 16,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12725;8:11563;8:1075",
+          "name": "Glyph / circle-check",
+          "type": "FRAME",
+          "x": 257,
+          "y": 90,
+          "width": 16,
+          "height": 16,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12725;8:11563;8:1076",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 258.3359375,
+          "y": 91.3333740234375,
+          "width": 13.333333969116211,
+          "height": 13.333333969116211,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:12725;8:11563;8:1077",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 263,
+          "y": 96.6666259765625,
+          "width": 4,
+          "height": 2.6666667461395264,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:12725;8:11567",
+          "name": "Label",
+          "type": "TEXT",
+          "x": 277,
+          "y": 90,
+          "width": 82,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Баштала элек",
+          "fontName": {
+            "family": "Inter",
+            "style": "Medium",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 500
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.0784313753247261,
+            "g": 0.47843137383461,
+            "b": 0.2235294133424759
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 2556,
+      "total": 48768,
+      "outsideText": 310,
+      "outsideTextAndTrackCorners": 310,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        6,
+        61,
+        56,
+        62,
+        59,
+        55,
+        59,
+        62,
+        64,
+        62,
+        28,
+        18,
+        16,
+        16,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        0,
+        0,
+        0,
+        21,
+        24,
+        59,
+        68,
+        68,
+        63,
+        59,
+        61,
+        54,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        4,
+        3,
+        1,
+        6,
+        8,
+        36,
+        44,
+        60,
+        133,
+        147,
+        144,
+        136,
+        140,
+        151,
+        133,
+        76,
+        37,
+        8,
+        6,
+        2,
+        3,
+        4,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "224,227,231,255 → 229,232,236,255",
+          9
+        ],
+        [
+          "99,116,136,255 → 102,118,138,255",
+          9
+        ],
+        [
+          "224,230,238,255 → 226,231,239,255",
+          8
+        ],
+        [
+          "255,255,255,255 → 252,252,253,255",
+          8
+        ],
+        [
+          "253,254,254,255 → 255,255,255,255",
+          7
+        ],
+        [
+          "251,252,253,255 → 246,247,250,255",
+          5
+        ],
+        [
+          "224,227,231,255 → 227,230,234,255",
+          5
+        ],
+        [
+          "228,233,240,255 → 224,230,238,255",
+          4
+        ]
+      ],
+      "referenceSize": [
+        384,
+        127
+      ],
+      "actualSize": [
+        384,
+        127
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/8-12714.png",
+      "actual": "actual/8-12714.png",
+      "diff": "diff/8-12714.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:12747",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Material",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "value": "localized quantity",
+        "status": "localized stock text",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Кампада"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 24,
+      "y": 342,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 123
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 384,
+        "height": 123
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 87,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Кампада",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 315.0625,
+          "y": 88,
+          "width": 51.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 347,
+          "y": 29,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Mobile Record",
+    "state": "Material",
+    "theme": "light",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "8:12804",
+        "width": 838,
+        "height": 497
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:12747",
+          "name": "Density=Desktop, State=Material",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 123,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "8:12748",
+          "name": "Record header",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 350,
+          "height": 44,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12749",
+          "name": "Record title",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 322,
+          "height": 44,
+          "gap": 4,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12750",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 17,
+          "y": 17,
+          "width": 322,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Арматура",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12751",
+          "name": "Subtitle",
+          "type": "TEXT",
+          "x": 17,
+          "y": 45,
+          "width": 322,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "27-блок · 4-этаж",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        },
+        {
+          "id": "8:12752",
+          "name": "Icon / chevron-right",
+          "type": "INSTANCE",
+          "x": 347,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12752;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 347,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12752;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 354.5,
+          "y": 34,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:12755",
+          "name": "Rectangle",
+          "type": "RECTANGLE",
+          "x": 17,
+          "y": 73,
+          "width": 350,
+          "height": 1,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "color": {
+            "r": 0.8784313797950745,
+            "g": 0.9019607901573181,
+            "b": 0.9333333373069763
+          }
+        },
+        {
+          "id": "8:12756",
+          "name": "Value and status",
+          "type": "FRAME",
+          "x": 17,
+          "y": 86,
+          "width": 350,
+          "height": 20,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12757",
+          "name": "Value",
+          "type": "TEXT",
+          "x": 17,
+          "y": 86,
+          "width": 290,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "100 000 сом",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12758",
+          "name": "Stock",
+          "type": "TEXT",
+          "x": 315,
+          "y": 88,
+          "width": 52,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Кампада",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.0784313753247261,
+            "g": 0.47843137383461,
+            "b": 0.2235294133424759
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 2280,
+      "total": 47232,
+      "outsideText": 166,
+      "outsideTextAndTrackCorners": 166,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        6,
+        61,
+        56,
+        62,
+        59,
+        55,
+        59,
+        62,
+        64,
+        62,
+        28,
+        18,
+        16,
+        16,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        0,
+        0,
+        0,
+        21,
+        24,
+        59,
+        68,
+        68,
+        63,
+        59,
+        61,
+        54,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        25,
+        38,
+        56,
+        110,
+        116,
+        109,
+        111,
+        112,
+        121,
+        117,
+        73,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "224,227,231,255 → 229,232,236,255",
+          9
+        ],
+        [
+          "99,116,136,255 → 102,118,138,255",
+          9
+        ],
+        [
+          "224,230,238,255 → 226,231,239,255",
+          8
+        ],
+        [
+          "255,255,255,255 → 252,252,253,255",
+          8
+        ],
+        [
+          "253,254,254,255 → 255,255,255,255",
+          6
+        ],
+        [
+          "251,252,253,255 → 246,247,250,255",
+          5
+        ],
+        [
+          "224,227,231,255 → 227,230,234,255",
+          5
+        ],
+        [
+          "228,233,240,255 → 224,230,238,255",
+          4
+        ]
+      ],
+      "referenceSize": [
+        384,
+        123
+      ],
+      "actualSize": [
+        384,
+        123
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/8-12747.png",
+      "actual": "actual/8-12747.png",
+      "diff": "diff/8-12747.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:12759",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Work",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "value": "localized quantity",
+        "status": "Work Badge",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Баштала элек"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 456,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 127
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 358,
+        "height": 127
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 89,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 251.1875,
+          "y": 90,
+          "width": 81.8125,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 321,
+          "y": 29,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 231.1875,
+          "y": 90,
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "stroke": "color(srgb 0.0784314 0.478431 0.223529)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Mobile Record",
+    "state": "Work",
+    "theme": "light",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "8:12804",
+        "width": 838,
+        "height": 497
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:12759",
+          "name": "Density=Mobile, State=Work",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 358,
+          "height": 127,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "8:12760",
+          "name": "Record header",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 324,
+          "height": 44,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12761",
+          "name": "Record title",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 296,
+          "height": 44,
+          "gap": 4,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12762",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 17,
+          "y": 17,
+          "width": 296,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Арматура",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12763",
+          "name": "Subtitle",
+          "type": "TEXT",
+          "x": 17,
+          "y": 45,
+          "width": 296,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "27-блок · 4-этаж",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        },
+        {
+          "id": "8:12764",
+          "name": "Icon / chevron-right",
+          "type": "INSTANCE",
+          "x": 321,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12764;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 321,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12764;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 328.5,
+          "y": 34,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:12767",
+          "name": "Rectangle",
+          "type": "RECTANGLE",
+          "x": 17,
+          "y": 73,
+          "width": 324,
+          "height": 1,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "color": {
+            "r": 0.8784313797950745,
+            "g": 0.9019607901573181,
+            "b": 0.9333333373069763
+          }
+        },
+        {
+          "id": "8:12768",
+          "name": "Value and status",
+          "type": "FRAME",
+          "x": 17,
+          "y": 86,
+          "width": 324,
+          "height": 24,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12769",
+          "name": "Value",
+          "type": "TEXT",
+          "x": 17,
+          "y": 88,
+          "width": 198,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "100 000 сом",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12770",
+          "name": "Work Badge / Approved",
+          "type": "INSTANCE",
+          "x": 223,
+          "y": 86,
+          "width": 118,
+          "height": 24,
+          "gap": 4,
+          "radius": 6,
+          "padding": [
+            4,
+            8,
+            4,
+            8
+          ],
+          "color": {
+            "r": 0.9058823585510254,
+            "g": 0.9607843160629272,
+            "b": 0.9215686321258545
+          }
+        },
+        {
+          "id": "I8:12770;8:11600",
+          "name": "Icon / circle-check",
+          "type": "INSTANCE",
+          "x": 231,
+          "y": 90,
+          "width": 16,
+          "height": 16,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12770;8:11600;8:1075",
+          "name": "Glyph / circle-check",
+          "type": "FRAME",
+          "x": 231,
+          "y": 90,
+          "width": 16,
+          "height": 16,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12770;8:11600;8:1076",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 232.3359375,
+          "y": 91.3333740234375,
+          "width": 13.333333969116211,
+          "height": 13.333333969116211,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:12770;8:11600;8:1077",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 237,
+          "y": 96.6666259765625,
+          "width": 4,
+          "height": 2.6666667461395264,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:12770;8:11604",
+          "name": "Label",
+          "type": "TEXT",
+          "x": 251,
+          "y": 90,
+          "width": 82,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Баштала элек",
+          "fontName": {
+            "family": "Inter",
+            "style": "Medium",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 500
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.0784313753247261,
+            "g": 0.47843137383461,
+            "b": 0.2235294133424759
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 2554,
+      "total": 45466,
+      "outsideText": 308,
+      "outsideTextAndTrackCorners": 308,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        6,
+        61,
+        56,
+        62,
+        59,
+        55,
+        59,
+        62,
+        64,
+        62,
+        28,
+        18,
+        16,
+        16,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        0,
+        0,
+        0,
+        21,
+        24,
+        59,
+        68,
+        68,
+        63,
+        59,
+        61,
+        54,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        2,
+        3,
+        1,
+        6,
+        8,
+        36,
+        44,
+        60,
+        133,
+        147,
+        144,
+        136,
+        140,
+        151,
+        133,
+        76,
+        37,
+        8,
+        6,
+        2,
+        3,
+        4,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "224,227,231,255 → 229,232,236,255",
+          9
+        ],
+        [
+          "99,116,136,255 → 102,118,138,255",
+          9
+        ],
+        [
+          "224,230,238,255 → 226,231,239,255",
+          8
+        ],
+        [
+          "255,255,255,255 → 252,252,253,255",
+          8
+        ],
+        [
+          "253,254,254,255 → 255,255,255,255",
+          7
+        ],
+        [
+          "251,252,253,255 → 246,247,250,255",
+          5
+        ],
+        [
+          "224,227,231,255 → 227,230,234,255",
+          5
+        ],
+        [
+          "228,233,240,255 → 224,230,238,255",
+          4
+        ]
+      ],
+      "referenceSize": [
+        358,
+        127
+      ],
+      "actualSize": [
+        358,
+        127
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/8-12759.png",
+      "actual": "actual/8-12759.png",
+      "diff": "diff/8-12759.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:12792",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Material",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "value": "localized quantity",
+        "status": "localized stock text",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Кампада"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 456,
+      "y": 342,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 123
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 358,
+        "height": 123
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 87,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Кампада",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 289.0625,
+          "y": 88,
+          "width": 51.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 321,
+          "y": 29,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Mobile Record",
+    "state": "Material",
+    "theme": "light",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "8:12804",
+        "width": 838,
+        "height": 497
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:12792",
+          "name": "Density=Mobile, State=Material",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 358,
+          "height": 123,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "8:12793",
+          "name": "Record header",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 324,
+          "height": 44,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12794",
+          "name": "Record title",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 296,
+          "height": 44,
+          "gap": 4,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12795",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 17,
+          "y": 17,
+          "width": 296,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Арматура",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12796",
+          "name": "Subtitle",
+          "type": "TEXT",
+          "x": 17,
+          "y": 45,
+          "width": 296,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "27-блок · 4-этаж",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.3490196168422699,
+            "g": 0.41960784792900085,
+            "b": 0.501960813999176
+          }
+        },
+        {
+          "id": "8:12797",
+          "name": "Icon / chevron-right",
+          "type": "INSTANCE",
+          "x": 321,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12797;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 321,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12797;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 328.5,
+          "y": 34,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:12800",
+          "name": "Rectangle",
+          "type": "RECTANGLE",
+          "x": 17,
+          "y": 73,
+          "width": 324,
+          "height": 1,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "color": {
+            "r": 0.8784313797950745,
+            "g": 0.9019607901573181,
+            "b": 0.9333333373069763
+          }
+        },
+        {
+          "id": "8:12801",
+          "name": "Value and status",
+          "type": "FRAME",
+          "x": 17,
+          "y": 86,
+          "width": 324,
+          "height": 20,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12802",
+          "name": "Value",
+          "type": "TEXT",
+          "x": 17,
+          "y": 86,
+          "width": 264,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "100 000 сом",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12803",
+          "name": "Stock",
+          "type": "TEXT",
+          "x": 289,
+          "y": 88,
+          "width": 52,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Кампада",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.0784313753247261,
+            "g": 0.47843137383461,
+            "b": 0.2235294133424759
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 2280,
+      "total": 44034,
+      "outsideText": 166,
+      "outsideTextAndTrackCorners": 166,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        6,
+        61,
+        56,
+        62,
+        59,
+        55,
+        59,
+        62,
+        64,
+        62,
+        28,
+        18,
+        16,
+        16,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        0,
+        0,
+        0,
+        21,
+        24,
+        59,
+        68,
+        68,
+        63,
+        59,
+        61,
+        54,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        25,
+        38,
+        56,
+        110,
+        116,
+        109,
+        111,
+        112,
+        121,
+        117,
+        73,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "224,227,231,255 → 229,232,236,255",
+          9
+        ],
+        [
+          "99,116,136,255 → 102,118,138,255",
+          9
+        ],
+        [
+          "224,230,238,255 → 226,231,239,255",
+          8
+        ],
+        [
+          "255,255,255,255 → 252,252,253,255",
+          8
+        ],
+        [
+          "253,254,254,255 → 255,255,255,255",
+          6
+        ],
+        [
+          "251,252,253,255 → 246,247,250,255",
+          5
+        ],
+        [
+          "224,227,231,255 → 227,230,234,255",
+          5
+        ],
+        [
+          "228,233,240,255 → 224,230,238,255",
+          4
+        ]
+      ],
+      "referenceSize": [
+        358,
+        123
+      ],
+      "actualSize": [
+        358,
+        123
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/8-12792.png",
+      "actual": "actual/8-12792.png",
+      "diff": "diff/8-12792.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:12824",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Work",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "value": "localized quantity",
+        "status": "Work Badge",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Баштала элек"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 127
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 384,
+        "height": 127
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 89,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 277.1875,
+          "y": 90,
+          "width": 81.8125,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 347,
+          "y": 29,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 257.1875,
+          "y": 90,
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "stroke": "color(srgb 0.52549 0.937255 0.67451)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Mobile Record",
+    "state": "Work",
+    "theme": "dark",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "8:12914",
+        "width": 838,
+        "height": 497
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "8:12824",
+          "name": "Density=Desktop, State=Work",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 127,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12825",
+          "name": "Record header",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 350,
+          "height": 44,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12826",
+          "name": "Record title",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 322,
+          "height": 44,
+          "gap": 4,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12827",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 17,
+          "y": 17,
+          "width": 322,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Арматура",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:12828",
+          "name": "Subtitle",
+          "type": "TEXT",
+          "x": 17,
+          "y": 45,
+          "width": 322,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "27-блок · 4-этаж",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.7215686440467834,
+            "g": 0.7764706015586853,
+            "b": 0.8470588326454163
+          }
+        },
+        {
+          "id": "8:12829",
+          "name": "Icon / chevron-right",
+          "type": "INSTANCE",
+          "x": 347,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12829;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 347,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12829;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 354.5,
+          "y": 34,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:12832",
+          "name": "Rectangle",
+          "type": "RECTANGLE",
+          "x": 17,
+          "y": 73,
+          "width": 350,
+          "height": 1,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "color": {
+            "r": 0.2078431397676468,
+            "g": 0.27450981736183167,
+            "b": 0.35686275362968445
+          }
+        },
+        {
+          "id": "8:12833",
+          "name": "Value and status",
+          "type": "FRAME",
+          "x": 17,
+          "y": 86,
+          "width": 350,
+          "height": 24,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12834",
+          "name": "Value",
+          "type": "TEXT",
+          "x": 17,
+          "y": 88,
+          "width": 224,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "100 000 сом",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:12835",
+          "name": "Work Badge / Approved",
+          "type": "INSTANCE",
+          "x": 249,
+          "y": 86,
+          "width": 118,
+          "height": 24,
+          "gap": 4,
+          "radius": 6,
+          "padding": [
+            4,
+            8,
+            4,
+            8
+          ],
+          "color": {
+            "r": 0.08235294371843338,
+            "g": 0.23137255012989044,
+            "b": 0.1725490242242813
+          }
+        },
+        {
+          "id": "I8:12835;8:11646",
+          "name": "Icon / circle-check",
+          "type": "INSTANCE",
+          "x": 257,
+          "y": 90,
+          "width": 16,
+          "height": 16,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12835;8:11646;8:1075",
+          "name": "Glyph / circle-check",
+          "type": "FRAME",
+          "x": 257,
+          "y": 90,
+          "width": 16,
+          "height": 16,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12835;8:11646;8:1076",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 258.3359375,
+          "y": 91.3333740234375,
+          "width": 13.333333969116211,
+          "height": 13.333333969116211,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:12835;8:11646;8:1077",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 263,
+          "y": 96.6666259765625,
+          "width": 4,
+          "height": 2.6666667461395264,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:12835;8:11650",
+          "name": "Label",
+          "type": "TEXT",
+          "x": 277,
+          "y": 90,
+          "width": 82,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Баштала элек",
+          "fontName": {
+            "family": "Inter",
+            "style": "Medium",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 500
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.5254902243614197,
+            "g": 0.9372549057006836,
+            "b": 0.6745098233222961
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 2583,
+      "total": 48768,
+      "outsideText": 309,
+      "outsideTextAndTrackCorners": 309,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        3,
+        5,
+        63,
+        56,
+        63,
+        58,
+        55,
+        59,
+        62,
+        64,
+        62,
+        29,
+        18,
+        16,
+        16,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        0,
+        0,
+        0,
+        21,
+        24,
+        60,
+        72,
+        70,
+        65,
+        60,
+        64,
+        58,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        2,
+        3,
+        2,
+        6,
+        8,
+        37,
+        46,
+        60,
+        135,
+        150,
+        144,
+        136,
+        140,
+        152,
+        134,
+        74,
+        37,
+        8,
+        6,
+        2,
+        3,
+        4,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "53,64,78,255 → 47,57,71,255",
+          12
+        ],
+        [
+          "174,187,206,255 → 170,184,202,255",
+          9
+        ],
+        [
+          "53,70,91,255 → 49,65,86,255",
+          8
+        ],
+        [
+          "23,33,46,255 → 25,36,50,255",
+          8
+        ],
+        [
+          "34,47,63,255 → 37,50,67,255",
+          4
+        ],
+        [
+          "25,35,49,255 → 23,33,46,255",
+          4
+        ],
+        [
+          "174,187,206,255 → 171,185,202,255",
+          4
+        ],
+        [
+          "53,64,78,255 → 50,61,75,255",
+          4
+        ]
+      ],
+      "referenceSize": [
+        384,
+        127
+      ],
+      "actualSize": [
+        384,
+        127
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/8-12824.png",
+      "actual": "actual/8-12824.png",
+      "diff": "diff/8-12824.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:12857",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Material",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "value": "localized quantity",
+        "status": "localized stock text",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Кампада"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 24,
+      "y": 342,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 123
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 384,
+        "height": 123
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 87,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Кампада",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 315.0625,
+          "y": 88,
+          "width": 51.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 347,
+          "y": 29,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Mobile Record",
+    "state": "Material",
+    "theme": "dark",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "8:12914",
+        "width": 838,
+        "height": 497
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "8:12857",
+          "name": "Density=Desktop, State=Material",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 123,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12858",
+          "name": "Record header",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 350,
+          "height": 44,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12859",
+          "name": "Record title",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 322,
+          "height": 44,
+          "gap": 4,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12860",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 17,
+          "y": 17,
+          "width": 322,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Арматура",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:12861",
+          "name": "Subtitle",
+          "type": "TEXT",
+          "x": 17,
+          "y": 45,
+          "width": 322,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "27-блок · 4-этаж",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.7215686440467834,
+            "g": 0.7764706015586853,
+            "b": 0.8470588326454163
+          }
+        },
+        {
+          "id": "8:12862",
+          "name": "Icon / chevron-right",
+          "type": "INSTANCE",
+          "x": 347,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12862;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 347,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12862;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 354.5,
+          "y": 34,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:12865",
+          "name": "Rectangle",
+          "type": "RECTANGLE",
+          "x": 17,
+          "y": 73,
+          "width": 350,
+          "height": 1,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "color": {
+            "r": 0.2078431397676468,
+            "g": 0.27450981736183167,
+            "b": 0.35686275362968445
+          }
+        },
+        {
+          "id": "8:12866",
+          "name": "Value and status",
+          "type": "FRAME",
+          "x": 17,
+          "y": 86,
+          "width": 350,
+          "height": 20,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12867",
+          "name": "Value",
+          "type": "TEXT",
+          "x": 17,
+          "y": 86,
+          "width": 290,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "100 000 сом",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:12868",
+          "name": "Stock",
+          "type": "TEXT",
+          "x": 315,
+          "y": 88,
+          "width": 52,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Кампада",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.5254902243614197,
+            "g": 0.9372549057006836,
+            "b": 0.6745098233222961
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 2302,
+      "total": 47232,
+      "outsideText": 166,
+      "outsideTextAndTrackCorners": 166,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        3,
+        5,
+        63,
+        56,
+        63,
+        58,
+        55,
+        59,
+        62,
+        64,
+        62,
+        29,
+        18,
+        16,
+        16,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        0,
+        0,
+        0,
+        21,
+        24,
+        60,
+        72,
+        70,
+        65,
+        60,
+        64,
+        58,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        26,
+        40,
+        56,
+        111,
+        118,
+        108,
+        111,
+        113,
+        121,
+        117,
+        69,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "53,64,78,255 → 47,57,71,255",
+          12
+        ],
+        [
+          "174,187,206,255 → 170,184,202,255",
+          9
+        ],
+        [
+          "53,70,91,255 → 49,65,86,255",
+          8
+        ],
+        [
+          "23,33,46,255 → 25,36,50,255",
+          8
+        ],
+        [
+          "34,47,63,255 → 37,50,67,255",
+          4
+        ],
+        [
+          "25,35,49,255 → 23,33,46,255",
+          4
+        ],
+        [
+          "174,187,206,255 → 171,185,202,255",
+          4
+        ],
+        [
+          "53,64,78,255 → 50,61,75,255",
+          4
+        ]
+      ],
+      "referenceSize": [
+        384,
+        123
+      ],
+      "actualSize": [
+        384,
+        123
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/8-12857.png",
+      "actual": "actual/8-12857.png",
+      "diff": "diff/8-12857.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:12869",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Work",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "value": "localized quantity",
+        "status": "Work Badge",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Баштала элек"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 456,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 127
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 358,
+        "height": 127
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 89,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 251.1875,
+          "y": 90,
+          "width": 81.8125,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 321,
+          "y": 29,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 231.1875,
+          "y": 90,
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "stroke": "color(srgb 0.52549 0.937255 0.67451)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Mobile Record",
+    "state": "Work",
+    "theme": "dark",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "8:12914",
+        "width": 838,
+        "height": 497
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "8:12869",
+          "name": "Density=Mobile, State=Work",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 358,
+          "height": 127,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12870",
+          "name": "Record header",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 324,
+          "height": 44,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12871",
+          "name": "Record title",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 296,
+          "height": 44,
+          "gap": 4,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12872",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 17,
+          "y": 17,
+          "width": 296,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Арматура",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:12873",
+          "name": "Subtitle",
+          "type": "TEXT",
+          "x": 17,
+          "y": 45,
+          "width": 296,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "27-блок · 4-этаж",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.7215686440467834,
+            "g": 0.7764706015586853,
+            "b": 0.8470588326454163
+          }
+        },
+        {
+          "id": "8:12874",
+          "name": "Icon / chevron-right",
+          "type": "INSTANCE",
+          "x": 321,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12874;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 321,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12874;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 328.5,
+          "y": 34,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:12877",
+          "name": "Rectangle",
+          "type": "RECTANGLE",
+          "x": 17,
+          "y": 73,
+          "width": 324,
+          "height": 1,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "color": {
+            "r": 0.2078431397676468,
+            "g": 0.27450981736183167,
+            "b": 0.35686275362968445
+          }
+        },
+        {
+          "id": "8:12878",
+          "name": "Value and status",
+          "type": "FRAME",
+          "x": 17,
+          "y": 86,
+          "width": 324,
+          "height": 24,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12879",
+          "name": "Value",
+          "type": "TEXT",
+          "x": 17,
+          "y": 88,
+          "width": 198,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "100 000 сом",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:12880",
+          "name": "Work Badge / Approved",
+          "type": "INSTANCE",
+          "x": 223,
+          "y": 86,
+          "width": 118,
+          "height": 24,
+          "gap": 4,
+          "radius": 6,
+          "padding": [
+            4,
+            8,
+            4,
+            8
+          ],
+          "color": {
+            "r": 0.08235294371843338,
+            "g": 0.23137255012989044,
+            "b": 0.1725490242242813
+          }
+        },
+        {
+          "id": "I8:12880;8:11683",
+          "name": "Icon / circle-check",
+          "type": "INSTANCE",
+          "x": 231,
+          "y": 90,
+          "width": 16,
+          "height": 16,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12880;8:11683;8:1075",
+          "name": "Glyph / circle-check",
+          "type": "FRAME",
+          "x": 231,
+          "y": 90,
+          "width": 16,
+          "height": 16,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12880;8:11683;8:1076",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 232.3359375,
+          "y": 91.3333740234375,
+          "width": 13.333333969116211,
+          "height": 13.333333969116211,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:12880;8:11683;8:1077",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 237,
+          "y": 96.6666259765625,
+          "width": 4,
+          "height": 2.6666667461395264,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "I8:12880;8:11687",
+          "name": "Label",
+          "type": "TEXT",
+          "x": 251,
+          "y": 90,
+          "width": 82,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Баштала элек",
+          "fontName": {
+            "family": "Inter",
+            "style": "Medium",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 500
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.5254902243614197,
+            "g": 0.9372549057006836,
+            "b": 0.6745098233222961
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 2583,
+      "total": 45466,
+      "outsideText": 309,
+      "outsideTextAndTrackCorners": 309,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        3,
+        5,
+        63,
+        56,
+        63,
+        58,
+        55,
+        59,
+        62,
+        64,
+        62,
+        29,
+        18,
+        16,
+        16,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        0,
+        0,
+        0,
+        21,
+        24,
+        60,
+        72,
+        70,
+        65,
+        60,
+        64,
+        58,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        2,
+        3,
+        2,
+        6,
+        8,
+        37,
+        46,
+        60,
+        135,
+        150,
+        144,
+        136,
+        140,
+        152,
+        134,
+        74,
+        37,
+        8,
+        6,
+        2,
+        3,
+        4,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "53,64,78,255 → 47,57,71,255",
+          12
+        ],
+        [
+          "174,187,206,255 → 170,184,202,255",
+          9
+        ],
+        [
+          "53,70,91,255 → 49,65,86,255",
+          8
+        ],
+        [
+          "23,33,46,255 → 25,36,50,255",
+          8
+        ],
+        [
+          "34,47,63,255 → 37,50,67,255",
+          4
+        ],
+        [
+          "25,35,49,255 → 23,33,46,255",
+          4
+        ],
+        [
+          "174,187,206,255 → 171,185,202,255",
+          4
+        ],
+        [
+          "53,64,78,255 → 50,61,75,255",
+          4
+        ]
+      ],
+      "referenceSize": [
+        358,
+        127
+      ],
+      "actualSize": [
+        358,
+        127
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/8-12869.png",
+      "actual": "actual/8-12869.png",
+      "diff": "diff/8-12869.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:12902",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Material",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "value": "localized quantity",
+        "status": "localized stock text",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Кампада"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 456,
+      "y": 342,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 123
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 358,
+        "height": 123
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 87,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Кампада",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 289.0625,
+          "y": 88,
+          "width": 51.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 321,
+          "y": 29,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Mobile Record",
+    "state": "Material",
+    "theme": "dark",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "8:12914",
+        "width": 838,
+        "height": 497
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "8:12902",
+          "name": "Density=Mobile, State=Material",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 358,
+          "height": 123,
+          "gap": 12,
+          "radius": 10,
+          "padding": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12903",
+          "name": "Record header",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 324,
+          "height": 44,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12904",
+          "name": "Record title",
+          "type": "FRAME",
+          "x": 17,
+          "y": 17,
+          "width": 296,
+          "height": 44,
+          "gap": 4,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12905",
+          "name": "Title",
+          "type": "TEXT",
+          "x": 17,
+          "y": 17,
+          "width": 296,
+          "height": 24,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Арматура",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 16,
+          "lineHeight": 24,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:12906",
+          "name": "Subtitle",
+          "type": "TEXT",
+          "x": 17,
+          "y": 45,
+          "width": 296,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "27-блок · 4-этаж",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.7215686440467834,
+            "g": 0.7764706015586853,
+            "b": 0.8470588326454163
+          }
+        },
+        {
+          "id": "8:12907",
+          "name": "Icon / chevron-right",
+          "type": "INSTANCE",
+          "x": 321,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12907;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 321,
+          "y": 29,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12907;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 328.5,
+          "y": 34,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:12910",
+          "name": "Rectangle",
+          "type": "RECTANGLE",
+          "x": 17,
+          "y": 73,
+          "width": 324,
+          "height": 1,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "color": {
+            "r": 0.2078431397676468,
+            "g": 0.27450981736183167,
+            "b": 0.35686275362968445
+          }
+        },
+        {
+          "id": "8:12911",
+          "name": "Value and status",
+          "type": "FRAME",
+          "x": 17,
+          "y": 86,
+          "width": 324,
+          "height": 20,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12912",
+          "name": "Value",
+          "type": "TEXT",
+          "x": 17,
+          "y": 86,
+          "width": 264,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "100 000 сом",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:12913",
+          "name": "Stock",
+          "type": "TEXT",
+          "x": 289,
+          "y": 88,
+          "width": 52,
+          "height": 16,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "Кампада",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "fontSize": 12,
+          "lineHeight": 16,
+          "color": {
+            "r": 0.5254902243614197,
+            "g": 0.9372549057006836,
+            "b": 0.6745098233222961
+          }
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        },
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 2302,
+      "total": 44034,
+      "outsideText": 166,
+      "outsideTextAndTrackCorners": 166,
+      "changedByRow": [
+        9,
+        12,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        3,
+        5,
+        63,
+        56,
+        63,
+        58,
+        55,
+        59,
+        62,
+        64,
+        62,
+        29,
+        18,
+        16,
+        16,
+        4,
+        4,
+        4,
+        4,
+        4,
+        3,
+        0,
+        0,
+        0,
+        21,
+        24,
+        60,
+        72,
+        70,
+        65,
+        60,
+        64,
+        58,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        26,
+        40,
+        56,
+        111,
+        118,
+        108,
+        111,
+        113,
+        121,
+        117,
+        69,
+        32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        12,
+        9
+      ],
+      "outsideTextColors": [
+        [
+          "53,64,78,255 → 47,57,71,255",
+          12
+        ],
+        [
+          "174,187,206,255 → 170,184,202,255",
+          9
+        ],
+        [
+          "53,70,91,255 → 49,65,86,255",
+          8
+        ],
+        [
+          "23,33,46,255 → 25,36,50,255",
+          8
+        ],
+        [
+          "34,47,63,255 → 37,50,67,255",
+          4
+        ],
+        [
+          "25,35,49,255 → 23,33,46,255",
+          4
+        ],
+        [
+          "174,187,206,255 → 171,185,202,255",
+          4
+        ],
+        [
+          "53,64,78,255 → 50,61,75,255",
+          4
+        ]
+      ],
+      "referenceSize": [
+        358,
+        123
+      ],
+      "actualSize": [
+        358,
+        123
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paths": {
+      "reference": "reference/8-12902.png",
+      "actual": "actual/8-12902.png",
+      "diff": "diff/8-12902.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  }
+]

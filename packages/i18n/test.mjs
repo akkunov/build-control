@@ -34,7 +34,8 @@ function argumentsOf(pattern) {
 
 test("catalogs match namespaces, keys and ICU parameters and contain nonempty text", () => {
   assert.deepEqual(Object.keys(ru).sort(), Object.keys(ky).sort());
-  assert.equal(Object.keys(ru).length, 13);
+  assert.equal(Object.keys(ru).length, 14);
+  assert.ok(Object.hasOwn(ru, "dataDisplay"));
   for (const namespace of Object.keys(ru)) {
     assert.deepEqual(
       Object.keys(ru[namespace]).sort(),

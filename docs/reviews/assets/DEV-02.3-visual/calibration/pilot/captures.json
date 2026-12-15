@@ -1,0 +1,362 @@
+[
+  {
+    "id": "8:11794",
+    "input": {
+      "family": "Progress Bar",
+      "state": "0",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "value": 0
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 240,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 240,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 240,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1
+        },
+        {
+          "text": "0%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 0,
+        "ariaValueNow": 0
+      },
+      "disabledButtons": []
+    }
+  },
+  {
+    "id": "8:11799",
+    "input": {
+      "family": "Progress Bar",
+      "state": "25",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "value": 25
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 240,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 24,
+      "y": 84,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 240,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 240,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1
+        },
+        {
+          "text": "25%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 60,
+        "ariaValueNow": 25
+      },
+      "disabledButtons": []
+    }
+  },
+  {
+    "id": "8:12244",
+    "input": {
+      "family": "Table Row",
+      "state": "Default",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Баштала элек"
+      ],
+      "width": 920,
+      "parentWidth": 1374,
+      "parentHeight": 1032,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 920,
+        "height": 64
+      },
+      "parent": {
+        "width": 1374,
+        "height": 1032
+      },
+      "slot": {
+        "width": 920,
+        "height": 64.5
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "13px",
+          "lineHeight": "20px",
+          "color": "rgb(0, 0, 0)",
+          "lineCount": 1
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "13px",
+          "lineHeight": "20px",
+          "color": "rgb(0, 0, 0)",
+          "lineCount": 1
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "rgb(0, 0, 0)",
+          "lineCount": 1
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.705882 0.32549 0.0352941)",
+          "lineCount": 1
+        }
+      ],
+      "progress": null,
+      "disabledButtons": []
+    }
+  },
+  {
+    "id": "8:12952",
+    "input": {
+      "family": "Pagination",
+      "state": "Middle",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "page": 6,
+        "pageSize": 10,
+        "totalItems": 120
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 131,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 24,
+      "y": 104,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 131,
+        "height": 88
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 131,
+        "height": 88
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "6 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "rgb(0, 0, 0)",
+          "lineCount": 1
+        }
+      ],
+      "progress": null,
+      "pagination": "6 / 12",
+      "disabledButtons": [
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "id": "8:13156",
+    "input": {
+      "family": "KPI Card",
+      "state": "Neutral",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "trend": "neutral"
+      },
+      "t": [
+        "Жалпы аткарылды",
+        "1 284 500",
+        "сом · ушул ай"
+      ],
+      "width": 281,
+      "parentWidth": 735,
+      "parentHeight": 522,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 281,
+        "height": 134
+      },
+      "parent": {
+        "width": 735,
+        "height": 522
+      },
+      "slot": {
+        "width": 281,
+        "height": 134
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "kpi-card"
+      },
+      "texts": [
+        {
+          "text": "Жалпы аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1
+        },
+        {
+          "text": "1 284 500",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1
+        },
+        {
+          "text": "сом · ушул ай",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1
+        }
+      ],
+      "progress": null,
+      "disabledButtons": []
+    }
+  }
+]

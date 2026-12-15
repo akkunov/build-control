@@ -1,0 +1,2066 @@
+[
+  {
+    "id": "8:13342",
+    "input": {
+      "family": "Project Card",
+      "state": "Active",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "info"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "desktop",
+          "value": 75
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 384,
+        "height": 195
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "75%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 231.09375,
+          "y": 109,
+          "width": 25.90625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 180,
+        "ariaValueNow": 75,
+        "width": 240,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13372",
+    "input": {
+      "family": "Project Card",
+      "state": "Completed",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "success"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "desktop",
+          "value": 100
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 24,
+      "y": 251,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 384,
+        "height": 195
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "100%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 224.609375,
+          "y": 109,
+          "width": 32.390625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 240,
+        "ariaValueNow": 100,
+        "width": 240,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "stroke": "color(srgb 0.0784314 0.478431 0.223529)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13400",
+    "input": {
+      "family": "Project Card",
+      "state": "Planned",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "neutral"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "desktop",
+          "value": 0
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 24,
+      "y": 478,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 384,
+        "height": 195
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.321569 0.384314 0.466667)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "0%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 237.328125,
+          "y": 109,
+          "width": 19.671875,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 0,
+        "ariaValueNow": 0,
+        "width": 240,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.321569 0.384314 0.466667)",
+          "stroke": "color(srgb 0.321569 0.384314 0.466667)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13427",
+    "input": {
+      "family": "Project Card",
+      "state": "Active",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "info"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "mobile",
+          "value": 75
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 456,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 358,
+        "height": 195
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "75%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 291.09375,
+          "y": 109,
+          "width": 25.90625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 225,
+        "ariaValueNow": 75,
+        "width": 300,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13457",
+    "input": {
+      "family": "Project Card",
+      "state": "Completed",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "success"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "mobile",
+          "value": 100
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 456,
+      "y": 251,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 358,
+        "height": 195
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "100%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 284.609375,
+          "y": 109,
+          "width": 32.390625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 300,
+        "ariaValueNow": 100,
+        "width": 300,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "stroke": "color(srgb 0.0784314 0.478431 0.223529)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13485",
+    "input": {
+      "family": "Project Card",
+      "state": "Planned",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "neutral"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "mobile",
+          "value": 0
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 456,
+      "y": 478,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 358,
+        "height": 195
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.321569 0.384314 0.466667)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "0%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 297.328125,
+          "y": 109,
+          "width": 19.671875,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 0,
+        "ariaValueNow": 0,
+        "width": 300,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.321569 0.384314 0.466667)",
+          "stroke": "color(srgb 0.321569 0.384314 0.466667)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13548",
+    "input": {
+      "family": "Project Card",
+      "state": "Active",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "info"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "desktop",
+          "value": 75
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 384,
+        "height": 195
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "75%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 231.09375,
+          "y": 109,
+          "width": 25.90625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 180,
+        "ariaValueNow": 75,
+        "width": 240,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13578",
+    "input": {
+      "family": "Project Card",
+      "state": "Completed",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "success"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "desktop",
+          "value": 100
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 24,
+      "y": 251,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 384,
+        "height": 195
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "100%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 224.609375,
+          "y": 109,
+          "width": 32.390625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 240,
+        "ariaValueNow": 100,
+        "width": 240,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "stroke": "color(srgb 0.52549 0.937255 0.67451)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13606",
+    "input": {
+      "family": "Project Card",
+      "state": "Planned",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "neutral"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "desktop",
+          "value": 0
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 24,
+      "y": 478,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 384,
+        "height": 195
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "0%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 237.328125,
+          "y": 109,
+          "width": 19.671875,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 0,
+        "ariaValueNow": 0,
+        "width": 240,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "stroke": "color(srgb 0.662745 0.72549 0.8)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13633",
+    "input": {
+      "family": "Project Card",
+      "state": "Active",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "info"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "mobile",
+          "value": 75
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 456,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 358,
+        "height": 195
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "75%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 291.09375,
+          "y": 109,
+          "width": 25.90625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 225,
+        "ariaValueNow": 75,
+        "width": 300,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13663",
+    "input": {
+      "family": "Project Card",
+      "state": "Completed",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "success"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "mobile",
+          "value": 100
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 456,
+      "y": 251,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 358,
+        "height": 195
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "100%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 284.609375,
+          "y": 109,
+          "width": 32.390625,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 300,
+        "ariaValueNow": 100,
+        "width": 300,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "stroke": "color(srgb 0.52549 0.937255 0.67451)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13691",
+    "input": {
+      "family": "Project Card",
+      "state": "Planned",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "status": {
+          "component": "Badge",
+          "variant": "neutral"
+        },
+        "progress": {
+          "component": "Progress",
+          "density": "mobile",
+          "value": 0
+        },
+        "selected": false
+      },
+      "t": [
+        "ЖК Ала-Тоо",
+        "Ош · 12 блок · 6 этаж",
+        "Баштала элек",
+        "Аткарылды",
+        "0%",
+        "Жооптуу: прораб №02"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 705,
+      "x": 456,
+      "y": 478,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 195
+      },
+      "parent": {
+        "width": 838,
+        "height": 705
+      },
+      "slot": {
+        "width": 358,
+        "height": 195
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "project-card"
+      },
+      "texts": [
+        {
+          "text": "ЖК Ала-Тоо",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 19,
+          "width": 97.171875,
+          "height": 20
+        },
+        {
+          "text": "Ош · 12 блок · 6 этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 49,
+          "y": 45,
+          "width": 122.484375,
+          "height": 15
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "lineCount": 1,
+          "x": 45,
+          "y": 77,
+          "width": 81.8125,
+          "height": 15
+        },
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 109,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "0%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 297.328125,
+          "y": 109,
+          "width": 19.671875,
+          "height": 15
+        },
+        {
+          "text": "Жооптуу: прораб №02",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 162,
+          "width": 133.03125,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 0,
+        "ariaValueNow": 0,
+        "width": 300,
+        "height": 8,
+        "x": 17,
+        "y": 129,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 24,
+          "height": 24,
+          "x": 17,
+          "y": 27,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 25,
+          "y": 77,
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "stroke": "color(srgb 0.662745 0.72549 0.8)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  }
+]

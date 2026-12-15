@@ -55,6 +55,8 @@ jobs:
         run: pnpm test:fonts
       - name: Check DS-05 Controls mapping
         run: pnpm test:controls
+      - name: Check Data Display mapping and boundaries
+        run: pnpm test:data-display
       - name: Build
         run: pnpm build
       - name: Build static Storybook
@@ -77,3 +79,7 @@ jobs:
         env:
           BC_CONTROLS_ARTIFACTS: ${{ runner.temp }}/dev-02-2-screenshots
         run: pnpm test:controls:browser
+      - name: Test Data Display interactions, SSR and accessibility in Chromium
+        env:
+          BC_DATA_DISPLAY_ARTIFACTS: ${{ runner.temp }}/dev-02-3-screenshots
+        run: pnpm test:data-display:browser

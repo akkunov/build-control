@@ -1,0 +1,2114 @@
+[
+  {
+    "id": "8:12936",
+    "input": {
+      "family": "Pagination",
+      "state": "First",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "page": 1,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 131,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 131,
+        "height": 40
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 131,
+        "height": 40
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "1 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 48,
+          "y": 11,
+          "width": 32.921875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "pagination": "1 / 12",
+      "steps": {
+        "width": 128.921875,
+        "height": 40,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 32.921875,
+          "height": 20,
+          "x": 48,
+          "y": 10
+        },
+        "labelWidth": 32.921875,
+        "labelLines": 1,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 40,
+            "height": 40,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 40,
+            "height": 40,
+            "x": 88.921875,
+            "y": 0
+          }
+        ],
+        "minWidth": 128.921875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        true,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 10,
+          "y": 10,
+          "color": "color(srgb 0.392157 0.454902 0.545098)",
+          "stroke": "color(srgb 0.392157 0.454902 0.545098)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 98.921875,
+          "y": 10,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 128,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 129,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:12952",
+    "input": {
+      "family": "Pagination",
+      "state": "Middle",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "page": 6,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 131,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 24,
+      "y": 104,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 131,
+        "height": 40
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 131,
+        "height": 40
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "6 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 2,
+          "x": 56.59375,
+          "y": 1,
+          "width": 17.796875,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "6 / 12",
+      "steps": {
+        "width": 131,
+        "height": 40,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 48,
+          "y": 0
+        },
+        "labelWidth": 35.96875,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 40,
+            "height": 40,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 40,
+            "height": 40,
+            "x": 91,
+            "y": 0
+          }
+        ],
+        "minWidth": 131.96875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 10,
+          "y": 10,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 101,
+          "y": 10,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 132,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:12968",
+    "input": {
+      "family": "Pagination",
+      "state": "Last",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "page": 12,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 131,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 24,
+      "y": 184,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 131,
+        "height": 40
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 131,
+        "height": 40
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "12 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 2,
+          "x": 53.75,
+          "y": 1,
+          "width": 23.484375,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "12 / 12",
+      "steps": {
+        "width": 131,
+        "height": 40,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 48,
+          "y": 0
+        },
+        "labelWidth": 41.65625,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 40,
+            "height": 40,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 40,
+            "height": 40,
+            "x": 91,
+            "y": 0
+          }
+        ],
+        "minWidth": 137.65625
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        true
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 10,
+          "y": 10,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 101,
+          "y": 10,
+          "color": "color(srgb 0.392157 0.454902 0.545098)",
+          "stroke": "color(srgb 0.392157 0.454902 0.545098)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 138,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:12984",
+    "input": {
+      "family": "Pagination",
+      "state": "First",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "page": 1,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 147,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 203,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 147,
+        "height": 48
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 147,
+        "height": 48
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "1 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 56,
+          "y": 15,
+          "width": 32.921875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "pagination": "1 / 12",
+      "steps": {
+        "width": 144.921875,
+        "height": 48,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 32.921875,
+          "height": 20,
+          "x": 56,
+          "y": 14
+        },
+        "labelWidth": 32.921875,
+        "labelLines": 1,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 48,
+            "height": 48,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "x": 96.921875,
+            "y": 0
+          }
+        ],
+        "minWidth": 144.921875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        true,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 14,
+          "y": 14,
+          "color": "color(srgb 0.392157 0.454902 0.545098)",
+          "stroke": "color(srgb 0.392157 0.454902 0.545098)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 110.921875,
+          "y": 14,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 144,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 145,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13000",
+    "input": {
+      "family": "Pagination",
+      "state": "Middle",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "page": 6,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 147,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 203,
+      "y": 104,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 147,
+        "height": 48
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 147,
+        "height": 48
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "6 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 2,
+          "x": 64.59375,
+          "y": 5,
+          "width": 17.796875,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "6 / 12",
+      "steps": {
+        "width": 147,
+        "height": 48,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 56,
+          "y": 4
+        },
+        "labelWidth": 35.96875,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 48,
+            "height": 48,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "x": 99,
+            "y": 0
+          }
+        ],
+        "minWidth": 147.96875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 14,
+          "y": 14,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 113,
+          "y": 14,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 147,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 148,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13016",
+    "input": {
+      "family": "Pagination",
+      "state": "Last",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "page": 12,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 147,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 203,
+      "y": 184,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 147,
+        "height": 48
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 147,
+        "height": 48
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "12 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 2,
+          "x": 61.75,
+          "y": 5,
+          "width": 23.484375,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "12 / 12",
+      "steps": {
+        "width": 147,
+        "height": 48,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 56,
+          "y": 4
+        },
+        "labelWidth": 41.65625,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 48,
+            "height": 48,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "x": 99,
+            "y": 0
+          }
+        ],
+        "minWidth": 153.65625
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        true
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 14,
+          "y": 14,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 113,
+          "y": 14,
+          "color": "color(srgb 0.392157 0.454902 0.545098)",
+          "stroke": "color(srgb 0.392157 0.454902 0.545098)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          6,
+          6
+        ],
+        "height": 60,
+        "labelLines": 3
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 153,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 154,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13045",
+    "input": {
+      "family": "Pagination",
+      "state": "First",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "page": 1,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 131,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 131,
+        "height": 40
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 131,
+        "height": 40
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "1 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 48,
+          "y": 11,
+          "width": 32.921875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "pagination": "1 / 12",
+      "steps": {
+        "width": 128.921875,
+        "height": 40,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 32.921875,
+          "height": 20,
+          "x": 48,
+          "y": 10
+        },
+        "labelWidth": 32.921875,
+        "labelLines": 1,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 40,
+            "height": 40,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 40,
+            "height": 40,
+            "x": 88.921875,
+            "y": 0
+          }
+        ],
+        "minWidth": 128.921875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        true,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 10,
+          "y": 10,
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "stroke": "color(srgb 0.662745 0.72549 0.8)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 98.921875,
+          "y": 10,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 128,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 129,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13061",
+    "input": {
+      "family": "Pagination",
+      "state": "Middle",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "page": 6,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 131,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 24,
+      "y": 104,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 131,
+        "height": 40
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 131,
+        "height": 40
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "6 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 2,
+          "x": 56.59375,
+          "y": 1,
+          "width": 17.796875,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "6 / 12",
+      "steps": {
+        "width": 131,
+        "height": 40,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 48,
+          "y": 0
+        },
+        "labelWidth": 35.96875,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 40,
+            "height": 40,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 40,
+            "height": 40,
+            "x": 91,
+            "y": 0
+          }
+        ],
+        "minWidth": 131.96875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 10,
+          "y": 10,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 101,
+          "y": 10,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 132,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13077",
+    "input": {
+      "family": "Pagination",
+      "state": "Last",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "page": 12,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 131,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 24,
+      "y": 184,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 131,
+        "height": 40
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 131,
+        "height": 40
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "12 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 2,
+          "x": 53.75,
+          "y": 1,
+          "width": 23.484375,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "12 / 12",
+      "steps": {
+        "width": 131,
+        "height": 40,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 48,
+          "y": 0
+        },
+        "labelWidth": 41.65625,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 40,
+            "height": 40,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 40,
+            "height": 40,
+            "x": 91,
+            "y": 0
+          }
+        ],
+        "minWidth": 137.65625
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        true
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 10,
+          "y": 10,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 101,
+          "y": 10,
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "stroke": "color(srgb 0.662745 0.72549 0.8)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 138,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13093",
+    "input": {
+      "family": "Pagination",
+      "state": "First",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "page": 1,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 147,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 203,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 147,
+        "height": 48
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 147,
+        "height": 48
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "1 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 56,
+          "y": 15,
+          "width": 32.921875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "pagination": "1 / 12",
+      "steps": {
+        "width": 144.921875,
+        "height": 48,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 32.921875,
+          "height": 20,
+          "x": 56,
+          "y": 14
+        },
+        "labelWidth": 32.921875,
+        "labelLines": 1,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 48,
+            "height": 48,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "x": 96.921875,
+            "y": 0
+          }
+        ],
+        "minWidth": 144.921875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        true,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 14,
+          "y": 14,
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "stroke": "color(srgb 0.662745 0.72549 0.8)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 110.921875,
+          "y": 14,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 144,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 145,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13109",
+    "input": {
+      "family": "Pagination",
+      "state": "Middle",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "page": 6,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 147,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 203,
+      "y": 104,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 147,
+        "height": 48
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 147,
+        "height": 48
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "6 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 2,
+          "x": 64.59375,
+          "y": 5,
+          "width": 17.796875,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "6 / 12",
+      "steps": {
+        "width": 147,
+        "height": 48,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 56,
+          "y": 4
+        },
+        "labelWidth": 35.96875,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 48,
+            "height": 48,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "x": 99,
+            "y": 0
+          }
+        ],
+        "minWidth": 147.96875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 14,
+          "y": 14,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 113,
+          "y": 14,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 147,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 148,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:13125",
+    "input": {
+      "family": "Pagination",
+      "state": "Last",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "page": 12,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 147,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 203,
+      "y": 184,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 147,
+        "height": 48
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 147,
+        "height": 48
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "12 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 2,
+          "x": 61.75,
+          "y": 5,
+          "width": 23.484375,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "12 / 12",
+      "steps": {
+        "width": 147,
+        "height": 48,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 56,
+          "y": 4
+        },
+        "labelWidth": 41.65625,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 48,
+            "height": 48,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "x": 99,
+            "y": 0
+          }
+        ],
+        "minWidth": 153.65625
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        true
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 14,
+          "y": 14,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 113,
+          "y": 14,
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "stroke": "color(srgb 0.662745 0.72549 0.8)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          6,
+          6
+        ],
+        "height": 60,
+        "labelLines": 3
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 153,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 154,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  }
+]
