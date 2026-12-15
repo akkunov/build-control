@@ -134,7 +134,10 @@ async function load(page, language, theme, density, nested = false) {
   const response = await page.goto(origin + route + "?" + query);
   assert.ok(response?.ok());
   await page.waitForFunction(() => {
-    return document.querySelector('[data-testid="fixture-ready"]')?.textContent === "true";
+    return (
+      document.querySelector('[data-testid="fixture-ready"]')?.textContent ===
+      "true"
+    );
   });
   await page.evaluate(() => document.fonts.ready);
   await page.addScriptTag({ path: axePath });
@@ -144,7 +147,8 @@ function errorsOn(page) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
-    if (["warning", "error"].includes(message.type())) errors.push(message.text());
+    if (["warning", "error"].includes(message.type()))
+      errors.push(message.text());
   });
   return errors;
 }
@@ -178,7 +182,9 @@ test(
                   const family = variant.split("-")[0];
                   const pop = family === "popover";
                   const trigger = page.getByTestId("open-" + variant);
-                  const layout = page.locator("[data-advanced-state=" + variant + "]");
+                  const layout = page.locator(
+                    "[data-advanced-state=" + variant + "]",
+                  );
                   const surface = pop
                     ? page.locator("[popover]:popover-open")
                     : page.locator("dialog[open]");
@@ -189,19 +195,42 @@ test(
                   const box = await layout.boundingBox();
                   const outer = await surface.boundingBox();
                   assert.ok(box && outer);
-                  const reference = density === "mobile" ? 358 : family === "drawer" ? 464 : family === "sheet" ? 420 : 320;
-                  assert.equal(box.width, Math.min(reference, width - 32));
-                  assert.ok(outer.x >= 15 && outer.x + outer.width <= width - 15);
+                  const reference =
+                    density === "mobile"
+                      ? 358
+                      : family === "drawer"
+                        ? 464
+                        : family === "sheet"
+                          ? 420
+                          : 320;
+                  const viewportWidth = await page.evaluate(
+                    () => document.documentElement.clientWidth,
+                  );
+                  assert.equal(
+                    box.width,
+                    Math.min(reference, viewportWidth - 32),
+                  );
+                  assert.ok(
+                    outer.x >= 15 && outer.x + outer.width <= width - 15,
+                  );
                   assert.ok(outer.y >= 15 && outer.y + outer.height <= 829);
                   if (family === "drawer") {
-                    assert.ok(Math.abs(width - outer.x - outer.width - 16) <= 1);
+                    assert.ok(
+                      Math.abs(width - outer.x - outer.width - 16) <= 1,
+                    );
                   } else if (family === "sheet") {
                     assert.ok(Math.abs(844 - outer.y - outer.height - 16) <= 1);
                   }
-                  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+                  assert.ok(
+                    await page.evaluate(
+                      () => document.documentElement.scrollWidth <= innerWidth,
+                    ),
+                  );
                   assert.deepEqual(await axeViolations(page), []);
                   if (width === 1440) {
-                    const filename = [language, theme, density, variant].join("-");
+                    const filename = [language, theme, density, variant].join(
+                      "-",
+                    );
                     await page.mouse.move(0, 0);
                     await layout.screenshot({
                       path: resolve(artifacts, filename + ".png"),
@@ -212,33 +241,68 @@ test(
                   const before = await count(page);
                   if (variant === "drawer-loading") {
                     await layout.getByRole("status").waitFor();
-                    assert.ok(await layout.getByRole("button", { name: text.close }).isDisabled());
-                    assert.ok(await layout.getByRole("button", { name: text.cancel }).isDisabled());
-                    assert.ok(await layout.getByRole("button", { name: text.loading }).isDisabled());
+                    assert.ok(
+                      await layout
+                        .getByRole("button", { name: text.close })
+                        .isDisabled(),
+                    );
+                    assert.ok(
+                      await layout
+                        .getByRole("button", { name: text.cancel })
+                        .isDisabled(),
+                    );
+                    assert.ok(
+                      await layout
+                        .getByRole("button", { name: text.loading })
+                        .isDisabled(),
+                    );
                     await page.keyboard.press("Escape");
                     await page.mouse.click(2, 2);
                     assert.equal(await surface.count(), 1);
                     assert.equal(await count(page), before);
                     await event(page, "fixture-fail");
                     await surface.getByRole("alert").waitFor();
-                    await surface.getByRole("button", { name: text.close }).click();
-                  } else if (variant === "drawer-edit" || variant === "drawer-error") {
+                    await surface
+                      .getByRole("button", { name: text.close })
+                      .click();
+                  } else if (
+                    variant === "drawer-edit" ||
+                    variant === "drawer-error"
+                  ) {
                     if (variant === "drawer-edit") {
-                      assert.equal(await layout.locator("textarea").getAttribute("maxlength"), "500");
-                      await layout.getByRole("textbox", { name: text.advancedComment }).fill("QA");
+                      assert.equal(
+                        await layout
+                          .locator("textarea")
+                          .getAttribute("maxlength"),
+                        "500",
+                      );
+                      await layout
+                        .getByRole("textbox", { name: text.advancedComment })
+                        .fill("QA");
                     } else await layout.getByRole("alert").waitFor();
-                    await layout.getByRole("button", {
-                      name: variant === "drawer-edit" ? text.save : text.retry,
-                    }).click();
+                    await layout
+                      .getByRole("button", {
+                        name:
+                          variant === "drawer-edit" ? text.save : text.retry,
+                      })
+                      .click();
                     await surface.getByRole("status").waitFor();
                     assert.equal(await count(page), before + 1);
                     await page.keyboard.press("Escape");
                     assert.equal(await surface.count(), 1);
                     await event(page, "fixture-complete");
                   } else if (variant === "sheet-form") {
-                    await layout.getByRole("button", { name: text.save }).click();
-                    assert.ok(await layout.getByRole("spinbutton").isDisabled());
-                    assert.ok(await layout.getByRole("button", { name: text.close }).isDisabled());
+                    await layout
+                      .getByRole("button", { name: text.save })
+                      .click();
+                    assert.ok(
+                      await layout.getByRole("spinbutton").isDisabled(),
+                    );
+                    assert.ok(
+                      await layout
+                        .getByRole("button", { name: text.close })
+                        .isDisabled(),
+                    );
                     await page.keyboard.press("Escape");
                     assert.equal(await surface.count(), 1);
                     assert.equal(await count(page), before + 1);
@@ -248,19 +312,29 @@ test(
                     assert.equal(await count(page), before);
                   } else {
                     const label =
-                      variant === "drawer-details" ? text.save :
-                      variant === "sheet-details" ? text.acknowledge :
-                      variant === "sheet-actions" ? text.advancedEdit :
-                      variant === "popover-actions" ? text.advancedCopy :
-                      text.advancedApply;
+                      variant === "drawer-details"
+                        ? text.save
+                        : variant === "sheet-details"
+                          ? text.acknowledge
+                          : variant === "sheet-actions"
+                            ? text.advancedEdit
+                            : variant === "popover-actions"
+                              ? text.advancedCopy
+                              : text.advancedApply;
                     if (variant === "popover-filter")
-                      await layout.getByRole("combobox").selectOption("reinforcement");
+                      await layout
+                        .getByRole("combobox")
+                        .selectOption("reinforcement");
                     await layout.getByRole("button", { name: label }).click();
                     assert.equal(await count(page), before + 1);
                   }
                   await surface.waitFor({ state: "hidden" });
                   assert.equal(await locked(page), "");
-                  assert.ok(await trigger.evaluate((element) => element === document.activeElement));
+                  assert.ok(
+                    await trigger.evaluate(
+                      (element) => element === document.activeElement,
+                    ),
+                  );
                 }
                 assert.deepEqual(errors, []);
               } finally {
@@ -297,7 +371,9 @@ test("Popover collision, outside click and anchor removal", async () => {
     assert.ok(panel.x >= 15 && panel.x + panel.width <= 375);
     await page.setViewportSize({ width: 320, height: 320 });
     await page.waitForFunction(() => {
-      const r = document.querySelector("[popover]:popover-open")?.getBoundingClientRect();
+      const r = document
+        .querySelector("[popover]:popover-open")
+        ?.getBoundingClientRect();
       return r && r.left >= 15 && r.right <= innerWidth - 15;
     });
     assert.equal(await locked(page), "");
@@ -326,18 +402,35 @@ test("Popover nested in Drawer: upper-layer Escape and ancestor cleanup", async 
     const trigger = page.getByTestId("nested-trigger");
     await trigger.click();
     await popover.waitFor();
+    for (let i = 0; i < 8; i += 1) {
+      await page.keyboard.press("Tab");
+      assert.ok(
+        await modal.evaluate((element) =>
+          element.contains(document.activeElement),
+        ),
+      );
+    }
+    await trigger.focus();
     await page.keyboard.press("Escape");
     await popover.waitFor({ state: "hidden" });
     assert.equal(await modal.count(), 1);
     assert.equal(await locked(page), "hidden");
-    assert.ok(await trigger.evaluate((element) => element === document.activeElement));
+    assert.ok(
+      await trigger.evaluate((element) => element === document.activeElement),
+    );
     await trigger.click();
     await popover.waitFor();
     await event(page, "fixture-complete");
     await modal.waitFor({ state: "hidden" });
-    await page.waitForFunction(() => !document.querySelector("[popover]:popover-open"));
+    await page.waitForFunction(
+      () => !document.querySelector("[popover]:popover-open"),
+    );
     assert.equal(await locked(page), "");
-    await page.getByTestId("open-drawer-details").click();
+    const outerTrigger = page.getByTestId("open-drawer-details");
+    assert.ok(
+      await outerTrigger.evaluate((element) => element === document.activeElement),
+    );
+    await outerTrigger.click();
     await modal.waitFor();
     assert.equal(await popover.count(), 0);
     await page.keyboard.press("Escape");

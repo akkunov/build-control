@@ -1,6 +1,9 @@
 import { isTopOverlay, registerOverlay } from "./document-state";
 import { cycleTab, tryFocus } from "./focus";
-import type { ModalDismissReason } from "./modal-lifecycle";
+import {
+  registerModalDescendant,
+  type ModalDismissReason,
+} from "./modal-lifecycle";
 
 type Options = {
   onOpenChange: (open: false, reason: ModalDismissReason) => void;
@@ -83,15 +86,17 @@ export function positionPopover(
  */
 export function openPopoverSession(
   panel: HTMLElement,
-  anchor: HTMLElement | null,
+  candidate: HTMLElement | null,
   options: Options,
 ): () => void {
   const document = panel.ownerDocument;
-  const view = document.defaultView;
-  if (!view || !anchor || !anchorAvailable(anchor, panel)) {
+  const currentView = document.defaultView;
+  if (!currentView || !candidate || !anchorAvailable(candidate, panel)) {
     options.onOpenChange(false, "programmatic");
     return () => {};
   }
+  const view = currentView;
+  const anchor = candidate;
 
   const parent = panel.closest("dialog");
   if (parent && !parent.open) {
@@ -108,6 +113,7 @@ export function openPopoverSession(
   let outsideClick = false;
   let observer: MutationObserver | undefined;
   let resize: ResizeObserver | undefined;
+  let releaseParent: (() => void) | undefined;
   const topmost = () => !closed && isTopOverlay(document, entry);
   const resetPointer = () => {
     pointer = undefined;
@@ -122,6 +128,7 @@ export function openPopoverSession(
     const focusInside = panel.contains(document.activeElement);
     closed = true;
     release();
+    releaseParent?.();
     view.cancelAnimationFrame(frame);
     observer?.disconnect();
     resize?.disconnect();
@@ -148,7 +155,8 @@ export function openPopoverSession(
     if (closed || frame) return;
     frame = view.requestAnimationFrame(() => {
       frame = 0;
-      if ((parent && !parent.open) || !positionPopover(panel, anchor)) invalid();
+      if ((parent && !parent.open) || !positionPopover(panel, anchor))
+        invalid();
     });
   }
 
@@ -201,6 +209,12 @@ export function openPopoverSession(
       return () => {};
     }
 
+    if (parent) {
+      releaseParent = registerModalDescendant(parent, () => {
+        close(false);
+        return () => options.onOpenChange(false, "programmatic");
+      });
+    }
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("pointerdown", onDown, true);
     document.addEventListener("pointerup", onUp, true);
@@ -212,7 +226,8 @@ export function openPopoverSession(
     view.visualViewport?.addEventListener("scroll", schedule);
     panel.addEventListener("toggle", onToggle);
     observer = new MutationObserver(() => {
-      if (!anchorAvailable(anchor, panel) || (parent && !parent.open)) invalid();
+      if (!anchorAvailable(anchor, panel) || (parent && !parent.open))
+        invalid();
       else schedule();
     });
     observer.observe(document, { childList: true, subtree: true });
@@ -222,7 +237,11 @@ export function openPopoverSession(
     resize.observe(anchor);
     resize.observe(panel);
     const preferred = options.initialFocus();
-    if (!preferred || !panel.contains(preferred) || !tryFocus(preferred, document)) {
+    if (
+      !preferred ||
+      !panel.contains(preferred) ||
+      !tryFocus(preferred, document)
+    ) {
       const first = panel.querySelector<HTMLElement>(
         "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex='0']",
       );

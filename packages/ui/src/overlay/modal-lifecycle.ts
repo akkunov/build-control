@@ -21,6 +21,33 @@ const owners = new WeakSet<HTMLDialogElement>();
 const closing = new WeakSet<HTMLDialogElement>();
 type ModalMap = Map<HTMLDialogElement, CloseDescendant>;
 const active = new WeakMap<Document, ModalMap>();
+const hosted = new WeakMap<HTMLDialogElement, Set<CloseDescendant>>();
+
+// A nonmodal top-layer descendant must release its stack entry before
+// the owning modal decides whether it is topmost and restores focus.
+export function registerModalDescendant(
+  dialog: HTMLDialogElement,
+  close: CloseDescendant,
+): () => void {
+  const children = hosted.get(dialog) ?? new Set<CloseDescendant>();
+  children.add(close);
+  hosted.set(dialog, children);
+  return () => {
+    children.delete(close);
+    if (children.size === 0 && hosted.get(dialog) === children) {
+      hosted.delete(dialog);
+    }
+  };
+}
+
+function closeHosted(dialog: HTMLDialogElement): (() => void)[] {
+  const notifications: (() => void)[] = [];
+  for (const close of Array.from(hosted.get(dialog) ?? []).reverse()) {
+    const callback = close();
+    if (callback) notifications.push(callback);
+  }
+  return notifications;
+}
 
 type Session = {
   trigger: HTMLElement | null;
@@ -82,12 +109,15 @@ export function createModalLifecycle(
   function closeForAncestor(): (() => void) | undefined {
     if (!session) return;
     closing.add(dialog);
+    let notifications: (() => void)[] = [];
     try {
+      notifications = closeHosted(dialog);
       finishSession(true, false);
     } finally {
       closing.delete(dialog);
     }
     return () => {
+      for (const callback of notifications) callback();
       if (!disposed) options.onOpenChange(false, "programmatic");
     };
   }
@@ -105,6 +135,7 @@ export function createModalLifecycle(
           if (callback) notifications.push(callback);
         }
       }
+      notifications.push(...closeHosted(dialog));
     } finally {
       try {
         finishSession(close, true);

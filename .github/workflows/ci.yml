@@ -44,7 +44,7 @@ jobs:
       - name: Check formatting
         run: |
           if ! pnpm format:check; then
-            for file in packages/ui/src/overlay/*.ts packages/ui/src/overlay/*.tsx packages/ui/src/overlay/*.css scripts/overlay-*.mjs scripts/dialog-browser.mjs apps/storybook/src/overlay-*.fixture.tsx apps/storybook/src/dialog.fixture.tsx; do
+            for file in packages/ui/src/overlay/*.ts packages/ui/src/overlay/*.tsx packages/ui/src/overlay/*.css scripts/overlay-*.mjs scripts/dialog-browser.mjs apps/storybook/src/overlay-*.fixture.tsx apps/storybook/src/dialog.fixture.tsx apps/storybook/src/advanced-overlay.fixture.tsx; do
               [ -f "$file" ] || continue
               pnpm exec prettier "$file" | diff -u "$file" - || true
             done

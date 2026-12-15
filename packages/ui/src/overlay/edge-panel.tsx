@@ -65,9 +65,7 @@ function EdgePanel(props: EdgeProps) {
       ? props.state === "loading"
       : props.state === "form" && props.pending === true;
   const form =
-    props.family === "drawer"
-      ? props.state === "edit"
-      : props.state === "form";
+    props.family === "drawer" ? props.state === "edit" : props.state === "form";
   const message = props.family === "drawer" ? props.message : undefined;
   const titleId = id + "-title";
   const descriptionId = id + "-description";

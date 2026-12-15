@@ -44,7 +44,10 @@ export function Popover(props: PopoverProps) {
     if (!element) return;
     wasOpen.current = true;
     return openPopoverSession(element, latest.current.anchor(), {
-      onOpenChange: (next, reason) => latest.current.onOpenChange(next, reason),
+      onOpenChange: (next, reason) => {
+        if (reason === "programmatic") wasOpen.current = false;
+        latest.current.onOpenChange(next, reason);
+      },
       initialFocus: () => latest.current.initialFocus?.() ?? null,
     });
   }, [effectiveOpen, parentReady]);
