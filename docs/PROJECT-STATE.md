@@ -10,11 +10,11 @@
 | Активный scope | DIR / ENG / BRG / WH, RU/KY приложение, RU-only новые Figma; Light/Dark, responsive |
 | Финансы | PAUSED, никаких денежных эффектов |
 | Последняя принятая DEV-задача | DEV-02.3 ACCEPTED владельцем 15.12.2026: 196/196 ACTIVE (2 VISUAL_PASS, 194 ACCEPTED_DEVIATION), итоговый аудит PASS_SCOPED_WITH_LIMITATIONS; [PR №10 merged](https://github.com/akkunov/build-control/pull/10), [Foundation CI main #94 PASS](https://github.com/akkunov/build-control/actions/runs/49491215466). [Отчёт и история evidence](reviews/DEV-02.3.md). |
-| Текущая | DEV-02.4: Source Preflight утверждён владельцем (196 NEW, 16 REGRESSION, 16 REUSE, 4 FINANCE excluded, 236 DEFERRED); DEV-02.4.1 архитектурный контракт подготовлен, runtime spike/реализация NOT_STARTED. [REV-01](reviews/DEV-02.4-PREFLIGHT-REV01.md). |
+| Текущая | DEV-02.4: Source Preflight утверждён владельцем (196 NEW, 16 REGRESSION, 16 REUSE, 4 FINANCE excluded, 236 DEFERRED); DEV-02.4.1 IN_PROGRESS: native spike completed with limitations; document stack + scroll lock implemented, isolated Chromium 13/13; full foundation and CI pending. [Checkpoint](reviews/DEV-02.4.1.md). [REV-01](reviews/DEV-02.4-PREFLIGHT-REV01.md). |
 | Целевая ветка / проверенная интеграционная база / remote | `main` / `7ab89c794a83d8d705361edec631aca197d5ef7e` (merge PR №10, Foundation CI #94 PASS) / `origin` (`akkunov/build-control`) |
 | Историческая приёмка | DEV-00.1 ACCEPTED по решению владельца при постановке DEV-01.1. Покрытие экспорта DEV-01.1 — PASS_SCOPED_WITH_LIMITATIONS для токенов и проверенных ресурсов; full native/visual не подтверждены. |
-| Блокеры | Для полной карты экранов нужны деревья AUTH Desktop/Mobile и DIR. DEV-02.4: raw PNG и исправленный JSON пока только локально, File Key отсутствует; runtime/visual/CI нового этапа NOT_RUN. Manual screen reader NOT_RUN, production AT-48 NOT_RUN_APP, DD-01 DEFERRED_BY_OWNER. |
-| Следующая по основному маршруту | DEV-02.4.1 native dialog feasibility spike и Overlay Foundation, затем gate и приёмка. DEV-02.5 зависит от DEV-02.3 и DEV-02.4; RU/KY обязательны. |
+| Блокеры | Для полной карты экранов нужны деревья AUTH Desktop/Mobile и DIR. DEV-02.4: raw PNG и исправленный JSON пока только локально, File Key отсутствует; full React runtime/visual/CI нового этапа ещё не подтверждены. Manual screen reader NOT_RUN, production AT-48 NOT_RUN_APP, DD-01 DEFERRED_BY_OWNER. |
+| Следующая по основному маршруту | DEV-02.4.1: verify Foundation CI, complete native modal lifecycle/focus/dismissal, host, Backdrop, then gate and acceptance. DEV-02.5 зависит от DEV-02.3 и DEV-02.4; RU/KY обязательны. |
 | Production AT-01–48 | NOT_RUN_APP |
 
 Источник статуса задач — `docs/tasks/registry.json`; доказательства в `docs/reviews/`. Если пакет добавлен в существующую разработку, сверить факты и не сбрасывать актуальный статус. Обновлять только после проверки Git, тестов и решения владельца.
