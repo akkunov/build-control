@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -365,3 +366,164 @@ test("Edge modal placement preserves bounds and lifecycle", async (t) => {
     }
   }
 });
+
+const backdropArtifacts = resolve(
+  process.env.BC_BACKDROP_ARTIFACTS ?? ".foundation-cache/dev-02-4-backdrop",
+);
+
+// Calibration-only screenshot style: suppress surrounding canvas and content,
+// not the native ::backdrop rule. Normal runtime evidence is captured first.
+const isolateBackdrop = `
+  html, body, #root, main { background: transparent !important; }
+  main > :not(dialog), #backdrop-probe, dialog[open] > * {
+    opacity: 0 !important;
+  }
+  dialog[open] { outline: none !important; box-shadow: none !important; }
+`;
+
+async function assertBackdropRaster(page, png, width, height, scrim) {
+  const result = await page.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = "data:image/png;base64," + base64;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    const pixel = Array.from(data.slice(0, 4));
+    let nonuniform = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (
+        data[i] !== pixel[0] ||
+        data[i + 1] !== pixel[1] ||
+        data[i + 2] !== pixel[2] ||
+        data[i + 3] !== pixel[3]
+      ) {
+        nonuniform += 1;
+      }
+    }
+    return { width: canvas.width, height: canvas.height, pixel, nonuniform };
+  }, png.toString("base64"));
+  assert.equal(result.width, width);
+  assert.equal(result.height, height);
+  assert.equal(result.nonuniform, 0);
+  if (scrim === "transparent") {
+    assert.deepEqual(result.pixel, [0, 0, 0, 0]);
+  } else {
+    assert.equal(result.pixel[3], 143);
+    for (const [channel, expected] of [15, 23, 36].entries()) {
+      assert.ok(Math.abs(result.pixel[channel] - expected) <= 1);
+    }
+  }
+  return result.pixel;
+}
+
+test(
+  "Backdrop source viewport calibration and transparent input blocking",
+  { timeout: 180000 },
+  async (t) => {
+    await mkdir(backdropArtifacts, { recursive: true });
+    for (const language of ["ru", "ky"]) {
+      for (const theme of ["light", "dark"]) {
+        for (const [density, width, height] of [
+          ["desktop", 1440, 960],
+          ["mobile", 390, 844],
+        ]) {
+          for (const scrim of ["dimmed", "transparent"]) {
+            const name = [language, theme, density, scrim].join("-");
+            await t.test(name, async (subtest) => {
+              const page = await browser.newPage({
+                viewport: { width, height },
+                reducedMotion: "reduce",
+              });
+              const errors = errorsOn(page);
+              try {
+                await loadFixture(page, language, theme);
+                await page.evaluate(() => {
+                  const probe = document.createElement("div");
+                  probe.id = "backdrop-probe";
+                  probe.setAttribute("aria-hidden", "true");
+                  probe.dataset.hits = "0";
+                  Object.assign(probe.style, {
+                    position: "fixed",
+                    inset: "0 auto auto 0",
+                    width: "8px",
+                    height: "8px",
+                    background: "white",
+                  });
+                  probe.addEventListener("pointerdown", () => {
+                    probe.dataset.hits = String(Number(probe.dataset.hits) + 1);
+                  });
+                  document.body.append(probe);
+                });
+                assert.deepEqual(await probePixel(page), [255, 255, 255, 255]);
+                const outer = page.getByRole("dialog", {
+                  name: catalogs[language].dataDisplay.table,
+                });
+                await page.getByTestId("trigger").click();
+                await outer.waitFor();
+                if (scrim === "transparent") {
+                  await page.getByTestId("scrim").click();
+                }
+                assert.equal(await overflow(page), "hidden");
+                const rgba = await backdropPixel(outer);
+                assert.equal(rgba[3], scrim === "dimmed" ? 143 : 0);
+                const composite = await probePixel(page);
+                if (scrim === "transparent") {
+                  assert.deepEqual(composite, [255, 255, 255, 255]);
+                } else {
+                  const expected = [15, 23, 36].map((value) =>
+                    Math.round(value * 0.56 + 255 * 0.44),
+                  );
+                  for (let channel = 0; channel < 3; channel += 1) {
+                    assert.ok(
+                      Math.abs(composite[channel] - expected[channel]) <= 2,
+                    );
+                  }
+                }
+                await page.mouse.move(0, height - 1);
+                await page.screenshot({
+                  path: resolve(backdropArtifacts, "runtime-" + name + ".png"),
+                  scale: "css",
+                  animations: "disabled",
+                });
+                if (language === "ky") {
+                  const png = await page.screenshot({
+                    path: resolve(backdropArtifacts, "raw-" + name + ".png"),
+                    omitBackground: true,
+                    scale: "css",
+                    animations: "disabled",
+                    style: isolateBackdrop,
+                  });
+                  const pixel = await assertBackdropRaster(
+                    page,
+                    png,
+                    width,
+                    height,
+                    scrim,
+                  );
+                  subtest.diagnostic("raw RGBA: " + pixel.join(","));
+                }
+                await page.mouse.click(2, 2);
+                await outer.waitFor({ state: "hidden" });
+                assert.equal(
+                  await page.locator("#backdrop-probe").getAttribute("data-hits"),
+                  "0",
+                );
+                assert.deepEqual(await requests(page), ["outer:outside"]);
+                assert.equal(await active(page), "trigger");
+                assert.equal(await overflow(page), "");
+                assert.deepEqual(await probePixel(page), [255, 255, 255, 255]);
+                assert.deepEqual(errors, []);
+              } finally {
+                await page.close();
+              }
+            });
+          }
+        }
+      }
+    }
+  },
+);

@@ -97,7 +97,21 @@ jobs:
       - name: Test classic scrollbar compensation in headed Chromium
         run: xvfb-run -a pnpm test:overlay:scroll-gutter
       - name: Test Overlay React hydration, StrictMode, scrim and accessibility
+        env:
+          BC_BACKDROP_ARTIFACTS: ${{ runner.temp }}/dev-02-4-backdrop
         run: pnpm test:overlay:react
+      - name: Verify 8 raw and 16 runtime Backdrop screenshots
+        run: |
+          test "$(find "$RUNNER_TEMP/dev-02-4-backdrop" -maxdepth 1 -type f -name 'raw-*.png' | wc -l)" -eq 8
+          test "$(find "$RUNNER_TEMP/dev-02-4-backdrop" -maxdepth 1 -type f -name 'runtime-*.png' | wc -l)" -eq 16
+      - name: Preserve Package E visual evidence
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: overlay-package-e-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev-02-4-backdrop/*.png
+          if-no-files-found: error
+          retention-days: 30
       - name: Test Overlay Header and Footer geometry and accessibility
         env:
           BC_OVERLAY_CHROME_ARTIFACTS: ${{ runner.temp }}/dev-02-4-chrome

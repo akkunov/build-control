@@ -9,8 +9,8 @@
 | A | Dialog 16, Confirmation 8, Alert Dialog 16 | 40 | ACCEPTED_WITH_DEVIATIONS |
 | B | Drawer 16, Bottom Sheet 12, Popover 12 | 40 | ACCEPTED_WITH_DEVIATIONS |
 | C | Feedback Message 16, Toast 20, Alert 16, Inline Feedback 16 | 68 | ACCEPTED_WITH_DEVIATIONS |
-| D | Skeleton 16, Error State regression 16, Loading reuse 8, Empty State reuse 8 | 48 | LOCAL_RUNTIME_PASS_VISUAL_REVIEWED_CI_PENDING |
-| E | Backdrop 8, consolidated DEV-02.4 audit and DEV-02.5 DS release | 8 + release gate | TODO |
+| D | Skeleton 16, Error State regression 16, Loading reuse 8, Empty State reuse 8 | 48 | ACCEPTED_WITH_DEVIATIONS |
+| E | Backdrop 8, consolidated DEV-02.4 audit and DEV-02.5 DS release | 8 + release gate | IN_PROGRESS — Backdrop calibration; DEV-02.5 gated |
 
 Header/Footer 24 previously accepted with deviations, retained separately. Scope accounting: 24 + 40 + 40 + 68 + 16 + 8 = 196 NEW; 16 regression + 16 reuse = 228 total in scope. Four finance variants excluded; 236 deferred. Backdrop runtime foundation accepted, remaining source calibration included in E. Eight Menu Item references only as internal Popover composition, no expansion of public scope.
 
@@ -53,3 +53,7 @@ Package C source follow-up: original DS09 ZIPs verified 100/100 PNG, 68 active C
 ## Package D local QA checkpoint
 
 15.12.2026. Local Windows at 58898439f72c4f82a737406fbaaec7db6c05291a: Prisma 7.8.0 generation, Prettier, full typecheck PASS; System States 17/17 PASS, 192 state/configuration combinations, zero failed/skipped/cancelled. ZIP 96/96 PNG decoded, SHA-256 and commit.txt exact. 32 direct KY raster comparisons, 16 historical source PNG visually reviewed with current geometry compared to saved source dimensions; 48 RU reviewed. 48/48 KY widths exact, all heights +1px; 32/32 direct pairs not pixel-identical, reused pixel metric NOT_RUN. RU differs from KY in four inline Loading widths (-22px) and two mobile Network heights (-20px), language-driven. #296 in_progress (42/50 successful steps; active: Test Feedback variants and controlled announcements; failed: none); #297 in_progress (36/50 successful steps; active: Test Confirmation and Alert Dialog lifecycle and accessibility; failed: none). LOCAL_RUNTIME_PASS_VISUAL_REVIEWED_CI_PENDING; no owner acceptance. See [QA report](../reviews/DEV-02.4.5-package-d-qa.md). Prior production gates retained. No Package E before full CI and explicit owner approval.
+
+## Package E checkpoint
+
+15.12.2026. Package D accepted after both CI success. Backdrop 8 originals verified; existing native 56% dimmed and transparent contract retained, no duplicate component. Isolated Chromium pixel comparison 6/8 exact, two Dark Dimmed source deviations previously approved. Added mandatory React backdrop evidence matrix (8 isolated layer + 16 localized runtime PNG) and consolidated audit. Full CI/evidence and final owner acceptance remain pending. DEV-02.5 release gate not yet accepted. [DEV-02.4.6](DEV-02.4.6.md). No merge.
