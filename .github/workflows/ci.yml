@@ -102,3 +102,13 @@ jobs:
         env:
           BC_OVERLAY_CHROME_ARTIFACTS: ${{ runner.temp }}/dev-02-4-chrome
         run: pnpm test:overlay:chrome
+      - name: Verify 48 localized Chrome screenshots
+        run: test "$(find "$RUNNER_TEMP/dev-02-4-chrome" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 48
+      - name: Preserve Overlay Chrome visual evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: overlay-chrome-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev-02-4-chrome/*.png
+          if-no-files-found: warn
+          retention-days: 30
