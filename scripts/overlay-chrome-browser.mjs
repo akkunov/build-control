@@ -242,7 +242,6 @@ test("localized overlay chrome: source geometry, interaction and accessibility",
                   );
                 }
               }
-
             }
             assert.ok(
               await page.evaluate(
