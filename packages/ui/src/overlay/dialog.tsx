@@ -3,10 +3,7 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Density } from "../controls/field";
 import { OverlayFooter, OverlayHeader } from "./overlay-chrome";
-import {
-  OverlaySurface,
-  type OverlaySurfaceProps,
-} from "./overlay-foundation";
+import { OverlaySurface, type OverlaySurfaceProps } from "./overlay-foundation";
 import styles from "./dialog.module.css";
 
 type DialogBase = {

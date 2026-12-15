@@ -109,125 +109,183 @@ async function count(page) {
   return Number(await page.getByTestId("actions").textContent());
 }
 
-test("Dialog controlled states and responsive layout", {
-  timeout: 180000,
-}, async (t) => {
-  for (const language of ["ru", "ky"]) {
-    for (const theme of ["light", "dark"]) {
-      for (const density of densities) {
-        for (const width of [1440, 320]) {
-          const name = [language, theme, density, width].join("/");
-          await t.test(name, async () => {
-            const page = await browser.newPage({
-              viewport: { width, height: 844 },
-              reducedMotion: "reduce",
-            });
-            const errors = [];
-            page.on("pageerror", (error) => errors.push(error.message));
-            page.on("console", (message) => {
-              if (["warning", "error"].includes(message.type()))
-                errors.push(message.text());
-            });
-            try {
-              const query = new URLSearchParams({
-                lang: language,
-                theme,
-                density,
+test(
+  "Dialog controlled states and responsive layout",
+  {
+    timeout: 180000,
+  },
+  async (t) => {
+    for (const language of ["ru", "ky"]) {
+      for (const theme of ["light", "dark"]) {
+        for (const density of densities) {
+          for (const width of [1440, 320]) {
+            const name = [language, theme, density, width].join("/");
+            await t.test(name, async () => {
+              const page = await browser.newPage({
+                viewport: { width, height: 844 },
+                reducedMotion: "reduce",
               });
-              const response = await page.goto(origin + route + "?" + query);
-              assert.ok(response?.ok());
-              await page.waitForFunction(() => {
-                const node = document.querySelector('[data-testid="fixture-ready"]');
-                return node?.textContent === "true";
+              const errors = [];
+              page.on("pageerror", (error) => errors.push(error.message));
+              page.on("console", (message) => {
+                if (["warning", "error"].includes(message.type()))
+                  errors.push(message.text());
               });
-              await page.evaluate(() => document.fonts.ready);
-              await page.addScriptTag({ path: axePath });
-              const text = catalogs[language].overlay;
-              const modal = page.getByRole("dialog");
-              const layout = page.locator("[data-dialog-state]");
-              for (const state of states) {
-                const trigger = page.getByTestId("open-" + state);
-                await trigger.click();
-                await modal.waitFor();
-                const title = state === "details" ? text.title : text.dialogNew;
-                assert.equal(await modal.getByRole("heading").textContent(), title);
-                assert.equal(await layout.getAttribute("data-dialog-state"), state);
-                const box = await layout.boundingBox();
-                assert.ok(box);
-                const sourceWidth = density === "desktop" ? 480 : 358;
-                assert.equal(box.width, Math.min(sourceWidth, width - 32));
-                assert.ok(box.x >= 0 && box.x + box.width <= width);
-                assert.ok(
-                  await page.evaluate(() => {
-                    return document.documentElement.scrollWidth <= innerWidth;
-                  }),
-                );
-                assert.deepEqual(await axeViolations(page), []);
-                if (width === 1440) {
-                  const filename = [language, theme, density, state].join("-");
-                  await page.mouse.move(0, 0);
-                  await page.evaluate(() => {
-                    if (document.activeElement instanceof HTMLElement)
-                      document.activeElement.blur();
-                  });
-                  await layout.screenshot({
-                    path: resolve(artifacts, filename + ".png"),
-                    scale: "css",
-                    animations: "disabled",
-                  });
-                }
+              try {
+                const query = new URLSearchParams({
+                  lang: language,
+                  theme,
+                  density,
+                });
+                const response = await page.goto(origin + route + "?" + query);
+                assert.ok(response?.ok());
+                await page.waitForFunction(() => {
+                  const node = document.querySelector(
+                    '[data-testid="fixture-ready"]',
+                  );
+                  return node?.textContent === "true";
+                });
+                await page.evaluate(() => document.fonts.ready);
+                await page.addScriptTag({ path: axePath });
+                const text = catalogs[language].overlay;
+                const modal = page.getByRole("dialog");
+                const layout = page.locator("[data-dialog-state]");
+                for (const state of states) {
+                  const trigger = page.getByTestId("open-" + state);
+                  await trigger.click();
+                  await modal.waitFor();
+                  const title =
+                    state === "details" ? text.title : text.dialogNew;
+                  assert.equal(
+                    await modal.getByRole("heading").textContent(),
+                    title,
+                  );
+                  assert.equal(
+                    await layout.getAttribute("data-dialog-state"),
+                    state,
+                  );
+                  const box = await layout.boundingBox();
+                  assert.ok(box);
+                  const sourceWidth = density === "desktop" ? 480 : 358;
+                  assert.equal(box.width, Math.min(sourceWidth, width - 32));
+                  assert.ok(box.x >= 0 && box.x + box.width <= width);
+                  assert.ok(
+                    await page.evaluate(() => {
+                      return document.documentElement.scrollWidth <= innerWidth;
+                    }),
+                  );
+                  assert.deepEqual(await axeViolations(page), []);
+                  if (width === 1440) {
+                    const filename = [language, theme, density, state].join(
+                      "-",
+                    );
+                    await page.mouse.move(0, 0);
+                    await page.evaluate(() => {
+                      if (document.activeElement instanceof HTMLElement)
+                        document.activeElement.blur();
+                    });
+                    await layout.screenshot({
+                      path: resolve(artifacts, filename + ".png"),
+                      scale: "css",
+                      animations: "disabled",
+                    });
+                  }
 
-                if (state === "loading") {
-                  const before = await count(page);
-                  assert.ok(await modal.getByRole("textbox").isDisabled());
-                  assert.ok(await modal.getByRole("combobox").isDisabled());
-                  assert.ok(await modal.getByRole("button", { name: text.loading }).isDisabled());
-                  assert.ok(await modal.getByRole("button", { name: text.cancel }).isDisabled());
-                  const close = modal.getByRole("button", { name: text.close });
-                  assert.ok(await close.isDisabled());
-                  await layout.focus();
-                  await page.keyboard.press("Escape");
-                  await page.mouse.click(2, 2);
-                  assert.equal(await modal.count(), 1);
-                  await modal.getByRole("button", { name: text.loading }).evaluate((node) => node.click());
-                  assert.equal(await count(page), before);
-                  await page.evaluate(() => document.dispatchEvent(new Event("fixture-complete")));
-                } else if (state === "error") {
-                  assert.equal(await modal.getByRole("alert").count(), 1);
-                  assert.equal(await modal.getByRole("textbox").getAttribute("aria-invalid"), "true");
-                  const before = await count(page);
-                  await modal.getByRole("button", { name: text.save }).click();
-                  assert.equal(await count(page), before + 1);
-                  await page.evaluate(() => document.dispatchEvent(new Event("fixture-complete")));
-                } else if (state === "form") {
-                  const input = modal.getByRole("textbox", { name: text.objectName });
-                  await input.fill("QA");
-                  const before = await count(page);
-                  await modal.getByRole("button", { name: text.save }).click();
-                  assert.equal(await count(page), before + 1);
-                  assert.equal(await layout.getAttribute("data-dialog-state"), "loading");
-                  await page.evaluate(() => document.dispatchEvent(new Event("fixture-fail")));
-                  await modal.getByRole("alert").waitFor();
-                  assert.equal(await input.inputValue(), "QA");
-                  await modal.getByRole("button", { name: text.cancel }).click();
-                } else {
-                  assert.equal(await modal.getByRole("textbox").count(), 0);
-                  await modal.getByRole("button", { name: text.close }).click();
+                  if (state === "loading") {
+                    const before = await count(page);
+                    assert.ok(await modal.getByRole("textbox").isDisabled());
+                    assert.ok(await modal.getByRole("combobox").isDisabled());
+                    assert.ok(
+                      await modal
+                        .getByRole("button", { name: text.loading })
+                        .isDisabled(),
+                    );
+                    assert.ok(
+                      await modal
+                        .getByRole("button", { name: text.cancel })
+                        .isDisabled(),
+                    );
+                    const close = modal.getByRole("button", {
+                      name: text.close,
+                    });
+                    assert.ok(await close.isDisabled());
+                    await layout.focus();
+                    await page.keyboard.press("Escape");
+                    await page.mouse.click(2, 2);
+                    assert.equal(await modal.count(), 1);
+                    await modal
+                      .getByRole("button", { name: text.loading })
+                      .evaluate((node) => node.click());
+                    assert.equal(await count(page), before);
+                    await page.evaluate(() =>
+                      document.dispatchEvent(new Event("fixture-complete")),
+                    );
+                  } else if (state === "error") {
+                    assert.equal(await modal.getByRole("alert").count(), 1);
+                    assert.equal(
+                      await modal
+                        .getByRole("textbox")
+                        .getAttribute("aria-invalid"),
+                      "true",
+                    );
+                    const before = await count(page);
+                    await modal
+                      .getByRole("button", { name: text.save })
+                      .click();
+                    assert.equal(await count(page), before + 1);
+                    await page.evaluate(() =>
+                      document.dispatchEvent(new Event("fixture-complete")),
+                    );
+                  } else if (state === "form") {
+                    const input = modal.getByRole("textbox", {
+                      name: text.objectName,
+                    });
+                    await input.fill("QA");
+                    const before = await count(page);
+                    await modal
+                      .getByRole("button", { name: text.save })
+                      .click();
+                    assert.equal(await count(page), before + 1);
+                    assert.equal(
+                      await layout.getAttribute("data-dialog-state"),
+                      "loading",
+                    );
+                    await page.evaluate(() =>
+                      document.dispatchEvent(new Event("fixture-fail")),
+                    );
+                    await modal.getByRole("alert").waitFor();
+                    assert.equal(await input.inputValue(), "QA");
+                    await modal
+                      .getByRole("button", { name: text.cancel })
+                      .click();
+                  } else {
+                    assert.equal(await modal.getByRole("textbox").count(), 0);
+                    await modal
+                      .getByRole("button", { name: text.close })
+                      .click();
+                  }
+                  await modal.waitFor({ state: "hidden" });
+                  assert.equal(
+                    await page.evaluate(() =>
+                      document.activeElement?.getAttribute("data-testid"),
+                    ),
+                    "open-" + state,
+                  );
+                  assert.equal(
+                    await page.evaluate(
+                      () => document.documentElement.style.overflowY,
+                    ),
+                    "",
+                  );
                 }
-                await modal.waitFor({ state: "hidden" });
-                assert.equal(
-                  await page.evaluate(() => document.activeElement?.getAttribute("data-testid")),
-                  "open-" + state,
-                );
-                assert.equal(await page.evaluate(() => document.documentElement.style.overflowY), "");
+                assert.deepEqual(errors, []);
+              } finally {
+                await page.close();
               }
-              assert.deepEqual(errors, []);
-            } finally {
-              await page.close();
-            }
-          });
+            });
+          }
         }
       }
     }
-  }
-});
+  },
+);
