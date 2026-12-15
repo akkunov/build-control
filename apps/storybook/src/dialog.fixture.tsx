@@ -138,7 +138,7 @@ export default function DialogFixture({
         {state === "details" ? (
           <>
             <div>
-              <Badge variant="review">{text.notStarted}</Badge>
+              <Badge variant="neutral">{text.notStarted}</Badge>
             </div>
             <p className="bc-type-auth-body-emphasis" style={{ margin: 0 }}>
               {text.details}
