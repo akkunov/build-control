@@ -44,7 +44,7 @@ jobs:
       - name: Check formatting
         run: |
           if ! pnpm format:check; then
-            for file in packages/ui/src/overlay/*.ts packages/ui/src/overlay/*.tsx packages/ui/src/overlay/*.css scripts/overlay-*.mjs scripts/dialog-browser.mjs apps/storybook/src/overlay-*.fixture.tsx apps/storybook/src/dialog.fixture.tsx apps/storybook/src/advanced-overlay.fixture.tsx; do
+            for file in packages/ui/src/overlay/*.ts packages/ui/src/overlay/*.tsx packages/ui/src/overlay/*.css scripts/overlay-*.mjs scripts/dialog-browser.mjs apps/storybook/src/overlay-*.fixture.tsx apps/storybook/src/dialog.fixture.tsx apps/storybook/src/advanced-overlay.fixture.tsx apps/storybook/src/feedback.fixture.tsx; do
               [ -f "$file" ] || continue
               pnpm exec prettier "$file" | diff -u "$file" - || true
             done
@@ -152,5 +152,19 @@ jobs:
         with:
           name: overlay-package-b-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/dev-02-4-advanced/*.png
+          if-no-files-found: error
+          retention-days: 30
+      - name: Test Feedback variants and controlled announcements
+        env:
+          BC_FEEDBACK_ARTIFACTS: ${{ runner.temp }}/dev-02-4-feedback
+        run: pnpm test:overlay:feedback
+      - name: Verify 136 localized Feedback screenshots
+        run: test "$(find "$RUNNER_TEMP/dev-02-4-feedback" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 136
+      - name: Preserve Package C visual evidence
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: overlay-package-c-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev-02-4-feedback/*.png
           if-no-files-found: error
           retention-days: 30

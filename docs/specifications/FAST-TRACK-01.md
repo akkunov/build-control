@@ -7,8 +7,8 @@
 | Package | Scope | Variants | Status |
 | --- | --- | ---: | --- |
 | A | Dialog 16, Confirmation 8, Alert Dialog 16 | 40 | ACCEPTED_WITH_DEVIATIONS |
-| B | Drawer 16, Bottom Sheet 12, Popover 12 | 40 | READY_FOR_OWNER_REVIEW_WITH_DEVIATIONS |
-| C | Feedback Message 16, Toast 20, Alert 16, Inline Feedback 16 | 68 | TODO |
+| B | Drawer 16, Bottom Sheet 12, Popover 12 | 40 | ACCEPTED_WITH_DEVIATIONS |
+| C | Feedback Message 16, Toast 20, Alert 16, Inline Feedback 16 | 68 | IN_PROGRESS — initial candidate, source PNG pending |
 | D | Skeleton 16, Error State regression 16, Loading reuse 8, Empty State reuse 8 | 48 | TODO |
 | E | Backdrop 8, consolidated DEV-02.4 audit and DEV-02.5 DS release | 8 + release gate | TODO |
 
@@ -35,3 +35,7 @@ Package B source follow-up: original DS07_02 archives restored, 48/48 PNG verifi
 ## Package B local QA checkpoint
 
 15.12.2026. Local Windows at 1c50cc3: Prettier PASS, Modal 7/7, React 29/29, Advanced 19/19, total 55/55, no failed/skipped; full local typecheck FAIL (missing generated Prisma client TS2307 and consequent TS7006), CI Generate Prisma client and Check types passed in both jobs at observed snapshot. ZIP 80/80 PNG decoded and commit.txt exact. 40 KY pairs measured, 40 RU reviewed, 30/40 PNG widths exact, 10 Popover +1px; heights 24 -2px, 12 -1px, 4 Drawer Details -6px; 36/40 height within 2px; 0 exact geometry/pixels. #282 success (45/45 success steps; active: none; failed: none); #283 success (45/45 success steps; active: none; failed: none). READY_FOR_OWNER_REVIEW_WITH_DEVIATIONS, no acceptance. Production localized date handling remains a follow-up; native date is fixture only. See [raster QA](../reviews/DEV-02.4.3-package-b-qa.md). No package C before mandatory CI and owner gate.
+
+## Package C checkpoint
+
+15.12.2026. Package B accepted by owner. Date locale verification remains mandatory before production. Package C authorized; 68 unique source roots mapped, shared semantic feedback candidate and browser matrix added. Raw DS09 PNG unavailable in current session; no source raster or runtime PASS for new candidate. [DEV-02.4.4](DEV-02.4.4.md). No merge.
