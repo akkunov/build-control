@@ -83,3 +83,5 @@ jobs:
         env:
           BC_DATA_DISPLAY_ARTIFACTS: ${{ runner.temp }}/dev-02-3-screenshots
         run: pnpm test:data-display:browser
+      - name: Test Overlay document stack and scroll lock in Chromium
+        run: pnpm test:overlay:document-state
