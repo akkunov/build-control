@@ -1,5 +1,6 @@
 "use client";
 
+import type { Ref } from "react";
 import { Button, IconButton } from "../controls/button";
 import type { Density } from "../controls/field";
 import { icon_loader_circle } from "../control-icons.generated";
@@ -56,6 +57,7 @@ export function OverlayHeader({
 
 export type OverlayAction = {
   label: string;
+  buttonRef?: Ref<HTMLButtonElement>;
   onClick?: () => void;
   disabled?: boolean;
   type?: "button" | "submit";
@@ -84,6 +86,7 @@ export function OverlayFooter({
         <Button
           size={size}
           variant="secondary"
+          ref={secondary.buttonRef}
           disabled={secondary.disabled}
           type={secondary.type ?? "button"}
           form={secondary.form}
@@ -95,6 +98,7 @@ export function OverlayFooter({
       <Button
         size={size}
         variant={destructive ? "destructive" : "primary"}
+        ref={primary.buttonRef}
         loading={loading}
         disabled={primary.disabled}
         type={primary.type ?? "button"}

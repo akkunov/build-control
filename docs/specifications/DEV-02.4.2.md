@@ -8,8 +8,8 @@
 | --- | --- | ---: | --- |
 | DEV-02.4.2a | Header / Footer | 24 | ACCEPTED_WITH_DEVIATIONS |
 | DEV-02.4.2b | Dialog Form / Details / Loading / Error | 16 | RUNTIME_PASS_VISUAL_PENDING |
-| DEV-02.4.2c | Confirmation Approve work / Reject work | 8 | TODO |
-| DEV-02.4.2d | Alert Dialog Info / Warning / Destructive / Error | 16 | TODO |
+| DEV-02.4.2c | Confirmation Approve work / Reject work | 8 | IMPLEMENTED_PENDING_QA |
+| DEV-02.4.2d | Alert Dialog Info / Warning / Destructive / Error | 16 | IMPLEMENTED_PENDING_QA |
 
 All families use internal native OverlaySurface, existing controls and shared composition. No duplicate stack/focus/scroll lock/dismissal. No domain operations in UI, no financial workflow or money demo text. Controlled state and all labels from caller; RU/KY runtime. Destructive and alert dialogs default to no outside dismissal; safe initial focus for irreversible actions; async actions disabled while pending, explicit error and retry, no automatic acceptance on completion. Final family API and exact visual calibration still to be developed. Figma remains read-only.
 
@@ -54,3 +54,7 @@ Targeted test pnpm test:overlay:dialog, Vite SSR/hydration fixture, 16 language/
 ## FAST-TRACK-01 — Package A checkpoint
 
 15.12.2026. Windows owner run at 947dac8: targeted Dialog 17/17 twice, 32 PNG with commit marker. CI #254/#255 failed formatting; exact CI formatter diff applied at de245b5, push #256 and PR #257 success. Format script added at a309cf2; [push #258](https://github.com/akkunov/build-control/actions/runs/49525651444) and [PR #259](https://github.com/akkunov/build-control/actions/runs/49525665653) success. Runtime gate PASS, not visual acceptance. Candidate archive SHA-256 e1a599bf49838d602601967167edc7e3d792453686282a34b2a06583f72fb73d as recorded in chat; candidate KY dimensions all 1 px below source map height, cause unverified, raw source raster comparison pending. Historical evidence retained. Owner approved batching Dialog (16), Confirmation (8), Alert Dialog (16) into one final acceptance gate; no deviations accepted by this decision. Source map geometry reviewed for 24 next variants; raw PNG and descendant validation required before visual acceptance. See [FAST-TRACK-01](FAST-TRACK-01.md). No merge or finance authorization.
+
+## Package A — Decision implementation
+
+15.12.2026. Shared internal DecisionSurface with Confirmation (approve/reject) and AlertDialog (info/warning/destructive/error), existing OverlaySurface, Header/Footer and token/icon reuse. Footer gains optional button refs for safe initial focus. Caller owns state, form validation, action effects and completion. Pending disables actions and fields and Escape; outside dismissal disabled; error explicit retry; no public exports or finance. Root widths 480/440/358 with responsive constraint; no fixed heights. Candidate RU/KY translations are fixture adaptations pending source review. 16 browser matrix configurations × six states, 48 localized PNG planned; previous Dialog and Foundation gates retained. CI adds targeted test and screenshot count. No runtime, visual, formatter or local test PASS claimed before execution. Raw source references unavailable; pixel comparison pending. [Review](../reviews/DEV-02.4.2cd.md).

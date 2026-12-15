@@ -124,3 +124,9 @@ jobs:
         run: pnpm test:overlay:dialog
       - name: Verify 32 localized Dialog screenshots
         run: test "$(find "$RUNNER_TEMP/dev-02-4-dialog" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 32
+      - name: Test Confirmation and Alert Dialog lifecycle and accessibility
+        env:
+          BC_DECISION_ARTIFACTS: ${{ runner.temp }}/dev-02-4-decision
+        run: pnpm test:overlay:decision
+      - name: Verify 48 localized Decision screenshots
+        run: test "$(find "$RUNNER_TEMP/dev-02-4-decision" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 48

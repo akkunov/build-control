@@ -1,0 +1,71 @@
+.panel {
+  border-radius: var(--bc-radius-12);
+  box-shadow: inset 0 0 0 1px var(--bc-border-default);
+}
+
+.layout {
+  display: grid;
+  gap: var(--bc-space-16);
+  box-sizing: border-box;
+  inline-size: min(480px, calc(100dvw - 2 * var(--bc-space-16)));
+  padding: var(--bc-space-16);
+  min-inline-size: 0;
+}
+
+.layout[data-family="alert"] {
+  inline-size: min(440px, calc(100dvw - 2 * var(--bc-space-16)));
+}
+
+.layout[data-density="mobile"] {
+  inline-size: min(358px, calc(100dvw - 2 * var(--bc-space-16)));
+}
+
+.heading {
+  display: grid;
+  gap: var(--bc-space-8);
+  min-inline-size: 0;
+}
+
+.symbol {
+  display: grid;
+  place-items: center;
+  inline-size: var(--bc-space-40);
+  block-size: var(--bc-space-40);
+  border-radius: var(--bc-radius-8);
+  background: var(--bc-surface-selected);
+  color: var(--bc-action-link);
+}
+
+.symbol[data-tone="approve"] {
+  background: var(--bc-feedback-success-bg);
+  color: var(--bc-feedback-success-text);
+}
+
+.symbol[data-tone="warning"] {
+  background: var(--bc-feedback-warning-bg);
+  color: var(--bc-feedback-warning-text);
+}
+
+.symbol[data-tone="reject"],
+.symbol[data-tone="destructive"],
+.symbol[data-tone="error"],
+.error {
+  background: var(--bc-feedback-error-bg);
+  color: var(--bc-feedback-error-text);
+}
+
+.fields {
+  display: grid;
+  gap: var(--bc-space-16);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.error {
+  margin: 0;
+  padding: var(--bc-space-12);
+  border-radius: var(--bc-radius-8);
+  overflow-wrap: anywhere;
+}
