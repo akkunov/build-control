@@ -52,7 +52,7 @@ export default function OverlayChromeFixture({
         background: "var(--bc-surface-canvas)",
       }}
     >
-      <h1>{text.title}</h1>
+      <h1 style={{ margin: 0, lineHeight: "32px" }}>{text.title}</h1>
       <span hidden data-testid="chrome-events">
         {JSON.stringify(events)}
       </span>
