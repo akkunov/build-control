@@ -1338,6 +1338,11 @@ test(
                 const style = getComputedStyle(node);
                 return [style.fontSize, style.lineHeight, style.fontWeight];
               };
+              const secondaryProbe = document.createElement("span");
+              secondaryProbe.style.color = "var(--bc-text-secondary)";
+              nodes[0].append(secondaryProbe);
+              const secondary = getComputedStyle(secondaryProbe).color;
+              secondaryProbe.remove();
               return nodes.map((node) => {
                 const value = node.querySelector('[data-record-part="value"]');
                 const status = node.querySelector(
@@ -1362,17 +1367,29 @@ test(
                     icon.getBoundingClientRect().height,
                     icon.getAttribute("aria-hidden"),
                   ],
+                  chevronColor:
+                    !icon || getComputedStyle(icon).color === secondary,
                   overflow: node.scrollWidth > node.clientWidth,
                 };
               });
             });
+            assert.ok(
+              observed.some((record) => record.icon),
+              "декоративный Chevron не найден ни в одной записи",
+            );
             for (const record of observed) {
               assert.deepEqual(record.heading, ["16px", "24px", "600"]);
               assert.deepEqual(record.description, ["12px", "16px", "400"]);
               assert.deepEqual(record.status, ["12px", "16px", "400"]);
               if (record.value)
                 assert.deepEqual(record.value, ["14px", "20px", "600"]);
-              if (record.icon) assert.deepEqual(record.icon, [20, 20, "true"]);
+              if (record.icon) {
+                assert.deepEqual(record.icon, [20, 20, "true"]);
+                assert.ok(
+                  record.chevronColor,
+                  "декоративный Chevron должен использовать --bc-text-secondary",
+                );
+              }
               assert.ok(record.stockColor);
               assert.equal(record.overflow, false);
             }

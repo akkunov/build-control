@@ -117,7 +117,9 @@ if (
   mobileRecordVariants.filter(({ state }) => state === "Work").length !== 4 ||
   mobileRecordVariants.filter(({ state }) => state === "Material").length !== 4
 )
-  throw new Error("expected 4 Work and 4 Material Mobile Record ACTIVE variants");
+  throw new Error(
+    "expected 4 Work and 4 Material Mobile Record ACTIVE variants",
+  );
 export function source({ id }) {
   const root = nodesById.get(id);
   const parent = nodesById.get(root.parentId);

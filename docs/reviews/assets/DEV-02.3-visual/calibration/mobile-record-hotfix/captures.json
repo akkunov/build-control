@@ -1,0 +1,986 @@
+[
+  {
+    "id": "8:12714",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Work",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "value": "localized quantity",
+        "status": "Work Badge",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Баштала элек"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 127
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 384,
+        "height": 127
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 89,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 277.1875,
+          "y": 90,
+          "width": 81.8125,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 347,
+          "y": 29,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 257.1875,
+          "y": 90,
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "stroke": "color(srgb 0.0784314 0.478431 0.223529)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:12747",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Material",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "value": "localized quantity",
+        "status": "localized stock text",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Кампада"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 24,
+      "y": 342,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 123
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 384,
+        "height": 123
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 87,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Кампада",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 315.0625,
+          "y": 88,
+          "width": 51.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 347,
+          "y": 29,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:12759",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Work",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "value": "localized quantity",
+        "status": "Work Badge",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Баштала элек"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 456,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 127
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 358,
+        "height": 127
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 89,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 251.1875,
+          "y": 90,
+          "width": 81.8125,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 321,
+          "y": 29,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 231.1875,
+          "y": 90,
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "stroke": "color(srgb 0.0784314 0.478431 0.223529)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:12792",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Material",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "value": "localized quantity",
+        "status": "localized stock text",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Кампада"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 456,
+      "y": 342,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 123
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 358,
+        "height": 123
+      },
+      "background": "color(srgb 1 1 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 87,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Кампада",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 289.0625,
+          "y": 88,
+          "width": 51.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 321,
+          "y": 29,
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "stroke": "color(srgb 0.34902 0.419608 0.501961)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:12824",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Work",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "value": "localized quantity",
+        "status": "Work Badge",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Баштала элек"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 127
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 384,
+        "height": 127
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 89,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 277.1875,
+          "y": 90,
+          "width": 81.8125,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 347,
+          "y": 29,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 257.1875,
+          "y": 90,
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "stroke": "color(srgb 0.52549 0.937255 0.67451)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:12857",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Material",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "value": "localized quantity",
+        "status": "localized stock text",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Кампада"
+      ],
+      "width": 384,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 24,
+      "y": 342,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 384,
+        "height": 123
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 384,
+        "height": 123
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 87,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Кампада",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 315.0625,
+          "y": 88,
+          "width": 51.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 347,
+          "y": 29,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:12869",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Work",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "value": "localized quantity",
+        "status": "Work Badge",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Баштала элек"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 456,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 127
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 358,
+        "height": 127
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 89,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Баштала элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 251.1875,
+          "y": 90,
+          "width": 81.8125,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 321,
+          "y": 29,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        },
+        {
+          "width": 16,
+          "height": 16,
+          "x": 231.1875,
+          "y": 90,
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "stroke": "color(srgb 0.52549 0.937255 0.67451)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:12902",
+    "input": {
+      "family": "Mobile Record",
+      "state": "Material",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "value": "localized quantity",
+        "status": "localized stock text",
+        "selected": false
+      },
+      "t": [
+        "Арматура",
+        "27-блок · 4-этаж",
+        "100 000 сом",
+        "Кампада"
+      ],
+      "width": 358,
+      "parentWidth": 838,
+      "parentHeight": 497,
+      "x": 456,
+      "y": 342,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 358,
+        "height": 123
+      },
+      "parent": {
+        "width": 838,
+        "height": 497
+      },
+      "slot": {
+        "width": 358,
+        "height": 123
+      },
+      "background": "color(srgb 0.0901961 0.129412 0.180392)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "mobile-record"
+      },
+      "texts": [
+        {
+          "text": "Арматура",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 19,
+          "width": 80.5,
+          "height": 20
+        },
+        {
+          "text": "27-блок · 4-этаж",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 45,
+          "width": 99.75,
+          "height": 15
+        },
+        {
+          "text": "100 000 сом",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 17,
+          "y": 87,
+          "width": 87.015625,
+          "height": 17
+        },
+        {
+          "text": "Кампада",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 289.0625,
+          "y": 88,
+          "width": 51.9375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 321,
+          "y": 29,
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "stroke": "color(srgb 0.721569 0.776471 0.847059)"
+        }
+      ],
+      "padding": "16px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  }
+]

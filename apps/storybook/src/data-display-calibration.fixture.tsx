@@ -196,8 +196,14 @@ function Fixture({ family, state, density, t, props }: Input) {
           status={
             state === "Work" ? <Badge variant="success">{t[3]}</Badge> : t[3]
           }
-          statusTone={state === "Material" ? "success" : undefined}
-          actions={<Icon icon={icon_chevron_right} decorative size={20} />}
+          {...(state === "Material" ? { statusTone: "success" as const } : {})}
+          actions={
+            <span
+              style={{ display: "flex", color: "var(--bc-text-secondary)" }}
+            >
+              <Icon icon={icon_chevron_right} decorative size={20} />
+            </span>
+          }
         />
       );
     case "Project Card":

@@ -174,3 +174,33 @@ Storybook предупреждает о размере существующег�
 | Mobile 390×900 | [PNG](assets/DEV-02.3-visual/390-ru-light.png) | [PNG](assets/DEV-02.3-visual/390-ru-dark.png) | [PNG](assets/DEV-02.3-visual/390-ky-light.png) | [PNG](assets/DEV-02.3-visual/390-ky-dark.png) |
 
 «DEV-02.3a (по данным владельца): Regression Gate 8/8 PASS; Source integrity 5/5 PASS; Data Display Browser 12/12 PASS (матрица, клавиатура, состояния, SSR, KY hydration, ID, selection, поиск, scroll, заголовки, loading, retry); Controls Browser 4/4 PASS; Unit 4/4 PASS. DD-01 DEFERRED_BY_OWNER; DD-02 и DD-03 PASS. DEV-02.3 IN_REVIEW; AT-48 NOT_RUN_APP; manual screen reader NOT_RUN.»
+
+
+### Mobile Record HOTFIX-01d/e/f/g/h
+
+- Baseline: `a36e1ee`.
+- Geometry: 8/8.
+- Typography and text colors: 32/32 each.
+- Chevron secondary color: 8/8.
+- Responsive browser matrix: 12/12.
+- Regression Gate: 9/9 PASS.
+- Production build: PASS, zero cached tasks.
+- Frozen install: PASS in isolated environment.
+- Dependency audit: exit 0, five moderate advisories.
+- Evidence integrity: 26/26 PASS.
+- Evidence overwrite protection: PASS.
+- Local PostgreSQL integration: BLOCKED_ENV.
+- Gitleaks and new Foundation CI: NOT_RUN.
+- Owner acceptance: 128/196.
+- DEV-02.3: IN_REVIEW.
+- AT-48: NOT_RUN_APP.
+- Manual screen reader: NOT_RUN.
+- Finance: PAUSED.
+
+Evidence ZIP SHA-256:
+
+`9ED7B7861AECDEB1478BBE1F0353CE50AACA81AACCB34B7650F102D5F39F9734`
+
+Previous evidence and historical results are preserved.
+Visual acceptance remains pending owner approval.
+

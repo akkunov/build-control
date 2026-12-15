@@ -923,7 +923,11 @@ export const MobileRecords = story("records", (text) => (
       description={text.blockOne}
       value="120"
       status={<WorkBadge status="inProgress" text={text} />}
-      actions={<Icon icon={icon_chevron_right} decorative size={20} />}
+      actions={
+        <span style={{ display: "flex", color: "var(--bc-text-secondary)" }}>
+          <Icon icon={icon_chevron_right} decorative size={20} />
+        </span>
+      }
     />
     <MobileRecord
       title={text.material}
@@ -931,7 +935,11 @@ export const MobileRecords = story("records", (text) => (
       value={"120 " + text.bags}
       status={text.available}
       statusTone="success"
-      actions={<Icon icon={icon_chevron_right} decorative size={20} />}
+      actions={
+        <span style={{ display: "flex", color: "var(--bc-text-secondary)" }}>
+          <Icon icon={icon_chevron_right} decorative size={20} />
+        </span>
+      }
     />
   </div>
 ));

@@ -287,7 +287,9 @@ const feedbackMode = process.argv[2] === "empty-error-refinement";
 const projectCardMode = process.argv[2] === "project-card-refinement";
 const cardMode = process.argv[2] === "card-refinement" || projectCardMode;
 const tableMode = process.argv[2] === "table-cell-row-refinement";
-const mobileRecordMode = process.argv[2] === "mobile-record-refinement";
+const mobileRecordMode =
+  process.argv[2] === "mobile-record-refinement" ||
+  process.argv[2] === "mobile-record-hotfix";
 const scopedMode =
   loadingMode || feedbackMode || cardMode || tableMode || mobileRecordMode;
 const selectedCards = projectCardMode
