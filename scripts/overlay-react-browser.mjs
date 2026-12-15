@@ -37,13 +37,16 @@ before(async () => {
           instance.middlewares.use(route, async (request, response, next) => {
             try {
               const url = new URL(request.url, origin);
-              const language = url.searchParams.get("lang") === "ky" ? "ky" : "ru";
-              const theme = url.searchParams.get("theme") === "dark" ? "dark" : "light";
+              const language =
+                url.searchParams.get("lang") === "ky" ? "ky" : "ru";
+              const theme =
+                url.searchParams.get("theme") === "dark" ? "dark" : "light";
               const props = {
                 language,
                 initialOpen: url.searchParams.get("initial") === "1",
               };
-              const { default: Fixture } = await instance.ssrLoadModule(fixturePath);
+              const { default: Fixture } =
+                await instance.ssrLoadModule(fixturePath);
               const element = createElement(
                 StrictMode,
                 null,
@@ -110,7 +113,9 @@ async function loadFixture(page, language, theme, initial = false) {
   assert.match(markup, /<dialog\b/);
   assert.doesNotMatch(markup, /<dialog\b[^>]*\sopen(?:=|\s|>)/);
   await page.waitForFunction(() => {
-    const value = document.querySelector('[data-testid="effects"]')?.textContent;
+    const value = document.querySelector(
+      '[data-testid="effects"]',
+    )?.textContent;
     return Number(value) >= 2;
   });
 }
@@ -119,7 +124,8 @@ function errorsOn(page) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
-    if (["warning", "error"].includes(message.type())) errors.push(message.text());
+    if (["warning", "error"].includes(message.type()))
+      errors.push(message.text());
   });
   return errors;
 }
