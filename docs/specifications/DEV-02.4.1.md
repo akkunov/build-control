@@ -29,4 +29,4 @@
 
 ## Состояние
 
-Архитектурный контракт подготовлен; native feasibility spike completed with limitations, document stack и scroll lock реализованы и локально проверены. React lifecycle, focus/dismissal, host и Backdrop NOT_STARTED. [Checkpoint](../reviews/DEV-02.4.1.md). Предложенные имена API, native-first и пять viewport — технические решения для проверки, не утверждение готовности. Source Preflight: отдельный отчёт REV-01; raw архивы пока не опубликованы в GitHub. 
+Архитектурный контракт подготовлен; native feasibility spike completed with limitations. Document stack и scroll lock реализованы, предыдущий CI #119/#120 success. Внутренний native modal lifecycle, focus cycle/restore/fallback, dismissal и очистка DOM-потомков реализованы, isolated Chromium regression 6/6 PASS; полный CI нового checkpoint ещё не подтверждён. React lifecycle integration, host и Backdrop NOT_STARTED. [Checkpoint](../reviews/DEV-02.4.1.md). Предложенные имена API, native-first и пять viewport — технические решения для проверки, не утверждение готовности. Source Preflight: отдельный отчёт REV-01; raw архивы пока не опубликованы в GitHub. 
