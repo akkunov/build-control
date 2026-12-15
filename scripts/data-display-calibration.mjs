@@ -13,6 +13,7 @@ import {
   feedbackVariants,
   loadingVariants,
   mobileRecordVariants,
+  paginationVariants,
   source,
   tableVariants,
   variants,
@@ -131,6 +132,15 @@ function inspect(root, options = {}) {
         labelWidth +
         2 * parseFloat(stepsStyle.columnGap),
     },
+    ...(options.pagination && {
+      paginationAria: {
+        navigation: root.getAttribute("aria-label"),
+        current: current?.getAttribute("aria-current") ?? null,
+        live: current?.getAttribute("aria-live") ?? null,
+        buttonNames: buttons.map((button) => button.getAttribute("aria-label")),
+        overflow: root.scrollWidth > root.clientWidth + 1,
+      },
+    }),
     disabledButtons: buttons.map((b) => b.disabled),
     cells: Array.from(root.querySelectorAll("td, th"), box),
     icons: Array.from(root.querySelectorAll("svg"), (icon) => ({
@@ -312,7 +322,12 @@ const tableMode = process.argv[2] === "table-cell-row-refinement";
 const mobileRecordMode =
   process.argv[2] === "mobile-record-refinement" ||
   process.argv[2] === "mobile-record-hotfix";
-const dataTableReadyMode = process.argv[2] === "data-table-ready-refinement";
+const paginationMode = process.argv[2] === "pagination-refinement";
+const paginationReadyRegression =
+  process.argv[2] === "pagination-ready-regression";
+const dataTableReadyMode =
+  process.argv[2] === "data-table-ready-refinement" ||
+  paginationReadyRegression;
 const badgeProgressMode = process.argv[2] === "badge-progress-refinement";
 const scopedMode =
   loadingMode ||
@@ -321,30 +336,34 @@ const scopedMode =
   tableMode ||
   mobileRecordMode ||
   dataTableReadyMode ||
-  badgeProgressMode;
+  badgeProgressMode ||
+  paginationMode;
 const selectedCards = projectCardMode
   ? cardVariants.filter(({ family }) => family === "Project Card")
   : cardVariants;
-const scopedVariants = badgeProgressMode
-  ? badgeProgressVariants
-  : dataTableReadyMode
-    ? dataTableReadyVariants
-    : mobileRecordMode
-      ? mobileRecordVariants
-      : tableMode
-        ? tableVariants
-        : cardMode
-          ? selectedCards
-          : feedbackMode
-            ? feedbackVariants
-            : loadingVariants;
+const scopedVariants = paginationMode
+  ? paginationVariants
+  : badgeProgressMode
+    ? badgeProgressVariants
+    : dataTableReadyMode
+      ? dataTableReadyVariants
+      : mobileRecordMode
+        ? mobileRecordVariants
+        : tableMode
+          ? tableVariants
+          : cardMode
+            ? selectedCards
+            : feedbackMode
+              ? feedbackVariants
+              : loadingVariants;
 const base = "docs/reviews/assets/DEV-02.3-visual";
 const refinementDirectory =
   cardMode ||
   tableMode ||
   mobileRecordMode ||
   dataTableReadyMode ||
-  badgeProgressMode;
+  badgeProgressMode ||
+  paginationMode;
 const dir = `${base}/calibration/${
   pilot
     ? "pilot"
@@ -361,6 +380,8 @@ const dir = `${base}/calibration/${
               : "final"
 }`;
 const writeOptions = pilot || scopedMode ? { flag: "wx" } : {};
+// A new evidence directory is mandatory for the two new scopes.
+if (paginationMode || paginationReadyRegression) await fs.mkdir(dir);
 const root = resolve("apps/storybook");
 const require = createRequire(resolve(root, "package.json"));
 const { createServer } = await import(
@@ -441,6 +462,7 @@ try {
     const png = await locator.screenshot({ animations: "disabled" });
     const actual = await locator.evaluate(inspect, {
       badgeProgress: badgeProgressMode,
+      pagination: paginationMode,
     });
     const widthProbe =
       v.family === "Pagination"
@@ -478,7 +500,7 @@ try {
           }, actual.steps.minWidth)
         : null;
     const ref = await fs.readFile(`${base}/recovery-02/crops/${file}`);
-    if (acceptance && v.family === "Pagination") {
+    if ((acceptance || paginationMode) && v.family === "Pagination") {
       assert.equal(actual.steps.buttons[0].y, actual.steps.buttons[1].y, v.id);
       assert.ok(
         actual.steps.labelFits && actual.steps.width <= input.width,
@@ -519,12 +541,14 @@ try {
   await fs.writeFile(`${dir}/captures.json`, JSON.stringify(results, null, 2), {
     ...writeOptions,
   });
-  if (acceptance) {
+  if (acceptance || paginationMode) {
     const cases = await checkPagination(page);
+    assert.equal(cases.length, 160, "Pagination narrow-container matrix");
     if (pageErrors.length) throw new Error(pageErrors.join("\n"));
     await fs.writeFile(
       `${dir}/pagination-regression.json`,
       JSON.stringify(cases, null, 2),
+      writeOptions,
     );
     console.log(
       `Pagination: 12 source variants and ${cases.length} browser cases passed`,

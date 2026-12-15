@@ -1,0 +1,6654 @@
+[
+  {
+    "id": "8:12936",
+    "input": {
+      "family": "Pagination",
+      "state": "First",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "page": 1,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 131,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 131,
+        "height": 40
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 131,
+        "height": 40
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "1 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 48,
+          "y": 11,
+          "width": 32.921875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "pagination": "1 / 12",
+      "steps": {
+        "width": 128.921875,
+        "height": 40,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 32.921875,
+          "height": 20,
+          "x": 48,
+          "y": 10
+        },
+        "labelWidth": 32.921875,
+        "labelLines": 1,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 40,
+            "height": 40,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 40,
+            "height": 40,
+            "x": 88.921875,
+            "y": 0
+          }
+        ],
+        "minWidth": 128.921875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        true,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 10,
+          "y": 10,
+          "color": "color(srgb 0.392157 0.454902 0.545098)",
+          "stroke": "color(srgb 0.392157 0.454902 0.545098)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 98.921875,
+          "y": 10,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 128,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 129,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Pagination",
+    "state": "First",
+    "theme": "light",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "8:13032",
+        "width": 374,
+        "height": 264
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:12936",
+          "name": "Density=Desktop, State=First",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 131,
+          "height": 40,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12937",
+          "name": "Icon Button / Disabled",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.9333333373069763,
+            "g": 0.9490196108818054,
+            "b": 0.9647058844566345
+          }
+        },
+        {
+          "id": "I8:12937;8:4136",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12937;8:4136;8:1261",
+          "name": "Glyph / chevron-left",
+          "type": "FRAME",
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12937;8:4136;8:1262",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 17.5,
+          "y": 15,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:12944",
+          "name": "Page",
+          "type": "TEXT",
+          "x": 48,
+          "y": 10,
+          "width": 35,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "1 / 12",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12945",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 91,
+          "y": 0,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "I8:12945;8:4116",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 101,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12945;8:4116;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 101,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12945;8:4116;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 108.5,
+          "y": 15,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 655,
+      "total": 5240,
+      "outsideText": 450,
+      "outsideTextAndTrackCorners": 450,
+      "changedByRow": [
+        18,
+        17,
+        13,
+        9,
+        11,
+        9,
+        10,
+        9,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        29,
+        35,
+        40,
+        41,
+        32,
+        31,
+        32,
+        33,
+        33,
+        34,
+        32,
+        18,
+        9,
+        6,
+        6,
+        6,
+        6,
+        6,
+        9,
+        9,
+        9,
+        10,
+        10,
+        13,
+        16,
+        18
+      ],
+      "outsideTextColors": [
+        [
+          "128,144,165,255 → 255,255,255,255",
+          26
+        ],
+        [
+          "255,255,255,255 → 245,247,250,255",
+          26
+        ],
+        [
+          "128,144,165,255 → 245,247,250,255",
+          26
+        ],
+        [
+          "245,247,250,255 → 128,144,165,255",
+          24
+        ],
+        [
+          "245,247,250,255 → 255,255,255,255",
+          24
+        ],
+        [
+          "255,255,255,255 → 128,144,165,255",
+          24
+        ],
+        [
+          "212,218,226,255 → 216,223,229,255",
+          12
+        ],
+        [
+          "37,47,59,255 → 255,255,255,255",
+          10
+        ]
+      ],
+      "referenceSize": [
+        131,
+        40
+      ],
+      "actualSize": [
+        131,
+        40
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paginationSemantics": {
+      "match": true,
+      "expected": {
+        "page": 1,
+        "totalPages": 12,
+        "label": "1 / 12",
+        "disabled": [
+          true,
+          false
+        ],
+        "target": 40
+      },
+      "observed": {
+        "label": "1 / 12",
+        "disabled": [
+          true,
+          false
+        ],
+        "aria": {
+          "navigation": "Барактар",
+          "current": "page",
+          "live": "polite",
+          "buttonNames": [
+            "Мурунку барак",
+            "Кийинки барак"
+          ],
+          "overflow": false
+        }
+      },
+      "controlsMatch": true,
+      "layoutMatch": true,
+      "typographyMatch": true,
+      "ariaMatch": true,
+      "referenceFinding": null
+    },
+    "geometryMatch": true,
+    "typographyMatch": true,
+    "paths": {
+      "reference": "reference/8-12936.png",
+      "actual": "actual/8-12936.png",
+      "diff": "diff/8-12936.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:12952",
+    "input": {
+      "family": "Pagination",
+      "state": "Middle",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "page": 6,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 131,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 24,
+      "y": 104,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 131,
+        "height": 40
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 131,
+        "height": 40
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "6 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 2,
+          "x": 56.59375,
+          "y": 1,
+          "width": 17.796875,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "6 / 12",
+      "steps": {
+        "width": 131,
+        "height": 40,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 48,
+          "y": 0
+        },
+        "labelWidth": 35.96875,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 40,
+            "height": 40,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 40,
+            "height": 40,
+            "x": 91,
+            "y": 0
+          }
+        ],
+        "minWidth": 131.96875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 10,
+          "y": 10,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 101,
+          "y": 10,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 132,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Pagination",
+    "state": "Middle",
+    "theme": "light",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "8:13032",
+        "width": 374,
+        "height": 264
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:12952",
+          "name": "Density=Desktop, State=Middle",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 131,
+          "height": 40,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12953",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "I8:12953;8:4116",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12953;8:4116;8:1261",
+          "name": "Glyph / chevron-left",
+          "type": "FRAME",
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12953;8:4116;8:1262",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 17.5,
+          "y": 15,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:12960",
+          "name": "Page",
+          "type": "TEXT",
+          "x": 48,
+          "y": 10,
+          "width": 35,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "1 / 12",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12961",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 91,
+          "y": 0,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "I8:12961;8:4116",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 101,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12961;8:4116;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 101,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12961;8:4116;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 108.5,
+          "y": 15,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": false
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 648,
+      "total": 5240,
+      "outsideText": 292,
+      "outsideTextAndTrackCorners": 292,
+      "changedByRow": [
+        16,
+        24,
+        16,
+        8,
+        19,
+        19,
+        19,
+        17,
+        10,
+        12,
+        11,
+        10,
+        9,
+        11,
+        21,
+        25,
+        28,
+        27,
+        18,
+        17,
+        18,
+        19,
+        19,
+        22,
+        30,
+        19,
+        14,
+        12,
+        6,
+        7,
+        7,
+        7,
+        15,
+        20,
+        20,
+        12,
+        8,
+        16,
+        24,
+        16
+      ],
+      "outsideTextColors": [
+        [
+          "211,213,216,255 → 219,221,223,255",
+          18
+        ],
+        [
+          "37,47,59,255 → 41,50,62,255",
+          18
+        ],
+        [
+          "255,255,255,255 → 243,244,246,255",
+          10
+        ],
+        [
+          "211,213,216,255 → 215,217,219,255",
+          9
+        ],
+        [
+          "37,47,59,255 → 40,49,61,255",
+          9
+        ],
+        [
+          "237,240,245,255 → 245,247,250,255",
+          8
+        ],
+        [
+          "247,248,250,255 → 255,255,255,255",
+          8
+        ],
+        [
+          "247,248,249,255 → 255,255,255,255",
+          8
+        ]
+      ],
+      "referenceSize": [
+        131,
+        40
+      ],
+      "actualSize": [
+        131,
+        40
+      ],
+      "textMatch": false
+    },
+    "status": "REFERENCE_INCONSISTENCY",
+    "referenceFindings": [
+      {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:12960",
+        "reference": "1 / 12",
+        "expected": "6 / 12",
+        "actual": "6 / 12"
+      }
+    ],
+    "paginationSemantics": {
+      "match": true,
+      "expected": {
+        "page": 6,
+        "totalPages": 12,
+        "label": "6 / 12",
+        "disabled": [
+          false,
+          false
+        ],
+        "target": 40
+      },
+      "observed": {
+        "label": "6 / 12",
+        "disabled": [
+          false,
+          false
+        ],
+        "aria": {
+          "navigation": "Барактар",
+          "current": "page",
+          "live": "polite",
+          "buttonNames": [
+            "Мурунку барак",
+            "Кийинки барак"
+          ],
+          "overflow": false
+        }
+      },
+      "controlsMatch": true,
+      "layoutMatch": true,
+      "typographyMatch": true,
+      "ariaMatch": true,
+      "referenceFinding": {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:12960",
+        "reference": "1 / 12",
+        "expected": "6 / 12",
+        "actual": "6 / 12"
+      }
+    },
+    "geometryMatch": true,
+    "typographyMatch": true,
+    "paths": {
+      "reference": "reference/8-12952.png",
+      "actual": "actual/8-12952.png",
+      "diff": "diff/8-12952.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": true,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:12968",
+    "input": {
+      "family": "Pagination",
+      "state": "Last",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "page": 12,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 131,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 24,
+      "y": 184,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 131,
+        "height": 40
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 131,
+        "height": 40
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "12 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 2,
+          "x": 53.75,
+          "y": 1,
+          "width": 23.484375,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "12 / 12",
+      "steps": {
+        "width": 131,
+        "height": 40,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 48,
+          "y": 0
+        },
+        "labelWidth": 41.65625,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 40,
+            "height": 40,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 40,
+            "height": 40,
+            "x": 91,
+            "y": 0
+          }
+        ],
+        "minWidth": 137.65625
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        true
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 10,
+          "y": 10,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 101,
+          "y": 10,
+          "color": "color(srgb 0.392157 0.454902 0.545098)",
+          "stroke": "color(srgb 0.392157 0.454902 0.545098)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 138,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Pagination",
+    "state": "Last",
+    "theme": "light",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "8:13032",
+        "width": 374,
+        "height": 264
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:12968",
+          "name": "Density=Desktop, State=Last",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 131,
+          "height": 40,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12969",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "I8:12969;8:4116",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12969;8:4116;8:1261",
+          "name": "Glyph / chevron-left",
+          "type": "FRAME",
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12969;8:4116;8:1262",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 17.5,
+          "y": 15,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:12976",
+          "name": "Page",
+          "type": "TEXT",
+          "x": 48,
+          "y": 10,
+          "width": 35,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "1 / 12",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12977",
+          "name": "Icon Button / Disabled",
+          "type": "INSTANCE",
+          "x": 91,
+          "y": 0,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.9333333373069763,
+            "g": 0.9490196108818054,
+            "b": 0.9647058844566345
+          }
+        },
+        {
+          "id": "I8:12977;8:4136",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 101,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12977;8:4136;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 101,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12977;8:4136;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 108.5,
+          "y": 15,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": false
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 616,
+      "total": 5240,
+      "outsideText": 232,
+      "outsideTextAndTrackCorners": 232,
+      "changedByRow": [
+        15,
+        15,
+        11,
+        5,
+        18,
+        20,
+        22,
+        20,
+        9,
+        10,
+        10,
+        10,
+        10,
+        14,
+        28,
+        27,
+        30,
+        27,
+        18,
+        17,
+        18,
+        19,
+        19,
+        22,
+        30,
+        19,
+        14,
+        12,
+        6,
+        7,
+        7,
+        7,
+        13,
+        17,
+        17,
+        7,
+        6,
+        11,
+        14,
+        15
+      ],
+      "outsideTextColors": [
+        [
+          "212,218,226,255 → 216,223,229,255",
+          12
+        ],
+        [
+          "211,213,216,255 → 219,221,223,255",
+          9
+        ],
+        [
+          "37,47,59,255 → 41,50,62,255",
+          9
+        ],
+        [
+          "109,124,146,255 → 111,125,148,255",
+          6
+        ],
+        [
+          "108,124,146,255 → 111,125,148,255",
+          6
+        ],
+        [
+          "239,243,247,255 → 240,243,247,255",
+          5
+        ],
+        [
+          "211,213,216,255 → 215,217,219,255",
+          5
+        ],
+        [
+          "238,242,246,255 → 239,243,246,255",
+          4
+        ]
+      ],
+      "referenceSize": [
+        131,
+        40
+      ],
+      "actualSize": [
+        131,
+        40
+      ],
+      "textMatch": false
+    },
+    "status": "REFERENCE_INCONSISTENCY",
+    "referenceFindings": [
+      {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:12976",
+        "reference": "1 / 12",
+        "expected": "12 / 12",
+        "actual": "12 / 12"
+      }
+    ],
+    "paginationSemantics": {
+      "match": true,
+      "expected": {
+        "page": 12,
+        "totalPages": 12,
+        "label": "12 / 12",
+        "disabled": [
+          false,
+          true
+        ],
+        "target": 40
+      },
+      "observed": {
+        "label": "12 / 12",
+        "disabled": [
+          false,
+          true
+        ],
+        "aria": {
+          "navigation": "Барактар",
+          "current": "page",
+          "live": "polite",
+          "buttonNames": [
+            "Мурунку барак",
+            "Кийинки барак"
+          ],
+          "overflow": false
+        }
+      },
+      "controlsMatch": true,
+      "layoutMatch": true,
+      "typographyMatch": true,
+      "ariaMatch": true,
+      "referenceFinding": {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:12976",
+        "reference": "1 / 12",
+        "expected": "12 / 12",
+        "actual": "12 / 12"
+      }
+    },
+    "geometryMatch": true,
+    "typographyMatch": true,
+    "paths": {
+      "reference": "reference/8-12968.png",
+      "actual": "actual/8-12968.png",
+      "diff": "diff/8-12968.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": true,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:12984",
+    "input": {
+      "family": "Pagination",
+      "state": "First",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "page": 1,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 147,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 203,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 147,
+        "height": 48
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 147,
+        "height": 48
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "1 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 56,
+          "y": 15,
+          "width": 32.921875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "pagination": "1 / 12",
+      "steps": {
+        "width": 144.921875,
+        "height": 48,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 32.921875,
+          "height": 20,
+          "x": 56,
+          "y": 14
+        },
+        "labelWidth": 32.921875,
+        "labelLines": 1,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 48,
+            "height": 48,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "x": 96.921875,
+            "y": 0
+          }
+        ],
+        "minWidth": 144.921875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        true,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 14,
+          "y": 14,
+          "color": "color(srgb 0.392157 0.454902 0.545098)",
+          "stroke": "color(srgb 0.392157 0.454902 0.545098)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 110.921875,
+          "y": 14,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 144,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 145,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Pagination",
+    "state": "First",
+    "theme": "light",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "8:13032",
+        "width": 374,
+        "height": 264
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:12984",
+          "name": "Density=Mobile, State=First",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 147,
+          "height": 48,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:12985",
+          "name": "Icon Button / Disabled",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 48,
+          "height": 48,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.9333333373069763,
+            "g": 0.9490196108818054,
+            "b": 0.9647058844566345
+          }
+        },
+        {
+          "id": "I8:12985;8:4165",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 14,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12985;8:4165;8:1261",
+          "name": "Glyph / chevron-left",
+          "type": "FRAME",
+          "x": 14,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12985;8:4165;8:1262",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 21.5,
+          "y": 19,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:12992",
+          "name": "Page",
+          "type": "TEXT",
+          "x": 56,
+          "y": 14,
+          "width": 35,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "1 / 12",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:12993",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 99,
+          "y": 0,
+          "width": 48,
+          "height": 48,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "I8:12993;8:4145",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 113,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12993;8:4145;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 113,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:12993;8:4145;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 120.5,
+          "y": 19,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 703,
+      "total": 7056,
+      "outsideText": 498,
+      "outsideTextAndTrackCorners": 498,
+      "changedByRow": [
+        18,
+        17,
+        13,
+        9,
+        11,
+        9,
+        10,
+        9,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        29,
+        35,
+        40,
+        41,
+        32,
+        31,
+        32,
+        33,
+        33,
+        34,
+        32,
+        18,
+        9,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        9,
+        9,
+        9,
+        10,
+        10,
+        13,
+        16,
+        18
+      ],
+      "outsideTextColors": [
+        [
+          "128,144,165,255 → 255,255,255,255",
+          34
+        ],
+        [
+          "255,255,255,255 → 245,247,250,255",
+          34
+        ],
+        [
+          "128,144,165,255 → 245,247,250,255",
+          34
+        ],
+        [
+          "245,247,250,255 → 128,144,165,255",
+          32
+        ],
+        [
+          "245,247,250,255 → 255,255,255,255",
+          32
+        ],
+        [
+          "255,255,255,255 → 128,144,165,255",
+          32
+        ],
+        [
+          "212,218,226,255 → 216,223,229,255",
+          12
+        ],
+        [
+          "37,47,59,255 → 255,255,255,255",
+          10
+        ]
+      ],
+      "referenceSize": [
+        147,
+        48
+      ],
+      "actualSize": [
+        147,
+        48
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paginationSemantics": {
+      "match": true,
+      "expected": {
+        "page": 1,
+        "totalPages": 12,
+        "label": "1 / 12",
+        "disabled": [
+          true,
+          false
+        ],
+        "target": 48
+      },
+      "observed": {
+        "label": "1 / 12",
+        "disabled": [
+          true,
+          false
+        ],
+        "aria": {
+          "navigation": "Барактар",
+          "current": "page",
+          "live": "polite",
+          "buttonNames": [
+            "Мурунку барак",
+            "Кийинки барак"
+          ],
+          "overflow": false
+        }
+      },
+      "controlsMatch": true,
+      "layoutMatch": true,
+      "typographyMatch": true,
+      "ariaMatch": true,
+      "referenceFinding": null
+    },
+    "geometryMatch": true,
+    "typographyMatch": true,
+    "paths": {
+      "reference": "reference/8-12984.png",
+      "actual": "actual/8-12984.png",
+      "diff": "diff/8-12984.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:13000",
+    "input": {
+      "family": "Pagination",
+      "state": "Middle",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "page": 6,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 147,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 203,
+      "y": 104,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 147,
+        "height": 48
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 147,
+        "height": 48
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "6 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 2,
+          "x": 64.59375,
+          "y": 5,
+          "width": 17.796875,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "6 / 12",
+      "steps": {
+        "width": 147,
+        "height": 48,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 56,
+          "y": 4
+        },
+        "labelWidth": 35.96875,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 48,
+            "height": 48,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "x": 99,
+            "y": 0
+          }
+        ],
+        "minWidth": 147.96875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 14,
+          "y": 14,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 113,
+          "y": 14,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 147,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 148,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Pagination",
+    "state": "Middle",
+    "theme": "light",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "8:13032",
+        "width": 374,
+        "height": 264
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:13000",
+          "name": "Density=Mobile, State=Middle",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 147,
+          "height": 48,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:13001",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 48,
+          "height": 48,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "I8:13001;8:4145",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 14,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13001;8:4145;8:1261",
+          "name": "Glyph / chevron-left",
+          "type": "FRAME",
+          "x": 14,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13001;8:4145;8:1262",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 21.5,
+          "y": 19,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:13008",
+          "name": "Page",
+          "type": "TEXT",
+          "x": 56,
+          "y": 14,
+          "width": 35,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "1 / 12",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:13009",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 99,
+          "y": 0,
+          "width": 48,
+          "height": 48,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "I8:13009;8:4145",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 113,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13009;8:4145;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 113,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13009;8:4145;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 120.5,
+          "y": 19,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": false
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 648,
+      "total": 7056,
+      "outsideText": 292,
+      "outsideTextAndTrackCorners": 292,
+      "changedByRow": [
+        16,
+        24,
+        16,
+        8,
+        12,
+        8,
+        8,
+        8,
+        7,
+        11,
+        11,
+        9,
+        10,
+        12,
+        11,
+        10,
+        9,
+        11,
+        21,
+        25,
+        28,
+        27,
+        18,
+        17,
+        18,
+        19,
+        19,
+        22,
+        30,
+        19,
+        14,
+        12,
+        6,
+        7,
+        7,
+        7,
+        7,
+        12,
+        12,
+        0,
+        8,
+        8,
+        8,
+        12,
+        8,
+        16,
+        24,
+        16
+      ],
+      "outsideTextColors": [
+        [
+          "211,213,216,255 → 219,221,223,255",
+          18
+        ],
+        [
+          "37,47,59,255 → 41,50,62,255",
+          18
+        ],
+        [
+          "128,144,165,255 → 139,153,173,255",
+          12
+        ],
+        [
+          "255,255,255,255 → 243,244,246,255",
+          12
+        ],
+        [
+          "211,213,216,255 → 215,217,219,255",
+          9
+        ],
+        [
+          "37,47,59,255 → 40,49,61,255",
+          9
+        ],
+        [
+          "237,240,245,255 → 245,247,250,255",
+          8
+        ],
+        [
+          "247,248,250,255 → 255,255,255,255",
+          8
+        ]
+      ],
+      "referenceSize": [
+        147,
+        48
+      ],
+      "actualSize": [
+        147,
+        48
+      ],
+      "textMatch": false
+    },
+    "status": "REFERENCE_INCONSISTENCY",
+    "referenceFindings": [
+      {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:13008",
+        "reference": "1 / 12",
+        "expected": "6 / 12",
+        "actual": "6 / 12"
+      }
+    ],
+    "paginationSemantics": {
+      "match": true,
+      "expected": {
+        "page": 6,
+        "totalPages": 12,
+        "label": "6 / 12",
+        "disabled": [
+          false,
+          false
+        ],
+        "target": 48
+      },
+      "observed": {
+        "label": "6 / 12",
+        "disabled": [
+          false,
+          false
+        ],
+        "aria": {
+          "navigation": "Барактар",
+          "current": "page",
+          "live": "polite",
+          "buttonNames": [
+            "Мурунку барак",
+            "Кийинки барак"
+          ],
+          "overflow": false
+        }
+      },
+      "controlsMatch": true,
+      "layoutMatch": true,
+      "typographyMatch": true,
+      "ariaMatch": true,
+      "referenceFinding": {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:13008",
+        "reference": "1 / 12",
+        "expected": "6 / 12",
+        "actual": "6 / 12"
+      }
+    },
+    "geometryMatch": true,
+    "typographyMatch": true,
+    "paths": {
+      "reference": "reference/8-13000.png",
+      "actual": "actual/8-13000.png",
+      "diff": "diff/8-13000.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": true,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:13016",
+    "input": {
+      "family": "Pagination",
+      "state": "Last",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "page": 12,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 147,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 203,
+      "y": 184,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 147,
+        "height": 48
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 147,
+        "height": 48
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "12 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 2,
+          "x": 61.75,
+          "y": 5,
+          "width": 23.484375,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "12 / 12",
+      "steps": {
+        "width": 147,
+        "height": 48,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 56,
+          "y": 4
+        },
+        "labelWidth": 41.65625,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 48,
+            "height": 48,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "x": 99,
+            "y": 0
+          }
+        ],
+        "minWidth": 153.65625
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        true
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 14,
+          "y": 14,
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "stroke": "color(srgb 0.0901961 0.129412 0.180392)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 113,
+          "y": 14,
+          "color": "color(srgb 0.392157 0.454902 0.545098)",
+          "stroke": "color(srgb 0.392157 0.454902 0.545098)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          6,
+          6
+        ],
+        "height": 60,
+        "labelLines": 3
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 153,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 154,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Pagination",
+    "state": "Last",
+    "theme": "light",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "8:13032",
+        "width": 374,
+        "height": 264
+      },
+      "background": "rgb(245,247,250)",
+      "layers": [
+        {
+          "id": "8:13016",
+          "name": "Density=Mobile, State=Last",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 147,
+          "height": 48,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:13017",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 48,
+          "height": 48,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        },
+        {
+          "id": "I8:13017;8:4145",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 14,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13017;8:4145;8:1261",
+          "name": "Glyph / chevron-left",
+          "type": "FRAME",
+          "x": 14,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13017;8:4145;8:1262",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 21.5,
+          "y": 19,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:13024",
+          "name": "Page",
+          "type": "TEXT",
+          "x": 56,
+          "y": 14,
+          "width": 35,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "1 / 12",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "8:13025",
+          "name": "Icon Button / Disabled",
+          "type": "INSTANCE",
+          "x": 99,
+          "y": 0,
+          "width": 48,
+          "height": 48,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.9333333373069763,
+            "g": 0.9490196108818054,
+            "b": 0.9647058844566345
+          }
+        },
+        {
+          "id": "I8:13025;8:4165",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 113,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13025;8:4165;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 113,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13025;8:4165;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 120.5,
+          "y": 19,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": false
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 616,
+      "total": 7056,
+      "outsideText": 232,
+      "outsideTextAndTrackCorners": 232,
+      "changedByRow": [
+        15,
+        15,
+        11,
+        5,
+        8,
+        5,
+        6,
+        6,
+        10,
+        15,
+        16,
+        14,
+        9,
+        10,
+        10,
+        10,
+        10,
+        14,
+        28,
+        27,
+        30,
+        27,
+        18,
+        17,
+        18,
+        19,
+        19,
+        22,
+        30,
+        19,
+        14,
+        12,
+        6,
+        7,
+        7,
+        7,
+        7,
+        12,
+        12,
+        0,
+        6,
+        5,
+        5,
+        7,
+        6,
+        11,
+        14,
+        15
+      ],
+      "outsideTextColors": [
+        [
+          "212,218,226,255 → 216,223,229,255",
+          12
+        ],
+        [
+          "211,213,216,255 → 219,221,223,255",
+          9
+        ],
+        [
+          "37,47,59,255 → 41,50,62,255",
+          9
+        ],
+        [
+          "128,144,165,255 → 139,153,173,255",
+          6
+        ],
+        [
+          "255,255,255,255 → 243,244,246,255",
+          6
+        ],
+        [
+          "109,124,146,255 → 111,125,148,255",
+          6
+        ],
+        [
+          "108,124,146,255 → 111,125,148,255",
+          6
+        ],
+        [
+          "239,243,247,255 → 240,243,247,255",
+          5
+        ]
+      ],
+      "referenceSize": [
+        147,
+        48
+      ],
+      "actualSize": [
+        147,
+        48
+      ],
+      "textMatch": false
+    },
+    "status": "REFERENCE_INCONSISTENCY",
+    "referenceFindings": [
+      {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:13024",
+        "reference": "1 / 12",
+        "expected": "12 / 12",
+        "actual": "12 / 12"
+      }
+    ],
+    "paginationSemantics": {
+      "match": true,
+      "expected": {
+        "page": 12,
+        "totalPages": 12,
+        "label": "12 / 12",
+        "disabled": [
+          false,
+          true
+        ],
+        "target": 48
+      },
+      "observed": {
+        "label": "12 / 12",
+        "disabled": [
+          false,
+          true
+        ],
+        "aria": {
+          "navigation": "Барактар",
+          "current": "page",
+          "live": "polite",
+          "buttonNames": [
+            "Мурунку барак",
+            "Кийинки барак"
+          ],
+          "overflow": false
+        }
+      },
+      "controlsMatch": true,
+      "layoutMatch": true,
+      "typographyMatch": true,
+      "ariaMatch": true,
+      "referenceFinding": {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:13024",
+        "reference": "1 / 12",
+        "expected": "12 / 12",
+        "actual": "12 / 12"
+      }
+    },
+    "geometryMatch": true,
+    "typographyMatch": true,
+    "paths": {
+      "reference": "reference/8-13016.png",
+      "actual": "actual/8-13016.png",
+      "diff": "diff/8-13016.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": true,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:13045",
+    "input": {
+      "family": "Pagination",
+      "state": "First",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "page": 1,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 131,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 131,
+        "height": 40
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 131,
+        "height": 40
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "1 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 48,
+          "y": 11,
+          "width": 32.921875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "pagination": "1 / 12",
+      "steps": {
+        "width": 128.921875,
+        "height": 40,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 32.921875,
+          "height": 20,
+          "x": 48,
+          "y": 10
+        },
+        "labelWidth": 32.921875,
+        "labelLines": 1,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 40,
+            "height": 40,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 40,
+            "height": 40,
+            "x": 88.921875,
+            "y": 0
+          }
+        ],
+        "minWidth": 128.921875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        true,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 10,
+          "y": 10,
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "stroke": "color(srgb 0.662745 0.72549 0.8)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 98.921875,
+          "y": 10,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 128,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 129,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Pagination",
+    "state": "First",
+    "theme": "dark",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "8:13141",
+        "width": 374,
+        "height": 264
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "8:13045",
+          "name": "Density=Desktop, State=First",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 131,
+          "height": 40,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:13046",
+          "name": "Icon Button / Disabled",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.125490203499794,
+            "g": 0.18039216101169586,
+            "b": 0.250980406999588
+          }
+        },
+        {
+          "id": "I8:13046;8:4346",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13046;8:4346;8:1261",
+          "name": "Glyph / chevron-left",
+          "type": "FRAME",
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13046;8:4346;8:1262",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 17.5,
+          "y": 15,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:13053",
+          "name": "Page",
+          "type": "TEXT",
+          "x": 48,
+          "y": 10,
+          "width": 35,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "1 / 12",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:13054",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 91,
+          "y": 0,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "I8:13054;8:4326",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 101,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13054;8:4326;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 101,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13054;8:4326;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 108.5,
+          "y": 15,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 683,
+      "total": 5240,
+      "outsideText": 468,
+      "outsideTextAndTrackCorners": 468,
+      "changedByRow": [
+        18,
+        20,
+        14,
+        10,
+        13,
+        9,
+        10,
+        9,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        32,
+        35,
+        40,
+        42,
+        36,
+        31,
+        33,
+        33,
+        33,
+        35,
+        32,
+        18,
+        9,
+        6,
+        6,
+        6,
+        6,
+        6,
+        9,
+        10,
+        10,
+        13,
+        10,
+        14,
+        20,
+        19
+      ],
+      "outsideTextColors": [
+        [
+          "129,147,169,255 → 23,33,46,255",
+          26
+        ],
+        [
+          "23,33,46,255 → 15,23,36,255",
+          26
+        ],
+        [
+          "129,147,169,255 → 15,23,36,255",
+          26
+        ],
+        [
+          "15,23,36,255 → 129,147,169,255",
+          24
+        ],
+        [
+          "15,23,36,255 → 23,33,46,255",
+          24
+        ],
+        [
+          "23,33,46,255 → 129,147,169,255",
+          24
+        ],
+        [
+          "227,232,236,255 → 23,33,46,255",
+          10
+        ],
+        [
+          "32,46,64,255 → 30,43,61,255",
+          7
+        ]
+      ],
+      "referenceSize": [
+        131,
+        40
+      ],
+      "actualSize": [
+        131,
+        40
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paginationSemantics": {
+      "match": true,
+      "expected": {
+        "page": 1,
+        "totalPages": 12,
+        "label": "1 / 12",
+        "disabled": [
+          true,
+          false
+        ],
+        "target": 40
+      },
+      "observed": {
+        "label": "1 / 12",
+        "disabled": [
+          true,
+          false
+        ],
+        "aria": {
+          "navigation": "Барактар",
+          "current": "page",
+          "live": "polite",
+          "buttonNames": [
+            "Мурунку барак",
+            "Кийинки барак"
+          ],
+          "overflow": false
+        }
+      },
+      "controlsMatch": true,
+      "layoutMatch": true,
+      "typographyMatch": true,
+      "ariaMatch": true,
+      "referenceFinding": null
+    },
+    "geometryMatch": true,
+    "typographyMatch": true,
+    "paths": {
+      "reference": "reference/8-13045.png",
+      "actual": "actual/8-13045.png",
+      "diff": "diff/8-13045.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:13061",
+    "input": {
+      "family": "Pagination",
+      "state": "Middle",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "page": 6,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 131,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 24,
+      "y": 104,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 131,
+        "height": 40
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 131,
+        "height": 40
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "6 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 2,
+          "x": 56.59375,
+          "y": 1,
+          "width": 17.796875,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "6 / 12",
+      "steps": {
+        "width": 131,
+        "height": 40,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 48,
+          "y": 0
+        },
+        "labelWidth": 35.96875,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 40,
+            "height": 40,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 40,
+            "height": 40,
+            "x": 91,
+            "y": 0
+          }
+        ],
+        "minWidth": 131.96875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 10,
+          "y": 10,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 101,
+          "y": 10,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 132,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Pagination",
+    "state": "Middle",
+    "theme": "dark",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "8:13141",
+        "width": 374,
+        "height": 264
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "8:13061",
+          "name": "Density=Desktop, State=Middle",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 131,
+          "height": 40,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:13062",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "I8:13062;8:4326",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13062;8:4326;8:1261",
+          "name": "Glyph / chevron-left",
+          "type": "FRAME",
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13062;8:4326;8:1262",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 17.5,
+          "y": 15,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:13069",
+          "name": "Page",
+          "type": "TEXT",
+          "x": 48,
+          "y": 10,
+          "width": 35,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "1 / 12",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:13070",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 91,
+          "y": 0,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "I8:13070;8:4326",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 101,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13070;8:4326;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 101,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13070;8:4326;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 108.5,
+          "y": 15,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": false
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 654,
+      "total": 5240,
+      "outsideText": 292,
+      "outsideTextAndTrackCorners": 292,
+      "changedByRow": [
+        16,
+        24,
+        16,
+        8,
+        19,
+        19,
+        19,
+        17,
+        10,
+        13,
+        11,
+        11,
+        10,
+        11,
+        22,
+        25,
+        28,
+        27,
+        18,
+        17,
+        18,
+        19,
+        19,
+        22,
+        30,
+        19,
+        14,
+        12,
+        8,
+        7,
+        7,
+        7,
+        15,
+        20,
+        20,
+        12,
+        8,
+        16,
+        24,
+        16
+      ],
+      "outsideTextColors": [
+        [
+          "64,73,84,255 → 56,65,76,255",
+          18
+        ],
+        [
+          "227,232,236,255 → 223,227,232,255",
+          18
+        ],
+        [
+          "30,40,54,255 → 23,33,46,255",
+          16
+        ],
+        [
+          "22,30,44,255 → 15,23,36,255",
+          12
+        ],
+        [
+          "23,33,46,255 → 32,43,57,255",
+          12
+        ],
+        [
+          "64,73,84,255 → 60,69,80,255",
+          9
+        ],
+        [
+          "227,232,236,255 → 224,228,233,255",
+          9
+        ],
+        [
+          "129,147,169,255 → 118,135,156,255",
+          8
+        ]
+      ],
+      "referenceSize": [
+        131,
+        40
+      ],
+      "actualSize": [
+        131,
+        40
+      ],
+      "textMatch": false
+    },
+    "status": "REFERENCE_INCONSISTENCY",
+    "referenceFindings": [
+      {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:13069",
+        "reference": "1 / 12",
+        "expected": "6 / 12",
+        "actual": "6 / 12"
+      }
+    ],
+    "paginationSemantics": {
+      "match": true,
+      "expected": {
+        "page": 6,
+        "totalPages": 12,
+        "label": "6 / 12",
+        "disabled": [
+          false,
+          false
+        ],
+        "target": 40
+      },
+      "observed": {
+        "label": "6 / 12",
+        "disabled": [
+          false,
+          false
+        ],
+        "aria": {
+          "navigation": "Барактар",
+          "current": "page",
+          "live": "polite",
+          "buttonNames": [
+            "Мурунку барак",
+            "Кийинки барак"
+          ],
+          "overflow": false
+        }
+      },
+      "controlsMatch": true,
+      "layoutMatch": true,
+      "typographyMatch": true,
+      "ariaMatch": true,
+      "referenceFinding": {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:13069",
+        "reference": "1 / 12",
+        "expected": "6 / 12",
+        "actual": "6 / 12"
+      }
+    },
+    "geometryMatch": true,
+    "typographyMatch": true,
+    "paths": {
+      "reference": "reference/8-13061.png",
+      "actual": "actual/8-13061.png",
+      "diff": "diff/8-13061.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": true,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:13077",
+    "input": {
+      "family": "Pagination",
+      "state": "Last",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "page": 12,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 131,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 24,
+      "y": 184,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 131,
+        "height": 40
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 131,
+        "height": 40
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "12 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 2,
+          "x": 53.75,
+          "y": 1,
+          "width": 23.484375,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "12 / 12",
+      "steps": {
+        "width": 131,
+        "height": 40,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 48,
+          "y": 0
+        },
+        "labelWidth": 41.65625,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 40,
+            "height": 40,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 40,
+            "height": 40,
+            "x": 91,
+            "y": 0
+          }
+        ],
+        "minWidth": 137.65625
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        true
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 10,
+          "y": 10,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 101,
+          "y": 10,
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "stroke": "color(srgb 0.662745 0.72549 0.8)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 2
+      },
+      {
+        "width": 138,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 40,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    },
+    "family": "Pagination",
+    "state": "Last",
+    "theme": "dark",
+    "density": "desktop",
+    "expected": {
+      "parent": {
+        "id": "8:13141",
+        "width": 374,
+        "height": 264
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "8:13077",
+          "name": "Density=Desktop, State=Last",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 131,
+          "height": 40,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:13078",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "I8:13078;8:4326",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13078;8:4326;8:1261",
+          "name": "Glyph / chevron-left",
+          "type": "FRAME",
+          "x": 10,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13078;8:4326;8:1262",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 17.5,
+          "y": 15,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:13085",
+          "name": "Page",
+          "type": "TEXT",
+          "x": 48,
+          "y": 10,
+          "width": 35,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "1 / 12",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:13086",
+          "name": "Icon Button / Disabled",
+          "type": "INSTANCE",
+          "x": 91,
+          "y": 0,
+          "width": 40,
+          "height": 40,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.125490203499794,
+            "g": 0.18039216101169586,
+            "b": 0.250980406999588
+          }
+        },
+        {
+          "id": "I8:13086;8:4346",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 101,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13086;8:4346;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 101,
+          "y": 10,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13086;8:4346;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 108.5,
+          "y": 15,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": false
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 640,
+      "total": 5240,
+      "outsideText": 250,
+      "outsideTextAndTrackCorners": 250,
+      "changedByRow": [
+        15,
+        18,
+        12,
+        6,
+        20,
+        21,
+        22,
+        20,
+        10,
+        11,
+        10,
+        10,
+        11,
+        14,
+        28,
+        27,
+        30,
+        27,
+        18,
+        17,
+        18,
+        19,
+        19,
+        22,
+        30,
+        19,
+        14,
+        12,
+        8,
+        7,
+        7,
+        7,
+        13,
+        18,
+        18,
+        10,
+        6,
+        12,
+        18,
+        16
+      ],
+      "outsideTextColors": [
+        [
+          "64,73,84,255 → 56,65,76,255",
+          9
+        ],
+        [
+          "227,232,236,255 → 223,227,232,255",
+          9
+        ],
+        [
+          "30,40,54,255 → 23,33,46,255",
+          8
+        ],
+        [
+          "32,46,64,255 → 30,43,61,255",
+          7
+        ],
+        [
+          "22,30,44,255 → 15,23,36,255",
+          6
+        ],
+        [
+          "23,33,46,255 → 32,43,57,255",
+          6
+        ],
+        [
+          "32,46,64,255 → 31,45,63,255",
+          6
+        ],
+        [
+          "58,72,90,255 → 53,66,85,255",
+          6
+        ]
+      ],
+      "referenceSize": [
+        131,
+        40
+      ],
+      "actualSize": [
+        131,
+        40
+      ],
+      "textMatch": false
+    },
+    "status": "REFERENCE_INCONSISTENCY",
+    "referenceFindings": [
+      {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:13085",
+        "reference": "1 / 12",
+        "expected": "12 / 12",
+        "actual": "12 / 12"
+      }
+    ],
+    "paginationSemantics": {
+      "match": true,
+      "expected": {
+        "page": 12,
+        "totalPages": 12,
+        "label": "12 / 12",
+        "disabled": [
+          false,
+          true
+        ],
+        "target": 40
+      },
+      "observed": {
+        "label": "12 / 12",
+        "disabled": [
+          false,
+          true
+        ],
+        "aria": {
+          "navigation": "Барактар",
+          "current": "page",
+          "live": "polite",
+          "buttonNames": [
+            "Мурунку барак",
+            "Кийинки барак"
+          ],
+          "overflow": false
+        }
+      },
+      "controlsMatch": true,
+      "layoutMatch": true,
+      "typographyMatch": true,
+      "ariaMatch": true,
+      "referenceFinding": {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:13085",
+        "reference": "1 / 12",
+        "expected": "12 / 12",
+        "actual": "12 / 12"
+      }
+    },
+    "geometryMatch": true,
+    "typographyMatch": true,
+    "paths": {
+      "reference": "reference/8-13077.png",
+      "actual": "actual/8-13077.png",
+      "diff": "diff/8-13077.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": true,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:13093",
+    "input": {
+      "family": "Pagination",
+      "state": "First",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "page": 1,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 147,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 203,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 147,
+        "height": 48
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 147,
+        "height": 48
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "1 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 56,
+          "y": 15,
+          "width": 32.921875,
+          "height": 17
+        }
+      ],
+      "progress": null,
+      "pagination": "1 / 12",
+      "steps": {
+        "width": 144.921875,
+        "height": 48,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 32.921875,
+          "height": 20,
+          "x": 56,
+          "y": 14
+        },
+        "labelWidth": 32.921875,
+        "labelLines": 1,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 48,
+            "height": 48,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "x": 96.921875,
+            "y": 0
+          }
+        ],
+        "minWidth": 144.921875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        true,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 14,
+          "y": 14,
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "stroke": "color(srgb 0.662745 0.72549 0.8)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 110.921875,
+          "y": 14,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 144,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 145,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Pagination",
+    "state": "First",
+    "theme": "dark",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "8:13141",
+        "width": 374,
+        "height": 264
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "8:13093",
+          "name": "Density=Mobile, State=First",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 147,
+          "height": 48,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:13094",
+          "name": "Icon Button / Disabled",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 48,
+          "height": 48,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.125490203499794,
+            "g": 0.18039216101169586,
+            "b": 0.250980406999588
+          }
+        },
+        {
+          "id": "I8:13094;8:4375",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 14,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13094;8:4375;8:1261",
+          "name": "Glyph / chevron-left",
+          "type": "FRAME",
+          "x": 14,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13094;8:4375;8:1262",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 21.5,
+          "y": 19,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:13101",
+          "name": "Page",
+          "type": "TEXT",
+          "x": 56,
+          "y": 14,
+          "width": 35,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "1 / 12",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:13102",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 99,
+          "y": 0,
+          "width": 48,
+          "height": 48,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "I8:13102;8:4355",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 113,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13102;8:4355;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 113,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13102;8:4355;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 120.5,
+          "y": 19,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": true
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 731,
+      "total": 7056,
+      "outsideText": 516,
+      "outsideTextAndTrackCorners": 516,
+      "changedByRow": [
+        18,
+        20,
+        14,
+        10,
+        13,
+        9,
+        10,
+        9,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        32,
+        35,
+        40,
+        42,
+        36,
+        31,
+        33,
+        33,
+        33,
+        35,
+        32,
+        18,
+        9,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        9,
+        10,
+        10,
+        13,
+        10,
+        14,
+        20,
+        19
+      ],
+      "outsideTextColors": [
+        [
+          "129,147,169,255 → 23,33,46,255",
+          34
+        ],
+        [
+          "23,33,46,255 → 15,23,36,255",
+          34
+        ],
+        [
+          "129,147,169,255 → 15,23,36,255",
+          34
+        ],
+        [
+          "15,23,36,255 → 129,147,169,255",
+          32
+        ],
+        [
+          "15,23,36,255 → 23,33,46,255",
+          32
+        ],
+        [
+          "23,33,46,255 → 129,147,169,255",
+          32
+        ],
+        [
+          "227,232,236,255 → 23,33,46,255",
+          10
+        ],
+        [
+          "32,46,64,255 → 30,43,61,255",
+          7
+        ]
+      ],
+      "referenceSize": [
+        147,
+        48
+      ],
+      "actualSize": [
+        147,
+        48
+      ],
+      "textMatch": true
+    },
+    "status": "DEVIATION_PENDING_OWNER",
+    "referenceFindings": [],
+    "paginationSemantics": {
+      "match": true,
+      "expected": {
+        "page": 1,
+        "totalPages": 12,
+        "label": "1 / 12",
+        "disabled": [
+          true,
+          false
+        ],
+        "target": 48
+      },
+      "observed": {
+        "label": "1 / 12",
+        "disabled": [
+          true,
+          false
+        ],
+        "aria": {
+          "navigation": "Барактар",
+          "current": "page",
+          "live": "polite",
+          "buttonNames": [
+            "Мурунку барак",
+            "Кийинки барак"
+          ],
+          "overflow": false
+        }
+      },
+      "controlsMatch": true,
+      "layoutMatch": true,
+      "typographyMatch": true,
+      "ariaMatch": true,
+      "referenceFinding": null
+    },
+    "geometryMatch": true,
+    "typographyMatch": true,
+    "paths": {
+      "reference": "reference/8-13093.png",
+      "actual": "actual/8-13093.png",
+      "diff": "diff/8-13093.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": false,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:13109",
+    "input": {
+      "family": "Pagination",
+      "state": "Middle",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "page": 6,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 147,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 203,
+      "y": 104,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 147,
+        "height": 48
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 147,
+        "height": 48
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "6 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 2,
+          "x": 64.59375,
+          "y": 5,
+          "width": 17.796875,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "6 / 12",
+      "steps": {
+        "width": 147,
+        "height": 48,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 56,
+          "y": 4
+        },
+        "labelWidth": 35.96875,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 48,
+            "height": 48,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "x": 99,
+            "y": 0
+          }
+        ],
+        "minWidth": 147.96875
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        false
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 14,
+          "y": 14,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 113,
+          "y": 14,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 147,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 148,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Pagination",
+    "state": "Middle",
+    "theme": "dark",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "8:13141",
+        "width": 374,
+        "height": 264
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "8:13109",
+          "name": "Density=Mobile, State=Middle",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 147,
+          "height": 48,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:13110",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 48,
+          "height": 48,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "I8:13110;8:4355",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 14,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13110;8:4355;8:1261",
+          "name": "Glyph / chevron-left",
+          "type": "FRAME",
+          "x": 14,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13110;8:4355;8:1262",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 21.5,
+          "y": 19,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:13117",
+          "name": "Page",
+          "type": "TEXT",
+          "x": 56,
+          "y": 14,
+          "width": 35,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "1 / 12",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:13118",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 99,
+          "y": 0,
+          "width": 48,
+          "height": 48,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "I8:13118;8:4355",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 113,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13118;8:4355;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 113,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13118;8:4355;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 120.5,
+          "y": 19,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": false
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 654,
+      "total": 7056,
+      "outsideText": 292,
+      "outsideTextAndTrackCorners": 292,
+      "changedByRow": [
+        16,
+        24,
+        16,
+        8,
+        12,
+        8,
+        8,
+        8,
+        7,
+        11,
+        11,
+        9,
+        10,
+        13,
+        11,
+        11,
+        10,
+        11,
+        22,
+        25,
+        28,
+        27,
+        18,
+        17,
+        18,
+        19,
+        19,
+        22,
+        30,
+        19,
+        14,
+        12,
+        8,
+        7,
+        7,
+        7,
+        7,
+        12,
+        12,
+        0,
+        8,
+        8,
+        8,
+        12,
+        8,
+        16,
+        24,
+        16
+      ],
+      "outsideTextColors": [
+        [
+          "64,73,84,255 → 56,65,76,255",
+          18
+        ],
+        [
+          "227,232,236,255 → 223,227,232,255",
+          18
+        ],
+        [
+          "129,147,169,255 → 118,135,156,255",
+          16
+        ],
+        [
+          "30,40,54,255 → 23,33,46,255",
+          16
+        ],
+        [
+          "22,30,44,255 → 15,23,36,255",
+          12
+        ],
+        [
+          "23,33,46,255 → 32,43,57,255",
+          12
+        ],
+        [
+          "64,73,84,255 → 60,69,80,255",
+          9
+        ],
+        [
+          "227,232,236,255 → 224,228,233,255",
+          9
+        ]
+      ],
+      "referenceSize": [
+        147,
+        48
+      ],
+      "actualSize": [
+        147,
+        48
+      ],
+      "textMatch": false
+    },
+    "status": "REFERENCE_INCONSISTENCY",
+    "referenceFindings": [
+      {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:13117",
+        "reference": "1 / 12",
+        "expected": "6 / 12",
+        "actual": "6 / 12"
+      }
+    ],
+    "paginationSemantics": {
+      "match": true,
+      "expected": {
+        "page": 6,
+        "totalPages": 12,
+        "label": "6 / 12",
+        "disabled": [
+          false,
+          false
+        ],
+        "target": 48
+      },
+      "observed": {
+        "label": "6 / 12",
+        "disabled": [
+          false,
+          false
+        ],
+        "aria": {
+          "navigation": "Барактар",
+          "current": "page",
+          "live": "polite",
+          "buttonNames": [
+            "Мурунку барак",
+            "Кийинки барак"
+          ],
+          "overflow": false
+        }
+      },
+      "controlsMatch": true,
+      "layoutMatch": true,
+      "typographyMatch": true,
+      "ariaMatch": true,
+      "referenceFinding": {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:13117",
+        "reference": "1 / 12",
+        "expected": "6 / 12",
+        "actual": "6 / 12"
+      }
+    },
+    "geometryMatch": true,
+    "typographyMatch": true,
+    "paths": {
+      "reference": "reference/8-13109.png",
+      "actual": "actual/8-13109.png",
+      "diff": "diff/8-13109.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": true,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  },
+  {
+    "id": "8:13125",
+    "input": {
+      "family": "Pagination",
+      "state": "Last",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "page": 12,
+        "pageSize": 10,
+        "totalItems": 120,
+        "selected": false
+      },
+      "t": [
+        "1 / 12"
+      ],
+      "width": 147,
+      "parentWidth": 374,
+      "parentHeight": 264,
+      "x": 203,
+      "y": 184,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 147,
+        "height": 48
+      },
+      "parent": {
+        "width": 374,
+        "height": 264
+      },
+      "slot": {
+        "width": 147,
+        "height": 48
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "pagination"
+      },
+      "texts": [
+        {
+          "text": "12 / 12",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 2,
+          "x": 61.75,
+          "y": 5,
+          "width": 23.484375,
+          "height": 37
+        }
+      ],
+      "progress": null,
+      "pagination": "12 / 12",
+      "steps": {
+        "width": 147,
+        "height": 48,
+        "x": 0,
+        "y": 0,
+        "wrap": "nowrap",
+        "gap": 8,
+        "label": {
+          "width": 35,
+          "height": 40,
+          "x": 56,
+          "y": 4
+        },
+        "labelWidth": 41.65625,
+        "labelLines": 2,
+        "labelFits": true,
+        "buttons": [
+          {
+            "width": 48,
+            "height": 48,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "x": 99,
+            "y": 0
+          }
+        ],
+        "minWidth": 153.65625
+      },
+      "paginationAria": {
+        "navigation": "Барактар",
+        "current": "page",
+        "live": "polite",
+        "buttonNames": [
+          "Мурунку барак",
+          "Кийинки барак"
+        ],
+        "overflow": false
+      },
+      "disabledButtons": [
+        false,
+        true
+      ],
+      "cells": [],
+      "icons": [
+        {
+          "width": 20,
+          "height": 20,
+          "x": 14,
+          "y": 14,
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "stroke": "color(srgb 0.945098 0.960784 0.976471)"
+        },
+        {
+          "width": 20,
+          "height": 20,
+          "x": 113,
+          "y": 14,
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "stroke": "color(srgb 0.662745 0.72549 0.8)"
+        }
+      ],
+      "padding": "0px"
+    },
+    "widthProbe": [
+      {
+        "width": 131,
+        "buttonTops": [
+          6,
+          6
+        ],
+        "height": 60,
+        "labelLines": 3
+      },
+      {
+        "width": 137,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 153,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 2
+      },
+      {
+        "width": 154,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      },
+      {
+        "width": 390,
+        "buttonTops": [
+          0,
+          0
+        ],
+        "height": 48,
+        "labelLines": 1
+      }
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    },
+    "family": "Pagination",
+    "state": "Last",
+    "theme": "dark",
+    "density": "mobile",
+    "expected": {
+      "parent": {
+        "id": "8:13141",
+        "width": 374,
+        "height": 264
+      },
+      "background": "rgb(15,23,36)",
+      "layers": [
+        {
+          "id": "8:13125",
+          "name": "Density=Mobile, State=Last",
+          "type": "COMPONENT",
+          "x": 0,
+          "y": 0,
+          "width": 147,
+          "height": 48,
+          "gap": 8,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "8:13126",
+          "name": "Icon Button / Default",
+          "type": "INSTANCE",
+          "x": 0,
+          "y": 0,
+          "width": 48,
+          "height": 48,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.09019608050584793,
+            "g": 0.12941177189350128,
+            "b": 0.18039216101169586
+          }
+        },
+        {
+          "id": "I8:13126;8:4355",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 14,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13126;8:4355;8:1261",
+          "name": "Glyph / chevron-left",
+          "type": "FRAME",
+          "x": 14,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13126;8:4355;8:1262",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 21.5,
+          "y": 19,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": "8:13133",
+          "name": "Page",
+          "type": "TEXT",
+          "x": 56,
+          "y": 14,
+          "width": 35,
+          "height": 20,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "text": "1 / 12",
+          "fontName": {
+            "family": "Inter",
+            "style": "Semi Bold",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 600
+            }
+          },
+          "fontSize": 14,
+          "lineHeight": 20,
+          "color": {
+            "r": 0.9450980424880981,
+            "g": 0.9607843160629272,
+            "b": 0.9764705896377563
+          }
+        },
+        {
+          "id": "8:13134",
+          "name": "Icon Button / Disabled",
+          "type": "INSTANCE",
+          "x": 99,
+          "y": 0,
+          "width": 48,
+          "height": 48,
+          "gap": 8,
+          "radius": 8,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "color": {
+            "r": 0.125490203499794,
+            "g": 0.18039216101169586,
+            "b": 0.250980406999588
+          }
+        },
+        {
+          "id": "I8:13134;8:4375",
+          "name": "Icon",
+          "type": "INSTANCE",
+          "x": 113,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13134;8:4375;8:1266",
+          "name": "Glyph / chevron-right",
+          "type": "FRAME",
+          "x": 113,
+          "y": 14,
+          "width": 20,
+          "height": 20,
+          "gap": 0,
+          "radius": 0,
+          "padding": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "I8:13134;8:4375;8:1267",
+          "name": "Vector",
+          "type": "VECTOR",
+          "x": 120.5,
+          "y": 19,
+          "width": 5,
+          "height": 10,
+          "radius": 0,
+          "padding": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "delta": {
+      "width": 0,
+      "height": 0,
+      "typography": [
+        {
+          "sizeDelta": 0,
+          "weightDelta": 0,
+          "lineHeightDelta": 0,
+          "familyMatch": true,
+          "rgbDelta": [
+            0,
+            0,
+            0
+          ],
+          "textMatch": false
+        }
+      ]
+    },
+    "metrics": {
+      "changed": 640,
+      "total": 7056,
+      "outsideText": 250,
+      "outsideTextAndTrackCorners": 250,
+      "changedByRow": [
+        15,
+        18,
+        12,
+        6,
+        10,
+        5,
+        6,
+        6,
+        10,
+        16,
+        16,
+        14,
+        10,
+        11,
+        10,
+        10,
+        11,
+        14,
+        28,
+        27,
+        30,
+        27,
+        18,
+        17,
+        18,
+        19,
+        19,
+        22,
+        30,
+        19,
+        14,
+        12,
+        8,
+        7,
+        7,
+        7,
+        7,
+        12,
+        12,
+        0,
+        6,
+        6,
+        6,
+        10,
+        6,
+        12,
+        18,
+        16
+      ],
+      "outsideTextColors": [
+        [
+          "64,73,84,255 → 56,65,76,255",
+          9
+        ],
+        [
+          "227,232,236,255 → 223,227,232,255",
+          9
+        ],
+        [
+          "129,147,169,255 → 118,135,156,255",
+          8
+        ],
+        [
+          "30,40,54,255 → 23,33,46,255",
+          8
+        ],
+        [
+          "32,46,64,255 → 30,43,61,255",
+          7
+        ],
+        [
+          "22,30,44,255 → 15,23,36,255",
+          6
+        ],
+        [
+          "23,33,46,255 → 32,43,57,255",
+          6
+        ],
+        [
+          "32,46,64,255 → 31,45,63,255",
+          6
+        ]
+      ],
+      "referenceSize": [
+        147,
+        48
+      ],
+      "actualSize": [
+        147,
+        48
+      ],
+      "textMatch": false
+    },
+    "status": "REFERENCE_INCONSISTENCY",
+    "referenceFindings": [
+      {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:13133",
+        "reference": "1 / 12",
+        "expected": "12 / 12",
+        "actual": "12 / 12"
+      }
+    ],
+    "paginationSemantics": {
+      "match": true,
+      "expected": {
+        "page": 12,
+        "totalPages": 12,
+        "label": "12 / 12",
+        "disabled": [
+          false,
+          true
+        ],
+        "target": 48
+      },
+      "observed": {
+        "label": "12 / 12",
+        "disabled": [
+          false,
+          true
+        ],
+        "aria": {
+          "navigation": "Барактар",
+          "current": "page",
+          "live": "polite",
+          "buttonNames": [
+            "Мурунку барак",
+            "Кийинки барак"
+          ],
+          "overflow": false
+        }
+      },
+      "controlsMatch": true,
+      "layoutMatch": true,
+      "typographyMatch": true,
+      "ariaMatch": true,
+      "referenceFinding": {
+        "kind": "PAGINATION_LABEL",
+        "layerId": "8:13133",
+        "reference": "1 / 12",
+        "expected": "12 / 12",
+        "actual": "12 / 12"
+      }
+    },
+    "geometryMatch": true,
+    "typographyMatch": true,
+    "paths": {
+      "reference": "reference/8-13125.png",
+      "actual": "actual/8-13125.png",
+      "diff": "diff/8-13125.png"
+    },
+    "findings": {
+      "badProgress": false,
+      "badPage": true,
+      "wrap": false,
+      "rasterOnly": false
+    }
+  }
+]

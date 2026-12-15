@@ -67,7 +67,7 @@ export function Pagination({
           onClick={() => onPageChange(current - 1)}
         />
         <span
-          className="bc-type-auth-body-mobile"
+          className="bc-type-auth-body-emphasis"
           aria-current={current ? "page" : undefined}
           aria-live="polite"
         >

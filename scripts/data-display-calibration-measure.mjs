@@ -8,6 +8,7 @@ import {
   feedbackVariants,
   loadingVariants,
   mobileRecordVariants,
+  paginationVariants,
   source,
   tableVariants,
   variants,
@@ -171,6 +172,93 @@ function inspectBadgeProgressSemantics(input, actual, texts) {
   };
 }
 
+function inspectPaginationSemantics(id, input, actual, texts) {
+  const variant = paginationVariants.find((entry) => entry.id === id);
+  if (!variant) throw new Error(`Unexpected Pagination ID: ${id}`);
+
+  const { page, pageSize, totalItems } = variant.props;
+  const totalPages = Math.ceil(totalItems / pageSize);
+  const label = `${page} / ${totalPages}`;
+  const disabled = [page === 1, page === totalPages];
+  const target = variant.density === "mobile" ? 48 : 40;
+
+  const reference = texts.find((text) =>
+    /^\d+\s*\/\s*\d+$/.test(text.text.trim()),
+  );
+  const observed = actual.texts[0];
+  const { steps, paginationAria: aria } = actual;
+
+  const controlsMatch =
+    actual.disabledButtons.length === 2 &&
+    actual.disabledButtons.every((value, index) => value === disabled[index]);
+
+  const layoutMatch = Boolean(
+    steps &&
+    steps.buttons.length === 2 &&
+    steps.wrap === "nowrap" &&
+    steps.buttons.every(
+      (button) => button.width === target && button.height === target,
+    ) &&
+    steps.buttons[0].y === steps.buttons[1].y &&
+    steps.labelFits &&
+    steps.width <= input.width + 0.5 &&
+    aria?.overflow === false,
+  );
+
+  const typographyMatch = Boolean(
+    observed?.fontSize === "14px" &&
+    observed.lineHeight === "20px" &&
+    observed.fontWeight === "600",
+  );
+
+  const ariaMatch = Boolean(
+    aria?.navigation === ky.dataDisplay.pages &&
+    aria.current === "page" &&
+    aria.live === "polite" &&
+    aria.buttonNames.length === 2 &&
+    aria.buttonNames[0] === ky.dataDisplay.previous &&
+    aria.buttonNames[1] === ky.dataDisplay.next,
+  );
+
+  return {
+    match:
+      input.state === variant.state &&
+      input.density === variant.density &&
+      input.theme === variant.theme &&
+      input.props.page === page &&
+      actual.data.family === "pagination" &&
+      actual.texts.length === 1 &&
+      observed?.text === label &&
+      actual.pagination === label &&
+      controlsMatch &&
+      layoutMatch &&
+      typographyMatch &&
+      ariaMatch,
+
+    expected: { page, totalPages, label, disabled, target },
+    observed: {
+      label: observed?.text ?? null,
+      disabled: actual.disabledButtons,
+      aria: aria ?? null,
+    },
+    controlsMatch,
+    layoutMatch,
+    typographyMatch,
+    ariaMatch,
+
+    referenceFinding:
+      reference && reference.text.trim() !== label
+        ? {
+            kind: "PAGINATION_LABEL",
+            layerId: reference.id,
+            reference: reference.text.trim(),
+            expected: label,
+            actual: observed?.text ?? null,
+          }
+        : null,
+  };
+}
+
 function textDelta(expected, actual) {
   if (expected.length !== actual.length) return null;
   const parseColor = (s) => {
@@ -211,7 +299,12 @@ const tableMode = process.argv[2] === "table-cell-row-refinement";
 const mobileRecordMode =
   process.argv[2] === "mobile-record-refinement" ||
   process.argv[2] === "mobile-record-hotfix";
-const dataTableReadyMode = process.argv[2] === "data-table-ready-refinement";
+const paginationMode = process.argv[2] === "pagination-refinement";
+const paginationReadyRegression =
+  process.argv[2] === "pagination-ready-regression";
+const dataTableReadyMode =
+  process.argv[2] === "data-table-ready-refinement" ||
+  paginationReadyRegression;
 const badgeProgressMode = process.argv[2] === "badge-progress-refinement";
 const scopedMode =
   loadingMode ||
@@ -220,29 +313,33 @@ const scopedMode =
   tableMode ||
   mobileRecordMode ||
   dataTableReadyMode ||
-  badgeProgressMode;
+  badgeProgressMode ||
+  paginationMode;
 const selectedCards = projectCardMode
   ? cardVariants.filter(({ family }) => family === "Project Card")
   : cardVariants;
-const scopedVariants = badgeProgressMode
-  ? badgeProgressVariants
-  : dataTableReadyMode
-    ? dataTableReadyVariants
-    : mobileRecordMode
-      ? mobileRecordVariants
-      : tableMode
-        ? tableVariants
-        : cardMode
-          ? selectedCards
-          : feedbackMode
-            ? feedbackVariants
-            : loadingVariants;
+const scopedVariants = paginationMode
+  ? paginationVariants
+  : badgeProgressMode
+    ? badgeProgressVariants
+    : dataTableReadyMode
+      ? dataTableReadyVariants
+      : mobileRecordMode
+        ? mobileRecordVariants
+        : tableMode
+          ? tableVariants
+          : cardMode
+            ? selectedCards
+            : feedbackMode
+              ? feedbackVariants
+              : loadingVariants;
 const refinementDirectory =
   cardMode ||
   tableMode ||
   mobileRecordMode ||
   dataTableReadyMode ||
-  badgeProgressMode;
+  badgeProgressMode ||
+  paginationMode;
 const dir =
   "docs/reviews/assets/DEV-02.3-visual/calibration" +
   (process.argv[2] === "pilot"
@@ -372,7 +469,13 @@ try {
       process.argv[2] === "badge-progress-refinement"
         ? inspectBadgeProgressSemantics(input, actual, texts)
         : null;
+    const paginationSemantics = paginationMode
+      ? inspectPaginationSemantics(id, input, actual, texts)
+      : null;
     const referenceFindings = [
+      ...(paginationSemantics?.referenceFinding
+        ? [paginationSemantics.referenceFinding]
+        : []),
       ...(badgeProgressSemantics?.referenceFinding
         ? [badgeProgressSemantics.referenceFinding]
         : []),
@@ -386,7 +489,7 @@ try {
             },
           ]
         : []),
-      ...(badPage
+      ...(badPage && !paginationSemantics
         ? [
             {
               kind: "PAGINATION_LABEL",
@@ -412,6 +515,15 @@ try {
       else if (badgeProgressSemantics.referenceFinding)
         status = "REFERENCE_INCONSISTENCY";
     }
+    if (paginationSemantics) {
+      if (!paginationSemantics.match) status = "IMPLEMENTATION_DEFECT";
+      else if (paginationSemantics.referenceFinding)
+        status = "REFERENCE_INCONSISTENCY";
+      else if (!textMatch) status = "BLOCKED_CONTENT";
+      else
+        status =
+          geometryMatch && !changed ? "VISUAL_PASS" : "DEVIATION_PENDING_OWNER";
+    }
     result.push({
       ...row,
       family: input.family,
@@ -423,6 +535,11 @@ try {
       metrics,
       status,
       referenceFindings,
+      ...(paginationSemantics && {
+        paginationSemantics,
+        geometryMatch,
+        typographyMatch,
+      }),
       ...(badgeProgressSemantics && {
         badgeProgressSemantics,
         geometryMatch,

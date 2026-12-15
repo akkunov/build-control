@@ -1664,3 +1664,188 @@ test(
     }
   },
 );
+
+// Permanent regression for standalone pagination, independently of the Figma labels.
+test(
+  "pagination preserves typography, bounds and keyboard navigation across viewports",
+  { timeout: 180000 },
+  async () => {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    const errors = errorsOn(page);
+    const results = [];
+
+    try {
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+
+        for (const [language, dictionary] of [
+          ["ru", ru.dataDisplay],
+          ["ky", ky.dataDisplay],
+        ]) {
+          for (const theme of ["light", "dark"]) {
+            const name = `${language}-${theme}-${width}`;
+
+            await open(page, "pagination-states", language, theme);
+
+            const pagers = page.getByRole("navigation", {
+              name: dictionary.pages,
+              exact: true,
+            });
+
+            assert.equal(await pagers.count(), 8, name);
+
+            const observed = await pagers.evaluateAll((nodes) =>
+              nodes.map((nav) => {
+                const label = nav.querySelector("[aria-live]");
+                const style = getComputedStyle(label);
+                const buttons = [...nav.querySelectorAll("button")];
+
+                return {
+                  text: label.textContent.trim(),
+                  current: label.getAttribute("aria-current"),
+                  live: label.getAttribute("aria-live"),
+                  typography: [
+                    style.fontSize,
+                    style.lineHeight,
+                    style.fontWeight,
+                  ],
+                  disabled: buttons.map((button) => button.disabled),
+                  sizes: buttons.map((button) => {
+                    const rect = button.getBoundingClientRect();
+                    return [rect.width, rect.height];
+                  }),
+                  sameRow:
+                    buttons.length === 2 &&
+                    buttons[0].getBoundingClientRect().y ===
+                      buttons[1].getBoundingClientRect().y,
+                  overflow: nav.scrollWidth > nav.clientWidth + 1,
+                };
+              }),
+            );
+
+            const states = [
+              ["1 / 12", "page", [true, false]],
+              ["6 / 12", "page", [false, false]],
+              ["12 / 12", "page", [false, true]],
+              [dictionary.empty, null, [true, true]],
+            ];
+
+            assert.deepEqual(
+              observed,
+              [40, 48].flatMap((target) =>
+                states.map(([text, current, disabled]) => ({
+                  text,
+                  current,
+                  live: "polite",
+                  typography: ["14px", "20px", "600"],
+                  disabled,
+                  sizes: [
+                    [target, target],
+                    [target, target],
+                  ],
+                  sameRow: true,
+                  overflow: false,
+                })),
+              ),
+              name,
+            );
+
+            assert.ok(
+              await page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+              ),
+              name,
+            );
+
+            assert.deepEqual(await audit(page), [], name);
+
+            for (const offset of [0, 4]) {
+              const first = pagers.nth(offset);
+              const middle = pagers.nth(offset + 1);
+              const last = pagers.nth(offset + 2);
+              const empty = pagers.nth(offset + 3);
+
+              const prev = (nav) =>
+                nav.getByRole("button", {
+                  name: dictionary.previous,
+                  exact: true,
+                });
+
+              const next = (nav) =>
+                nav.getByRole("button", {
+                  name: dictionary.next,
+                  exact: true,
+                });
+
+              assert.ok(await prev(first).isDisabled(), name);
+              assert.ok(await next(last).isDisabled(), name);
+
+              assert.ok(
+                (await prev(empty).isDisabled()) &&
+                  (await next(empty).isDisabled()),
+                name,
+              );
+
+              await next(first).press("Enter");
+
+              assert.equal(
+                await first.locator("[aria-live]").textContent(),
+                "2 / 12",
+                name,
+              );
+
+              await prev(middle).press("Space");
+
+              assert.equal(
+                await middle.locator("[aria-live]").textContent(),
+                "5 / 12",
+                name,
+              );
+
+              await prev(last).press("Enter");
+
+              assert.equal(
+                await last.locator("[aria-live]").textContent(),
+                "11 / 12",
+                name,
+              );
+
+              const select = first.getByRole("combobox", {
+                name: dictionary.perPage,
+                exact: true,
+              });
+
+              await select.selectOption("25");
+
+              assert.equal(
+                await first.locator("[aria-live]").textContent(),
+                "1 / 5",
+                name,
+              );
+
+              assert.ok(await prev(first).isDisabled(), name);
+            }
+
+            results.push({
+              width,
+              language,
+              theme,
+              observed,
+              status: "PASS",
+            });
+          }
+        }
+      }
+
+      assert.equal(results.length, 20);
+      assert.deepEqual(errors, []);
+
+      await writeFile(
+        resolve(artifacts, "pagination-semantics.json"),
+        JSON.stringify(results, null, 2),
+      );
+    } finally {
+      await page.close();
+    }
+  },
+);

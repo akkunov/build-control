@@ -184,6 +184,38 @@ if (
   throw new Error(
     "expected one ACTIVE Work Badge/Progress Bar variant per state, density and theme",
   );
+const paginationPages = new Map([
+  ["First", 1],
+  ["Middle", 6],
+  ["Last", 12],
+]);
+export const paginationVariants = variants.filter(
+  ({ family }) => family === "Pagination",
+);
+const paginationCells = paginationVariants.map(
+  ({ state, density, theme }) => `${state}/${density}/${theme}`,
+);
+const paginationExpected = [...paginationPages.keys()].flatMap((state) =>
+  ["desktop", "mobile"].flatMap((density) =>
+    ["light", "dark"].map((theme) => `${state}/${density}/${theme}`),
+  ),
+);
+if (
+  paginationVariants.length !== 12 ||
+  new Set(paginationVariants.map(({ id }) => id)).size !== 12 ||
+  new Set(paginationCells).size !== 12 ||
+  paginationExpected.some((cell) => !paginationCells.includes(cell)) ||
+  paginationVariants.some(
+    ({ state, density, props }) =>
+      props.page !== paginationPages.get(state) ||
+      props.density !== density ||
+      props.pageSize !== 10 ||
+      props.totalItems !== 120,
+  )
+)
+  throw new Error(
+    "expected 12 ACTIVE Pagination variants with valid page props",
+  );
 export function source({ id }) {
   const root = nodesById.get(id);
   const parent = nodesById.get(root.parentId);
