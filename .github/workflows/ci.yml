@@ -105,10 +105,16 @@ jobs:
       - name: Verify 48 localized Chrome screenshots
         run: test "$(find "$RUNNER_TEMP/dev-02-4-chrome" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 48
       - name: Preserve Overlay Chrome visual evidence
-        if: ${{ !cancelled() }}
+        id: overlay_chrome_upload
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: overlay-chrome-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/dev-02-4-chrome/*.png
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
+      - name: Preserve checksummed Chrome ZIP in job log if artifact upload fails
+        if: ${{ success() && steps.overlay_chrome_upload.outcome == 'failure' }}
+        run: |
+          echo "::notice::Artifact upload failed; preserving generated PNGs in the checksummed log evidence block."
+          python3 scripts/overlay-chrome-evidence.py emit "$RUNNER_TEMP/dev-02-4-chrome" --sha "$(git rev-parse HEAD)"
