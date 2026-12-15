@@ -42,7 +42,14 @@ jobs:
       - name: Generate Prisma client
         run: pnpm db:generate
       - name: Check formatting
-        run: pnpm format:check
+        run: |
+          if ! pnpm format:check; then
+            for file in packages/ui/src/overlay/*.ts packages/ui/src/overlay/*.tsx scripts/overlay-*.mjs; do
+              [ -f "$file" ] || continue
+              pnpm exec prettier "$file" | diff -u "$file" - || true
+            done
+            exit 1
+          fi
       - name: Lint
         run: pnpm lint
       - name: Check types
