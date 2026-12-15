@@ -157,6 +157,51 @@ test(
                   );
                 });
               assert.ok(labelFits, name + " selection label");
+              const rows = page
+                .getByRole("table")
+                .locator("tbody tr[data-row-id]");
+              assert.equal(await rows.count(), 2, name + " table rows");
+              const heights = await rows.evaluateAll((items) =>
+                items
+                  .filter((node) => node.getClientRects().length > 0)
+                  .map((node) => node.getBoundingClientRect().height),
+              );
+              assert.equal(heights.length, 2, name + " visible rows");
+              assert.ok(
+                heights.every((height) => height >= 89),
+                name + " row height " + JSON.stringify(heights),
+              );
+              const header = page
+                .getByRole("table")
+                .locator("thead th")
+                .first();
+              assert.equal(await header.count(), 1, name + " header cell");
+              assert.equal(
+                await header.evaluate(
+                  (node) => getComputedStyle(node).paddingTop,
+                ),
+                "8px",
+                name + " header padding top",
+              );
+              assert.equal(
+                await header.evaluate(
+                  (node) => getComputedStyle(node).paddingBottom,
+                ),
+                "8px",
+                name + " header padding bottom",
+              );
+              const firstCell = page
+                .getByRole("table")
+                .locator("tbody tr[data-row-id] td")
+                .first();
+              assert.equal(await firstCell.count(), 1, name + " first cell");
+              assert.equal(
+                await firstCell.evaluate(
+                  (node) => getComputedStyle(node).paddingInlineStart,
+                ),
+                "12px",
+                name + " first cell inline start",
+              );
             }
             assert.equal(
               await page
@@ -164,6 +209,34 @@ test(
                 .count(),
               width < 768 ? 2 : 0,
               name,
+            );
+            const pagination = page.locator(
+              '[data-family="data-table"] nav[data-family="pagination"]',
+            );
+            assert.equal(await pagination.count(), 1, name + " pagination");
+            const currentPage = pagination.locator('span[aria-current="page"]');
+            assert.equal(await currentPage.count(), 1, name + " current page");
+            assert.deepEqual(
+              await currentPage.evaluate((node) => {
+                const style = getComputedStyle(node);
+                return {
+                  fontSize: style.fontSize,
+                  lineHeight: style.lineHeight,
+                  fontWeight: style.fontWeight,
+                };
+              }),
+              { fontSize: "14px", lineHeight: "20px", fontWeight: "600" },
+              name + " current page type",
+            );
+            const pageButtons = pagination.locator("button");
+            assert.equal(await pageButtons.count(), 2, name + " page buttons");
+            assert.ok(
+              await pageButtons.first().isDisabled(),
+              name + " previous page disabled",
+            );
+            assert.ok(
+              await pageButtons.nth(1).isEnabled(),
+              name + " next page enabled",
             );
             assert.ok(
               await page.evaluate(

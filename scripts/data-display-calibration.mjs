@@ -8,6 +8,7 @@ import { freeLoopbackPort } from "./process.mjs";
 import {
   geometry,
   cardVariants,
+  dataTableReadyVariants,
   feedbackVariants,
   loadingVariants,
   mobileRecordVariants,
@@ -290,20 +291,28 @@ const tableMode = process.argv[2] === "table-cell-row-refinement";
 const mobileRecordMode =
   process.argv[2] === "mobile-record-refinement" ||
   process.argv[2] === "mobile-record-hotfix";
+const dataTableReadyMode = process.argv[2] === "data-table-ready-refinement";
 const scopedMode =
-  loadingMode || feedbackMode || cardMode || tableMode || mobileRecordMode;
+  loadingMode ||
+  feedbackMode ||
+  cardMode ||
+  tableMode ||
+  mobileRecordMode ||
+  dataTableReadyMode;
 const selectedCards = projectCardMode
   ? cardVariants.filter(({ family }) => family === "Project Card")
   : cardVariants;
-const scopedVariants = mobileRecordMode
-  ? mobileRecordVariants
-  : tableMode
-    ? tableVariants
-    : cardMode
-      ? selectedCards
-      : feedbackMode
-        ? feedbackVariants
-        : loadingVariants;
+const scopedVariants = dataTableReadyMode
+  ? dataTableReadyVariants
+  : mobileRecordMode
+    ? mobileRecordVariants
+    : tableMode
+      ? tableVariants
+      : cardMode
+        ? selectedCards
+        : feedbackMode
+          ? feedbackVariants
+          : loadingVariants;
 const base = "docs/reviews/assets/DEV-02.3-visual";
 const dir = `${base}/calibration/${
   pilot
@@ -316,7 +325,7 @@ const dir = `${base}/calibration/${
           ? "embedded-loading"
           : feedbackMode
             ? "empty-error-refinement"
-            : cardMode || tableMode || mobileRecordMode
+            : cardMode || tableMode || mobileRecordMode || dataTableReadyMode
               ? process.argv[2]
               : "final"
 }`;

@@ -70,6 +70,34 @@ type Input = {
     selected?: boolean;
   };
 };
+// Reference fixture geometry: fixed column tracks (354/196/160/184/32 px).
+// The second body row is highlighted with the selected surface token as reference selected data.
+const readyDesktopStyles = `
+          #slot [data-family="data-table"] table {
+            table-layout: fixed;
+          }
+          #slot [data-family="data-table"] th {
+            box-sizing: border-box;
+          }
+          #slot [data-family="data-table"] th:nth-child(1) {
+            width: 354px;
+          }
+          #slot [data-family="data-table"] th:nth-child(2) {
+            width: 196px;
+          }
+          #slot [data-family="data-table"] th:nth-child(3) {
+            width: 160px;
+          }
+          #slot [data-family="data-table"] th:nth-child(4) {
+            width: 184px;
+          }
+          #slot [data-family="data-table"] th:nth-child(5) {
+            width: 32px;
+          }
+          #slot [data-family="data-table"] tbody tr:nth-child(2) td {
+            background-color: var(--bc-surface-selected);
+          }
+        `;
 function CalibrationTable({
   state,
   density,
@@ -85,8 +113,16 @@ function CalibrationTable({
       }))
     : [];
   const status = (text: string | undefined) =>
-    state === "Works" ? <Badge variant="neutral">{text}</Badge> : text;
-  const chevron = <Icon icon={icon_chevron_right} decorative size={16} />;
+    state === "Works" ? (
+      <Badge variant={desktop ? "review" : "success"}>{text}</Badge>
+    ) : (
+      text
+    );
+  const chevron = (
+    <span style={{ display: "flex", color: "var(--bc-text-secondary)" }}>
+      <Icon icon={icon_chevron_right} decorative size={desktop ? 16 : 20} />
+    </span>
+  );
   const tableState: DataTableState = ready
     ? { kind: "ready" }
     : state === "Loading"
@@ -112,55 +148,79 @@ function CalibrationTable({
           ),
         };
   return (
-    <DataTable
-      title={t[0] ?? ""}
-      rows={rows}
-      getRowId={(row) => row.id}
-      density={density}
-      state={tableState}
-      actions={
-        !ready && (
+    <>
+      <DataTable
+        title={t[0] ?? ""}
+        rows={rows}
+        getRowId={(row) => row.id}
+        density={density}
+        state={tableState}
+        actions={
           <IconButton
             icon={icon_download}
             label={exportLabel}
             size={desktop ? "m" : "l"}
           />
-        )
-      }
-      columns={[
-        { id: "title", header: t[1], cell: (row) => row.fields[0] },
-        { id: "location", header: t[2], cell: (row) => row.fields[1] },
-        {
-          id: "quantity",
-          header: t[3],
-          cell: (row) => row.fields[2],
-          variant: "number",
-        },
-        { id: "status", header: t[4], cell: (row) => status(row.fields[3]) },
-        { id: "details", header: t[5], cell: () => chevron },
-      ]}
-      mobileRecord={(row) => (
-        <MobileRecord
-          title={row.fields[0]}
-          description={row.fields[1]}
-          value={row.fields[2]}
-          status={status(row.fields[3])}
-          actions={chevron}
-        />
-      )}
-      pagination={
-        ready && (
-          <Pagination
-            page={1}
-            totalItems={120}
-            pageSize={10}
-            labels={labels}
-            density={density}
-            onPageChange={() => undefined}
+        }
+        columns={[
+          { id: "title", header: t[1], cell: (row) => row.fields[0] },
+          {
+            id: "location",
+            header: t[2],
+            cell: (row) => (
+              <span style={{ color: "var(--bc-text-secondary)" }}>
+                {row.fields[1]}
+              </span>
+            ),
+          },
+          {
+            id: "quantity",
+            header: t[3],
+            cell: (row) => row.fields[2],
+            variant: "number",
+          },
+          {
+            id: "status",
+            header: t[4],
+            variant: state === "Materials" ? "caption" : "text",
+            cell: (row) =>
+              state === "Materials" ? (
+                <span style={{ color: "var(--bc-feedback-success-text)" }}>
+                  {row.fields[3]}
+                </span>
+              ) : (
+                status(row.fields[3])
+              ),
+          },
+          { id: "details", header: t[5], cell: () => chevron },
+        ]}
+        mobileRecord={(row) => (
+          <MobileRecord
+            title={row.fields[0]}
+            description={row.fields[1]}
+            value={row.fields[2]}
+            status={status(row.fields[3])}
+            {...(state === "Materials"
+              ? { statusTone: "success" as const }
+              : {})}
+            actions={chevron}
           />
-        )
-      }
-    />
+        )}
+        pagination={
+          ready && (
+            <Pagination
+              page={1}
+              totalItems={120}
+              pageSize={10}
+              labels={labels}
+              density={density}
+              onPageChange={() => undefined}
+            />
+          )
+        }
+      />
+      {desktop && ready && <style>{readyDesktopStyles}</style>}
+    </>
   );
 }
 function Fixture({ family, state, density, t, props }: Input) {

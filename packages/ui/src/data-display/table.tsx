@@ -259,7 +259,16 @@ export function DataTable<Row>({
           )}
         </>
       )}
-      {pagination && <div className={styles.tablePagination}>{pagination}</div>}
+      {pagination && (
+        <div
+          className={[
+            styles.tablePagination,
+            "bc-type-auth-body-emphasis",
+          ].join(" ")}
+        >
+          {pagination}
+        </div>
+      )}
     </Card>
   );
 }

@@ -248,12 +248,68 @@
 
 .table {
   inline-size: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .table thead {
   background: var(--bc-surface-subtle);
   color: var(--bc-text-secondary);
+}
+
+.table :is(th, td).cell {
+  padding-inline: var(--bc-space-4);
+}
+
+.table th.cell {
+  padding-block: var(--bc-space-8);
+}
+
+.table tr > .cell:first-child {
+  padding-inline-start: var(--bc-space-12);
+}
+
+.table tr > .cell:last-child {
+  padding-inline-end: var(--bc-space-12);
+}
+
+.table tbody tr.row {
+  background: transparent;
+  border: 0;
+}
+
+.table tbody td.cell {
+  box-sizing: content-box;
+  position: relative;
+  block-size: var(--bc-space-64);
+  padding-block: 0;
+  border-block: var(--bc-space-12) solid transparent;
+  border-block-end-width: calc(var(--bc-space-12) + 1px);
+  background-color: var(--bc-surface-card);
+  background-clip: padding-box;
+}
+
+.table tbody td.cell:first-child {
+  border-start-start-radius: var(--bc-radius-4)
+    calc(var(--bc-radius-4) + var(--bc-space-12));
+  border-end-start-radius: var(--bc-radius-4)
+    calc(var(--bc-radius-4) + var(--bc-space-12) + 1px);
+}
+
+.table tbody td.cell:last-child {
+  border-start-end-radius: var(--bc-radius-4)
+    calc(var(--bc-radius-4) + var(--bc-space-12));
+  border-end-end-radius: var(--bc-radius-4)
+    calc(var(--bc-radius-4) + var(--bc-space-12) + 1px);
+}
+
+.table tbody td.cell::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(-1 * var(--bc-space-12) - 1px);
+  block-size: 1px;
+  background: var(--bc-border-default);
 }
 
 .row {
@@ -270,11 +326,19 @@
   .row:hover {
     background: var(--bc-surface-subtle);
   }
+
+  .table tbody tr:hover > td.cell {
+    background-color: var(--bc-surface-subtle);
+  }
 }
 
 .row[data-selected],
 .card[data-selected] {
   background: var(--bc-surface-selected);
+}
+
+.table tbody tr[data-selected] > td.cell {
+  background-color: var(--bc-surface-selected);
 }
 
 .cell {
@@ -352,6 +416,10 @@ th.cell,
 .tableState,
 .tablePagination {
   min-inline-size: 0;
+}
+
+.tablePagination .paginationSteps > span {
+  font: inherit;
 }
 
 .mobileRecords {

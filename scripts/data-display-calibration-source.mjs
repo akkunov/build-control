@@ -120,6 +120,29 @@ if (
   throw new Error(
     "expected 4 Work and 4 Material Mobile Record ACTIVE variants",
   );
+const dataTableReadyStates = ["Works", "Materials"];
+export const dataTableReadyVariants = variants.filter(
+  ({ family, state }) =>
+    family === "Data Table" && dataTableReadyStates.includes(state),
+);
+const dataTableReadyCells = dataTableReadyVariants.map(
+  ({ state, density, theme }) => `${state}/${density}/${theme}`,
+);
+const dataTableReadyExpected = dataTableReadyStates.flatMap((state) =>
+  ["desktop", "mobile"].flatMap((density) =>
+    ["light", "dark"].map((theme) => `${state}/${density}/${theme}`),
+  ),
+);
+if (
+  dataTableReadyVariants.length !== 8 ||
+  new Set(dataTableReadyVariants.map(({ id }) => id)).size !== 8 ||
+  dataTableReadyCells.length !== dataTableReadyExpected.length ||
+  new Set(dataTableReadyCells).size !== dataTableReadyCells.length ||
+  dataTableReadyExpected.some((cell) => !dataTableReadyCells.includes(cell))
+)
+  throw new Error(
+    "expected one ACTIVE Data Table Works/Materials variant per state, density and theme",
+  );
 export function source({ id }) {
   const root = nodesById.get(id);
   const parent = nodesById.get(root.parentId);
