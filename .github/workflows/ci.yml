@@ -85,3 +85,5 @@ jobs:
         run: pnpm test:data-display:browser
       - name: Test Overlay document stack and scroll lock in Chromium
         run: pnpm test:overlay:document-state
+      - name: Test native modal lifecycle and focus management in Chromium
+        run: pnpm test:overlay:modal
