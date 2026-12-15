@@ -1489,3 +1489,178 @@ test(
     }
   },
 );
+
+// Standalone semantic regression: the reference is not a source of UI labels.
+test(
+  "work badge and progress semantics remain consistent across locales and themes",
+  { timeout: 180000 },
+  async () => {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    const errors = errorsOn(page);
+    const results = [];
+    try {
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const [language, dictionary] of [
+          ["ru", ru.dataDisplay],
+          ["ky", ky.dataDisplay],
+        ]) {
+          for (const theme of ["light", "dark"]) {
+            const name = `${language}-${theme}-${width}`;
+            await open(page, "badges", language, theme);
+            const badges = await page
+              .locator('[data-family="badge"]')
+              .evaluateAll((nodes) =>
+                nodes.map((badge) => {
+                  const icon = badge.querySelector("svg");
+                  return {
+                    variant: badge.dataset.variant,
+                    label: badge.lastElementChild?.textContent?.trim(),
+                    iconHidden: icon?.getAttribute("aria-hidden"),
+                    overflow: badge.scrollWidth > badge.clientWidth + 1,
+                  };
+                }),
+              );
+            assert.deepEqual(
+              badges,
+              [
+                ["neutral", dictionary.notStarted],
+                ["info", dictionary.inProgress],
+                ["review", dictionary.inReview],
+                ["success", dictionary.approved],
+                ["danger", dictionary.rejected],
+              ].map(([variant, label]) => ({
+                variant,
+                label,
+                iconHidden: "true",
+                overflow: false,
+              })),
+              name,
+            );
+            await open(page, "progress-variants", language, theme);
+            const progress = await page
+              .locator('[data-family="progress"]')
+              .evaluateAll((nodes) => {
+                const canvas = document.createElement("canvas");
+                canvas.width = canvas.height = 1;
+                const ctx = canvas.getContext("2d", {
+                  willReadFrequently: true,
+                });
+                function luminance(color) {
+                  ctx.clearRect(0, 0, 1, 1);
+                  ctx.fillStyle = color;
+                  ctx.fillRect(0, 0, 1, 1);
+                  const rgba = ctx.getImageData(0, 0, 1, 1).data;
+                  if (rgba[3] !== 255) throw new Error("Non-opaque color");
+                  return [...rgba]
+                    .slice(0, 3)
+                    .map((channel) => channel / 255)
+                    .map((channel) =>
+                      channel <= 0.04045
+                        ? channel / 12.92
+                        : ((channel + 0.055) / 1.055) ** 2.4,
+                    )
+                    .reduce(
+                      (sum, channel, index) =>
+                        sum + channel * [0.2126, 0.7152, 0.0722][index],
+                      0,
+                    );
+                }
+                function ratio(first, second) {
+                  const a = luminance(first);
+                  const b = luminance(second);
+                  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+                }
+                return nodes.map((root) => {
+                  const track = root.querySelector('[role="progressbar"]');
+                  const fill = track.firstElementChild;
+                  const trackStyle = getComputedStyle(track);
+                  const fillStyle = getComputedStyle(fill);
+                  const value = Number(track.getAttribute("aria-valuenow"));
+                  const trackWidth = track.getBoundingClientRect().width;
+                  const fillWidth = fill.getBoundingClientRect().width;
+                  const outlineVisible =
+                    fillStyle.outlineStyle === "solid" &&
+                    parseFloat(fillStyle.outlineWidth) >= 1 &&
+                    parseFloat(fillStyle.outlineOffset) <=
+                      -parseFloat(fillStyle.outlineWidth) &&
+                    fillWidth > 0 &&
+                    fill.getBoundingClientRect().height > 0;
+                  return {
+                    density: root.dataset.density,
+                    value,
+                    min: track.getAttribute("aria-valuemin"),
+                    max: track.getAttribute("aria-valuemax"),
+                    label: root
+                      .querySelector('[aria-hidden="true"]')
+                      ?.textContent?.trim(),
+                    empty: fill.hasAttribute("data-empty"),
+                    trackWidth,
+                    fillWidth,
+                    fillContrast: ratio(
+                      fillStyle.backgroundColor,
+                      trackStyle.backgroundColor,
+                    ),
+                    outlineContrast: outlineVisible
+                      ? ratio(
+                          fillStyle.outlineColor,
+                          trackStyle.backgroundColor,
+                        )
+                      : null,
+                    outlineVisible,
+                  };
+                });
+              });
+            const values = [0, 25, 50, 62.5, 75, 100];
+            assert.deepEqual(
+              progress.map(({ density, value }) => [density, value]),
+              ["desktop", "mobile"].flatMap((density) =>
+                values.map((value) => [density, value]),
+              ),
+              name,
+            );
+            assert.equal(
+              await page
+                .getByRole("progressbar", {
+                  name: dictionary.done,
+                  exact: true,
+                })
+                .count(),
+              12,
+              name,
+            );
+            for (const row of progress) {
+              assert.equal(row.min, "0", name);
+              assert.equal(row.max, "100", name);
+              assert.equal(row.label, `${row.value}%`, name);
+              assert.equal(row.empty, row.value === 0, name);
+              assert.ok(row.trackWidth > 0, name);
+              assert.ok(
+                Math.abs(row.fillWidth - (row.trackWidth * row.value) / 100) <=
+                  1,
+                JSON.stringify({ name, row }),
+              );
+              if (row.value > 0) {
+                assert.ok(
+                  row.fillContrast >= 3 ||
+                    (row.outlineVisible && row.outlineContrast >= 3),
+                  JSON.stringify({ name, row }),
+                );
+              }
+            }
+            assert.deepEqual(await audit(page), [], name);
+            results.push({ language, theme, width, badges, progress });
+          }
+        }
+      }
+      assert.equal(results.length, 8);
+      assert.deepEqual(errors, []);
+      await writeFile(
+        resolve(artifacts, "badge-progress-semantics.json"),
+        JSON.stringify(results, null, 2),
+      );
+    } finally {
+      await page.close();
+    }
+  },
+);

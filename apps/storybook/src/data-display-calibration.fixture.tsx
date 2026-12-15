@@ -223,30 +223,36 @@ function CalibrationTable({
     </>
   );
 }
+
+// The reference repeats the not-started caption for other work states.
+// Resolve the standalone badge from its state, not the reference text.
+const workBadgeStates = [
+  {
+    state: "Not started",
+    variant: "neutral",
+    label: await translate("notStarted"),
+  },
+  {
+    state: "In progress",
+    variant: "info",
+    label: await translate("inProgress"),
+  },
+  { state: "In review", variant: "review", label: await translate("inReview") },
+  { state: "Approved", variant: "success", label: await translate("approved") },
+  { state: "Rejected", variant: "danger", label: await translate("rejected") },
+] as const;
+
 function Fixture({ family, state, density, t, props }: Input) {
   const { value = 0, page = 1, trend = "neutral", selected = false } = props;
   const material = state.startsWith("Material ");
   switch (family) {
     case "Data Table":
       return <CalibrationTable state={state} density={density} t={t} />;
-    case "Work Badge":
-      return (
-        <Badge
-          variant={
-            state === "In progress"
-              ? "info"
-              : state === "In review"
-                ? "review"
-                : state === "Approved"
-                  ? "success"
-                  : state === "Rejected"
-                    ? "danger"
-                    : "neutral"
-          }
-        >
-          {t[0]}
-        </Badge>
-      );
+    case "Work Badge": {
+      const badge = workBadgeStates.find((entry) => entry.state === state);
+      if (!badge) throw new Error(`Unmapped work badge state: ${state}`);
+      return <Badge variant={badge.variant}>{badge.label}</Badge>;
+    }
     case "Mobile Record":
       return (
         <MobileRecord
@@ -530,7 +536,13 @@ export function mount(input: Input) {
             position: "absolute",
             left: input.x,
             top: input.y,
-            width: input.width,
+            width: input.family === "Work Badge" ? "max-content" : input.width,
+            ...(input.family === "Work Badge" && {
+              maxWidth: Math.min(
+                input.parentWidth - input.x,
+                window.innerWidth,
+              ),
+            }),
           }}
         >
           <Fixture {...input} />

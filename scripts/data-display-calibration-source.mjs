@@ -143,6 +143,47 @@ if (
   throw new Error(
     "expected one ACTIVE Data Table Works/Materials variant per state, density and theme",
   );
+const badgeProgressStates = {
+  "Work Badge": [
+    "Not started",
+    "In progress",
+    "In review",
+    "Approved",
+    "Rejected",
+  ],
+  "Progress Bar": ["0", "25", "50", "75", "100"],
+};
+export const badgeProgressVariants = variants.filter(
+  ({ family }) => family === "Work Badge" || family === "Progress Bar",
+);
+const badgeProgressCells = badgeProgressVariants.map(
+  ({ family, state, density, theme }) =>
+    `${family}/${state}/${density}/${theme}`,
+);
+const badgeProgressExpected = Object.entries(badgeProgressStates).flatMap(
+  ([family, states]) =>
+    states.flatMap((state) =>
+      ["desktop", "mobile"].flatMap((density) =>
+        ["light", "dark"].map(
+          (theme) => `${family}/${state}/${density}/${theme}`,
+        ),
+      ),
+    ),
+);
+const badgeProgressBars = badgeProgressVariants.filter(
+  ({ family }) => family === "Progress Bar",
+);
+if (
+  badgeProgressVariants.length !== 40 ||
+  new Set(badgeProgressVariants.map(({ id }) => id)).size !== 40 ||
+  badgeProgressCells.length !== badgeProgressExpected.length ||
+  new Set(badgeProgressCells).size !== badgeProgressCells.length ||
+  badgeProgressExpected.some((cell) => !badgeProgressCells.includes(cell)) ||
+  badgeProgressBars.some(({ state, props }) => Number(state) !== props.value)
+)
+  throw new Error(
+    "expected one ACTIVE Work Badge/Progress Bar variant per state, density and theme",
+  );
 export function source({ id }) {
   const root = nodesById.get(id);
   const parent = nodesById.get(root.parentId);

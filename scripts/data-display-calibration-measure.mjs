@@ -1,7 +1,9 @@
 ﻿import fs from "node:fs/promises";
 import { chromium } from "playwright";
+import { catalog as ky } from "../packages/i18n/src/dictionaries/ky.ts";
 import {
   cardVariants,
+  badgeProgressVariants,
   dataTableReadyVariants,
   feedbackVariants,
   loadingVariants,
@@ -92,6 +94,83 @@ async function diff({ a, b, textBoxes, track }) {
     png: out.toDataURL().split(",")[1],
   };
 }
+
+function inspectBadgeProgressSemantics(input, actual, texts) {
+  if (input.family === "Work Badge") {
+    const states = new Map([
+      ["Not started", ["neutral", ky.dataDisplay.notStarted]],
+      ["In progress", ["info", ky.dataDisplay.inProgress]],
+      ["In review", ["review", ky.dataDisplay.inReview]],
+      ["Approved", ["success", ky.dataDisplay.approved]],
+      ["Rejected", ["danger", ky.dataDisplay.rejected]],
+    ]);
+    const entry = states.get(input.state);
+    if (!entry) throw new Error(`Unknown work badge state: ${input.state}`);
+    const [variant, label] = entry;
+    const reference = texts[0];
+    const observed = actual.texts[0]?.text ?? null;
+    return {
+      match:
+        actual.texts.length === 1 &&
+        observed === label &&
+        actual.data.variant === variant,
+      expected: { variant, label },
+      observed: { variant: actual.data.variant ?? null, label: observed },
+      referenceFinding:
+        reference?.text.trim() !== label
+          ? {
+              kind:
+                input.state === "Not started"
+                  ? "BADGE_LABEL_TERMINOLOGY"
+                  : "BADGE_LABEL",
+              layerId: reference?.id ?? null,
+              reference: reference?.text.trim() ?? null,
+              expected: label,
+              actual: observed,
+            }
+          : null,
+    };
+  }
+  if (input.family !== "Progress Bar") return null;
+  const value = input.props.value;
+  const label = `${value}%`;
+  const reference = texts.find((text) => /^\d+%$/.test(text.text.trim()));
+  const referenceLabel = texts.find((text) => text !== reference);
+  const observed = actual.texts.filter((text) => /^\d+%$/.test(text.text));
+  const progress = actual.progress;
+  const fillDelta = progress
+    ? Math.abs(progress.fillWidth - (progress.trackWidth * value) / 100)
+    : null;
+  return {
+    match:
+      [0, 25, 50, 75, 100].includes(value) &&
+      actual.texts.length === 2 &&
+      actual.texts[0]?.text === referenceLabel?.text.trim() &&
+      observed.length === 1 &&
+      observed[0].text === label &&
+      progress != null &&
+      progress.trackWidth > 0 &&
+      progress.ariaValueNow === value &&
+      fillDelta <= 1,
+    expected: { value, label },
+    observed: {
+      value: progress?.ariaValueNow ?? null,
+      label: observed[0]?.text ?? null,
+      fillDelta,
+    },
+    referenceFinding:
+      reference?.text.trim() !== label
+        ? {
+            kind: "PROGRESS_LABEL",
+            layerId: reference?.id ?? null,
+            reference: reference?.text.trim() ?? null,
+            expected: label,
+            actual: observed[0]?.text ?? null,
+          }
+        : null,
+  };
+}
+
 function textDelta(expected, actual) {
   if (expected.length !== actual.length) return null;
   const parseColor = (s) => {
@@ -133,27 +212,37 @@ const mobileRecordMode =
   process.argv[2] === "mobile-record-refinement" ||
   process.argv[2] === "mobile-record-hotfix";
 const dataTableReadyMode = process.argv[2] === "data-table-ready-refinement";
+const badgeProgressMode = process.argv[2] === "badge-progress-refinement";
 const scopedMode =
   loadingMode ||
   feedbackMode ||
   cardMode ||
   tableMode ||
   mobileRecordMode ||
-  dataTableReadyMode;
+  dataTableReadyMode ||
+  badgeProgressMode;
 const selectedCards = projectCardMode
   ? cardVariants.filter(({ family }) => family === "Project Card")
   : cardVariants;
-const scopedVariants = dataTableReadyMode
-  ? dataTableReadyVariants
-  : mobileRecordMode
-    ? mobileRecordVariants
-    : tableMode
-      ? tableVariants
-      : cardMode
-        ? selectedCards
-        : feedbackMode
-          ? feedbackVariants
-          : loadingVariants;
+const scopedVariants = badgeProgressMode
+  ? badgeProgressVariants
+  : dataTableReadyMode
+    ? dataTableReadyVariants
+    : mobileRecordMode
+      ? mobileRecordVariants
+      : tableMode
+        ? tableVariants
+        : cardMode
+          ? selectedCards
+          : feedbackMode
+            ? feedbackVariants
+            : loadingVariants;
+const refinementDirectory =
+  cardMode ||
+  tableMode ||
+  mobileRecordMode ||
+  dataTableReadyMode ||
+  badgeProgressMode;
 const dir =
   "docs/reviews/assets/DEV-02.3-visual/calibration" +
   (process.argv[2] === "pilot"
@@ -166,7 +255,7 @@ const dir =
           ? "/embedded-loading"
           : feedbackMode
             ? "/empty-error-refinement"
-            : cardMode || tableMode || mobileRecordMode || dataTableReadyMode
+            : refinementDirectory
               ? "/" + process.argv[2]
               : "/final");
 const captures = JSON.parse(await fs.readFile(`${dir}/captures.json`, "utf8"));
@@ -279,8 +368,15 @@ try {
       pixelMetrics.referenceSize.every(
         (value, index) => value === pixelMetrics.actualSize[index],
       );
+    const badgeProgressSemantics =
+      process.argv[2] === "badge-progress-refinement"
+        ? inspectBadgeProgressSemantics(input, actual, texts)
+        : null;
     const referenceFindings = [
-      ...(badProgress
+      ...(badgeProgressSemantics?.referenceFinding
+        ? [badgeProgressSemantics.referenceFinding]
+        : []),
+      ...(badProgress && !badgeProgressSemantics
         ? [
             {
               kind: "PROGRESS_LABEL",
@@ -301,7 +397,7 @@ try {
           ]
         : []),
     ];
-    const status = wrap
+    let status = wrap
       ? "IMPLEMENTATION_DEFECT"
       : !acceptance && (badProgress || badPage)
         ? "REFERENCE_INCONSISTENCY"
@@ -311,6 +407,11 @@ try {
           : textMatch && geometryMatch && (!changed || rasterOnly)
             ? "VISUAL_PASS"
             : "DEVIATION_PENDING_OWNER";
+    if (badgeProgressSemantics) {
+      if (!badgeProgressSemantics.match) status = "IMPLEMENTATION_DEFECT";
+      else if (badgeProgressSemantics.referenceFinding)
+        status = "REFERENCE_INCONSISTENCY";
+    }
     result.push({
       ...row,
       family: input.family,
@@ -322,6 +423,11 @@ try {
       metrics,
       status,
       referenceFindings,
+      ...(badgeProgressSemantics && {
+        badgeProgressSemantics,
+        geometryMatch,
+        typographyMatch,
+      }),
       ...(status === "BLOCKED_CONTENT" && {
         reason:
           "Текстовые узлы эталона и DOM различаются. Геометрия и PNG сохранены для разбора.",

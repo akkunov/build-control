@@ -1,0 +1,3482 @@
+[
+  {
+    "id": "8:11538",
+    "input": {
+      "family": "Work Badge",
+      "state": "Not started",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "neutral",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 124.890625,
+        "height": 24
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 124.890625,
+        "height": 24
+      },
+      "background": "color(srgb 0.933333 0.94902 0.964706)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "neutral"
+      },
+      "texts": [
+        {
+          "text": "Аткарыла элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.321569 0.384314 0.466667)",
+          "lineCount": 1,
+          "x": 28,
+          "y": 4,
+          "width": 88.890625,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 4,
+          "color": "color(srgb 0.321569 0.384314 0.466667)",
+          "stroke": "color(srgb 0.321569 0.384314 0.466667)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11544",
+    "input": {
+      "family": "Work Badge",
+      "state": "In progress",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "info",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 24,
+      "y": 80,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 188.484375,
+        "height": 24
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 188.484375,
+        "height": 24
+      },
+      "background": "color(srgb 0.917647 0.945098 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "info"
+      },
+      "texts": [
+        {
+          "text": "Жумуш аткарылып жатат",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "lineCount": 1,
+          "x": 28,
+          "y": 4,
+          "width": 152.484375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 4,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11552",
+    "input": {
+      "family": "Work Badge",
+      "state": "In review",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "review",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 24,
+      "y": 136,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 257.15625,
+        "height": 24
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 257.15625,
+        "height": 24
+      },
+      "background": "color(srgb 1 0.94902 0.85098)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "review"
+      },
+      "texts": [
+        {
+          "text": "Кабыл алардан мурда текшерилүүдө",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.705882 0.32549 0.0352941)",
+          "lineCount": 1,
+          "x": 28,
+          "y": 4,
+          "width": 221.15625,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 4,
+          "color": "color(srgb 0.705882 0.32549 0.0352941)",
+          "stroke": "color(srgb 0.705882 0.32549 0.0352941)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11562",
+    "input": {
+      "family": "Work Badge",
+      "state": "Approved",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "success",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 24,
+      "y": 192,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 124.40625,
+        "height": 24
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 124.40625,
+        "height": 24
+      },
+      "background": "color(srgb 0.905882 0.960784 0.921569)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "success"
+      },
+      "texts": [
+        {
+          "text": "Кабыл алынды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 28,
+          "y": 4,
+          "width": 88.40625,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 4,
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "stroke": "color(srgb 0.0784314 0.478431 0.223529)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11568",
+    "input": {
+      "family": "Work Badge",
+      "state": "Rejected",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "variant": "danger",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 24,
+      "y": 248,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 153.78125,
+        "height": 24
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 153.78125,
+        "height": 24
+      },
+      "background": "color(srgb 0.992157 0.92549 0.92549)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "danger"
+      },
+      "texts": [
+        {
+          "text": "Кабыл алынган жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "lineCount": 1,
+          "x": 28,
+          "y": 4,
+          "width": 117.78125,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 4,
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "stroke": "color(srgb 0.72549 0.109804 0.109804)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11575",
+    "input": {
+      "family": "Work Badge",
+      "state": "Not started",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "neutral",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 190,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 124.890625,
+        "height": 24
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 124.890625,
+        "height": 24
+      },
+      "background": "color(srgb 0.933333 0.94902 0.964706)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "neutral"
+      },
+      "texts": [
+        {
+          "text": "Аткарыла элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.321569 0.384314 0.466667)",
+          "lineCount": 1,
+          "x": 28,
+          "y": 4,
+          "width": 88.890625,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 4,
+          "color": "color(srgb 0.321569 0.384314 0.466667)",
+          "stroke": "color(srgb 0.321569 0.384314 0.466667)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11581",
+    "input": {
+      "family": "Work Badge",
+      "state": "In progress",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "info",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 190,
+      "y": 80,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 142,
+        "height": 40
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 142,
+        "height": 40
+      },
+      "background": "color(srgb 0.917647 0.945098 1)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "info"
+      },
+      "texts": [
+        {
+          "text": "Жумуш аткарылып жатат",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "lineCount": 2,
+          "x": 28,
+          "y": 4,
+          "width": 104.28125,
+          "height": 31
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 12,
+          "color": "color(srgb 0.145098 0.388235 0.921569)",
+          "stroke": "color(srgb 0.145098 0.388235 0.921569)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11589",
+    "input": {
+      "family": "Work Badge",
+      "state": "In review",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "review",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 190,
+      "y": 136,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 142,
+        "height": 56
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 142,
+        "height": 56
+      },
+      "background": "color(srgb 1 0.94902 0.85098)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "review"
+      },
+      "texts": [
+        {
+          "text": "Кабыл алардан мурда текшерилүүдө",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.705882 0.32549 0.0352941)",
+          "lineCount": 3,
+          "x": 28,
+          "y": 4,
+          "width": 91.21875,
+          "height": 47
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 20,
+          "color": "color(srgb 0.705882 0.32549 0.0352941)",
+          "stroke": "color(srgb 0.705882 0.32549 0.0352941)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11599",
+    "input": {
+      "family": "Work Badge",
+      "state": "Approved",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "success",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 190,
+      "y": 192,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 124.40625,
+        "height": 24
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 124.40625,
+        "height": 24
+      },
+      "background": "color(srgb 0.905882 0.960784 0.921569)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "success"
+      },
+      "texts": [
+        {
+          "text": "Кабыл алынды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "lineCount": 1,
+          "x": 28,
+          "y": 4,
+          "width": 88.40625,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 4,
+          "color": "color(srgb 0.0784314 0.478431 0.223529)",
+          "stroke": "color(srgb 0.0784314 0.478431 0.223529)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11605",
+    "input": {
+      "family": "Work Badge",
+      "state": "Rejected",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "variant": "danger",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 190,
+      "y": 248,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 142,
+        "height": 40
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 142,
+        "height": 40
+      },
+      "background": "color(srgb 0.992157 0.92549 0.92549)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "danger"
+      },
+      "texts": [
+        {
+          "text": "Кабыл алынган жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "lineCount": 2,
+          "x": 28,
+          "y": 4,
+          "width": 90.984375,
+          "height": 31
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 12,
+          "color": "color(srgb 0.72549 0.109804 0.109804)",
+          "stroke": "color(srgb 0.72549 0.109804 0.109804)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11621",
+    "input": {
+      "family": "Work Badge",
+      "state": "Not started",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "neutral",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 124.890625,
+        "height": 24
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 124.890625,
+        "height": 24
+      },
+      "background": "color(srgb 0.12549 0.180392 0.25098)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "neutral"
+      },
+      "texts": [
+        {
+          "text": "Аткарыла элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "lineCount": 1,
+          "x": 28,
+          "y": 4,
+          "width": 88.890625,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 4,
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "stroke": "color(srgb 0.662745 0.72549 0.8)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11627",
+    "input": {
+      "family": "Work Badge",
+      "state": "In progress",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "info",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 24,
+      "y": 80,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 188.484375,
+        "height": 24
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 188.484375,
+        "height": 24
+      },
+      "background": "color(srgb 0.109804 0.2 0.337255)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "info"
+      },
+      "texts": [
+        {
+          "text": "Жумуш аткарылып жатат",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "lineCount": 1,
+          "x": 28,
+          "y": 4,
+          "width": 152.484375,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 4,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11635",
+    "input": {
+      "family": "Work Badge",
+      "state": "In review",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "review",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 24,
+      "y": 136,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 257.15625,
+        "height": 24
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 257.15625,
+        "height": 24
+      },
+      "background": "color(srgb 0.258824 0.172549 0.0627451)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "review"
+      },
+      "texts": [
+        {
+          "text": "Кабыл алардан мурда текшерилүүдө",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.988235 0.827451 0.301961)",
+          "lineCount": 1,
+          "x": 28,
+          "y": 4,
+          "width": 221.15625,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 4,
+          "color": "color(srgb 0.988235 0.827451 0.301961)",
+          "stroke": "color(srgb 0.988235 0.827451 0.301961)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11645",
+    "input": {
+      "family": "Work Badge",
+      "state": "Approved",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "success",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 24,
+      "y": 192,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 124.40625,
+        "height": 24
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 124.40625,
+        "height": 24
+      },
+      "background": "color(srgb 0.0823529 0.231373 0.172549)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "success"
+      },
+      "texts": [
+        {
+          "text": "Кабыл алынды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 28,
+          "y": 4,
+          "width": 88.40625,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 4,
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "stroke": "color(srgb 0.52549 0.937255 0.67451)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11651",
+    "input": {
+      "family": "Work Badge",
+      "state": "Rejected",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "variant": "danger",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 24,
+      "y": 248,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 153.78125,
+        "height": 24
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 153.78125,
+        "height": 24
+      },
+      "background": "color(srgb 0.278431 0.117647 0.152941)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "danger"
+      },
+      "texts": [
+        {
+          "text": "Кабыл алынган жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "lineCount": 1,
+          "x": 28,
+          "y": 4,
+          "width": 117.78125,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 4,
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "stroke": "color(srgb 0.988235 0.647059 0.647059)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11658",
+    "input": {
+      "family": "Work Badge",
+      "state": "Not started",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "neutral",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 190,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 124.890625,
+        "height": 24
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 124.890625,
+        "height": 24
+      },
+      "background": "color(srgb 0.12549 0.180392 0.25098)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "neutral"
+      },
+      "texts": [
+        {
+          "text": "Аткарыла элек",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "lineCount": 1,
+          "x": 28,
+          "y": 4,
+          "width": 88.890625,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 4,
+          "color": "color(srgb 0.662745 0.72549 0.8)",
+          "stroke": "color(srgb 0.662745 0.72549 0.8)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11664",
+    "input": {
+      "family": "Work Badge",
+      "state": "In progress",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "info",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 190,
+      "y": 80,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 142,
+        "height": 40
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 142,
+        "height": 40
+      },
+      "background": "color(srgb 0.109804 0.2 0.337255)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "info"
+      },
+      "texts": [
+        {
+          "text": "Жумуш аткарылып жатат",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "lineCount": 2,
+          "x": 28,
+          "y": 4,
+          "width": 104.28125,
+          "height": 31
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 12,
+          "color": "color(srgb 0.576471 0.772549 0.992157)",
+          "stroke": "color(srgb 0.576471 0.772549 0.992157)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11672",
+    "input": {
+      "family": "Work Badge",
+      "state": "In review",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "review",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 190,
+      "y": 136,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 142,
+        "height": 56
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 142,
+        "height": 56
+      },
+      "background": "color(srgb 0.258824 0.172549 0.0627451)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "review"
+      },
+      "texts": [
+        {
+          "text": "Кабыл алардан мурда текшерилүүдө",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.988235 0.827451 0.301961)",
+          "lineCount": 3,
+          "x": 28,
+          "y": 4,
+          "width": 91.21875,
+          "height": 47
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 20,
+          "color": "color(srgb 0.988235 0.827451 0.301961)",
+          "stroke": "color(srgb 0.988235 0.827451 0.301961)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11682",
+    "input": {
+      "family": "Work Badge",
+      "state": "Approved",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "success",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 190,
+      "y": 192,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 124.40625,
+        "height": 24
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 124.40625,
+        "height": 24
+      },
+      "background": "color(srgb 0.0823529 0.231373 0.172549)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "success"
+      },
+      "texts": [
+        {
+          "text": "Кабыл алынды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "lineCount": 1,
+          "x": 28,
+          "y": 4,
+          "width": 88.40625,
+          "height": 15
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 4,
+          "color": "color(srgb 0.52549 0.937255 0.67451)",
+          "stroke": "color(srgb 0.52549 0.937255 0.67451)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11688",
+    "input": {
+      "family": "Work Badge",
+      "state": "Rejected",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "variant": "danger",
+        "selected": false
+      },
+      "t": [
+        "Баштала элек"
+      ],
+      "width": 118,
+      "parentWidth": 332,
+      "parentHeight": 304,
+      "x": 190,
+      "y": 248,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 142,
+        "height": 40
+      },
+      "parent": {
+        "width": 332,
+        "height": 304
+      },
+      "slot": {
+        "width": 142,
+        "height": 40
+      },
+      "background": "color(srgb 0.278431 0.117647 0.152941)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "badge",
+        "variant": "danger"
+      },
+      "texts": [
+        {
+          "text": "Кабыл алынган жок",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "lineCount": 2,
+          "x": 28,
+          "y": 4,
+          "width": 90.984375,
+          "height": 31
+        }
+      ],
+      "progress": null,
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [
+        {
+          "width": 16,
+          "height": 16,
+          "x": 8,
+          "y": 12,
+          "color": "color(srgb 0.988235 0.647059 0.647059)",
+          "stroke": "color(srgb 0.988235 0.647059 0.647059)"
+        }
+      ],
+      "padding": "4px 8px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11794",
+    "input": {
+      "family": "Progress Bar",
+      "state": "0",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "value": 0,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 240,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 240,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 240,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "0%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 220.328125,
+          "y": 0,
+          "width": 19.671875,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 0,
+        "ariaValueNow": 0,
+        "width": 240,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11799",
+    "input": {
+      "family": "Progress Bar",
+      "state": "25",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "value": 25,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 240,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 24,
+      "y": 84,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 240,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 240,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "25%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 213.4375,
+          "y": 0,
+          "width": 26.5625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 60,
+        "ariaValueNow": 25,
+        "width": 240,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11805",
+    "input": {
+      "family": "Progress Bar",
+      "state": "50",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "value": 50,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 240,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 24,
+      "y": 144,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 240,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 240,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "50%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 213.09375,
+          "y": 0,
+          "width": 26.90625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 120,
+        "ariaValueNow": 50,
+        "width": 240,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11811",
+    "input": {
+      "family": "Progress Bar",
+      "state": "75",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "value": 75,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 240,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 24,
+      "y": 204,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 240,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 240,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "75%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 214.09375,
+          "y": 0,
+          "width": 25.90625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 180,
+        "ariaValueNow": 75,
+        "width": 240,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11817",
+    "input": {
+      "family": "Progress Bar",
+      "state": "100",
+      "theme": "light",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "value": 100,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 240,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 24,
+      "y": 264,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 240,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 240,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "100%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 207.609375,
+          "y": 0,
+          "width": 32.390625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 240,
+        "ariaValueNow": 100,
+        "width": 240,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11823",
+    "input": {
+      "family": "Progress Bar",
+      "state": "0",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "value": 0,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 300,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 312,
+      "y": 24,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 300,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 300,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "mobile"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "0%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 280.328125,
+          "y": 0,
+          "width": 19.671875,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 0,
+        "ariaValueNow": 0,
+        "width": 300,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11828",
+    "input": {
+      "family": "Progress Bar",
+      "state": "25",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "value": 25,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 300,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 312,
+      "y": 84,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 300,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 300,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "mobile"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "25%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 273.4375,
+          "y": 0,
+          "width": 26.5625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 75,
+        "ariaValueNow": 25,
+        "width": 300,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11834",
+    "input": {
+      "family": "Progress Bar",
+      "state": "50",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "value": 50,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 300,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 312,
+      "y": 144,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 300,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 300,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "mobile"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "50%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 273.09375,
+          "y": 0,
+          "width": 26.90625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 150,
+        "ariaValueNow": 50,
+        "width": 300,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11840",
+    "input": {
+      "family": "Progress Bar",
+      "state": "75",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "value": 75,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 300,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 312,
+      "y": 204,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 300,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 300,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "mobile"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "75%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 274.09375,
+          "y": 0,
+          "width": 25.90625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 225,
+        "ariaValueNow": 75,
+        "width": 300,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11846",
+    "input": {
+      "family": "Progress Bar",
+      "state": "100",
+      "theme": "light",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "value": 100,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 300,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 312,
+      "y": 264,
+      "background": "rgb(245,247,250)"
+    },
+    "actual": {
+      "box": {
+        "width": 300,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 300,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(245, 247, 250)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "mobile"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.34902 0.419608 0.501961)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "100%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.0901961 0.129412 0.180392)",
+          "lineCount": 1,
+          "x": 267.609375,
+          "y": 0,
+          "width": 32.390625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 300,
+        "ariaValueNow": 100,
+        "width": 300,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.933333 0.94902 0.964706)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11860",
+    "input": {
+      "family": "Progress Bar",
+      "state": "0",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "value": 0,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 240,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 24,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 240,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 240,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "0%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 220.328125,
+          "y": 0,
+          "width": 19.671875,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 0,
+        "ariaValueNow": 0,
+        "width": 240,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11865",
+    "input": {
+      "family": "Progress Bar",
+      "state": "25",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "value": 25,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 240,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 24,
+      "y": 84,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 240,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 240,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "25%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 213.4375,
+          "y": 0,
+          "width": 26.5625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 60,
+        "ariaValueNow": 25,
+        "width": 240,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11871",
+    "input": {
+      "family": "Progress Bar",
+      "state": "50",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "value": 50,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 240,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 24,
+      "y": 144,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 240,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 240,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "50%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 213.09375,
+          "y": 0,
+          "width": 26.90625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 120,
+        "ariaValueNow": 50,
+        "width": 240,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11877",
+    "input": {
+      "family": "Progress Bar",
+      "state": "75",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "value": 75,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 240,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 24,
+      "y": 204,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 240,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 240,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "75%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 214.09375,
+          "y": 0,
+          "width": 25.90625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 180,
+        "ariaValueNow": 75,
+        "width": 240,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11883",
+    "input": {
+      "family": "Progress Bar",
+      "state": "100",
+      "theme": "dark",
+      "density": "desktop",
+      "props": {
+        "density": "desktop",
+        "value": 100,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 240,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 24,
+      "y": 264,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 240,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 240,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "desktop"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "100%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 207.609375,
+          "y": 0,
+          "width": 32.390625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 240,
+        "fillWidth": 240,
+        "ariaValueNow": 100,
+        "width": 240,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 1440,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11889",
+    "input": {
+      "family": "Progress Bar",
+      "state": "0",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "value": 0,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 300,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 312,
+      "y": 24,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 300,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 300,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "mobile"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "0%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 280.328125,
+          "y": 0,
+          "width": 19.671875,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 0,
+        "ariaValueNow": 0,
+        "width": 300,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11894",
+    "input": {
+      "family": "Progress Bar",
+      "state": "25",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "value": 25,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 300,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 312,
+      "y": 84,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 300,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 300,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "mobile"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "25%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 273.4375,
+          "y": 0,
+          "width": 26.5625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 75,
+        "ariaValueNow": 25,
+        "width": 300,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11900",
+    "input": {
+      "family": "Progress Bar",
+      "state": "50",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "value": 50,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 300,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 312,
+      "y": 144,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 300,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 300,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "mobile"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "50%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 273.09375,
+          "y": 0,
+          "width": 26.90625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 150,
+        "ariaValueNow": 50,
+        "width": 300,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11906",
+    "input": {
+      "family": "Progress Bar",
+      "state": "75",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "value": 75,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 300,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 312,
+      "y": 204,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 300,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 300,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "mobile"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "75%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 274.09375,
+          "y": 0,
+          "width": 25.90625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 225,
+        "ariaValueNow": 75,
+        "width": 300,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  },
+  {
+    "id": "8:11912",
+    "input": {
+      "family": "Progress Bar",
+      "state": "100",
+      "theme": "dark",
+      "density": "mobile",
+      "props": {
+        "density": "mobile",
+        "value": 100,
+        "selected": false
+      },
+      "t": [
+        "Аткарылды",
+        "0%"
+      ],
+      "width": 300,
+      "parentWidth": 636,
+      "parentHeight": 324,
+      "x": 312,
+      "y": 264,
+      "background": "rgb(15,23,36)"
+    },
+    "actual": {
+      "box": {
+        "width": 300,
+        "height": 28
+      },
+      "parent": {
+        "width": 636,
+        "height": 324
+      },
+      "slot": {
+        "width": 300,
+        "height": 28
+      },
+      "background": "rgba(0, 0, 0, 0)",
+      "underlay": "rgb(15, 23, 36)",
+      "hover": false,
+      "data": {
+        "family": "progress",
+        "density": "mobile"
+      },
+      "texts": [
+        {
+          "text": "Аткарылды",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.721569 0.776471 0.847059)",
+          "lineCount": 1,
+          "x": 0,
+          "y": 0,
+          "width": 66.359375,
+          "height": 15
+        },
+        {
+          "text": "100%",
+          "fontFamily": "Inter, system-ui, sans-serif",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "color": "color(srgb 0.945098 0.960784 0.976471)",
+          "lineCount": 1,
+          "x": 267.609375,
+          "y": 0,
+          "width": 32.390625,
+          "height": 15
+        }
+      ],
+      "progress": {
+        "trackWidth": 300,
+        "fillWidth": 300,
+        "ariaValueNow": 100,
+        "width": 300,
+        "height": 8,
+        "x": 0,
+        "y": 20,
+        "radius": "999px",
+        "color": "color(srgb 0.12549 0.180392 0.25098)",
+        "fillColor": "color(srgb 0.145098 0.388235 0.921569)",
+        "ariaValueMin": 0,
+        "ariaValueMax": 100,
+        "name": "Аткарылды"
+      },
+      "disabledButtons": [],
+      "cells": [],
+      "icons": [],
+      "padding": "0px"
+    },
+    "widthProbe": null,
+    "viewport": {
+      "width": 390,
+      "height": 1200
+    }
+  }
+]

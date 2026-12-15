@@ -7,6 +7,7 @@ import { chromium } from "playwright";
 import { freeLoopbackPort } from "./process.mjs";
 import {
   geometry,
+  badgeProgressVariants,
   cardVariants,
   dataTableReadyVariants,
   feedbackVariants,
@@ -16,7 +17,7 @@ import {
   tableVariants,
   variants,
 } from "./data-display-calibration-source.mjs";
-function inspect(root) {
+function inspect(root, options = {}) {
   const rect = (el) => el.getBoundingClientRect();
   const size = (el) => ({ width: rect(el).width, height: rect(el).height });
   const box = (el) => ({
@@ -55,6 +56,25 @@ function inspect(root) {
       });
   }
   const track = root.querySelector('[role="progressbar"]');
+  const progressExtras = {};
+  if (options.badgeProgress && track) {
+    const fill = track.firstElementChild;
+    const ariaValueMin = track.getAttribute("aria-valuemin");
+    const ariaValueMax = track.getAttribute("aria-valuemax");
+    const labelId = track.getAttribute("aria-labelledby");
+    const labelText = labelId
+      ? document.getElementById(labelId)?.textContent
+      : null;
+    const name = track.getAttribute("aria-label") || labelText;
+    progressExtras.fillColor = fill
+      ? getComputedStyle(fill).backgroundColor
+      : null;
+    if (ariaValueMin !== null)
+      progressExtras.ariaValueMin = Number(ariaValueMin);
+    if (ariaValueMax !== null)
+      progressExtras.ariaValueMax = Number(ariaValueMax);
+    if (name) progressExtras.name = name;
+  }
   const progress = track
     ? {
         trackWidth: rect(track).width,
@@ -63,6 +83,7 @@ function inspect(root) {
         ...box(track),
         radius: getComputedStyle(track).borderRadius,
         color: getComputedStyle(track).backgroundColor,
+        ...progressExtras,
       }
     : null;
   const current = root.querySelector("[aria-live]");
@@ -292,28 +313,38 @@ const mobileRecordMode =
   process.argv[2] === "mobile-record-refinement" ||
   process.argv[2] === "mobile-record-hotfix";
 const dataTableReadyMode = process.argv[2] === "data-table-ready-refinement";
+const badgeProgressMode = process.argv[2] === "badge-progress-refinement";
 const scopedMode =
   loadingMode ||
   feedbackMode ||
   cardMode ||
   tableMode ||
   mobileRecordMode ||
-  dataTableReadyMode;
+  dataTableReadyMode ||
+  badgeProgressMode;
 const selectedCards = projectCardMode
   ? cardVariants.filter(({ family }) => family === "Project Card")
   : cardVariants;
-const scopedVariants = dataTableReadyMode
-  ? dataTableReadyVariants
-  : mobileRecordMode
-    ? mobileRecordVariants
-    : tableMode
-      ? tableVariants
-      : cardMode
-        ? selectedCards
-        : feedbackMode
-          ? feedbackVariants
-          : loadingVariants;
+const scopedVariants = badgeProgressMode
+  ? badgeProgressVariants
+  : dataTableReadyMode
+    ? dataTableReadyVariants
+    : mobileRecordMode
+      ? mobileRecordVariants
+      : tableMode
+        ? tableVariants
+        : cardMode
+          ? selectedCards
+          : feedbackMode
+            ? feedbackVariants
+            : loadingVariants;
 const base = "docs/reviews/assets/DEV-02.3-visual";
+const refinementDirectory =
+  cardMode ||
+  tableMode ||
+  mobileRecordMode ||
+  dataTableReadyMode ||
+  badgeProgressMode;
 const dir = `${base}/calibration/${
   pilot
     ? "pilot"
@@ -325,7 +356,7 @@ const dir = `${base}/calibration/${
           ? "embedded-loading"
           : feedbackMode
             ? "empty-error-refinement"
-            : cardMode || tableMode || mobileRecordMode || dataTableReadyMode
+            : refinementDirectory
               ? process.argv[2]
               : "final"
 }`;
@@ -408,7 +439,9 @@ try {
     );
     if (v.state.toLowerCase().includes("hover")) await locator.hover();
     const png = await locator.screenshot({ animations: "disabled" });
-    const actual = await locator.evaluate(inspect);
+    const actual = await locator.evaluate(inspect, {
+      badgeProgress: badgeProgressMode,
+    });
     const widthProbe =
       v.family === "Pagination"
         ? await locator.evaluate((element, width) => {
