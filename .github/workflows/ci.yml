@@ -44,7 +44,7 @@ jobs:
       - name: Check formatting
         run: |
           if ! pnpm format:check; then
-            for file in packages/ui/src/overlay/*.ts packages/ui/src/overlay/*.tsx scripts/overlay-*.mjs; do
+            for file in packages/ui/src/overlay/*.ts packages/ui/src/overlay/*.tsx packages/ui/src/overlay/*.css scripts/overlay-*.mjs apps/storybook/src/overlay-foundation.fixture.tsx; do
               [ -f "$file" ] || continue
               pnpm exec prettier "$file" | diff -u "$file" - || true
             done
@@ -94,3 +94,5 @@ jobs:
         run: pnpm test:overlay:document-state
       - name: Test native modal lifecycle and focus management in Chromium
         run: pnpm test:overlay:modal
+      - name: Test Overlay React hydration, StrictMode, scrim and accessibility
+        run: pnpm test:overlay:react
