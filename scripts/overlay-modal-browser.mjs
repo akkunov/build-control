@@ -307,3 +307,137 @@ test("initial modal without a trigger restores explicit fallback", async () => {
     assert.deepEqual(await requests(page), [["inner", false, "programmatic"]]);
   });
 });
+
+const surfaceCss = await readFile(
+  new URL(
+    "../packages/ui/src/overlay/overlay-foundation.module.css",
+    import.meta.url,
+  ),
+  "utf8",
+);
+const surfaceFixture = `<!doctype html><html lang="ru"><head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Native overlay surface</title><style>
+:root{--bc-primitive-0f1724:#0f1724;--bc-space-16:16px;--bc-text-primary:#17212e;--bc-surface-card:#fff}
+:root[data-theme=dark]{--bc-text-primary:#f1f5f9;--bc-surface-card:#17212e}
+body{margin:0;height:2500px}.panel{width:280px;padding:16px}
+#outer>.panel{height:600px}#inner>.panel{height:100px}
+${surfaceCss}</style></head><body>
+<div style="position:fixed;top:0;left:0;width:8px;height:8px;background:white;pointer-events:none"></div>
+<button id="trigger">Open</button>
+<dialog id="outer" class="surface" aria-label="Outer" data-overlay-scrim="dimmed">
+<div class="panel" id="scroll"><button id="nested">Inner</button><div style="height:1800px">Long content</div></div>
+<div class="host"><dialog id="inner" class="surface" aria-label="Inner" data-overlay-scrim="dimmed">
+<div class="panel"><button id="inside">Inside</button></div></dialog></div>
+</dialog></body></html>`;
+
+async function surfacePixel(page) {
+  const png = await page.screenshot({
+    clip: { x: 2, y: 2, width: 1, height: 1 },
+    scale: "css",
+  });
+  return page.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = "data:image/png;base64," + base64;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    return Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3);
+  }, png.toString("base64"));
+}
+
+function checkPixel(actual, expected) {
+  for (let channel = 0; channel < 3; channel += 1) {
+    assert.ok(Math.abs(actual[channel] - expected[channel]) <= 2);
+  }
+}
+
+async function swipe(page, cdp, x, y) {
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y }],
+  });
+  for (let index = 1; index <= 8; index += 1) {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x, y: y - index * 30 }],
+    });
+    await page.waitForTimeout(20);
+  }
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await page.waitForTimeout(300);
+}
+
+test("nested scrim compositing and touch scroll isolation", async () => {
+  await useBrowser(async (browser) => {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+      deviceScaleFactor: 1,
+    });
+    await page.setContent(surfaceFixture);
+    await page.evaluate(async (url) => {
+      const { createModalLifecycle } = await import(url);
+      const outer = document.getElementById("outer");
+      const inner = document.getElementById("inner");
+      const requests = [];
+      const options = {
+        dismissOnOutside: () => true,
+        onOpenChange: (_open, reason) => requests.push(reason),
+      };
+      const a = createModalLifecycle(outer, options);
+      const b = createModalLifecycle(inner, options);
+      window.surface = { a, b, outer, inner, requests };
+      document.getElementById("trigger").focus();
+    }, moduleUrl);
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+        window.surface.a.setOpen(true);
+      }, theme);
+      checkPixel(await surfacePixel(page), [120, 125, 132]);
+      await page.evaluate(() => window.surface.b.setOpen(true));
+      checkPixel(await surfacePixel(page), [60, 68, 78]);
+      await page.evaluate(() => {
+        window.surface.inner.dataset.overlayScrim = "transparent";
+      });
+      checkPixel(await surfacePixel(page), [120, 125, 132]);
+      await page.evaluate(() => {
+        const { a, b, inner } = window.surface;
+        b.setOpen(false);
+        inner.dataset.overlayScrim = "dimmed";
+        a.setOpen(false);
+      });
+      assert.deepEqual(await surfacePixel(page), [255, 255, 255]);
+    }
+    await page.evaluate(() => window.surface.a.setOpen(true));
+    const panel = await page.locator("#scroll").boundingBox();
+    assert.ok(panel);
+    const cdp = await page.context().newCDPSession(page);
+    await swipe(
+      page,
+      cdp,
+      panel.x + panel.width / 2,
+      panel.y + panel.height - 50,
+    );
+    const scrolled = await page
+      .locator("#scroll")
+      .evaluate((node) => node.scrollTop > 0);
+    assert.ok(scrolled);
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    await swipe(page, cdp, 5, 700);
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    assert.ok(await page.evaluate(() => window.surface.outer.open));
+    assert.deepEqual(await page.evaluate(() => window.surface.requests), []);
+    await page.evaluate(() => window.surface.a.setOpen(false));
+    await swipe(page, cdp, 5, 700);
+    assert.ok(await page.evaluate(() => scrollY > 0));
+  });
+});
