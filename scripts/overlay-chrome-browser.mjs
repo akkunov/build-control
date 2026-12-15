@@ -130,8 +130,14 @@ test("localized overlay chrome: source geometry, interaction and accessibility",
               const noClose = page.getByTestId(density + "-header-no-close");
               const close = normal.getByRole("button", { name: text.close });
               assert.equal(await noClose.getByRole("button").count(), 0);
-              assert.equal(await normal.getByRole("heading").textContent(), text.title);
-              assert.equal(await normal.locator("p").textContent(), text.description);
+              assert.equal(
+                await normal.getByRole("heading").textContent(),
+                text.title,
+              );
+              assert.equal(
+                await normal.locator("p").textContent(),
+                text.description,
+              );
               const buttonSize = mobile ? 48 : 40;
               assert.deepEqual(await geometry(close), {
                 width: buttonSize,
@@ -150,7 +156,9 @@ test("localized overlay chrome: source geometry, interaction and accessibility",
               await close.click();
               await page.waitForFunction(
                 (entry) =>
-                  document.querySelector('[data-testid="chrome-events"]').textContent.includes(entry),
+                  document
+                    .querySelector('[data-testid="chrome-events"]')
+                    .textContent.includes(entry),
                 density + ":close",
               );
               for (const state of states) {
@@ -185,7 +193,9 @@ test("localized overlay chrome: source geometry, interaction and accessibility",
                     const first = await secondary.boundingBox();
                     const last = await primary.boundingBox();
                     assert.ok(first && last);
-                    assert.ok(Math.abs(last.y - first.y - first.height - 8) <= 1);
+                    assert.ok(
+                      Math.abs(last.y - first.y - first.height - 8) <= 1,
+                    );
                     assert.equal(first.width, last.width);
                   }
                 }
@@ -200,7 +210,9 @@ test("localized overlay chrome: source geometry, interaction and accessibility",
                 } else {
                   await primary.click();
                   const events = await readEvents(page);
-                  assert.ok(events.includes(density + ":" + state + ":primary"));
+                  assert.ok(
+                    events.includes(density + ":" + state + ":primary"),
+                  );
                 }
               }
               if (width === 1440) {
@@ -208,13 +220,21 @@ test("localized overlay chrome: source geometry, interaction and accessibility",
                 for (const variant of ["default", "no-close"]) {
                   const name = density + "-header-" + variant;
                   await page.getByTestId(name).screenshot({
-                    path: resolve(artifacts, prefix + "header-" + variant + ".png"),
+                    path: resolve(
+                      artifacts,
+                      prefix + "header-" + variant + ".png",
+                    ),
                   });
                 }
                 for (const state of states) {
-                  await page.getByTestId(density + "-footer-" + state).screenshot({
-                    path: resolve(artifacts, prefix + "footer-" + state + ".png"),
-                  });
+                  await page
+                    .getByTestId(density + "-footer-" + state)
+                    .screenshot({
+                      path: resolve(
+                        artifacts,
+                        prefix + "footer-" + state + ".png",
+                      ),
+                    });
                 }
               }
             }
