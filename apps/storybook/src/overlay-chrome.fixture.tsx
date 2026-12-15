@@ -45,6 +45,7 @@ export default function OverlayChromeFixture({
     <main
       style={{
         display: "grid",
+        gridTemplateColumns: "minmax(0, 1fr)",
         gap: 24,
         padding: 16,
         color: "var(--bc-text-primary)",
@@ -60,6 +61,7 @@ export default function OverlayChromeFixture({
           key={density}
           style={{
             display: "grid",
+            gridTemplateColumns: "minmax(0, 1fr)",
             gap: 24,
             width: density === "desktop" ? 448 : 326,
             maxWidth: "100%",
