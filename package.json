@@ -31,6 +31,7 @@
     "test:overlay:scroll-gutter": "node --test scripts/overlay-scroll-gutter-browser.mjs",
     "test:overlay:react": "node --test scripts/overlay-react-browser.mjs",
     "test:overlay:chrome": "node --test scripts/overlay-chrome-browser.mjs",
+    "test:overlay:dialog": "node --test scripts/dialog-browser.mjs",
     "tokens:generate": "node packages/design-tokens/generate.mjs",
     "tokens:check": "node packages/design-tokens/generate.mjs --check",
     "test:tokens": "pnpm tokens:check && node --test packages/design-tokens/test.mjs",
