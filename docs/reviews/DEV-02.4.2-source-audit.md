@@ -34,3 +34,9 @@ Baseline prior to refinement: 3b87fa5aad5b641ba209f02f4ab578c12364c2f0; Push #26
 ## Formatting checkpoint
 
 15.12.2026. Source refinement f953d41b6707d8f9db9aeee78f678b859c92c7a0: [CI #268 push](https://github.com/akkunov/build-control/actions/runs/49529939248) and [CI #269 PR](https://github.com/akkunov/build-control/actions/runs/49529946106) completed failure at Check formatting; both logs show identical one-import Prettier diff in decision-dialog.tsx. Later test gates NOT_RUN. Apply exact formatter diff, no runtime or test logic change. Prior CI #266/#267 evidence preserved; CONTEXT-01 #262/#263 success. New CI pending. Package A final visual acceptance still pending; Package B not started. No merge.
+
+## Functional checkpoint — 11f95a2
+
+15.12.2026. Verified exact branch head 11f95a2a659da5d12f761530cbfc1a7937b55458. [Push CI #270](https://github.com/akkunov/build-control/actions/runs/49581647853), [PR CI #271](https://github.com/akkunov/build-control/actions/runs/49581661687): both completed success. Logs: Dialog 17 tests, 17 pass, 0 fail, 0 skipped; Decision 17 tests, 17 pass, 0 fail, 0 skipped in each run. Mandatory 32 Dialog and 48 Decision PNG count gates passed. Upload of 80 PNG in both runs failed `Artifact storage quota has been hit` (best-effort step); artifacts API total_count=0 in both. Runtime PASS, final visual comparison BLOCKED_ARTIFACT_QUOTA, no visual acceptance. Prior evidence preserved.
+
+Home Windows owner log: D:\app\build-control, branch feat/dev-02-3-data-display, pulled to b67af69, Node 24.24.0/pnpm 12.28.0, format/typecheck pass on old branch; test:overlay:dialog command not found; no Decision result in supplied log. Staged and untracked Figma files present. Recommend isolated local worktree at exact verified SHA for evidence capture, no reset/clean/stash required. Next: capture 32+48 PNG, compare 40 source variants, owner gate before Package B. No merge.
