@@ -109,7 +109,11 @@ export default function SystemStatesFixture({
         {JSON.stringify(events)}
       </span>
       {skeletons.map((variant: SkeletonVariant) => (
-        <div key={variant} data-system-state={"skeleton-" + variant} style={panel}>
+        <div
+          key={variant}
+          data-system-state={"skeleton-" + variant}
+          style={panel}
+        >
           <Skeleton variant={variant} label={text.page} density={density} />
         </div>
       ))}
