@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Density } from "../controls/field";
 import { OverlayFooter, OverlayHeader } from "./overlay-chrome";
 import {
@@ -40,6 +40,7 @@ export type DialogProps = DialogBase &
  */
 export function Dialog(props: DialogProps) {
   const id = useId();
+  const layoutRef = useRef<HTMLDivElement>(null);
   const {
     open,
     title,
@@ -64,8 +65,12 @@ export function Dialog(props: DialogProps) {
   const titleId = id + "-title";
   const descriptionId = id + "-description";
   const formId = id + "-form";
+  useLayoutEffect(() => {
+    if (open && pending) layoutRef.current?.focus({ preventScroll: true });
+  }, [open, pending]);
+
   const requestClose = () => {
-    if (!pending) onOpenChange(false, "close-button");
+    if (open && !pending) onOpenChange(false, "close-button");
   };
   const invokeAction = () => {
     if (open && !pending) onAction();
@@ -77,14 +82,23 @@ export function Dialog(props: DialogProps) {
       labelledBy={titleId}
       {...(description ? { descriptionId } : {})}
       onOpenChange={onOpenChange}
-      {...(initialFocus ? { initialFocus } : {})}
+      initialFocus={() => {
+        if (pending) return layoutRef.current;
+        return initialFocus?.() ?? null;
+      }}
       {...(fallbackFocus ? { fallbackFocus } : {})}
       hostContent={hostContent}
       dismissOnEscape={!pending && dismissOnEscape}
       dismissOnOutside={!pending && dismissOnOutside}
-      panelClassName={styles.panel}
+      panelClassName={styles.panel ?? ""}
     >
-      <div className={styles.layout} data-density={density}>
+      <div
+        ref={layoutRef}
+        className={styles.layout}
+        data-density={density}
+        data-dialog-state={state}
+        tabIndex={-1}
+      >
         <OverlayHeader
           title={title}
           titleId={titleId}
@@ -112,7 +126,15 @@ export function Dialog(props: DialogProps) {
             {error && (
               <div className={styles.error} role="alert">
                 <p className="bc-type-auth-heading-card">{error.title}</p>
-                <p className="bc-type-auth-body-default">{error.description}</p>
+                <p
+                  className={
+                    density === "mobile"
+                      ? "bc-type-auth-body-mobile"
+                      : "bc-type-auth-body-default"
+                  }
+                >
+                  {error.description}
+                </p>
               </div>
             )}
           </form>
