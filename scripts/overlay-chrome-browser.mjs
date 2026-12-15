@@ -97,6 +97,19 @@ async function geometry(locator) {
   });
 }
 
+async function captureExact(locator, name, width, height) {
+  const png = await locator.screenshot({
+    path: resolve(artifacts, name),
+    scale: "css",
+    animations: "disabled",
+  });
+  assert.deepEqual(
+    [png.readUInt32BE(16), png.readUInt32BE(20)],
+    [width, height],
+    name + ": screenshot dimensions",
+  );
+}
+
 async function readEvents(page) {
   const text = await page.getByTestId("chrome-events").textContent();
   return JSON.parse(text);
@@ -162,22 +175,20 @@ test("localized overlay chrome: source geometry, interaction and accessibility",
                 const prefix = language + "-" + theme + "-" + density + "-";
                 for (const variant of ["default", "no-close"]) {
                   const name = density + "-header-" + variant;
-                  await page.getByTestId(name).screenshot({
-                    path: resolve(
-                      artifacts,
-                      prefix + "header-" + variant + ".png",
-                    ),
-                  });
+                  await captureExact(
+                    page.getByTestId(name),
+                    prefix + "header-" + variant + ".png",
+                    mobile ? 326 : 448,
+                    48,
+                  );
                 }
                 for (const state of states) {
-                  await page
-                    .getByTestId(density + "-footer-" + state)
-                    .screenshot({
-                      path: resolve(
-                        artifacts,
-                        prefix + "footer-" + state + ".png",
-                      ),
-                    });
+                  await captureExact(
+                    page.getByTestId(density + "-footer-" + state),
+                    prefix + "footer-" + state + ".png",
+                    mobile ? 326 : 448,
+                    mobile && state !== "single" ? 104 : buttonSize,
+                  );
                 }
               }
               await close.click();
