@@ -28,6 +28,7 @@
     "test:data-display:browser": "node --test scripts/data-display-browser.mjs",
     "test:overlay:document-state": "node --test scripts/overlay-document-state-browser.mjs",
     "test:overlay:modal": "node --test scripts/overlay-modal-browser.mjs",
+    "test:overlay:react": "node --test scripts/overlay-react-browser.mjs",
     "tokens:generate": "node packages/design-tokens/generate.mjs",
     "tokens:check": "node packages/design-tokens/generate.mjs --check",
     "test:tokens": "pnpm tokens:check && node --test packages/design-tokens/test.mjs",
