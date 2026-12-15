@@ -15,8 +15,7 @@ import {
 import styles from "./overlay-foundation.module.css";
 
 type AccessibleName =
-  | { label: string; labelledBy?: never }
-  | { label?: never; labelledBy: string };
+  { label: string; labelledBy?: never } | { label?: never; labelledBy: string };
 
 type SurfaceOptions = {
   onOpenChange: (open: false, reason: ModalDismissReason) => void;
