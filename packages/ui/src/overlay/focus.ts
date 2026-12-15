@@ -23,6 +23,10 @@ export function tryFocus(
   document: Document,
 ): boolean {
   if (!element || element.ownerDocument !== document) return false;
+  // The default document focus is not an actual restore target.
+  if (element.matches("body, html") && !element.hasAttribute("tabindex")) {
+    return false;
+  }
   if (!isAvailable(element)) return false;
   element.focus({ preventScroll: true });
   return document.activeElement === element;
