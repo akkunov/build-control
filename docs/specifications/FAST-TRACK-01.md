@@ -9,7 +9,7 @@
 | A | Dialog 16, Confirmation 8, Alert Dialog 16 | 40 | ACCEPTED_WITH_DEVIATIONS |
 | B | Drawer 16, Bottom Sheet 12, Popover 12 | 40 | ACCEPTED_WITH_DEVIATIONS |
 | C | Feedback Message 16, Toast 20, Alert 16, Inline Feedback 16 | 68 | ACCEPTED_WITH_DEVIATIONS |
-| D | Skeleton 16, Error State regression 16, Loading reuse 8, Empty State reuse 8 | 48 | IN_PROGRESS — source-grounded Skeleton and regression fixture |
+| D | Skeleton 16, Error State regression 16, Loading reuse 8, Empty State reuse 8 | 48 | LOCAL_RUNTIME_PASS_VISUAL_REVIEWED_CI_PENDING |
 | E | Backdrop 8, consolidated DEV-02.4 audit and DEV-02.5 DS release | 8 + release gate | TODO |
 
 Header/Footer 24 previously accepted with deviations, retained separately. Scope accounting: 24 + 40 + 40 + 68 + 16 + 8 = 196 NEW; 16 regression + 16 reuse = 228 total in scope. Four finance variants excluded; 236 deferred. Backdrop runtime foundation accepted, remaining source calibration included in E. Eight Menu Item references only as internal Popover composition, no expansion of public scope.
@@ -49,3 +49,7 @@ Package C source follow-up: original DS09 ZIPs verified 100/100 PNG, 68 active C
 ## Package D authorization and checkpoint
 
 15.12.2026. Package C explicitly accepted after CI #290/#291 success. Package D authorized; 48 roots mapped, 32 raw DS09 PNG reverified, 16 reuse IDs matched against DEV-02.3 accepted map and preserved reference entries. Skeleton four compositions and targeted fixture for existing Error/Loading/Empty states published. Full runtime/visual gate pending, no Package E authorization yet. [DEV-02.4.5](DEV-02.4.5.md). All prior production verification requirements retained. No merge.
+
+## Package D local QA checkpoint
+
+15.12.2026. Local Windows at 58898439f72c4f82a737406fbaaec7db6c05291a: Prisma 7.8.0 generation, Prettier, full typecheck PASS; System States 17/17 PASS, 192 state/configuration combinations, zero failed/skipped/cancelled. ZIP 96/96 PNG decoded, SHA-256 and commit.txt exact. 32 direct KY raster comparisons, 16 historical source PNG visually reviewed with current geometry compared to saved source dimensions; 48 RU reviewed. 48/48 KY widths exact, all heights +1px; 32/32 direct pairs not pixel-identical, reused pixel metric NOT_RUN. RU differs from KY in four inline Loading widths (-22px) and two mobile Network heights (-20px), language-driven. #296 in_progress (42/50 successful steps; active: Test Feedback variants and controlled announcements; failed: none); #297 in_progress (36/50 successful steps; active: Test Confirmation and Alert Dialog lifecycle and accessibility; failed: none). LOCAL_RUNTIME_PASS_VISUAL_REVIEWED_CI_PENDING; no owner acceptance. See [QA report](../reviews/DEV-02.4.5-package-d-qa.md). Prior production gates retained. No Package E before full CI and explicit owner approval.
