@@ -6,7 +6,7 @@
 
 | Package | Scope | Variants | Status |
 | --- | --- | ---: | --- |
-| A | Dialog 16, Confirmation 8, Alert Dialog 16 | 40 | IN_PROGRESS |
+| A | Dialog 16, Confirmation 8, Alert Dialog 16 | 40 | READY_FOR_OWNER_REVIEW_WITH_DEVIATIONS |
 | B | Drawer 16, Bottom Sheet 12, Popover 12 | 40 | TODO |
 | C | Feedback Message 16, Toast 20, Alert 16, Inline Feedback 16 | 68 | TODO |
 | D | Skeleton 16, Error State regression 16, Loading reuse 8, Empty State reuse 8 | 48 | TODO |
