@@ -204,3 +204,8 @@ Evidence ZIP SHA-256:
 Previous evidence and historical results are preserved.
 Visual acceptance remains pending owner approval.
 
+## Утверждение 8 вариантов Mobile Record
+
+15.12.2026 владелец явно утвердил все 8 вариантов Mobile Record, остаточные визуальные отклонения и результаты независимого аудита HOTFIX Evidence. Решение: **ACCEPTED_DEVIATION** для `8:12714`, `8:12747`, `8:12759`, `8:12792`, `8:12824`, `8:12857`, `8:12869`, `8:12902` (Work 4, Material 4; Desktop/Mobile, Light/Dark). Вместе с 128 ранее утверждёнными вариантами — **136/196 ACTIVE**, осталось 60. Это не VISUAL_PASS; исходные Figma и классификация измерителя DEVIATION_PENDING_OWNER сохраняются. Финальные данные только для этих 8 ID: [измерения](assets/DEV-02.3-visual/calibration/mobile-record-hotfix/measurements.json), [captures](assets/DEV-02.3-visual/calibration/mobile-record-hotfix/captures.json). Предыдущий прогон mobile-record-refinement сохранён. SHA-256 ZIP подтверждён: `9ED7B7861AECDEB1478BBE1F0353CE50AACA81AACCB34B7650F102D5F39F9734`; 26 файлов, CRC без ошибок, 24 PNG декодируются.
+
+Удалённый Foundation CI на `a0951770b6f0be57803d85ce96a6b46b638fecc2`: [push #78](https://github.com/akkunov/build-control/actions/runs/49459488273) и [PR #79](https://github.com/akkunov/build-control/actions/runs/49459494984) — success. Локальные исторические BLOCKED_ENV/NOT_RUN не изменяются; Gitleaks и PostgreSQL integration прошли в CI. DEV-02.3 остаётся IN_REVIEW; AT-48 NOT_RUN_APP; manual screen reader NOT_RUN; финансы PAUSED. Merge PR №10 не разрешён. WAVE-01 не запущена: PARALLEL-04 runtime validation и подтверждение baseline обязательны.
