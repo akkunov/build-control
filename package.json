@@ -26,6 +26,7 @@
     "data-display:generate": "node scripts/generate-data-display-map.mjs",
     "test:data-display": "node scripts/generate-data-display-map.mjs --check && node --test scripts/data-display.test.mjs",
     "test:data-display:browser": "node --test scripts/data-display-browser.mjs",
+    "test:overlay:document-state": "node --test scripts/overlay-document-state-browser.mjs",
     "tokens:generate": "node packages/design-tokens/generate.mjs",
     "tokens:check": "node packages/design-tokens/generate.mjs --check",
     "test:tokens": "pnpm tokens:check && node --test packages/design-tokens/test.mjs",
