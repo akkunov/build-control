@@ -15,6 +15,7 @@ const moduleUrl =
 test("document stack and nested scroll lock in Chromium", async () => {
   const browser = await chromium.launch({
     channel: process.env.BC_BROWSER_CHANNEL,
+    executablePath: process.env.BC_BROWSER_EXECUTABLE_PATH,
   });
   try {
     const page = await browser.newPage({
@@ -50,8 +51,7 @@ test("document stack and nested scroll lock in Chromium", async () => {
       releaseA();
       releaseB();
       releaseC();
-      results.cleanup =
-        !isTopOverlay(document, b) && !isTopOverlay(other, c);
+      results.cleanup = !isTopOverlay(document, b) && !isTopOverlay(other, c);
       const remount = registerOverlay(document, a);
       results.remount = isTopOverlay(document, a);
       remount();
