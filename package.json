@@ -38,6 +38,7 @@
     "test:figma-export": "tsc -p tools/figma-export && node --test tools/figma-export/test.mjs && node tools/figma-export/package.mjs --check",
     "build:figma-export": "tsc -p tools/figma-export && node tools/figma-export/package.mjs",
     "build": "turbo run build",
+    "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "pnpm --filter @build-control/api db:generate",
     "db:migrate:deploy": "pnpm --filter @build-control/api db:migrate:deploy",
