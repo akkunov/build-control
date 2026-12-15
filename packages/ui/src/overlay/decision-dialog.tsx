@@ -3,10 +3,7 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { bodyType, type Density } from "../controls/field";
 import { Icon } from "../icon";
-import {
-  icon_circle_check,
-  icon_info,
-} from "../icons.generated";
+import { icon_circle_check, icon_info } from "../icons.generated";
 import { OverlayFooter, OverlayHeader } from "./overlay-chrome";
 import { OverlaySurface, type OverlaySurfaceProps } from "./overlay-foundation";
 import styles from "./decision-dialog.module.css";
