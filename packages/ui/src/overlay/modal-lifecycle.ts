@@ -22,7 +22,8 @@ type ModalOptions = {
 type CloseDescendant = () => (() => void) | undefined;
 const owners = new WeakSet<HTMLDialogElement>();
 const closing = new WeakSet<HTMLDialogElement>();
-const active = new WeakMap<Document, Map<HTMLDialogElement, CloseDescendant>>();
+type ModalMap = Map<HTMLDialogElement, CloseDescendant>;
+const active = new WeakMap<Document, ModalMap>();
 
 type Session = {
   trigger: HTMLElement | null;
