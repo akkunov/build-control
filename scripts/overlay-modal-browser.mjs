@@ -282,3 +282,28 @@ test("closing an ancestor releases nested modal resources", async () => {
     await page.evaluate(() => window.fixture.b.dispose());
   });
 });
+
+test("initial modal without a trigger restores explicit fallback", async () => {
+  await useBrowser(async (browser) => {
+    const page = await setup(browser);
+    const acceptedBody = await page.evaluate(async (url) => {
+      const f = window.fixture;
+      f.a.setOpen(false);
+      document.getElementById("trigger").blur();
+      if (document.activeElement !== document.body) {
+        throw new Error("Expected initial document focus");
+      }
+      const { tryFocus } = await import(url);
+      const accepted = tryFocus(document.body, document);
+      f.a.setOpen(true);
+      f.b.setOpen(true);
+      f.a.setOpen(false);
+      return accepted;
+    }, focusUrl);
+    assert.equal(acceptedBody, false);
+    assert.deepEqual(await opened(page), [false, false]);
+    assert.equal(await overflow(page), "");
+    assert.equal(await active(page), "fallback");
+    assert.deepEqual(await requests(page), [["inner", false, "programmatic"]]);
+  });
+});
