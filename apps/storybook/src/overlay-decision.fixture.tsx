@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { getTranslator, type Key } from "@build-control/i18n/messages";
-import { Input, type Density } from "@build-control/ui";
+import { Badge, type Density } from "@build-control/ui";
+import { Field } from "../../../packages/ui/src/controls/field";
 import {
   AlertDialog,
   Confirmation,
@@ -9,6 +10,7 @@ import "@build-control/design-tokens/tokens.css";
 import "@build-control/design-tokens/typography.css";
 import "@build-control/design-tokens/fonts.css";
 import "@build-control/ui/foundation.css";
+import styles from "./overlay-decision-fixture.module.css";
 
 const variants = [
   "approve",
@@ -31,6 +33,7 @@ const keys = {
 
 async function labels(language: "ru" | "ky") {
   const t = await getTranslator(language, "overlay");
+  const data = await getTranslator(language, "dataDisplay");
   const examples = await Promise.all(
     variants.map(async (variant) => {
       const [title, description, action] = keys[variant];
@@ -45,10 +48,14 @@ async function labels(language: "ru" | "ky") {
   return {
     examples,
     cancel: await t("cancel"),
+    close: await t("close"),
     pending: await t("loading"),
     reason: await t("reason"),
     details: await t("detailsExample"),
-    responsible: await t("responsibleExample"),
+    workDetails: await t("decisionWorkDetails"),
+    workVolume: await t("decisionWorkVolume"),
+    reasonPlaceholder: await t("reasonPlaceholder"),
+    notStarted: await data("notStarted"),
     error: await t("alertErrorDescription"),
   };
 }
@@ -70,6 +77,7 @@ export default function DecisionFixture({
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<"ready" | "pending" | "error">("ready");
   const [reason, setReason] = useState("");
+  const reasonId = useId();
   const [actions, setActions] = useState(0);
   const [ready, setReady] = useState(false);
   const example = text.examples.find((item) => item.variant === variant);
@@ -137,21 +145,43 @@ export default function DecisionFixture({
         {actions}
       </span>
       {variant === "approve" || variant === "reject" ? (
-        <Confirmation {...common} variant={variant} cancelLabel={text.cancel}>
-          <p className="bc-type-auth-body-emphasis" style={{ margin: 0 }}>
-            {text.details}
-          </p>
-          <p className="bc-type-auth-caption" style={{ margin: 0 }}>
-            {text.responsible}
-          </p>
+        <Confirmation
+          {...common}
+          variant={variant}
+          cancelLabel={text.cancel}
+          closeLabel={text.close}
+        >
+          <div className={styles.summary}>
+            <p className="bc-type-auth-caption">{text.workDetails}</p>
+            <p className="bc-type-auth-number-balance">{text.workVolume}</p>
+            <div>
+              <Badge variant="neutral">{text.notStarted}</Badge>
+            </div>
+          </div>
           {variant === "reject" && (
-            <Input
+            <Field
+              id={reasonId}
               density={density}
               label={text.reason}
               required
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-            />
+              helperText={reason.length + " / 500"}
+            >
+              <textarea
+                id={reasonId}
+                className={[
+                  density === "mobile"
+                    ? "bc-type-auth-body-mobile"
+                    : "bc-type-auth-body-default",
+                  styles.comment,
+                ].join(" ")}
+                aria-describedby={reasonId + "-help"}
+                placeholder={text.reasonPlaceholder}
+                required
+                maxLength={500}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+              />
+            </Field>
           )}
         </Confirmation>
       ) : variant === "destructive" ? (

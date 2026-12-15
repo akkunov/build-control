@@ -174,6 +174,14 @@ test(
                       return document.documentElement.scrollWidth <= innerWidth;
                     }),
                   );
+                  if (state !== "details") {
+                    for (const role of ["textbox", "combobox"]) {
+                      const field = await modal.getByRole(role).boundingBox();
+                      assert.ok(field);
+                      // Field border is outside the native input/select.
+                      assert.equal(field.width, box.width - 34);
+                    }
+                  }
                   assert.deepEqual(await axeViolations(page), []);
                   if (width === 1440) {
                     const filename = [language, theme, density, state].join(

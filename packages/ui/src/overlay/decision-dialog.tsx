@@ -1,13 +1,11 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
-import type { Density } from "../controls/field";
+import { bodyType, type Density } from "../controls/field";
 import { Icon } from "../icon";
 import {
   icon_circle_check,
-  icon_circle_x,
   icon_info,
-  icon_triangle_alert,
 } from "../icons.generated";
 import { OverlayFooter, OverlayHeader } from "./overlay-chrome";
 import { OverlaySurface, type OverlaySurfaceProps } from "./overlay-foundation";
@@ -30,6 +28,7 @@ type Common = Status & {
 export type ConfirmationProps = Common & {
   variant: "approve" | "reject";
   cancelLabel: string;
+  closeLabel: string;
   children: ReactNode;
 };
 
@@ -45,11 +44,11 @@ type DecisionProps =
 
 const icons = {
   approve: icon_circle_check,
-  reject: icon_circle_x,
+  reject: icon_circle_check,
   info: icon_info,
-  warning: icon_triangle_alert,
-  destructive: icon_triangle_alert,
-  error: icon_circle_x,
+  warning: icon_info,
+  destructive: icon_info,
+  error: icon_info,
 } as const;
 
 function DecisionSurface(props: DecisionProps) {
@@ -102,18 +101,34 @@ function DecisionSurface(props: DecisionProps) {
         data-decision-status={props.status}
         tabIndex={-1}
       >
-        <div className={styles.heading}>
-          <span className={styles.symbol} data-tone={props.variant}>
-            <Icon decorative icon={icons[props.variant]} size={24} />
-          </span>
+        {props.family === "confirmation" && (
           <OverlayHeader
             title={props.title}
             titleId={titleId}
-            description={props.description}
-            descriptionId={descriptionId}
+            density={density}
+            close={{
+              label: props.closeLabel,
+              onClose: close,
+              disabled: pending,
+            }}
+          />
+        )}
+        <span className={styles.symbol} data-tone={props.variant}>
+          <Icon decorative icon={icons[props.variant]} size={24} />
+        </span>
+        {props.family === "alert" && (
+          <OverlayHeader
+            title={props.title}
+            titleId={titleId}
             density={density}
           />
-        </div>
+        )}
+        <p
+          id={descriptionId}
+          className={[bodyType[density], styles.description].join(" ")}
+        >
+          {props.description}
+        </p>
         {props.family === "confirmation" && (
           <form
             id={formId}
@@ -132,6 +147,9 @@ function DecisionSurface(props: DecisionProps) {
           <p className={styles.error} role="alert">
             {props.errorMessage}
           </p>
+        )}
+        {isConfirmation && (
+          <div className={styles.divider} aria-hidden="true" />
         )}
         <OverlayFooter
           density={density}

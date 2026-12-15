@@ -189,6 +189,20 @@ test(
                     ),
                   );
                   assert.ok(await modal.getAttribute("aria-describedby"));
+                  if (confirmation) {
+                    assert.ok(
+                      await modal
+                        .getByRole("button", { name: text.close })
+                        .isEnabled(),
+                    );
+                  }
+                  if (variant === "reject") {
+                    assert.equal(await modal.locator("textarea").count(), 1);
+                    assert.equal(
+                      await modal.locator("textarea").getAttribute("maxlength"),
+                      "500",
+                    );
+                  }
                   const box = await layout.boundingBox();
                   assert.ok(box);
                   const sourceWidth =
@@ -206,6 +220,10 @@ test(
                       "-",
                     );
                     await page.mouse.move(0, 0);
+                    await page.evaluate(() => {
+                      if (document.activeElement instanceof HTMLElement)
+                        document.activeElement.blur();
+                    });
                     await layout.screenshot({
                       path: resolve(artifacts, filename + ".png"),
                       scale: "css",
@@ -238,6 +256,12 @@ test(
                     assert.ok(
                       await modal
                         .getByRole("button", { name: text.cancel })
+                        .isDisabled(),
+                    );
+                  if (confirmation)
+                    assert.ok(
+                      await modal
+                        .getByRole("button", { name: text.close })
                         .isDisabled(),
                     );
                   if (variant === "reject")

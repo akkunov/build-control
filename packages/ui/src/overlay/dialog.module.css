@@ -26,6 +26,10 @@
   border: 0;
 }
 
+.fields {
+  --control-field-max-inline-size: 100%;
+}
+
 .divider {
   block-size: 1px;
   background: var(--bc-border-subtle);
