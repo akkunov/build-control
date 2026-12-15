@@ -44,7 +44,7 @@ jobs:
       - name: Check formatting
         run: |
           if ! pnpm format:check; then
-            for file in packages/ui/src/overlay/*.ts packages/ui/src/overlay/*.tsx packages/ui/src/overlay/*.css scripts/overlay-*.mjs apps/storybook/src/overlay-foundation.fixture.tsx; do
+            for file in packages/ui/src/overlay/*.ts packages/ui/src/overlay/*.tsx packages/ui/src/overlay/*.css scripts/overlay-*.mjs apps/storybook/src/overlay-*.fixture.tsx; do
               [ -f "$file" ] || continue
               pnpm exec prettier "$file" | diff -u "$file" - || true
             done
@@ -98,3 +98,7 @@ jobs:
         run: xvfb-run -a pnpm test:overlay:scroll-gutter
       - name: Test Overlay React hydration, StrictMode, scrim and accessibility
         run: pnpm test:overlay:react
+      - name: Test Overlay Header and Footer geometry and accessibility
+        env:
+          BC_OVERLAY_CHROME_ARTIFACTS: ${{ runner.temp }}/dev-02-4-chrome
+        run: pnpm test:overlay:chrome
