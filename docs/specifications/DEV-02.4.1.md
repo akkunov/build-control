@@ -29,4 +29,4 @@
 
 ## Состояние
 
-Архитектурный контракт подготовлен, runtime feasibility spike и React реализация NOT_STARTED. Предложенные имена API, native-first и пять viewport — технические решения для проверки, не утверждение готовности. Source Preflight: отдельный отчёт REV-01; raw архивы пока не опубликованы в GitHub. 
+Архитектурный контракт подготовлен; native feasibility spike completed with limitations, document stack и scroll lock реализованы и локально проверены. React lifecycle, focus/dismissal, host и Backdrop NOT_STARTED. [Checkpoint](../reviews/DEV-02.4.1.md). Предложенные имена API, native-first и пять viewport — технические решения для проверки, не утверждение готовности. Source Preflight: отдельный отчёт REV-01; raw архивы пока не опубликованы в GitHub. 
