@@ -8,8 +8,8 @@
 | --- | --- | ---: | --- |
 | A | Dialog 16, Confirmation 8, Alert Dialog 16 | 40 | ACCEPTED_WITH_DEVIATIONS |
 | B | Drawer 16, Bottom Sheet 12, Popover 12 | 40 | ACCEPTED_WITH_DEVIATIONS |
-| C | Feedback Message 16, Toast 20, Alert 16, Inline Feedback 16 | 68 | LOCAL_RUNTIME_PASS_VISUAL_REVIEWED_CI_PENDING |
-| D | Skeleton 16, Error State regression 16, Loading reuse 8, Empty State reuse 8 | 48 | TODO |
+| C | Feedback Message 16, Toast 20, Alert 16, Inline Feedback 16 | 68 | ACCEPTED_WITH_DEVIATIONS |
+| D | Skeleton 16, Error State regression 16, Loading reuse 8, Empty State reuse 8 | 48 | IN_PROGRESS — source-grounded Skeleton and regression fixture |
 | E | Backdrop 8, consolidated DEV-02.4 audit and DEV-02.5 DS release | 8 + release gate | TODO |
 
 Header/Footer 24 previously accepted with deviations, retained separately. Scope accounting: 24 + 40 + 40 + 68 + 16 + 8 = 196 NEW; 16 regression + 16 reuse = 228 total in scope. Four finance variants excluded; 236 deferred. Backdrop runtime foundation accepted, remaining source calibration included in E. Eight Menu Item references only as internal Popover composition, no expansion of public scope.
@@ -45,3 +45,7 @@ Package C source follow-up: original DS09 ZIPs verified 100/100 PNG, 68 active C
 ## Package C local QA checkpoint
 
 15.12.2026. Local Windows at 36278c9816a105ddb989a9c7ea03fca65735e8c9: Prisma 7.8.0 generation, Prettier and full typecheck PASS; Feedback browser 17/17, 0 failures/skips, 272 state/configuration combinations. ZIP 136/136 PNG decoded, exact commit and SHA-256. 68 KY pairs and 68 RU captures reviewed; 68/68 widths exact, all heights +1px, 68/68 RU sizes equal KY, 0 exact geometry/pixels. #290 success (48/48 success steps; active: none; failed: none); #291 in_progress (39/47 success steps; active: Test Drawer Bottom Sheet and Popover lifecycle and accessibility; failed: none). LOCAL_RUNTIME_PASS_VISUAL_REVIEWED_CI_PENDING, no owner acceptance. See [QA report](../reviews/DEV-02.4.4-package-c-qa.md). Mandatory full CI and owner gate before Package D; date localization gate unchanged.
+
+## Package D authorization and checkpoint
+
+15.12.2026. Package C explicitly accepted after CI #290/#291 success. Package D authorized; 48 roots mapped, 32 raw DS09 PNG reverified, 16 reuse IDs matched against DEV-02.3 accepted map and preserved reference entries. Skeleton four compositions and targeted fixture for existing Error/Loading/Empty states published. Full runtime/visual gate pending, no Package E authorization yet. [DEV-02.4.5](DEV-02.4.5.md). All prior production verification requirements retained. No merge.
