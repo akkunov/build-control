@@ -10,7 +10,10 @@ import {
   icon_pencil,
   icon_trash_2,
 } from "../../../packages/ui/src/icons.generated";
-import { BottomSheet, Drawer } from "../../../packages/ui/src/overlay/edge-panel";
+import {
+  BottomSheet,
+  Drawer,
+} from "../../../packages/ui/src/overlay/edge-panel";
 import { OverlayActionList } from "../../../packages/ui/src/overlay/overlay-action-list";
 import { Popover } from "../../../packages/ui/src/overlay/popover";
 import "@build-control/design-tokens/tokens.css";
@@ -120,7 +123,11 @@ export default function AdvancedOverlayFixture({
     else if (variant === "sheet-form") setPending(true);
     else setOpen(false);
   };
-  const common = { open, density, onOpenChange: (next: false) => setOpen(next) };
+  const common = {
+    open,
+    density,
+    onOpenChange: (next: false) => setOpen(next),
+  };
   const modal = { ...common, closeLabel: text.close };
   const drawer = {
     ...modal,
@@ -175,7 +182,12 @@ export default function AdvancedOverlayFixture({
   );
   const sheetActions = [
     { id: "edit", label: text.edit, icon: icon_pencil, onSelect: act },
-    { id: "download", label: text.download, icon: icon_download, onSelect: act },
+    {
+      id: "download",
+      label: text.download,
+      icon: icon_download,
+      onSelect: act,
+    },
     {
       id: "remove",
       label: text.remove,
@@ -186,7 +198,12 @@ export default function AdvancedOverlayFixture({
   ];
   const popActions = [
     { id: "copy", label: text.copy, icon: icon_copy, onSelect: act },
-    { id: "download", label: text.download, icon: icon_download, onSelect: act },
+    {
+      id: "download",
+      label: text.download,
+      icon: icon_download,
+      onSelect: act,
+    },
   ];
   const titles: Record<Variant, string> = {
     "drawer-details": text.title,
@@ -368,7 +385,9 @@ export default function AdvancedOverlayFixture({
               data-testid={"open-" + item}
               aria-haspopup={item.startsWith("popover") ? "dialog" : undefined}
               aria-expanded={
-                item.startsWith("popover") ? open && item === variant : undefined
+                item.startsWith("popover")
+                  ? open && item === variant
+                  : undefined
               }
               aria-controls={
                 item.startsWith("popover") && open && item === variant

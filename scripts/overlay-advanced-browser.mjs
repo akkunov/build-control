@@ -428,7 +428,9 @@ test("Popover nested in Drawer: upper-layer Escape and ancestor cleanup", async 
     assert.equal(await locked(page), "");
     const outerTrigger = page.getByTestId("open-drawer-details");
     assert.ok(
-      await outerTrigger.evaluate((element) => element === document.activeElement),
+      await outerTrigger.evaluate(
+        (element) => element === document.activeElement,
+      ),
     );
     await outerTrigger.click();
     await modal.waitFor();
