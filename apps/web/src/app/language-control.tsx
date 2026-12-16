@@ -33,7 +33,7 @@ export function LanguageControl({
   return (
     <div>
       <label>
-        {label}{" "}
+        <span>{label}</span>{" "}
         <select
           value={language}
           disabled={pending}

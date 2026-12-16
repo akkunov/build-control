@@ -23,7 +23,7 @@ export function ThemeControl({
 
   return (
     <label>
-      {label}{" "}
+      <span>{label}</span>{" "}
       <select
         name={themePreferenceCookie}
         value={preference}

@@ -99,6 +99,7 @@ test("four shells in 96 configurations", async () => {
             });
             assert.equal(geometry.sidebar.width, mobile ? 0 : 224);
             assert.ok(geometry.header.height >= (mobile ? 82 : 64));
+            if (width === 390) assert.equal(geometry.header.height, 82);
             if (mobile) {
               assert.ok(geometry.bottom.height >= 70);
               assert.equal(geometry.bottom.y + geometry.bottom.height, height);
