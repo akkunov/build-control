@@ -12,10 +12,7 @@ import {
   icon_search,
   icon_wifi_off,
 } from "../../../packages/ui/src/icons.generated";
-import {
-  Skeleton,
-  type SkeletonVariant,
-} from "../../../packages/ui/src/overlay/skeleton";
+import { Skeleton, type SkeletonVariant } from "@build-control/ui/overlay";
 import "@build-control/design-tokens/tokens.css";
 import "@build-control/design-tokens/typography.css";
 import "@build-control/design-tokens/fonts.css";

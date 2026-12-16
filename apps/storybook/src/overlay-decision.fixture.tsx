@@ -2,10 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { getTranslator, type Key } from "@build-control/i18n/messages";
 import { Badge, type Density } from "@build-control/ui";
 import { Field } from "../../../packages/ui/src/controls/field";
-import {
-  AlertDialog,
-  Confirmation,
-} from "../../../packages/ui/src/overlay/decision-dialog";
+import { AlertDialog, Confirmation } from "@build-control/ui/overlay";
 import "@build-control/design-tokens/tokens.css";
 import "@build-control/design-tokens/typography.css";
 import "@build-control/design-tokens/fonts.css";

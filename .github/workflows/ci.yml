@@ -76,6 +76,8 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm test:i18n:browser
+      - name: Verify static Overlay stories in Chromium
+        run: pnpm test:overlay:storybook
       - name: Test theme, typography and icons in Chromium
         env:
           BC_DESIGN_ARTIFACTS: ${{ runner.temp }}/dev-02-1-screenshots

@@ -10,7 +10,7 @@ import {
   type FeedbackAnnouncement,
   type FeedbackTone,
   type ToastTone,
-} from "../../../packages/ui/src/overlay/feedback";
+} from "@build-control/ui/overlay";
 import "@build-control/design-tokens/tokens.css";
 import "@build-control/design-tokens/typography.css";
 import "@build-control/design-tokens/fonts.css";

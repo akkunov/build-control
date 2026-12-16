@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getTranslator } from "@build-control/i18n/messages";
 import { Badge, Input, Select, type Density } from "@build-control/ui";
-import {
-  Dialog,
-  type DialogProps,
-} from "../../../packages/ui/src/overlay/dialog";
+import { Dialog, type DialogProps } from "@build-control/ui/overlay";
 import "@build-control/design-tokens/tokens.css";
 import "@build-control/design-tokens/typography.css";
 import "@build-control/design-tokens/fonts.css";

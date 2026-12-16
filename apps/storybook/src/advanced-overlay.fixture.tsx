@@ -10,12 +10,8 @@ import {
   icon_pencil,
   icon_trash_2,
 } from "../../../packages/ui/src/icons.generated";
-import {
-  BottomSheet,
-  Drawer,
-} from "../../../packages/ui/src/overlay/edge-panel";
+import { BottomSheet, Drawer, Popover } from "@build-control/ui/overlay";
 import { OverlayActionList } from "../../../packages/ui/src/overlay/overlay-action-list";
-import { Popover } from "../../../packages/ui/src/overlay/popover";
 import "@build-control/design-tokens/tokens.css";
 import "@build-control/design-tokens/typography.css";
 import "@build-control/design-tokens/fonts.css";
