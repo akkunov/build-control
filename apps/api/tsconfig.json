@@ -5,6 +5,9 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "types": ["node"],
+    "paths": {
+      "bun:sqlite": ["./src/types/unsupported-bun-sqlite.d.ts"]
+    },
     "skipLibCheck": false
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "prisma.config.ts"]

@@ -207,7 +207,7 @@
         "AT-48"
       ],
       "deliverable": "REV-01 Better Auth + NestJS + Prisma, IAM-linked login/logout/session/recovery, AUTH-01–04",
-      "gate": "Package A local PASS aebdcb6. B1 owner format/lint/generate, four migrations and repeat deploy PASS 0d9d29a; compile FAIL TS2379 and TS2307; runtime sessions NOT_RUN. RequestInit body correction; official dev-only Bun declaration candidate, owner lock/type compatibility pending, strict settings retained. B2 HTTP guards/redaction, shared throttling, recovery and advisory review pending. No merge.",
+      "gate": "Package A local PASS aebdcb6. B1 owner format/lint/generate and four migrations PASS 0d9d29a; compilation FAIL TS2379/TS2307; RequestInit corrected on 052218a. Global @types/bun preflight FAIL with four conflicts, rejected; optional Bun SQLite declaration isolated with type-only never mapping; strict Node compilation and frozen lock preserved, local QA NOT_RUN. No real sessions proven or endpoints mounted. B2 HTTP allowlist/redaction, shared throttling, advisory/recovery pending. No merge.",
       "status": "IN_PROGRESS"
     },
     {
