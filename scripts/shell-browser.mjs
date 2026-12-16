@@ -126,6 +126,17 @@ test("four shells in 96 configurations", async () => {
             assert.equal(geometry.sidebar.width, mobile ? 0 : 224);
             assert.ok(geometry.header.height >= (mobile ? 82 : 64));
             if (width === 390) assert.equal(geometry.header.height, 82);
+            if (width === 1440) {
+              assert.equal(geometry.header.height, 64);
+              assert.equal(geometry.header.width, 1216);
+              const control = search.locator("..");
+              const controlBox = await control.boundingBox();
+              assert.equal(controlBox.width, 320);
+              assert.equal(controlBox.height, 40);
+              const first = await menu.locator("a").first().boundingBox();
+              assert.equal(first.width, 198);
+              assert.equal(first.height, 36);
+            }
             if (mobile) {
               assert.ok(geometry.bottom.height >= 70);
               assert.equal(geometry.bottom.y + geometry.bottom.height, height);

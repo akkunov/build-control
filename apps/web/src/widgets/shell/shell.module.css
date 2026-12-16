@@ -23,8 +23,13 @@
   grid-area: sidebar;
   padding: var(--bc-space-16) var(--bc-space-12);
   background: var(--bc-surface-card);
-  border-inline-end: 1px solid var(--bc-border-default);
+  border: 1px solid var(--bc-border-default);
+  box-sizing: border-box;
   min-width: 0;
+}
+
+.shell[data-collapsed="true"] .sidebar {
+  padding-inline: 11px;
 }
 
 .brand {
@@ -50,7 +55,7 @@
 
 .brandText > span {
   color: var(--bc-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
 }
 
@@ -71,8 +76,8 @@
   width: 40px;
   height: 40px;
   flex: none;
-  border: 1px solid var(--bc-border-default);
-  background: transparent;
+  border: 1px solid var(--bc-control-field-border);
+  background: var(--bc-surface-card);
   color: inherit;
   cursor: pointer;
   border-radius: var(--bc-radius-8);
@@ -134,8 +139,9 @@
   display: flex;
   align-items: center;
   gap: var(--bc-space-12);
-  padding: var(--bc-space-8) var(--bc-layout-padding-desktop);
-  border-bottom: 1px solid var(--bc-border-default);
+  padding: var(--bc-space-8) var(--bc-space-24);
+  border: 1px solid var(--bc-border-default);
+  box-sizing: border-box;
   background: var(--bc-surface-card);
   min-width: 0;
 }
@@ -282,14 +288,20 @@
   }
 
   .sidebar nav {
-    gap: 0;
-    padding-top: var(--bc-space-4);
+    gap: var(--bc-space-8);
+    padding-top: var(--bc-space-8);
   }
 
   .sidebar .link {
     gap: var(--bc-space-8);
-    padding-inline: var(--bc-space-12);
+    min-height: 36px;
+    padding: var(--bc-space-8) var(--bc-space-12);
+    font-weight: 600;
     line-height: 20px;
+  }
+
+  .sidebar .link:not([aria-current="page"]) svg {
+    color: var(--bc-text-secondary);
   }
 
   .sidebar .link span {
@@ -297,6 +309,7 @@
   }
 
   .shell[data-collapsed="true"] .sidebar .link {
+    min-height: 48px;
     padding: 0;
   }
 
@@ -325,6 +338,10 @@
     gap: var(--bc-space-8);
   }
 
+  .header .headerAccount {
+    gap: var(--bc-space-12);
+  }
+
   .headerAccount > strong {
     font-size: 14px;
     font-weight: 400;
@@ -334,7 +351,7 @@
 
 .sidebarFooter {
   display: grid;
-  gap: var(--bc-space-4);
+  gap: var(--bc-space-8);
   margin-top: auto;
   padding-top: var(--bc-space-8);
   border-top: 1px solid var(--bc-border-default);
@@ -353,9 +370,9 @@
   display: flex;
   align-items: center;
   gap: var(--bc-space-8);
-  min-height: 44px;
+  min-height: 36px;
   width: 100%;
-  padding-inline: var(--bc-space-12);
+  padding: var(--bc-space-8) var(--bc-space-12);
   box-sizing: border-box;
   border: 0;
   border-radius: var(--bc-radius-8);
@@ -363,7 +380,13 @@
   color: var(--bc-text-primary);
   font: inherit;
   font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
   cursor: pointer;
+}
+
+.footerToggle svg {
+  color: var(--bc-text-secondary);
 }
 
 .footerToggle:hover {
@@ -386,6 +409,8 @@
   border-radius: 50%;
   background: var(--bc-surface-selected);
   color: var(--bc-action-link);
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
 }
 
@@ -440,6 +465,7 @@
 }
 
 .headerAccount strong {
+  color: var(--bc-text-secondary);
   font-size: 14px;
   line-height: 20px;
   font-weight: 400;
@@ -455,7 +481,7 @@
   width: 40px;
   height: 40px;
   flex: none;
-  border: 1px solid var(--bc-border-default);
+  border: 1px solid var(--bc-control-field-border);
   border-radius: var(--bc-radius-8);
   background: var(--bc-surface-card);
   color: var(--bc-text-primary);
@@ -518,13 +544,15 @@
   height: 40px;
   box-sizing: border-box;
   padding-inline: var(--bc-space-12);
-  border: 1px solid var(--bc-border-default);
+  border: 1px solid var(--bc-control-field-border);
   border-radius: var(--bc-radius-8);
+  background: var(--bc-surface-card);
   color: var(--bc-text-primary);
 }
 
-.search svg {
+.search > svg {
   flex: none;
+  color: var(--bc-text-secondary);
 }
 
 .search input {
@@ -532,6 +560,7 @@
   width: 100%;
   font: inherit;
   font-size: 14px;
+  line-height: 20px;
   border: 0;
   outline: none;
   color: inherit;
@@ -580,5 +609,12 @@
 
   .headerAccount > .avatar {
     display: none;
+  }
+}
+
+@media (min-width: 48rem) and (pointer: coarse) {
+  .sidebar .link,
+  .footerToggle {
+    min-height: 44px;
   }
 }

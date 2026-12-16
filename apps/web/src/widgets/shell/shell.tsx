@@ -155,7 +155,7 @@ export function ApplicationShell({
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
           <span className={styles.mark}>
-            <Icon icon={icon_building_2} size={20} decorative />
+            <Icon icon={icon_building_2} size={24} decorative />
           </span>
           <div className={styles.brandText}>
             <strong>{labels.brand}</strong>
