@@ -51,3 +51,7 @@ Allow only application endpoints POST /api/v1/auth/login, GET /api/v1/auth/sessi
 ## Package C1 local-only runtime
 
 Local activation is disabled by default. AUTH_LOCAL_ENABLED=1 is accepted only outside production, with API_HOST=127.0.0.1, canonical HTTPS origin localhost or 127.0.0.1, a dedicated foundation_auth PostgreSQL URL to the same loopback database, distinct password, and a random 64-hex secret. Reject query/hash options; verify database role identity and selected grants before mounting. This is not an HTTPS server; a separately reviewed same-origin TLS reverse proxy is required for genuine browser login. Do not expose port 4000 or use migration credentials. Existing DBs require explicit DBA role provisioning, never reset persistent volumes. No public provisioning/recovery or production activation. C2 UI must reuse DS tokens and RU/KY, with no fake sessions. Recovery delivery requires an approved channel and policies.
+
+## Package C2 login UI candidate
+
+Use /login with the existing DS and locale catalogs; HTTP preview never sends credentials or enables sign-in. Only HTTPS loopback is eligible for this phase; use relative same-origin fetch, no-store, reject redirects, no browser token storage, no client role claims. Confirm login by a fresh session read and show only the authenticated name and logout. No navigation to unsecured preview cabinets. Local test provisioning and reviewed same-origin TLS proxy are subsequent steps; real browser sign-in, sign-out and revocation, Figma/linguistic review, recovery/MFA and production gates remain open.
