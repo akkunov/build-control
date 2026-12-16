@@ -23,3 +23,8 @@ If Docker is unavailable, report the environment error; do not run migration on 
 
 ## Related DEV-03.2 final evidence
 Owner archive DEV-03.2-FINAL-Evidence.zip SHA-256 2c0c2404d419ad72c754b5a6a71245e9d5b766fd90266e37058749adb688be61, exact SHA `3e1df1923e5bf6e33e8b28acbd5ddd5fa4f9d76c`; verified all 7 log and 32 PNG hashes, 96 audit records, 32 axe zero violations/incomplete. Local scoped PASS, owner visual acceptance. Foundation CI #361/#362 FAIL with empty step list, cause unresolved. PR #14 remains draft, comment added recording evidence; previous archives retained. Do not claim full technical acceptance. Reconcile branch-specific docs when merge authorized.
+
+
+## Owner local QA — 16.12.2026
+
+On 1cefae25d53f96e9d4f04994c00c913ac115e051 owner reported pnpm install --frozen-lockfile PASS, lint PASS, Prisma 7.8.0 generation PASS, API typecheck PASS and API build PASS. Format FAIL: Prettier flagged apps/api/test/postgres.integration.ts only. PostgreSQL integration output not yet provided. Corrective candidate simplifies the count assertion formatting without changing its predicate, expected value or test coverage. Exact Prettier version unavailable in assistant environment; format rerun required on candidate. CI #364 FAIL with empty listed steps and log 404 BlobNotFound; no merge.

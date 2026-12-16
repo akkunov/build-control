@@ -114,12 +114,10 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     }),
     { code: "P2003" },
   );
-  assert.equal(
-    await owner.prisma.membershipRole.count({
-      where: { tenantId: orgB.id },
-    }),
-    0,
-  );
+  const roleCount = await owner.prisma.membershipRole.count({
+    where: { tenantId: orgB.id },
+  });
+  assert.equal(roleCount, 0);
 
   const identity = {
     issuer: "https://example.invalid/test",

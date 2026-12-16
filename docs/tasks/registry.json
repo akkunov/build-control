@@ -181,7 +181,7 @@
         "AT-02"
       ],
       "deliverable": "Organization/User/Membership, auth provider and session design",
-      "gate": "Owner approval provider pending; tenant composite FKs, additive migration implemented, real DB and CI NOT_RUN at publication",
+      "gate": "Owner approval provider pending; tenant composite FKs and additive migration implemented. Owner reports install, lint, Prisma generation, API typecheck/build PASS, format FAIL on 1cefae25; formatting correction awaiting rerun. Real DB NOT_RUN; CI #364 FAIL with empty steps.",
       "status": "IN_PROGRESS"
     },
     {
