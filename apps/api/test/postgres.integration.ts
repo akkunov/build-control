@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { test } from "node:test";
+import { hashPassword } from "better-auth/crypto";
+import {
+  createBetterAuth,
+  getAuthenticatedPrincipal,
+} from "../src/auth/better-auth.js";
 import { resolveIamPrincipal } from "../src/auth/iam-principal.js";
 import { createDatabase } from "../src/common/database.js";
 
@@ -8,7 +13,12 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
   const dbName = process.env.FOUNDATION_TEST_DATABASE;
   assert.match(dbName ?? "", /^foundation_test_[a-f0-9]{16}$/);
 
-  function testUrl(name: "MIGRATION_DATABASE_URL" | "DATABASE_URL") {
+  function testUrl(
+    name:
+      | "MIGRATION_DATABASE_URL"
+      | "DATABASE_URL"
+      | "FOUNDATION_TEST_AUTH_DATABASE_URL",
+  ) {
     const value = process.env[name];
     assert.ok(value, `${name} is required`);
     const url = new URL(value);
@@ -22,8 +32,12 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
   const options = { connectionTimeoutMillis: 5000 };
   const owner = createDatabase(testUrl("MIGRATION_DATABASE_URL"), options);
   const runtime = createDatabase(testUrl("DATABASE_URL"), options);
+  const authDatabase = createDatabase(
+    testUrl("FOUNDATION_TEST_AUTH_DATABASE_URL"),
+    options,
+  );
   t.after(async () => {
-    await Promise.all([owner.close(), runtime.close()]);
+    await Promise.all([owner.close(), runtime.close(), authDatabase.close()]);
   });
 
   t.diagnostic("stage: owner connection and migration inventory");
@@ -41,6 +55,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     { migration_name: "20261210000000_foundation_probe", finished: true },
     { migration_name: "20261216000000_iam_foundation", finished: true },
     { migration_name: "20261216020000_better_auth_foundation", finished: true },
+    { migration_name: "20261216030000_better_auth_runtime", finished: true },
   ]);
 
   t.diagnostic("stage: interactive transaction rollback");
@@ -236,4 +251,108 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     FROM (VALUES ('ba_user'), ('ba_account'), ('ba_session'), ('ba_verification')) AS tables(name)
   `;
   assert.deepEqual(authGrants, [{ allowed: false }]);
+
+  t.diagnostic("stage: dedicated auth role and real Better Auth sessions");
+  assert.deepEqual(
+    await authDatabase.prisma.$queryRaw`SELECT current_user AS role`,
+    [{ role: "foundation_auth" }],
+  );
+  const authPermissions = await authDatabase.prisma.$queryRaw`
+    SELECT
+      has_table_privilege(current_user, 'iam_user', 'UPDATE') AS iam_write,
+      has_table_privilege(current_user, 'ba_account', 'UPDATE') AS account_write,
+      has_table_privilege(current_user, 'ba_verification', 'SELECT') AS verification_read,
+      has_table_privilege(current_user, 'ba_session', 'INSERT') AS session_insert
+  `;
+  assert.deepEqual(authPermissions, [
+    {
+      iam_write: false,
+      account_write: false,
+      verification_read: false,
+      session_insert: true,
+    },
+  ]);
+  const password = randomBytes(24).toString("hex");
+  await owner.prisma.authAccount.create({
+    data: {
+      id: randomUUID(),
+      providerId: "credential",
+      accountId: user.id,
+      userId: user.id,
+      password: await hashPassword(password),
+    },
+  });
+  const origin = "https://build-control.invalid";
+  const auth = createBetterAuth(authDatabase.prisma, {
+    origin,
+    secret: randomBytes(32).toString("hex"),
+  });
+
+  const loginBody = { email: profile.email, password };
+  async function authRequest(
+    path: string,
+    method: "GET" | "POST",
+    body?: object,
+    cookie?: string,
+  ) {
+    const headers = new Headers({ origin });
+    if (body) headers.set("content-type", "application/json");
+    if (cookie) headers.set("cookie", cookie);
+    return auth.handler(
+      new Request(`${origin}/api/v1/auth/${path}`, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined,
+      }),
+    );
+  }
+
+  const denied = await authRequest("sign-in/email", "POST", loginBody);
+  assert.equal(denied.ok, false);
+  assert.equal(await owner.prisma.authSession.count(), 0);
+
+  await owner.prisma.membership.update({
+    where: { id: membershipA.id },
+    data: { isActive: true },
+  });
+  const login = await authRequest("sign-in/email", "POST", loginBody);
+  assert.equal(login.status, 200);
+  const cookiePrefix = "__Secure-build-control.session_token=";
+  const issuedCookie = login.headers
+    .getSetCookie()
+    .find((value) => value.startsWith(cookiePrefix));
+  assert.ok(issuedCookie, "expected secure session cookie");
+  assert.ok(/;\s*HttpOnly\b/i.test(issuedCookie));
+  assert.ok(/;\s*Secure\b/i.test(issuedCookie));
+  const cookie = issuedCookie.split(";")[0];
+  assert.ok(cookie);
+  const headers = new Headers({ cookie });
+  assert.equal(
+    (await getAuthenticatedPrincipal(auth, authDatabase.prisma, headers))?.id,
+    user.id,
+  );
+  assert.equal(await owner.prisma.authSession.count(), 1);
+
+  await owner.prisma.membership.update({
+    where: { id: membershipA.id },
+    data: { isActive: false },
+  });
+  assert.equal(
+    await getAuthenticatedPrincipal(auth, authDatabase.prisma, headers),
+    null,
+  );
+  const logout = await authRequest("sign-out", "POST", {}, cookie);
+  assert.equal(logout.status, 200);
+  assert.equal(await owner.prisma.authSession.count(), 0);
+  assert.equal(
+    await getAuthenticatedPrincipal(auth, authDatabase.prisma, headers),
+    null,
+  );
+  const signup = await authRequest("sign-up/email", "POST", {
+    name: "Blocked signup",
+    email: "new@example.invalid",
+    password,
+  });
+  assert.equal(signup.ok, false);
+  assert.equal(await owner.prisma.authUser.count(), 1);
 });

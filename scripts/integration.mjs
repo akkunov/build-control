@@ -15,6 +15,7 @@ const suffix = randomBytes(8).toString("hex");
 const database = `foundation_test_${suffix}`;
 const migrationPassword = randomBytes(24).toString("hex");
 const runtimePassword = randomBytes(24).toString("hex");
+const authPassword = randomBytes(24).toString("hex");
 const pgPort = await freeLoopbackPort();
 const apiPort = await freeLoopbackPort();
 const health = `http://127.0.0.1:${apiPort}/api/v1/health`;
@@ -27,8 +28,13 @@ const env = {
   POSTGRES_PORT: String(pgPort),
   POSTGRES_MIGRATION_PASSWORD: migrationPassword,
   POSTGRES_RUNTIME_PASSWORD: runtimePassword,
+  POSTGRES_AUTH_PASSWORD: authPassword,
   MIGRATION_DATABASE_URL: databaseUrl("foundation_migrate", migrationPassword),
   DATABASE_URL: databaseUrl("foundation_runtime", runtimePassword),
+  FOUNDATION_TEST_AUTH_DATABASE_URL: databaseUrl(
+    "foundation_auth",
+    authPassword,
+  ),
   FOUNDATION_TEST_DATABASE: database,
   API_HOST: "127.0.0.1",
   API_PORT: String(apiPort),

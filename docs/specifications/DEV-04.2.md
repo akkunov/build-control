@@ -39,3 +39,7 @@ DEV-04.3: independent RBAC/Scope enforcement, cross-tenant negative tests. Finan
 - https://www.better-auth.com/docs/authentication/email-password
 - https://www.better-auth.com/docs/concepts/security
 - https://github.com/better-auth/better-auth/security/advisories
+
+## Package B1 implementation decisions
+
+Use an independent foundation_auth role with read-only IAM/profile/account grants and session read/create/delete only. No verification, credential writes or IAM mutations. DBA must provision role before grants migration for pre-existing databases; fresh Compose init defaults to NOLOGIN if auth password absent. Never deploy test fixtures or use migration owner in runtime. Use fixed eight-hour session lifetime (candidate policy), native secure signed cookie with no cookie cache and application IAM check at issuance and use. B1 is isolated adapter/Fetch-handler QA; no public route or production user provisioning. B2 must enforce exact HTTP allowlist, redacted responses, trusted proxy/origin, persistent throttling and actual Nest HTTP QA before any exposure. Recovery and MFA remain separate gates.

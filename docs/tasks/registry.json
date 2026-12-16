@@ -207,7 +207,7 @@
         "AT-48"
       ],
       "deliverable": "REV-01 Better Auth + NestJS + Prisma, IAM-linked login/logout/session/recovery, AUTH-01–04",
-      "gate": "Package A owner-reported format/lint/generate/typecheck/build and migration deploy/redeploy PASS (HEAD not printed); integration FAIL pg connection timeout; diagnostic test-only 5s connection budget candidate. Better Auth 1.7.30 exact owner lock generated and supply-chain policies PASS as reported; frozen install/advisory check pending. Historical Keycloak PR #16 retained. Adapter/HTTP QA pending; deny-by-default, no signup, CSRF/throttle, token redaction, tenant/scope checks. No merge.",
+      "gate": "Package A owner local PASS on aebdcb6: frozen install, format, lint, generate, typecheck, build, PostgreSQL integration 1/1 plus health/cleanup. Prior timeout not reproduced. B1 candidate auth role + real adapter/session QA NOT_RUN. No mounted auth routes; B2 HTTP allowlist and token redaction, shared throttling, recovery, advisory review and tenant/scope checks pending. Historical Keycloak PR #16 retained; no merge.",
       "status": "IN_PROGRESS"
     },
     {
