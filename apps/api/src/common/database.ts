@@ -2,10 +2,13 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 import { PrismaClient } from "../generated/prisma/client.js";
 
-export function createDatabase(url: string) {
+export function createDatabase(
+  url: string,
+  { connectionTimeoutMillis = 1000 }: { connectionTimeoutMillis?: number } = {},
+) {
   const pool = new Pool({
     connectionString: url,
-    connectionTimeoutMillis: 1000,
+    connectionTimeoutMillis,
     query_timeout: 1000,
     statement_timeout: 1000,
     max: 5,

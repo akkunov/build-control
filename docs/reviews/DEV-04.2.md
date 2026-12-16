@@ -15,3 +15,9 @@ Package A candidate:
 Owner local gate: pnpm format:check; pnpm lint; pnpm db:generate; pnpm --filter @build-control/api typecheck; pnpm --filter @build-control/api build; pnpm test:integration. Record git SHA and complete outputs. Do not use existing production DB.
 
 Package B needs a real pnpm lock generated with exact candidate versions, reviewed supply-chain policies and advisory status before integration. No merge.
+
+## REV-01 Package A local attempt and lock checkpoint
+
+16.12.2026 owner Windows terminal log (Library libfile_9bd7d6bb76008191adc85f6a1e92682e; HEAD not printed in excerpt, migration inventory matches PR #17 Package A candidate aa67491): install, format, lint, Prisma generation, API typecheck and build PASS as reported. All three migrations applied; repeat deployment no-op PASS. Integration FAIL: pg-pool connection timeout, test 0/1, disposable Docker container/network/volume removed. Failure stage and root cause not yet established. Production connection/query/statement budgets unchanged; explicit 5s connection budget only for disposable integration pools, diagnostic labels added, no assertion removed and no retry. Owner generated Better Auth 1.7.30 and Prisma adapter 1.7.30 exact lock with pnpm 12.28.0; supply-chain policies PASS as reported. Manifest/lock patch applies to exact base blobs; frozen install and advisory review on new lock NOT_RUN. No actual Better Auth instance/endpoints yet.
+
+Next: repeat frozen install and integration with diagnostic stages; if still FAIL, capture the last stage and Docker health/connection evidence. Do not treat migration PASS as integration PASS. No merge.

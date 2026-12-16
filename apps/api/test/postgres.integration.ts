@@ -17,12 +17,16 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     return value;
   }
 
-  const owner = createDatabase(testUrl("MIGRATION_DATABASE_URL"));
-  const runtime = createDatabase(testUrl("DATABASE_URL"));
+  // Windows Docker connection startup may exceed the production 1-second budget.
+  // Only the disposable test pools receive this allowance; query limits stay unchanged.
+  const options = { connectionTimeoutMillis: 5000 };
+  const owner = createDatabase(testUrl("MIGRATION_DATABASE_URL"), options);
+  const runtime = createDatabase(testUrl("DATABASE_URL"), options);
   t.after(async () => {
     await Promise.all([owner.close(), runtime.close()]);
   });
 
+  t.diagnostic("stage: owner connection and migration inventory");
   const version = await owner.prisma.$queryRaw<
     { version: string }[]
   >`SELECT current_setting('server_version_num') AS version`;
@@ -39,6 +43,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     { migration_name: "20261216020000_better_auth_foundation", finished: true },
   ]);
 
+  t.diagnostic("stage: interactive transaction rollback");
   const id = randomUUID();
   const abort = new Error("Rollback sentinel");
   await assert.rejects(
@@ -56,6 +61,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     null,
   );
 
+  t.diagnostic("stage: runtime connection and denied write");
   assert.deepEqual(
     await runtime.prisma.$queryRaw`SELECT current_user AS role`,
     [{ role: "foundation_runtime" }],
@@ -71,6 +77,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
   );
 
   // Owner connection is used only in the isolated disposable test database.
+  t.diagnostic("stage: IAM constraints and roles");
   const orgA = await owner.prisma.organization.create({
     data: { name: "Test organization A" },
   });
@@ -164,6 +171,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
   `;
   assert.deepEqual(grants, [{ allowed: false }]);
 
+  t.diagnostic("stage: Better Auth profile constraints and IAM resolution");
   const profile = await owner.prisma.authUser.create({
     data: {
       id: user.id,
@@ -222,6 +230,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
   });
   assert.equal(await resolveIamPrincipal(owner.prisma, user.id), null);
   assert.equal(await resolveIamPrincipal(owner.prisma, "invalid"), null);
+  t.diagnostic("stage: Better Auth runtime grants");
   const authGrants = await owner.prisma.$queryRaw`
     SELECT bool_or(has_table_privilege('foundation_runtime', name, 'SELECT')) AS allowed
     FROM (VALUES ('ba_user'), ('ba_account'), ('ba_session'), ('ba_verification')) AS tables(name)
