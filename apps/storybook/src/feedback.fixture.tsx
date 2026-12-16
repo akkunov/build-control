@@ -74,12 +74,15 @@ export default function FeedbackFixture({
   >([]);
   const [actionDisabled, setActionDisabled] = useState(false);
   const restore = useRef<HTMLButtonElement>(null);
+  const eventId = useRef(0);
   const fieldMessageId = useId();
 
   useEffect(() => setReady(true), []);
 
   function announce(tone: FeedbackTone) {
+    eventId.current += 1;
     setAnnouncement({
+      eventId: eventId.current,
       text: text.messages[tone].title + ". " + text.messages[tone].description,
       priority: tone === "error" ? "assertive" : "polite",
     });

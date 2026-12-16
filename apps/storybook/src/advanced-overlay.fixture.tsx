@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { localeFormatters } from "@build-control/i18n/formatters";
+import { localeByLanguage } from "@build-control/i18n/locale";
 import { getTranslator } from "@build-control/i18n/messages";
 import { Badge, Button, Input, Select, type Density } from "@build-control/ui";
 import { Field, bodyType } from "../../../packages/ui/src/controls/field";
@@ -96,6 +98,8 @@ export default function AdvancedOverlayFixture({
   const nestedId = useId();
   const commentId = useId();
   const dateId = useId();
+  const initialDate = "2026-11-30";
+  const [date, setDate] = useState<Date | null>(() => new Date(initialDate));
 
   useEffect(() => {
     const fail = () => setVariant("drawer-error");
@@ -312,7 +316,12 @@ export default function AdvancedOverlayFixture({
               <input
                 id={dateId}
                 type="date"
-                defaultValue="2026-11-30"
+                defaultValue={initialDate}
+                lang={localeByLanguage[language]}
+                aria-description={
+                  date ? localeFormatters(language).date(date) : undefined
+                }
+                onChange={(event) => setDate(event.currentTarget.valueAsDate)}
                 className={[bodyType[density], styles.date].join(" ")}
                 data-density={density}
               />
@@ -399,6 +408,7 @@ export default function AdvancedOverlayFixture({
                 setVariant(item);
                 setPending(false);
                 setComment("");
+                setDate(new Date(initialDate));
                 setNested(false);
                 setOpen(true);
               }}

@@ -6,6 +6,8 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
+import { catalog as ky } from "../packages/i18n/src/dictionaries/ky.ts";
 import { freeLoopbackPort } from "./process.mjs";
 
 const root = fileURLToPath(new URL("../apps/storybook/", import.meta.url));
@@ -91,6 +93,47 @@ async function capture(page, state, language, theme, width) {
   };
 }
 
+async function checkAnnouncements(page, text) {
+  const status = page.getByRole("status");
+  const alert = page.getByRole("alert");
+  for (const tone of ["success", "error"]) {
+    const button = page.getByTestId("announce-" + tone);
+    const urgent = tone === "error";
+    const region = urgent ? alert : status;
+    const title = urgent ? text.feedbackErrorTitle : text.feedbackSuccessTitle;
+    await button.click();
+    const message = await region.innerText();
+    assert.ok(message.includes(title));
+    const previous = await region.locator("span").elementHandle();
+    await button.click();
+    assert.equal(await previous.evaluate((node) => node.isConnected), false);
+    await previous.dispose();
+    assert.equal(await region.innerText(), message);
+    assert.equal(await (urgent ? status : alert).textContent(), "");
+    assert.ok(await button.evaluate((node) => node === document.activeElement));
+  }
+}
+
+async function checkDate(page, text, language) {
+  await page.getByTestId("open-sheet-form").click();
+  const input = page.getByLabel(text.advancedDate, { exact: true });
+  const locale = language + "-KG";
+  assert.equal(await input.getAttribute("lang"), locale);
+  for (const value of ["2026-11-30", "2028-02-29", ""]) {
+    if (value !== "2026-11-30") await input.fill(value);
+    assert.equal(await input.inputValue(), value);
+    const expected = await input.evaluate((node, lang) => {
+      if (!node.valueAsDate) return null;
+      return new Intl.DateTimeFormat(lang, {
+        timeZone: "Asia/Bishkek",
+        dateStyle: "medium",
+      }).format(node.valueAsDate);
+    }, locale);
+    assert.equal(await input.getAttribute("aria-description"), expected);
+  }
+  await page.keyboard.press("Escape");
+}
+
 test("static UI stories load in both locales and themes", async (t) => {
   const { preview } = await import(pathToFileURL(require.resolve("vite")).href);
   const port = await freeLoopbackPort();
@@ -164,6 +207,11 @@ test("static UI stories load in both locales and themes", async (t) => {
               }
             }
           }
+          const text = { ru, ky }[language].overlay;
+          if (story === "feedback") await checkAnnouncements(page, text);
+          if (story === "panels-and-popover") {
+            await checkDate(page, text, language);
+          }
           if (story === "dialog") {
             const trigger = example.getByTestId("open-form");
             await trigger.focus();
@@ -171,6 +219,26 @@ test("static UI stories load in both locales and themes", async (t) => {
             const dialog = page.getByRole("dialog");
             await dialog.waitFor();
             assert.ok(await dialog.getAttribute("aria-labelledby"));
+            const named = page.getByRole("dialog", { name: text.dialogNew });
+            assert.equal(await named.count(), 1);
+            await trigger.evaluate((node) => node.focus());
+            const inside = await dialog.evaluate((node) => {
+              return node.contains(document.activeElement);
+            });
+            assert.ok(inside);
+            await page.keyboard.press("Escape");
+            await dialog.waitFor({ state: "hidden" });
+            await page.waitForFunction(
+              () => document.activeElement?.dataset.testid === "open-form",
+            );
+            await page.keyboard.press("Enter");
+            await named.waitFor();
+            await page.evaluate(() => {
+              document.dispatchEvent(new Event("fixture-fail"));
+            });
+            const error = dialog.getByRole("alert");
+            await error.waitFor();
+            assert.ok((await error.innerText()).includes(text.saveError));
             await page.keyboard.press("Escape");
             await dialog.waitFor({ state: "hidden" });
             await page.waitForFunction(

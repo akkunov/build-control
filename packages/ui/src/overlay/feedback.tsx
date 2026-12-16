@@ -174,6 +174,8 @@ export function Alert({
 }
 
 export type FeedbackAnnouncement = {
+  /** Change for each new event, including consecutive identical messages. */
+  eventId?: number | string;
   text: string;
   priority: "polite" | "assertive";
 };
@@ -190,10 +192,14 @@ export function FeedbackAnnouncer({
   return (
     <>
       <div className={styles.srOnly} role="status" aria-atomic="true">
-        {announcement?.priority === "polite" ? announcement.text : ""}
+        {announcement?.priority === "polite" && (
+          <span key={announcement.eventId}>{announcement.text}</span>
+        )}
       </div>
       <div className={styles.srOnly} role="alert" aria-atomic="true">
-        {announcement?.priority === "assertive" ? announcement.text : ""}
+        {announcement?.priority === "assertive" && (
+          <span key={announcement.eventId}>{announcement.text}</span>
+        )}
       </div>
     </>
   );
