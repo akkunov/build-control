@@ -134,12 +134,30 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     }),
     { code: "P2002" },
   );
+  const restrictedIdentityFk = "iam_external_identity_user_id_fkey";
   await assert.rejects(
     owner.prisma.user.delete({ where: { id: user.id } }),
-    { code: "P2003" },
+    (error: unknown) =>
+      error instanceof Error &&
+      typeof error.cause === "object" &&
+      error.cause !== null &&
+      "originalCode" in error.cause &&
+      error.cause.originalCode === "23001" &&
+      "originalMessage" in error.cause &&
+      typeof error.cause.originalMessage === "string" &&
+      error.cause.originalMessage.includes(restrictedIdentityFk),
   );
 
-  const grants = await owner.prisma.$queryRaw<{ allowed: boolean }[]>`
+  const retainedUser = await owner.prisma.user.findUnique({
+    where: { id: user.id },
+  });
+  assert.deepEqual(retainedUser, user);
+  const retainedIdentity = await owner.prisma.externalIdentity.count({
+    where: identity,
+  });
+  assert.equal(retainedIdentity, 1);
+
+  const grants = await owner.prisma.$queryRaw`
     SELECT has_table_privilege('foundation_runtime', 'iam_membership', 'SELECT') AS allowed
   `;
   assert.deepEqual(grants, [{ allowed: false }]);
