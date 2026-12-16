@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { test } from "node:test";
@@ -15,6 +17,42 @@ const stories = [
   "feedback",
   "system-states",
 ];
+
+const output = process.env.BC_STORYBOOK_EVIDENCE;
+const states = {
+  dialog: ["form"],
+  decisions: ["approve", "info"],
+  "panels-and-popover": ["drawer-details", "sheet-actions", "popover-info"],
+  feedback: ["feedback"],
+  "system-states": ["system-states"],
+};
+
+async function capture(page, state, language, theme, width) {
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return Array.from(document.fonts)
+      .filter((font) => font.status === "loaded")
+      .map((font) => font.family + ":" + font.weight)
+      .sort();
+  });
+  const name = [state, language, theme, width].join("-") + ".png";
+  const png = await page.screenshot({
+    animations: "disabled",
+    caret: "hide",
+    fullPage: ["feedback", "system-states"].includes(state),
+    path: resolve(output, name),
+  });
+  return {
+    name,
+    state,
+    language,
+    theme,
+    width,
+    height: png.readUInt32BE(20),
+    fonts,
+    sha256: createHash("sha256").update(png).digest("hex"),
+  };
+}
 
 test("static Overlay stories load in both locales and themes", async (t) => {
   const { preview } = await import(pathToFileURL(require.resolve("vite")).href);
@@ -34,6 +72,8 @@ test("static Overlay stories load in both locales and themes", async (t) => {
   t.after(() => browser.close());
   const page = await browser.newPage();
   page.setDefaultTimeout(10000);
+  const captures = [];
+  if (output) await mkdir(output, { recursive: true });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   for (const story of stories) {
@@ -57,6 +97,23 @@ test("static Overlay stories load in both locales and themes", async (t) => {
           const ready = example.getByTestId("fixture-ready");
           const mounted = ready.filter({ hasText: "true" });
           await mounted.waitFor({ state: "attached" });
+          if (output) {
+            for (const state of states[story]) {
+              const interactive = state !== story;
+              if (interactive) {
+                await example.getByTestId("open-" + state).click();
+                const modal = page.getByRole("dialog");
+                const alert = page.getByRole("alertdialog");
+                await modal.or(alert).first().waitFor();
+              }
+              const shot = await capture(page, state, language, theme, width);
+              captures.push({ ...shot, story: id });
+              if (interactive) {
+                await page.reload();
+                await mounted.waitFor({ state: "attached" });
+              }
+            }
+          }
           if (story === "dialog") {
             const trigger = example.getByTestId("open-form");
             await trigger.focus();
@@ -74,5 +131,17 @@ test("static Overlay stories load in both locales and themes", async (t) => {
         }
       }
     }
+  }
+  if (output) {
+    assert.equal(captures.length, 64);
+    const manifest = {
+      sha: process.env.BC_SOURCE_SHA,
+      checkout: process.env.GITHUB_SHA,
+      browser: browser.version(),
+      viewportHeight: 900,
+      captures,
+    };
+    const file = resolve(output, "manifest.json");
+    await writeFile(file, JSON.stringify(manifest, null, 2) + "\n");
   }
 });
