@@ -30,9 +30,11 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     { migration_name: string; finished: boolean }[]
   >`
     SELECT migration_name, finished_at IS NOT NULL AS finished FROM "_prisma_migrations"
+    ORDER BY migration_name
   `;
   assert.deepEqual(migrations, [
     { migration_name: "20261210000000_foundation_probe", finished: true },
+    { migration_name: "20261216000000_iam_foundation", finished: true },
   ]);
 
   const id = randomUUID();
@@ -65,4 +67,82 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       "originalCode" in error.cause &&
       error.cause.originalCode === "42501",
   );
+
+  // Owner connection is used only in the isolated disposable test database.
+  const orgA = await owner.prisma.organization.create({
+    data: { name: "Test organization A" },
+  });
+  const orgB = await owner.prisma.organization.create({
+    data: { name: "Test organization B" },
+  });
+  const user = await owner.prisma.user.create({
+    data: { displayName: "Test user" },
+  });
+  assert.equal(orgA.isActive, false);
+  assert.equal(user.isActive, false);
+  const membershipA = await owner.prisma.membership.create({
+    data: { tenantId: orgA.id, userId: user.id },
+  });
+  const membershipB = await owner.prisma.membership.create({
+    data: { tenantId: orgB.id, userId: user.id },
+  });
+  assert.equal(membershipA.isActive, false);
+  assert.notEqual(membershipA.id, membershipB.id);
+
+  await assert.rejects(
+    owner.prisma.membership.create({
+      data: { tenantId: orgA.id, userId: user.id },
+    }),
+    { code: "P2002" },
+  );
+
+  await owner.prisma.membershipRole.create({
+    data: { tenantId: orgA.id, membershipId: membershipA.id, role: "ENG" },
+  });
+  await owner.prisma.membershipRole.create({
+    data: { tenantId: orgA.id, membershipId: membershipA.id, role: "BRG" },
+  });
+  await assert.rejects(
+    owner.prisma.membershipRole.create({
+      data: { tenantId: orgA.id, membershipId: membershipA.id, role: "ENG" },
+    }),
+    { code: "P2002" },
+  );
+  await assert.rejects(
+    owner.prisma.membershipRole.create({
+      data: { tenantId: orgB.id, membershipId: membershipA.id, role: "DIR" },
+    }),
+    { code: "P2003" },
+  );
+  assert.equal(
+    await owner.prisma.membershipRole.count({
+      where: { tenantId: orgB.id },
+    }),
+    0,
+  );
+
+  const identity = {
+    issuer: "https://example.invalid/test",
+    subject: "test-subject",
+    userId: user.id,
+  };
+  await owner.prisma.externalIdentity.create({ data: identity });
+  const other = await owner.prisma.user.create({
+    data: { displayName: "Other test user" },
+  });
+  await assert.rejects(
+    owner.prisma.externalIdentity.create({
+      data: { ...identity, userId: other.id },
+    }),
+    { code: "P2002" },
+  );
+  await assert.rejects(
+    owner.prisma.user.delete({ where: { id: user.id } }),
+    { code: "P2003" },
+  );
+
+  const grants = await owner.prisma.$queryRaw<{ allowed: boolean }[]>`
+    SELECT has_table_privilege('foundation_runtime', 'iam_membership', 'SELECT') AS allowed
+  `;
+  assert.deepEqual(grants, [{ allowed: false }]);
 });

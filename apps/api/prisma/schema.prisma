@@ -13,3 +13,74 @@ model FoundationProbe {
 
   @@map("foundation_probe")
 }
+
+enum IamRole {
+  DIR
+  ENG
+  BRG
+  WH
+}
+
+model Organization {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        String
+  isActive    Boolean      @default(false) @map("is_active")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  memberships Membership[]
+
+  @@map("iam_organization")
+}
+
+model User {
+  id          String             @id @default(uuid()) @db.Uuid
+  displayName String             @map("display_name")
+  isActive    Boolean            @default(false) @map("is_active")
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  identities  ExternalIdentity[]
+  memberships Membership[]
+
+  @@map("iam_user")
+}
+
+model ExternalIdentity {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  issuer    String   @db.VarChar(512)
+  subject   String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([issuer, subject])
+  @@index([userId])
+  @@map("iam_external_identity")
+}
+
+model Membership {
+  id           String           @id @default(uuid()) @db.Uuid
+  tenantId     String           @map("tenant_id") @db.Uuid
+  userId       String           @map("user_id") @db.Uuid
+  isActive     Boolean          @default(false) @map("is_active")
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  organization Organization     @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  user         User             @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  roles        MembershipRole[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, userId])
+  @@index([userId])
+  @@map("iam_membership")
+}
+
+model MembershipRole {
+  tenantId     String     @map("tenant_id") @db.Uuid
+  membershipId String     @map("membership_id") @db.Uuid
+  role         IamRole
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  membership   Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([tenantId, membershipId, role])
+  @@map("iam_membership_role")
+}

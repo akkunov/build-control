@@ -1,0 +1,25 @@
+# DEV-04.1 — IAM data foundation candidate
+
+16.12.2026. Status IN_PROGRESS — implementation candidate; DB integration and auth provider approval pending.
+
+Branch feat/dev-04-1-iam-foundation, parent `9fd3a0a38997130f6db19c8291b669cbf288452a`. Independent per original DAG DEV-00.1 dependency. No PR #14 merge.
+
+Added five IAM models and additive migration 20261216000000_iam_foundation. Existing deterministic disposable PostgreSQL runner extended with IAM assertions, prior foundation rollback and runtime grant test retained. No dependencies/lockfile changes, password fields, default users, sessions, endpoints, financial routes, Figma modifications. Provider ADR proposal in DEV-04.1 specification; no implementation of login.
+
+Local environment Node 24.24.0 available, pnpm 11.25.0 differs from exact 12.28.0; no PostgreSQL or Docker executable detected. Prisma generation, typecheck, actual migration and integration tests NOT_RUN in this environment. Await owner local QA and remote Foundation CI. Production AT-01/02 NOT_RUN_APP. Do not declare tenant isolation complete until API authorization proven.
+
+Owner local QA (disposable DB only, existing Docker or supported PG bin):
+```powershell
+git fetch origin
+git switch feat/dev-04-1-iam-foundation
+git pull --ff-only
+pnpm install --frozen-lockfile
+pnpm db:generate
+pnpm --filter @build-control/api typecheck
+pnpm --filter @build-control/api build
+pnpm test:integration
+```
+If Docker is unavailable, report the environment error; do not run migration on a real data-bearing database.
+
+## Related DEV-03.2 final evidence
+Owner archive DEV-03.2-FINAL-Evidence.zip SHA-256 2c0c2404d419ad72c754b5a6a71245e9d5b766fd90266e37058749adb688be61, exact SHA `3e1df1923e5bf6e33e8b28acbd5ddd5fa4f9d76c`; verified all 7 log and 32 PNG hashes, 96 audit records, 32 axe zero violations/incomplete. Local scoped PASS, owner visual acceptance. Foundation CI #361/#362 FAIL with empty step list, cause unresolved. PR #14 remains draft, comment added recording evidence; previous archives retained. Do not claim full technical acceptance. Reconcile branch-specific docs when merge authorized.
