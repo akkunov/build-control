@@ -50,6 +50,7 @@ model ExternalIdentity {
   issuer    String   @db.VarChar(512)
   subject   String   @db.VarChar(255)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  sessions  AuthSession[]
   user      User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
 
   @@unique([issuer, subject])
@@ -83,4 +84,29 @@ model MembershipRole {
 
   @@id([tenantId, membershipId, role])
   @@map("iam_membership_role")
+}
+
+model AuthLoginAttempt {
+  stateHash   String   @id @map("state_hash") @db.Char(64)
+  bindingHash String   @map("binding_hash") @db.Char(64)
+  nonce       String   @db.VarChar(43)
+  verifier    String   @db.VarChar(43)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("auth_login_attempt")
+}
+
+model AuthSession {
+  tokenHash     String           @id @map("token_hash") @db.Char(64)
+  identityId    String           @map("identity_id") @db.Uuid
+  createdAt     DateTime         @map("created_at") @db.Timestamptz(3)
+  expiresAt     DateTime         @map("expires_at") @db.Timestamptz(3)
+  idleExpiresAt DateTime         @map("idle_expires_at") @db.Timestamptz(3)
+  revokedAt     DateTime?        @map("revoked_at") @db.Timestamptz(3)
+  identity      ExternalIdentity @relation(fields: [identityId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([identityId])
+  @@index([expiresAt])
+  @@map("auth_session")
 }
