@@ -22,6 +22,7 @@ import {
   icon_package_minus,
   icon_package_plus,
   icon_panel_left,
+  icon_search,
   icon_settings,
   icon_triangle_alert,
   icon_user_round,
@@ -70,6 +71,12 @@ type Labels = {
   collapse: string;
   expand: string;
   skip: string;
+  search: string;
+  noResults: string;
+  brandDescription: string;
+  workspace: string;
+  collapseShort: string;
+  expandShort: string;
 };
 
 export function ApplicationShell({
@@ -88,7 +95,15 @@ export function ApplicationShell({
   children: ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const navigationId = useId();
+  const searchId = useId();
+  const searchInput = useRef<HTMLInputElement>(null);
+  const matches = entries.filter((entry) =>
+    entry.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+  );
+  const notifications = entries.find((entry) => entry.key === "notifications");
   const more = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
   const primary = entries.slice(0, 3);
@@ -140,10 +155,44 @@ export function ApplicationShell({
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
           <span className={styles.mark}>
-            <Icon icon={icon_building_2} size={20} decorative />
+            <Icon icon={icon_building_2} size={24} decorative />
           </span>
-          <strong>{labels.brand}</strong>
+          <div className={styles.brandText}>
+            <strong>{labels.brand}</strong>
+            <span>{labels.brandDescription}</span>
+          </div>
         </div>
+        <div className={styles.navigationLabel} aria-hidden="true">
+          {labels.workspace}
+        </div>
+        <nav id={navigationId} aria-label={labels.navigation}>
+          {entries.map(item)}
+        </nav>
+        <div className={styles.sidebarFooter}>
+          <div className={styles.account}>
+            <span className={styles.avatar} aria-hidden="true">
+              {roleLabel.slice(0, 1)}
+            </span>
+            <div className={styles.accountRole}>
+              <strong>{roleLabel}</strong>
+              <span>{labels.brand}</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            className={styles.footerToggle}
+            aria-label={collapsed ? labels.expand : labels.collapse}
+            aria-expanded={!collapsed}
+            aria-controls={navigationId}
+            title={collapsed ? labels.expand : labels.collapse}
+            onClick={() => setCollapsed((value) => !value)}
+          >
+            <Icon icon={icon_panel_left} size={20} decorative />
+            <span>{collapsed ? labels.expandShort : labels.collapseShort}</span>
+          </button>
+        </div>
+      </aside>
+      <header className={styles.header}>
         <button
           type="button"
           className={styles.toggle}
@@ -154,13 +203,69 @@ export function ApplicationShell({
         >
           <Icon icon={icon_panel_left} size={20} decorative />
         </button>
-        <nav id={navigationId} aria-label={labels.navigation}>
-          {entries.map(item)}
-        </nav>
-      </aside>
-      <header className={styles.header}>
-        <strong>{roleLabel}</strong>
-        <div className={styles.preferences}>{preferences}</div>
+        <div
+          className={styles.search}
+          onBlur={(event) => {
+            if (
+              !(event.relatedTarget instanceof Node) ||
+              !event.currentTarget.contains(event.relatedTarget)
+            ) {
+              setSearchOpen(false);
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              searchInput.current?.focus();
+              setSearchOpen(false);
+            }
+          }}
+        >
+          <Icon icon={icon_search} size={20} decorative />
+          <input
+            ref={searchInput}
+            type="search"
+            aria-label={labels.search}
+            placeholder={labels.search}
+            value={query}
+            aria-controls={searchOpen && query.trim() ? searchId : undefined}
+            onFocus={() => setSearchOpen(true)}
+            onChange={(event) => {
+              setQuery(event.currentTarget.value);
+              setSearchOpen(true);
+            }}
+          />
+          {searchOpen && query.trim() && (
+            <div id={searchId} className={styles.searchResults}>
+              {matches.length ? (
+                matches.map((entry) => (
+                  <a key={entry.key} href={entry.href} className={styles.link}>
+                    <Icon icon={icons[entry.key]} size={20} decorative />
+                    <span>{entry.label}</span>
+                  </a>
+                ))
+              ) : (
+                <p role="status">{labels.noResults}</p>
+              )}
+            </div>
+          )}
+        </div>
+        <div className={styles.headerAccount}>
+          <div className={styles.preferences}>{preferences}</div>
+          <strong>{roleLabel}</strong>
+          {notifications && (
+            <a
+              className={styles.headerAction}
+              href={notifications.href}
+              aria-label={notifications.label}
+              title={notifications.label}
+            >
+              <Icon icon={icon_bell} size={20} decorative />
+            </a>
+          )}
+          <span className={styles.avatar} aria-hidden="true">
+            {roleLabel.slice(0, 1)}
+          </span>
+        </div>
       </header>
       <main id="shell-content" className={styles.content} tabIndex={-1}>
         {children}

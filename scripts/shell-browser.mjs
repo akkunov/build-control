@@ -72,6 +72,42 @@ test("four shells in 96 configurations", async () => {
             const html = page.locator("html");
             assert.equal(await html.getAttribute("lang"), language + "-KG");
             assert.equal(await html.getAttribute("data-theme"), theme);
+            const languageToggle = page.locator(
+              'button[data-compact="language"]',
+            );
+            const themeToggle = page.locator('button[data-compact="theme"]');
+            const controls = [languageToggle, themeToggle];
+            assert.equal(
+              await languageToggle.getAttribute("data-preference"),
+              language,
+            );
+            assert.equal(
+              await themeToggle.getAttribute("data-preference"),
+              theme,
+            );
+            assert.equal(await page.locator("header select").count(), 0);
+            for (const control of controls) {
+              const box = await control.boundingBox();
+              assert.ok(box && box.width >= 38 && box.height >= 38);
+              assert.ok(
+                await control.evaluate(
+                  (node) => node.closest("[data-compact]") !== null,
+                ),
+              );
+            }
+            const search = page.getByRole("searchbox", {
+              name: a11y.shellSearch,
+            });
+            assert.equal(await search.isVisible(), !mobile);
+            const sidebar = page.locator("aside");
+            assert.equal(
+              await sidebar.getByText(a11y.shellBrandDescription).isVisible(),
+              !mobile,
+            );
+            assert.equal(
+              await sidebar.getByText(a11y.shellWorkspace).isVisible(),
+              !mobile,
+            );
             const menu = page.getByRole("navigation", {
               name: a11y.shellNavigation,
             });
@@ -100,6 +136,17 @@ test("four shells in 96 configurations", async () => {
             assert.equal(geometry.sidebar.width, mobile ? 0 : 224);
             assert.ok(geometry.header.height >= (mobile ? 82 : 64));
             if (width === 390) assert.equal(geometry.header.height, 82);
+            if (width === 1440) {
+              assert.equal(geometry.header.height, 64);
+              assert.equal(geometry.header.width, 1216);
+              const control = search.locator("..");
+              const controlBox = await control.boundingBox();
+              assert.equal(controlBox.width, 320);
+              assert.equal(controlBox.height, 40);
+              const first = await menu.locator("a").first().boundingBox();
+              assert.equal(first.width, 198);
+              assert.equal(first.height, 36);
+            }
             if (mobile) {
               assert.ok(geometry.bottom.height >= 70);
               assert.equal(geometry.bottom.y + geometry.bottom.height, height);
@@ -189,11 +236,42 @@ test("four shells in 96 configurations", async () => {
               await page.keyboard.press("Enter");
               await menu.locator("details[open]").waitFor();
             } else {
-              const collapse = page.getByRole("button", {
+              await search.fill(nav[entries.at(-1).key]);
+              const resultId = await search.getAttribute("aria-controls");
+              assert.ok(resultId);
+              const results = page.locator(
+                "[id=" + JSON.stringify(resultId) + "]",
+              );
+              const destination = results.getByRole("link", {
+                name: nav[entries.at(-1).key],
+                exact: true,
+              });
+              assert.equal(
+                await destination.getAttribute("href"),
+                "/shell-preview" + entries.at(-1).href,
+              );
+              await search.press("Escape");
+              assert.equal(await results.count(), 0);
+              const header = page.locator("header");
+              const collapse = header.getByRole("button", {
                 name: a11y.shellCollapse,
               });
+              const footerCollapse = sidebar.getByRole("button", {
+                name: a11y.shellCollapse,
+              });
+              assert.equal(
+                await footerCollapse.getAttribute("aria-expanded"),
+                "true",
+              );
+              assert.equal(
+                await collapse.getAttribute("aria-controls"),
+                await footerCollapse.getAttribute("aria-controls"),
+              );
               await collapse.click();
-              const expand = page.getByRole("button", {
+              const expand = header.getByRole("button", {
+                name: a11y.shellExpand,
+              });
+              const footerExpand = sidebar.getByRole("button", {
                 name: a11y.shellExpand,
               });
               assert.equal(await expand.getAttribute("aria-expanded"), "false");
@@ -204,6 +282,16 @@ test("four shells in 96 configurations", async () => {
                 (await page.locator("aside").boundingBox()).width,
                 72,
               );
+              assert.equal(
+                await footerExpand.getAttribute("aria-expanded"),
+                "false",
+              );
+              await footerExpand.click();
+              assert.equal(
+                await collapse.getAttribute("aria-expanded"),
+                "true",
+              );
+              await footerCollapse.click();
               await expand.click();
               const count = await menu.getByRole("link").count();
               assert.equal(count, entries.length);
@@ -252,14 +340,28 @@ test("four shells in 96 configurations", async () => {
       ),
     );
     await page.goto(origin + "/shell-preview/dir");
-    const languages = page.locator('select:has(option[value="ky"])');
-    const themes = page.locator('select[name="bc-theme"]');
-    await languages.selectOption("ru");
+    const languages = page.locator('button[data-compact="language"]');
+    const themes = page.locator('button[data-compact="theme"]');
+    assert.equal(await languages.getAttribute("data-preference"), "ky");
+    await languages.click();
     await page.getByRole("heading", { name: ru.navigation.home }).waitFor();
-    await themes.selectOption("light");
+    await languages.press("Space");
+    await page.getByRole("heading", { name: ky.navigation.home }).waitFor();
+    await languages.click();
+    await page.getByRole("heading", { name: ru.navigation.home }).waitFor();
+    assert.equal(await themes.getAttribute("data-preference"), "dark");
+    await themes.click();
+    assert.equal(await themes.getAttribute("data-preference"), "light");
+    await themes.press("Enter");
+    assert.equal(await themes.getAttribute("data-preference"), "system");
+    await themes.click();
+    await page.waitForFunction(
+      () => document.documentElement.dataset.theme === "dark",
+    );
+    await themes.click();
     await page.reload();
-    assert.equal(await languages.inputValue(), "ru");
-    assert.equal(await themes.inputValue(), "light");
+    assert.equal(await languages.getAttribute("data-preference"), "ru");
+    assert.equal(await themes.getAttribute("data-preference"), "light");
     for (const path of ["/acc", "/dir/finance", "/brg/audit"]) {
       const response = await page.goto(origin + "/shell-preview" + path);
       assert.equal(response.status(), 404);

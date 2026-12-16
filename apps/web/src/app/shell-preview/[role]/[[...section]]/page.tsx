@@ -88,15 +88,23 @@ export default async function ShellPreview({
         collapse: await a11y("shellCollapse"),
         expand: await a11y("shellExpand"),
         skip: await a11y("shellSkip"),
+        search: await a11y("shellSearch"),
+        noResults: await a11y("shellNoResults"),
+        brandDescription: await a11y("shellBrandDescription"),
+        workspace: await a11y("shellWorkspace"),
+        collapseShort: await a11y("shellCollapseShort"),
+        expandShort: await a11y("shellExpandShort"),
       }}
       preferences={
         <>
           <LanguageControl
+            compact
             language={language}
             label={await common("language")}
             error={await common("languageError")}
           />
           <ThemeControl
+            compact
             initial={preference}
             label={await design("theme")}
             options={{

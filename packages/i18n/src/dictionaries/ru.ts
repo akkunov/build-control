@@ -286,6 +286,10 @@ export const catalog = {
   reports: {},
   accessibility: {
     shellBrand: "BUILD CONTROL",
+    shellBrandDescription: "Управление строительством",
+    shellWorkspace: "Рабочее пространство",
+    shellCollapseShort: "Свернуть",
+    shellExpandShort: "Развернуть",
     shellNavigation: "Основная навигация",
     shellMore: "Ещё",
     shellCollapse: "Свернуть меню",
@@ -293,6 +297,8 @@ export const catalog = {
     shellSkip: "К содержанию",
     shellPreview: "Предпросмотр каркаса",
     shellPending: "Раздел пока не подключён.",
+    shellSearch: "Поиск по разделам",
+    shellNoResults: "Разделы не найдены",
     shellRole: "Кабинет",
   },
 } as const;

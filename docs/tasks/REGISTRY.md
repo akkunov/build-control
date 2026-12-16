@@ -48,3 +48,5 @@
 | DEV-12.2 | Real lifecycle and negative E2E | DEV-12.1, DEV-11.4 | LC-01–15 with four independent user sessions, inventory/equipment and 8 checkpoints | 770+220+10=1000, 100m², asset returned, all closure gates, no monetary side effects |
 | DEV-12.3 | Security, concurrency, restore, performance | DEV-12.2 | Permission audit, real concurrent SQL, restore drill, load benchmark, secret/dependency audit | Measured evidence, not mock; RPO/RTO and hosting/policies approval before pilot |
 | DEV-12.4 | Production pilot gate | DEV-12.3 | Traceability, release candidate, operational runbook, owner acceptance | All required AT have evidence; no critical unresolved, deployment separately authorized |
+
+Additional owner-approved task: DEV-03.2 Application Shell Refinement (depends on DEV-03.1; gate: visual review, local QA, Foundation CI, no merge until authorized). See [specification](../specifications/DEV-03.2.md).

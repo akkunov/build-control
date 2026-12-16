@@ -289,6 +289,10 @@ export const catalog = {
   reports: {},
   accessibility: {
     shellBrand: "BUILD CONTROL",
+    shellBrandDescription: "Курулушту башкаруу",
+    shellWorkspace: "Жумуш мейкиндиги",
+    shellCollapseShort: "Жыйноо",
+    shellExpandShort: "Жаюу",
     shellNavigation: "Негизги навигация",
     shellMore: "Дагы",
     shellCollapse: "Менюну жыйноо",
@@ -296,6 +300,8 @@ export const catalog = {
     shellSkip: "Мазмунга өтүү",
     shellPreview: "Каркасты алдын ала көрүү",
     shellPending: "Бөлүм азырынча туташтырыла элек.",
+    shellSearch: "Бөлүмдөрдү издөө",
+    shellNoResults: "Бөлүмдөр табылган жок",
     shellRole: "Кабинет",
   },
 } satisfies Catalog;

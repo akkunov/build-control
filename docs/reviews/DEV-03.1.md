@@ -84,3 +84,7 @@ Read-only native сверка Figma DS-08: [геометрия 18 узлов](DE
 ### Решение и следующий шаг
 
 Кандидат готов к рассмотрению владельцем с описанными отклонениями, не ACCEPTED. Документационный commit требует новых push/PR Foundation CI; результаты №337/338 относятся к проверенному коду, не к новому HEAD. После решения владельца и актуального CI возможна отдельная авторизация merge и проверка main. Следующая задача по DAG: DEV-04.1 — IAM schema / auth ADR; выбор provider и session policy требует отдельного утверждения. PR №13 не сливать.
+
+## Owner decision and merge
+
+16.12.2026: Owner accepted DEV-03.1 with documented deviations and proposed KY terminology, authorized merge after CI. PR #13 merged preserving history at `9fd3a0a38997130f6db19c8291b669cbf288452a`; Foundation CI #341 SUCCESS. Prior evidence and limitations remain unchanged. DEV-03.2 refinement subsequently approved, no merge authorization.
