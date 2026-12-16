@@ -164,7 +164,7 @@
         "AT-48"
       ],
       "deliverable": "Shared Header, Sidebar, compact preferences, local QA",
-      "gate": "No merge; owner visual review, 96 configurations, regression and Foundation CI. Prior candidate 72150da local QA 7/7 and 32 PNG hashes verified; CI #351/#352 failed, cause unconfirmed. Owner rejected 1752304 visual design; own cabinet screenshot and exact Figma CSS calibration and direct preference toggles require fresh QA and visual review; finance PAUSED, native parity pending.",
+      "gate": "No merge; owner visual review, 96 configurations, regression and Foundation CI. Prior candidate 72150da local QA 7/7 and 32 PNG hashes verified; CI #351/#352 failed, cause unconfirmed. Owner rejected 1752304 visual design; own cabinet screenshot and exact Figma CSS calibration and direct preference toggles require fresh QA and visual review; finance PAUSED, owner visual acceptance received on 5e4ca3a; local 6/7 PASS, axe label-content mismatch corrected in follow-up; fresh QA and CI pending.",
       "status": "IN_PROGRESS"
     },
     {

@@ -44,6 +44,7 @@ export function LanguageControl({
     });
   }
 
+  const code = language.toUpperCase();
   const next = language === "ru" ? "ky" : "ru";
   const description = label + ": " + names[language] + " → " + names[next];
 
@@ -54,12 +55,12 @@ export function LanguageControl({
           type="button"
           data-compact="language"
           data-preference={language}
-          aria-label={description}
+          aria-label={code + " — " + description}
           title={description}
           disabled={pending}
           onClick={() => changeLanguage(next)}
         >
-          {language.toUpperCase()}
+          {code}
         </button>
       ) : (
         <label>

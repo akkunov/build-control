@@ -71,3 +71,5 @@
 - Owner rejected prior Modern Enterprise visual polish and provided own cabinet screenshot `image(20261216-095743).webp` as Header/Sidebar reference. Only shared shell correction authorized, financial module remains PAUSED; Figma read-only and no merge.
 
 - Owner requested direct compact Header language/theme toggles without dropdown menus, fewer clicks and less text. All existing theme and language modes retained; no expansion of scope or merge authorization.
+
+- Owner accepted the DEV-03.2 visual design and direct preference controls on 5e4ca3a, requested continuation with functionality only (DEV-04.1 next). Technical QA and CI gate remain required; no merge authorization for PR #14.
