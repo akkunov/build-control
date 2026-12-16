@@ -144,6 +144,15 @@ export function ApplicationShell({
           </span>
           <strong>{labels.brand}</strong>
         </div>
+        <nav id={navigationId} aria-label={labels.navigation}>
+          {entries.map(item)}
+        </nav>
+        <div className={styles.account}>
+          <span className={styles.avatar} aria-hidden="true">
+            {roleLabel.slice(0, 1)}
+          </span>
+          <span className={styles.accountRole}>{roleLabel}</span>
+        </div>
         <button
           type="button"
           className={styles.toggle}
@@ -154,9 +163,6 @@ export function ApplicationShell({
         >
           <Icon icon={icon_panel_left} size={20} decorative />
         </button>
-        <nav id={navigationId} aria-label={labels.navigation}>
-          {entries.map(item)}
-        </nav>
       </aside>
       <header className={styles.header}>
         <strong>{roleLabel}</strong>
