@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { formatInputDate } from "@build-control/i18n/formatters";
+import { localeByLanguage } from "@build-control/i18n/locale";
 import { getTranslator } from "@build-control/i18n/messages";
 import { Badge, Button, Input, Select, type Density } from "@build-control/ui";
 import { Field, bodyType } from "../../../packages/ui/src/controls/field";
@@ -10,12 +12,8 @@ import {
   icon_pencil,
   icon_trash_2,
 } from "../../../packages/ui/src/icons.generated";
-import {
-  BottomSheet,
-  Drawer,
-} from "../../../packages/ui/src/overlay/edge-panel";
+import { BottomSheet, Drawer, Popover } from "@build-control/ui/overlay";
 import { OverlayActionList } from "../../../packages/ui/src/overlay/overlay-action-list";
-import { Popover } from "../../../packages/ui/src/overlay/popover";
 import "@build-control/design-tokens/tokens.css";
 import "@build-control/design-tokens/typography.css";
 import "@build-control/design-tokens/fonts.css";
@@ -100,6 +98,8 @@ export default function AdvancedOverlayFixture({
   const nestedId = useId();
   const commentId = useId();
   const dateId = useId();
+  const initialDate = "2026-11-30";
+  const [date, setDate] = useState<Date | null>(() => new Date(initialDate));
 
   useEffect(() => {
     const fail = () => setVariant("drawer-error");
@@ -316,7 +316,12 @@ export default function AdvancedOverlayFixture({
               <input
                 id={dateId}
                 type="date"
-                defaultValue="2026-11-30"
+                defaultValue={initialDate}
+                lang={localeByLanguage[language]}
+                aria-description={
+                  date ? formatInputDate(language, date) : undefined
+                }
+                onChange={(event) => setDate(event.currentTarget.valueAsDate)}
                 className={[bodyType[density], styles.date].join(" ")}
                 data-density={density}
               />
@@ -403,6 +408,7 @@ export default function AdvancedOverlayFixture({
                 setVariant(item);
                 setPending(false);
                 setComment("");
+                setDate(new Date(initialDate));
                 setNested(false);
                 setOpen(true);
               }}

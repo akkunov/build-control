@@ -31,6 +31,7 @@
     "test:overlay:scroll-gutter": "node --test scripts/overlay-scroll-gutter-browser.mjs",
     "test:overlay:react": "node --test scripts/overlay-react-browser.mjs",
     "test:overlay:chrome": "node --test scripts/overlay-chrome-browser.mjs",
+    "test:overlay:storybook": "node --test scripts/overlay-storybook.mjs",
     "test:overlay:dialog": "node --test scripts/dialog-browser.mjs",
     "test:overlay:decision": "node --test scripts/overlay-decision-browser.mjs",
     "test:overlay:advanced": "node --test scripts/overlay-advanced-browser.mjs",

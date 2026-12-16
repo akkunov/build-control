@@ -136,8 +136,8 @@
         "AT-48"
       ],
       "deliverable": "Storybook build, regression baselines, accessible states",
-      "gate": "Manual visual approval and tests, no fake native PASS. Plan prepared in docs/specifications/DEV-02.5.md, release gate pending",
-      "status": "TODO"
+      "gate": "Manual visual approval and tests, no fake native PASS. API and Storybook inventory in docs/reviews/DEV-02.5.md. Overlay entry and five story groups added. 208/208 pairs on 5166c4a. Verify accessible names, repeated events, modal alert and KY date correction after #319/320. Visual acceptance pending.",
+      "status": "IN_PROGRESS"
     },
     {
       "id": "DEV-03.1",

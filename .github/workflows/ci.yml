@@ -76,6 +76,25 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm test:i18n:browser
+      - name: Verify static Overlay stories in Chromium
+        env:
+          BC_STORYBOOK_EVIDENCE: ${{ runner.temp }}/storybook-visual
+          BC_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          pnpm test:overlay:storybook
+          python3 scripts/storybook-visual.py pack "$BC_STORYBOOK_EVIDENCE" "$RUNNER_TEMP/visual.zip"
+      - name: Preserve Storybook candidates
+        id: storybook_upload
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: storybook-visual-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/visual.zip
+          if-no-files-found: error
+          retention-days: 30
+      - name: Preserve verified Storybook ZIP when upload fails
+        if: ${{ success() && steps.storybook_upload.outcome == 'failure' }}
+        run: python3 scripts/storybook-visual.py emit "$RUNNER_TEMP/visual.zip"
       - name: Test theme, typography and icons in Chromium
         env:
           BC_DESIGN_ARTIFACTS: ${{ runner.temp }}/dev-02-1-screenshots
@@ -196,3 +215,53 @@ jobs:
           path: ${{ runner.temp }}/dev-02-4-system-states/*.png
           if-no-files-found: error
           retention-days: 30
+
+  visual-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    env:
+      BC_CORE_SHARD: ${{ matrix.shard }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 1
+          lfs: true
+          persist-credentials: false
+      - name: Verify Git LFS checkout
+        run: git lfs fsck
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - name: Install package manager and dependencies
+        run: |
+          npm install --global pnpm@12.28.0
+          pnpm install --frozen-lockfile
+      - name: Build static Storybook and install Chromium
+        run: |
+          pnpm build:storybook
+          pnpm exec playwright install --with-deps chromium
+      - name: Verify Foundation, Controls and Data Display stories in Chromium
+        env:
+          BC_VISUAL_SUITE: core
+          BC_STORYBOOK_EVIDENCE: ${{ runner.temp }}/core-visual
+          BC_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          pnpm test:overlay:storybook
+          python3 scripts/storybook-visual.py --core pack "$BC_STORYBOOK_EVIDENCE" "$RUNNER_TEMP/core.zip"
+      - name: Preserve core UI candidates
+        id: core_upload
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: core-visual-${{ matrix.shard }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/core.zip
+          if-no-files-found: error
+          retention-days: 30
+      - name: Preserve verified core UI ZIP when upload fails
+        if: ${{ success() && steps.core_upload.outcome == 'failure' }}
+        run: python3 scripts/storybook-visual.py --core emit "$RUNNER_TEMP/core.zip"
