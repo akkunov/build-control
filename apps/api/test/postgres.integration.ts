@@ -611,14 +611,16 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     assert.equal(await owner.prisma.authSession.count(), 3);
 
     // The session deletion must roll back if its audit insert cannot commit.
-    await owner.prisma.$executeRaw`REVOKE INSERT ON "auth_security_event" FROM foundation_auth`;
+    await owner.prisma
+      .$executeRaw`REVOKE INSERT ON "auth_security_event" FROM foundation_auth`;
     try {
       const auditFailure = await http("revoke-all", "POST", {}, first);
       assert.equal(auditFailure.status, 503);
       assert.equal(await owner.prisma.authSession.count(), 3);
       assert.equal(await owner.prisma.authSecurityEvent.count(), 0);
     } finally {
-      await owner.prisma.$executeRaw`GRANT INSERT ON "auth_security_event" TO foundation_auth`;
+      await owner.prisma
+        .$executeRaw`GRANT INSERT ON "auth_security_event" TO foundation_auth`;
     }
     const revoked = await http("revoke-all", "POST", {}, first);
     assert.equal(revoked.status, 200);
