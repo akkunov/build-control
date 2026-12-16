@@ -69,3 +69,7 @@
 ## DEV-04.2 REV-01
 
 16.12.2026: owner approved replacing Keycloak + OIDC with Better Auth + NestJS + Prisma and own RBAC/Scope, compatibility audit and continued development without merge. Prior Keycloak evidence preserved; no finance, Figma or DEV-TOOLING-01 expansion. [Specification](DEV-04.2.md).
+
+## DEV-04.2 C4 — account lifecycle
+
+16.12.2026: owner approved C4 account lifecycle/security and explicitly selected a separate system administrator (not DIR/ENG/BRG/WH) for creation, deactivation and role assignment, and password recovery via administrator-issued one-time code rather than email delivery. No automatic administrator assignment, public signup, financial privileges or production activation. Bootstrap/admin authentication and recovery-code transport, expiry, consumption, throttling and transactional credential/session/audit policy require implementation and testing. No merge.

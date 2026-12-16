@@ -284,6 +284,7 @@ export const catalog = {
     password: "Пароль",
     submit: "Войти",
     logout: "Выйти",
+    revokeAll: "Завершить все сессии",
     checking: "Проверка сессии…",
     httpsRequired: "Вход доступен только через настроенный локальный HTTPS.",
     unavailable: "Сервис авторизации недоступен. Повторите попытку.",

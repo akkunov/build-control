@@ -21,6 +21,7 @@ export default async function LoginPage() {
     password: await auth("password"),
     submit: await auth("submit"),
     logout: await auth("logout"),
+    revokeAll: await auth("revokeAll"),
     httpsRequired: await auth("httpsRequired"),
     unavailable: await auth("unavailable"),
     invalid: await auth("invalid"),

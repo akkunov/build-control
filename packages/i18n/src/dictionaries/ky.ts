@@ -287,6 +287,7 @@ export const catalog = {
     password: "Сырсөз",
     submit: "Кирүү",
     logout: "Чыгуу",
+    revokeAll: "Бардык сессияларды аяктоо",
     checking: "Сессия текшерилүүдө…",
     httpsRequired:
       "Кирүү жөндөлгөн жергиликтүү HTTPS аркылуу гана жеткиликтүү.",

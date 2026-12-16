@@ -65,6 +65,10 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       migration_name: "20261216040000_better_auth_login_limit",
       finished: true,
     },
+    {
+      migration_name: "20261216050000_auth_security_events",
+      finished: true,
+    },
   ]);
 
   t.diagnostic("stage: interactive transaction rollback");
@@ -497,6 +501,130 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     assert.equal(parallel.filter(Boolean).length, 5);
     const blocked = await http("login", "POST", attempt);
     assert.equal(blocked.status, 429);
+    assert.equal(await owner.prisma.authSession.count(), 0);
+
+    t.diagnostic("stage: system admin isolation and own session revocation");
+    const admin = await owner.prisma.systemAdmin.create({
+      data: { userId: other.id },
+    });
+    assert.equal(admin.isActive, false);
+    const grants = await owner.prisma.$queryRaw`
+      SELECT
+        has_table_privilege('foundation_auth', 'iam_system_admin', 'SELECT') AS admin_read,
+        has_table_privilege('foundation_auth', 'iam_system_admin', 'INSERT') AS admin_write,
+        has_table_privilege('foundation_auth', 'auth_security_event', 'INSERT') AS event_insert,
+        has_table_privilege('foundation_auth', 'auth_security_event', 'SELECT') AS event_read,
+        has_table_privilege('foundation_auth', 'auth_security_event', 'UPDATE') AS event_update,
+        has_table_privilege('foundation_auth', 'auth_security_event', 'DELETE') AS event_delete,
+        has_table_privilege('foundation_runtime', 'auth_security_event', 'INSERT') AS runtime_insert
+    `;
+    assert.deepEqual(grants, [
+      {
+        admin_read: false,
+        admin_write: false,
+        event_insert: true,
+        event_read: false,
+        event_update: false,
+        event_delete: false,
+        runtime_insert: false,
+      },
+    ]);
+
+    await owner.prisma.membership.update({
+      where: { id: membershipA.id },
+      data: { isActive: true },
+    });
+    await owner.prisma.organization.update({
+      where: { id: orgB.id },
+      data: { isActive: true },
+    });
+    await owner.prisma.user.update({
+      where: { id: other.id },
+      data: { isActive: true },
+    });
+    const otherMembership = await owner.prisma.membership.create({
+      data: { tenantId: orgB.id, userId: other.id, isActive: true },
+    });
+    await owner.prisma.membershipRole.create({
+      data: { tenantId: orgB.id, membershipId: otherMembership.id, role: "WH" },
+    });
+    const otherEmail = "other-qa@example.invalid";
+    const otherPassword = randomBytes(24).toString("hex");
+    await owner.prisma.authUser.create({
+      data: {
+        id: other.id,
+        name: "Other QA user",
+        email: otherEmail,
+        emailVerified: true,
+      },
+    });
+    await owner.prisma.authAccount.create({
+      data: {
+        id: randomUUID(),
+        userId: other.id,
+        accountId: other.id,
+        providerId: "credential",
+        password: await hashPassword(otherPassword),
+      },
+    });
+
+    async function signIn(body: object) {
+      const response = await http("login", "POST", body);
+      assert.equal(response.status, 200);
+      const cookie = response.headers.getSetCookie()[0]?.split(";")[0];
+      assert.ok(cookie);
+      return cookie;
+    }
+    const first = await signIn(loginBody);
+    const second = await signIn(loginBody);
+    const unrelated = await signIn({
+      email: otherEmail,
+      password: otherPassword,
+    });
+
+    assert.equal((await http("revoke-all", "POST", {})).status, 401);
+    assert.equal(
+      (await http("revoke-all", "POST", {}, first, "https://other.invalid"))
+        .status,
+      403,
+    );
+    assert.equal(
+      (await http("revoke-all", "POST", { userId: other.id }, first)).status,
+      400,
+    );
+    assert.equal(await owner.prisma.authSecurityEvent.count(), 0);
+    assert.equal(await owner.prisma.authSession.count(), 3);
+
+    // The session deletion must roll back if its audit insert cannot commit.
+    await owner.prisma.$executeRaw`REVOKE INSERT ON "auth_security_event" FROM foundation_auth`;
+    try {
+      assert.equal((await http("revoke-all", "POST", {}, first)).status, 503);
+      assert.equal(await owner.prisma.authSession.count(), 3);
+      assert.equal(await owner.prisma.authSecurityEvent.count(), 0);
+    } finally {
+      await owner.prisma.$executeRaw`GRANT INSERT ON "auth_security_event" TO foundation_auth`;
+    }
+    const revoked = await http("revoke-all", "POST", {}, first);
+    assert.equal(revoked.status, 200);
+    assert.equal(revoked.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await revoked.json(), { authenticated: false });
+    assert.ok(
+      revoked.headers.getSetCookie().some((value) => /Max-Age=0/i.test(value)),
+    );
+    assert.equal((await http("session", "GET", undefined, first)).status, 401);
+    assert.equal((await http("session", "GET", undefined, second)).status, 401);
+    assert.equal(
+      (await http("session", "GET", undefined, unrelated)).status,
+      200,
+    );
+    assert.equal((await http("revoke-all", "POST", {}, first)).status, 401);
+    const events = await owner.prisma.authSecurityEvent.findMany({
+      select: { actorId: true, kind: true, sessionCount: true },
+    });
+    assert.deepEqual(events, [
+      { actorId: user.id, kind: "SESSIONS_REVOKED", sessionCount: 2 },
+    ]);
+    assert.equal((await http("logout", "POST", {}, unrelated)).status, 200);
     assert.equal(await owner.prisma.authSession.count(), 0);
   } finally {
     await app.close();

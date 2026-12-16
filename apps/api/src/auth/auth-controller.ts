@@ -22,6 +22,15 @@ export class AuthController {
     return this.auth.session(req, res);
   }
 
+  @Post("revoke-all")
+  revokeAll(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.revokeAll(req, res, body);
+  }
+
   @Post("logout")
   logout(@Req() req: IncomingMessage, @Res() res: ServerResponse) {
     return this.auth.logout(req, res);

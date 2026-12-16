@@ -14,6 +14,7 @@ const sessionCookie = "__Secure-build-control.session_token";
 const authRoutes = new Map([
   ["/api/v1/auth/login", "POST"],
   ["/api/v1/auth/logout", "POST"],
+  ["/api/v1/auth/revoke-all", "POST"],
   ["/api/v1/auth/session", "GET"],
 ]);
 
@@ -237,8 +238,23 @@ export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
     await context.addCookies([cookie]);
     assert.equal(await sessionStatus(), 401);
     await context.clearCookies({ name: sessionCookie });
+    stage = "revoke all and replay";
+    await email.fill("e2e@example.invalid");
+    await secret.fill(password);
+    await login.click();
+    await signedIn.waitFor();
+    const secondCookie = (await context.cookies(origin)).find(
+      ({ name }) => name === sessionCookie,
+    );
+    assert.ok(secondCookie);
+    await page.getByRole("button", { name: auth.revokeAll }).click();
+    await login.waitFor();
+    assert.equal(await sessionStatus(), 401);
+    await context.addCookies([secondCookie]);
+    assert.equal(await sessionStatus(), 401);
+    await context.clearCookies({ name: sessionCookie });
     console.log(
-      "HTTPS browser: anonymous, wrong password, login, secure cookie, reload, logout and replay PASS",
+      "HTTPS browser: anonymous, wrong password, login, secure cookie, reload, logout, revoke all and replay PASS",
     );
   } catch {
     // Browser error details can include the input password or session token.

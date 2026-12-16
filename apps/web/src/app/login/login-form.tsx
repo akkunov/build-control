@@ -12,6 +12,7 @@ export type LoginLabels = Record<
   | "password"
   | "submit"
   | "logout"
+  | "revokeAll"
   | "httpsRequired"
   | "retry"
   | "signedIn"
@@ -30,7 +31,7 @@ function localHttps() {
 }
 
 async function request(
-  operation: "session" | "login" | "logout",
+  operation: "session" | "login" | "logout" | "revoke-all",
   signal: AbortSignal,
   body?: object,
 ) {
@@ -99,7 +100,9 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
     };
   }, []);
 
-  async function operate(operation: "login" | "logout" | "retry") {
+  async function operate(
+    operation: "login" | "logout" | "revoke-all" | "retry",
+  ) {
     if (active.current || !localHttps()) return;
     const controller = new AbortController();
     active.current = controller;
@@ -128,8 +131,8 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
           }
           return;
         }
-      } else if (operation === "logout") {
-        const response = await request("logout", controller.signal, {});
+      } else if (operation === "logout" || operation === "revoke-all") {
+        const response = await request(operation, controller.signal, {});
         if (!response.ok) throw new Error("Logout failed");
       }
       const result = await readSession(controller.signal);
@@ -137,7 +140,8 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
         setSession(result);
         if (
           (operation === "login" && result.kind !== "authenticated") ||
-          (operation === "logout" && result.kind !== "anonymous")
+          ((operation === "logout" || operation === "revoke-all") &&
+            result.kind !== "anonymous")
         ) {
           setError("unavailable");
         }
@@ -169,6 +173,13 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
         {error && <p role="alert">{labels[error]}</p>}
         <Button loading={busy} onClick={() => void operate("logout")}>
           {labels.logout}
+        </Button>
+        <Button
+          variant="secondary"
+          disabled={busy}
+          onClick={() => void operate("revoke-all")}
+        >
+          {labels.revokeAll}
         </Button>
       </div>
     );

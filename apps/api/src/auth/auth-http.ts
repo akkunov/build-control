@@ -1,7 +1,12 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
 import type { PrismaClient } from "../generated/prisma/client.js";
-import { createBetterAuth, getAuthenticatedPrincipal } from "./better-auth.js";
+import {
+  createBetterAuth,
+  getAuthenticatedPrincipal,
+  getAuthenticatedSession,
+} from "./better-auth.js";
+import { revokeOwnSessions } from "./revoke-sessions.js";
 import { createLoginLimiter } from "./login-limit.js";
 
 const cookieName = "__Secure-build-control.session_token";
@@ -49,7 +54,7 @@ function sessionCookie(response: Response) {
   return cookie;
 }
 
-// Only these three operations are exposed by the optional Nest controller.
+// Only explicit application operations are exposed by the optional controller.
 // No raw Better Auth response or generic handler is forwarded to clients.
 export function createAuthHttp(
   db: PrismaClient,
@@ -84,7 +89,41 @@ export function createAuthHttp(
     );
   }
 
+  function clearSessionCookie(res: ServerResponse) {
+    res.setHeader(
+      "Set-Cookie",
+      `${cookieName}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
+    );
+  }
+
   return {
+    async revokeAll(req: IncomingMessage, res: ServerResponse, body: unknown) {
+      if (!trustedJson(req)) return respond(res, 403, { error: "FORBIDDEN" });
+      if (!z.strictObject({}).safeParse(body).success) {
+        return respond(res, 400, { error: "INVALID_REQUEST" });
+      }
+      try {
+        const current = await getAuthenticatedSession(
+          auth,
+          db,
+          sessionHeaders(req),
+        );
+        if (
+          !current ||
+          !(await revokeOwnSessions(
+            db,
+            current.principal.id,
+            current.sessionId,
+          ))
+        ) {
+          return respond(res, 401, { error: "UNAUTHORIZED" });
+        }
+        clearSessionCookie(res);
+        return respond(res, 200, { authenticated: false });
+      } catch {
+        return respond(res, 503, { error: "UNAVAILABLE" });
+      }
+    },
     async login(req: IncomingMessage, res: ServerResponse, body: unknown) {
       if (!trustedJson(req)) return respond(res, 403, { error: "FORBIDDEN" });
       const parsed = loginSchema.safeParse(body);
@@ -132,10 +171,7 @@ export function createAuthHttp(
       try {
         const native = await postNative("sign-out", {}, sessionHeaders(req));
         if (!native.ok) return respond(res, 503, { error: "UNAVAILABLE" });
-        res.setHeader(
-          "Set-Cookie",
-          `${cookieName}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
-        );
+        clearSessionCookie(res);
         return respond(res, 200, { authenticated: false });
       } catch {
         return respond(res, 503, { error: "UNAVAILABLE" });

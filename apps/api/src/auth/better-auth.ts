@@ -68,7 +68,7 @@ export function createBetterAuth(
   });
 }
 
-export async function getAuthenticatedPrincipal(
+export async function getAuthenticatedSession(
   auth: ReturnType<typeof createBetterAuth>,
   db: PrismaClient,
   headers: Headers,
@@ -78,5 +78,14 @@ export async function getAuthenticatedPrincipal(
     query: { disableCookieCache: true },
   });
   if (!session) return null;
-  return resolveIamPrincipal(db, session.user.id);
+  const principal = await resolveIamPrincipal(db, session.user.id);
+  return principal ? { principal, sessionId: session.session.id } : null;
+}
+
+export async function getAuthenticatedPrincipal(
+  auth: ReturnType<typeof createBetterAuth>,
+  db: PrismaClient,
+  headers: Headers,
+) {
+  return (await getAuthenticatedSession(auth, db, headers))?.principal ?? null;
 }
