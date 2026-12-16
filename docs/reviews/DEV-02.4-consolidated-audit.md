@@ -26,3 +26,7 @@
 ## Outstanding production verification (not waived)
 
 RU/KY localized production date display/input; repeated identical live announcement behavior and modal hosting; manual screen reader, Safari/other browsers and physical mobile; AT-48 NOT_RUN_APP; five moderate dependency advisories review; actual application integration and release validation. These are preserved as production gates, not asserted PASS by component QA. DEV-TOOLING-01 and finance PAUSED. No merge.
+
+## 16.12.2026 — Package E actual runtime evidence checkpoint
+
+Windows Evidence ZIP on 10b646bbdaf81e97c7592b8ade855cf7090fc500 verified 24/24 PNG plus commit.txt; 8 raw KY full RGBA comparisons (6 exact, 2 intended Dark Dimmed alpha 255→143), 16 normal RU/KY captures and white-probe pixels verified. Local full test transcript not supplied; current Windows Node 26.13.1 != required 24.24.0, pnpm 12.28.0. Foundation CI #300/#301 failed Check formatting (same single assertion wrap); subsequent gates NOT_RUN. Exact formatter correction only; corrected candidate CI and owner acceptance pending. [Package E raster QA and CI recovery](DEV-02.4.6-package-e-qa.md). The 220/228 accepted scope and production gates are unchanged.

@@ -509,7 +509,9 @@ test(
                 await page.mouse.click(2, 2);
                 await outer.waitFor({ state: "hidden" });
                 assert.equal(
-                  await page.locator("#backdrop-probe").getAttribute("data-hits"),
+                  await page
+                    .locator("#backdrop-probe")
+                    .getAttribute("data-hits"),
                   "0",
                 );
                 assert.deepEqual(await requests(page), ["outer:outside"]);
