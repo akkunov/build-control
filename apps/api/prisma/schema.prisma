@@ -150,3 +150,12 @@ model AuthVerification {
   @@index([expiresAt])
   @@map("ba_verification")
 }
+
+model AuthLoginLimit {
+  key       String   @id
+  attempts  Int
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("ba_login_limit")
+}

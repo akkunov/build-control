@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { hashPassword } from "better-auth/crypto";
+import { z } from "zod";
+import { createAuthHttp } from "../src/auth/auth-http.js";
+import { createLoginLimiter } from "../src/auth/login-limit.js";
+import { createApplication } from "../src/bootstrap/application.js";
 import {
   createBetterAuth,
   getAuthenticatedPrincipal,
@@ -56,6 +60,10 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     { migration_name: "20261216000000_iam_foundation", finished: true },
     { migration_name: "20261216020000_better_auth_foundation", finished: true },
     { migration_name: "20261216030000_better_auth_runtime", finished: true },
+    {
+      migration_name: "20261216040000_better_auth_login_limit",
+      finished: true,
+    },
   ]);
 
   t.diagnostic("stage: interactive transaction rollback");
@@ -248,7 +256,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
   t.diagnostic("stage: Better Auth runtime grants");
   const authGrants = await owner.prisma.$queryRaw`
     SELECT bool_or(has_table_privilege('foundation_runtime', name, 'SELECT')) AS allowed
-    FROM (VALUES ('ba_user'), ('ba_account'), ('ba_session'), ('ba_verification')) AS tables(name)
+    FROM (VALUES ('ba_user'), ('ba_account'), ('ba_session'), ('ba_verification'), ('ba_login_limit')) AS tables(name)
   `;
   assert.deepEqual(authGrants, [{ allowed: false }]);
 
@@ -355,4 +363,136 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
   });
   assert.equal(signup.ok, false);
   assert.equal(await owner.prisma.authUser.count(), 1);
+
+  t.diagnostic("stage: explicit Nest auth HTTP and persistent login limits");
+  await owner.prisma.membership.update({
+    where: { id: membershipA.id },
+    data: { isActive: true },
+  });
+  const httpSecret = randomBytes(32).toString("hex");
+  const httpAuth = createAuthHttp(authDatabase.prisma, {
+    origin,
+    secret: httpSecret,
+  });
+  const app = await createApplication(
+    async () => {},
+    async () => {},
+    httpAuth,
+  );
+  try {
+    await app.listen(0, "127.0.0.1");
+    const base = await app.getUrl();
+    async function http(
+      path: string,
+      method: "POST" | "GET",
+      body?: object,
+      sessionCookie?: string,
+      requestOrigin = origin,
+    ) {
+      const headers = new Headers({ origin: requestOrigin });
+      if (body) headers.set("content-type", "application/json");
+      if (sessionCookie) headers.set("cookie", sessionCookie);
+      return fetch(`${base}/api/v1/auth/${path}`, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : null,
+        redirect: "manual",
+        signal: AbortSignal.timeout(5000),
+      });
+    }
+    assert.equal((await http("session", "GET")).status, 401);
+    assert.equal(
+      (await http("login", "POST", loginBody, undefined, "")).status,
+      403,
+    );
+    assert.equal((await http("login", "GET")).status, 404);
+    assert.equal(
+      (
+        await http(
+          "login",
+          "POST",
+          loginBody,
+          undefined,
+          "https://other.invalid",
+        )
+      ).status,
+      403,
+    );
+    assert.equal(
+      (await http("login", "POST", { ...loginBody, role: "DIR" })).status,
+      400,
+    );
+    assert.equal((await http("sign-up/email", "POST", loginBody)).status, 404);
+    assert.equal((await http("sign-in/email", "POST", loginBody)).status, 404);
+    assert.equal(await owner.prisma.authSession.count(), 0);
+
+    const authenticated = await http("login", "POST", loginBody);
+    assert.equal(authenticated.status, 200);
+    assert.equal(authenticated.headers.get("cache-control"), "no-store");
+    const publicLogin = z.strictObject({ authenticated: z.literal(true) });
+    assert.equal(
+      publicLogin.safeParse(await authenticated.json()).success,
+      true,
+    );
+    const issued = authenticated.headers.getSetCookie()[0];
+    assert.ok(issued, "expected filtered session cookie");
+    const httpCookie = issued.split(";")[0];
+    assert.ok(httpCookie);
+    assert.equal(
+      (await http("session", "GET", undefined, `${httpCookie}tampered`)).status,
+      401,
+    );
+    const current = await http("session", "GET", undefined, httpCookie);
+    assert.equal(current.status, 200);
+    const publicSession = z.strictObject({
+      principal: z.strictObject({
+        id: z.string(),
+        displayName: z.string(),
+        memberships: z.array(
+          z.strictObject({
+            id: z.string(),
+            tenantId: z.string(),
+            roles: z.array(z.strictObject({ role: z.string() })),
+          }),
+        ),
+      }),
+    });
+    const parsedSession = publicSession.safeParse(await current.json());
+    assert.ok(parsedSession.success, "expected redacted principal response");
+    assert.equal(parsedSession.data.principal.id, user.id);
+
+    assert.equal(
+      (await http("logout", "POST", {}, httpCookie, "https://other.invalid"))
+        .status,
+      403,
+    );
+    assert.equal(await owner.prisma.authSession.count(), 1);
+    await owner.prisma.membership.update({
+      where: { id: membershipA.id },
+      data: { isActive: false },
+    });
+    assert.equal(
+      (await http("session", "GET", undefined, httpCookie)).status,
+      401,
+    );
+    assert.equal((await http("logout", "POST", {}, httpCookie)).status, 200);
+    assert.equal(await owner.prisma.authSession.count(), 0);
+    assert.equal(
+      (await http("session", "GET", undefined, httpCookie)).status,
+      401,
+    );
+
+    const limitedEmail = "limit@example.invalid";
+    const attempt = { email: limitedEmail, password };
+    const limiterPeer = createLoginLimiter(authDatabase.prisma, httpSecret);
+    const parallel = await Promise.all(
+      Array.from({ length: 5 }, () => limiterPeer(limitedEmail)),
+    );
+    assert.equal(parallel.filter(Boolean).length, 5);
+    const blocked = await http("login", "POST", attempt);
+    assert.equal(blocked.status, 429);
+    assert.equal(await owner.prisma.authSession.count(), 0);
+  } finally {
+    await app.close();
+  }
 });

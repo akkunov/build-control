@@ -1,0 +1,147 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { z } from "zod";
+import type { PrismaClient } from "../generated/prisma/client.js";
+import { createBetterAuth, getAuthenticatedPrincipal } from "./better-auth.js";
+import { createLoginLimiter } from "./login-limit.js";
+
+const cookieName = "__Secure-build-control.session_token";
+const loginSchema = z.strictObject({
+  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  password: z.string().min(12).max(128),
+});
+
+function respond(res: ServerResponse, status: number, body: object) {
+  res.statusCode = status;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.end(JSON.stringify(body));
+}
+
+function sessionHeaders(req: IncomingMessage) {
+  const headers = new Headers();
+  const matches = (req.headers.cookie ?? "")
+    .split(";")
+    .map((part) => part.trim())
+    .filter((part) => part.startsWith(`${cookieName}=`));
+  const cookie = matches[0];
+  if (matches.length === 1 && cookie && cookie.length <= 4096) {
+    headers.set("cookie", cookie);
+  }
+  return headers;
+}
+
+function sessionCookie(response: Response) {
+  const cookies = response.headers
+    .getSetCookie()
+    .filter((value) => value.startsWith(`${cookieName}=`));
+  const cookie = cookies[0];
+  if (
+    cookies.length !== 1 ||
+    !cookie ||
+    !/;\s*HttpOnly\b/i.test(cookie) ||
+    !/;\s*Secure\b/i.test(cookie) ||
+    !/;\s*Path=\/(?:;|$)/i.test(cookie) ||
+    !/;\s*SameSite=(?:Lax|Strict)(?:;|$)/i.test(cookie) ||
+    /;\s*Domain=/i.test(cookie)
+  ) {
+    return null;
+  }
+  return cookie;
+}
+
+// Only these three operations are exposed by the optional Nest controller.
+// No raw Better Auth response or generic handler is forwarded to clients.
+export function createAuthHttp(
+  db: PrismaClient,
+  settings: { origin: string; secret: string },
+) {
+  const auth = createBetterAuth(db, settings);
+  const allowLogin = createLoginLimiter(db, settings.secret);
+  const origin = settings.origin;
+
+  function trustedJson(req: IncomingMessage) {
+    return (
+      req.headers.origin === origin &&
+      /^application\/json(?:;\s*charset=utf-8)?$/i.test(
+        req.headers["content-type"] ?? "",
+      )
+    );
+  }
+
+  async function postNative(
+    path: "sign-in/email" | "sign-out",
+    body: object,
+    headers: Headers,
+  ) {
+    headers.set("origin", origin);
+    headers.set("content-type", "application/json");
+    return auth.handler(
+      new Request(`${origin}/api/v1/auth/${path}`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+
+  return {
+    async login(req: IncomingMessage, res: ServerResponse, body: unknown) {
+      if (!trustedJson(req)) return respond(res, 403, { error: "FORBIDDEN" });
+      const parsed = loginSchema.safeParse(body);
+      if (!parsed.success) {
+        return respond(res, 400, { error: "INVALID_REQUEST" });
+      }
+      try {
+        if (!(await allowLogin(parsed.data.email))) {
+          return respond(res, 429, { error: "LOGIN_LIMIT" });
+        }
+        const native = await postNative(
+          "sign-in/email",
+          { ...parsed.data, rememberMe: false },
+          new Headers(),
+        );
+        if (!native.ok) {
+          return respond(res, 401, { error: "INVALID_CREDENTIALS" });
+        }
+        const cookie = sessionCookie(native);
+        if (!cookie) return respond(res, 503, { error: "UNAVAILABLE" });
+        res.setHeader("Set-Cookie", cookie);
+        return respond(res, 200, { authenticated: true });
+      } catch {
+        return respond(res, 503, { error: "UNAVAILABLE" });
+      }
+    },
+    async session(req: IncomingMessage, res: ServerResponse) {
+      if (req.headers.origin && req.headers.origin !== origin) {
+        return respond(res, 403, { error: "FORBIDDEN" });
+      }
+      try {
+        const principal = await getAuthenticatedPrincipal(
+          auth,
+          db,
+          sessionHeaders(req),
+        );
+        if (!principal) return respond(res, 401, { error: "UNAUTHORIZED" });
+        return respond(res, 200, { principal });
+      } catch {
+        return respond(res, 503, { error: "UNAVAILABLE" });
+      }
+    },
+    async logout(req: IncomingMessage, res: ServerResponse) {
+      if (!trustedJson(req)) return respond(res, 403, { error: "FORBIDDEN" });
+      try {
+        const native = await postNative("sign-out", {}, sessionHeaders(req));
+        if (!native.ok) return respond(res, 503, { error: "UNAVAILABLE" });
+        res.setHeader(
+          "Set-Cookie",
+          `${cookieName}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
+        );
+        return respond(res, 200, { authenticated: false });
+      } catch {
+        return respond(res, 503, { error: "UNAVAILABLE" });
+      }
+    },
+  };
+}
+
+export type AuthHttp = ReturnType<typeof createAuthHttp>;

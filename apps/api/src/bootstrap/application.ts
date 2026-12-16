@@ -2,6 +2,8 @@ import "reflect-metadata";
 import { Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { AUTH_HTTP, AuthController } from "../auth/auth-controller.js";
+import type { AuthHttp } from "../auth/auth-http.js";
 import {
   DATABASE_PROBE,
   type DatabaseProbe,
@@ -12,11 +14,13 @@ import {
 export async function createApplication(
   probe: DatabaseProbe,
   close: () => Promise<void>,
+  authHttp?: AuthHttp,
 ) {
   @Module({
-    controllers: [HealthController],
+    controllers: [HealthController, ...(authHttp ? [AuthController] : [])],
     providers: [
       HealthService,
+      ...(authHttp ? [{ provide: AUTH_HTTP, useValue: authHttp }] : []),
       { provide: DATABASE_PROBE, useValue: probe },
       {
         provide: "DATABASE_LIFECYCLE",
