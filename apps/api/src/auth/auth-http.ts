@@ -139,6 +139,9 @@ export function createAuthHttp(
           { ...parsed.data, rememberMe: false },
           new Headers(),
         );
+        if (native.status === 429) {
+          return respond(res, 429, { error: "LOGIN_LIMIT" });
+        }
         if (!native.ok) {
           return respond(res, 401, { error: "INVALID_CREDENTIALS" });
         }

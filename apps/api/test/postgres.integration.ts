@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { test } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
 import { hashPassword } from "better-auth/crypto";
 import { z } from "zod";
 import { createAuthHttp } from "../src/auth/auth-http.js";
@@ -568,37 +569,52 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       },
     });
 
-    async function signIn(body: object) {
+    assert.ok(await resolveIamPrincipal(authDatabase.prisma, user.id));
+    assert.ok(await resolveIamPrincipal(authDatabase.prisma, other.id));
+
+    // Better Auth also applies its native three-login/ten-second window.
+    // Earlier native/HTTP test logins may share that in-memory bucket.
+    // Wait out the window; keep both native and persistent limits enabled.
+    await delay(11_000);
+
+    async function signIn(body: object, label: string) {
       const response = await http("login", "POST", body);
-      assert.equal(response.status, 200);
+      assert.equal(response.status, 200, label);
       const cookie = response.headers.getSetCookie()[0]?.split(";")[0];
       assert.ok(cookie);
       return cookie;
     }
-    const first = await signIn(loginBody);
-    const second = await signIn(loginBody);
-    const unrelated = await signIn({
-      email: otherEmail,
-      password: otherPassword,
-    });
+    const first = await signIn(loginBody, "first own session");
+    const second = await signIn(loginBody, "second own session");
+    const unrelated = await signIn(
+      { email: otherEmail, password: otherPassword },
+      "unrelated tenant session",
+    );
 
     assert.equal((await http("revoke-all", "POST", {})).status, 401);
-    assert.equal(
-      (await http("revoke-all", "POST", {}, first, "https://other.invalid"))
-        .status,
-      403,
+    const forbiddenOrigin = await http(
+      "revoke-all",
+      "POST",
+      {},
+      first,
+      "https://other.invalid",
     );
-    assert.equal(
-      (await http("revoke-all", "POST", { userId: other.id }, first)).status,
-      400,
+    assert.equal(forbiddenOrigin.status, 403);
+    const forgedActor = await http(
+      "revoke-all",
+      "POST",
+      { userId: other.id },
+      first,
     );
+    assert.equal(forgedActor.status, 400);
     assert.equal(await owner.prisma.authSecurityEvent.count(), 0);
     assert.equal(await owner.prisma.authSession.count(), 3);
 
     // The session deletion must roll back if its audit insert cannot commit.
     await owner.prisma.$executeRaw`REVOKE INSERT ON "auth_security_event" FROM foundation_auth`;
     try {
-      assert.equal((await http("revoke-all", "POST", {}, first)).status, 503);
+      const auditFailure = await http("revoke-all", "POST", {}, first);
+      assert.equal(auditFailure.status, 503);
       assert.equal(await owner.prisma.authSession.count(), 3);
       assert.equal(await owner.prisma.authSecurityEvent.count(), 0);
     } finally {
@@ -608,15 +624,16 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     assert.equal(revoked.status, 200);
     assert.equal(revoked.headers.get("cache-control"), "no-store");
     assert.deepEqual(await revoked.json(), { authenticated: false });
-    assert.ok(
-      revoked.headers.getSetCookie().some((value) => /Max-Age=0/i.test(value)),
-    );
-    assert.equal((await http("session", "GET", undefined, first)).status, 401);
-    assert.equal((await http("session", "GET", undefined, second)).status, 401);
-    assert.equal(
-      (await http("session", "GET", undefined, unrelated)).status,
-      200,
-    );
+    const cleared = revoked.headers
+      .getSetCookie()
+      .some((value) => /Max-Age=0/i.test(value));
+    assert.ok(cleared);
+    const firstAfter = await http("session", "GET", undefined, first);
+    const secondAfter = await http("session", "GET", undefined, second);
+    const otherAfter = await http("session", "GET", undefined, unrelated);
+    assert.equal(firstAfter.status, 401);
+    assert.equal(secondAfter.status, 401);
+    assert.equal(otherAfter.status, 200);
     assert.equal((await http("revoke-all", "POST", {}, first)).status, 401);
     const events = await owner.prisma.authSecurityEvent.findMany({
       select: { actorId: true, kind: true, sessionCount: true },
