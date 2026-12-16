@@ -5,8 +5,6 @@ import {
   localeByLanguage,
   type Language,
 } from "@build-control/i18n/locale";
-import { Icon } from "@build-control/ui";
-import { icon_globe } from "@build-control/ui/icons";
 import { useEffect, useState, useTransition } from "react";
 import { saveLanguage } from "./language-action";
 
@@ -34,41 +32,58 @@ export function LanguageControl({
     document.documentElement.lang = localeByLanguage[language];
   }, [language]);
 
+  function changeLanguage(next: Language) {
+    if (pending || next === language) return;
+    setFailed(false);
+    startTransition(async () => {
+      try {
+        setFailed(!(await saveLanguage(next)));
+      } catch {
+        setFailed(true);
+      }
+    });
+  }
+
+  const next = language === "ru" ? "ky" : "ru";
+  const description = label + ": " + names[language] + " → " + names[next];
+
   return (
     <div>
-      <label data-compact={compact || undefined}>
-        {compact ? (
-          <span aria-hidden="true">
-            <Icon icon={icon_globe} size={20} decorative />
-          </span>
-        ) : (
-          <span>{label}</span>
-        )}{" "}
-        <select
-          aria-label={compact ? label : undefined}
-          title={compact ? names[language] : undefined}
-          value={language}
+      {compact ? (
+        <button
+          type="button"
+          data-compact="language"
+          data-preference={language}
+          aria-label={description}
+          title={description}
           disabled={pending}
-          onChange={(event) => {
-            const next = event.currentTarget.value;
-            if (!isLanguage(next)) return;
-            setFailed(false);
-            startTransition(async () => {
-              try {
-                setFailed(!(await saveLanguage(next)));
-              } catch {
-                setFailed(true);
-              }
-            });
-          }}
+          onClick={() => changeLanguage(next)}
         >
-          {languages.map((option) => (
-            <option key={option} lang={localeByLanguage[option]} value={option}>
-              {names[option]}
-            </option>
-          ))}
-        </select>
-      </label>
+          {language.toUpperCase()}
+        </button>
+      ) : (
+        <label>
+          <span>{label}</span>{" "}
+          <select
+            value={language}
+            disabled={pending}
+            onChange={(event) => {
+              const next = event.currentTarget.value;
+              if (isLanguage(next)) changeLanguage(next);
+            }}
+          >
+            {languages.map((option) => (
+              <option
+                key={option}
+                lang={localeByLanguage[option]}
+                value={option}
+              >
+                {names[option]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {failed && <p role="alert">{error}</p>}
     </div>
   );

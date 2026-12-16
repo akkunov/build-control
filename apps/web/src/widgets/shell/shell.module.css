@@ -473,7 +473,7 @@
 }
 
 .headerAction,
-.preferences label[data-compact] {
+.preferences button[data-compact] {
   position: relative;
   display: grid;
   place-items: center;
@@ -488,22 +488,13 @@
   cursor: pointer;
 }
 
-.preferences label[data-compact] > span {
-  display: grid;
-  place-items: center;
-  pointer-events: none;
+.preferences button[data-compact] {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.preferences label[data-compact] > select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.preferences label[data-compact]:focus-within,
+.preferences button[data-compact]:focus-visible,
 .headerAction:focus-visible,
 .toggle:focus-visible,
 .footerToggle:focus-visible,
@@ -512,7 +503,7 @@
   outline-offset: 2px;
 }
 
-.preferences label[data-compact]:has(select:disabled) {
+.preferences button[data-compact]:disabled {
   opacity: 0.6;
   cursor: wait;
 }
@@ -572,7 +563,7 @@
 }
 
 .headerAction:hover,
-.preferences label[data-compact]:hover {
+.preferences button[data-compact]:hover {
   background: var(--bc-surface-subtle);
 }
 

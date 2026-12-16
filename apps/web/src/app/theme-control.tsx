@@ -27,30 +27,49 @@ export function ThemeControl({
 
   const icons = { system: icon_settings, light: icon_sun, dark: icon_moon };
 
+  function changeTheme(next: ThemePreference) {
+    document.cookie =
+      themePreferenceCookie +
+      "=" +
+      next +
+      "; Path=/; Max-Age=31536000; SameSite=Lax" +
+      (location.protocol === "https:" ? "; Secure" : "");
+    setPreference(next);
+  }
+
+  const nextTheme = {
+    system: "dark",
+    dark: "light",
+    light: "system",
+  } as const;
+  const next = nextTheme[preference];
+  const description =
+    label + ": " + options[preference] + " → " + options[next];
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        data-compact="theme"
+        data-preference={preference}
+        aria-label={description}
+        title={description}
+        onClick={() => changeTheme(next)}
+      >
+        <Icon icon={icons[preference]} size={20} decorative />
+      </button>
+    );
+  }
+
   return (
-    <label data-compact={compact || undefined}>
-      {compact ? (
-        <span aria-hidden="true">
-          <Icon icon={icons[preference]} size={20} decorative />
-        </span>
-      ) : (
-        <span>{label}</span>
-      )}{" "}
+    <label>
+      <span>{label}</span>{" "}
       <select
-        aria-label={compact ? label : undefined}
-        title={compact ? options[preference] : undefined}
         name={themePreferenceCookie}
         value={preference}
-        onChange={(event) => {
-          const next = parseThemePreference(event.currentTarget.value);
-          document.cookie =
-            themePreferenceCookie +
-            "=" +
-            next +
-            "; Path=/; Max-Age=31536000; SameSite=Lax" +
-            (location.protocol === "https:" ? "; Secure" : "");
-          setPreference(next);
-        }}
+        onChange={(event) =>
+          changeTheme(parseThemePreference(event.currentTarget.value))
+        }
       >
         {themePreferences.map((option) => (
           <option key={option} value={option}>

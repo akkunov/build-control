@@ -10,7 +10,7 @@
 | Активный scope | DIR / ENG / BRG / WH, RU/KY приложение, RU-only новые Figma; Light/Dark, responsive |
 | Финансы | PAUSED, никаких денежных эффектов |
 | Последняя принятая DEV-задача | [DEV-03.1](reviews/DEV-03.1.md) ACCEPTED_WITH_DEVIATIONS, PR №13 merged; KY terminology approved. Prior DEV-02.5 and DEV-02.4 evidence retained. |
-| Текущая | [DEV-03.2](specifications/DEV-03.2.md) IN_PROGRESS — owner Figma-export Header/Sidebar calibration candidate, [report](reviews/DEV-03.2.md); visual/linguistic and CI gates pending. |
+| Текущая | [DEV-03.2](specifications/DEV-03.2.md) IN_PROGRESS — owner Figma-export Header/Sidebar calibration + direct preferences candidate, [report](reviews/DEV-03.2.md); visual/linguistic and CI gates pending. |
 | Целевая ветка / база | main / `9fd3a0a38997130f6db19c8291b669cbf288452a` Foundation CI №341 SUCCESS / akkunov/build-control |
 | Активная ветка / checkpoint | `feat/dev-03-2-shell-refinement`, baseline `ee2a3daefc12dc9065f4cabbdfb213b7ac2db183`; PR №14 draft; `72150da6a9b5fdc0821dedd29a55e446534fe668` local QA 7/7 PASS, hashes verified in DEV-03.2-Evidence-9xaGwn.zip; CI №351/352 FAIL (cause unconfirmed, logs unavailable). Owner rejected 1752304 visual polish and supplied own cabinet screenshot; exact exported Header/Sidebar CSS calibration requires new QA, current SHA from Git HEAD; no merge. Prior DEV-03.1 code `5870eee1b72991f62b570a61697f40b0d02898ae`, CI №337/338 SUCCESS (8/8 each), 96 configurations and 32 matching PNG preserved. |
 | Восстановление контекста | [CONTEXT-01](specifications/CONTEXT-01.md): протокол и стартовый prompt реализованы документацией; проверка отдельным новым чатом NOT_RUN. [Отчёт](reviews/CONTEXT-01.md). Пакеты A–E приняты владельцем. |

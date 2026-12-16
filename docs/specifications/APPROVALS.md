@@ -69,3 +69,5 @@
 - Owner selected Modern Enterprise and first Sidebar reference for DEV-03.2 follow-up, limited to Header/Sidebar; explicitly retain all existing DS components, business logic, tokens, routes and tests. No merge authorization and no design-source changes.
 
 - Owner rejected prior Modern Enterprise visual polish and provided own cabinet screenshot `image(20261216-095743).webp` as Header/Sidebar reference. Only shared shell correction authorized, financial module remains PAUSED; Figma read-only and no merge.
+
+- Owner requested direct compact Header language/theme toggles without dropdown menus, fewer clicks and less text. All existing theme and language modes retained; no expansion of scope or merge authorization.

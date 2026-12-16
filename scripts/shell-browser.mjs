@@ -72,10 +72,20 @@ test("four shells in 96 configurations", async () => {
             const html = page.locator("html");
             assert.equal(await html.getAttribute("lang"), language + "-KG");
             assert.equal(await html.getAttribute("data-theme"), theme);
-            const controls = [
-              page.getByRole("combobox", { name: catalog.common.language }),
-              page.getByRole("combobox", { name: catalog.design.theme }),
-            ];
+            const languageToggle = page.locator(
+              'button[data-compact="language"]',
+            );
+            const themeToggle = page.locator('button[data-compact="theme"]');
+            const controls = [languageToggle, themeToggle];
+            assert.equal(
+              await languageToggle.getAttribute("data-preference"),
+              language,
+            );
+            assert.equal(
+              await themeToggle.getAttribute("data-preference"),
+              theme,
+            );
+            assert.equal(await page.locator("header select").count(), 0);
             for (const control of controls) {
               const box = await control.boundingBox();
               assert.ok(box && box.width >= 38 && box.height >= 38);
@@ -330,24 +340,28 @@ test("four shells in 96 configurations", async () => {
       ),
     );
     await page.goto(origin + "/shell-preview/dir");
-    const languages = page.locator('select:has(option[value="ky"])');
-    const themes = page.locator('select[name="bc-theme"]');
-    await languages.selectOption("ru");
+    const languages = page.locator('button[data-compact="language"]');
+    const themes = page.locator('button[data-compact="theme"]');
+    assert.equal(await languages.getAttribute("data-preference"), "ky");
+    await languages.click();
     await page.getByRole("heading", { name: ru.navigation.home }).waitFor();
-    await languages.selectOption("ky");
+    await languages.press("Space");
     await page.getByRole("heading", { name: ky.navigation.home }).waitFor();
-    await languages.selectOption("ru");
+    await languages.click();
     await page.getByRole("heading", { name: ru.navigation.home }).waitFor();
-    await themes.selectOption("system");
-    assert.equal(await themes.inputValue(), "system");
-    await themes.selectOption("dark");
+    assert.equal(await themes.getAttribute("data-preference"), "dark");
+    await themes.click();
+    assert.equal(await themes.getAttribute("data-preference"), "light");
+    await themes.press("Enter");
+    assert.equal(await themes.getAttribute("data-preference"), "system");
+    await themes.click();
     await page.waitForFunction(
       () => document.documentElement.dataset.theme === "dark",
     );
-    await themes.selectOption("light");
+    await themes.click();
     await page.reload();
-    assert.equal(await languages.inputValue(), "ru");
-    assert.equal(await themes.inputValue(), "light");
+    assert.equal(await languages.getAttribute("data-preference"), "ru");
+    assert.equal(await themes.getAttribute("data-preference"), "light");
     for (const path of ["/acc", "/dir/finance", "/brg/audit"]) {
       const response = await page.goto(origin + "/shell-preview" + path);
       assert.equal(response.status(), 404);
