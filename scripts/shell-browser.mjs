@@ -89,9 +89,15 @@ test("four shells in 96 configurations", async () => {
               name: a11y.shellSearch,
             });
             assert.equal(await search.isVisible(), !mobile);
-            const sectionLabel = page.locator("header [data-shell-section]");
-            assert.equal(await sectionLabel.textContent(), nav.home);
-            assert.equal(await sectionLabel.isVisible(), width >= 1024);
+            const sidebar = page.locator("aside");
+            assert.equal(
+              await sidebar.getByText(a11y.shellBrandDescription).isVisible(),
+              !mobile,
+            );
+            assert.equal(
+              await sidebar.getByText(a11y.shellWorkspace).isVisible(),
+              !mobile,
+            );
             const menu = page.getByRole("navigation", {
               name: a11y.shellNavigation,
             });
@@ -225,11 +231,26 @@ test("four shells in 96 configurations", async () => {
               );
               await search.press("Escape");
               assert.equal(await results.count(), 0);
-              const collapse = page.getByRole("button", {
+              const header = page.locator("header");
+              const collapse = header.getByRole("button", {
                 name: a11y.shellCollapse,
               });
+              const footerCollapse = sidebar.getByRole("button", {
+                name: a11y.shellCollapse,
+              });
+              assert.equal(
+                await footerCollapse.getAttribute("aria-expanded"),
+                "true",
+              );
+              assert.equal(
+                await collapse.getAttribute("aria-controls"),
+                await footerCollapse.getAttribute("aria-controls"),
+              );
               await collapse.click();
-              const expand = page.getByRole("button", {
+              const expand = header.getByRole("button", {
+                name: a11y.shellExpand,
+              });
+              const footerExpand = sidebar.getByRole("button", {
                 name: a11y.shellExpand,
               });
               assert.equal(await expand.getAttribute("aria-expanded"), "false");
@@ -240,6 +261,16 @@ test("four shells in 96 configurations", async () => {
                 (await page.locator("aside").boundingBox()).width,
                 72,
               );
+              assert.equal(
+                await footerExpand.getAttribute("aria-expanded"),
+                "false",
+              );
+              await footerExpand.click();
+              assert.equal(
+                await collapse.getAttribute("aria-expanded"),
+                "true",
+              );
+              await footerCollapse.click();
               await expand.click();
               const count = await menu.getByRole("link").count();
               assert.equal(count, entries.length);
@@ -255,7 +286,6 @@ test("four shells in 96 configurations", async () => {
               new URL(page.url()).pathname,
               "/shell-preview" + last.href,
             );
-            assert.equal(await sectionLabel.textContent(), nav[last.key]);
             if (mobile) {
               assert.equal(
                 await menu.locator("summary").getAttribute("data-active"),

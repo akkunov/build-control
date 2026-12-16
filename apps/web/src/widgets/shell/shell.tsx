@@ -73,7 +73,10 @@ type Labels = {
   skip: string;
   search: string;
   noResults: string;
-  cabinet: string;
+  brandDescription: string;
+  workspace: string;
+  collapseShort: string;
+  expandShort: string;
 };
 
 export function ApplicationShell({
@@ -100,7 +103,6 @@ export function ApplicationShell({
   const matches = entries.filter((entry) =>
     entry.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   );
-  const activeLabel = entries.find((entry) => entry.key === active)?.label;
   const notifications = entries.find((entry) => entry.key === "notifications");
   const more = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
@@ -155,22 +157,39 @@ export function ApplicationShell({
           <span className={styles.mark}>
             <Icon icon={icon_building_2} size={20} decorative />
           </span>
-          <strong>{labels.brand}</strong>
+          <div className={styles.brandText}>
+            <strong>{labels.brand}</strong>
+            <span>{labels.brandDescription}</span>
+          </div>
         </div>
         <div className={styles.navigationLabel} aria-hidden="true">
-          {labels.navigation}
+          {labels.workspace}
         </div>
         <nav id={navigationId} aria-label={labels.navigation}>
           {entries.map(item)}
         </nav>
-        <div className={styles.account}>
-          <span className={styles.avatar} aria-hidden="true">
-            {roleLabel.slice(0, 1)}
-          </span>
-          <div className={styles.accountRole}>
-            <strong>{roleLabel}</strong>
-            <span>{labels.cabinet}</span>
+        <div className={styles.sidebarFooter}>
+          <div className={styles.account}>
+            <span className={styles.avatar} aria-hidden="true">
+              {roleLabel.slice(0, 1)}
+            </span>
+            <div className={styles.accountRole}>
+              <strong>{roleLabel}</strong>
+              <span>{labels.brand}</span>
+            </div>
           </div>
+          <button
+            type="button"
+            className={styles.footerToggle}
+            aria-label={collapsed ? labels.expand : labels.collapse}
+            aria-expanded={!collapsed}
+            aria-controls={navigationId}
+            title={collapsed ? labels.expand : labels.collapse}
+            onClick={() => setCollapsed((value) => !value)}
+          >
+            <Icon icon={icon_panel_left} size={20} decorative />
+            <span>{collapsed ? labels.expandShort : labels.collapseShort}</span>
+          </button>
         </div>
       </aside>
       <header className={styles.header}>
@@ -184,13 +203,6 @@ export function ApplicationShell({
         >
           <Icon icon={icon_panel_left} size={20} decorative />
         </button>
-        <span
-          className={styles.headerSection}
-          data-shell-section
-          title={activeLabel}
-        >
-          {activeLabel}
-        </span>
         <div
           className={styles.search}
           onBlur={(event) => {
@@ -239,6 +251,7 @@ export function ApplicationShell({
         </div>
         <div className={styles.headerAccount}>
           <div className={styles.preferences}>{preferences}</div>
+          <strong>{roleLabel}</strong>
           {notifications && (
             <a
               className={styles.headerAction}
@@ -249,7 +262,6 @@ export function ApplicationShell({
               <Icon icon={icon_bell} size={20} decorative />
             </a>
           )}
-          <strong>{roleLabel}</strong>
           <span className={styles.avatar} aria-hidden="true">
             {roleLabel.slice(0, 1)}
           </span>

@@ -286,6 +286,10 @@ export const catalog = {
   reports: {},
   accessibility: {
     shellBrand: "BUILD CONTROL",
+    shellBrandDescription: "Управление строительством",
+    shellWorkspace: "Рабочее пространство",
+    shellCollapseShort: "Свернуть",
+    shellExpandShort: "Развернуть",
     shellNavigation: "Основная навигация",
     shellMore: "Ещё",
     shellCollapse: "Свернуть меню",

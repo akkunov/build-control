@@ -67,3 +67,5 @@
 - 16.12.2026: FAST-TRACK-02 approved — assistant implements through GitHub, owner runs local QA in WebStorm and returns evidence. Local QA and evidence generation only; all other DEV-TOOLING-01 tasks remain PAUSED. Figma read-only, finance PAUSED.
 
 - Owner selected Modern Enterprise and first Sidebar reference for DEV-03.2 follow-up, limited to Header/Sidebar; explicitly retain all existing DS components, business logic, tokens, routes and tests. No merge authorization and no design-source changes.
+
+- Owner rejected prior Modern Enterprise visual polish and provided own cabinet screenshot `image(20261216-095743).webp` as Header/Sidebar reference. Only shared shell correction authorized, financial module remains PAUSED; Figma read-only and no merge.

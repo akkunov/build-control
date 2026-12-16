@@ -289,6 +289,10 @@ export const catalog = {
   reports: {},
   accessibility: {
     shellBrand: "BUILD CONTROL",
+    shellBrandDescription: "Курулушту башкаруу",
+    shellWorkspace: "Жумуш мейкиндиги",
+    shellCollapseShort: "Жыйноо",
+    shellExpandShort: "Жаюу",
     shellNavigation: "Негизги навигация",
     shellMore: "Дагы",
     shellCollapse: "Менюну жыйноо",
