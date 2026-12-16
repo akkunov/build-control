@@ -207,7 +207,7 @@
         "AT-48"
       ],
       "deliverable": "REV-01 Better Auth + NestJS + Prisma, IAM-linked login/logout/session/recovery, AUTH-01–04",
-      "gate": "A/B1/B2 owner local gates PASS latest 5b96732: format/lint/generate/typecheck/build, health tests 2/2, five migrations, real Better Auth and Nest HTTP plus shared throttle integration 1/1 and cleanup. C1 owner local gate PASS b9f7ab8 (API 3/3, integration 1/1, disabled 404 / opt-in 401). Remote #394/#395 FAIL, steps not returned. C2 login UI candidate NOT_RUN; approved provisioning, recovery/MFA, production activation, TLS/proxy/browser validation, advisory/audit/RBAC scope pending. No merge.",
+      "gate": "A/B1/B2 owner local gates PASS latest 5b96732: format/lint/generate/typecheck/build, health tests 2/2, five migrations, real Better Auth and Nest HTTP plus shared throttle integration 1/1 and cleanup. C1 owner local gate PASS b9f7ab8 (API 3/3, integration 1/1, disabled 404 / opt-in 401). Remote #396/#397 FAIL, steps not returned. C2 format/lint/i18n 5/5/typecheck/build PASS b6c438d; browser horizontal overflow FAIL, layout correction NOT_RUN; approved provisioning, recovery/MFA, production activation, TLS/proxy/browser validation, advisory/audit/RBAC scope pending. No merge.",
       "status": "IN_PROGRESS"
     },
     {

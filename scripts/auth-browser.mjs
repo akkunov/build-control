@@ -69,17 +69,34 @@ test("login HTTP preview is fail-closed in 12 configurations", async () => {
             await page.locator("html").getAttribute("data-theme"),
             theme,
           );
+          const geometry = await page.evaluate(() => ({
+            viewport: innerWidth,
+            document: document.documentElement.scrollWidth,
+            overflowing: Array.from(document.querySelectorAll("main *"))
+              .filter((element) => {
+                const rect = element.getBoundingClientRect();
+                return rect.right > innerWidth || rect.left < 0;
+              })
+              .map((element) => ({
+                tag: element.tagName,
+                width: Math.round(element.getBoundingClientRect().width),
+              })),
+          }));
           assert.ok(
-            await page.evaluate(
-              () => document.documentElement.scrollWidth <= innerWidth,
-            ),
+            geometry.document <= geometry.viewport &&
+              geometry.overflowing.length === 0,
+            JSON.stringify({ language, theme, width, geometry }),
           );
           await page.addScriptTag({ path: axePath });
           const violations = await page.evaluate(async () => {
             const { violations } = await window.axe.run();
             return violations.map(({ id }) => id);
           });
-          assert.deepEqual(violations, []);
+          assert.deepEqual(
+            violations,
+            [],
+            JSON.stringify({ language, theme, width }),
+          );
           if (output) {
             await page.screenshot({
               path: resolve(output, `login-${language}-${theme}-${width}.png`),

@@ -1,23 +1,38 @@
 .page {
+  box-sizing: border-box;
   min-height: 100dvh;
   display: grid;
   grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
   padding: var(--bc-space-24);
   gap: var(--bc-space-24);
 }
 
 .preferences {
+  min-width: 0;
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: var(--bc-space-16);
 }
 
+.preferences > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.preferences select {
+  max-width: 100%;
+}
+
 .card {
+  box-sizing: border-box;
+  min-width: 0;
   align-self: center;
   justify-self: center;
   width: min(100%, 440px);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--bc-space-16);
   padding: var(--bc-space-32);
   background: var(--bc-surface-card);
@@ -30,7 +45,9 @@
 }
 
 .form {
+  min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--bc-space-16);
 }
 
@@ -42,6 +59,17 @@
 @media (max-width: 480px) {
   .page {
     padding: var(--bc-space-16);
+  }
+
+  .preferences {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+  }
+
+  .preferences label {
+    display: grid;
+    gap: var(--bc-space-4);
   }
 
   .card {
