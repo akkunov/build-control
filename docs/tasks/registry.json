@@ -39,7 +39,9 @@
     {
       "id": "DEV-01.2b",
       "title": "Internationalization Architecture",
-      "depends_on": ["DEV-01.2"],
+      "depends_on": [
+        "DEV-01.2"
+      ],
       "ops": [],
       "acceptance": [],
       "deliverable": "Typed RU/KY dictionaries, Intl formatters, SSR, locale persistence, backend code contract",
@@ -49,7 +51,9 @@
     {
       "id": "DEV-01.2c",
       "title": "Security & CI Recovery",
-      "depends_on": ["DEV-01.2b"],
+      "depends_on": [
+        "DEV-01.2b"
+      ],
       "ops": [],
       "acceptance": [],
       "deliverable": "Аудит Gitleaks, точечные исторические исключения, свежая проверка LFS, анализ advisories и план консолидации веток",
@@ -74,9 +78,13 @@
     {
       "id": "DEV-02.1a",
       "title": "Typography & Local Font Integration",
-      "depends_on": ["DEV-02.1"],
+      "depends_on": [
+        "DEV-02.1"
+      ],
       "ops": [],
-      "acceptance": ["AT-48"],
+      "acceptance": [
+        "AT-48"
+      ],
       "deliverable": "Официальный локальный Inter Variable для web и Storybook, лицензия, manifest и проверки глифов",
       "gate": "docs/specifications/DEV-02.1a.md, полный Foundation CI и приёмка владельца",
       "status": "ACCEPTED"
@@ -181,7 +189,7 @@
         "AT-02"
       ],
       "deliverable": "Organization/User/Membership, auth provider and session design",
-      "gate": "Owner local format and real PostgreSQL integration PASS on 0d37607; original install/lint/generate/typecheck/build PASS on 1cefae25. Tenant composite FKs, duplicate constraints, RESTRICT retention, runtime grants and rollback tested; health readiness correctly 503 when DB stopped, liveness 200. Remote CI #368/#369 FAIL (8 jobs each, empty foundation steps), root cause unresolved. Provider ADR approval and owner merge authorization pending. AT-01/02 NOT_RUN_APP.",
+      "gate": "Owner local format and real PostgreSQL integration PASS on 0d37607; original install/lint/generate/typecheck/build PASS on 1cefae25. Tenant composite FKs, duplicate constraints, RESTRICT retention, runtime grants and rollback tested; health readiness correctly 503 when DB stopped, liveness 200. Remote CI #368/#369 FAIL (8 jobs each, empty foundation steps), root cause unresolved. Provider superseded by owner-approved REV-01 Better Auth; owner merge authorization pending. AT-01/02 NOT_RUN_APP.",
       "status": "IN_PROGRESS"
     },
     {
@@ -198,9 +206,9 @@
         "AT-02",
         "AT-48"
       ],
-      "deliverable": "Login/logout/session/recovery per approved provider, AUTH-01–04",
-      "gate": "No fake sessions, CSRF/throttle, token redaction, cross-tenant rejection",
-      "status": "TODO"
+      "deliverable": "REV-01 Better Auth + NestJS + Prisma, IAM-linked login/logout/session/recovery, AUTH-01–04",
+      "gate": "Package A schema and IAM bridge candidate; local QA NOT_RUN. Historical Keycloak PR #16 superseded; preserve evidence. Package B exact lock, adapter and HTTP QA pending; deny-by-default, no public signup, CSRF/throttle, token redaction, tenant/scope checks. No merge.",
+      "status": "IN_PROGRESS"
     },
     {
       "id": "DEV-04.3",

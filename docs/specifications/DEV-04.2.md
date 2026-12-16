@@ -1,0 +1,41 @@
+# DEV-04.2 REV-01 — Better Auth and application sessions
+
+16.12.2026: owner approved Better Auth + NestJS + Prisma + own RBAC/Scope instead of Keycloak/OIDC. No merge. Historical specification: [Keycloak](DEV-04.2-KEYCLOAK-HISTORICAL.md).
+
+## Compatibility and boundaries
+
+| Component | Decision |
+|---|---|
+| Node / pnpm | Existing pinned 24.24.0 / 12.28.0 unchanged |
+| NestJS / Express | Mount official Better Auth Node handler before body parsing; no beta community Nest bridge |
+| Prisma 7.8.0 / PostgreSQL | Official Prisma adapter; existing generated client and driver adapter retained; actual integration NOT_RUN |
+| Better Auth | Candidate exact stable versions 1.7.30 for better-auth and @better-auth/prisma-adapter; lock and supply-chain review required |
+| Identity | Existing IAM User UUID remains canonical; separate AuthUser profile shares its primary key and restrictive FK |
+| Permissions | Existing Membership/MembershipRole authoritative; no Better Auth organization/admin roles, no email-based role assignment |
+| Credentials | Email/password initially; no public registration, social/OIDC providers, or automatic provisioning |
+| Session | Library-managed database session and signed cookie; cookie cache disabled; validate session and current active IAM principal on protected requests |
+
+## Security contract
+
+- Keep HTTPS and exact trusted origins, secure HttpOnly cookies, CSRF protection and validated redirect targets. No tokens in localStorage, URLs, or logs.
+- Better Auth default password hashing is scrypt; use library hashing, never plain text or general-purpose SHA-256 passwords. Provisioning and recovery require separate protected design and tests; no public sign-up endpoint.
+- Adapter session token is stored in its native format, not claimed to be hashed; DB role isolation, restricted backups, secret redaction, revocation and session expiry are release gates. Configure dedicated least-privilege auth runtime access, distinct from migration owner; do not grant general runtime access to credentials.
+- Deny by default. Resolve active user, verified profile, active organization and membership plus assigned roles server-side. These are membership candidates, not object-level permission. DEV-04.3 enforces scope, consent, delegation and tenant/object checks.
+- Parameterized Prisma operations only, no concatenated SQL, no accepting client role claims. Throttle credential and recovery endpoints; verify persistence and multi-instance enforcement.
+- MFA, recovery, audit events, password policy, security advisory review, session revocation and adversarial endpoint tests must be addressed before production. No guarantee of zero vulnerabilities.
+
+## Delivery
+
+A: additive schema and IAM bridge, disposable PostgreSQL regression (candidate).
+B: exact dependency lock, adapter configuration, restricted grants, safe provisioning, real sign-in/out/session HTTP QA.
+C: recovery, session abuse/CSRF/throttle tests, AUTH UI integration and final audit. No real sessions or endpoints exposed in A.
+DEV-04.3: independent RBAC/Scope enforcement, cross-tenant negative tests. Finance and DEV-TOOLING-01 PAUSED; Figma read-only.
+
+## References
+
+- https://www.better-auth.com/docs/adapters/prisma
+- https://www.better-auth.com/docs/integrations/express
+- https://www.better-auth.com/docs/concepts/database
+- https://www.better-auth.com/docs/authentication/email-password
+- https://www.better-auth.com/docs/concepts/security
+- https://github.com/better-auth/better-auth/security/advisories

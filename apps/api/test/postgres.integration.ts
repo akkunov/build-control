@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
+import { resolveIamPrincipal } from "../src/auth/iam-principal.js";
 import { createDatabase } from "../src/common/database.js";
 
 test("real PostgreSQL migration evidence, interactive rollback and runtime grants", async (t) => {
@@ -35,6 +36,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
   assert.deepEqual(migrations, [
     { migration_name: "20261210000000_foundation_probe", finished: true },
     { migration_name: "20261216000000_iam_foundation", finished: true },
+    { migration_name: "20261216020000_better_auth_foundation", finished: true },
   ]);
 
   const id = randomUUID();
@@ -161,4 +163,68 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     SELECT has_table_privilege('foundation_runtime', 'iam_membership', 'SELECT') AS allowed
   `;
   assert.deepEqual(grants, [{ allowed: false }]);
+
+  const profile = await owner.prisma.authUser.create({
+    data: {
+      id: user.id,
+      name: "Test login profile",
+      email: "qa@example.invalid",
+    },
+  });
+  assert.equal(profile.emailVerified, false);
+  assert.equal(await resolveIamPrincipal(owner.prisma, user.id), null);
+  await assert.rejects(
+    owner.prisma.authUser.create({
+      data: {
+        id: randomUUID(),
+        name: "Unlinked",
+        email: "unlinked@example.invalid",
+      },
+    }),
+    { code: "P2003" },
+  );
+  await assert.rejects(
+    owner.prisma.authUser.create({
+      data: { id: other.id, name: "Duplicate", email: profile.email },
+    }),
+    { code: "P2002" },
+  );
+  await owner.prisma.authUser.update({
+    where: { id: user.id },
+    data: { emailVerified: true },
+  });
+  assert.equal(await resolveIamPrincipal(owner.prisma, user.id), null);
+  await owner.prisma.user.update({
+    where: { id: user.id },
+    data: { isActive: true },
+  });
+  await owner.prisma.organization.update({
+    where: { id: orgA.id },
+    data: { isActive: true },
+  });
+  await owner.prisma.membership.update({
+    where: { id: membershipA.id },
+    data: { isActive: true },
+  });
+  const principal = await resolveIamPrincipal(owner.prisma, user.id);
+  assert.ok(principal);
+  assert.equal(principal.id, user.id);
+  assert.equal(principal.displayName, user.displayName);
+  assert.equal(principal.memberships.length, 1);
+  assert.equal(principal.memberships[0]?.tenantId, orgA.id);
+  assert.deepEqual(
+    principal.memberships[0]?.roles.map(({ role }) => role).sort(),
+    ["BRG", "ENG"],
+  );
+  await owner.prisma.membership.update({
+    where: { id: membershipA.id },
+    data: { isActive: false },
+  });
+  assert.equal(await resolveIamPrincipal(owner.prisma, user.id), null);
+  assert.equal(await resolveIamPrincipal(owner.prisma, "invalid"), null);
+  const authGrants = await owner.prisma.$queryRaw`
+    SELECT bool_or(has_table_privilege('foundation_runtime', name, 'SELECT')) AS allowed
+    FROM (VALUES ('ba_user'), ('ba_account'), ('ba_session'), ('ba_verification')) AS tables(name)
+  `;
+  assert.deepEqual(authGrants, [{ allowed: false }]);
 });

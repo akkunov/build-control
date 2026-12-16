@@ -65,3 +65,7 @@
 - 16.12.2026: Owner accepted DEV-03.1 with deviations and KY terminology, authorized merge PR #13; main 9fd3a0a38997130f6db19c8291b669cbf288452a, CI #341 SUCCESS.
 - Owner accepted DEV-03.2 visual design and direct settings; verified local 7/7 at 3e1df19, remote CI #361/#362 failed, PR #14 remains draft with no merge authorization.
 - FAST-TRACK-02 local QA and evidence exception approved; other DEV-TOOLING-01 tasks PAUSED. Owner authorized independent DEV-04.1; specific auth provider and session architecture still require owner decision. No finance or Figma changes.
+
+## DEV-04.2 REV-01
+
+16.12.2026: owner approved replacing Keycloak + OIDC with Better Auth + NestJS + Prisma and own RBAC/Scope, compatibility audit and continued development without merge. Prior Keycloak evidence preserved; no finance, Figma or DEV-TOOLING-01 expansion. [Specification](DEV-04.2.md).
