@@ -78,3 +78,36 @@ export function localeFormatters(language: Language) {
     pluralCategory: plural.select.bind(plural),
   };
 }
+
+// KY long-date forms from full ICU for browsers without ky-KG date data.
+const kyMonths = [
+  "январь",
+  "февраль",
+  "март",
+  "апрель",
+  "май",
+  "июнь",
+  "июль",
+  "август",
+  "сентябрь",
+  "октябрь",
+  "ноябрь",
+  "декабрь",
+] as const;
+
+/** Calendar date from HTMLInputElement.valueAsDate (midnight UTC). */
+export function formatInputDate(language: Language, date: Date): string {
+  const locale = localeByLanguage[language];
+  if (!Number.isFinite(date.getTime())) throw new RangeError("Invalid date");
+  if (Intl.DateTimeFormat.supportedLocalesOf(locale).length) {
+    return new Intl.DateTimeFormat(locale, {
+      dateStyle: "long",
+      timeZone: "UTC",
+    }).format(date);
+  }
+  if (language === "ky") {
+    const month = kyMonths[date.getUTCMonth()];
+    return `${date.getUTCFullYear()}-ж., ${date.getUTCDate()}-${month}`;
+  }
+  throw new RangeError(`Runtime Intl lacks date data for ${locale}`);
+}

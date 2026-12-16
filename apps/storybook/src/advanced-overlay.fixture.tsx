@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { localeFormatters } from "@build-control/i18n/formatters";
+import { formatInputDate } from "@build-control/i18n/formatters";
 import { localeByLanguage } from "@build-control/i18n/locale";
 import { getTranslator } from "@build-control/i18n/messages";
 import { Badge, Button, Input, Select, type Density } from "@build-control/ui";
@@ -319,7 +319,7 @@ export default function AdvancedOverlayFixture({
                 defaultValue={initialDate}
                 lang={localeByLanguage[language]}
                 aria-description={
-                  date ? localeFormatters(language).date(date) : undefined
+                  date ? formatInputDate(language, date) : undefined
                 }
                 onChange={(event) => setDate(event.currentTarget.valueAsDate)}
                 className={[bodyType[density], styles.date].join(" ")}

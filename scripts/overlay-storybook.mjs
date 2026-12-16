@@ -119,16 +119,18 @@ async function checkDate(page, text, language) {
   const input = page.getByLabel(text.advancedDate, { exact: true });
   const locale = language + "-KG";
   assert.equal(await input.getAttribute("lang"), locale);
-  for (const value of ["2026-11-30", "2028-02-29", ""]) {
+  assert.equal(Intl.DateTimeFormat.supportedLocalesOf(locale).length, 1);
+  const oracle = new Intl.DateTimeFormat(locale, {
+    dateStyle: "long",
+    timeZone: "UTC",
+  });
+  const months = Array.from({ length: 12 }, (_, index) => {
+    return new Date(Date.UTC(2026, index, 3)).toISOString().slice(0, 10);
+  });
+  for (const value of ["2026-11-30", ...months, "2028-02-29", ""]) {
     if (value !== "2026-11-30") await input.fill(value);
     assert.equal(await input.inputValue(), value);
-    const expected = await input.evaluate((node, lang) => {
-      if (!node.valueAsDate) return null;
-      return new Intl.DateTimeFormat(lang, {
-        timeZone: "Asia/Bishkek",
-        dateStyle: "medium",
-      }).format(node.valueAsDate);
-    }, locale);
+    const expected = value ? oracle.format(new Date(value)) : null;
     assert.equal(await input.getAttribute("aria-description"), expected);
   }
   await page.keyboard.press("Escape");
