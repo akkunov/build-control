@@ -62,12 +62,23 @@ async function capture(page, state, language, theme, width) {
       .sort();
   });
   const name = [state, language, theme, width].join("-") + ".png";
-  const png = await page.screenshot({
+  const options = {
     animations: "disabled",
     caret: "hide",
     fullPage: core || ["feedback", "system-states"].includes(state),
-    path: resolve(output, name),
-  });
+  };
+  let png = await page.screenshot(options);
+  let stable = false;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const next = await page.screenshot(options);
+    if (next.equals(png)) {
+      stable = true;
+      break;
+    }
+    png = next;
+  }
+  assert.ok(stable, "Unstable screenshot: " + name);
+  await writeFile(resolve(output, name), png);
   return {
     name,
     state,
