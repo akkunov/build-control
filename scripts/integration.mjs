@@ -38,6 +38,7 @@ const env = {
   FOUNDATION_TEST_DATABASE: database,
   API_HOST: "127.0.0.1",
   API_PORT: String(apiPort),
+  AUTH_LOCAL_ENABLED: "0",
 };
 
 let cleanupDatabase;
@@ -153,6 +154,34 @@ try {
   );
   await check("live", 200, "ok");
   await check("ready", 200, "ok");
+  const authSession = health.replace("/health", "/auth/session");
+  const disabled = await fetch(authSession, {
+    signal: AbortSignal.timeout(3500),
+  });
+  assert.equal(disabled.status, 404);
+  await stopApi();
+  stopApi = undefined;
+
+  stopApi = await startServer(
+    ["dist/bootstrap/main.js"],
+    {
+      ...env,
+      NODE_ENV: "test",
+      AUTH_LOCAL_ENABLED: "1",
+      AUTH_LOCAL_ORIGIN: "https://localhost:3000",
+      AUTH_LOCAL_SECRET: randomBytes(32).toString("hex"),
+      AUTH_LOCAL_DATABASE_URL: env.FOUNDATION_TEST_AUTH_DATABASE_URL,
+    },
+    `${health}/live`,
+    "apps/api",
+  );
+  await check("live", 200, "ok");
+  await check("ready", 200, "ok");
+  const enabled = await fetch(authSession, {
+    signal: AbortSignal.timeout(3500),
+  });
+  assert.equal(enabled.status, 401);
+  console.log("Auth runtime: disabled 404, local opt-in 401");
   await stopDatabase();
   await check("ready", 503, "unavailable");
   await check("live", 200, "ok");

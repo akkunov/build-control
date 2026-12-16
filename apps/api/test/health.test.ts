@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { z } from "zod";
 import { createApplication } from "../src/bootstrap/application.js";
 import { readEnvironment } from "../src/common/environment.js";
+import { readLocalAuthEnvironment } from "../src/auth/local-auth-environment.js";
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const databaseUrl = "postgresql://local-user@127.0.0.1/build_control";
@@ -32,6 +33,55 @@ test("validates config and omits input values in errors", () => {
         API_PORT: "65536",
       }),
     /Invalid environment variables: DATABASE_URL, API_PORT$/,
+  );
+});
+
+test("local auth opt-in rejects production, non-loopback and invalid roles", () => {
+  const environment = readEnvironment({
+    DATABASE_URL: "postgresql://foundation_runtime:runtime@127.0.0.1/test",
+  });
+  const local = {
+    AUTH_LOCAL_ENABLED: "1",
+    AUTH_LOCAL_ORIGIN: "https://localhost:3000",
+    AUTH_LOCAL_SECRET: "ab".repeat(32),
+    AUTH_LOCAL_DATABASE_URL: "postgresql://foundation_auth:auth@127.0.0.1/test",
+  };
+  assert.equal(readLocalAuthEnvironment({}, environment), undefined);
+  assert.equal(
+    readLocalAuthEnvironment(local, environment)?.origin,
+    local.AUTH_LOCAL_ORIGIN,
+  );
+  const rejected = [
+    { NODE_ENV: "production" },
+    { AUTH_LOCAL_ORIGIN: "http://localhost:3000" },
+    { AUTH_LOCAL_ORIGIN: "https://other.invalid" },
+    { AUTH_LOCAL_SECRET: "not-a-secret" },
+    {
+      AUTH_LOCAL_DATABASE_URL:
+        "postgresql://foundation_migrate:auth@127.0.0.1/test",
+    },
+    {
+      AUTH_LOCAL_DATABASE_URL:
+        "postgresql://foundation_auth:auth@127.0.0.1/other",
+    },
+    {
+      AUTH_LOCAL_DATABASE_URL:
+        "postgresql://foundation_auth:auth@127.0.0.1/test?options=unsafe",
+    },
+  ];
+  for (const override of rejected) {
+    assert.throws(
+      () => readLocalAuthEnvironment({ ...local, ...override }, environment),
+      /^Error: Invalid local auth configuration$/,
+    );
+  }
+  assert.throws(
+    () =>
+      readLocalAuthEnvironment(local, {
+        ...environment,
+        API_HOST: "0.0.0.0",
+      }),
+    /^Error: Invalid local auth configuration$/,
   );
 });
 

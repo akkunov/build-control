@@ -5,6 +5,7 @@ import { hashPassword } from "better-auth/crypto";
 import { z } from "zod";
 import { createAuthHttp } from "../src/auth/auth-http.js";
 import { createLoginLimiter } from "../src/auth/login-limit.js";
+import { verifyLocalAuthRoles } from "../src/auth/local-auth-runtime.js";
 import { createApplication } from "../src/bootstrap/application.js";
 import {
   createBetterAuth,
@@ -365,6 +366,11 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
   assert.equal(await owner.prisma.authUser.count(), 1);
 
   t.diagnostic("stage: explicit Nest auth HTTP and persistent login limits");
+  await verifyLocalAuthRoles(runtime.prisma, authDatabase.prisma);
+  await assert.rejects(
+    verifyLocalAuthRoles(runtime.prisma, owner.prisma),
+    /Local auth database role rejected/,
+  );
   await owner.prisma.membership.update({
     where: { id: membershipA.id },
     data: { isActive: true },
