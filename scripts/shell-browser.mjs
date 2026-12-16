@@ -89,6 +89,9 @@ test("four shells in 96 configurations", async () => {
               name: a11y.shellSearch,
             });
             assert.equal(await search.isVisible(), !mobile);
+            const sectionLabel = page.locator("header [data-shell-section]");
+            assert.equal(await sectionLabel.textContent(), nav.home);
+            assert.equal(await sectionLabel.isVisible(), width >= 1024);
             const menu = page.getByRole("navigation", {
               name: a11y.shellNavigation,
             });
@@ -252,6 +255,7 @@ test("four shells in 96 configurations", async () => {
               new URL(page.url()).pathname,
               "/shell-preview" + last.href,
             );
+            assert.equal(await sectionLabel.textContent(), nav[last.key]);
             if (mobile) {
               assert.equal(
                 await menu.locator("summary").getAttribute("data-active"),

@@ -164,7 +164,7 @@
         "AT-48"
       ],
       "deliverable": "Shared Header, Sidebar, compact preferences, local QA",
-      "gate": "No merge; owner visual review, 96 configurations, regression and Foundation CI. Native parity pending.",
+      "gate": "No merge; owner visual review, 96 configurations, regression and Foundation CI. Prior candidate 72150da local QA 7/7 and 32 PNG hashes verified; CI #351/#352 failed, cause unconfirmed. Owner-directed Header/Sidebar polish requires fresh QA and visual review; native parity pending.",
       "status": "IN_PROGRESS"
     },
     {

@@ -90,6 +90,7 @@ export default async function ShellPreview({
         skip: await a11y("shellSkip"),
         search: await a11y("shellSearch"),
         noResults: await a11y("shellNoResults"),
+        cabinet: await a11y("shellRole"),
       }}
       preferences={
         <>

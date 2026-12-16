@@ -65,3 +65,5 @@
 - 16.12.2026: DEV-03.1 accepted with documented deviations and proposed KY terminology; merge PR #13 authorized after CI. Main merge `9fd3a0a38997130f6db19c8291b669cbf288452a`, Foundation CI #341 SUCCESS.
 - 16.12.2026: DEV-03.2 Application Shell Refinement approved on separate branch, no merge; align own Figma DS-08, compact icon language/theme controls, preserve business logic, evidence and regression gates. Remaining changes requested in one commit.
 - 16.12.2026: FAST-TRACK-02 approved — assistant implements through GitHub, owner runs local QA in WebStorm and returns evidence. Local QA and evidence generation only; all other DEV-TOOLING-01 tasks remain PAUSED. Figma read-only, finance PAUSED.
+
+- Owner selected Modern Enterprise and first Sidebar reference for DEV-03.2 follow-up, limited to Header/Sidebar; explicitly retain all existing DS components, business logic, tokens, routes and tests. No merge authorization and no design-source changes.

@@ -264,9 +264,37 @@
   }
 
   .sidebar nav {
-    margin-top: var(--bc-space-16);
-    border-top: 1px solid var(--bc-border-default);
     padding-top: var(--bc-space-8);
+  }
+
+  .sidebar .link {
+    gap: var(--bc-space-12);
+    padding-inline: var(--bc-space-8);
+    line-height: 20px;
+  }
+
+  .sidebar .link span {
+    min-width: 0;
+  }
+
+  .sidebar .link[aria-current="page"] {
+    box-shadow: inset 3px 0 0 var(--bc-action-link);
+  }
+
+  .shell[data-collapsed="true"] .sidebar .link {
+    padding: 0;
+  }
+
+  .sidebar .link[aria-current="page"]:hover {
+    background: var(--bc-surface-selected);
+  }
+
+  .shell[data-collapsed="true"] .navigationLabel {
+    display: none;
+  }
+
+  .shell[data-collapsed="true"] .sidebar nav {
+    padding-top: var(--bc-space-16);
   }
 
   .shell[data-collapsed="true"] .brand {
@@ -299,6 +327,7 @@
   min-height: 36px;
   font-size: 14px;
   line-height: 20px;
+  padding-inline: var(--bc-space-4);
 }
 
 .avatar {
@@ -314,8 +343,55 @@
 }
 
 .accountRole {
+  display: grid;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.accountRole strong {
+  font-weight: 600;
+}
+
+.accountRole > span {
+  color: var(--bc-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.navigationLabel {
+  margin-top: var(--bc-space-16);
+  padding-inline: var(--bc-space-8);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--bc-text-secondary);
+}
+
+.headerSection {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .headerSection {
+    display: block;
+    flex: 0 1 180px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+  }
+
+  .header .search {
+    flex: 0 1 320px;
+    margin-inline-start: auto;
+  }
+
+  .header .headerAccount {
+    margin-inline-start: 0;
+  }
 }
 
 .shell[data-collapsed="true"] .account {
@@ -442,7 +518,12 @@
 }
 
 .search input::placeholder {
-  color: inherit;
+  color: var(--bc-text-secondary);
+}
+
+.headerAction:hover,
+.preferences label[data-compact]:hover {
+  background: var(--bc-surface-subtle);
 }
 
 .searchResults {

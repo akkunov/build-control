@@ -73,6 +73,7 @@ type Labels = {
   skip: string;
   search: string;
   noResults: string;
+  cabinet: string;
 };
 
 export function ApplicationShell({
@@ -99,6 +100,7 @@ export function ApplicationShell({
   const matches = entries.filter((entry) =>
     entry.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   );
+  const activeLabel = entries.find((entry) => entry.key === active)?.label;
   const notifications = entries.find((entry) => entry.key === "notifications");
   const more = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
@@ -155,6 +157,9 @@ export function ApplicationShell({
           </span>
           <strong>{labels.brand}</strong>
         </div>
+        <div className={styles.navigationLabel} aria-hidden="true">
+          {labels.navigation}
+        </div>
         <nav id={navigationId} aria-label={labels.navigation}>
           {entries.map(item)}
         </nav>
@@ -162,7 +167,10 @@ export function ApplicationShell({
           <span className={styles.avatar} aria-hidden="true">
             {roleLabel.slice(0, 1)}
           </span>
-          <span className={styles.accountRole}>{roleLabel}</span>
+          <div className={styles.accountRole}>
+            <strong>{roleLabel}</strong>
+            <span>{labels.cabinet}</span>
+          </div>
         </div>
       </aside>
       <header className={styles.header}>
@@ -176,6 +184,13 @@ export function ApplicationShell({
         >
           <Icon icon={icon_panel_left} size={20} decorative />
         </button>
+        <span
+          className={styles.headerSection}
+          data-shell-section
+          title={activeLabel}
+        >
+          {activeLabel}
+        </span>
         <div
           className={styles.search}
           onBlur={(event) => {
@@ -212,7 +227,8 @@ export function ApplicationShell({
               {matches.length ? (
                 matches.map((entry) => (
                   <a key={entry.key} href={entry.href} className={styles.link}>
-                    {entry.label}
+                    <Icon icon={icons[entry.key]} size={20} decorative />
+                    <span>{entry.label}</span>
                   </a>
                 ))
               ) : (

@@ -25,3 +25,9 @@ Local isolated source preflight on Node 24.24.0: navigation unit test 2/2 PASS (
 ### Local QA format gate
 
 Owner run on candidate `64483124ffc79d5a93acf3f1c3f73461eefaa80b`: format FAIL; Prettier reported only scripts/local-qa.mjs. Evidence BC-DEV-03.2-EQaxmf retained by owner. Foundation CI #350 failed; job log endpoint returned BlobNotFound, individual failure reasons not confirmed. Corrective candidate reformats the runner without weakening the gate. Re-run required; remaining steps NOT_RUN.
+
+## Local evidence and owner-directed Enterprise polish
+
+Owner supplied DEV-03.2-Evidence-9xaGwn.zip for `72150da6a9b5fdc0821dedd29a55e446534fe668`. Independently verified report and manifest SHA, all seven log and 32 PNG hashes, 96 audit records, 32 axe runs with zero violations. Local QA 7/7 PASS on that SHA only. Foundation CI #351/#352 failed; jobs have no listed steps and log download returned BlobNotFound, cause unconfirmed. Preserve original archive; no substitution of local PASS for full CI.
+
+Owner selected first Modern Enterprise sidebar reference (Untitled UI as inspiration), requested Header/Sidebar only; no replacement of existing DS. Existing branch and draft PR #14 retained. The follow-up candidate adds a localized navigation label, structured cabinet footer, visible active-route accent and clear selected hover state, desktop current-section title at >=1024 px, and compact action hover feedback. Existing sizes, semantic tokens, role navigation, finance exclusions, preferences, mobile bottom navigation and existing tests retained; new current-section assertions in the 96-configuration test. No new dependencies, services, mock identities, Figma mutation or merge. New candidate QA and exact visual review remain NOT_RUN until verified.
