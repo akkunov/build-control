@@ -10,7 +10,7 @@
 | B | Drawer 16, Bottom Sheet 12, Popover 12 | 40 | ACCEPTED_WITH_DEVIATIONS |
 | C | Feedback Message 16, Toast 20, Alert 16, Inline Feedback 16 | 68 | ACCEPTED_WITH_DEVIATIONS |
 | D | Skeleton 16, Error State regression 16, Loading reuse 8, Empty State reuse 8 | 48 | ACCEPTED_WITH_DEVIATIONS |
-| E | Backdrop 8, consolidated DEV-02.4 audit and DEV-02.5 DS release | 8 + release gate | IN_PROGRESS — Backdrop calibration; DEV-02.5 gated |
+| E | Backdrop 8, consolidated DEV-02.4 audit and DEV-02.5 DS release | 8 + release gate | Backdrop ACCEPTED_WITH_DEVIATIONS, DEV-02.4 ACCEPTED, DEV-02.5 planned |
 
 Header/Footer 24 previously accepted with deviations, retained separately. Scope accounting: 24 + 40 + 40 + 68 + 16 + 8 = 196 NEW; 16 regression + 16 reuse = 228 total in scope. Four finance variants excluded; 236 deferred. Backdrop runtime foundation accepted, remaining source calibration included in E. Eight Menu Item references only as internal Popover composition, no expansion of public scope.
 
@@ -57,3 +57,5 @@ Package C source follow-up: original DS09 ZIPs verified 100/100 PNG, 68 active C
 ## Package E checkpoint
 
 15.12.2026. Package D accepted after both CI success. Backdrop 8 originals verified; existing native 56% dimmed and transparent contract retained, no duplicate component. Isolated Chromium pixel comparison 6/8 exact, two Dark Dimmed source deviations previously approved. Added mandatory React backdrop evidence matrix (8 isolated layer + 16 localized runtime PNG) and consolidated audit. Full CI/evidence and final owner acceptance remain pending. DEV-02.5 release gate not yet accepted. [DEV-02.4.6](DEV-02.4.6.md). No merge.
+
+16.12.2026. Владелец принял Package E (8/8) с документированными отклонениями и DEV-02.4 целиком. Принято 228/228 вариантов (196 новых, 16 регрессионных, 16 переиспользованных). У двух Dark Dimmed сохранено затемнение 56% вместо непрозрачного экспорта Figma. Остальные 6 совпадают по RGBA. На коммите `3f2ce98277cb0d504777ef805f243c77fb6c24f4` проверки Foundation CI [#302](https://github.com/akkunov/build-control/actions/runs/49714507904) и [#303](https://github.com/akkunov/build-control/actions/runs/49714512622) завершились успешно. В каждом запуске прошли 53/53 шага, 46/46 тестов Overlay React и проверка 8 raw и 16 runtime PNG. Квота GitHub не позволила загрузить артефакты. Архив владельца относится к 10b646b, последующая правка теста изменила только форматирование. Полный локальный прогон не подтверждён. PR №11 остаётся открытым. Разрешена подготовка DEV-02.5. Слияние и выпуск не разрешены.

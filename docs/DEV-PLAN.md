@@ -41,3 +41,7 @@ Business invariants I01–I15 from BUS-05 remain authoritative. DB transactions,
 Implementation and tests match gate. CI green, source checks intact, no secrets, no unwanted changes, evidence attached. Missing environment means BLOCKED or NOT_RUN, never PASS. Git branch+PR no merge without instruction. Review file and registry status updated, next task selected only from DAG with accepted dependencies.
 
 16.12.2026: DEV-02.4 Package E — 24 PNG archive independently verified at `10b646bbdaf81e97c7592b8ade855cf7090fc500`; six exact and two intentional Dark Dimmed discrepancies. Both CI #300/#301 formatting FAIL; exact correction applied, corrected CI and owner acceptance pending. See [QA report](reviews/DEV-02.4.6-package-e-qa.md). DEV-02.5 remains gated; finance and DEV-TOOLING-01 PAUSED.
+
+## DEV-02.5 — подготовка проверки дизайн-системы
+
+16.12.2026. DEV-02.4 принят владельцем с отклонениями. [План DEV-02.5](specifications/DEV-02.5.md) подготовлен. Слияние и выпуск требуют отдельного решения.

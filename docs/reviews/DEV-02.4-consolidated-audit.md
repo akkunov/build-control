@@ -1,6 +1,8 @@
 # DEV-02.4 — consolidated audit checkpoint
 
-15.12.2026. Status: PACKAGE_E_CI_EVIDENCE_PENDING. Baseline 234c26015ca1a4533281196046a29f84fcf09f8d. This audit reconciles the previously accepted scope and identifies the remaining gate; it is not final acceptance or a production PASS.
+**Принято 16.12.2026 с документированными отклонениями.** Итог приведён в конце отчёта.
+
+15.12.2026. Historical status: PACKAGE_E_CI_EVIDENCE_PENDING. Baseline 234c26015ca1a4533281196046a29f84fcf09f8d. This audit reconciles the previously accepted scope and identifies the remaining gate; it is not final acceptance or a production PASS.
 
 ## Scope reconciliation (historical source map unchanged)
 
@@ -30,3 +32,9 @@ RU/KY localized production date display/input; repeated identical live announcem
 ## 16.12.2026 — Package E actual runtime evidence checkpoint
 
 Windows Evidence ZIP on 10b646bbdaf81e97c7592b8ade855cf7090fc500 verified 24/24 PNG plus commit.txt; 8 raw KY full RGBA comparisons (6 exact, 2 intended Dark Dimmed alpha 255→143), 16 normal RU/KY captures and white-probe pixels verified. Local full test transcript not supplied; current Windows Node 26.13.1 != required 24.24.0, pnpm 12.28.0. Foundation CI #300/#301 failed Check formatting (same single assertion wrap); subsequent gates NOT_RUN. Exact formatter correction only; corrected candidate CI and owner acceptance pending. [Package E raster QA and CI recovery](DEV-02.4.6-package-e-qa.md). The 220/228 accepted scope and production gates are unchanged.
+
+## Итоговая приёмка 16.12.2026
+
+16.12.2026. Владелец принял Package E (8/8) с документированными отклонениями и DEV-02.4 целиком. Принято 228/228 вариантов (196 новых, 16 регрессионных, 16 переиспользованных). У двух Dark Dimmed сохранено затемнение 56% вместо непрозрачного экспорта Figma. Остальные 6 совпадают по RGBA. На коммите `3f2ce98277cb0d504777ef805f243c77fb6c24f4` проверки Foundation CI [#302](https://github.com/akkunov/build-control/actions/runs/49714507904) и [#303](https://github.com/akkunov/build-control/actions/runs/49714512622) завершились успешно. В каждом запуске прошли 53/53 шага, 46/46 тестов Overlay React и проверка 8 raw и 16 runtime PNG. Квота GitHub не позволила загрузить артефакты. Архив владельца относится к 10b646b, последующая правка теста изменила только форматирование. Полный локальный прогон не подтверждён. PR №11 остаётся открытым. Разрешена подготовка DEV-02.5. Слияние и выпуск не разрешены.
+
+Открытые проверки перед production сохраняются. Предыдущие записи отражают ход проверки.

@@ -1,6 +1,8 @@
 # DEV-02.4.6 — Package E visual QA and CI recovery
 
-16.12.2026. Status: VISUAL_EVIDENCE_VERIFIED_CI_PENDING_OWNER_ACCEPTANCE.
+**Принято 16.12.2026 с документированными отклонениями.** Итог приведён в конце отчёта.
+
+16.12.2026. Historical status: VISUAL_EVIDENCE_VERIFIED_CI_PENDING_OWNER_ACCEPTANCE.
 
 ## Provenance
 
@@ -35,3 +37,8 @@ All 8 raw images uniform, 8/8 source dimensions exact (desktop 1440×960, mobile
 - 220/228 accepted by owner, including 188/196 NEW + 32/32 regression/reuse. Remaining 8 require both CI and owner acceptance of documented deviations; parent DEV-02.4 not accepted, DEV-02.5 remains gated.
 - Production verification unchanged: manual screen reader/Safari/physical mobile, RU/KY date input/display, repeated live announcements and modal integration, AT-48 NOT_RUN_APP, review five moderate advisories. Finance and DEV-TOOLING-01 PAUSED, no merge or source Figma mutation.
 
+## Итоговая приёмка 16.12.2026
+
+16.12.2026. Владелец принял Package E (8/8) с документированными отклонениями и DEV-02.4 целиком. Принято 228/228 вариантов (196 новых, 16 регрессионных, 16 переиспользованных). У двух Dark Dimmed сохранено затемнение 56% вместо непрозрачного экспорта Figma. Остальные 6 совпадают по RGBA. На коммите `3f2ce98277cb0d504777ef805f243c77fb6c24f4` проверки Foundation CI [#302](https://github.com/akkunov/build-control/actions/runs/49714507904) и [#303](https://github.com/akkunov/build-control/actions/runs/49714512622) завершились успешно. В каждом запуске прошли 53/53 шага, 46/46 тестов Overlay React и проверка 8 raw и 16 runtime PNG. Квота GitHub не позволила загрузить артефакты. Архив владельца относится к 10b646b, последующая правка теста изменила только форматирование. Полный локальный прогон не подтверждён. PR №11 остаётся открытым. Разрешена подготовка DEV-02.5. Слияние и выпуск не разрешены.
+
+Открытые проверки перед production сохраняются. Предыдущие записи отражают ход проверки.
