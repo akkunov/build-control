@@ -302,7 +302,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       new Request(`${origin}/api/v1/auth/${path}`, {
         method,
         headers,
-        body: body ? JSON.stringify(body) : undefined,
+        body: body ? JSON.stringify(body) : null,
       }),
     );
   }
