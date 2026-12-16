@@ -21,6 +21,10 @@
 
 Последовательность основного потока DEV-00→01→02→03→04→05→06→07→08→09→10→11→12. DAG допускает независимую IAM/schema работу только после foundation; не нужно параллелить без ресурсов. Каждый функциональный срез содержит API, migration, permissions, UI, тесты и UX gate. DEV-12.1 финализирует интеграцию, а не откладывает весь UI до конца. No separate release for financial module. Figma prototype can be deferred; real E2E mandatory. Старые макеты сохранять, визуальные пробелы BRG/WH решать непосредственно перед соответствующим срезом. Дизайн только RU, приложение RU/KY.
 
+## FAST-TRACK-01 — Batch Development
+
+15.12.2026: владелец утвердил пакетный маршрут DEV-02.4–02.5 и независимую подготовку DEV-04.1. Идентификаторы и зависимости реестра сохраняются; меняется гранулярность реализации и приёмки, не состав обязательных gates. [Пакеты и правила](specifications/FAST-TRACK-01.md). DEV-TOOLING-01 PAUSED.
+
 ## UX and data gates
 DIR: overview/project/matrix/brigades/exceptions/inventory/reporting/roles/audit. ENG: scoped projects, assignments, submissions/acceptance, defects, material requests & consumption. BRG: own tasks, reports, materials, tools; mobile-first. WH: simple catalog, stock, transfers/returns, equipment, count; only scoped warehouses. Auth common. No payroll/debt/payment/tariff. Existing DIR-10/13 and ACC remain reference-only. No Telegram requirement P0 (internal notification registry first).
 
@@ -35,3 +39,9 @@ Business invariants I01–I15 from BUS-05 remain authoritative. DB transactions,
 
 ## Done definition per task
 Implementation and tests match gate. CI green, source checks intact, no secrets, no unwanted changes, evidence attached. Missing environment means BLOCKED or NOT_RUN, never PASS. Git branch+PR no merge without instruction. Review file and registry status updated, next task selected only from DAG with accepted dependencies.
+
+16.12.2026: DEV-02.4 Package E — 24 PNG archive independently verified at `10b646bbdaf81e97c7592b8ade855cf7090fc500`; six exact and two intentional Dark Dimmed discrepancies. Both CI #300/#301 formatting FAIL; exact correction applied, corrected CI and owner acceptance pending. See [QA report](reviews/DEV-02.4.6-package-e-qa.md). DEV-02.5 remains gated; finance and DEV-TOOLING-01 PAUSED.
+
+## DEV-02.5 — подготовка проверки дизайн-системы
+
+16.12.2026. DEV-02.4 принят владельцем с отклонениями. [План DEV-02.5](specifications/DEV-02.5.md) подготовлен. Слияние и выпуск требуют отдельного решения.

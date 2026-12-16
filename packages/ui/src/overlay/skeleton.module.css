@@ -1,0 +1,121 @@
+.root {
+  box-sizing: border-box;
+  inline-size: min(100%, 480px);
+  min-inline-size: 0;
+  padding: var(--bc-space-16);
+  border: 1px solid var(--bc-border-default);
+  border-radius: var(--bc-radius-10);
+  background: var(--bc-surface-card);
+}
+
+.root[data-density="mobile"] {
+  inline-size: min(100%, 358px);
+}
+
+.shapes,
+.field {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--bc-space-12);
+}
+
+.bar {
+  display: block;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  border-radius: var(--bc-radius-6);
+  background: var(--bc-surface-subtle);
+}
+
+.bar[data-part="card-title"] {
+  inline-size: 160px;
+  block-size: var(--bc-space-16);
+}
+
+.bar[data-part="card-value"] {
+  inline-size: 120px;
+  block-size: var(--bc-space-32);
+}
+
+.bar[data-part="card-detail"] {
+  inline-size: 200px;
+  block-size: var(--bc-space-12);
+}
+
+.bar[data-part="list-title"] {
+  inline-size: 180px;
+  block-size: var(--bc-space-16);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  gap: var(--bc-space-8);
+}
+
+.bar[data-part="row-icon"] {
+  flex: none;
+  inline-size: var(--bc-space-32);
+  block-size: var(--bc-space-32);
+}
+
+.lines {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  gap: var(--bc-space-8);
+}
+
+.bar[data-part="row-title"] {
+  inline-size: 210px;
+  block-size: var(--bc-space-12);
+}
+
+.root[data-density="mobile"] .bar[data-part="row-title"] {
+  inline-size: 150px;
+}
+
+.bar[data-part="row-detail"] {
+  inline-size: 96px;
+  block-size: var(--bc-space-8);
+}
+
+.bar[data-part="row-value"] {
+  flex: none;
+  inline-size: var(--bc-space-48);
+  block-size: var(--bc-space-20);
+}
+
+.bar[data-part="field-label"] {
+  inline-size: 112px;
+  block-size: var(--bc-space-12);
+}
+
+.bar[data-part="field-control"] {
+  inline-size: 100%;
+  block-size: var(--bc-size-control-desktop);
+}
+
+.root[data-density="mobile"] .bar[data-part="field-control"] {
+  block-size: var(--bc-size-control-mobile);
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (forced-colors: active) {
+  .bar {
+    outline: 1px solid GrayText;
+    outline-offset: -1px;
+  }
+}

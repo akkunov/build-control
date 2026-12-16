@@ -119,14 +119,14 @@
   display: grid;
   gap: var(--bc-space-4);
   inline-size: 100%;
-  max-inline-size: 320px;
+  max-inline-size: var(--control-field-max-inline-size, 320px);
   min-inline-size: 0;
   color: var(--bc-text-primary);
   overflow-wrap: anywhere;
 }
 
 .field[data-density="mobile"] {
-  max-inline-size: 358px;
+  max-inline-size: var(--control-field-max-inline-size, 358px);
 }
 
 .fieldControl {

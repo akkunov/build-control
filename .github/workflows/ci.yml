@@ -42,7 +42,14 @@ jobs:
       - name: Generate Prisma client
         run: pnpm db:generate
       - name: Check formatting
-        run: pnpm format:check
+        run: |
+          if ! pnpm format:check; then
+            for file in packages/ui/src/overlay/*.ts packages/ui/src/overlay/*.tsx packages/ui/src/overlay/*.css scripts/overlay-*.mjs scripts/dialog-browser.mjs apps/storybook/src/overlay-*.fixture.tsx apps/storybook/src/dialog.fixture.tsx apps/storybook/src/advanced-overlay.fixture.tsx apps/storybook/src/feedback.fixture.tsx apps/storybook/src/system-states.fixture.tsx; do
+              [ -f "$file" ] || continue
+              pnpm exec prettier "$file" | diff -u "$file" - || true
+            done
+            exit 1
+          fi
       - name: Lint
         run: pnpm lint
       - name: Check types
@@ -83,3 +90,109 @@ jobs:
         env:
           BC_DATA_DISPLAY_ARTIFACTS: ${{ runner.temp }}/dev-02-3-screenshots
         run: pnpm test:data-display:browser
+      - name: Test Overlay document stack and scroll lock in Chromium
+        run: pnpm test:overlay:document-state
+      - name: Test native modal lifecycle and focus management in Chromium
+        run: pnpm test:overlay:modal
+      - name: Test classic scrollbar compensation in headed Chromium
+        run: xvfb-run -a pnpm test:overlay:scroll-gutter
+      - name: Test Overlay React hydration, StrictMode, scrim and accessibility
+        env:
+          BC_BACKDROP_ARTIFACTS: ${{ runner.temp }}/dev-02-4-backdrop
+        run: pnpm test:overlay:react
+      - name: Verify 8 raw and 16 runtime Backdrop screenshots
+        run: |
+          test "$(find "$RUNNER_TEMP/dev-02-4-backdrop" -maxdepth 1 -type f -name 'raw-*.png' | wc -l)" -eq 8
+          test "$(find "$RUNNER_TEMP/dev-02-4-backdrop" -maxdepth 1 -type f -name 'runtime-*.png' | wc -l)" -eq 16
+      - name: Preserve Package E visual evidence
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: overlay-package-e-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev-02-4-backdrop/*.png
+          if-no-files-found: error
+          retention-days: 30
+      - name: Test Overlay Header and Footer geometry and accessibility
+        env:
+          BC_OVERLAY_CHROME_ARTIFACTS: ${{ runner.temp }}/dev-02-4-chrome
+        run: pnpm test:overlay:chrome
+      - name: Verify 48 localized Chrome screenshots
+        run: test "$(find "$RUNNER_TEMP/dev-02-4-chrome" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 48
+      - name: Preserve Overlay Chrome visual evidence
+        id: overlay_chrome_upload
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: overlay-chrome-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev-02-4-chrome/*.png
+          if-no-files-found: error
+          retention-days: 30
+      - name: Preserve checksummed Chrome ZIP in job log if artifact upload fails
+        if: ${{ success() && steps.overlay_chrome_upload.outcome == 'failure' }}
+        run: |
+          echo "::notice::Artifact upload failed; preserving generated PNGs in the checksummed log evidence block."
+          python3 scripts/overlay-chrome-evidence.py emit "$RUNNER_TEMP/dev-02-4-chrome" --sha "$(git rev-parse HEAD)"
+      - name: Test Dialog controlled states and accessibility
+        env:
+          BC_DIALOG_ARTIFACTS: ${{ runner.temp }}/dev-02-4-dialog
+        run: pnpm test:overlay:dialog
+      - name: Verify 32 localized Dialog screenshots
+        run: test "$(find "$RUNNER_TEMP/dev-02-4-dialog" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 32
+      - name: Test Confirmation and Alert Dialog lifecycle and accessibility
+        env:
+          BC_DECISION_ARTIFACTS: ${{ runner.temp }}/dev-02-4-decision
+        run: pnpm test:overlay:decision
+      - name: Verify 48 localized Decision screenshots
+        run: test "$(find "$RUNNER_TEMP/dev-02-4-decision" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 48
+      - name: Preserve Package A visual evidence
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: overlay-package-a-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/dev-02-4-dialog/*.png
+            ${{ runner.temp }}/dev-02-4-decision/*.png
+          if-no-files-found: error
+          retention-days: 30
+      - name: Test Drawer Bottom Sheet and Popover lifecycle and accessibility
+        env:
+          BC_ADVANCED_ARTIFACTS: ${{ runner.temp }}/dev-02-4-advanced
+        run: pnpm test:overlay:advanced
+      - name: Verify 80 localized Advanced Overlay screenshots
+        run: test "$(find "$RUNNER_TEMP/dev-02-4-advanced" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 80
+      - name: Preserve Package B visual evidence
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: overlay-package-b-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev-02-4-advanced/*.png
+          if-no-files-found: error
+          retention-days: 30
+      - name: Test Feedback variants and controlled announcements
+        env:
+          BC_FEEDBACK_ARTIFACTS: ${{ runner.temp }}/dev-02-4-feedback
+        run: pnpm test:overlay:feedback
+      - name: Verify 136 localized Feedback screenshots
+        run: test "$(find "$RUNNER_TEMP/dev-02-4-feedback" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 136
+      - name: Preserve Package C visual evidence
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: overlay-package-c-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev-02-4-feedback/*.png
+          if-no-files-found: error
+          retention-days: 30
+      - name: Test Skeleton and existing System States regressions
+        env:
+          BC_SYSTEM_STATES_ARTIFACTS: ${{ runner.temp }}/dev-02-4-system-states
+        run: pnpm test:overlay:system-states
+      - name: Verify 96 localized System States screenshots
+        run: test "$(find "$RUNNER_TEMP/dev-02-4-system-states" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 96
+      - name: Preserve Package D visual evidence
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: overlay-package-d-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dev-02-4-system-states/*.png
+          if-no-files-found: error
+          retention-days: 30

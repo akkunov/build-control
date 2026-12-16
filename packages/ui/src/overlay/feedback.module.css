@@ -1,0 +1,125 @@
+.message,
+.inline,
+.surface {
+  --feedback-ink: var(--bc-action-link);
+  --feedback-bg: var(--bc-surface-selected);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  color: var(--feedback-ink);
+}
+
+.message[data-tone="success"],
+.inline[data-tone="success"],
+.surface[data-tone="success"] {
+  --feedback-ink: var(--bc-feedback-success-text);
+  --feedback-bg: var(--bc-feedback-success-bg);
+}
+
+.message[data-tone="warning"],
+.inline[data-tone="warning"],
+.surface[data-tone="warning"],
+.surface[data-tone="offline"] {
+  --feedback-ink: var(--bc-feedback-warning-text);
+  --feedback-bg: var(--bc-feedback-warning-bg);
+}
+
+.message[data-tone="error"],
+.inline[data-tone="error"],
+.surface[data-tone="error"] {
+  --feedback-ink: var(--bc-feedback-error-text);
+  --feedback-bg: var(--bc-feedback-error-bg);
+}
+
+.message {
+  max-inline-size: 448px;
+}
+
+.inline {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bc-space-4);
+  max-inline-size: 384px;
+  margin: 0;
+}
+
+.message[data-density="mobile"],
+.inline[data-density="mobile"] {
+  max-inline-size: 326px;
+}
+
+.content {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bc-space-8);
+  min-inline-size: 0;
+}
+
+.content > svg,
+.inline > svg {
+  flex-shrink: 0;
+}
+
+.copy {
+  display: grid;
+  gap: var(--bc-space-4);
+  min-inline-size: 0;
+}
+
+.copy p {
+  margin: 0;
+}
+
+.surface {
+  display: grid;
+  gap: var(--bc-space-12);
+  padding: var(--bc-space-16);
+  border-radius: var(--bc-radius-10);
+  background: var(--feedback-bg);
+}
+
+.surface[data-feedback-family="toast"] {
+  max-inline-size: 480px;
+}
+
+.surface[data-feedback-family="alert"] {
+  max-inline-size: 560px;
+}
+
+.surface[data-density="mobile"][data-feedback-family] {
+  max-inline-size: 358px;
+}
+
+.surfaceRow {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-12);
+  min-inline-size: 0;
+}
+
+.surfaceRow > .content {
+  flex: 1;
+}
+
+.surfaceRow > button {
+  flex-shrink: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-start;
+  min-inline-size: 0;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

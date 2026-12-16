@@ -1,0 +1,50 @@
+.panel {
+  border-radius: var(--bc-radius-12);
+  box-shadow: inset 0 0 0 1px var(--bc-border-default);
+}
+
+.layout {
+  display: grid;
+  gap: var(--bc-space-16);
+  box-sizing: border-box;
+  inline-size: min(480px, calc(100dvw - 2 * var(--bc-space-16)));
+  padding: var(--bc-space-16);
+  min-inline-size: 0;
+}
+
+.layout[data-density="mobile"] {
+  inline-size: min(358px, calc(100dvw - 2 * var(--bc-space-16)));
+}
+
+.body,
+.fields {
+  display: grid;
+  gap: var(--bc-space-16);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fields {
+  --control-field-max-inline-size: 100%;
+}
+
+.divider {
+  block-size: 1px;
+  background: var(--bc-border-subtle);
+}
+
+.error {
+  display: grid;
+  gap: var(--bc-space-4);
+  padding: var(--bc-space-12);
+  border-radius: var(--bc-radius-8);
+  color: var(--bc-feedback-error-text);
+  background: var(--bc-feedback-error-bg);
+  overflow-wrap: anywhere;
+}
+
+.error p {
+  margin: 0;
+}
