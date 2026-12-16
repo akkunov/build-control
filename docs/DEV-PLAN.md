@@ -45,3 +45,7 @@ Implementation and tests match gate. CI green, source checks intact, no secrets,
 ## DEV-02.5 — подготовка проверки дизайн-системы
 
 16.12.2026. DEV-02.4 принят владельцем с отклонениями. [План DEV-02.5](specifications/DEV-02.5.md) подготовлен. Слияние и выпуск требуют отдельного решения.
+
+## Начало DEV-02.5
+
+16.12.2026. Владелец разрешил слияние PR №11 с сохранением истории, проверку main и начало DEV-02.5. PR №11 слит в `a9f5808aad76304514b61d97e7cae76cebd8d876`. Foundation CI [№306](https://github.com/akkunov/build-control/actions/runs/49717984289) — SUCCESS. DEV-02.5 IN_PROGRESS. Слияние следующего PR и выпуск требуют отдельного решения.

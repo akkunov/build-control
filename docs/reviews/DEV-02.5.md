@@ -1,0 +1,38 @@
+# DEV-02.5 — аудит публичного API и Storybook
+
+16.12.2026 · IN_PROGRESS · `feat/dev-02-5-design-system-readiness`. База [a9f5808](https://github.com/akkunov/build-control/commit/a9f5808aad76304514b61d97e7cae76cebd8d876). SHA документации и её CI сверять по PR. DEV-02.3 и [DEV-02.4](DEV-02.4-consolidated-audit.md) приняты, включая оговорённые отклонения. GitHub Compare показывает 121 коммит после 5eec951 и один после 8de8daa, без отставания в обоих сравнениях.
+
+## Публичный интерфейс на базе слияния
+
+Статическая сверка GitHub по packages/ui/package.json и packages/ui/src/index.ts. Шесть входов. Корень содержит 31 экспорт значения и 39 экспортов типов. В числе значений Icon, восемь компонентов управления с RadioGroup и 22 компонента отображения данных. Остальные входы — icons, control-icons, theme, theme-client и foundation.css. CSS отмечен как side effect. Словари поставляет отдельный пакет @build-control/i18n через messages. В web файлы page.tsx и layout.tsx используют theme, layout подключает foundation.css, theme-control.tsx использует также theme-client.
+
+| Файл в apps/storybook/src | Прямой импорт из packages/ui/src/overlay | Кандидаты для потребителей |
+|---|---|---|
+| dialog.fixture.tsx | dialog | Dialog |
+| overlay-decision.fixture.tsx | decision-dialog | Confirmation, AlertDialog |
+| advanced-overlay.fixture.tsx | edge-panel, popover, overlay-action-list | Drawer, BottomSheet, Popover |
+| feedback.fixture.tsx | feedback | FeedbackMessage, InlineFeedback, Toast, Alert, FeedbackAnnouncer |
+| system-states.fixture.tsx | skeleton | Skeleton |
+
+Ни корень, ни отдельный путь пакета не предоставляют эти компоненты. Фикстуры обходят границу пакета. Следующий шаг — проверить отдельный вход `@build-control/ui/overlay` на примере потребителя, включая доступность типов действий, совместимость с SSR и гидратацией. Это позволит изолировать клиентские зависимости Dialog от существующих импортов. Стек, OverlaySurface, элементы оформления, OverlayActionList и фикстуры оставить внутренними. Решение об экспорте каждого кандидата требует проверки его контракта. Публичный API в этом коммите не менялся.
+
+## Покрытие Storybook
+
+В .storybook/main.ts указан шаблон `../src/*.stories.tsx`. В пяти найденных файлах 32 именованных экспорта const.
+
+| Файл .stories.tsx | Количество | Примеры |
+|---|---:|---|
+| foundation | 10 | Typography, IconGallery |
+| controls | 8 | Playground, Switch |
+| controls-visual | 1 | SourceCases |
+| data-display | 12 | TableStates, FeedbackStates |
+| data-display-material | 1 | Rows |
+
+Файлы .fixture.tsx напрямую под шаблон не попадают. Отдельных историй Overlay среди этих экспортов нет. Число экспортов не подтверждает загрузку историй и покрытие вариантов. При сверке со статическим index.json учитывать 196 новых вариантов DEV-02.4 отдельно от 16 регрессионных и 16 переиспользованных.
+
+## Проверки и ограничения
+
+- [Foundation CI №306](https://github.com/akkunov/build-control/actions/runs/49717984289) на базе слияния — SUCCESS.
+- Новый потребитель, SSR, гидратация, pnpm build:storybook с проверкой загрузки, снимки RU/KY × Light/Dark × 390/1440 и клавиатурные сценарии в рамках DEV-02.5 — NOT_RUN. Сверить доступность артефактов с учётом предыдущего ограничения квоты.
+- Экранный диктор, повторные объявления, сообщения внутри модального окна, даты, Safari и физические устройства остаются открытыми. AT-48 NOT_RUN_APP. Пять предупреждений зависимостей требуют отдельной проверки.
+- Изменения ограничены документацией и реестром. Код, зависимости, Figma и исторические доказательства сохранены. Визуальная приёмка и выпуск ожидаются.
