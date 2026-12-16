@@ -181,7 +181,7 @@
         "AT-02"
       ],
       "deliverable": "Organization/User/Membership, auth provider and session design",
-      "gate": "Owner approval provider pending; tenant composite FKs and additive migration implemented. Owner reports install, lint, Prisma generation, API typecheck/build PASS, format FAIL on 1cefae25; format still FAIL on 381ce7e; real DB migrations and second deploy no-op PASS, integration FAIL on RESTRICT assertion (23001). Test-only correction awaiting rerun; CI #364 FAIL with empty steps.",
+      "gate": "Owner local format and real PostgreSQL integration PASS on 0d37607; original install/lint/generate/typecheck/build PASS on 1cefae25. Tenant composite FKs, duplicate constraints, RESTRICT retention, runtime grants and rollback tested; health readiness correctly 503 when DB stopped, liveness 200. Remote CI #368/#369 FAIL (8 jobs each, empty foundation steps), root cause unresolved. Provider ADR approval and owner merge authorization pending. AT-01/02 NOT_RUN_APP.",
       "status": "IN_PROGRESS"
     },
     {
