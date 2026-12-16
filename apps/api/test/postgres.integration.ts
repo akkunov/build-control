@@ -501,4 +501,51 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
   } finally {
     await app.close();
   }
+
+  // Optional fixture for the disposable HTTPS browser gate only.
+  const browserPassword = process.env.FOUNDATION_TEST_BROWSER_PASSWORD;
+  if (browserPassword !== undefined) {
+    assert.ok(/^[a-f0-9]{48}$/.test(browserPassword), "Invalid QA password");
+    const passwordHash = await hashPassword(browserPassword);
+    await owner.prisma.$transaction(async (tx) => {
+      const organization = await tx.organization.create({
+        data: { name: "Browser QA organization", isActive: true },
+      });
+      const browserUser = await tx.user.create({
+        data: { displayName: "Browser QA user", isActive: true },
+      });
+      const membership = await tx.membership.create({
+        data: {
+          tenantId: organization.id,
+          userId: browserUser.id,
+          isActive: true,
+        },
+      });
+      await tx.membershipRole.create({
+        data: {
+          tenantId: organization.id,
+          membershipId: membership.id,
+          role: "ENG",
+        },
+      });
+      await tx.authUser.create({
+        data: {
+          id: browserUser.id,
+          name: "Browser QA user",
+          email: "e2e@example.invalid",
+          emailVerified: true,
+        },
+      });
+      await tx.authAccount.create({
+        data: {
+          id: randomUUID(),
+          userId: browserUser.id,
+          accountId: browserUser.id,
+          providerId: "credential",
+          password: passwordHash,
+        },
+      });
+    });
+    t.diagnostic("stage: disposable HTTPS browser fixture provisioned");
+  }
 });

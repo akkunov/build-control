@@ -11,6 +11,8 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { freeLoopbackPort, run, runPnpm, startServer } from "./process.mjs";
 
+const browserQa = process.argv.includes("--auth-browser");
+const browserPassword = browserQa ? randomBytes(24).toString("hex") : undefined;
 const suffix = randomBytes(8).toString("hex");
 const database = `foundation_test_${suffix}`;
 const migrationPassword = randomBytes(24).toString("hex");
@@ -137,6 +139,8 @@ async function check(path, code, status) {
 }
 
 let stopApi;
+let stopWeb;
+let proxy;
 try {
   if (process.env.FOUNDATION_PG_BIN)
     await startNative(resolve(process.env.FOUNDATION_PG_BIN));
@@ -144,7 +148,13 @@ try {
 
   await runPnpm(["db:migrate:deploy"], { env });
   await runPnpm(["db:migrate:deploy"], { env });
-  await runPnpm(["--filter", "@build-control/api", "test:db"], { env });
+  const testEnv = { ...env };
+  delete testEnv.FOUNDATION_TEST_BROWSER_PASSWORD;
+  if (browserPassword)
+    testEnv.FOUNDATION_TEST_BROWSER_PASSWORD = browserPassword;
+  await runPnpm(["--filter", "@build-control/api", "test:db"], {
+    env: testEnv,
+  });
 
   stopApi = await startServer(
     ["dist/bootstrap/main.js"],
@@ -162,13 +172,33 @@ try {
   await stopApi();
   stopApi = undefined;
 
+  let browserModule;
+  if (browserQa) {
+    browserModule = await import("./auth-https-browser.mjs");
+    const webPort = await freeLoopbackPort();
+    const webOrigin = `http://127.0.0.1:${webPort}`;
+    stopWeb = await startServer(
+      [
+        "node_modules/next/dist/bin/next",
+        "start",
+        "--hostname",
+        "127.0.0.1",
+        "--port",
+        String(webPort),
+      ],
+      { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+      webOrigin + "/health",
+      "apps/web",
+    );
+    proxy = await browserModule.startAuthQaProxy(apiPort, webPort);
+  }
   stopApi = await startServer(
     ["dist/bootstrap/main.js"],
     {
       ...env,
       NODE_ENV: "test",
       AUTH_LOCAL_ENABLED: "1",
-      AUTH_LOCAL_ORIGIN: "https://localhost:3000",
+      AUTH_LOCAL_ORIGIN: proxy?.origin ?? "https://localhost:3000",
       AUTH_LOCAL_SECRET: randomBytes(32).toString("hex"),
       AUTH_LOCAL_DATABASE_URL: env.FOUNDATION_TEST_AUTH_DATABASE_URL,
     },
@@ -182,13 +212,29 @@ try {
   });
   assert.equal(enabled.status, 401);
   console.log("Auth runtime: disabled 404, local opt-in 401");
+  if (browserModule && proxy && browserPassword) {
+    await browserModule.testAuthHttpsBrowser({
+      origin: proxy.origin,
+      pin: proxy.pin,
+      cert: proxy.cert,
+      password: browserPassword,
+    });
+  }
   await stopDatabase();
   await check("ready", 503, "unavailable");
   await check("live", 200, "ok");
 } finally {
   try {
-    await stopApi?.();
+    await proxy?.close();
   } finally {
-    await cleanupDatabase?.();
+    try {
+      await stopWeb?.();
+    } finally {
+      try {
+        await stopApi?.();
+      } finally {
+        await cleanupDatabase?.();
+      }
+    }
   }
 }
