@@ -61,7 +61,8 @@ function step(name, args) {
 }
 
 try {
-  const expected = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  const packagePath = join(root, "package.json");
+  const expected = JSON.parse(readFileSync(packagePath, "utf8"));
   if (
     head.status !== 0 ||
     status.status !== 0 ||
@@ -72,13 +73,11 @@ try {
   ) {
     throw new Error("Clean tracked checkout and exact Node/pnpm required.");
   }
+  const navigationTest = "scripts/shell-navigation.test.mjs";
   const checks = [
     ["format", ["format:check"]],
     ["lint", ["lint"]],
-    [
-      "navigation",
-      ["exec", "node", "--test", "scripts/shell-navigation.test.mjs"],
-    ],
+    ["navigation", ["exec", "node", "--test", navigationTest]],
     ["i18n", ["test:i18n"]],
     ["web-typecheck", ["--filter", "@build-control/web", "typecheck"]],
     ["web-build", ["--filter", "@build-control/web", "build"]],
@@ -104,7 +103,8 @@ try {
   process.exitCode = 1;
 } finally {
   report.finishedAt = new Date().toISOString();
-  writeFileSync(join(directory, "report.json"), JSON.stringify(report, null, 2));
+  const reportPath = join(directory, "report.json");
+  writeFileSync(reportPath, JSON.stringify(report, null, 2));
   console.log("Evidence:", directory);
   console.log(report.result);
 }

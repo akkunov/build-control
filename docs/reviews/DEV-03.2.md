@@ -21,3 +21,7 @@ Remaining code grouped in one commit on parent `ee2a3daefc12dc9065f4cabbdfb213b7
 Existing 96 configurations, 32 axe and screenshots, navigation and finance exclusion checks retained, with added compact-control geometry, search and preference persistence checks. FAST-TRACK-02 runner added (`pnpm qa:shell`). Remote CI, full browser regression and visual/linguistic acceptance NOT_RUN at publication; no merge. Production IAM, manual screen reader, Safari, physical device and AT-48 not validated. Historical evidence unchanged.
 
 Local isolated source preflight on Node 24.24.0: navigation unit test 2/2 PASS (35 routes), `node --check` both QA and browser scripts PASS. Dependency-backed lint/typecheck/build/browser and exact visual parity not run in this environment (pnpm 11.25.0 differs from required 12.28.0).
+
+### Local QA format gate
+
+Owner run on candidate `64483124ffc79d5a93acf3f1c3f73461eefaa80b`: format FAIL; Prettier reported only scripts/local-qa.mjs. Evidence BC-DEV-03.2-EQaxmf retained by owner. Foundation CI #350 failed; job log endpoint returned BlobNotFound, individual failure reasons not confirmed. Corrective candidate reformats the runner without weakening the gate. Re-run required; remaining steps NOT_RUN.
