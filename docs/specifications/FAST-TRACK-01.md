@@ -63,3 +63,7 @@ Package C source follow-up: original DS09 ZIPs verified 100/100 PNG, 68 active C
 ## Начало DEV-02.5
 
 16.12.2026. Владелец разрешил слияние PR №11 с сохранением истории, проверку main и начало DEV-02.5. PR №11 слит в `a9f5808aad76304514b61d97e7cae76cebd8d876`. Foundation CI [№306](https://github.com/akkunov/build-control/actions/runs/49717984289) — SUCCESS. DEV-02.5 IN_PROGRESS. Слияние следующего PR и выпуск требуют отдельного решения.
+
+## Приёмка DEV-02.5 и начало DEV-03.1
+
+16.12.2026. Владелец принял DEV-02.5 с документированными отклонениями (ACCEPTED), разрешил слияние PR №12 с сохранением истории, проверку main и начало DEV-03.1. Восемь коммитов вошли в [merge d6f53fc](https://github.com/akkunov/build-control/commit/d6f53fc3195c2b9193c943dd9104d28393531cd3). [Foundation CI №323](https://github.com/akkunov/build-control/actions/runs/49733949051) — SUCCESS, 7/7 заданий, 56/56 шагов foundation. Новый PR и выпуск требуют отдельного решения.
