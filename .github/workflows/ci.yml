@@ -76,6 +76,18 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm test:i18n:browser
+      - name: Test application shell previews in Chromium
+        env:
+          BC_SHELL_EVIDENCE: ${{ runner.temp }}/shell-preview
+        run: pnpm test:shell:browser
+      - name: Preserve shell preview evidence
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: shell-preview-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/shell-preview
+          if-no-files-found: error
+          retention-days: 30
       - name: Verify static Overlay stories in Chromium
         env:
           BC_STORYBOOK_EVIDENCE: ${{ runner.temp }}/storybook-visual

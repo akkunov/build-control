@@ -284,5 +284,15 @@ export const catalog = {
   statuses: {},
   notifications: {},
   reports: {},
-  accessibility: {},
+  accessibility: {
+    shellBrand: "BUILD CONTROL",
+    shellNavigation: "Основная навигация",
+    shellMore: "Ещё",
+    shellCollapse: "Свернуть меню",
+    shellExpand: "Развернуть меню",
+    shellSkip: "К содержанию",
+    shellPreview: "Предпросмотр каркаса",
+    shellPending: "Раздел пока не подключён.",
+    shellRole: "Кабинет",
+  },
 } as const;

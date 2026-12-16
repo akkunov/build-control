@@ -1,0 +1,165 @@
+"use client";
+
+import { useRef, useState, type ReactNode } from "react";
+import { Icon } from "@build-control/ui";
+import {
+  icon_arrow_left_right,
+  icon_ban,
+  icon_bell,
+  icon_boxes,
+  icon_building_2,
+  icon_camera,
+  icon_chart_column,
+  icon_clipboard_check,
+  icon_clipboard_list,
+  icon_ellipsis,
+  icon_file_text,
+  icon_hammer,
+  icon_history,
+  icon_layout_dashboard,
+  icon_list_checks,
+  icon_package,
+  icon_package_minus,
+  icon_package_plus,
+  icon_panel_left,
+  icon_settings,
+  icon_triangle_alert,
+  icon_user_round,
+  icon_users,
+  icon_warehouse,
+  icon_wrench,
+} from "@build-control/ui/icons";
+import type { Section } from "./navigation";
+import styles from "./shell.module.css";
+
+const icons = {
+  home: icon_layout_dashboard,
+  projects: icon_building_2,
+  teams: icon_users,
+  exceptions: icon_triangle_alert,
+  warehouses: icon_warehouse,
+  reports: icon_chart_column,
+  settings: icon_settings,
+  audit: icon_history,
+  work: icon_clipboard_list,
+  acceptance: icon_clipboard_check,
+  defects: icon_camera,
+  materials: icon_package,
+  tasks: icon_list_checks,
+  submissions: icon_file_text,
+  tools: icon_wrench,
+  results: icon_chart_column,
+  notifications: icon_bell,
+  profile: icon_user_round,
+  catalog: icon_boxes,
+  stock: icon_package,
+  receipts: icon_package_plus,
+  requests: icon_clipboard_list,
+  issue: icon_package_minus,
+  transfers: icon_arrow_left_right,
+  quarantine: icon_ban,
+  equipment: icon_hammer,
+  inventory: icon_clipboard_check,
+} satisfies Record<Section, Parameters<typeof Icon>[0]["icon"]>;
+
+type Entry = { key: Section; href: string; label: string };
+type Labels = {
+  brand: string;
+  navigation: string;
+  more: string;
+  collapse: string;
+  expand: string;
+  skip: string;
+};
+
+export function ApplicationShell({
+  entries,
+  active,
+  roleLabel,
+  labels,
+  preferences,
+  children,
+}: {
+  entries: readonly Entry[];
+  active: Section;
+  roleLabel: string;
+  labels: Labels;
+  preferences: ReactNode;
+  children: ReactNode;
+}) {
+  const [collapsed, setCollapsed] = useState(false);
+  const more = useRef<HTMLDetailsElement>(null);
+  const summary = useRef<HTMLElement>(null);
+  const primary = entries.slice(0, 3);
+  const secondary = entries.slice(3);
+
+  function item(entry: Entry) {
+    return (
+      <a
+        key={entry.key}
+        href={entry.href}
+        className={styles.link}
+        aria-current={entry.key === active ? "page" : undefined}
+        title={entry.label}
+      >
+        <Icon icon={icons[entry.key]} size={20} decorative />
+        <span>{entry.label}</span>
+      </a>
+    );
+  }
+
+  return (
+    <div className={styles.shell} data-collapsed={collapsed}>
+      <a className={styles.skip} href="#shell-content">
+        {labels.skip}
+      </a>
+      <aside className={styles.sidebar}>
+        <div className={styles.brand}>
+          <span className={styles.mark}>
+            <Icon icon={icon_building_2} size={20} decorative />
+          </span>
+          <strong>{labels.brand}</strong>
+        </div>
+        <button
+          type="button"
+          className={styles.toggle}
+          aria-label={collapsed ? labels.expand : labels.collapse}
+          aria-expanded={!collapsed}
+          onClick={() => setCollapsed((value) => !value)}
+        >
+          <Icon icon={icon_panel_left} size={20} decorative />
+        </button>
+        <nav aria-label={labels.navigation}>{entries.map(item)}</nav>
+      </aside>
+      <header className={styles.header}>
+        <strong>{roleLabel}</strong>
+        <div className={styles.preferences}>{preferences}</div>
+      </header>
+      <main id="shell-content" className={styles.content} tabIndex={-1}>
+        {children}
+      </main>
+      <nav className={styles.bottom} aria-label={labels.navigation}>
+        {primary.map(item)}
+        {secondary.length > 0 && (
+          <details
+            ref={more}
+            className={styles.more}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && more.current?.open) {
+                event.preventDefault();
+                more.current.open = false;
+                summary.current?.focus();
+              }
+            }}
+          >
+            <summary ref={summary} className={styles.moreTrigger}>
+              <Icon icon={icon_ellipsis} size={20} decorative />
+              <span>{labels.more}</span>
+            </summary>
+            <div className={styles.morePanel}>{secondary.map(item)}</div>
+          </details>
+        )}
+      </nav>
+    </div>
+  );
+}

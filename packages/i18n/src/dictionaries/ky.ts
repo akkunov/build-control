@@ -287,5 +287,15 @@ export const catalog = {
   statuses: {},
   notifications: {},
   reports: {},
-  accessibility: {},
+  accessibility: {
+    shellBrand: "BUILD CONTROL",
+    shellNavigation: "Негизги навигация",
+    shellMore: "Дагы",
+    shellCollapse: "Менюну жыйноо",
+    shellExpand: "Менюну жаюу",
+    shellSkip: "Мазмунга өтүү",
+    shellPreview: "Каркасты алдын ала көрүү",
+    shellPending: "Бөлүм азырынча туташтырыла элек.",
+    shellRole: "Кабинет",
+  },
 } satisfies Catalog;
