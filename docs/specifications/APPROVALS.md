@@ -65,3 +65,8 @@
 - 16.12.2026: Owner accepted DEV-03.1 with deviations and KY terminology, authorized merge PR #13; main 9fd3a0a38997130f6db19c8291b669cbf288452a, CI #341 SUCCESS.
 - Owner accepted DEV-03.2 visual design and direct settings; verified local 7/7 at 3e1df19, remote CI #361/#362 failed, PR #14 remains draft with no merge authorization.
 - FAST-TRACK-02 local QA and evidence exception approved; other DEV-TOOLING-01 tasks PAUSED. Owner authorized independent DEV-04.1; specific auth provider and session architecture still require owner decision. No finance or Figma changes.
+
+
+## DEV-04.2 — 16.12.2026
+
+Owner confirms Keycloak + OpenID Connect after considering alternatives; authorized development without merge. Keep provider-independent local IAM, finance and DEV-TOOLING-01 PAUSED, Figma read-only, prior evidence intact. No production provider installation or secret provisioning in package A. Session timeout values are candidate defaults subject to review.

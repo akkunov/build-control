@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { createDatabase } from "../src/common/database.js";
+import { createSessionStore } from "../src/auth/session-store.js";
+import { pkceChallenge, randomSecret } from "../src/auth/secrets.js";
 
 test("real PostgreSQL migration evidence, interactive rollback and runtime grants", async (t) => {
   const dbName = process.env.FOUNDATION_TEST_DATABASE;
@@ -35,6 +37,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
   assert.deepEqual(migrations, [
     { migration_name: "20261210000000_foundation_probe", finished: true },
     { migration_name: "20261216000000_iam_foundation", finished: true },
+    { migration_name: "20261216010000_auth_sessions", finished: true },
   ]);
 
   const id = randomUUID();
@@ -161,4 +164,88 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     SELECT has_table_privilege('foundation_runtime', 'iam_membership', 'SELECT') AS allowed
   `;
   assert.deepEqual(grants, [{ allowed: false }]);
+
+  let now = new Date("2026-12-16T00:00:00Z");
+  const sessions = createSessionStore(owner.prisma, () => now);
+  const first = await sessions.beginLogin();
+  const wrongBinding = await sessions.consumeLogin(first.state, randomSecret());
+  assert.equal(wrongBinding, null);
+  const consumed = await sessions.consumeLogin(first.state, first.binding);
+  assert.ok(consumed);
+  assert.equal(consumed.nonce, first.nonce);
+  assert.equal(pkceChallenge(consumed.verifier), first.challenge);
+  assert.equal(await sessions.consumeLogin(first.state, first.binding), null);
+
+  const concurrent = await sessions.beginLogin();
+  const outcomes = await Promise.all([
+    sessions.consumeLogin(concurrent.state, concurrent.binding),
+    sessions.consumeLogin(concurrent.state, concurrent.binding),
+  ]);
+  assert.equal(outcomes.filter(Boolean).length, 1);
+  const expired = await sessions.beginLogin();
+  now = new Date(now.getTime() + 5 * 60 * 1000);
+  assert.equal(
+    await sessions.consumeLogin(expired.state, expired.binding),
+    null,
+  );
+
+  assert.equal(
+    await sessions.issueForVerifiedIdentity(identity.issuer, identity.subject),
+    null,
+  );
+  await owner.prisma.user.update({
+    where: { id: user.id },
+    data: { isActive: true },
+  });
+  await owner.prisma.organization.update({
+    where: { id: orgA.id },
+    data: { isActive: true },
+  });
+  await owner.prisma.membership.update({
+    where: { id: membershipA.id },
+    data: { isActive: true },
+  });
+
+  const issue = () =>
+    sessions.issueForVerifiedIdentity(identity.issuer, identity.subject);
+  const session = await issue();
+  assert.ok(session);
+  const current = await sessions.resolve(session.token);
+  assert.ok(current);
+  assert.equal(current.id, user.id);
+  assert.deepEqual(
+    current.memberships.map((item) => item.tenantId),
+    [orgA.id],
+  );
+  assert.equal(await sessions.resolve(randomSecret()), null);
+  await sessions.revoke(session.token);
+  assert.equal(await sessions.resolve(session.token), null);
+
+  const idle = await issue();
+  assert.ok(idle);
+  now = new Date(now.getTime() + 30 * 60 * 1000);
+  assert.equal(await sessions.resolve(idle.token), null);
+
+  const absolute = await issue();
+  assert.ok(absolute);
+  for (let interval = 0; interval < 31; interval++) {
+    now = new Date(now.getTime() + 15 * 60 * 1000);
+    assert.ok(await sessions.resolve(absolute.token));
+  }
+  now = new Date(now.getTime() + 15 * 60 * 1000);
+  assert.equal(await sessions.resolve(absolute.token), null);
+
+  const disabled = await issue();
+  assert.ok(disabled);
+  await owner.prisma.membership.update({
+    where: { id: membershipA.id },
+    data: { isActive: false },
+  });
+  assert.equal(await sessions.resolve(disabled.token), null);
+  assert.equal(await issue(), null);
+
+  const authGrants = await owner.prisma.$queryRaw`
+    SELECT has_table_privilege('foundation_runtime', 'auth_session', 'SELECT') AS allowed
+  `;
+  assert.deepEqual(authGrants, [{ allowed: false }]);
 });
