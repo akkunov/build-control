@@ -101,7 +101,11 @@ export function ApplicationShell({
     }
     function closeOutside(event: PointerEvent) {
       const menu = more.current;
-      if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) {
+      if (
+        menu?.open &&
+        event.target instanceof Node &&
+        !menu.contains(event.target)
+      ) {
         menu.open = false;
       }
     }
@@ -168,7 +172,10 @@ export function ApplicationShell({
             ref={more}
             className={styles.more}
             onBlur={(event) => {
-              if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) {
+              if (
+                event.relatedTarget instanceof Node &&
+                !event.currentTarget.contains(event.relatedTarget)
+              ) {
                 event.currentTarget.open = false;
               }
             }}

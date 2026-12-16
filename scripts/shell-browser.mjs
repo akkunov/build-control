@@ -102,7 +102,10 @@ test("four shells in 96 configurations", async () => {
             if (mobile) {
               assert.ok(geometry.bottom.height >= 70);
               assert.equal(geometry.bottom.y + geometry.bottom.height, height);
-              assert.ok(geometry.content.y + geometry.content.height <= geometry.bottom.y + 1);
+              assert.ok(
+                geometry.content.y + geometry.content.height <=
+                  geometry.bottom.y + 1,
+              );
             } else {
               assert.equal(geometry.bottom.height, 0);
             }
@@ -111,11 +114,24 @@ test("four shells in 96 configurations", async () => {
               await page.addScriptTag({ path: axePath });
               axe = await page.evaluate(async () => {
                 const result = await window.axe.run(document, {
-                  runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+                  runOnly: {
+                    type: "tag",
+                    values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+                  },
                 });
-                return { violations: result.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) })), incomplete: result.incomplete.map(({ id }) => id) };
+                return {
+                  violations: result.violations.map(({ id, nodes }) => ({
+                    id,
+                    targets: nodes.map((node) => node.target),
+                  })),
+                  incomplete: result.incomplete.map(({ id }) => id),
+                };
               });
-              assert.deepEqual(axe.violations, [], JSON.stringify({ role, language, theme, width, axe }));
+              assert.deepEqual(
+                axe.violations,
+                [],
+                JSON.stringify({ role, language, theme, width, axe }),
+              );
             }
             audit.push({ role, language, theme, width, geometry, axe });
             if (output && baseline) {
@@ -131,9 +147,17 @@ test("four shells in 96 configurations", async () => {
               });
             }
             await page.keyboard.press("Tab");
-            assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("href")), "#shell-content");
+            assert.equal(
+              await page.evaluate(() =>
+                document.activeElement?.getAttribute("href"),
+              ),
+              "#shell-content",
+            );
             await page.keyboard.press("Enter");
-            assert.equal(await main.evaluate((node) => node === document.activeElement), true);
+            assert.equal(
+              await main.evaluate((node) => node === document.activeElement),
+              true,
+            );
             if (mobile) {
               const more = menu.locator("summary");
               await more.focus();
@@ -142,7 +166,15 @@ test("four shells in 96 configurations", async () => {
               const count = await menu.getByRole("link").count();
               assert.equal(count, entries.length);
               await page.keyboard.press("Tab");
-              assert.ok(await menu.locator("details[open]").evaluate((node) => node.contains(document.activeElement) && document.activeElement?.tagName === "A"));
+              assert.ok(
+                await menu
+                  .locator("details[open]")
+                  .evaluate(
+                    (node) =>
+                      node.contains(document.activeElement) &&
+                      document.activeElement?.tagName === "A",
+                  ),
+              );
               await page.keyboard.press("Escape");
               const focused = await more.evaluate((node) => {
                 return node === document.activeElement;
@@ -167,7 +199,10 @@ test("four shells in 96 configurations", async () => {
               const rail = await menu.locator("a").first().boundingBox();
               assert.equal(rail.width, 48);
               assert.equal(rail.height, 48);
-              assert.equal((await page.locator("aside").boundingBox()).width, 72);
+              assert.equal(
+                (await page.locator("aside").boundingBox()).width,
+                72,
+              );
               await expand.click();
               const count = await menu.getByRole("link").count();
               assert.equal(count, entries.length);
@@ -184,9 +219,15 @@ test("four shells in 96 configurations", async () => {
               "/shell-preview" + last.href,
             );
             if (mobile) {
-              assert.equal(await menu.locator("summary").getAttribute("data-active"), "true");
+              assert.equal(
+                await menu.locator("summary").getAttribute("data-active"),
+                "true",
+              );
             } else {
-              assert.equal(await menu.locator('[aria-current="page"]').innerText(), nav[last.key]);
+              assert.equal(
+                await menu.locator('[aria-current="page"]').innerText(),
+                nav[last.key],
+              );
             }
           }
         }
@@ -195,7 +236,20 @@ test("four shells in 96 configurations", async () => {
 
     assert.equal(audit.length, 96);
     assert.equal(audit.filter((entry) => entry.axe !== null).length, 32);
-    console.log("SHELL_AUDIT", JSON.stringify(audit.map(({ role, language, theme, width, geometry, axe }) => ({ role, language, theme, width, header: geometry.header.height, bottom: geometry.bottom.height, axe: axe === null ? null : axe.violations.length }))));
+    console.log(
+      "SHELL_AUDIT",
+      JSON.stringify(
+        audit.map(({ role, language, theme, width, geometry, axe }) => ({
+          role,
+          language,
+          theme,
+          width,
+          header: geometry.header.height,
+          bottom: geometry.bottom.height,
+          axe: axe === null ? null : axe.violations.length,
+        })),
+      ),
+    );
     await page.goto(origin + "/shell-preview/dir");
     const languages = page.locator('select:has(option[value="ky"])');
     const themes = page.locator('select[name="bc-theme"]');
