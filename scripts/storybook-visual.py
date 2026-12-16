@@ -3,6 +3,7 @@ import base64
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import re
 import struct
@@ -33,6 +34,12 @@ if CORE:
         "data-display--filters",
         "data-display--cells-and-rows",
     ]
+    shard = os.environ.get("BC_CORE_SHARD")
+    if shard is not None:
+        if not re.fullmatch("[0-5]", shard):
+            raise ValueError("Invalid shard")
+        start = int(shard) * 3
+        STATES = STATES[start:start+3]
 PREFIX = "BC_CORE" if CORE else "BC_VISUAL"
 EXPECTED = {f"{s}-{lang}-{theme}-{width}.png": (s, lang, theme, width)
             for s in STATES for lang in ("ru", "ky")
@@ -71,6 +78,36 @@ def validate(data):
             if struct.unpack(">II", png[16:24]) != (r["width"], r["height"]):
                 raise ValueError(name)
         return m
+
+
+def combine(target, paths):
+    if not CORE or shard is not None or len(paths) != 6:
+        raise ValueError("Expected six --core archives without BC_CORE_SHARD")
+    meta = None
+    rows = []
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as out:
+        for i, path in enumerate(paths):
+            with zipfile.ZipFile(path) as z:
+                names = {n for n, case in EXPECTED.items() if case[0] in STATES[3*i:3*i+3]}
+                if set(z.namelist()) != names | {"manifest.json"} or len(z.namelist()) != 25:
+                    raise ValueError(path)
+                if sum(e.file_size for e in z.infolist()) > LIMIT:
+                    raise ValueError(path)
+                info = json.loads(z.read("manifest.json"))
+                batch = info.pop("captures")
+                if {r["name"] for r in batch} != names or (meta is not None and meta != info):
+                    raise ValueError(path)
+                meta = info
+                rows.extend(batch)
+                for name in sorted(names):
+                    out.writestr(name, z.read(name))
+        out.writestr("manifest.json", json.dumps(dict(meta, captures=rows), indent=2))
+    data = buf.getvalue()
+    validate(data)
+    with target.open("xb") as f:
+        f.write(data)
+    print(digest(data), len(rows), "verified PNGs")
 
 
 def main(command, source, target=None):
@@ -113,4 +150,8 @@ def main(command, source, target=None):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], *(Path(p) for p in sys.argv[2:]))
+    paths = [Path(p) for p in sys.argv[2:]]
+    if sys.argv[1] == "combine":
+        combine(paths[0], paths[1:])
+    else:
+        main(sys.argv[1], *paths)

@@ -11,7 +11,7 @@ import { freeLoopbackPort } from "./process.mjs";
 const root = fileURLToPath(new URL("../apps/storybook/", import.meta.url));
 const require = createRequire(resolve(root, "package.json"));
 const core = process.env.BC_VISUAL_SUITE === "core";
-const coreStories = [
+const catalog = [
   "foundation--typography",
   "foundation--semantic-colors",
   "foundation--layout-tokens",
@@ -31,6 +31,11 @@ const coreStories = [
   "data-display--filters",
   "data-display--cells-and-rows",
 ];
+const shard = process.env.BC_CORE_SHARD;
+const start = Number(shard) * 3;
+const coreStories =
+  shard === undefined ? catalog : catalog.slice(start, start + 3);
+if (core && shard !== undefined) assert.match(shard, /^[0-5]$/);
 const stories = [
   "dialog",
   "decisions",
