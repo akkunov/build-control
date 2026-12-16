@@ -136,8 +136,8 @@
         "AT-48"
       ],
       "deliverable": "Storybook build, regression baselines, accessible states",
-      "gate": "Manual visual approval and tests, no fake native PASS. API and Storybook inventory in docs/reviews/DEV-02.5.md. Overlay entry and five story groups added. 208/208 pairs on 5166c4a. Verify accessible names, repeated events, modal alert and KY date correction after #319/320. Visual acceptance pending.",
-      "status": "IN_PROGRESS"
+      "gate": "Owner accepted deviations 2026-12-16. CI #321/322 success, strict comparison 207/208 (16 pixels in form-ru-dark-390). PR #12 merged d6f53fc3195c2b9193c943dd9104d28393531cd3, CI #323 success. Manual production checks open. See docs/reviews/DEV-02.5.md.",
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-03.1",
@@ -150,8 +150,8 @@
         "AT-48"
       ],
       "deliverable": "App layouts, sidebar/header/bottom nav, route map and RU/KY",
-      "gate": "No finance routes; themes persist; 4 role layouts from shared components",
-      "status": "TODO"
+      "gate": "No finance routes; themes persist; 4 role layouts from shared components. Navigation map, RU/KY and isolated responsive shell preview implemented. Prior 32 browser combinations PASS; HEAD 5870eee1b72991f62b570a61697f40b0d02898ae CI #337/#338 SUCCESS 8/8 each; 96/96 browser combinations, 32 axe zero violations/incomplete, 32/32 PNG byte-identical across runs. Saved ZIP SHA and PNG integrity independently verified; all 32 baseline previews visually reviewed against saved 18-node DS-08 geometry; RU/KY 31 navigation and 9 accessibility keys match. READY_FOR_OWNER_REVIEW_WITH_DEVIATIONS (BRG KY intra-word wrap, variable bottom height, simplified header/brand, BUS-05 menu and KY terminology recommendations); owner visual/linguistic decision pending. Docs-only HEAD CI pending. Manual screen reader, Safari, physical mobile, IAM, AT-48 NOT_RUN_APP; no merge. See docs/reviews/DEV-03.1.md.",
+      "status": "IN_PROGRESS"
     },
     {
       "id": "DEV-04.1",

@@ -55,3 +55,9 @@
 ## Начало DEV-02.5
 
 16.12.2026. Владелец разрешил слияние PR №11 с сохранением истории, проверку main и начало DEV-02.5. PR №11 слит в `a9f5808aad76304514b61d97e7cae76cebd8d876`. Foundation CI [№306](https://github.com/akkunov/build-control/actions/runs/49717984289) — SUCCESS. DEV-02.5 IN_PROGRESS. Слияние следующего PR и выпуск требуют отдельного решения.
+
+## Приёмка DEV-02.5 и начало DEV-03.1
+
+16.12.2026. Владелец принял DEV-02.5 с документированными отклонениями (ACCEPTED), разрешил слияние PR №12 с сохранением истории, проверку main и начало DEV-03.1. Восемь коммитов вошли в [merge d6f53fc](https://github.com/akkunov/build-control/commit/d6f53fc3195c2b9193c943dd9104d28393531cd3). [Foundation CI №323](https://github.com/akkunov/build-control/actions/runs/49733949051) — SUCCESS, 7/7 заданий, 56/56 шагов foundation. Новый PR и выпуск требуют отдельного решения.
+
+На `c01c6799dbbad2c6540681c53bbed3fb1b50618f` [№321](https://github.com/akkunov/build-control/actions/runs/49730250867) и [№322](https://github.com/akkunov/build-control/actions/runs/49730257183) прошли 7/7 заданий каждый. Проверены имя и фокус диалога, вложенная ошибка, повторные DOM-события и календарная дата RU/KY. Строгое сравнение дало 207/208 (Core 144/144, Overlay 63/64). В form-ru-dark-390.png разошлись 16 пикселей на скруглениях, максимум один уровень канала. Причина не установлена. Владелец принял отклонение. Порог сравнения сохранён. Архивы и журналы в DEV-02.5-Audit-321-322.zip. До production открыты диктор, Safari, реальные устройства, нативный календарь, терминология KY, другие форматы KY и пять предупреждений Moderate. AT-48 NOT_RUN_APP.
