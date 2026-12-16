@@ -72,6 +72,23 @@ test("four shells in 96 configurations", async () => {
             const html = page.locator("html");
             assert.equal(await html.getAttribute("lang"), language + "-KG");
             assert.equal(await html.getAttribute("data-theme"), theme);
+            const controls = [
+              page.getByRole("combobox", { name: catalog.common.language }),
+              page.getByRole("combobox", { name: catalog.design.theme }),
+            ];
+            for (const control of controls) {
+              const box = await control.boundingBox();
+              assert.ok(box && box.width >= 38 && box.height >= 38);
+              assert.ok(
+                await control.evaluate(
+                  (node) => node.closest("[data-compact]") !== null,
+                ),
+              );
+            }
+            const search = page.getByRole("searchbox", {
+              name: a11y.shellSearch,
+            });
+            assert.equal(await search.isVisible(), !mobile);
             const menu = page.getByRole("navigation", {
               name: a11y.shellNavigation,
             });
@@ -189,6 +206,22 @@ test("four shells in 96 configurations", async () => {
               await page.keyboard.press("Enter");
               await menu.locator("details[open]").waitFor();
             } else {
+              await search.fill(nav[entries.at(-1).key]);
+              const resultId = await search.getAttribute("aria-controls");
+              assert.ok(resultId);
+              const results = page.locator(
+                "[id=" + JSON.stringify(resultId) + "]",
+              );
+              const destination = results.getByRole("link", {
+                name: nav[entries.at(-1).key],
+                exact: true,
+              });
+              assert.equal(
+                await destination.getAttribute("href"),
+                "/shell-preview" + entries.at(-1).href,
+              );
+              await search.press("Escape");
+              assert.equal(await results.count(), 0);
               const collapse = page.getByRole("button", {
                 name: a11y.shellCollapse,
               });
@@ -256,6 +289,16 @@ test("four shells in 96 configurations", async () => {
     const themes = page.locator('select[name="bc-theme"]');
     await languages.selectOption("ru");
     await page.getByRole("heading", { name: ru.navigation.home }).waitFor();
+    await languages.selectOption("ky");
+    await page.getByRole("heading", { name: ky.navigation.home }).waitFor();
+    await languages.selectOption("ru");
+    await page.getByRole("heading", { name: ru.navigation.home }).waitFor();
+    await themes.selectOption("system");
+    assert.equal(await themes.inputValue(), "system");
+    await themes.selectOption("dark");
+    await page.waitForFunction(
+      () => document.documentElement.dataset.theme === "dark",
+    );
     await themes.selectOption("light");
     await page.reload();
     assert.equal(await languages.inputValue(), "ru");

@@ -1,6 +1,6 @@
 # DEV-03.2 — Application Shell Refinement
 
-16.12.2026 — APPROVED by owner; implementation pending. Separate branch, no merge authorized.
+16.12.2026 — APPROVED by owner; implementation candidate; QA and acceptance pending. Separate branch, no merge authorized.
 
 Baseline: DEV-03.1 accepted with documented deviations and proposed KY terminology. PR #13 merged preserving history at `9fd3a0a38997130f6db19c8291b669cbf288452a`; Foundation CI #341 SUCCESS. Prior evidence remains immutable.
 

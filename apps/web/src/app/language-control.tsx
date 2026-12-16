@@ -5,6 +5,8 @@ import {
   localeByLanguage,
   type Language,
 } from "@build-control/i18n/locale";
+import { Icon } from "@build-control/ui";
+import { icon_globe } from "@build-control/ui/icons";
 import { useEffect, useState, useTransition } from "react";
 import { saveLanguage } from "./language-action";
 
@@ -18,10 +20,12 @@ export function LanguageControl({
   language,
   label,
   error,
+  compact = false,
 }: {
   language: Language;
   label: string;
   error: string;
+  compact?: boolean;
 }) {
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
@@ -32,9 +36,17 @@ export function LanguageControl({
 
   return (
     <div>
-      <label>
-        <span>{label}</span>{" "}
+      <label data-compact={compact || undefined}>
+        {compact ? (
+          <span aria-hidden="true">
+            <Icon icon={icon_globe} size={20} decorative />
+          </span>
+        ) : (
+          <span>{label}</span>
+        )}{" "}
         <select
+          aria-label={compact ? label : undefined}
+          title={compact ? names[language] : undefined}
           value={language}
           disabled={pending}
           onChange={(event) => {

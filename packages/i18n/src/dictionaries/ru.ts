@@ -293,6 +293,8 @@ export const catalog = {
     shellSkip: "К содержанию",
     shellPreview: "Предпросмотр каркаса",
     shellPending: "Раздел пока не подключён.",
+    shellSearch: "Поиск по разделам",
+    shellNoResults: "Разделы не найдены",
     shellRole: "Кабинет",
   },
 } as const;

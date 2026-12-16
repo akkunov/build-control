@@ -50,10 +50,10 @@
 .toggle {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-block: var(--bc-space-8);
-  border: 0;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--bc-border-default);
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -115,7 +115,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: var(--bc-space-12);
   padding: var(--bc-space-8) var(--bc-layout-padding-desktop);
   border-bottom: 1px solid var(--bc-border-default);
@@ -126,8 +125,7 @@
 .preferences {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: var(--bc-space-12);
+  gap: var(--bc-space-8);
   font-size: 14px;
   max-width: 100%;
   min-width: 0;
@@ -175,18 +173,6 @@
 
 .skip:focus {
   transform: none;
-}
-
-/* The selected options remain visible, while compact labels stay accessible. */
-@media (max-width: 63.999rem) {
-  .preferences label > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 }
 
 @media (max-width: 47.999rem) {
@@ -278,6 +264,7 @@
   }
 
   .sidebar nav {
+    margin-top: var(--bc-space-16);
     border-top: 1px solid var(--bc-border-default);
     padding-top: var(--bc-space-8);
   }
@@ -286,11 +273,16 @@
     justify-content: center;
   }
 
+  .shell[data-collapsed="true"] .sidebar .link svg {
+    width: 24px;
+    height: 24px;
+  }
+
   .shell[data-collapsed="true"] .sidebar nav {
     gap: var(--bc-space-8);
   }
 
-  .header > strong {
+  .headerAccount > strong {
     font-size: 14px;
     font-weight: 400;
     line-height: 20px;
@@ -340,4 +332,151 @@
 
 .sidebar nav {
   margin-bottom: var(--bc-space-16);
+}
+
+.headerAccount {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bc-space-8);
+  min-width: 0;
+  margin-inline-start: auto;
+}
+
+.headerAccount strong {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.headerAction,
+.preferences label[data-compact] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--bc-border-default);
+  border-radius: var(--bc-radius-8);
+  background: var(--bc-surface-card);
+  color: var(--bc-text-primary);
+  cursor: pointer;
+}
+
+.preferences label[data-compact] > span {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.preferences label[data-compact] > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.preferences label[data-compact]:focus-within,
+.headerAction:focus-visible,
+.toggle:focus-visible,
+.search:focus-within {
+  outline: 2px solid var(--bc-action-link);
+  outline-offset: 2px;
+}
+
+.preferences label[data-compact]:has(select:disabled) {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.preferences > div {
+  position: relative;
+}
+
+.preferences [role="alert"] {
+  position: absolute;
+  z-index: 6;
+  inset-inline-end: 0;
+  top: 100%;
+  width: min(240px, 75vw);
+  box-sizing: border-box;
+  padding: var(--bc-space-8);
+  background: var(--bc-surface-card);
+  border: 1px solid var(--bc-border-default);
+  border-radius: var(--bc-radius-8);
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-8);
+  width: 320px;
+  min-width: 0;
+  height: 40px;
+  box-sizing: border-box;
+  padding-inline: var(--bc-space-12);
+  border: 1px solid var(--bc-border-default);
+  border-radius: var(--bc-radius-8);
+  color: var(--bc-text-primary);
+}
+
+.search svg {
+  flex: none;
+}
+
+.search input {
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  border: 0;
+  outline: none;
+  color: inherit;
+  background: transparent;
+}
+
+.search input::placeholder {
+  color: inherit;
+}
+
+.searchResults {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + 4px);
+  inset-inline-start: 0;
+  width: max(100%, 240px);
+  max-height: 320px;
+  overflow: auto;
+  padding: var(--bc-space-8);
+  background: var(--bc-surface-card);
+  border: 1px solid var(--bc-border-default);
+  border-radius: var(--bc-radius-8);
+}
+
+@media (max-width: 47.999rem) {
+  .header .toggle,
+  .search {
+    display: none;
+  }
+
+  .headerAccount {
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+
+  .headerAccount strong {
+    order: -1;
+    margin-inline-end: auto;
+  }
+
+  .headerAccount > .avatar {
+    display: none;
+  }
 }

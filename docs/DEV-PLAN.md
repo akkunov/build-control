@@ -53,3 +53,7 @@ Implementation and tests match gate. CI green, source checks intact, no secrets,
 ## Приёмка DEV-02.5 и начало DEV-03.1
 
 16.12.2026. Владелец принял DEV-02.5 с документированными отклонениями (ACCEPTED), разрешил слияние PR №12 с сохранением истории, проверку main и начало DEV-03.1. Восемь коммитов вошли в [merge d6f53fc](https://github.com/akkunov/build-control/commit/d6f53fc3195c2b9193c943dd9104d28393531cd3). [Foundation CI №323](https://github.com/akkunov/build-control/actions/runs/49733949051) — SUCCESS, 7/7 заданий, 56/56 шагов foundation. Новый PR и выпуск требуют отдельного решения.
+
+## 16.12.2026 — DEV-03 refinement checkpoint
+
+DEV-03.1 accepted with deviations; PR #13 merged and main Foundation CI #341 SUCCESS. DEV-03.2 approved before continuing the main development route with DEV-04.1. Follow [DEV-03.2](specifications/DEV-03.2.md) and [FAST-TRACK-02](specifications/FAST-TRACK-02.md). Local QA scope only; DEV-TOOLING-01 and finance remain PAUSED.

@@ -296,6 +296,8 @@ export const catalog = {
     shellSkip: "Мазмунга өтүү",
     shellPreview: "Каркасты алдын ала көрүү",
     shellPending: "Бөлүм азырынча туташтырыла элек.",
+    shellSearch: "Бөлүмдөрдү издөө",
+    shellNoResults: "Бөлүмдөр табылган жок",
     shellRole: "Кабинет",
   },
 } satisfies Catalog;

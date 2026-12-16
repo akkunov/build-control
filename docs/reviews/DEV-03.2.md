@@ -13,3 +13,11 @@ Historical native evidence DEV-03.1-ds08-native.json retained: expanded director
 ## Limitations and decisions
 
 Figma Starter MCP quota exhausted before expanded/mobile detail read. No Figma mutation. Preserve accessible target sizes and wrapping; do not blindly reduce interactive targets to reference row heights. Finance excluded under BUS-05. Search/profile/notifications preview-only. Exact parity, React implementation and regression tests NOT_RUN. Next: inspect React source, map semantic tokens, implement shared shell and compact preferences with existing components; verify all existing configurations and add targeted tests. No merge.
+
+## Refinement candidate
+
+Remaining code grouped in one commit on parent `ee2a3daefc12dc9065f4cabbdfb213b7ac2db183`. Header toggle, 320px desktop section search, compact native icon selects (40px outer targets), role/avatar, permitted notifications link only; no identity or notification service. Search filters the existing permitted menu, not business records. Mobile keeps the existing bottom navigation and hides desktop search. Expanded targets stay at least 44px rather than shrinking to native 36px; collapsed 48px targets with 24px icons. No new routes. New RU/KY search labels require owner linguistic review. Figma native quota remains exhausted; exact comparison and new screenshots pending.
+
+Existing 96 configurations, 32 axe and screenshots, navigation and finance exclusion checks retained, with added compact-control geometry, search and preference persistence checks. FAST-TRACK-02 runner added (`pnpm qa:shell`). Remote CI, full browser regression and visual/linguistic acceptance NOT_RUN at publication; no merge. Production IAM, manual screen reader, Safari, physical device and AT-48 not validated. Historical evidence unchanged.
+
+Local isolated source preflight on Node 24.24.0: navigation unit test 2/2 PASS (35 routes), `node --check` both QA and browser scripts PASS. Dependency-backed lint/typecheck/build/browser and exact visual parity not run in this environment (pnpm 11.25.0 differs from required 12.28.0).

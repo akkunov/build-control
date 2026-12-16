@@ -22,6 +22,7 @@ import {
   icon_package_minus,
   icon_package_plus,
   icon_panel_left,
+  icon_search,
   icon_settings,
   icon_triangle_alert,
   icon_user_round,
@@ -70,6 +71,8 @@ type Labels = {
   collapse: string;
   expand: string;
   skip: string;
+  search: string;
+  noResults: string;
 };
 
 export function ApplicationShell({
@@ -88,7 +91,15 @@ export function ApplicationShell({
   children: ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const navigationId = useId();
+  const searchId = useId();
+  const searchInput = useRef<HTMLInputElement>(null);
+  const matches = entries.filter((entry) =>
+    entry.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+  );
+  const notifications = entries.find((entry) => entry.key === "notifications");
   const more = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
   const primary = entries.slice(0, 3);
@@ -153,6 +164,8 @@ export function ApplicationShell({
           </span>
           <span className={styles.accountRole}>{roleLabel}</span>
         </div>
+      </aside>
+      <header className={styles.header}>
         <button
           type="button"
           className={styles.toggle}
@@ -163,10 +176,68 @@ export function ApplicationShell({
         >
           <Icon icon={icon_panel_left} size={20} decorative />
         </button>
-      </aside>
-      <header className={styles.header}>
-        <strong>{roleLabel}</strong>
-        <div className={styles.preferences}>{preferences}</div>
+        <div
+          className={styles.search}
+          onBlur={(event) => {
+            if (
+              !(event.relatedTarget instanceof Node) ||
+              !event.currentTarget.contains(event.relatedTarget)
+            ) {
+              setSearchOpen(false);
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              searchInput.current?.focus();
+              setSearchOpen(false);
+            }
+          }}
+        >
+          <Icon icon={icon_search} size={20} decorative />
+          <input
+            ref={searchInput}
+            type="search"
+            aria-label={labels.search}
+            placeholder={labels.search}
+            value={query}
+            aria-controls={searchOpen && query.trim() ? searchId : undefined}
+            onFocus={() => setSearchOpen(true)}
+            onChange={(event) => {
+              setQuery(event.currentTarget.value);
+              setSearchOpen(true);
+            }}
+          />
+          {searchOpen && query.trim() && (
+            <div id={searchId} className={styles.searchResults}>
+              {matches.length ? (
+                matches.map((entry) => (
+                  <a key={entry.key} href={entry.href} className={styles.link}>
+                    {entry.label}
+                  </a>
+                ))
+              ) : (
+                <p role="status">{labels.noResults}</p>
+              )}
+            </div>
+          )}
+        </div>
+        <div className={styles.headerAccount}>
+          <div className={styles.preferences}>{preferences}</div>
+          {notifications && (
+            <a
+              className={styles.headerAction}
+              href={notifications.href}
+              aria-label={notifications.label}
+              title={notifications.label}
+            >
+              <Icon icon={icon_bell} size={20} decorative />
+            </a>
+          )}
+          <strong>{roleLabel}</strong>
+          <span className={styles.avatar} aria-hidden="true">
+            {roleLabel.slice(0, 1)}
+          </span>
+        </div>
       </header>
       <main id="shell-content" className={styles.content} tabIndex={-1}>
         {children}

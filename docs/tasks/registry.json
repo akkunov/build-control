@@ -150,7 +150,21 @@
         "AT-48"
       ],
       "deliverable": "App layouts, sidebar/header/bottom nav, route map and RU/KY",
-      "gate": "No finance routes; themes persist; 4 role layouts from shared components. Navigation map, RU/KY and isolated responsive shell preview implemented. Prior 32 browser combinations PASS; HEAD 5870eee1b72991f62b570a61697f40b0d02898ae CI #337/#338 SUCCESS 8/8 each; 96/96 browser combinations, 32 axe zero violations/incomplete, 32/32 PNG byte-identical across runs. Saved ZIP SHA and PNG integrity independently verified; all 32 baseline previews visually reviewed against saved 18-node DS-08 geometry; RU/KY 31 navigation and 9 accessibility keys match. READY_FOR_OWNER_REVIEW_WITH_DEVIATIONS (BRG KY intra-word wrap, variable bottom height, simplified header/brand, BUS-05 menu and KY terminology recommendations); owner visual/linguistic decision pending. Docs-only HEAD CI pending. Manual screen reader, Safari, physical mobile, IAM, AT-48 NOT_RUN_APP; no merge. See docs/reviews/DEV-03.1.md.",
+      "gate": "No finance routes; themes persist; 4 role layouts from shared components. Navigation map, RU/KY and isolated responsive shell preview implemented. Prior 32 browser combinations PASS; HEAD 5870eee1b72991f62b570a61697f40b0d02898ae CI #337/#338 SUCCESS 8/8 each; 96/96 browser combinations, 32 axe zero violations/incomplete, 32/32 PNG byte-identical across runs. Saved ZIP SHA and PNG integrity independently verified; all 32 baseline previews visually reviewed against saved 18-node DS-08 geometry; RU/KY 31 navigation and 9 accessibility keys match. READY_FOR_OWNER_REVIEW_WITH_DEVIATIONS (BRG KY intra-word wrap, variable bottom height, simplified header/brand, BUS-05 menu and KY terminology recommendations); owner visual/linguistic decision pending. Docs-only HEAD CI pending. Manual screen reader, Safari, physical mobile, IAM, AT-48 NOT_RUN_APP; no merge. See docs/reviews/DEV-03.1.md. Owner decision 16.12.2026: ACCEPTED_WITH_DEVIATIONS and KY terminology approved; PR #13 merged preserving history at 9fd3a0a38997130f6db19c8291b669cbf288452a, Foundation CI #341 SUCCESS.",
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "DEV-03.2",
+      "title": "Application Shell Refinement",
+      "depends_on": [
+        "DEV-03.1"
+      ],
+      "ops": [],
+      "acceptance": [
+        "AT-48"
+      ],
+      "deliverable": "Shared Header, Sidebar, compact preferences, local QA",
+      "gate": "No merge; owner visual review, 96 configurations, regression and Foundation CI. Native parity pending.",
       "status": "IN_PROGRESS"
     },
     {
