@@ -95,6 +95,26 @@ jobs:
       - name: Preserve verified Storybook ZIP when upload fails
         if: ${{ success() && steps.storybook_upload.outcome == 'failure' }}
         run: python3 scripts/storybook-visual.py emit "$RUNNER_TEMP/visual.zip"
+      - name: Verify Foundation, Controls and Data Display stories in Chromium
+        env:
+          BC_VISUAL_SUITE: core
+          BC_STORYBOOK_EVIDENCE: ${{ runner.temp }}/core-visual
+          BC_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          pnpm test:overlay:storybook
+          python3 scripts/storybook-visual.py --core pack "$BC_STORYBOOK_EVIDENCE" "$RUNNER_TEMP/core.zip"
+      - name: Preserve core UI candidates
+        id: core_upload
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: core-visual-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/core.zip
+          if-no-files-found: error
+          retention-days: 30
+      - name: Preserve verified core UI ZIP when upload fails
+        if: ${{ success() && steps.core_upload.outcome == 'failure' }}
+        run: python3 scripts/storybook-visual.py --core emit "$RUNNER_TEMP/core.zip"
       - name: Test theme, typography and icons in Chromium
         env:
           BC_DESIGN_ARTIFACTS: ${{ runner.temp }}/dev-02-1-screenshots

@@ -136,7 +136,7 @@
         "AT-48"
       ],
       "deliverable": "Storybook build, regression baselines, accessible states",
-      "gate": "Manual visual approval and tests, no fake native PASS. API and Storybook inventory in docs/reviews/DEV-02.5.md. Overlay entry and five story groups added. 64 Overlay candidates pending verification and owner approval.",
+      "gate": "Manual visual approval and tests, no fake native PASS. API and Storybook inventory in docs/reviews/DEV-02.5.md. Overlay entry and five story groups added. Overlay 64/64 reproducible. Verify 144 additional candidates. Visual acceptance pending.",
       "status": "IN_PROGRESS"
     },
     {

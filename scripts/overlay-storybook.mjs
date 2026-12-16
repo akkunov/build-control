@@ -10,6 +10,27 @@ import { freeLoopbackPort } from "./process.mjs";
 
 const root = fileURLToPath(new URL("../apps/storybook/", import.meta.url));
 const require = createRequire(resolve(root, "package.json"));
+const core = process.env.BC_VISUAL_SUITE === "core";
+const coreStories = [
+  "foundation--typography",
+  "foundation--semantic-colors",
+  "foundation--layout-tokens",
+  "controls--button",
+  "controls--icon-button",
+  "controls--input",
+  "controls--select",
+  "controls--checkbox",
+  "controls--radio",
+  "controls--switch",
+  "data-display--cards",
+  "data-display--badges",
+  "data-display--progress-variants",
+  "data-display--mobile-records",
+  "data-display--pagination-states",
+  "data-display--table-states",
+  "data-display--filters",
+  "data-display--cells-and-rows",
+];
 const stories = [
   "dialog",
   "decisions",
@@ -39,7 +60,7 @@ async function capture(page, state, language, theme, width) {
   const png = await page.screenshot({
     animations: "disabled",
     caret: "hide",
-    fullPage: ["feedback", "system-states"].includes(state),
+    fullPage: core || ["feedback", "system-states"].includes(state),
     path: resolve(output, name),
   });
   return {
@@ -54,7 +75,7 @@ async function capture(page, state, language, theme, width) {
   };
 }
 
-test("static Overlay stories load in both locales and themes", async (t) => {
+test("static UI stories load in both locales and themes", async (t) => {
   const { preview } = await import(pathToFileURL(require.resolve("vite")).href);
   const port = await freeLoopbackPort();
   const host = "127.0.0.1";
@@ -76,8 +97,8 @@ test("static Overlay stories load in both locales and themes", async (t) => {
   if (output) await mkdir(output, { recursive: true });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  for (const story of stories) {
-    const id = "build-control-overlay--" + story;
+  for (const story of core ? coreStories : stories) {
+    const id = "build-control-" + (core ? story : "overlay--" + story);
     assert.equal(entries[id]?.type, "story", id);
     for (const width of [390, 1440]) {
       const density = width === 390 ? "mobile" : "desktop";
@@ -90,6 +111,19 @@ test("static Overlay stories load in both locales and themes", async (t) => {
           const globals = `language:${language};theme:${theme}`;
           url.searchParams.set("globals", globals);
           await page.goto(url.href);
+          if (core) {
+            const html = `html[lang="${language}-KG"][data-theme="${theme}"]`;
+            const heading = page.locator(html + " #storybook-root main h1");
+            await heading.waitFor();
+            assert.ok((await heading.innerText()).trim(), id);
+            await page.evaluate(() => document.fonts.ready.then(() => true));
+            if (output) {
+              const shot = await capture(page, story, language, theme, width);
+              captures.push({ ...shot, story: id });
+            }
+            assert.deepEqual(errors, [], url.href);
+            continue;
+          }
           const selector =
             `html[lang="${language}-KG"][data-theme="${theme}"] ` +
             `[data-density="${density}"][data-language="${language}"]`;
@@ -133,7 +167,7 @@ test("static Overlay stories load in both locales and themes", async (t) => {
     }
   }
   if (output) {
-    assert.equal(captures.length, 64);
+    assert.equal(captures.length, core ? coreStories.length * 8 : 64);
     const manifest = {
       sha: process.env.BC_SOURCE_SHA,
       checkout: process.env.GITHUB_SHA,

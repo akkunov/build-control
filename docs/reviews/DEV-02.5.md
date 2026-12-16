@@ -61,3 +61,19 @@
 Каждый сценарий охватывает ru/ky, light/dark, 390/1440 при высоте окна 900. Две общие страницы снимаются целиком. Матрица выборочная. Остальные состояния, Controls, Foundation и Data Display требуют отдельной сверки. Прежние проверки A–E сохранены.
 
 CI сохраняет visual.zip с manifest.json, SHA исходной ветки и checkout, версией браузера, загруженными шрифтами, размерами и SHA-256 PNG. При ошибке загрузки извлечь из текстового журнала задания командой `python scripts/storybook-visual.py recover job.log candidate.zip`. Проверить SHA по PR. Сравнить командой `python scripts/storybook-visual.py compare reference.zip candidate.zip`. Код 1 при расхождении или ошибке проверки. Сравнение строгое по байтам PNG и метаданным снимков. Два запуска одного SHA проверяют воспроизводимость. Для регрессии нужен отдельно принятый архив. Автозамены нет.
+
+## Foundation, Controls и Data Display
+
+На базе fb9b50a6e1350c1186aa72690be063e9cd248f95 CI №311 и №312 успешны, 56/56 шагов. Архивы Overlay восстановлены из журналов. При сравнении совпали 64/64 кандидата. Визуальное утверждение ещё ожидается.
+
+Отдельная матрица статических историй. Каждую открываем в Chromium при 390×900 и 1440×900 в светлой и тёмной теме, RU и KY. Проверяем наличие заголовка, язык документа, тему и ошибки страницы. Снимаем страницу целиком после загрузки шрифтов.
+
+| Группа | Истории | PNG |
+|---|---|---|
+| Foundation | typography, semantic-colors, layout-tokens | 24 |
+| Controls | button, icon-button, input, select, checkbox, radio, switch | 56 |
+| Data Display | cards, badges, progress-variants, mobile-records, pagination-states, table-states, filters, cells-and-rows | 64 |
+
+Всего 18 историй и 144 кандидата. Выборка не покрывает все варианты Figma. Вне выборки остались обзорные и дополнительные истории, включая IconGallery, Playground, Material Rows и LongLocalizedContent с фиксированным KY. Эталонные снимки автоматически не заменяются.
+
+CI запускает отдельное задание с BC_VISUAL_SUITE=core. Для восстановления из текстового журнала и сравнения использовать `python scripts/storybook-visual.py --core recover job.log core.zip` и `python scripts/storybook-visual.py --core compare reference.zip core.zip`. Без --core остаётся прежняя матрица Overlay. Итоговые SHA и CI проверить в PR №12. До приёмки сравнение между запусками проверяет воспроизводимость. Остаются ручная проверка доступности, локализации и визуальная приёмка.

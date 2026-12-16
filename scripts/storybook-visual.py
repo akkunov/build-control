@@ -10,11 +10,35 @@ import sys
 import zipfile
 
 STATES = "form approve info drawer-details sheet-actions popover-info feedback system-states".split()
+CORE = "--core" in sys.argv
+if CORE:
+    sys.argv.remove("--core")
+    STATES = [
+        "foundation--typography",
+        "foundation--semantic-colors",
+        "foundation--layout-tokens",
+        "controls--button",
+        "controls--icon-button",
+        "controls--input",
+        "controls--select",
+        "controls--checkbox",
+        "controls--radio",
+        "controls--switch",
+        "data-display--cards",
+        "data-display--badges",
+        "data-display--progress-variants",
+        "data-display--mobile-records",
+        "data-display--pagination-states",
+        "data-display--table-states",
+        "data-display--filters",
+        "data-display--cells-and-rows",
+    ]
+PREFIX = "BC_CORE" if CORE else "BC_VISUAL"
 EXPECTED = {f"{s}-{lang}-{theme}-{width}.png": (s, lang, theme, width)
             for s in STATES for lang in ("ru", "ky")
             for theme in ("light", "dark") for width in (390, 1440)}
 FILES = set(EXPECTED) | {"manifest.json"}
-LIMIT = 16 * 1024 * 1024
+LIMIT = 32 * 1024 * 1024
 
 
 def digest(data):
@@ -33,10 +57,12 @@ def validate(data):
         if not re.fullmatch("[0-9a-f]{40}", m["sha"]) or not m["browser"]:
             raise ValueError("Missing provenance")
         rows = m["captures"]
-        if len(rows) != 64 or {r["name"] for r in rows} != set(EXPECTED):
+        if len(rows) != len(EXPECTED) or {r["name"] for r in rows} != set(EXPECTED):
             raise ValueError("Incomplete matrix")
         for r in rows:
             name = r["name"]
+            if CORE and r["story"] != "build-control-" + r["state"]:
+                raise ValueError(name)
             if tuple(r[k] for k in ("state", "language", "theme", "width")) != EXPECTED[name]:
                 raise ValueError(name)
             png = z.read(name)
@@ -60,14 +86,14 @@ def main(command, source, target=None):
     elif command == "emit":
         data = source.read_bytes()
         validate(data)
-        print("BC_VISUAL_SHA", digest(data))
+        print(PREFIX + "_SHA", digest(data))
         for i in range(0, len(data), 2304):
-            print("BC_VISUAL_DATA", base64.b64encode(data[i:i+2304]).decode())
+            print(PREFIX + "_DATA", base64.b64encode(data[i:i+2304]).decode())
         return
     elif command == "recover":
         log = source.read_text(encoding="utf-8")
-        data = base64.b64decode("".join(re.findall(r"BC_VISUAL_DATA ([\w+/=]+)", log)), validate=True)
-        if re.findall(r"BC_VISUAL_SHA ([a-f0-9]{64})", log) != [digest(data)]:
+        data = base64.b64decode("".join(re.findall(PREFIX + r"_DATA ([\w+/=]+)", log)), validate=True)
+        if re.findall(PREFIX + r"_SHA ([a-f0-9]{64})", log) != [digest(data)]:
             raise ValueError("Log checksum mismatch")
     elif command == "compare":
         a, b = (validate(p.read_bytes()) for p in (source, target))
@@ -76,14 +102,14 @@ def main(command, source, target=None):
         before = {r["name"]: r for r in a["captures"]}
         changed = [r["name"] for r in b["captures"] if r != before[r["name"]]]
         print(json.dumps(dict(reference=a["sha"], candidate=b["sha"], changed=changed,
-                              matched=64-len(changed))))
+                              matched=len(EXPECTED)-len(changed))))
         sys.exit(int(bool(changed)))
     else:
         raise ValueError(command)
     m = validate(data)
     with target.open("xb") as out:
         out.write(data)
-    print(m["sha"], digest(data), "64 verified PNGs")
+    print(m["sha"], digest(data), len(EXPECTED), "verified PNGs")
 
 
 if __name__ == "__main__":
