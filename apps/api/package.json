@@ -10,6 +10,7 @@
     "test": "tsc -p tsconfig.test.json && node --test dist-test/test/health.test.js dist-test/test/auth-secrets.test.js dist-test/test/oidc.test.js",
     "db:generate": "prisma generate --config prisma.config.ts",
     "db:migrate:deploy": "prisma migrate deploy --config prisma.config.ts",
+    "test:keycloak": "tsc -p tsconfig.test.json && node --test dist-test/test/keycloak.integration.js",
     "test:db": "tsc -p tsconfig.test.json && node --test dist-test/test/postgres.integration.js"
   },
   "dependencies": {

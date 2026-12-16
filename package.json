@@ -49,6 +49,7 @@
     "db:generate": "pnpm --filter @build-control/api db:generate",
     "db:migrate:deploy": "pnpm --filter @build-control/api db:migrate:deploy",
     "test:integration": "node scripts/integration.mjs",
+    "test:keycloak": "node scripts/keycloak-qa.mjs",
     "test:smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {

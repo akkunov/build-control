@@ -31,3 +31,13 @@ Owner transcript: fetch advanced remote tracking ref c4e4bb8..60798f8; switch su
 Owner confirmed exact branch HEAD 89c458b and npm openid-client 6.9.1. Owner generated lockfile via pnpm 12.28.0 with supply-chain policy PASS; reconstructed exact seven lockfile insertion hunks from owner diff (no unrelated dependency updates). Added confidential OIDC adapter, strict HTTPS configuration and server orchestration, test-only fake provider regression. No HTTP endpoints registered and no live provider installed. Verification required: frozen install, format, lint, API generate/typecheck/test/build, existing real PostgreSQL test; real Keycloak HTTPS integration and wrong-signature/token cases remain NOT_RUN. No merge, no financial or Figma changes.
 
 Assistant isolated native Node TS checks: adapter syntax PASS; config/flow tests 2/2 PASS (temporary .mts copies, fake provider only, no dependency resolution or signature proof). Full repository checks pending.
+
+## Owner B1 local QA — 16.12.2026
+
+Owner fast-forward to 7433f7732a3d8e27ae2d58663e0161536898a685; frozen install PASS with openid-client 6.9.1 and supply-chain policies, format/lint/typecheck/build PASS, API 5/5 PASS, three migrations applied and repeat deploy no-op, disposable PG 1/1 PASS, health 200/503/200 and cleanup PASS. Owner transcript only. Remote CI #377/#378 FAIL (root cause not verified here). B1 scoped local PASS, not Keycloak proof.
+
+## B2 Keycloak QA candidate
+
+Pinned Keycloak 26.8.3 (official release 15.12.2026). Isolated container, temporary TLS certificate with SAN IP, Node child trusts only added ephemeral certificate; no TLS verification bypass. Random client/user secrets in process environment, imported disposable realm, no public port or production DB. Tests real authorization code, nonce/state/PKCE rejection, replay, logout URL; no browser UI or full logout verification. Local test harness not yet run; format/lint/typecheck and live provider QA required. No new dependencies or runtime grants. No merge.
+
+Assistant Node syntax checks of temporary runner and integration test copies PASS; Docker absent in assistant environment. Real test NOT_RUN.

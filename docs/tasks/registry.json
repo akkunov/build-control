@@ -199,7 +199,7 @@
         "AT-48"
       ],
       "deliverable": "Login/logout/session/recovery per approved provider, AUTH-01–04",
-      "gate": "Package A private login transaction and session persistence, Keycloak approved; owner-reported 60798f8 format/lint/generate/typecheck/build PASS, API 3/3 and real DB 1/1 PASS, three migrations and repeat deploy no-op, health and cleanup PASS. CI #373/#374 FAIL (8 jobs each, empty foundation steps). B1 OIDC adapter and lockfile candidate (openid-client 6.9.1), dependency-backed QA pending; HTTP endpoints, Keycloak E2E, CSRF/throttle, token redaction, cross-tenant rejection and AUTH UI pending. No fake sessions.",
+      "gate": "Package A private login transaction and session persistence, Keycloak approved; owner-reported 60798f8 format/lint/generate/typecheck/build PASS, API 3/3 and real DB 1/1 PASS, three migrations and repeat deploy no-op, health and cleanup PASS. CI #373/#374 FAIL (8 jobs each, empty foundation steps). B1 owner local PASS on 7433f77 (frozen install, format/lint/typecheck/build, API 5/5 and PG 1/1); B2 disposable HTTPS Keycloak QA candidate NOT_RUN; HTTP endpoints, Keycloak E2E, CSRF/throttle, token redaction, cross-tenant rejection and AUTH UI pending. No fake sessions.",
       "status": "IN_PROGRESS"
     },
     {
