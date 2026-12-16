@@ -230,6 +230,12 @@
     overflow-wrap: anywhere;
   }
 
+  .moreTrigger[data-active="true"] {
+    background: var(--bc-surface-selected);
+    color: var(--bc-action-link);
+    border-radius: var(--bc-radius-8);
+  }
+
   .morePanel {
     position: absolute;
     inset: auto var(--bc-space-8) 100%;

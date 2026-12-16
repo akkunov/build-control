@@ -76,18 +76,6 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm test:i18n:browser
-      - name: Test application shell previews in Chromium
-        env:
-          BC_SHELL_EVIDENCE: ${{ runner.temp }}/shell-preview
-        run: pnpm test:shell:browser
-      - name: Preserve shell preview evidence
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: shell-preview-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/shell-preview
-          if-no-files-found: error
-          retention-days: 30
       - name: Verify static Overlay stories in Chromium
         env:
           BC_STORYBOOK_EVIDENCE: ${{ runner.temp }}/storybook-visual
@@ -277,3 +265,43 @@ jobs:
       - name: Preserve verified core UI ZIP when upload fails
         if: ${{ success() && steps.core_upload.outcome == 'failure' }}
         run: python3 scripts/storybook-visual.py --core emit "$RUNNER_TEMP/core.zip"
+
+  visual-shell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 1
+          lfs: true
+          persist-credentials: false
+      - name: Verify Git LFS checkout
+        run: git lfs fsck
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - name: Install package manager and dependencies
+        run: |
+          npm install --global pnpm@12.28.0
+          pnpm install --frozen-lockfile
+      - name: Build web and install Chromium
+        run: |
+          pnpm --filter @build-control/web build
+          pnpm exec playwright install --with-deps chromium
+      - name: Test application shell previews in Chromium
+        env:
+          BC_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BC_SHELL_EVIDENCE: ${{ runner.temp }}/shell-preview
+        run: pnpm test:shell:browser
+      - name: Preserve shell preview evidence
+        id: shell_upload
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: shell-preview-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/shell-preview
+          if-no-files-found: error
+          retention-days: 30
+      - name: Recoverable shell ZIP if artifact upload fails
+        if: ${{ success() && steps.shell_upload.outcome == 'failure' }}
+        run: python3 scripts/shell-evidence.py emit "$RUNNER_TEMP/shell-preview"

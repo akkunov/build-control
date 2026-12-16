@@ -152,7 +152,11 @@ export function ApplicationShell({
               }
             }}
           >
-            <summary ref={summary} className={styles.moreTrigger}>
+            <summary
+              ref={summary}
+              className={styles.moreTrigger}
+              data-active={secondary.some((entry) => entry.key === active)}
+            >
               <Icon icon={icon_ellipsis} size={20} decorative />
               <span>{labels.more}</span>
             </summary>

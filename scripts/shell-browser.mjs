@@ -144,7 +144,8 @@ test("four shells in 32 configurations", async () => {
     if (output) {
       assert.equal(captures.length, 32);
       const manifest = {
-        sha: process.env.GITHUB_SHA,
+        sha: process.env.BC_SOURCE_SHA ?? process.env.GITHUB_SHA,
+        checkout: process.env.GITHUB_SHA,
         browser: browser.version(),
         captures,
       };
