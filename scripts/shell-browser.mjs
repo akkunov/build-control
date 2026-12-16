@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { chromium } from "playwright";
@@ -9,7 +10,10 @@ import { catalog as ky } from "../packages/i18n/src/dictionaries/ky.ts";
 import { visibleNavigation } from "../apps/web/src/widgets/shell/navigation.ts";
 import { freeLoopbackPort, startServer } from "./process.mjs";
 
-test("four shells in 32 configurations", async () => {
+const require = createRequire(import.meta.url);
+const axePath = require.resolve("axe-core/axe.min.js");
+
+test("four shells in 96 configurations", async () => {
   const port = await freeLoopbackPort();
   const origin = `http://127.0.0.1:${port}`;
   const stop = await startServer(
@@ -34,6 +38,7 @@ test("four shells in 32 configurations", async () => {
     page.on("pageerror", (error) => errors.push(error.message));
     const output = process.env.BC_SHELL_EVIDENCE;
     const captures = [];
+    const audit = [];
     if (output) await mkdir(output, { recursive: true });
     for (const role of ["DIR", "ENG", "BRG", "WH"]) {
       const entries = visibleNavigation(
@@ -44,8 +49,14 @@ test("four shells in 32 configurations", async () => {
       for (const [width, height] of [
         [1440, 960],
         [390, 900],
+        [320, 900],
+        [767, 900],
+        [768, 900],
+        [1024, 900],
       ]) {
         await page.setViewportSize({ width, height });
+        const mobile = width < 768;
+        const baseline = width === 390 || width === 1440;
         for (const language of ["ru", "ky"]) {
           const catalog = { ru, ky }[language];
           const nav = catalog.navigation;
@@ -72,7 +83,42 @@ test("four shells in 32 configurations", async () => {
             });
             assert.ok(fits);
             await page.evaluate(() => document.fonts.ready.then(() => true));
-            if (output) {
+            const geometry = await page.evaluate(() => {
+              const rect = (selector) => {
+                const node = document.querySelector(selector);
+                const { x, y, width, height } = node.getBoundingClientRect();
+                return { x, y, width, height };
+              };
+              return {
+                sidebar: rect("aside"),
+                header: rect("header"),
+                content: rect("main"),
+                bottom: rect("main + nav"),
+                viewport: { width: innerWidth, height: innerHeight },
+              };
+            });
+            assert.equal(geometry.sidebar.width, mobile ? 0 : 224);
+            assert.ok(geometry.header.height >= (mobile ? 82 : 64));
+            if (mobile) {
+              assert.ok(geometry.bottom.height >= 70);
+              assert.equal(geometry.bottom.y + geometry.bottom.height, height);
+              assert.ok(geometry.content.y + geometry.content.height <= geometry.bottom.y + 1);
+            } else {
+              assert.equal(geometry.bottom.height, 0);
+            }
+            let axe = null;
+            if (baseline) {
+              await page.addScriptTag({ path: axePath });
+              axe = await page.evaluate(async () => {
+                const result = await window.axe.run(document, {
+                  runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+                });
+                return { violations: result.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) })), incomplete: result.incomplete.map(({ id }) => id) };
+              });
+              assert.deepEqual(axe.violations, [], JSON.stringify({ role, language, theme, width, axe }));
+            }
+            audit.push({ role, language, theme, width, geometry, axe });
+            if (output && baseline) {
               const name = [role, language, theme, width].join("-") + ".png";
               const png = await page.screenshot({
                 animations: "disabled",
@@ -84,13 +130,19 @@ test("four shells in 32 configurations", async () => {
                 sha256: createHash("sha256").update(png).digest("hex"),
               });
             }
-            if (width === 390) {
+            await page.keyboard.press("Tab");
+            assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("href")), "#shell-content");
+            await page.keyboard.press("Enter");
+            assert.equal(await main.evaluate((node) => node === document.activeElement), true);
+            if (mobile) {
               const more = menu.locator("summary");
               await more.focus();
               await page.keyboard.press("Enter");
               await menu.locator("details[open]").waitFor();
               const count = await menu.getByRole("link").count();
               assert.equal(count, entries.length);
+              await page.keyboard.press("Tab");
+              assert.ok(await menu.locator("details[open]").evaluate((node) => node.contains(document.activeElement) && document.activeElement?.tagName === "A"));
               await page.keyboard.press("Escape");
               const focused = await more.evaluate((node) => {
                 return node === document.activeElement;
@@ -98,6 +150,11 @@ test("four shells in 32 configurations", async () => {
               assert.ok(focused);
               assert.equal(await menu.locator("details[open]").count(), 0);
               await page.keyboard.press("Enter");
+              await main.getByRole("heading").click();
+              assert.equal(await menu.locator("details[open]").count(), 0);
+              await more.focus();
+              await page.keyboard.press("Enter");
+              await menu.locator("details[open]").waitFor();
             } else {
               const collapse = page.getByRole("button", {
                 name: a11y.shellCollapse,
@@ -107,6 +164,10 @@ test("four shells in 32 configurations", async () => {
                 name: a11y.shellExpand,
               });
               assert.equal(await expand.getAttribute("aria-expanded"), "false");
+              const rail = await menu.locator("a").first().boundingBox();
+              assert.equal(rail.width, 48);
+              assert.equal(rail.height, 48);
+              assert.equal((await page.locator("aside").boundingBox()).width, 72);
               await expand.click();
               const count = await menu.getByRole("link").count();
               assert.equal(count, entries.length);
@@ -122,11 +183,19 @@ test("four shells in 32 configurations", async () => {
               new URL(page.url()).pathname,
               "/shell-preview" + last.href,
             );
+            if (mobile) {
+              assert.equal(await menu.locator("summary").getAttribute("data-active"), "true");
+            } else {
+              assert.equal(await menu.locator('[aria-current="page"]').innerText(), nav[last.key]);
+            }
           }
         }
       }
     }
 
+    assert.equal(audit.length, 96);
+    assert.equal(audit.filter((entry) => entry.axe !== null).length, 32);
+    console.log("SHELL_AUDIT", JSON.stringify(audit.map(({ role, language, theme, width, geometry, axe }) => ({ role, language, theme, width, header: geometry.header.height, bottom: geometry.bottom.height, axe: axe === null ? null : axe.violations.length }))));
     await page.goto(origin + "/shell-preview/dir");
     const languages = page.locator('select:has(option[value="ky"])');
     const themes = page.locator('select[name="bc-theme"]');
@@ -148,6 +217,7 @@ test("four shells in 32 configurations", async () => {
         checkout: process.env.GITHUB_SHA,
         browser: browser.version(),
         captures,
+        audit,
       };
       const file = resolve(output, "manifest.json");
       await writeFile(file, JSON.stringify(manifest));

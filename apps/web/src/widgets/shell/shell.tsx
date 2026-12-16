@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@build-control/ui";
 import {
   icon_arrow_left_right,
@@ -88,10 +88,30 @@ export function ApplicationShell({
   children: ReactNode;
 }) {
   const [collapsed, setCollapsed] = useState(false);
+  const navigationId = useId();
   const more = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
   const primary = entries.slice(0, 3);
   const secondary = entries.slice(3);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 48rem)");
+    function closeOnDesktop() {
+      if (desktop.matches && more.current) more.current.open = false;
+    }
+    function closeOutside(event: PointerEvent) {
+      const menu = more.current;
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false;
+      }
+    }
+    desktop.addEventListener("change", closeOnDesktop);
+    document.addEventListener("pointerdown", closeOutside);
+    return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
+      document.removeEventListener("pointerdown", closeOutside);
+    };
+  }, []);
 
   function item(entry: Entry) {
     return (
@@ -125,11 +145,14 @@ export function ApplicationShell({
           className={styles.toggle}
           aria-label={collapsed ? labels.expand : labels.collapse}
           aria-expanded={!collapsed}
+          aria-controls={navigationId}
           onClick={() => setCollapsed((value) => !value)}
         >
           <Icon icon={icon_panel_left} size={20} decorative />
         </button>
-        <nav aria-label={labels.navigation}>{entries.map(item)}</nav>
+        <nav id={navigationId} aria-label={labels.navigation}>
+          {entries.map(item)}
+        </nav>
       </aside>
       <header className={styles.header}>
         <strong>{roleLabel}</strong>
@@ -144,6 +167,11 @@ export function ApplicationShell({
           <details
             ref={more}
             className={styles.more}
+            onBlur={(event) => {
+              if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) {
+                event.currentTarget.open = false;
+              }
+            }}
             onKeyDown={(event) => {
               if (event.key === "Escape" && more.current?.open) {
                 event.preventDefault();

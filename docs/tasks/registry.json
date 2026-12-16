@@ -150,7 +150,7 @@
         "AT-48"
       ],
       "deliverable": "App layouts, sidebar/header/bottom nav, route map and RU/KY",
-      "gate": "No finance routes; themes persist; 4 role layouts from shared components. Navigation map, RU/KY and isolated responsive shell preview implemented. Verify 32 browser combinations and visual review. See docs/reviews/DEV-03.1.md.",
+      "gate": "No finance routes; themes persist; 4 role layouts from shared components. Navigation map, RU/KY and isolated responsive shell preview implemented. Prior 32 browser combinations PASS; expanded 96 browser combinations, 32 axe and native DS-08 evidence pending CI and owner visual review. See docs/reviews/DEV-03.1.md.",
       "status": "IN_PROGRESS"
     },
     {
