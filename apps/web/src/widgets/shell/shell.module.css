@@ -296,3 +296,48 @@
     line-height: 20px;
   }
 }
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-8);
+  margin-top: auto;
+  padding-top: var(--bc-space-12);
+  border-top: 1px solid var(--bc-border-default);
+  min-height: 36px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bc-surface-selected);
+  color: var(--bc-action-link);
+  font-weight: 600;
+}
+
+.accountRole {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.shell[data-collapsed="true"] .account {
+  justify-content: center;
+}
+
+.shell[data-collapsed="true"] .accountRole {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.sidebar nav {
+  margin-bottom: var(--bc-space-16);
+}
