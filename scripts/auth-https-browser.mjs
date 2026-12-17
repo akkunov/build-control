@@ -276,6 +276,7 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
     args: [`--ignore-certificate-errors-spki-list=${pin}`],
   });
   let stage = "admin anonymous";
+  let lastStatus;
   try {
     // Node must accept the exact disposable certificate independently.
     const tlsStatus = await new Promise((resolve, reject) => {
@@ -295,6 +296,20 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
     const page = await context.newPage();
     const a = ru.admin;
     const auth = ru.auth;
+    // Record status only; never emit request/response content or cookies.
+    async function submit(operation, button) {
+      lastStatus = undefined;
+      const [response] = await Promise.all([
+        page.waitForResponse(
+          (candidate) =>
+            candidate.url() === origin + "/api/v1/admin-auth/" + operation &&
+            candidate.request().method() === "POST",
+        ),
+        button.click(),
+      ]);
+      lastStatus = response.status();
+      assert.equal(lastStatus, 200);
+    }
     async function status(operation, payload = {}) {
       return page.evaluate(async ({ operation, payload }) => {
         const response = await fetch("/api/v1/admin-auth/" + operation, {
@@ -350,15 +365,23 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
       connection.end("{}");
     });
     assert.equal(crossOrigin, 403);
-    stage = "administrator creates user";
-    const tenant = page.getByLabel(a.organization, { exact: true });
+    stage = "create user: select organization";
+    const tenant = page.getByRole("combobox", {
+      name: a.organization,
+      exact: true,
+    });
     await tenant.selectOption({ label: "Browser QA organization" });
-    await page.getByLabel(a.name, { exact: true }).fill("Admin browser QA");
-    await page.getByLabel(auth.email, { exact: true }).fill("admin-browser-user@example.invalid");
-    await page.getByLabel(a.eng, { exact: true }).check();
-    await page.getByLabel(a.verified, { exact: true }).check();
-    await page.getByRole("button", { name: a.create, exact: true }).click();
-    const code = await page.getByLabel(a.code, { exact: true }).inputValue();
+    stage = "create user: fill required fields";
+    // The DS label includes a visual asterisk. Accessible role/name omits it.
+    await page.getByRole("textbox", { name: a.name, exact: true }).fill("Admin browser QA");
+    await page.getByRole("textbox", { name: auth.email, exact: true }).fill("admin-browser-user@example.invalid");
+    stage = "create user: role and attestation";
+    await page.getByRole("checkbox", { name: a.eng, exact: true }).check();
+    await page.getByRole("checkbox", { name: a.verified, exact: true }).check();
+    stage = "create user: HTTP response";
+    await submit("create-user", page.getByRole("button", { name: a.create, exact: true }));
+    stage = "create user: display one-time code";
+    const code = await page.getByRole("textbox", { name: a.code, exact: true }).inputValue();
     assert.ok(/^[a-f0-9]{64}$/.test(code), "Expected opaque code");
     stage = "role assignment";
     const row = page.getByRole("listitem").filter({ hasText: "admin-browser-user@example.invalid" });
@@ -367,15 +390,17 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
     await editor.getByLabel(a.eng, { exact: true }).uncheck();
     await editor.getByLabel(a.wh, { exact: true }).check();
     await editor.getByLabel(a.confirm, { exact: true }).check();
-    await editor.getByRole("button", { name: a.roleChange, exact: true }).click();
+    await submit("set-roles", editor.getByRole("button", { name: a.roleChange, exact: true }));
     await row.getByText(a.wh, { exact: true }).waitFor();
     stage = "logout and recovery";
     await page.getByRole("button", { name: auth.logout, exact: true }).click();
     await page.getByRole("button", { name: a.recover, exact: true }).click();
     const newPassword = randomBytes(24).toString("hex");
-    await page.getByLabel(a.code, { exact: true }).fill(code);
-    await page.getByLabel(a.newPassword, { exact: true }).fill(newPassword);
-    await page.getByRole("button", { name: a.recover, exact: true }).click();
+    stage = "recovery: fill required fields";
+    await page.getByRole("textbox", { name: a.code, exact: true }).fill(code);
+    await page.getByLabel(a.newPassword).fill(newPassword);
+    stage = "recovery: HTTP response";
+    await submit("redeem", page.getByRole("button", { name: a.recover, exact: true }));
     await page.getByText(a.recoveryDone, { exact: true }).waitFor();
     assert.equal(await status("session"), 401);
     assert.equal(await status("redeem", { code, password: newPassword }), 400);
@@ -388,16 +413,19 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
     await tenant.selectOption({ label: "Browser QA organization" });
     await row.getByRole("button", { name: a.selectUser }).click();
     await editor.getByLabel(a.confirm, { exact: true }).check();
-    await editor.getByRole("button", { name: a.issue, exact: true }).click();
+    stage = "issue replacement recovery code";
+    await submit("issue-recovery", editor.getByRole("button", { name: a.issue, exact: true }));
     const secondCode = await page.getByLabel(a.code, { exact: true }).inputValue();
     assert.ok(/^[a-f0-9]{64}$/.test(secondCode));
     await page.getByRole("button", { name: a.clearCode, exact: true }).click();
     await row.getByRole("button", { name: a.selectUser }).click();
     await editor.getByLabel(a.confirm, { exact: true }).check();
-    await editor.getByRole("button", { name: a.revoke, exact: true }).click();
+    stage = "revoke user sessions";
+    await submit("revoke-user", editor.getByRole("button", { name: a.revoke, exact: true }));
     await row.getByRole("button", { name: a.selectUser }).click();
     await editor.getByLabel(a.confirm, { exact: true }).check();
-    await editor.getByRole("button", { name: a.deactivate, exact: true }).click();
+    stage = "deactivate user";
+    await submit("deactivate", editor.getByRole("button", { name: a.deactivate, exact: true }));
     await row.getByText(a.inactive, { exact: true }).waitFor();
     await page.getByRole("button", { name: auth.logout, exact: true }).click();
     await page.getByRole("button", { name: auth.submit, exact: true }).waitFor();
@@ -405,7 +433,10 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
     await context.close();
     console.log("HTTPS admin browser: session isolation, create user, roles, logout, recovery, revocation, deactivation and replay PASS");
   } catch {
-    throw new Error("Admin browser QA failed at " + stage);
+    throw new Error(
+      "Admin browser QA failed at " + stage +
+        (lastStatus === undefined ? "" : " (last HTTP status " + lastStatus + ")"),
+    );
   } finally {
     await browser.close();
   }

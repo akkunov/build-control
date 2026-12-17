@@ -186,14 +186,18 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
     active.current = controller;
     void (async () => {
       const result = await sessionStatus(controller.signal);
-      if (!controller.signal.aborted) setSession(result);
       if (result === "admin") {
         try {
           const list = await readDirectory({}, controller.signal);
-          if (!controller.signal.aborted) setData(list);
+          if (!controller.signal.aborted) {
+            setData(list);
+            setSession("admin");
+          }
         } catch {
           if (!controller.signal.aborted) setSession("unavailable");
         }
+      } else if (!controller.signal.aborted) {
+        setSession(result);
       }
       if (!controller.signal.aborted) active.current = null;
     })();
@@ -385,9 +389,9 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
       <div className={styles.grid}>
         <section className={styles.card}>
           <h2>{labels.users}</h2>
-          <label className={styles.field}>
-            {labels.organization}
-            <select value={query.tenantId ?? ""} disabled={busy} onChange={(event) => {
+          <div className={styles.field}>
+            <label htmlFor="admin-organization">{labels.organization}</label>
+            <select id="admin-organization" value={query.tenantId ?? ""} disabled={busy} onChange={(event) => {
               const id = event.target.value;
               void run((signal) => refresh({
                 ...(query.organizationAfter ? { organizationAfter: query.organizationAfter } : {}),
@@ -397,7 +401,7 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
               <option value="">{labels.chooseOrganization}</option>
               {data?.organizations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
-          </label>
+          </div>
           {data?.organizations.length === 0 && <p>{labels.noOrganizations}</p>}
           {data?.nextOrganization && (
             <Button disabled={busy} variant="secondary" onClick={() => {
