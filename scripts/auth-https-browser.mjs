@@ -281,7 +281,9 @@ export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
       ({ name }) => name === sessionCookie,
     );
     assert.ok(changeCookie);
-    await page.getByRole("button", { name: auth.changePassword, exact: true }).click();
+    await page
+      .getByRole("button", { name: auth.changePassword, exact: true })
+      .click();
     const currentPassword = page.locator('input[name="currentPassword"]');
     const newPassword = page.locator('input[name="newPassword"]');
     const confirmPassword = page.locator('input[name="confirmPassword"]');
@@ -295,13 +297,19 @@ export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
     await newPassword.fill(replacement);
     await confirmPassword.fill("incorrect-test-confirmation");
     await submitChange.click();
-    await page.getByRole("alert").filter({ hasText: auth.passwordMismatch }).waitFor();
+    await page
+      .getByRole("alert")
+      .filter({ hasText: auth.passwordMismatch })
+      .waitFor();
     stage = "wrong current password";
     await currentPassword.fill("incorrect-test-password");
     await newPassword.fill(replacement);
     await confirmPassword.fill(replacement);
     await submitChange.click();
-    await page.getByRole("alert").filter({ hasText: auth.invalidCurrent }).waitFor();
+    await page
+      .getByRole("alert")
+      .filter({ hasText: auth.invalidCurrent })
+      .waitFor();
     assert.equal(await sessionStatus(), 200);
     stage = "successful password change and revoked cookie";
     await currentPassword.fill(password);
@@ -310,7 +318,11 @@ export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
     await submitChange.click();
     await page.getByText(auth.passwordChanged, { exact: true }).waitFor();
     assert.equal(await sessionStatus(), 401);
-    assert.ok(!(await context.cookies(origin)).some(({ name }) => name === sessionCookie));
+    assert.ok(
+      !(await context.cookies(origin)).some(
+        ({ name }) => name === sessionCookie,
+      ),
+    );
     await context.addCookies([changeCookie]);
     assert.equal(await sessionStatus(), 401);
     await context.clearCookies({ name: sessionCookie });

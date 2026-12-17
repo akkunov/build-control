@@ -44,12 +44,7 @@ function localHttps() {
 }
 
 async function request(
-  operation:
-    | "session"
-    | "login"
-    | "logout"
-    | "revoke-all"
-    | "change-password",
+  operation: "session" | "login" | "logout" | "revoke-all" | "change-password",
   signal: AbortSignal,
   body?: object,
 ) {
@@ -183,11 +178,7 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
 
   async function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (
-      session.kind !== "authenticated" ||
-      active.current ||
-      !localHttps()
-    ) {
+    if (session.kind !== "authenticated" || active.current || !localHttps()) {
       return;
     }
     const form = event.currentTarget;
@@ -273,11 +264,7 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
           {labels.revokeAll}
         </Button>
         {changingPassword ? (
-          <form
-            className={styles.form}
-            method="post"
-            onSubmit={changePassword}
-          >
+          <form className={styles.form} method="post" onSubmit={changePassword}>
             <p>{labels.passwordChangeNotice}</p>
             <Input
               name="currentPassword"

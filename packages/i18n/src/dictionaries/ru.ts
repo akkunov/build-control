@@ -281,7 +281,8 @@ export const catalog = {
     currentPassword: "Текущий пароль",
     newPassword: "Новый пароль",
     confirmPassword: "Повторите новый пароль",
-    passwordChangeNotice: "После смены пароля все сессии будут завершены. Войдите снова.",
+    passwordChangeNotice:
+      "После смены пароля все сессии будут завершены. Войдите снова.",
     passwordChanged: "Пароль изменён. Войдите с новым паролем.",
     cancelPasswordChange: "Отмена",
     invalidCurrent: "Текущий пароль неверен.",

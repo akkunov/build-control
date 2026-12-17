@@ -284,7 +284,8 @@ export const catalog = {
     currentPassword: "Учурдагы сырсөз",
     newPassword: "Жаңы сырсөз",
     confirmPassword: "Жаңы сырсөздү кайталаңыз",
-    passwordChangeNotice: "Сырсөз өзгөргөндөн кийин бардык сессиялар аяктайт. Кайра кириңиз.",
+    passwordChangeNotice:
+      "Сырсөз өзгөргөндөн кийин бардык сессиялар аяктайт. Кайра кириңиз.",
     passwordChanged: "Сырсөз өзгөртүлдү. Жаңы сырсөз менен кириңиз.",
     cancelPasswordChange: "Жокко чыгаруу",
     invalidCurrent: "Учурдагы сырсөз туура эмес.",
