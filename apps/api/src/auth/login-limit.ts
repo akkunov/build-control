@@ -6,7 +6,7 @@ import type { PrismaClient } from "../generated/prisma/client.js";
 export function createLoginLimiter(
   db: PrismaClient,
   secret: string,
-  purpose: "login" | "admin" | "recovery" = "login",
+  purpose: "login" | "admin" | "recovery" | "password-change" = "login",
 ) {
   async function consume(key: string, limit: number, seconds: number) {
     const rows = await db.$queryRaw<{ attempts: number }[]>`

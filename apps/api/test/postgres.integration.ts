@@ -90,6 +90,10 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       migration_name: "20261216060000_identity_lifecycle",
       finished: true,
     },
+    {
+      migration_name: "20261217000000_self_password_change",
+      finished: true,
+    },
   ]);
 
   t.diagnostic("stage: interactive transaction rollback");
@@ -685,6 +689,181 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       { actorId: user.id, kind: "SESSIONS_REVOKED", sessionCount: 2 },
     ]);
     assert.equal((await http("logout", "POST", {}, unrelated)).status, 200);
+    assert.equal(await owner.prisma.authSession.count(), 0);
+
+    t.diagnostic("stage: self-service password change");
+    const passwordPermissions = await owner.prisma.$queryRaw`
+      SELECT
+        has_function_privilege('foundation_auth',
+          'public.bc_replace_own_password(uuid,text,text,text)', 'EXECUTE') AS auth,
+        has_function_privilege('foundation_runtime',
+          'public.bc_replace_own_password(uuid,text,text,text)', 'EXECUTE') AS runtime,
+        has_function_privilege('foundation_identity',
+          'public.bc_replace_own_password(uuid,text,text,text)', 'EXECUTE') AS identity,
+        has_any_column_privilege('foundation_auth', 'ba_account', 'UPDATE') AS direct_write,
+        has_table_privilege('foundation_auth', 'auth_recovery_code', 'DELETE') AS direct_delete
+    `;
+    assert.deepEqual(passwordPermissions, [
+      {
+        auth: true,
+        runtime: false,
+        identity: false,
+        direct_write: false,
+        direct_delete: false,
+      },
+    ]);
+    const changeEmail = "password-change-qa@example.invalid";
+    const oldPassword = randomBytes(24).toString("hex");
+    const replacementPassword = randomBytes(24).toString("hex");
+    const changeUser = await owner.prisma.user.create({
+      data: { displayName: "Password change QA", isActive: true },
+    });
+    const changeMembership = await owner.prisma.membership.create({
+      data: { tenantId: orgA.id, userId: changeUser.id, isActive: true },
+    });
+    await owner.prisma.membershipRole.create({
+      data: {
+        tenantId: orgA.id,
+        membershipId: changeMembership.id,
+        role: "ENG",
+      },
+    });
+    await owner.prisma.authUser.create({
+      data: {
+        id: changeUser.id,
+        name: "Password change QA",
+        email: changeEmail,
+        emailVerified: true,
+      },
+    });
+    const oldHash = await hashPassword(oldPassword);
+    const changeAccount = await owner.prisma.authAccount.create({
+      data: {
+        id: randomUUID(),
+        userId: changeUser.id,
+        accountId: changeUser.id,
+        providerId: "credential",
+        password: oldHash,
+      },
+    });
+    await owner.prisma.authRecoveryCode.create({
+      data: {
+        userId: changeUser.id,
+        digest: randomBytes(32).toString("hex"),
+        expiresAt: new Date(Date.now() + 600_000),
+      },
+    });
+    await delay(11_000);
+    const changeLogin = { email: changeEmail, password: oldPassword };
+    const changeFirst = await signIn(changeLogin, "password change first session");
+    const changeSecond = await signIn(changeLogin, "password change second session");
+    const changeOther = await signIn(
+      { email: otherEmail, password: otherPassword },
+      "password change unrelated session",
+    );
+    const changeBody = {
+      currentPassword: oldPassword,
+      newPassword: replacementPassword,
+    };
+    const actorSession = await owner.prisma.authSession.findFirstOrThrow({
+      where: { userId: changeUser.id },
+      select: { id: true },
+    });
+    const rejectedHash = await hashPassword(replacementPassword);
+    assert.deepEqual(await authDatabase.prisma.$queryRaw`
+      SELECT public.bc_replace_own_password(
+        ${other.id}::uuid, ${actorSession.id}::text,
+        ${oldHash}::text, ${rejectedHash}::text
+      ) AS revoked
+    `, [{ revoked: 0 }]);
+    assert.deepEqual(await authDatabase.prisma.$queryRaw`
+      SELECT public.bc_replace_own_password(
+        ${changeUser.id}::uuid, ${actorSession.id}::text,
+        ${rejectedHash}::text, ${oldHash}::text
+      ) AS revoked
+    `, [{ revoked: 0 }]);
+    assert.equal((await http("change-password", "GET")).status, 404);
+    assert.equal((await http("change-password", "POST", changeBody)).status, 401);
+    assert.equal(
+      (await http("change-password", "POST", changeBody, changeFirst, "https://other.invalid")).status,
+      403,
+    );
+    assert.equal(
+      (await http("change-password", "POST", { ...changeBody, userId: other.id }, changeFirst)).status,
+      400,
+    );
+    assert.equal(
+      (await http("change-password", "POST", { ...changeBody, newPassword: oldPassword }, changeFirst)).status,
+      400,
+    );
+    assert.equal(
+      (await http("change-password", "POST", { ...changeBody, currentPassword: "incorrect-test-password" }, changeFirst)).status,
+      422,
+    );
+    // Force the atomic audit insertion to fail, without changing role grants.
+    await owner.prisma.$executeRaw`
+      ALTER TABLE "auth_security_event" ADD CONSTRAINT "qa_reject_password_event"
+      CHECK ("kind" <> 'PASSWORD_CHANGED') NOT VALID
+    `;
+    try {
+      assert.equal((await http("change-password", "POST", changeBody, changeFirst)).status, 503);
+      const unchanged = await owner.prisma.authAccount.findUniqueOrThrow({
+        where: { id: changeAccount.id },
+      });
+      assert.ok(unchanged.password === oldHash, "password rollback");
+      assert.equal(await owner.prisma.authSession.count(), 3);
+      assert.ok(await owner.prisma.authRecoveryCode.findUnique({ where: { userId: changeUser.id } }));
+    } finally {
+      await owner.prisma.$executeRaw`
+        ALTER TABLE "auth_security_event" DROP CONSTRAINT "qa_reject_password_event"
+      `;
+    }
+    const competing = await Promise.all([
+      http("change-password", "POST", changeBody, changeFirst),
+      http("change-password", "POST", changeBody, changeSecond),
+    ]);
+    assert.equal(competing.filter((response) => response.status === 200).length, 1);
+    assert.ok(competing.every(({ status }) => [200, 401, 422, 503].includes(status)));
+    const changed = competing.find((response) => response.status === 200);
+    assert.ok(changed);
+    assert.equal(changed.headers.get("cache-control"), "no-store");
+    assert.ok(changed.headers.getSetCookie().some((value) => /Max-Age=0/i.test(value)));
+    assert.deepEqual(await changed.json(), { authenticated: false });
+    assert.equal((await http("session", "GET", undefined, changeFirst)).status, 401);
+    assert.equal((await http("session", "GET", undefined, changeSecond)).status, 401);
+    assert.equal((await http("session", "GET", undefined, changeOther)).status, 200);
+    assert.equal((await http("change-password", "POST", changeBody, changeFirst)).status, 401);
+    assert.equal(await owner.prisma.authRecoveryCode.findUnique({ where: { userId: changeUser.id } }), null);
+    assert.deepEqual(
+      await owner.prisma.authSecurityEvent.findMany({
+        where: { actorId: changeUser.id },
+        select: { kind: true, sessionCount: true },
+      }),
+      [{ kind: "PASSWORD_CHANGED", sessionCount: 2 }],
+    );
+    await delay(11_000);
+    assert.equal((await http("login", "POST", changeLogin)).status, 401);
+    const changedLogin = await signIn(
+      { email: changeEmail, password: replacementPassword },
+      "new password login",
+    );
+    // The race may have consumed one or two attempts; exhaust the window.
+    let capped = false;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const response = await http("change-password", "POST", {
+        currentPassword: "incorrect-test-password",
+        newPassword: oldPassword,
+      }, changedLogin);
+      if (response.status === 429) {
+        capped = true;
+        break;
+      }
+      assert.equal(response.status, 422);
+    }
+    assert.ok(capped, "persistent password-change limit");
+    assert.equal((await http("session", "GET", undefined, changedLogin)).status, 200);
+    assert.equal((await http("logout", "POST", {}, changedLogin)).status, 200);
+    assert.equal((await http("logout", "POST", {}, changeOther)).status, 200);
     assert.equal(await owner.prisma.authSession.count(), 0);
 
     t.diagnostic("stage: isolated identity administration and recovery");

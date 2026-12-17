@@ -4,7 +4,13 @@ import { Button, Input } from "@build-control/ui";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "./login.module.css";
 
-type ErrorKey = "unavailable" | "invalid" | "limited" | "invalidRequest";
+type ErrorKey =
+  | "unavailable"
+  | "invalid"
+  | "limited"
+  | "invalidRequest"
+  | "invalidCurrent"
+  | "passwordMismatch";
 export type LoginLabels = Record<
   | ErrorKey
   | "checking"
@@ -16,7 +22,14 @@ export type LoginLabels = Record<
   | "httpsRequired"
   | "retry"
   | "signedIn"
-  | "scopePending",
+  | "scopePending"
+  | "changePassword"
+  | "currentPassword"
+  | "newPassword"
+  | "confirmPassword"
+  | "passwordChangeNotice"
+  | "passwordChanged"
+  | "cancelPasswordChange",
   string
 >;
 type Session =
@@ -31,7 +44,12 @@ function localHttps() {
 }
 
 async function request(
-  operation: "session" | "login" | "logout" | "revoke-all",
+  operation:
+    | "session"
+    | "login"
+    | "logout"
+    | "revoke-all"
+    | "change-password",
   signal: AbortSignal,
   body?: object,
 ) {
@@ -81,6 +99,8 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
   const [session, setSession] = useState<Session>({ kind: "checking" });
   const [error, setError] = useState<ErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordChanged, setPasswordChanged] = useState(false);
   const active = useRef<AbortController | null>(null);
   const email = useRef<HTMLInputElement>(null);
   const password = useRef<HTMLInputElement>(null);
@@ -108,6 +128,7 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
     active.current = controller;
     setBusy(true);
     setError(null);
+    setPasswordChanged(false);
     try {
       if (operation === "login") {
         if (!email.current || !password.current) return;
@@ -138,6 +159,7 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
       const result = await readSession(controller.signal);
       if (!controller.signal.aborted) {
         setSession(result);
+        setChangingPassword(false);
         if (
           (operation === "login" && result.kind !== "authenticated") ||
           ((operation === "logout" || operation === "revoke-all") &&
@@ -148,6 +170,75 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
       }
     } catch {
       if (!controller.signal.aborted) {
+        setSession({ kind: "unavailable" });
+        setError("unavailable");
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        active.current = null;
+        setBusy(false);
+      }
+    }
+  }
+
+  async function changePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (
+      session.kind !== "authenticated" ||
+      active.current ||
+      !localHttps()
+    ) {
+      return;
+    }
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const currentPassword = String(data.get("currentPassword") ?? "");
+    const newPassword = String(data.get("newPassword") ?? "");
+    const confirmation = String(data.get("confirmPassword") ?? "");
+    form.reset();
+    setError(null);
+    if (newPassword !== confirmation) {
+      setError("passwordMismatch");
+      return;
+    }
+
+    const controller = new AbortController();
+    active.current = controller;
+    setBusy(true);
+    try {
+      const response = await request("change-password", controller.signal, {
+        currentPassword,
+        newPassword,
+      });
+      if (controller.signal.aborted) return;
+      if (!response.ok) {
+        if (response.status === 401) {
+          setChangingPassword(false);
+          setSession({ kind: "anonymous" });
+          setError("unavailable");
+        } else {
+          setError(
+            response.status === 422
+              ? "invalidCurrent"
+              : response.status === 429
+                ? "limited"
+                : response.status === 400
+                  ? "invalidRequest"
+                  : "unavailable",
+          );
+        }
+        return;
+      }
+      const result = await readSession(controller.signal);
+      if (!controller.signal.aborted) {
+        setChangingPassword(false);
+        setSession(result);
+        if (result.kind === "anonymous") setPasswordChanged(true);
+        else setError("unavailable");
+      }
+    } catch {
+      if (!controller.signal.aborted) {
+        setChangingPassword(false);
         setSession({ kind: "unavailable" });
         setError("unavailable");
       }
@@ -181,6 +272,70 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
         >
           {labels.revokeAll}
         </Button>
+        {changingPassword ? (
+          <form
+            className={styles.form}
+            method="post"
+            onSubmit={changePassword}
+          >
+            <p>{labels.passwordChangeNotice}</p>
+            <Input
+              name="currentPassword"
+              label={labels.currentPassword}
+              type="password"
+              autoComplete="current-password"
+              minLength={12}
+              maxLength={128}
+              required
+              disabled={busy}
+            />
+            <Input
+              name="newPassword"
+              label={labels.newPassword}
+              type="password"
+              autoComplete="new-password"
+              minLength={12}
+              maxLength={128}
+              required
+              disabled={busy}
+            />
+            <Input
+              name="confirmPassword"
+              label={labels.confirmPassword}
+              type="password"
+              autoComplete="new-password"
+              minLength={12}
+              maxLength={128}
+              required
+              disabled={busy}
+            />
+            <Button type="submit" loading={busy} disabled={busy}>
+              {labels.changePassword}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={busy}
+              onClick={() => {
+                setChangingPassword(false);
+                setError(null);
+              }}
+            >
+              {labels.cancelPasswordChange}
+            </Button>
+          </form>
+        ) : (
+          <Button
+            variant="secondary"
+            disabled={busy}
+            onClick={() => {
+              setChangingPassword(true);
+              setError(null);
+            }}
+          >
+            {labels.changePassword}
+          </Button>
+        )}
       </div>
     );
   }
@@ -210,6 +365,7 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
       <Button type="submit" disabled={disabled} loading={busy}>
         {labels.submit}
       </Button>
+      {passwordChanged && <p role="status">{labels.passwordChanged}</p>}
       {session.kind === "checking" && <p role="status">{labels.checking}</p>}
       {session.kind === "insecure" && (
         <p role="status">{labels.httpsRequired}</p>

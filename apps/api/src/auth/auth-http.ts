@@ -9,12 +9,20 @@ import {
 import { revokeOwnSessions } from "./revoke-sessions.js";
 import { createLoginLimiter } from "./login-limit.js";
 import { tryIdentityLock } from "./identity-lock.js";
+import { changeOwnPassword } from "./change-password.js";
 
 const cookieName = "__Secure-build-control.session_token";
 const loginSchema = z.strictObject({
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
   password: z.string().min(12).max(128),
 });
+
+const passwordChangeSchema = z
+  .strictObject({
+    currentPassword: z.string().min(12).max(128),
+    newPassword: z.string().min(12).max(128),
+  })
+  .refine((value) => value.currentPassword !== value.newPassword);
 
 function respond(res: ServerResponse, status: number, body: object) {
   res.statusCode = status;
@@ -63,6 +71,11 @@ export function createAuthHttp(
 ) {
   const auth = createBetterAuth(db, settings);
   const allowLogin = createLoginLimiter(db, settings.secret);
+  const allowPasswordChange = createLoginLimiter(
+    db,
+    settings.secret,
+    "password-change",
+  );
   const origin = settings.origin;
 
   function trustedJson(req: IncomingMessage) {
@@ -98,6 +111,54 @@ export function createAuthHttp(
   }
 
   return {
+    async changePassword(
+      req: IncomingMessage,
+      res: ServerResponse,
+      body: unknown,
+    ) {
+      if (!trustedJson(req)) return respond(res, 403, { error: "FORBIDDEN" });
+      const parsed = passwordChangeSchema.safeParse(body);
+      if (!parsed.success) {
+        return respond(res, 400, { error: "INVALID_REQUEST" });
+      }
+      try {
+        const current = await getAuthenticatedSession(
+          auth,
+          db,
+          sessionHeaders(req),
+        );
+        if (!current) return respond(res, 401, { error: "UNAUTHORIZED" });
+        const profile = await db.authUser.findUnique({
+          where: { id: current.principal.id },
+          select: { email: true },
+        });
+        if (!profile) return respond(res, 401, { error: "UNAUTHORIZED" });
+        if (!(await allowPasswordChange(profile.email))) {
+          return respond(res, 429, { error: "LOGIN_LIMIT" });
+        }
+        const result = await changeOwnPassword(
+          db,
+          current.principal.id,
+          current.sessionId,
+          profile.email,
+          parsed.data.currentPassword,
+          parsed.data.newPassword,
+        );
+        if (result === "INVALID_CURRENT") {
+          return respond(res, 422, { error: "INVALID_CURRENT_PASSWORD" });
+        }
+        if (result === "BUSY") {
+          return respond(res, 503, { error: "UNAVAILABLE" });
+        }
+        if (result !== "CHANGED") {
+          return respond(res, 401, { error: "UNAUTHORIZED" });
+        }
+        clearSessionCookie(res);
+        return respond(res, 200, { authenticated: false });
+      } catch {
+        return respond(res, 503, { error: "UNAVAILABLE" });
+      }
+    },
     async revokeAll(req: IncomingMessage, res: ServerResponse, body: unknown) {
       if (!trustedJson(req)) return respond(res, 403, { error: "FORBIDDEN" });
       if (!z.strictObject({}).safeParse(body).success) {

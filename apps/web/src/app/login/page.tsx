@@ -30,6 +30,15 @@ export default async function LoginPage() {
     retry: await auth("retry"),
     signedIn: await auth("signedIn"),
     scopePending: await auth("scopePending"),
+    changePassword: await auth("changePassword"),
+    currentPassword: await auth("currentPassword"),
+    newPassword: await auth("newPassword"),
+    confirmPassword: await auth("confirmPassword"),
+    passwordChangeNotice: await auth("passwordChangeNotice"),
+    passwordChanged: await auth("passwordChanged"),
+    cancelPasswordChange: await auth("cancelPasswordChange"),
+    invalidCurrent: await auth("invalidCurrent"),
+    passwordMismatch: await auth("passwordMismatch"),
   };
   const preference = parseThemePreference(
     (await cookies()).get(themePreferenceCookie)?.value,

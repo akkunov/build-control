@@ -39,7 +39,23 @@ export async function verifyLocalAuthRoles(
       AND NOT has_table_privilege(current_user, 'iam_system_admin', 'UPDATE')
       AND NOT has_table_privilege(current_user, 'iam_system_admin', 'DELETE')
       AND NOT has_table_privilege(current_user, 'iam_user', 'UPDATE')
-      AND NOT has_table_privilege(current_user, 'ba_account', 'UPDATE')
+      AND NOT has_any_column_privilege(current_user, 'ba_account', 'UPDATE')
+      AND NOT has_table_privilege(current_user, 'auth_recovery_code', 'DELETE')
+      AND has_function_privilege(
+        current_user,
+        'public.bc_replace_own_password(uuid,text,text,text)',
+        'EXECUTE'
+      )
+      AND NOT has_function_privilege(
+        'foundation_runtime',
+        'public.bc_replace_own_password(uuid,text,text,text)',
+        'EXECUTE'
+      )
+      AND NOT has_function_privilege(
+        'foundation_identity',
+        'public.bc_replace_own_password(uuid,text,text,text)',
+        'EXECUTE'
+      )
       AND NOT has_table_privilege(current_user, 'ba_admin_session', 'SELECT')
       AND NOT has_table_privilege(current_user, 'auth_recovery_code', 'SELECT')
       AND NOT has_table_privilege(current_user, 'auth_admin_event', 'INSERT')

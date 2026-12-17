@@ -22,6 +22,15 @@ export class AuthController {
     return this.auth.session(req, res);
   }
 
+  @Post("change-password")
+  changePassword(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.changePassword(req, res, body);
+  }
+
   @Post("revoke-all")
   revokeAll(
     @Req() req: IncomingMessage,

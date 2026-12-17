@@ -30,6 +30,7 @@ const authRoutes = new Map([
   ["/api/v1/auth/login", "POST"],
   ["/api/v1/auth/logout", "POST"],
   ["/api/v1/auth/revoke-all", "POST"],
+  ["/api/v1/auth/change-password", "POST"],
   ["/api/v1/auth/session", "GET"],
 ]);
 
@@ -268,8 +269,62 @@ export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
     await context.addCookies([secondCookie]);
     assert.equal(await sessionStatus(), 401);
     await context.clearCookies({ name: sessionCookie });
+    // Keep the native login limiter enabled; the preceding three sign-ins
+    // share its short window. The persistent per-account cap allows two more.
+    await new Promise((resolve) => setTimeout(resolve, 11_000));
+    stage = "password change sign-in";
+    await email.fill("e2e@example.invalid");
+    await secret.fill(password);
+    await login.click();
+    await signedIn.waitFor();
+    const changeCookie = (await context.cookies(origin)).find(
+      ({ name }) => name === sessionCookie,
+    );
+    assert.ok(changeCookie);
+    await page.getByRole("button", { name: auth.changePassword, exact: true }).click();
+    const currentPassword = page.locator('input[name="currentPassword"]');
+    const newPassword = page.locator('input[name="newPassword"]');
+    const confirmPassword = page.locator('input[name="confirmPassword"]');
+    const submitChange = page.getByRole("button", {
+      name: auth.changePassword,
+      exact: true,
+    });
+    const replacement = randomBytes(24).toString("hex");
+    stage = "password confirmation mismatch";
+    await currentPassword.fill(password);
+    await newPassword.fill(replacement);
+    await confirmPassword.fill("incorrect-test-confirmation");
+    await submitChange.click();
+    await page.getByRole("alert").filter({ hasText: auth.passwordMismatch }).waitFor();
+    stage = "wrong current password";
+    await currentPassword.fill("incorrect-test-password");
+    await newPassword.fill(replacement);
+    await confirmPassword.fill(replacement);
+    await submitChange.click();
+    await page.getByRole("alert").filter({ hasText: auth.invalidCurrent }).waitFor();
+    assert.equal(await sessionStatus(), 200);
+    stage = "successful password change and revoked cookie";
+    await currentPassword.fill(password);
+    await newPassword.fill(replacement);
+    await confirmPassword.fill(replacement);
+    await submitChange.click();
+    await page.getByText(auth.passwordChanged, { exact: true }).waitFor();
+    assert.equal(await sessionStatus(), 401);
+    assert.ok(!(await context.cookies(origin)).some(({ name }) => name === sessionCookie));
+    await context.addCookies([changeCookie]);
+    assert.equal(await sessionStatus(), 401);
+    await context.clearCookies({ name: sessionCookie });
+    stage = "sign in with new password";
+    await email.fill("e2e@example.invalid");
+    await secret.fill(replacement);
+    await login.click();
+    await signedIn.waitFor();
+    assert.equal(await sessionStatus(), 200);
+    await page.getByRole("button", { name: auth.logout, exact: true }).click();
+    await login.waitFor();
+    assert.equal(await sessionStatus(), 401);
     console.log(
-      "HTTPS browser: anonymous, wrong password, login, secure cookie, reload, logout, revoke all and replay PASS",
+      "HTTPS browser: anonymous, wrong password, login, secure cookie, reload, logout, revoke all, password change and replay PASS",
     );
   } catch {
     // Browser error details can include the input password or session token.
