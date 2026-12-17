@@ -13,6 +13,7 @@ import { freeLoopbackPort, run, runPnpm, startServer } from "./process.mjs";
 
 const browserQa = process.argv.includes("--auth-browser");
 const browserPassword = browserQa ? randomBytes(24).toString("hex") : undefined;
+const adminPassword = browserQa ? randomBytes(24).toString("hex") : undefined;
 const suffix = randomBytes(8).toString("hex");
 const database = `foundation_test_${suffix}`;
 const migrationPassword = randomBytes(24).toString("hex");
@@ -156,6 +157,8 @@ try {
   await runPnpm(["db:migrate:deploy"], { env });
   const testEnv = { ...env };
   delete testEnv.FOUNDATION_TEST_BROWSER_PASSWORD;
+  delete testEnv.FOUNDATION_TEST_ADMIN_PASSWORD;
+  if (adminPassword) testEnv.FOUNDATION_TEST_ADMIN_PASSWORD = adminPassword;
   if (browserPassword)
     testEnv.FOUNDATION_TEST_BROWSER_PASSWORD = browserPassword;
   await runPnpm(["--filter", "@build-control/api", "test:db"], {
@@ -175,6 +178,12 @@ try {
     signal: AbortSignal.timeout(3500),
   });
   assert.equal(disabled.status, 404);
+  const adminDisabled = await fetch(health.replace("/health", "/admin-auth/session"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  });
+  assert.equal(adminDisabled.status, 404);
   await stopApi();
   stopApi = undefined;
 
@@ -196,6 +205,31 @@ try {
       webOrigin + "/health",
       "apps/web",
     );
+    if (adminPassword) {
+      proxy = await browserModule.startAuthQaProxy(apiPort, webPort, true);
+      stopApi = await startServer(
+        ["dist/bootstrap/admin-qa.js"],
+        {
+          ...env,
+          NODE_ENV: "test",
+          ADMIN_QA_ENABLED: "1",
+          ADMIN_QA_ORIGIN: proxy.origin,
+          ADMIN_QA_SECRET: randomBytes(32).toString("hex"),
+        },
+        health + "/live",
+        "apps/api",
+      );
+      await browserModule.testAdminHttpsBrowser({
+        origin: proxy.origin,
+        pin: proxy.pin,
+        password: adminPassword,
+        cert: proxy.cert,
+      });
+      await stopApi();
+      stopApi = undefined;
+      await proxy.close();
+      proxy = undefined;
+    }
     proxy = await browserModule.startAuthQaProxy(apiPort, webPort);
   }
   stopApi = await startServer(

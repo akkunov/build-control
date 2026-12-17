@@ -232,6 +232,69 @@ export async function createIdentityLifecycle(
     });
   }
   return {
+    async session(headers: Headers) {
+      return command(headers, async (_tx, actor) => ({ userId: actor }));
+    },
+    async directory(headers: Headers, input: unknown) {
+      const data = parse(
+        z.strictObject({
+          after: z.uuid().optional(),
+          organizationAfter: z.uuid().optional(),
+          tenantId: z.uuid().optional(),
+        }),
+        input,
+      );
+      return command(headers, async (tx) => {
+        const organizations = await tx.organization.findMany({
+          where: {
+            isActive: true,
+            ...(data.organizationAfter
+              ? { id: { gt: data.organizationAfter } }
+              : {}),
+          },
+          orderBy: { id: "asc" },
+          take: 51,
+          select: { id: true, name: true },
+        });
+        const users = await tx.user.findMany({
+          where: {
+            systemAdmin: { is: null },
+            authProfile: { isNot: null },
+            ...(data.after ? { id: { gt: data.after } } : {}),
+          },
+          orderBy: { id: "asc" },
+          take: 51,
+          select: {
+            id: true,
+            displayName: true,
+            isActive: true,
+            authProfile: { select: { email: true } },
+            memberships: {
+              where: {
+                tenantId: data.tenantId ?? "00000000-0000-0000-0000-000000000000",
+                isActive: true,
+              },
+              select: { roles: { select: { role: true } } },
+            },
+          },
+        });
+        return {
+          users: users.slice(0, 50).map((user) => ({
+            id: user.id,
+            name: user.displayName,
+            email: user.authProfile?.email ?? "",
+            active: user.isActive,
+            roles: data.tenantId
+              ? user.memberships[0]?.roles.map(({ role }) => role) ?? []
+              : [],
+          })),
+          organizations: organizations.slice(0, 50),
+          nextUser: users.length > 50 ? users[49]?.id ?? null : null,
+          nextOrganization:
+            organizations.length > 50 ? organizations[49]?.id ?? null : null,
+        };
+      });
+    },
     async login(headers: Headers, input: unknown) {
       trusted(headers);
       const data = parse(z.strictObject({ email, password }), input);

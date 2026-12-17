@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { createHash, X509Certificate } from "node:crypto";
+import { createHash, randomBytes, X509Certificate } from "node:crypto";
 import { once } from "node:events";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { request } from "node:http";
-import { createServer, get } from "node:https";
+import { createServer, get, request as httpsRequest } from "node:https";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -11,6 +11,13 @@ import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
 import { run } from "./process.mjs";
 
 const sessionCookie = "__Secure-build-control.session_token";
+const adminCookie = "__Secure-build-control-admin.session_token";
+const adminRoutes = new Map(
+  [
+    "session", "login", "logout", "directory", "create-user",
+    "set-roles", "deactivate", "revoke-user", "issue-recovery", "redeem",
+  ].map((route) => ["/api/v1/admin-auth/" + route, "POST"]),
+);
 const authRoutes = new Map([
   ["/api/v1/auth/login", "POST"],
   ["/api/v1/auth/logout", "POST"],
@@ -19,7 +26,7 @@ const authRoutes = new Map([
 ]);
 
 // Disposable QA only. No general-purpose proxy or production TLS setup.
-export async function startAuthQaProxy(apiPort, webPort) {
+export async function startAuthQaProxy(apiPort, webPort, admin = false) {
   const directory = await mkdtemp(join(tmpdir(), "bc-auth-tls-"));
   let server;
   try {
@@ -69,9 +76,9 @@ export async function startAuthQaProxy(apiPort, webPort) {
         reject(403);
         return;
       }
-      const auth = authRoutes.get(path);
+      const auth = (admin ? adminRoutes : authRoutes).get(path);
       const web =
-        path === "/login" ||
+        path === (admin ? "/admin" : "/login") ||
         path === "/health" ||
         path.startsWith("/_next/static/");
       if (
@@ -96,7 +103,7 @@ export async function startAuthQaProxy(apiPort, webPort) {
         .map((part) => part.trim())
         .filter((part) =>
           auth
-            ? part.startsWith(sessionCookie + "=")
+            ? part.startsWith((admin ? adminCookie : sessionCookie) + "=")
             : /^(bc-language|bc-theme)=/.test(part),
         );
       if (cookies.length) headers.cookie = cookies.join("; ");
@@ -259,6 +266,146 @@ export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
   } catch {
     // Browser error details can include the input password or session token.
     throw new Error(`HTTPS browser QA failed at stage: ${stage}`);
+  } finally {
+    await browser.close();
+  }
+}
+
+export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
+  const browser = await chromium.launch({
+    args: [`--ignore-certificate-errors-spki-list=${pin}`],
+  });
+  let stage = "admin anonymous";
+  try {
+    // Node must accept the exact disposable certificate independently.
+    const tlsStatus = await new Promise((resolve, reject) => {
+      const connection = get(origin + "/health", { ca: cert }, (res) => {
+        res.resume();
+        resolve(res.statusCode);
+      });
+      connection.on("error", reject);
+      connection.setTimeout(5000, () => connection.destroy());
+    });
+    assert.equal(tlsStatus, 200);
+    const context = await browser.newContext();
+    await context.addCookies([
+      { name: "bc-language", value: "ru", url: origin },
+      { name: "bc-theme", value: "light", url: origin },
+    ]);
+    const page = await context.newPage();
+    const a = ru.admin;
+    const auth = ru.auth;
+    async function status(operation, payload = {}) {
+      return page.evaluate(async ({ operation, payload }) => {
+        const response = await fetch("/api/v1/admin-auth/" + operation, {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        return response.status;
+      }, { operation, payload });
+    }
+    assert.equal((await page.goto(origin + "/admin"))?.status(), 200);
+    assert.equal(await status("session"), 401);
+    assert.equal(await status("directory"), 403);
+    assert.equal(await status("create-user"), 400);
+    assert.equal(await status("create-user", {
+      verified: true,
+      email: "anonymous@example.invalid",
+      displayName: "Anonymous QA",
+      tenantId: "00000000-0000-4000-8000-000000000001",
+      roles: ["ENG"],
+    }), 403);
+    assert.equal(await page.evaluate(async () =>
+      (await fetch("/api/v1/auth/session")).status
+    ), 404);
+    stage = "administrator sign-in";
+    await page.getByLabel(auth.email).fill("admin-qa@example.invalid");
+    await page.getByLabel(auth.password).fill(password);
+    await page.getByRole("button", { name: auth.submit, exact: true }).click();
+    await page.getByRole("heading", { name: a.users, exact: true }).waitFor();
+    assert.equal(await status("session"), 200);
+    const cookie = (await context.cookies(origin)).find(({ name }) => name === adminCookie);
+    assert.ok(cookie?.httpOnly && cookie.secure && cookie.path === "/");
+    assert.ok(["Lax", "Strict"].includes(cookie.sameSite));
+    assert.equal((await context.cookies(origin)).some(({ name }) => name === sessionCookie), false);
+    const crossOrigin = await new Promise((resolve, reject) => {
+      const connection = httpsRequest(origin + "/api/v1/admin-auth/directory", {
+        ca: cert,
+        method: "POST",
+        headers: {
+          origin: "https://other.invalid",
+          cookie: adminCookie + "=" + cookie.value,
+          "content-type": "application/json",
+          "content-length": 2,
+        },
+      }, (response) => {
+        response.resume();
+        resolve(response.statusCode);
+      });
+      connection.on("error", reject);
+      connection.setTimeout(5000, () => connection.destroy());
+      connection.end("{}");
+    });
+    assert.equal(crossOrigin, 403);
+    stage = "administrator creates user";
+    const tenant = page.getByLabel(a.organization, { exact: true });
+    await tenant.selectOption({ label: "Browser QA organization" });
+    await page.getByLabel(a.name, { exact: true }).fill("Admin browser QA");
+    await page.getByLabel(auth.email, { exact: true }).fill("admin-browser-user@example.invalid");
+    await page.getByLabel(a.eng, { exact: true }).check();
+    await page.getByLabel(a.verified, { exact: true }).check();
+    await page.getByRole("button", { name: a.create, exact: true }).click();
+    const code = await page.getByLabel(a.code, { exact: true }).inputValue();
+    assert.ok(/^[a-f0-9]{64}$/.test(code), "Expected opaque code");
+    stage = "role assignment";
+    const row = page.getByRole("listitem").filter({ hasText: "admin-browser-user@example.invalid" });
+    await row.getByRole("button", { name: a.selectUser }).click();
+    const editor = page.getByRole("heading", { name: "Admin browser QA", exact: true }).locator("..");
+    await editor.getByLabel(a.eng, { exact: true }).uncheck();
+    await editor.getByLabel(a.wh, { exact: true }).check();
+    await editor.getByLabel(a.confirm, { exact: true }).check();
+    await editor.getByRole("button", { name: a.roleChange, exact: true }).click();
+    await row.getByText(a.wh, { exact: true }).waitFor();
+    stage = "logout and recovery";
+    await page.getByRole("button", { name: auth.logout, exact: true }).click();
+    await page.getByRole("button", { name: a.recover, exact: true }).click();
+    const newPassword = randomBytes(24).toString("hex");
+    await page.getByLabel(a.code, { exact: true }).fill(code);
+    await page.getByLabel(a.newPassword, { exact: true }).fill(newPassword);
+    await page.getByRole("button", { name: a.recover, exact: true }).click();
+    await page.getByText(a.recoveryDone, { exact: true }).waitFor();
+    assert.equal(await status("session"), 401);
+    assert.equal(await status("redeem", { code, password: newPassword }), 400);
+    assert.equal(await status("directory"), 403);
+    stage = "administrator revocation and deactivation";
+    await page.getByLabel(auth.email).fill("admin-qa@example.invalid");
+    await page.getByLabel(auth.password).fill(password);
+    await page.getByRole("button", { name: auth.submit, exact: true }).click();
+    await page.getByRole("heading", { name: a.users, exact: true }).waitFor();
+    await tenant.selectOption({ label: "Browser QA organization" });
+    await row.getByRole("button", { name: a.selectUser }).click();
+    await editor.getByLabel(a.confirm, { exact: true }).check();
+    await editor.getByRole("button", { name: a.issue, exact: true }).click();
+    const secondCode = await page.getByLabel(a.code, { exact: true }).inputValue();
+    assert.ok(/^[a-f0-9]{64}$/.test(secondCode));
+    await page.getByRole("button", { name: a.clearCode, exact: true }).click();
+    await row.getByRole("button", { name: a.selectUser }).click();
+    await editor.getByLabel(a.confirm, { exact: true }).check();
+    await editor.getByRole("button", { name: a.revoke, exact: true }).click();
+    await row.getByRole("button", { name: a.selectUser }).click();
+    await editor.getByLabel(a.confirm, { exact: true }).check();
+    await editor.getByRole("button", { name: a.deactivate, exact: true }).click();
+    await row.getByText(a.inactive, { exact: true }).waitFor();
+    await page.getByRole("button", { name: auth.logout, exact: true }).click();
+    await page.getByRole("button", { name: auth.submit, exact: true }).waitFor();
+    assert.equal(await status("redeem", { code: secondCode, password: newPassword }), 400);
+    await context.close();
+    console.log("HTTPS admin browser: session isolation, create user, roles, logout, recovery, revocation, deactivation and replay PASS");
+  } catch {
+    throw new Error("Admin browser QA failed at " + stage);
   } finally {
     await browser.close();
   }

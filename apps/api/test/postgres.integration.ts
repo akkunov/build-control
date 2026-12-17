@@ -526,7 +526,8 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
 
     t.diagnostic("stage: system admin isolation and own session revocation");
     const adminEmail = "admin-qa@example.invalid";
-    const adminPassword = randomBytes(24).toString("hex");
+    const adminPassword = process.env.FOUNDATION_TEST_ADMIN_PASSWORD ?? randomBytes(24).toString("hex");
+    assert.match(adminPassword, /^[a-f0-9]{48}$/);
     const bootstrapInput = {
       email: adminEmail,
       displayName: "System administrator QA",
