@@ -150,3 +150,9 @@ Owner work PC QA on `62448ba1570f945ead2474f2beaaf4667a105c66` with exact five-f
 17.12.2026: C4 QA проверен на содержимом GitHub 1ce69896d0a30ddc690354ffa93cec5d96af8b71 + scoped typography/browser-test changes. Format/lint/i18n/generate/API typecheck+build/general typecheck+test+build/Web rebuild PASS; HTTP auth/admin 24 configurations PASS; production audit 0, full audit 5 dev Moderate / 0 High-Critical. PostgreSQL and HTTPS E2E BLOCKED_ENV (Windows sandbox restricted token 87/3); CI #428/#429 FAIL, #429 browser confirms jobs not started for account billing/spending limit. No fresh frozen install; pinned installed dependencies reused. Full C4 IN_PROGRESS; 72 HTTPS UI configurations, final visual/KY review and production gates open. No merge.
 
 [Полный отчёт, команды, ограничения, advisory triage и визуальные отличия](DEV-04.2-C4-QA-20261217.md). Локальная копия владельца и исторические Evidence не изменены. Новые изменения: классы типографики/отступов только auth/admin и HTTP/admin/HTTPS UI regression harness. Исходные серверные security corrections уже присутствовали в проверенном parent.
+
+## Owner QA и logout regression (17.12.2026)
+
+17.12.2026 owner QA на 55ce020: fresh frozen install, Prisma Generate, API/Web builds и восемь миграций + повтор no-op PASS, disposable cleanup PASS. test:auth:e2e FAIL в PostgreSQL assertion 401 != 200 до HTTPS. Найдена ошибка регрессии: membership уже деактивирован до ожидания 200. Кандидат переносит проверку сохранения активной сессии перед деактивацией, после неё требует 401; дополнительно проверяет отсутствие Set-Cookie и сохранение DB session на отклонённом logout. Runtime нового кандидата NOT_RUN; C4 IN_PROGRESS, merge не разрешён.
+
+[Подробности](DEV-04.2-C4-logout-regression-20261217.md).

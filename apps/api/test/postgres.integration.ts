@@ -505,6 +505,19 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       403,
     );
     assert.equal(await owner.prisma.authSession.count(), 1);
+    const malformedLogout = await http(
+      "logout",
+      "POST",
+      { unexpected: true },
+      httpCookie,
+    );
+    assert.equal(malformedLogout.status, 400);
+    assert.deepEqual(malformedLogout.headers.getSetCookie(), []);
+    assert.equal(await owner.prisma.authSession.count(), 1);
+    assert.equal(
+      (await http("session", "GET", undefined, httpCookie)).status,
+      200,
+    );
     await owner.prisma.membership.update({
       where: { id: membershipA.id },
       data: { isActive: false },
@@ -517,9 +530,10 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       (await http("logout", "POST", { unexpected: true }, httpCookie)).status,
       400,
     );
+    assert.equal(await owner.prisma.authSession.count(), 1);
     assert.equal(
       (await http("session", "GET", undefined, httpCookie)).status,
-      200,
+      401,
     );
     assert.equal((await http("logout", "POST", {}, httpCookie)).status, 200);
     assert.equal(await owner.prisma.authSession.count(), 0);
