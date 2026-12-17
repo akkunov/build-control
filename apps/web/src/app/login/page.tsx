@@ -45,7 +45,7 @@ export default async function LoginPage() {
   );
 
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} bc-type-auth-body-default`}>
       <div className={styles.preferences}>
         <LanguageControl
           language={language}

@@ -1,0 +1,68 @@
+{
+  "sourceParent": "1ce69896d0a30ddc690354ffa93cec5d96af8b71",
+  "date": "2026-12-17",
+  "timeZone": "Asia/Bishkek",
+  "status": "IN_PROGRESS / BLOCKED_ENV",
+  "code": [
+    {
+      "path": "apps/web/src/app/admin/admin-panel.tsx",
+      "sha256Lf": "be5cac3fefcd740d07c960585161b2af14389dd07d5d29e088175f9f98def9ef"
+    },
+    {
+      "path": "apps/web/src/app/admin/admin.module.css",
+      "sha256Lf": "6616e69a64ec5e637ee3c98f6d5c03d862c4ae4d83d06cc52cf688ff77340db2"
+    },
+    {
+      "path": "apps/web/src/app/admin/page.tsx",
+      "sha256Lf": "05daa788a445054803e33f4147d1da6fa1e9ccc0eb1cb3cd9314274680b51439"
+    },
+    {
+      "path": "apps/web/src/app/login/login.module.css",
+      "sha256Lf": "549924f9d58191521fea7ceee72db9a6497f92e3a2ab7b6325d56fc9c0b6dd04"
+    },
+    {
+      "path": "apps/web/src/app/login/page.tsx",
+      "sha256Lf": "d06ddf9261056cc0c03cf934d39414a5e010f940441da0ef451bb0ee1bc6bbfc"
+    },
+    {
+      "path": "scripts/auth-browser.mjs",
+      "sha256Lf": "f4ee80f41773ad3f65c1bb0dc7213c08ae31ad6701f57d4e0964cc99f07f6fce"
+    },
+    {
+      "path": "scripts/auth-https-browser.mjs",
+      "sha256Lf": "30ce75078dd7706b55388cd578ecdbe32341be1859a978e36933ebba4731b5c4"
+    },
+    {
+      "path": "scripts/auth-ui-audit.mjs",
+      "sha256Lf": "debb9c29776739d89a5e12269587257ffb4ceb2fd62c5414034c2efb9597e455"
+    }
+  ],
+  "checks": {
+    "format": "PASS",
+    "lint": "PASS",
+    "i18n": "PASS 5/5",
+    "prismaGenerate": "PASS",
+    "apiTypecheck": "PASS",
+    "apiBuild": "PASS",
+    "typecheck": "PASS",
+    "unit": "PASS 21 tests and 5 source hashes",
+    "build": "PASS",
+    "webBuildAfterTypography": "PASS",
+    "httpAuthBrowser": "PASS 2/2 tests, 24 configurations",
+    "i18nBrowser": "PASS 8 configurations + restart persistence",
+    "smoke": "PASS",
+    "auditProduction": "PASS 0 advisories / 243 dependencies",
+    "auditAll": "5 Moderate dev findings, 0 High/Critical",
+    "gitleaks": "PASS staged changes, 0 findings",
+    "freshFrozenInstall": "BLOCKED_ENV pnpm store-operation lock",
+    "postgres": "BLOCKED_ENV pg_ctl restricted token errors 87/3",
+    "https": "BLOCKED_ENV before database migrations and auth browser",
+    "httpsUi": "NOT_RUN 72 planned configurations",
+    "ci": "FAIL #428/#429; #429 browser confirms account billing/spending limit"
+  },
+  "screenshots": {
+    "after": 24,
+    "before": 24
+  },
+  "localOwnerWorkspace": "preserved unchanged"
+}

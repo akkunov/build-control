@@ -7,9 +7,50 @@ import { chromium } from "playwright";
 import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
 import { catalog as ky } from "../packages/i18n/src/dictionaries/ky.ts";
 import { freeLoopbackPort, startServer } from "./process.mjs";
+import { auditAuthUi } from "./auth-ui-audit.mjs";
 
 const require = createRequire(import.meta.url);
 const axePath = require.resolve("axe-core/axe.min.js");
+
+test("administrator HTTP preview is fail-closed in 12 configurations", async () => {
+  const port = await freeLoopbackPort();
+  const origin = `http://127.0.0.1:${port}`;
+  const stop = await startServer(
+    [
+      "node_modules/next/dist/bin/next",
+      "start",
+      "--hostname",
+      "127.0.0.1",
+      "--port",
+      String(port),
+    ],
+    { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+    origin + "/health",
+    "apps/web",
+  );
+  let browser;
+  try {
+    browser = await chromium.launch();
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const requests = [];
+    const errors = [];
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname.startsWith("/api/v1/"))
+        requests.push(request.method());
+    });
+    page.on("pageerror", () => errors.push("renderer error"));
+    await auditAuthUi(page, origin, "admin-insecure");
+    assert.deepEqual(requests, []);
+    assert.deepEqual(errors, []);
+  } finally {
+    try {
+      await browser?.close();
+    } finally {
+      await stop();
+    }
+  }
+});
 
 test("login HTTP preview is fail-closed in 12 configurations", async () => {
   const port = await freeLoopbackPort();
@@ -40,6 +81,10 @@ test("login HTTP preview is fail-closed in 12 configurations", async () => {
       }
     });
     page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (["error", "warning"].includes(message.type()))
+        errors.push("console " + message.type());
+    });
     const output = process.env.BC_AUTH_EVIDENCE;
     if (output) await mkdir(output, { recursive: true });
     for (const language of ["ru", "ky"]) {
@@ -68,6 +113,12 @@ test("login HTTP preview is fail-closed in 12 configurations", async () => {
           assert.equal(
             await page.locator("html").getAttribute("data-theme"),
             theme,
+          );
+          assert.match(
+            await page
+              .locator("main")
+              .evaluate((element) => getComputedStyle(element).fontFamily),
+            /Inter/,
           );
           const geometry = await page.evaluate(() => ({
             viewport: innerWidth,

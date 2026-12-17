@@ -1,0 +1,38 @@
+{
+  "sourceSha": "1ce69896d0a30ddc690354ffa93cec5d96af8b71",
+  "verifiedBaselineTree": "32b5e489341628888fb4ec5f387c69ffb651b1cc",
+  "localWorkingFiles": [
+    {
+      "path": "apps/api/test/postgres.integration.ts",
+      "exactAfterEolNormalization": false,
+      "matchesPublishedCheckpoint": "523a12628bbe61be7f5d15661c1312052234d1a2 (blob 4ccc33984880cdd34f2b606bfd700653e1cb9068)"
+    },
+    {
+      "path": "apps/web/src/app/login/login-form.tsx",
+      "exactAfterEolNormalization": true
+    },
+    {
+      "path": "packages/i18n/src/dictionaries/ky.ts",
+      "exactAfterEolNormalization": true
+    },
+    {
+      "path": "packages/i18n/src/dictionaries/ru.ts",
+      "exactAfterEolNormalization": true
+    },
+    {
+      "path": "scripts/auth-https-browser.mjs",
+      "exactAfterEolNormalization": true
+    }
+  ],
+  "lockSha256": "183839a0183322f4085d0916b3c22e05cd4d817e880979ca9557e6b43ced1562",
+  "localLockMatches": true,
+  "installed": {
+    "typescript": "6.0.3",
+    "playwright": "1.65.2",
+    "better-auth": "1.7.30",
+    "@better-auth/prisma-adapter": "1.7.30",
+    "prisma": "7.8.0",
+    "next": "16.5.1",
+    "react": "19.3.1"
+  }
+}

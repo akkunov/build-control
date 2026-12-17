@@ -77,3 +77,5 @@
 - 17.12.2026: Owner authorized proceeding with the protected administrative HTTP/UI slice after the local internal identity lifecycle PASS on d47ceaa. No production activation or merge authorized; recovery delivery and MFA gates remain open.
 
 - 17.12.2026: Владелец утвердил локальную разработку без MFA; для системного администратора MFA обязателен до production. Метод MFA, enrollment/recovery и критерии production-приёмки требуют отдельного проектирования и проверки; production и merge не разрешены.
+
+- 17.12.2026: Владелец разрешил выполнить текущие C4-задачи одним пакетом: сверка локальной копии/GitHub, проверки безопасности, сборки, PostgreSQL/HTTPS, RU/KY visual/a11y аудит, исправления и Evidence. Это продолжение DEV-04.2; не приёмка, не разрешение merge/production и не начало DEV-04.3.

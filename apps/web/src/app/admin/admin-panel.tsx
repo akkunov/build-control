@@ -397,7 +397,9 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
     const disabled = session !== "anonymous" || busy;
     return (
       <section className={`${styles.card} ${styles.signIn}`}>
-        <h2>{recovery ? labels.recover : labels.submit}</h2>
+        <h2 className="bc-type-auth-heading-section">
+          {recovery ? labels.recover : labels.submit}
+        </h2>
         <form
           className={styles.form}
           method="post"
@@ -521,7 +523,7 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
       )}
       <div className={styles.grid}>
         <section className={styles.card}>
-          <h2>{labels.users}</h2>
+          <h2 className="bc-type-auth-heading-section">{labels.users}</h2>
           <div className={styles.field}>
             <label htmlFor="admin-organization">{labels.organization}</label>
             <select
@@ -623,7 +625,7 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
         </section>
         <div className={styles.form}>
           <section className={styles.card}>
-            <h2>{labels.create}</h2>
+            <h2 className="bc-type-auth-heading-section">{labels.create}</h2>
             <form className={styles.form} method="post" onSubmit={create}>
               <Input
                 name="name"
@@ -667,7 +669,7 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
           </section>
           {user && (
             <section className={styles.card}>
-              <h2>{user.name}</h2>
+              <h2 className="bc-type-auth-heading-section">{user.name}</h2>
               <p>
                 {labels.currentRoles}:{" "}
                 {user.roles.length

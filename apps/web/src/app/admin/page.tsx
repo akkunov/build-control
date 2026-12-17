@@ -73,11 +73,11 @@ export default async function AdminPage() {
     (await cookies()).get(themePreferenceCookie)?.value,
   );
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} bc-type-auth-body-default`}>
       <header className={styles.header}>
         <div>
           <p className="bc-type-auth-body-emphasis">{await auth("brand")}</p>
-          <h1>{labels.title}</h1>
+          <h1 className="bc-type-auth-heading-page">{labels.title}</h1>
         </div>
         <div className={styles.preferences}>
           <LanguageControl

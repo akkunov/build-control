@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { chromium } from "playwright";
 import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
 import { run } from "./process.mjs";
+import { auditAuthUi } from "./auth-ui-audit.mjs";
 
 const sessionCookie = "__Secure-build-control.session_token";
 const adminCookie = "__Secure-build-control-admin.session_token";
@@ -212,6 +213,8 @@ export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
     assert.equal((await page.goto(origin + "/login"))?.status(), 200);
     assert.equal(await page.evaluate(() => location.protocol), "https:");
     assert.equal(await sessionStatus(), 401);
+    stage = "business anonymous UI audit";
+    await auditAuthUi(page, origin, "business-anonymous");
     stage = "incorrect credential";
     await email.fill("e2e@example.invalid");
     await secret.fill("incorrect-test-password");
@@ -238,6 +241,8 @@ export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
       false,
     );
     stage = "session reload";
+    await auditAuthUi(page, origin, "business-authenticated");
+    await auditAuthUi(page, origin, "business-password");
     await page.reload();
     await signedIn.waitFor();
     assert.equal(await sessionStatus(), 200);
@@ -421,6 +426,8 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
       404,
     );
     stage = "administrator sign-in";
+    await auditAuthUi(page, origin, "admin-anonymous");
+    await auditAuthUi(page, origin, "admin-recovery");
     await page.getByLabel(auth.email).fill("admin-qa@example.invalid");
     await page.getByLabel(auth.password).fill(password);
     await page.getByRole("button", { name: auth.submit, exact: true }).click();
@@ -460,6 +467,8 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
       connection.end("{}");
     });
     assert.equal(crossOrigin, 403);
+    stage = "administrator authenticated UI audit";
+    await auditAuthUi(page, origin, "admin-authenticated");
     stage = "create user: select organization";
     const tenant = page.getByRole("combobox", {
       name: a.organization,

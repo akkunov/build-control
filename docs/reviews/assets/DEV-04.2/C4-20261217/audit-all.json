@@ -1,0 +1,162 @@
+{
+  "advisories": {
+    "1116281": {
+      "findings": [
+        {
+          "version": "1.19.11",
+          "paths": [
+            "apps__api>better-auth>@better-auth/prisma-adapter>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>better-auth>@better-auth/prisma-adapter>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>better-auth>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>better-auth>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>@better-auth/prisma-adapter>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>@better-auth/prisma-adapter>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>prisma>@prisma/dev>@hono/node-server"
+          ],
+          "dev": true,
+          "optional": false,
+          "bundled": false
+        }
+      ],
+      "id": 1116281,
+      "title": "@hono/node-server: Middleware bypass via repeated slashes in serveStatic",
+      "module_name": "@hono/node-server",
+      "vulnerable_versions": "<1.19.13",
+      "patched_versions": ">=1.19.13",
+      "severity": "moderate",
+      "cwe": "CWE-22",
+      "github_advisory_id": "GHSA-92pp-h63x-v22m",
+      "url": "https://github.com/advisories/GHSA-92pp-h63x-v22m"
+    },
+    "1124298": {
+      "findings": [
+        {
+          "version": "1.2.0",
+          "paths": [
+            "apps__api>better-auth>@better-auth/prisma-adapter>prisma>@prisma/dev>valibot",
+            "apps__api>better-auth>@better-auth/prisma-adapter>@prisma/client>prisma>@prisma/dev>valibot",
+            "apps__api>better-auth>@prisma/client>prisma>@prisma/dev>valibot",
+            "apps__api>better-auth>prisma>@prisma/dev>valibot",
+            "apps__api>@better-auth/prisma-adapter>prisma>@prisma/dev>valibot",
+            "apps__api>@better-auth/prisma-adapter>@prisma/client>prisma>@prisma/dev>valibot",
+            "apps__api>@prisma/client>prisma>@prisma/dev>valibot",
+            "apps__api>prisma>@prisma/dev>valibot"
+          ],
+          "dev": true,
+          "optional": false,
+          "bundled": false
+        }
+      ],
+      "id": 1124298,
+      "title": "Valibot: record() issue paths can make flatten() throw for inherited Object property names",
+      "module_name": "valibot",
+      "vulnerable_versions": "<=1.4.1",
+      "patched_versions": ">=1.4.2",
+      "severity": "moderate",
+      "cwe": "CWE-755",
+      "github_advisory_id": "GHSA-5qjj-4xww-7phc",
+      "url": "https://github.com/advisories/GHSA-5qjj-4xww-7phc"
+    },
+    "1139322": {
+      "findings": [
+        {
+          "version": "1.19.11",
+          "paths": [
+            "apps__api>better-auth>@better-auth/prisma-adapter>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>better-auth>@better-auth/prisma-adapter>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>better-auth>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>better-auth>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>@better-auth/prisma-adapter>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>@better-auth/prisma-adapter>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>prisma>@prisma/dev>@hono/node-server"
+          ],
+          "dev": true,
+          "optional": false,
+          "bundled": false
+        }
+      ],
+      "id": 1139322,
+      "title": "Node.js Adapter for Hono: Path traversal in `serve-static` on Windows via encoded backslash (`%5C`)",
+      "module_name": "@hono/node-server",
+      "vulnerable_versions": "<1.19.15",
+      "patched_versions": ">=1.19.15",
+      "severity": "moderate",
+      "cwe": "CWE-22",
+      "github_advisory_id": "GHSA-frvp-7c67-39w9",
+      "url": "https://github.com/advisories/GHSA-frvp-7c67-39w9"
+    },
+    "1243661": {
+      "findings": [
+        {
+          "version": "1.19.11",
+          "paths": [
+            "apps__api>better-auth>@better-auth/prisma-adapter>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>better-auth>@better-auth/prisma-adapter>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>better-auth>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>better-auth>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>@better-auth/prisma-adapter>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>@better-auth/prisma-adapter>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>prisma>@prisma/dev>@hono/node-server"
+          ],
+          "dev": true,
+          "optional": false,
+          "bundled": false
+        }
+      ],
+      "id": 1243661,
+      "title": "@hono/node-server: `serveStatic` decodes the request path a second time, leading to bypass of middleware on static paths",
+      "module_name": "@hono/node-server",
+      "vulnerable_versions": ">=1.19.10 <2.1.3",
+      "patched_versions": ">=2.1.3",
+      "severity": "moderate",
+      "cwe": "CWE-174",
+      "github_advisory_id": "GHSA-rmxm-3fg6-px4f",
+      "url": "https://github.com/advisories/GHSA-rmxm-3fg6-px4f"
+    },
+    "1246357": {
+      "findings": [
+        {
+          "version": "1.19.11",
+          "paths": [
+            "apps__api>better-auth>@better-auth/prisma-adapter>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>better-auth>@better-auth/prisma-adapter>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>better-auth>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>better-auth>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>@better-auth/prisma-adapter>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>@better-auth/prisma-adapter>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>@prisma/client>prisma>@prisma/dev>@hono/node-server",
+            "apps__api>prisma>@prisma/dev>@hono/node-server"
+          ],
+          "dev": true,
+          "optional": false,
+          "bundled": false
+        }
+      ],
+      "id": 1246357,
+      "title": "@hono/node-server: Backslash in the request path is parsed as a path separator, bypassing path-based access control at a reverse proxy",
+      "module_name": "@hono/node-server",
+      "vulnerable_versions": "<1.19.18",
+      "patched_versions": ">=1.19.18",
+      "severity": "moderate",
+      "cwe": "CWE-436",
+      "github_advisory_id": "GHSA-jpvv-r467-5p4w",
+      "url": "https://github.com/advisories/GHSA-jpvv-r467-5p4w"
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 5,
+      "high": 0,
+      "critical": 0
+    },
+    "dependencies": 178,
+    "devDependencies": 310,
+    "optionalDependencies": 169,
+    "totalDependencies": 553
+  }
+}
