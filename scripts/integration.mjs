@@ -178,11 +178,14 @@ try {
     signal: AbortSignal.timeout(3500),
   });
   assert.equal(disabled.status, 404);
-  const adminDisabled = await fetch(health.replace("/health", "/admin-auth/session"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: "{}",
-  });
+  const adminDisabled = await fetch(
+    health.replace("/health", "/admin-auth/session"),
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    },
+  );
   assert.equal(adminDisabled.status, 404);
   await stopApi();
   stopApi = undefined;

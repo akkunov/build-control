@@ -271,7 +271,8 @@ export async function createIdentityLifecycle(
             authProfile: { select: { email: true } },
             memberships: {
               where: {
-                tenantId: data.tenantId ?? "00000000-0000-0000-0000-000000000000",
+                tenantId:
+                  data.tenantId ?? "00000000-0000-0000-0000-000000000000",
                 isActive: true,
               },
               select: { roles: { select: { role: true } } },
@@ -285,13 +286,13 @@ export async function createIdentityLifecycle(
             email: user.authProfile?.email ?? "",
             active: user.isActive,
             roles: data.tenantId
-              ? user.memberships[0]?.roles.map(({ role }) => role) ?? []
+              ? (user.memberships[0]?.roles.map(({ role }) => role) ?? [])
               : [],
           })),
           organizations: organizations.slice(0, 50),
-          nextUser: users.length > 50 ? users[49]?.id ?? null : null,
+          nextUser: users.length > 50 ? (users[49]?.id ?? null) : null,
           nextOrganization:
-            organizations.length > 50 ? organizations[49]?.id ?? null : null,
+            organizations.length > 50 ? (organizations[49]?.id ?? null) : null,
         };
       });
     },

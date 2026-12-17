@@ -1,6 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
-import { IdentityDenied, type createIdentityLifecycle } from "./identity-lifecycle.js";
+import {
+  IdentityDenied,
+  type createIdentityLifecycle,
+} from "./identity-lifecycle.js";
 
 type Lifecycle = Awaited<ReturnType<typeof createIdentityLifecycle>>;
 
@@ -49,17 +52,29 @@ export function createAdminHttp(lifecycle: Lifecycle, origin: string) {
     }
     try {
       if (operation === "create-user") {
-        const attestation = z.looseObject({ verified: z.literal(true) }).safeParse(body);
+        const attestation = z
+          .looseObject({ verified: z.literal(true) })
+          .safeParse(body);
         if (!attestation.success) {
           return respond(res, 400, { error: "INVALID_REQUEST" });
         }
         const { verified, ...payload } = attestation.data;
         if (verified) {
-          return respond(res, 200, await lifecycle.createUser(headers, payload));
+          return respond(
+            res,
+            200,
+            await lifecycle.createUser(headers, payload),
+          );
         }
       }
-      if (["set-roles", "deactivate", "revoke-user", "issue-recovery"].includes(operation)) {
-        const confirmation = z.looseObject({ confirmed: z.literal(true) }).safeParse(body);
+      if (
+        ["set-roles", "deactivate", "revoke-user", "issue-recovery"].includes(
+          operation,
+        )
+      ) {
+        const confirmation = z
+          .looseObject({ confirmed: z.literal(true) })
+          .safeParse(body);
         if (!confirmation.success) {
           return respond(res, 400, { error: "INVALID_REQUEST" });
         }
@@ -79,7 +94,11 @@ export function createAdminHttp(lifecycle: Lifecycle, origin: string) {
         case "create-user":
           return respond(res, 400, { error: "INVALID_REQUEST" });
         case "issue-recovery":
-          return respond(res, 200, await lifecycle.issueRecovery(headers, body));
+          return respond(
+            res,
+            200,
+            await lifecycle.issueRecovery(headers, body),
+          );
         case "set-roles":
           await lifecycle.setRoles(headers, body);
           break;

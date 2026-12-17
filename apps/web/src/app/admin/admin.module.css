@@ -8,14 +8,18 @@
   gap: var(--bc-space-16);
   align-content: start;
 }
-.header, .preferences, .actions {
+.header,
+.preferences,
+.actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--bc-space-12);
 }
-.header h1, .header p, .page p {
+.header h1,
+.header p,
+.page p {
   margin: 0;
 }
 .grid {
@@ -24,7 +28,8 @@
   gap: var(--bc-space-16);
   align-items: start;
 }
-.card, .form {
+.card,
+.form {
   min-width: 0;
   display: grid;
   gap: var(--bc-space-16);
@@ -41,7 +46,8 @@
   box-sizing: border-box;
   justify-self: center;
 }
-.card h2, .card h3 {
+.card h2,
+.card h3 {
   margin: 0;
 }
 .list {
@@ -93,7 +99,8 @@
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .page, .card {
+  .page,
+  .card {
     padding: var(--bc-space-16);
   }
   .preferences {

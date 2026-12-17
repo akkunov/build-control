@@ -14,8 +14,16 @@ const sessionCookie = "__Secure-build-control.session_token";
 const adminCookie = "__Secure-build-control-admin.session_token";
 const adminRoutes = new Map(
   [
-    "session", "login", "logout", "directory", "create-user",
-    "set-roles", "deactivate", "revoke-user", "issue-recovery", "redeem",
+    "session",
+    "login",
+    "logout",
+    "directory",
+    "create-user",
+    "set-roles",
+    "deactivate",
+    "revoke-user",
+    "issue-recovery",
+    "redeem",
   ].map((route) => ["/api/v1/admin-auth/" + route, "POST"]),
 );
 const authRoutes = new Map([
@@ -311,55 +319,75 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
       assert.equal(lastStatus, 200);
     }
     async function status(operation, payload = {}) {
-      return page.evaluate(async ({ operation, payload }) => {
-        const response = await fetch("/api/v1/admin-auth/" + operation, {
-          method: "POST",
-          credentials: "same-origin",
-          cache: "no-store",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        return response.status;
-      }, { operation, payload });
+      return page.evaluate(
+        async ({ operation, payload }) => {
+          const response = await fetch("/api/v1/admin-auth/" + operation, {
+            method: "POST",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          return response.status;
+        },
+        { operation, payload },
+      );
     }
     assert.equal((await page.goto(origin + "/admin"))?.status(), 200);
     assert.equal(await status("session"), 401);
     assert.equal(await status("directory"), 403);
     assert.equal(await status("create-user"), 400);
-    assert.equal(await status("create-user", {
-      verified: true,
-      email: "anonymous@example.invalid",
-      displayName: "Anonymous QA",
-      tenantId: "00000000-0000-4000-8000-000000000001",
-      roles: ["ENG"],
-    }), 403);
-    assert.equal(await page.evaluate(async () =>
-      (await fetch("/api/v1/auth/session")).status
-    ), 404);
+    assert.equal(
+      await status("create-user", {
+        verified: true,
+        email: "anonymous@example.invalid",
+        displayName: "Anonymous QA",
+        tenantId: "00000000-0000-4000-8000-000000000001",
+        roles: ["ENG"],
+      }),
+      403,
+    );
+    assert.equal(
+      await page.evaluate(
+        async () => (await fetch("/api/v1/auth/session")).status,
+      ),
+      404,
+    );
     stage = "administrator sign-in";
     await page.getByLabel(auth.email).fill("admin-qa@example.invalid");
     await page.getByLabel(auth.password).fill(password);
     await page.getByRole("button", { name: auth.submit, exact: true }).click();
     await page.getByRole("heading", { name: a.users, exact: true }).waitFor();
     assert.equal(await status("session"), 200);
-    const cookie = (await context.cookies(origin)).find(({ name }) => name === adminCookie);
+    const cookie = (await context.cookies(origin)).find(
+      ({ name }) => name === adminCookie,
+    );
     assert.ok(cookie?.httpOnly && cookie.secure && cookie.path === "/");
     assert.ok(["Lax", "Strict"].includes(cookie.sameSite));
-    assert.equal((await context.cookies(origin)).some(({ name }) => name === sessionCookie), false);
+    assert.equal(
+      (await context.cookies(origin)).some(
+        ({ name }) => name === sessionCookie,
+      ),
+      false,
+    );
     const crossOrigin = await new Promise((resolve, reject) => {
-      const connection = httpsRequest(origin + "/api/v1/admin-auth/directory", {
-        ca: cert,
-        method: "POST",
-        headers: {
-          origin: "https://other.invalid",
-          cookie: adminCookie + "=" + cookie.value,
-          "content-type": "application/json",
-          "content-length": 2,
+      const connection = httpsRequest(
+        origin + "/api/v1/admin-auth/directory",
+        {
+          ca: cert,
+          method: "POST",
+          headers: {
+            origin: "https://other.invalid",
+            cookie: adminCookie + "=" + cookie.value,
+            "content-type": "application/json",
+            "content-length": 2,
+          },
         },
-      }, (response) => {
-        response.resume();
-        resolve(response.statusCode);
-      });
+        (response) => {
+          response.resume();
+          resolve(response.statusCode);
+        },
+      );
       connection.on("error", reject);
       connection.setTimeout(5000, () => connection.destroy());
       connection.end("{}");
@@ -373,24 +401,40 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
     await tenant.selectOption({ label: "Browser QA organization" });
     stage = "create user: fill required fields";
     // The DS label includes a visual asterisk. Accessible role/name omits it.
-    await page.getByRole("textbox", { name: a.name, exact: true }).fill("Admin browser QA");
-    await page.getByRole("textbox", { name: auth.email, exact: true }).fill("admin-browser-user@example.invalid");
+    await page
+      .getByRole("textbox", { name: a.name, exact: true })
+      .fill("Admin browser QA");
+    await page
+      .getByRole("textbox", { name: auth.email, exact: true })
+      .fill("admin-browser-user@example.invalid");
     stage = "create user: role and attestation";
     await page.getByRole("checkbox", { name: a.eng, exact: true }).check();
     await page.getByRole("checkbox", { name: a.verified, exact: true }).check();
     stage = "create user: HTTP response";
-    await submit("create-user", page.getByRole("button", { name: a.create, exact: true }));
+    await submit(
+      "create-user",
+      page.getByRole("button", { name: a.create, exact: true }),
+    );
     stage = "create user: display one-time code";
-    const code = await page.getByRole("textbox", { name: a.code, exact: true }).inputValue();
+    const code = await page
+      .getByRole("textbox", { name: a.code, exact: true })
+      .inputValue();
     assert.ok(/^[a-f0-9]{64}$/.test(code), "Expected opaque code");
     stage = "role assignment";
-    const row = page.getByRole("listitem").filter({ hasText: "admin-browser-user@example.invalid" });
+    const row = page
+      .getByRole("listitem")
+      .filter({ hasText: "admin-browser-user@example.invalid" });
     await row.getByRole("button", { name: a.selectUser }).click();
-    const editor = page.getByRole("heading", { name: "Admin browser QA", exact: true }).locator("..");
+    const editor = page
+      .getByRole("heading", { name: "Admin browser QA", exact: true })
+      .locator("..");
     await editor.getByLabel(a.eng, { exact: true }).uncheck();
     await editor.getByLabel(a.wh, { exact: true }).check();
     await editor.getByLabel(a.confirm, { exact: true }).check();
-    await submit("set-roles", editor.getByRole("button", { name: a.roleChange, exact: true }));
+    await submit(
+      "set-roles",
+      editor.getByRole("button", { name: a.roleChange, exact: true }),
+    );
     await row.getByText(a.wh, { exact: true }).waitFor();
     stage = "logout and recovery";
     await page.getByRole("button", { name: auth.logout, exact: true }).click();
@@ -400,7 +444,10 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
     await page.getByRole("textbox", { name: a.code, exact: true }).fill(code);
     await page.getByLabel(a.newPassword).fill(newPassword);
     stage = "recovery: HTTP response";
-    await submit("redeem", page.getByRole("button", { name: a.recover, exact: true }));
+    await submit(
+      "redeem",
+      page.getByRole("button", { name: a.recover, exact: true }),
+    );
     await page.getByText(a.recoveryDone, { exact: true }).waitFor();
     assert.equal(await status("session"), 401);
     assert.equal(await status("redeem", { code, password: newPassword }), 400);
@@ -414,28 +461,49 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
     await row.getByRole("button", { name: a.selectUser }).click();
     await editor.getByLabel(a.confirm, { exact: true }).check();
     stage = "issue replacement recovery code";
-    await submit("issue-recovery", editor.getByRole("button", { name: a.issue, exact: true }));
-    const secondCode = await page.getByLabel(a.code, { exact: true }).inputValue();
+    await submit(
+      "issue-recovery",
+      editor.getByRole("button", { name: a.issue, exact: true }),
+    );
+    const secondCode = await page
+      .getByLabel(a.code, { exact: true })
+      .inputValue();
     assert.ok(/^[a-f0-9]{64}$/.test(secondCode));
     await page.getByRole("button", { name: a.clearCode, exact: true }).click();
     await row.getByRole("button", { name: a.selectUser }).click();
     await editor.getByLabel(a.confirm, { exact: true }).check();
     stage = "revoke user sessions";
-    await submit("revoke-user", editor.getByRole("button", { name: a.revoke, exact: true }));
+    await submit(
+      "revoke-user",
+      editor.getByRole("button", { name: a.revoke, exact: true }),
+    );
     await row.getByRole("button", { name: a.selectUser }).click();
     await editor.getByLabel(a.confirm, { exact: true }).check();
     stage = "deactivate user";
-    await submit("deactivate", editor.getByRole("button", { name: a.deactivate, exact: true }));
+    await submit(
+      "deactivate",
+      editor.getByRole("button", { name: a.deactivate, exact: true }),
+    );
     await row.getByText(a.inactive, { exact: true }).waitFor();
     await page.getByRole("button", { name: auth.logout, exact: true }).click();
-    await page.getByRole("button", { name: auth.submit, exact: true }).waitFor();
-    assert.equal(await status("redeem", { code: secondCode, password: newPassword }), 400);
+    await page
+      .getByRole("button", { name: auth.submit, exact: true })
+      .waitFor();
+    assert.equal(
+      await status("redeem", { code: secondCode, password: newPassword }),
+      400,
+    );
     await context.close();
-    console.log("HTTPS admin browser: session isolation, create user, roles, logout, recovery, revocation, deactivation and replay PASS");
+    console.log(
+      "HTTPS admin browser: session isolation, create user, roles, logout, recovery, revocation, deactivation and replay PASS",
+    );
   } catch {
     throw new Error(
-      "Admin browser QA failed at " + stage +
-        (lastStatus === undefined ? "" : " (last HTTP status " + lastStatus + ")"),
+      "Admin browser QA failed at " +
+        stage +
+        (lastStatus === undefined
+          ? ""
+          : " (last HTTP status " + lastStatus + ")"),
     );
   } finally {
     await browser.close();

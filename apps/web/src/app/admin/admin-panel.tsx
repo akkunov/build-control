@@ -71,38 +71,64 @@ type Directory = {
 type Session = "checking" | "insecure" | "unavailable" | "anonymous" | "admin";
 type Query = { after?: string; organizationAfter?: string; tenantId?: string };
 type Operation =
-  | "login" | "session" | "directory" | "create-user" | "set-roles"
-  | "deactivate" | "revoke-user" | "issue-recovery" | "redeem" | "logout";
+  | "login"
+  | "session"
+  | "directory"
+  | "create-user"
+  | "set-roles"
+  | "deactivate"
+  | "revoke-user"
+  | "issue-recovery"
+  | "redeem"
+  | "logout";
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function organization(value: unknown): value is Organization {
-  return record(value) && typeof value.id === "string" && typeof value.name === "string";
+  return (
+    record(value) &&
+    typeof value.id === "string" &&
+    typeof value.name === "string"
+  );
 }
 function user(value: unknown): value is User {
   return (
     organization(value) &&
-    "email" in value && typeof value.email === "string" &&
-    "active" in value && typeof value.active === "boolean" &&
-    "roles" in value && Array.isArray(value.roles) &&
-    value.roles.every((role: unknown) => roles.some((allowed) => allowed === role))
+    "email" in value &&
+    typeof value.email === "string" &&
+    "active" in value &&
+    typeof value.active === "boolean" &&
+    "roles" in value &&
+    Array.isArray(value.roles) &&
+    value.roles.every((role: unknown) =>
+      roles.some((allowed) => allowed === role),
+    )
   );
 }
 function directory(value: unknown): value is Directory {
   return (
     record(value) &&
-    Array.isArray(value.users) && value.users.every(user) &&
-    Array.isArray(value.organizations) && value.organizations.every(organization) &&
+    Array.isArray(value.users) &&
+    value.users.every(user) &&
+    Array.isArray(value.organizations) &&
+    value.organizations.every(organization) &&
     (value.nextUser === null || typeof value.nextUser === "string") &&
-    (value.nextOrganization === null || typeof value.nextOrganization === "string")
+    (value.nextOrganization === null ||
+      typeof value.nextOrganization === "string")
   );
 }
 function httpsLocal() {
-  return location.protocol === "https:" &&
-    ["127.0.0.1", "localhost"].includes(location.hostname);
+  return (
+    location.protocol === "https:" &&
+    ["127.0.0.1", "localhost"].includes(location.hostname)
+  );
 }
-async function request(operation: Operation, body: object, signal: AbortSignal) {
+async function request(
+  operation: Operation,
+  body: object,
+  signal: AbortSignal,
+) {
   if (!httpsLocal()) throw new Error("HTTPS required");
   return fetch("/api/v1/admin-auth/" + operation, {
     method: "POST",
@@ -133,17 +159,28 @@ async function sessionStatus(signal: AbortSignal): Promise<Session> {
 async function readDirectory(query: Query, signal: AbortSignal) {
   const response = await request("directory", query, signal);
   const value: unknown = await response.json();
-  if (!response.ok || !directory(value)) throw new Error("Directory unavailable");
+  if (!response.ok || !directory(value))
+    throw new Error("Directory unavailable");
   return value;
 }
 
-function RoleFields({ labels, value, change, disabled }: {
+function RoleFields({
+  labels,
+  value,
+  change,
+  disabled,
+}: {
   labels: AdminLabels;
   value: Role[];
   change: (roles: Role[]) => void;
   disabled: boolean;
 }) {
-  const names = { DIR: labels.dir, ENG: labels.eng, BRG: labels.brg, WH: labels.wh };
+  const names = {
+    DIR: labels.dir,
+    ENG: labels.eng,
+    BRG: labels.brg,
+    WH: labels.wh,
+  };
   return (
     <fieldset className={styles.roles} disabled={disabled}>
       <legend>{labels.roles}</legend>
@@ -152,9 +189,13 @@ function RoleFields({ labels, value, change, disabled }: {
           <input
             type="checkbox"
             checked={value.includes(role)}
-            onChange={(event) => change(event.target.checked
-              ? [...value, role]
-              : value.filter((item) => item !== role))}
+            onChange={(event) =>
+              change(
+                event.target.checked
+                  ? [...value, role]
+                  : value.filter((item) => item !== role),
+              )
+            }
           />
           {names[role]}
         </label>
@@ -179,7 +220,12 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
   const [verified, setVerified] = useState(false);
   const active = useRef<AbortController | null>(null);
   const user = data?.users.find((item) => item.id === selected);
-  const names = { DIR: labels.dir, ENG: labels.eng, BRG: labels.brg, WH: labels.wh };
+  const names = {
+    DIR: labels.dir,
+    ENG: labels.eng,
+    BRG: labels.brg,
+    WH: labels.wh,
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -225,9 +271,13 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
   }
 
   function failure(status: number) {
-    return status === 429 ? labels.limited :
-      status === 401 ? labels.invalid :
-      status === 400 ? labels.invalidRequest : labels.actionError;
+    return status === 429
+      ? labels.limited
+      : status === 401
+        ? labels.invalid
+        : status === 400
+          ? labels.invalidRequest
+          : labels.actionError;
   }
 
   async function refresh(next: Query, signal: AbortSignal) {
@@ -246,11 +296,21 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
     const form = event.currentTarget;
     const fields = new FormData(form);
     const body = recovery
-      ? { code: String(fields.get("code") ?? ""), password: String(fields.get("password") ?? "") }
-      : { email: String(fields.get("email") ?? ""), password: String(fields.get("password") ?? "") };
+      ? {
+          code: String(fields.get("code") ?? ""),
+          password: String(fields.get("password") ?? ""),
+        }
+      : {
+          email: String(fields.get("email") ?? ""),
+          password: String(fields.get("password") ?? ""),
+        };
     form.reset();
     void run(async (signal) => {
-      const response = await request(recovery ? "redeem" : "login", body, signal);
+      const response = await request(
+        recovery ? "redeem" : "login",
+        body,
+        signal,
+      );
       if (!response.ok) {
         if (!signal.aborted) setError(failure(response.status));
         return;
@@ -261,7 +321,8 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
         setNotice(labels.recoveryDone);
         return;
       }
-      if ((await sessionStatus(signal)) !== "admin") throw new Error("Session unavailable");
+      if ((await sessionStatus(signal)) !== "admin")
+        throw new Error("Session unavailable");
       await refresh({}, signal);
       if (!signal.aborted) setSession("admin");
     });
@@ -286,7 +347,8 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
         return;
       }
       const value: unknown = await response.json();
-      if (!record(value) || typeof value.code !== "string") throw new Error("Code unavailable");
+      if (!record(value) || typeof value.code !== "string")
+        throw new Error("Code unavailable");
       if (!signal.aborted) {
         setCode(value.code);
         setNotice(labels.done);
@@ -298,12 +360,21 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
     });
   }
 
-  function mutate(operation: "set-roles" | "deactivate" | "revoke-user" | "issue-recovery") {
+  function mutate(
+    operation: "set-roles" | "deactivate" | "revoke-user" | "issue-recovery",
+  ) {
     if (!user || !user.active || !confirmed) return;
-    if (operation === "set-roles" && (!query.tenantId || !editRoles.length)) return;
-    const body = operation === "set-roles"
-      ? { userId: user.id, tenantId: query.tenantId, roles: editRoles, confirmed: true }
-      : { userId: user.id, confirmed: true };
+    if (operation === "set-roles" && (!query.tenantId || !editRoles.length))
+      return;
+    const body =
+      operation === "set-roles"
+        ? {
+            userId: user.id,
+            tenantId: query.tenantId,
+            roles: editRoles,
+            confirmed: true,
+          }
+        : { userId: user.id, confirmed: true };
     void run(async (signal) => {
       const response = await request(operation, body, signal);
       if (!response.ok) {
@@ -313,7 +384,8 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
       const value: unknown = await response.json();
       if (signal.aborted) return;
       if (operation === "issue-recovery") {
-        if (!record(value) || typeof value.code !== "string") throw new Error("Code unavailable");
+        if (!record(value) || typeof value.code !== "string")
+          throw new Error("Code unavailable");
         setCode(value.code);
       }
       setNotice(labels.done);
@@ -326,31 +398,72 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
     return (
       <section className={`${styles.card} ${styles.signIn}`}>
         <h2>{recovery ? labels.recover : labels.submit}</h2>
-        <form className={styles.form} method="post" onSubmit={submitAuthentication}>
+        <form
+          className={styles.form}
+          method="post"
+          onSubmit={submitAuthentication}
+        >
           {recovery ? (
-            <Input key="code" name="code" label={labels.code} required
-              autoComplete="off" minLength={64} maxLength={64} disabled={disabled} />
+            <Input
+              key="code"
+              name="code"
+              label={labels.code}
+              required
+              autoComplete="off"
+              minLength={64}
+              maxLength={64}
+              disabled={disabled}
+            />
           ) : (
-            <Input key="email" name="email" label={labels.email} type="email"
-              autoComplete="username" required maxLength={254} disabled={disabled} />
+            <Input
+              key="email"
+              name="email"
+              label={labels.email}
+              type="email"
+              autoComplete="username"
+              required
+              maxLength={254}
+              disabled={disabled}
+            />
           )}
-          <Input key={recovery ? "new" : "current"} name="password"
-            label={recovery ? labels.newPassword : labels.password} type="password"
+          <Input
+            key={recovery ? "new" : "current"}
+            name="password"
+            label={recovery ? labels.newPassword : labels.password}
+            type="password"
             autoComplete={recovery ? "new-password" : "current-password"}
-            minLength={12} maxLength={128} required disabled={disabled} />
+            minLength={12}
+            maxLength={128}
+            required
+            disabled={disabled}
+          />
           <Button type="submit" loading={busy} disabled={disabled}>
             {recovery ? labels.recover : labels.submit}
           </Button>
-          <Button type="button" variant="secondary" disabled={disabled}
-            onClick={() => { setRecovery(!recovery); setNotice(""); setError(""); }}>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={disabled}
+            onClick={() => {
+              setRecovery(!recovery);
+              setNotice("");
+              setError("");
+            }}
+          >
             {recovery ? labels.back : labels.recover}
           </Button>
           {session === "checking" && <p role="status">{labels.checking}</p>}
-          {session === "insecure" && <p role="status">{labels.httpsRequired}</p>}
+          {session === "insecure" && (
+            <p role="status">{labels.httpsRequired}</p>
+          )}
           {session === "unavailable" && (
             <>
               <p role="status">{labels.unavailable}</p>
-              <Button type="button" variant="secondary" onClick={() => location.reload()}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => location.reload()}
+              >
                 {labels.retry}
               </Button>
             </>
@@ -364,18 +477,36 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
   return (
     <>
       <div className={styles.actions}>
-        <Button variant="secondary" disabled={busy} onClick={() => void run((signal) => refresh(query, signal))}>
+        <Button
+          variant="secondary"
+          disabled={busy}
+          onClick={() => void run((signal) => refresh(query, signal))}
+        >
           {labels.refresh}
         </Button>
-        <Button disabled={busy} onClick={() => void run(async (signal) => {
-          const response = await request("logout", {}, signal);
-          if (!response.ok) throw new Error("Logout failed");
-          if ((await sessionStatus(signal)) !== "anonymous") throw new Error("Logout failed");
-          if (!signal.aborted) {
-            setData(null); setQuery({}); setSelected(""); setEditRoles([]); setCreateRoles([]);
-            setVerified(false); setConfirmed(false); setSession("anonymous");
+        <Button
+          disabled={busy}
+          onClick={() =>
+            void run(async (signal) => {
+              const response = await request("logout", {}, signal);
+              if (!response.ok) throw new Error("Logout failed");
+              if ((await sessionStatus(signal)) !== "anonymous")
+                throw new Error("Logout failed");
+              if (!signal.aborted) {
+                setData(null);
+                setQuery({});
+                setSelected("");
+                setEditRoles([]);
+                setCreateRoles([]);
+                setVerified(false);
+                setConfirmed(false);
+                setSession("anonymous");
+              }
+            })
           }
-        })}>{labels.logout}</Button>
+        >
+          {labels.logout}
+        </Button>
       </div>
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
@@ -383,7 +514,9 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
         <section className={styles.card}>
           <p>{labels.codeNotice}</p>
           <Input label={labels.code} value={code} readOnly autoComplete="off" />
-          <Button variant="secondary" onClick={() => setCode("")}>{labels.clearCode}</Button>
+          <Button variant="secondary" onClick={() => setCode("")}>
+            {labels.clearCode}
+          </Button>
         </section>
       )}
       <div className={styles.grid}>
@@ -391,23 +524,48 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
           <h2>{labels.users}</h2>
           <div className={styles.field}>
             <label htmlFor="admin-organization">{labels.organization}</label>
-            <select id="admin-organization" value={query.tenantId ?? ""} disabled={busy} onChange={(event) => {
-              const id = event.target.value;
-              void run((signal) => refresh({
-                ...(query.organizationAfter ? { organizationAfter: query.organizationAfter } : {}),
-                ...(id ? { tenantId: id } : {}),
-              }, signal));
-            }}>
+            <select
+              id="admin-organization"
+              value={query.tenantId ?? ""}
+              disabled={busy}
+              onChange={(event) => {
+                const id = event.target.value;
+                void run((signal) =>
+                  refresh(
+                    {
+                      ...(query.organizationAfter
+                        ? { organizationAfter: query.organizationAfter }
+                        : {}),
+                      ...(id ? { tenantId: id } : {}),
+                    },
+                    signal,
+                  ),
+                );
+              }}
+            >
               <option value="">{labels.chooseOrganization}</option>
-              {data?.organizations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              {data?.organizations.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
             </select>
           </div>
           {data?.organizations.length === 0 && <p>{labels.noOrganizations}</p>}
           {data?.nextOrganization && (
-            <Button disabled={busy} variant="secondary" onClick={() => {
-              const cursor = data.nextOrganization;
-              if (cursor) void run((signal) => refresh({ organizationAfter: cursor }, signal));
-            }}>{labels.nextOrganizations}</Button>
+            <Button
+              disabled={busy}
+              variant="secondary"
+              onClick={() => {
+                const cursor = data.nextOrganization;
+                if (cursor)
+                  void run((signal) =>
+                    refresh({ organizationAfter: cursor }, signal),
+                  );
+              }}
+            >
+              {labels.nextOrganizations}
+            </Button>
           )}
           <ul className={styles.list}>
             {data?.users.map((item) => (
@@ -415,20 +573,50 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
                 <strong>{item.name}</strong>
                 <span>{item.email}</span>
                 <span>{item.active ? labels.active : labels.inactive}</span>
-                {query.tenantId && <span>{item.roles.length ? item.roles.map((role) => names[role]).join(", ") : labels.noRoles}</span>}
-                <Button variant="secondary" disabled={!item.active || busy} onClick={() => {
-                  setSelected(item.id); setEditRoles(item.roles); setConfirmed(false); setCode("");
-                }}>{labels.selectUser}</Button>
+                {query.tenantId && (
+                  <span>
+                    {item.roles.length
+                      ? item.roles.map((role) => names[role]).join(", ")
+                      : labels.noRoles}
+                  </span>
+                )}
+                <Button
+                  variant="secondary"
+                  disabled={!item.active || busy}
+                  onClick={() => {
+                    setSelected(item.id);
+                    setEditRoles(item.roles);
+                    setConfirmed(false);
+                    setCode("");
+                  }}
+                >
+                  {labels.selectUser}
+                </Button>
               </li>
             ))}
           </ul>
           {data?.users.length === 0 && <p>{labels.noUsers}</p>}
           <div className={styles.actions}>
-            {data?.nextUser && <Button variant="secondary" disabled={busy} onClick={() => {
-              const cursor = data.nextUser;
-              if (cursor) void run((signal) => refresh({ ...query, after: cursor }, signal));
-            }}>{labels.nextUsers}</Button>}
-            <Button variant="secondary" disabled={busy} onClick={() => void run((signal) => refresh({}, signal))}>
+            {data?.nextUser && (
+              <Button
+                variant="secondary"
+                disabled={busy}
+                onClick={() => {
+                  const cursor = data.nextUser;
+                  if (cursor)
+                    void run((signal) =>
+                      refresh({ ...query, after: cursor }, signal),
+                    );
+                }}
+              >
+                {labels.nextUsers}
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => void run((signal) => refresh({}, signal))}
+            >
               {labels.firstPage}
             </Button>
           </div>
@@ -437,15 +625,42 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
           <section className={styles.card}>
             <h2>{labels.create}</h2>
             <form className={styles.form} method="post" onSubmit={create}>
-              <Input name="name" label={labels.name} required maxLength={120} disabled={busy} />
-              <Input name="email" label={labels.email} type="email" required maxLength={254} disabled={busy} />
-              <RoleFields labels={labels} value={createRoles} change={setCreateRoles} disabled={busy} />
+              <Input
+                name="name"
+                label={labels.name}
+                required
+                maxLength={120}
+                disabled={busy}
+              />
+              <Input
+                name="email"
+                label={labels.email}
+                type="email"
+                required
+                maxLength={254}
+                disabled={busy}
+              />
+              <RoleFields
+                labels={labels}
+                value={createRoles}
+                change={setCreateRoles}
+                disabled={busy}
+              />
               <label className={styles.checkbox}>
-                <input type="checkbox" checked={verified} disabled={busy}
-                  onChange={(event) => setVerified(event.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={verified}
+                  disabled={busy}
+                  onChange={(event) => setVerified(event.target.checked)}
+                />
                 {labels.verified}
               </label>
-              <Button type="submit" disabled={busy || !verified || !query.tenantId || !createRoles.length}>
+              <Button
+                type="submit"
+                disabled={
+                  busy || !verified || !query.tenantId || !createRoles.length
+                }
+              >
                 {labels.create}
               </Button>
             </form>
@@ -453,16 +668,56 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
           {user && (
             <section className={styles.card}>
               <h2>{user.name}</h2>
-              <p>{labels.currentRoles}: {user.roles.length ? user.roles.map((role) => names[role]).join(", ") : labels.noRoles}</p>
-              <RoleFields labels={labels} value={editRoles} change={setEditRoles} disabled={busy || !query.tenantId} />
+              <p>
+                {labels.currentRoles}:{" "}
+                {user.roles.length
+                  ? user.roles.map((role) => names[role]).join(", ")
+                  : labels.noRoles}
+              </p>
+              <RoleFields
+                labels={labels}
+                value={editRoles}
+                change={setEditRoles}
+                disabled={busy || !query.tenantId}
+              />
               <label className={styles.checkbox}>
-                <input type="checkbox" checked={confirmed} disabled={busy} onChange={(event) => setConfirmed(event.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={confirmed}
+                  disabled={busy}
+                  onChange={(event) => setConfirmed(event.target.checked)}
+                />
                 {labels.confirm}
               </label>
-              <Button disabled={busy || !confirmed || !query.tenantId || !editRoles.length} onClick={() => mutate("set-roles")}>{labels.roleChange}</Button>
-              <Button variant="secondary" disabled={busy || !confirmed} onClick={() => mutate("issue-recovery")}>{labels.issue}</Button>
-              <Button variant="secondary" disabled={busy || !confirmed} onClick={() => mutate("revoke-user")}>{labels.revoke}</Button>
-              <Button variant="secondary" disabled={busy || !confirmed} onClick={() => mutate("deactivate")}>{labels.deactivate}</Button>
+              <Button
+                disabled={
+                  busy || !confirmed || !query.tenantId || !editRoles.length
+                }
+                onClick={() => mutate("set-roles")}
+              >
+                {labels.roleChange}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={busy || !confirmed}
+                onClick={() => mutate("issue-recovery")}
+              >
+                {labels.issue}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={busy || !confirmed}
+                onClick={() => mutate("revoke-user")}
+              >
+                {labels.revoke}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={busy || !confirmed}
+                onClick={() => mutate("deactivate")}
+              >
+                {labels.deactivate}
+              </Button>
             </section>
           )}
         </div>
