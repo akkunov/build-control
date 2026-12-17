@@ -27,7 +27,14 @@ export function createLoginLimiter(
   }
 
   return async (canonicalEmail: string) => {
-    if (!(await consume(purpose === "login" ? "global" : `global:${purpose}`, 60, 60))) return false;
+    if (
+      !(await consume(
+        purpose === "login" ? "global" : `global:${purpose}`,
+        60,
+        60,
+      ))
+    )
+      return false;
     await db.$executeRaw`
       DELETE FROM "ba_login_limit" WHERE "expires_at" <= CURRENT_TIMESTAMP
     `;

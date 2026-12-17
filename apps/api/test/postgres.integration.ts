@@ -540,10 +540,9 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       owner.prisma,
       bootstrapInput,
     );
-    await assert.rejects(
-      bootstrapSystemAdmin(owner.prisma, bootstrapInput),
-      { code: "DENIED" },
-    );
+    await assert.rejects(bootstrapSystemAdmin(owner.prisma, bootstrapInput), {
+      code: "DENIED",
+    });
     const admin = await owner.prisma.systemAdmin.create({
       data: { userId: other.id },
     });
@@ -706,9 +705,12 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     await assert.rejects(lifecycle.createUser(trusted, registration), {
       code: "DENIED",
     });
+    // The preceding business logins can share Better Auth's native window.
+    // Wait before exercising admin credential denial and successful sign-in.
+    await delay(11_000);
     await assert.rejects(
       lifecycle.login(trusted, { email: otherEmail, password: otherPassword }),
-      IdentityDenied,
+      { code: "DENIED" },
     );
     const issuedAdmin = await lifecycle.login(trusted, {
       email: adminEmail,

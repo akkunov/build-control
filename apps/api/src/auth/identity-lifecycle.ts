@@ -91,7 +91,8 @@ export async function bootstrapSystemAdmin(db: PrismaClient, input: unknown) {
       SELECT pg_try_advisory_xact_lock(6420261216) AS locked
     `;
     if (lock[0]?.locked !== true) throw new IdentityDenied("BUSY");
-    if ((await tx.systemAdmin.count()) !== 0) throw new IdentityDenied("DENIED");
+    if ((await tx.systemAdmin.count()) !== 0)
+      throw new IdentityDenied("DENIED");
     const userId = await createProfile(tx, data, hashed);
     await tx.systemAdmin.create({ data: { userId, isActive: true } });
     await audit(tx, userId, userId, "ADMIN_BOOTSTRAPPED");
@@ -146,7 +147,9 @@ async function assign(tx: Tx, data: z.infer<typeof assignment>) {
     throw new IdentityDenied("DENIED");
   }
   const membership = await tx.membership.upsert({
-    where: { tenantId_userId: { tenantId: data.tenantId, userId: data.userId } },
+    where: {
+      tenantId_userId: { tenantId: data.tenantId, userId: data.userId },
+    },
     create: { tenantId: data.tenantId, userId: data.userId, isActive: true },
     update: { isActive: true },
   });
@@ -223,7 +226,8 @@ export async function createIdentityLifecycle(
             AND "user_id" = ${current.user.id}::uuid
             AND "expires_at" > CURRENT_TIMESTAMP) AS valid
       `;
-      if (!admin || valid[0]?.valid !== true) throw new IdentityDenied("DENIED");
+      if (!admin || valid[0]?.valid !== true)
+        throw new IdentityDenied("DENIED");
       return operation(tx, admin.userId);
     });
   }
@@ -292,7 +296,9 @@ export async function createIdentityLifecycle(
           data: { isActive: false },
         });
         await tx.authSession.deleteMany({ where: { userId: data.userId } });
-        await tx.authRecoveryCode.deleteMany({ where: { userId: data.userId } });
+        await tx.authRecoveryCode.deleteMany({
+          where: { userId: data.userId },
+        });
         await audit(tx, actor, data.userId, "USER_DEACTIVATED");
       });
     },
@@ -346,7 +352,9 @@ export async function createIdentityLifecycle(
           data: { password: hashed },
         });
         if (updated.count !== 1) throw new IdentityDenied("DENIED");
-        await tx.authSession.deleteMany({ where: { userId: candidate.userId } });
+        await tx.authSession.deleteMany({
+          where: { userId: candidate.userId },
+        });
         await audit(tx, candidate.userId, candidate.userId, "PASSWORD_RESET");
       });
     },
