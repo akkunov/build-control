@@ -156,3 +156,9 @@ Owner work PC QA on `62448ba1570f945ead2474f2beaaf4667a105c66` with exact five-f
 17.12.2026 owner QA на 55ce020: fresh frozen install, Prisma Generate, API/Web builds и восемь миграций + повтор no-op PASS, disposable cleanup PASS. test:auth:e2e FAIL в PostgreSQL assertion 401 != 200 до HTTPS. Найдена ошибка регрессии: membership уже деактивирован до ожидания 200. Кандидат переносит проверку сохранения активной сессии перед деактивацией, после неё требует 401; дополнительно проверяет отсутствие Set-Cookie и сохранение DB session на отклонённом logout. Runtime нового кандидата NOT_RUN; C4 IN_PROGRESS, merge не разрешён.
 
 [Подробности](DEV-04.2-C4-logout-regression-20261217.md).
+
+## C4 owner runtime LOCAL_PASS (17.12.2026)
+
+17.12.2026: owner runtime gate PASS на 40ebf955698dd4f4ff6617782d42e6628c13ea99. Восемь миграций и повтор no-op PASS; PostgreSQL integration 1/1 (70504.6811 ms; suite 71521.1253 ms), admin/business HTTPS regression и 72 RU/KY × theme × viewport UI конфигурации PASS. Disabled auth 404 / opt-in anonymous 401; live/ready 200/200 до остановки БД, 200/503 после; disposable container/network/volume cleanup PASS. Источник — предоставленный владельцем вывод консоли, не агентский повтор; числовой exit code явно не выведен. CI #432/#433 FAIL на том же SHA. C4 LOCAL_PASS для проверенного scope, полный DEV-04.2 IN_PROGRESS, финальная visual/KY приёмка и production gates открыты; no merge.
+
+[Полный разбор](DEV-04.2-C4-owner-pass-20261217.md).
