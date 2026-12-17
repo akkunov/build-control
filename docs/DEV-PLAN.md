@@ -32,7 +32,7 @@ Business invariants I01–I15 from BUS-05 remain authoritative. DB transactions,
 
 ## Open decisions and release blockers
 1. DEV-00: actual registry/engines/peer compatibility, repo location, local Docker availability. Proposed Node26/PG18/Prisma7, exact pins after proof. No need for new cloud account.
-2. DEV-04: approved OIDC provider/hosting/session policy, recovery, provisioning, tenancy, retention. Do not guess credentials. Prefer local developer provider with same protocol; no fake auth accepted in production.
+2. DEV-04: Better Auth/NestJS/Prisma approved in REV-01; local sessions and lifecycle verified. Production hosting/session and MFA/operator policies, tenancy, retention and deployment review remain open. DEV-04.1 acceptance and AUTH-03/04 evidence must be reconciled before full DEV-04.2 closure; no fake auth accepted in production.
 3. DEV-08/09: real decimal scales/units, stock policy, transaction isolation, cumulative rules, thresholds and reservation times. Fixture values 10% etc not production defaults; if policy missing, deny delegated excess and explicit independent decision.
 4. DEV-10/11: equipment critical inspection policy, full count periodicity, independent reviewers, opening/closure procedures, export formats PDF/XLSX confirmation, archive/reopen procedure. LC-F02 strict re-count initially; alternative requires separate proof. Legal requirements owner/specialist review before pilot.
 5. DEV-12: production hosting, backup RPO/RTO, SLA, retention, observability, restore, security and permission review, real performance data. Proposed targets in MONOREPO, not agreed SLA. No deployment until owner approval. BUS-02 remains separate future plan; do not wire event consumers for accruals.

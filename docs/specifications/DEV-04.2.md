@@ -8,8 +8,8 @@
 |---|---|
 | Node / pnpm | Existing pinned 24.24.0 / 12.28.0 unchanged |
 | NestJS / Express | Mount official Better Auth Node handler before body parsing; no beta community Nest bridge |
-| Prisma 7.8.0 / PostgreSQL | Official Prisma adapter; existing generated client and driver adapter retained; actual integration NOT_RUN |
-| Better Auth | Candidate exact stable versions 1.7.30 for better-auth and @better-auth/prisma-adapter; lock and supply-chain review required |
+| Prisma 7.8.0 / PostgreSQL | Official Prisma adapter; existing generated client and driver adapter retained; local PostgreSQL integration verified by owner on 40ebf95; production integration remains gated |
+| Better Auth | Locked stable 1.7.30 for better-auth and @better-auth/prisma-adapter; owner frozen install verified, production audit 0 / full audit 5 dev Moderate findings |
 | Identity | Existing IAM User UUID remains canonical; separate AuthUser profile shares its primary key and restrictive FK |
 | Permissions | Existing Membership/MembershipRole authoritative; no Better Auth organization/admin roles, no email-based role assignment |
 | Credentials | Email/password initially; no public registration, social/OIDC providers, or automatic provisioning |
@@ -90,4 +90,8 @@ Serialize administrative commands and logout for the same authenticated administ
 
 ## C4 UI regression gate — 17.12.2026
 
-Use the existing DS typography for login/admin body and headings. HTTP preview must keep both credential forms disabled and send no auth requests; check RU/KY, both themes, 320/390/1440, axe, keyboard, fonts, layout and renderer/console. The disposable HTTPS harness also audits six genuine anonymous/authenticated/recovery/password states, 72 configurations, retaining session isolation and masking sensitive fields in screenshots. No mocked sessions; no production or native Better Auth route exposure. Current HTTP matrix PASS, HTTPS matrix NOT_RUN because PostgreSQL server creation is sandbox-blocked; see [QA report](../reviews/DEV-04.2-C4-QA-20261217.md). Exact AUTH-01 visual acceptance and KY terminology remain open.
+Use the existing DS typography for login/admin body and headings. HTTP preview must keep both credential forms disabled and send no auth requests; check RU/KY, both themes, 320/390/1440, axe, keyboard, fonts, layout and renderer/console. The disposable HTTPS harness also audits six genuine anonymous/authenticated/recovery/password states, 72 configurations, retaining session isolation and masking sensitive fields in screenshots. No mocked sessions; no production or native Better Auth route exposure. HTTP matrix PASS; owner HTTPS matrix 72/72 configurations PASS on 40ebf95, with eight migrations/no-op, PostgreSQL 1/1 and cleanup. Agent sandbox limitations remain, but do not negate owner runtime evidence; see [QA report](../reviews/DEV-04.2-C4-QA-20261217.md). Exact AUTH-01 visual acceptance and KY terminology remain open.
+
+## Acceptance boundary — 17.12.2026
+
+C4 local technical scope is ready for owner review; this does not close all DEV-04.2 deliverables. Registry still includes AUTH-01–04; separate acceptance evidence for AUTH-03/04 is not established by the C4 login/admin harness. Do not silently defer these requirements or start DEV-04.3. See [final review packet](../reviews/DEV-04.2-C4-final-review-20261217.md). Production and merge remain gated.
