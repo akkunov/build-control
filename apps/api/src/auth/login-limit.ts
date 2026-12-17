@@ -3,7 +3,11 @@ import type { PrismaClient } from "../generated/prisma/client.js";
 
 // Fixed windows use the database clock and atomic upsert, shared by all API
 // instances. Global cap bounds the number of per-account keys created.
-export function createLoginLimiter(db: PrismaClient, secret: string) {
+export function createLoginLimiter(
+  db: PrismaClient,
+  secret: string,
+  purpose: "login" | "admin" | "recovery" = "login",
+) {
   async function consume(key: string, limit: number, seconds: number) {
     const rows = await db.$queryRaw<{ attempts: number }[]>`
       INSERT INTO "ba_login_limit" ("key", "attempts", "expires_at")
@@ -23,12 +27,12 @@ export function createLoginLimiter(db: PrismaClient, secret: string) {
   }
 
   return async (canonicalEmail: string) => {
-    if (!(await consume("global", 60, 60))) return false;
+    if (!(await consume(purpose === "login" ? "global" : `global:${purpose}`, 60, 60))) return false;
     await db.$executeRaw`
       DELETE FROM "ba_login_limit" WHERE "expires_at" <= CURRENT_TIMESTAMP
     `;
     const key = createHmac("sha256", secret)
-      .update("build-control-login:v1:")
+      .update(`build-control-${purpose}:v1:`)
       .update(canonicalEmail)
       .digest("hex");
     return consume(key, 5, 600);

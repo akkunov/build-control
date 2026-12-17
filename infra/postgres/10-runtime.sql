@@ -16,3 +16,13 @@ SELECT :'auth_password' <> '' AS auth_password_set \gset
 ALTER ROLE foundation_auth LOGIN PASSWORD :'auth_password';
 \endif
 SELECT format('GRANT CONNECT ON DATABASE %I TO foundation_auth', current_database()) \gexec
+
+-- Isolated identity lifecycle role; NOLOGIN by default.
+\getenv identity_password POSTGRES_IDENTITY_PASSWORD
+CREATE ROLE foundation_identity NOLOGIN
+  NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+SELECT :'identity_password' <> '' AS identity_password_set \gset
+\if :identity_password_set
+ALTER ROLE foundation_identity LOGIN PASSWORD :'identity_password';
+\endif
+SELECT format('GRANT CONNECT ON DATABASE %I TO foundation_identity', current_database()) \gexec

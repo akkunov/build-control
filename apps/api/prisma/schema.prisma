@@ -28,6 +28,7 @@ model Organization {
   createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   memberships Membership[]
+  adminEvents AuthAdminEvent[]
 
   @@map("iam_organization")
 }
@@ -43,6 +44,9 @@ model User {
   memberships    Membership[]
   systemAdmin    SystemAdmin?
   securityEvents AuthSecurityEvent[]
+  adminEvents    AuthAdminEvent[] @relation("AdminActor")
+  targetEvents   AuthAdminEvent[] @relation("AdminTarget")
+  recoveryCode   AuthRecoveryCode?
 
   @@map("iam_user")
 }
@@ -99,6 +103,7 @@ model AuthUser {
   iamUser       User          @relation(fields: [id], references: [id], onDelete: Restrict, onUpdate: Restrict)
   accounts      AuthAccount[]
   sessions      AuthSession[]
+  adminSessions AuthAdminSession[]
 
   @@map("ba_user")
 }
@@ -181,4 +186,45 @@ model AuthSecurityEvent {
 
   @@index([actorId, occurredAt])
   @@map("auth_security_event")
+}
+
+model AuthAdminSession {
+  id        String   @id
+  userId    String   @map("user_id") @db.Uuid
+  token     String   @unique
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      AuthUser @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("ba_admin_session")
+}
+
+model AuthRecoveryCode {
+  userId    String   @id @map("user_id") @db.Uuid
+  digest    String   @unique @db.VarChar(64)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("auth_recovery_code")
+}
+
+model AuthAdminEvent {
+  id         String        @id @db.Uuid
+  actorId    String        @map("actor_id") @db.Uuid
+  targetId   String        @map("target_id") @db.Uuid
+  tenantId   String?       @map("tenant_id") @db.Uuid
+  kind       String
+  occurredAt DateTime      @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  actor      User          @relation("AdminActor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  target     User          @relation("AdminTarget", fields: [targetId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tenant     Organization? @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([actorId, occurredAt])
+  @@index([targetId, occurredAt])
+  @@map("auth_admin_event")
 }

@@ -40,6 +40,9 @@ export async function verifyLocalAuthRoles(
       AND NOT has_table_privilege(current_user, 'iam_system_admin', 'DELETE')
       AND NOT has_table_privilege(current_user, 'iam_user', 'UPDATE')
       AND NOT has_table_privilege(current_user, 'ba_account', 'UPDATE')
+      AND NOT has_table_privilege(current_user, 'ba_admin_session', 'SELECT')
+      AND NOT has_table_privilege(current_user, 'auth_recovery_code', 'SELECT')
+      AND NOT has_table_privilege(current_user, 'auth_admin_event', 'INSERT')
       AS allowed
   `;
   if (grants[0]?.allowed !== true) {

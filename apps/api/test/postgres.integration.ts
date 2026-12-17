@@ -6,6 +6,12 @@ import { hashPassword } from "better-auth/crypto";
 import { z } from "zod";
 import { createAuthHttp } from "../src/auth/auth-http.js";
 import { createLoginLimiter } from "../src/auth/login-limit.js";
+import { tryIdentityLock } from "../src/auth/identity-lock.js";
+import {
+  bootstrapSystemAdmin,
+  createIdentityLifecycle,
+  IdentityDenied,
+} from "../src/auth/identity-lifecycle.js";
 import { verifyLocalAuthRoles } from "../src/auth/local-auth-runtime.js";
 import { createApplication } from "../src/bootstrap/application.js";
 import {
@@ -23,7 +29,8 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     name:
       | "MIGRATION_DATABASE_URL"
       | "DATABASE_URL"
-      | "FOUNDATION_TEST_AUTH_DATABASE_URL",
+      | "FOUNDATION_TEST_AUTH_DATABASE_URL"
+      | "FOUNDATION_TEST_IDENTITY_DATABASE_URL",
   ) {
     const value = process.env[name];
     assert.ok(value, `${name} is required`);
@@ -42,8 +49,17 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     testUrl("FOUNDATION_TEST_AUTH_DATABASE_URL"),
     options,
   );
+  const identityDatabase = createDatabase(
+    testUrl("FOUNDATION_TEST_IDENTITY_DATABASE_URL"),
+    options,
+  );
   t.after(async () => {
-    await Promise.all([owner.close(), runtime.close(), authDatabase.close()]);
+    await Promise.all([
+      owner.close(),
+      runtime.close(),
+      authDatabase.close(),
+      identityDatabase.close(),
+    ]);
   });
 
   t.diagnostic("stage: owner connection and migration inventory");
@@ -68,6 +84,10 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     },
     {
       migration_name: "20261216050000_auth_security_events",
+      finished: true,
+    },
+    {
+      migration_name: "20261216060000_identity_lifecycle",
       finished: true,
     },
   ]);
@@ -505,6 +525,25 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     assert.equal(await owner.prisma.authSession.count(), 0);
 
     t.diagnostic("stage: system admin isolation and own session revocation");
+    const adminEmail = "admin-qa@example.invalid";
+    const adminPassword = randomBytes(24).toString("hex");
+    const bootstrapInput = {
+      email: adminEmail,
+      displayName: "System administrator QA",
+      password: adminPassword,
+    };
+    await assert.rejects(
+      bootstrapSystemAdmin(identityDatabase.prisma, bootstrapInput),
+      { code: "DENIED" },
+    );
+    const bootstrapped = await bootstrapSystemAdmin(
+      owner.prisma,
+      bootstrapInput,
+    );
+    await assert.rejects(
+      bootstrapSystemAdmin(owner.prisma, bootstrapInput),
+      { code: "DENIED" },
+    );
     const admin = await owner.prisma.systemAdmin.create({
       data: { userId: other.id },
     });
@@ -644,6 +683,214 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       { actorId: user.id, kind: "SESSIONS_REVOKED", sessionCount: 2 },
     ]);
     assert.equal((await http("logout", "POST", {}, unrelated)).status, 200);
+    assert.equal(await owner.prisma.authSession.count(), 0);
+
+    t.diagnostic("stage: isolated identity administration and recovery");
+    const settings = { origin, secret: randomBytes(32).toString("hex") };
+    const lifecycle = await createIdentityLifecycle(
+      identityDatabase.prisma,
+      settings,
+    );
+    await assert.rejects(
+      createIdentityLifecycle(authDatabase.prisma, settings),
+      IdentityDenied,
+    );
+    const trusted = new Headers({ origin });
+    const newEmail = "lifecycle-qa@example.invalid";
+    const registration = {
+      email: newEmail,
+      displayName: "Lifecycle QA",
+      tenantId: orgA.id,
+      roles: ["ENG"],
+    };
+    await assert.rejects(lifecycle.createUser(trusted, registration), {
+      code: "DENIED",
+    });
+    await assert.rejects(
+      lifecycle.login(trusted, { email: otherEmail, password: otherPassword }),
+      IdentityDenied,
+    );
+    const issuedAdmin = await lifecycle.login(trusted, {
+      email: adminEmail,
+      password: adminPassword,
+    });
+    const adminCookie = issuedAdmin.split(";")[0];
+    assert.ok(adminCookie);
+    const headers = new Headers({ origin, cookie: adminCookie });
+    assert.equal(await owner.prisma.authAdminSession.count(), 1);
+    assert.equal(await owner.prisma.authSession.count(), 0);
+    assert.equal(
+      (await http("session", "GET", undefined, adminCookie)).status,
+      401,
+    );
+    await assert.rejects(
+      lifecycle.createUser(
+        new Headers({ origin: "https://other.invalid", cookie: adminCookie }),
+        registration,
+      ),
+      { code: "DENIED" },
+    );
+    await assert.rejects(
+      lifecycle.setRoles(headers, {
+        userId: bootstrapped.userId,
+        tenantId: orgA.id,
+        roles: ["DIR"],
+      }),
+      { code: "DENIED" },
+    );
+    const created = await lifecycle.createUser(headers, registration);
+    const stored = await owner.prisma.authRecoveryCode.findUniqueOrThrow({
+      where: { userId: created.userId },
+    });
+    assert.match(created.code, /^[a-f0-9]{64}$/);
+    assert.notEqual(stored.digest, created.code);
+    const replacement = await lifecycle.issueRecovery(headers, {
+      userId: created.userId,
+    });
+    const newPassword = randomBytes(24).toString("hex");
+    await assert.rejects(
+      lifecycle.redeem(trusted, {
+        code: created.code,
+        password: newPassword,
+      }),
+      { code: "DENIED" },
+    );
+    // Failed append-only audit must roll back recovery.
+    await owner.prisma
+      .$executeRaw`REVOKE INSERT ON "auth_admin_event" FROM foundation_identity`;
+    try {
+      await assert.rejects(
+        lifecycle.redeem(trusted, {
+          code: replacement.code,
+          password: newPassword,
+        }),
+      );
+      assert.ok(
+        await owner.prisma.authRecoveryCode.findUnique({
+          where: { userId: created.userId },
+        }),
+      );
+    } finally {
+      await owner.prisma
+        .$executeRaw`GRANT INSERT ON "auth_admin_event" TO foundation_identity`;
+    }
+    const race = await Promise.allSettled(
+      [1, 2].map(() =>
+        lifecycle.redeem(trusted, {
+          code: replacement.code,
+          password: newPassword,
+        }),
+      ),
+    );
+    assert.equal(
+      race.filter((result) => result.status === "fulfilled").length,
+      1,
+    );
+    await assert.rejects(
+      lifecycle.redeem(trusted, {
+        code: replacement.code,
+        password: newPassword,
+      }),
+      { code: "DENIED" },
+    );
+    await delay(11_000);
+    const businessCookie = await signIn(
+      { email: newEmail, password: newPassword },
+      "activated user",
+    );
+    await assert.rejects(
+      lifecycle.revokeUserSessions(
+        new Headers({ origin, cookie: businessCookie }),
+        { userId: created.userId },
+      ),
+      { code: "DENIED" },
+    );
+    await lifecycle.setRoles(headers, {
+      userId: created.userId,
+      tenantId: orgA.id,
+      roles: ["WH"],
+    });
+    assert.equal(
+      (await http("session", "GET", undefined, businessCookie)).status,
+      401,
+    );
+    const nextCookie = await signIn(
+      { email: newEmail, password: newPassword },
+      "user after role change",
+    );
+    await owner.prisma.$transaction(async (tx) => {
+      assert.equal(await tryIdentityLock(tx, newEmail), true);
+      await assert.rejects(
+        lifecycle.issueRecovery(headers, { userId: created.userId }),
+        { code: "BUSY" },
+      );
+    });
+    const resetCode = await lifecycle.issueRecovery(headers, {
+      userId: created.userId,
+    });
+    const resetPassword = randomBytes(24).toString("hex");
+    await lifecycle.redeem(trusted, {
+      code: resetCode.code,
+      password: resetPassword,
+    });
+    assert.equal(
+      (await http("session", "GET", undefined, nextCookie)).status,
+      401,
+    );
+    await delay(11_000);
+    assert.equal(
+      (
+        await http("login", "POST", {
+          email: newEmail,
+          password: newPassword,
+        })
+      ).status,
+      401,
+    );
+    const resetCookie = await signIn(
+      { email: newEmail, password: resetPassword },
+      "user after password reset",
+    );
+    const expired = await lifecycle.issueRecovery(headers, {
+      userId: created.userId,
+    });
+    await owner.prisma.authRecoveryCode.update({
+      where: { userId: created.userId },
+      data: { expiresAt: new Date(0) },
+    });
+    await assert.rejects(
+      lifecycle.redeem(trusted, {
+        code: expired.code,
+        password: newPassword,
+      }),
+      { code: "DENIED" },
+    );
+    await lifecycle.revokeUserSessions(headers, { userId: created.userId });
+    assert.equal(
+      (await http("session", "GET", undefined, resetCookie)).status,
+      401,
+    );
+    const pending = await lifecycle.issueRecovery(headers, {
+      userId: created.userId,
+    });
+    await lifecycle.deactivate(headers, { userId: created.userId });
+    assert.equal(
+      await resolveIamPrincipal(authDatabase.prisma, created.userId),
+      null,
+    );
+    await assert.rejects(
+      lifecycle.redeem(trusted, {
+        code: pending.code,
+        password: newPassword,
+      }),
+      { code: "DENIED" },
+    );
+    await lifecycle.logout(headers);
+    await assert.rejects(
+      lifecycle.issueRecovery(headers, { userId: created.userId }),
+      { code: "DENIED" },
+    );
+    assert.equal(await owner.prisma.authAdminSession.count(), 0);
     assert.equal(await owner.prisma.authSession.count(), 0);
   } finally {
     await app.close();

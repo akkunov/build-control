@@ -8,6 +8,7 @@ import {
 } from "./better-auth.js";
 import { revokeOwnSessions } from "./revoke-sessions.js";
 import { createLoginLimiter } from "./login-limit.js";
+import { tryIdentityLock } from "./identity-lock.js";
 
 const cookieName = "__Secure-build-control.session_token";
 const loginSchema = z.strictObject({
@@ -134,11 +135,15 @@ export function createAuthHttp(
         if (!(await allowLogin(parsed.data.email))) {
           return respond(res, 429, { error: "LOGIN_LIMIT" });
         }
-        const native = await postNative(
-          "sign-in/email",
-          { ...parsed.data, rememberMe: false },
-          new Headers(),
-        );
+        const native = await db.$transaction(async (tx) => {
+          if (!(await tryIdentityLock(tx, parsed.data.email))) return null;
+          return postNative(
+            "sign-in/email",
+            { ...parsed.data, rememberMe: false },
+            new Headers(),
+          );
+        });
+        if (!native) return respond(res, 503, { error: "UNAVAILABLE" });
         if (native.status === 429) {
           return respond(res, 429, { error: "LOGIN_LIMIT" });
         }

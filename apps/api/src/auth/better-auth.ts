@@ -2,12 +2,13 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import type { PrismaClient } from "../generated/prisma/client.js";
 import { resolveIamPrincipal } from "./iam-principal.js";
+import { resolveSystemAdmin } from "./system-admin-principal.js";
 
 // Server-side only. Do not mount the native handler publicly until the
 // application HTTP allowlist, response redaction and shared throttling gates pass.
 export function createBetterAuth(
   db: PrismaClient,
-  settings: { origin: string; secret: string },
+  settings: { origin: string; secret: string; admin?: boolean },
 ) {
   let origin: URL;
   try {
@@ -25,7 +26,7 @@ export function createBetterAuth(
   return betterAuth({
     appName: "BUILD CONTROL",
     baseURL: origin.origin,
-    basePath: "/api/v1/auth",
+    basePath: settings.admin ? "/api/v1/admin-auth" : "/api/v1/auth",
     secret: settings.secret,
     trustedOrigins: [origin.origin],
     database: prismaAdapter(db, { provider: "postgresql" }),
@@ -35,8 +36,8 @@ export function createBetterAuth(
       accountLinking: { enabled: false },
     },
     session: {
-      modelName: "authSession",
-      expiresIn: 8 * 60 * 60,
+      modelName: settings.admin ? "authAdminSession" : "authSession",
+      expiresIn: settings.admin ? 30 * 60 : 8 * 60 * 60,
       disableSessionRefresh: true,
       cookieCache: { enabled: false },
     },
@@ -50,7 +51,7 @@ export function createBetterAuth(
     },
     advanced: {
       useSecureCookies: true,
-      cookiePrefix: "build-control",
+      cookiePrefix: settings.admin ? "build-control-admin" : "build-control",
     },
     rateLimit: { enabled: true, storage: "memory" },
     telemetry: { enabled: false },
@@ -59,7 +60,9 @@ export function createBetterAuth(
       session: {
         create: {
           before: async (session) =>
-            (await resolveIamPrincipal(db, session.userId))
+            (await (settings.admin
+              ? resolveSystemAdmin(db, session.userId)
+              : resolveIamPrincipal(db, session.userId)))
               ? { data: session }
               : false,
         },
