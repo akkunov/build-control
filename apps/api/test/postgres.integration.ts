@@ -6,7 +6,10 @@ import { hashPassword } from "better-auth/crypto";
 import { z } from "zod";
 import { createAuthHttp } from "../src/auth/auth-http.js";
 import { createLoginLimiter } from "../src/auth/login-limit.js";
-import { tryIdentityLock } from "../src/auth/identity-lock.js";
+import {
+  tryAdminCommandLock,
+  tryIdentityLock,
+} from "../src/auth/identity-lock.js";
 import {
   bootstrapSystemAdmin,
   createIdentityLifecycle,
@@ -510,6 +513,14 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       (await http("session", "GET", undefined, httpCookie)).status,
       401,
     );
+    assert.equal(
+      (await http("logout", "POST", { unexpected: true }, httpCookie)).status,
+      400,
+    );
+    assert.equal(
+      (await http("session", "GET", undefined, httpCookie)).status,
+      200,
+    );
     assert.equal((await http("logout", "POST", {}, httpCookie)).status, 200);
     assert.equal(await owner.prisma.authSession.count(), 0);
     assert.equal(
@@ -1004,6 +1015,22 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
         roles: ["DIR"],
       }),
       { code: "DENIED" },
+    );
+    // Hold the administrator command lock from an independent connection.
+    // Both a protected mutation and logout must fail closed with no effects.
+    const eventsBefore = await owner.prisma.authAdminEvent.count();
+    await owner.prisma.$transaction(async (tx) => {
+      assert.equal(await tryAdminCommandLock(tx, bootstrapped.userId), true);
+      await assert.rejects(lifecycle.createUser(headers, registration), {
+        code: "BUSY",
+      });
+      await assert.rejects(lifecycle.logout(headers), { code: "BUSY" });
+    });
+    assert.equal(await owner.prisma.authAdminEvent.count(), eventsBefore);
+    assert.equal(await owner.prisma.authAdminSession.count(), 1);
+    assert.equal(
+      await owner.prisma.authUser.findUnique({ where: { email: newEmail } }),
+      null,
     );
     const created = await lifecycle.createUser(headers, registration);
     const stored = await owner.prisma.authRecoveryCode.findUniqueOrThrow({

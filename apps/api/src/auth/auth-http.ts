@@ -235,8 +235,11 @@ export function createAuthHttp(
         return respond(res, 503, { error: "UNAVAILABLE" });
       }
     },
-    async logout(req: IncomingMessage, res: ServerResponse) {
+    async logout(req: IncomingMessage, res: ServerResponse, body: unknown) {
       if (!trustedJson(req)) return respond(res, 403, { error: "FORBIDDEN" });
+      if (!z.strictObject({}).safeParse(body).success) {
+        return respond(res, 400, { error: "INVALID_REQUEST" });
+      }
       try {
         const native = await postNative("sign-out", {}, sessionHeaders(req));
         if (!native.ok) return respond(res, 503, { error: "UNAVAILABLE" });

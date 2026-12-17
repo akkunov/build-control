@@ -75,3 +75,5 @@
 16.12.2026: owner approved C4 account lifecycle/security and explicitly selected a separate system administrator (not DIR/ENG/BRG/WH) for creation, deactivation and role assignment, and password recovery via administrator-issued one-time code rather than email delivery. No automatic administrator assignment, public signup, financial privileges or production activation. Bootstrap/admin authentication and recovery-code transport, expiry, consumption, throttling and transactional credential/session/audit policy require implementation and testing. No merge.
 
 - 17.12.2026: Owner authorized proceeding with the protected administrative HTTP/UI slice after the local internal identity lifecycle PASS on d47ceaa. No production activation or merge authorized; recovery delivery and MFA gates remain open.
+
+- 17.12.2026: Владелец утвердил локальную разработку без MFA; для системного администратора MFA обязателен до production. Метод MFA, enrollment/recovery и критерии production-приёмки требуют отдельного проектирования и проверки; production и merge не разрешены.

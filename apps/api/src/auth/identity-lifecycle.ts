@@ -3,7 +3,7 @@ import { hashPassword } from "better-auth/crypto";
 import { z } from "zod";
 import type { Prisma, PrismaClient } from "../generated/prisma/client.js";
 import { createBetterAuth } from "./better-auth.js";
-import { tryIdentityLock } from "./identity-lock.js";
+import { tryAdminCommandLock, tryIdentityLock } from "./identity-lock.js";
 import { createLoginLimiter } from "./login-limit.js";
 import { resolveSystemAdmin } from "./system-admin-principal.js";
 
@@ -219,12 +219,16 @@ export async function createIdentityLifecycle(
     });
     if (!current) throw new IdentityDenied("DENIED");
     return db.$transaction(async (tx) => {
+      // A command and logout must not pass the live-session check concurrently.
+      if (!(await tryAdminCommandLock(tx, current.user.id))) {
+        throw new IdentityDenied("BUSY");
+      }
       const admin = await resolveSystemAdmin(tx, current.user.id);
       const valid = await tx.$queryRaw<{ valid: boolean }[]>`
         SELECT EXISTS (SELECT 1 FROM "ba_admin_session"
           WHERE "id" = ${current.session.id}
             AND "user_id" = ${current.user.id}::uuid
-            AND "expires_at" > CURRENT_TIMESTAMP) AS valid
+            AND "expires_at" > clock_timestamp()) AS valid
       `;
       if (!admin || valid[0]?.valid !== true)
         throw new IdentityDenied("DENIED");

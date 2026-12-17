@@ -41,7 +41,11 @@ export class AuthController {
   }
 
   @Post("logout")
-  logout(@Req() req: IncomingMessage, @Res() res: ServerResponse) {
-    return this.auth.logout(req, res);
+  logout(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.logout(req, res, body);
   }
 }
