@@ -62,8 +62,31 @@ export const delegationSchema = z
       Date.parse(p.from) < Date.parse(p.until) &&
       Date.parse(p.periodStart) < Date.parse(p.periodEnd),
   );
-export const directoryRequest = z.strictObject({ tenantId: z.uuid() });
-export const scopeRequest = directoryRequest.extend({
+// Structural and technical decisions have no material quantity to accumulate.
+export const scopeActions = [
+  "approveStructure",
+  "planWork",
+  "acceptWork",
+  "manageDefects",
+  "checkFitness",
+  "startInventory",
+] as const;
+export const scopePolicy = z
+  .strictObject({
+    subject: z.literal("scope"),
+    action: z.enum(scopeActions),
+    effect: z.enum(["allow", "deny"]),
+    from: z.iso.datetime(),
+    until: z.iso.datetime(),
+  })
+  .refine((p) => Date.parse(p.from) < Date.parse(p.until));
+export type ScopePolicy = z.infer<typeof scopePolicy>;
+export const accessPolicy = z.union([scopePolicy, delegationSchema]);
+const tenantRequest = z.strictObject({ tenantId: z.uuid() });
+export const directoryRequest = tenantRequest.extend({
+  page: z.int().min(0).max(21474836).optional(),
+});
+export const scopeRequest = tenantRequest.extend({
   kind,
   id: z.uuid().optional(),
   after: z.uuid().optional(),
@@ -78,7 +101,7 @@ const binding = z.strictObject({
   kind,
   resourceId: z.uuid(),
   active: z.boolean(),
-  policies: z.array(delegationSchema).max(64),
+  policies: z.array(accessPolicy).max(64),
 });
 export const revision = z.strictObject({
   version: z.int().positive(),
@@ -100,6 +123,7 @@ export const assignmentSchema = binding
         { ENG: "project", BRG: "crew", WH: "warehouse" }[v.role] === v.kind),
   );
 export const directoryResponse = z.strictObject({
+  nextPage: z.int().positive().nullable(),
   members: z.array(
     z.strictObject({
       id: z.uuid(),
@@ -118,7 +142,7 @@ export const directoryResponse = z.strictObject({
       version: z.int(),
       active: z.boolean(),
       reason: z.string(),
-      policies: z.array(delegationSchema),
+      policies: z.array(accessPolicy),
       at: z.iso.datetime(),
     }),
   ),

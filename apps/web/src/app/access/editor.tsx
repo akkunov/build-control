@@ -3,6 +3,8 @@ import { useState, useRef, type FormEvent } from "react";
 import { Button } from "@build-control/ui";
 import {
   actions,
+  scopeActions,
+  type ScopePolicy,
   assignmentSchema,
   type Assignment,
   type Directory,
@@ -57,6 +59,7 @@ export function Editor({
       a.resourceId === resource.id,
   );
   const [policies, setPolicies] = useState<Delegation[]>([]);
+  const [scopeRules, setScopeRules] = useState<ScopePolicy[]>([]);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [invalid, setInvalid] = useState(false);
@@ -69,7 +72,8 @@ export function Editor({
         a.role === member.role &&
         a.kind + ":" + a.resourceId === value,
     );
-    setPolicies(old?.policies ?? []);
+    setPolicies(old?.policies.filter((p) => p.subject !== "scope") ?? []);
+    setScopeRules(old?.policies.filter((p) => p.subject === "scope") ?? []);
     setReason("");
     setInvalid(false);
   }
@@ -96,7 +100,7 @@ export function Editor({
       generation: current?.generation ?? null,
       active,
       reason,
-      policies: active ? policies : [],
+      policies: active ? [...policies, ...scopeRules] : [],
     };
     const canonical = JSON.stringify(payload);
     if (last.current.payload !== canonical)
@@ -126,6 +130,7 @@ export function Editor({
           {l.scope}
           <select
             required
+            aria-label={l.scope}
             value={selection}
             onChange={(e) => selectResource(e.target.value)}
           >
@@ -144,6 +149,97 @@ export function Editor({
               {l.version} {current?.version ?? 0} ·{" "}
               {current?.active ? l.active : l.inactive}
             </p>
+            {scopeRules.map((p, i) => {
+              function change(update: Partial<ScopePolicy>) {
+                setScopeRules((previous) =>
+                  previous.map((rule, j) =>
+                    j === i ? { ...rule, ...update } : rule,
+                  ),
+                );
+              }
+              return (
+                <fieldset key={i}>
+                  <legend>{l.scopePolicy}</legend>
+                  <label>
+                    {l.action}
+                    <select
+                      value={p.action}
+                      onChange={(e) => {
+                        const action = scopeActions.find(
+                          (a) => a === e.target.value,
+                        );
+                        if (action) change({ action });
+                      }}
+                    >
+                      {scopeActions.map((a) => (
+                        <option key={a} value={a}>
+                          {l[a]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {l.effect}
+                    <select
+                      value={p.effect}
+                      onChange={(e) =>
+                        change({
+                          effect: e.target.value === "allow" ? "allow" : "deny",
+                        })
+                      }
+                    >
+                      <option value="allow">{l.execute}</option>
+                      <option value="deny">{l.deny}</option>
+                    </select>
+                  </label>
+                  {(["from", "until"] as const).map((k) => (
+                    <label key={k}>
+                      {l[k]}
+                      <input
+                        type="datetime-local"
+                        step="1"
+                        required
+                        value={p[k].replace(/Z$/, "")}
+                        onChange={(e) =>
+                          change({
+                            [k]: e.target.value
+                              ? new Date(e.target.value + "Z").toISOString()
+                              : "",
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() =>
+                      setScopeRules(scopeRules.filter((_, j) => j !== i))
+                    }
+                  >
+                    {l.remove}
+                  </Button>
+                </fieldset>
+              );
+            })}
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() =>
+                setScopeRules([
+                  ...scopeRules,
+                  {
+                    subject: "scope",
+                    action: "approveStructure",
+                    effect: "allow",
+                    from: "",
+                    until: "",
+                  },
+                ])
+              }
+            >
+              {l.scopePolicy}
+            </Button>
             {policies.map((p, i) => (
               <fieldset key={i}>
                 <legend>

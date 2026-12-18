@@ -3,7 +3,7 @@ import { applicable, withinLimits, type Demand } from "./delegation.js";
 import { tryIdentityLock } from "../../auth/identity-lock.js";
 import {
   decimal,
-  delegationSchema,
+  accessPolicy,
   type Assignment,
   type Delegation,
 } from "@build-control/contracts/access";
@@ -27,7 +27,7 @@ export class AccessError extends Error {
 }
 export type Identity = { actorId: string; sessionId: string };
 type Tx = Prisma.TransactionClient;
-const policyList = z.array(delegationSchema);
+const policyList = z.array(accessPolicy);
 async function memberships(tx: Tx, id: Identity, tenant: string) {
   const result = await tx.$queryRaw<{ id: string; role: Role }[]>`
     SELECT m.id,r.role FROM iam_membership m
@@ -58,22 +58,24 @@ export async function directory(
   db: PrismaClient,
   id: Identity,
   tenant: string,
+  page = 0,
 ) {
   return db.$transaction(
     async (tx) => {
       await director(tx, id, tenant);
+      const offset = 50 * page;
       const members = await tx.$queryRaw<
         { id: string; label: string; role: Role; active: boolean }[]
       >`
       SELECT m.id,u.display_name AS label,r.role,(m.is_active AND u.is_active) AS active FROM iam_membership m JOIN iam_user u ON m.user_id=u.id
       JOIN iam_membership_role r ON (r.tenant_id,r.membership_id)=(m.tenant_id,m.id)
-      WHERE m.tenant_id=${tenant}::uuid ORDER BY u.display_name,m.id,r.role`;
+      WHERE m.tenant_id=${tenant}::uuid ORDER BY u.display_name,m.id,r.role LIMIT 51 OFFSET ${offset}`;
       const resources = await tx.$queryRaw<
         ScopeRow[]
-      >`SELECT kind,id,label FROM access_resource WHERE tenant_id=${tenant}::uuid ORDER BY kind,label,id`;
+      >`SELECT kind,id,label FROM access_resource WHERE tenant_id=${tenant}::uuid ORDER BY kind,label,id LIMIT 51 OFFSET ${offset}`;
       const assignments = await tx.$queryRaw<
         AssignmentRow[]
-      >`SELECT membership_id AS "membershipId",role,kind,resource_id AS "resourceId",active,version,generation,policies FROM access_assignment WHERE tenant_id=${tenant}::uuid ORDER BY membership_id,role,kind,resource_id`;
+      >`SELECT membership_id AS "membershipId",role,kind,resource_id AS "resourceId",active,version,generation,policies FROM access_assignment WHERE tenant_id=${tenant}::uuid ORDER BY membership_id,role,kind,resource_id LIMIT 51 OFFSET ${offset}`;
       const history = await tx.$queryRaw<
         {
           membershipId: string;
@@ -82,15 +84,22 @@ export async function directory(
           version: number;
           active: boolean;
           reason: string;
-          policies: Delegation[];
+          policies: Assignment["policies"];
           at: Date;
         }[]
-      >`SELECT membership_id AS "membershipId",role,resource_id AS "resourceId",version,(payload->>'active')::boolean AS active,payload->>'reason' AS reason,payload->'policies' AS policies,occurred_at AS at FROM access_event WHERE tenant_id=${tenant}::uuid ORDER BY occurred_at DESC,id DESC`;
+      >`SELECT membership_id AS "membershipId",role,resource_id AS "resourceId",version,(payload->>'active')::boolean AS active,payload->>'reason' AS reason,payload->'policies' AS policies,occurred_at AS at FROM access_event WHERE tenant_id=${tenant}::uuid ORDER BY occurred_at DESC,id DESC LIMIT 51 OFFSET ${offset}`;
       return {
-        members,
-        resources,
-        assignments,
-        history: history.map((row) => ({ ...row, at: row.at.toISOString() })),
+        nextPage: [members, resources, assignments, history].some(
+          (rows) => rows.length > 50,
+        )
+          ? page + 1
+          : null,
+        members: members.slice(0, 50),
+        resources: resources.slice(0, 50),
+        assignments: assignments.slice(0, 50),
+        history: history
+          .slice(0, 50)
+          .map((row) => ({ ...row, at: row.at.toISOString() })),
       };
     },
     { isolationLevel: "RepeatableRead" },
@@ -224,18 +233,23 @@ async function evaluate(
   for (const assignment of active.filter((a) =>
     facts.scopes.some((s) => s.id === a.resourceId && s.kind === a.kind),
   )) {
-    const matching = demand
-      ? policyList
-          .parse(assignment.policies)
-          .filter((p) => applicable(p, demand, clock.now))
-      : [];
-    const valid = matching.length > 0;
-    for (const p of matching) {
-      if (
-        !demand ||
-        !(await available(tx, facts.tenantId, p, demand, replayId))
-      )
-        throw new AccessError(403, "POLICY_DENIED");
+    let valid = false;
+    for (const policy of policyList.parse(assignment.policies)) {
+      if (policy.subject === "scope") {
+        if (
+          policy.action !== action ||
+          clock.now.getTime() < Date.parse(policy.from) ||
+          clock.now.getTime() >= Date.parse(policy.until)
+        )
+          continue;
+        if (policy.effect === "deny")
+          throw new AccessError(403, "POLICY_DENIED");
+        if (!demand) valid = true;
+      } else if (demand && applicable(policy, demand, clock.now)) {
+        if (!(await available(tx, facts.tenantId, policy, demand, replayId)))
+          throw new AccessError(403, "POLICY_DENIED");
+        valid = true;
+      }
     }
     allowed.set(assignment, valid);
   }

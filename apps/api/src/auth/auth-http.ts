@@ -163,7 +163,7 @@ export function createAuthHttp(
             res,
             200,
             directoryResponse.parse(
-              await directory(db, id, parsed.data.tenantId),
+              await directory(db, id, parsed.data.tenantId, parsed.data.page),
             ),
           );
         }

@@ -79,6 +79,13 @@ export async function testAccessBrowser(browser, origin, password) {
         .selectOption({ label: ru.access.project + " · QA project" });
     }
     await edit();
+    await director
+      .getByRole("button", { name: ru.access.scopePolicy, exact: true })
+      .click();
+    const start = new Date(Date.now() - 60000).toISOString().slice(0, 19),
+      end = new Date(Date.now() + 3600000).toISOString().slice(0, 19);
+    await director.getByLabel(ru.access.from, { exact: true }).fill(start);
+    await director.getByLabel(ru.access.until, { exact: true }).fill(end);
     await director.getByLabel(ru.access.reason).fill("QA grant");
     await director
       .getByRole("button", { name: ru.access.grant, exact: true })
@@ -87,6 +94,40 @@ export async function testAccessBrowser(browser, origin, password) {
     assert.deepEqual(await resources(sessions[1]), ["QA project"]);
     for (const other of sessions.slice(2))
       assert.deepEqual(await resources(other), []);
+    await edit();
+    // Another valid version is saved while the first DIR-15 editor stays open.
+    const changed = await director.evaluate(async (tenantId) => {
+      async function post(route, data) {
+        return fetch("/api/v1/auth/access/" + route, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(data),
+        });
+      }
+      const d = await (await post("directory", { tenantId })).json();
+      const m = d.members.find((m) => m.label === "QA ENG");
+      const a = d.assignments.find((a) => a.membershipId === m.id && a.active);
+      if (!a || a.policies[0]?.subject !== "scope") return false;
+      const { version, ...fields } = a;
+      return (
+        (
+          await post("assignment", {
+            ...fields,
+            tenantId,
+            expectedVersion: version,
+            commandKey: crypto.randomUUID(),
+            reason: "QA concurrent revision",
+          })
+        ).status === 200
+      );
+    }, tenantId);
+    assert.equal(changed, true);
+    await director.getByLabel(ru.access.reason).fill("QA stale");
+    await director
+      .getByRole("button", { name: ru.access.save, exact: true })
+      .click();
+    await director.getByText(ru.access.conflict, { exact: true }).waitFor();
+    await director.getByRole("button", { name: ru.access.retry }).click();
     await edit();
     await director.getByLabel(ru.access.reason).fill("QA revoke");
     await director
@@ -141,6 +182,17 @@ export async function testAccessBrowser(browser, origin, password) {
               },
             }),
           );
+          if (audit.violations.length)
+            console.error(
+              "DIR-15 axe",
+              lang,
+              theme,
+              width,
+              audit.violations.map((v) => ({
+                id: v.id,
+                targets: v.nodes.map((n) => n.target),
+              })),
+            );
           assert.deepEqual(
             audit.violations.map((v) => v.id),
             [],

@@ -187,7 +187,13 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
   }
 }
 
-export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
+export async function testAuthHttpsBrowser({
+  origin,
+  pin,
+  cert,
+  password,
+  accessOnly = false,
+}) {
   // Node validates the exact disposable certificate without disabling TLS checks.
   const tlsStatus = await new Promise((resolve, reject) => {
     const connection = get(
@@ -207,6 +213,11 @@ export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
   });
   let stage = "anonymous";
   try {
+    if (accessOnly) {
+      stage = "DIR-15";
+      await testAccessBrowser(browser, origin, password);
+      return;
+    }
     const context = await browser.newContext();
     await context.addCookies([
       { name: "bc-language", value: "ru", url: origin },

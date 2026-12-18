@@ -2,6 +2,10 @@
   margin: 0;
 }
 .page {
+  font:
+    14px/1.5 Inter,
+    system-ui,
+    sans-serif;
   min-height: 100dvh;
   display: grid;
   grid-template-columns: 224px minmax(0, 1fr);
@@ -83,7 +87,7 @@
   border-bottom: 2px solid transparent;
 }
 .page nav button[aria-pressed="true"] {
-  color: var(--bc-action-primary);
+  color: var(--bc-action-link);
   border-color: currentColor;
 }
 .stats {
@@ -121,7 +125,7 @@
 }
 .filters {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr;
   gap: 12px;
 }
 .page label {
@@ -163,7 +167,109 @@
   text-align: start;
   border-bottom: 1px solid var(--bc-border-default);
 }
+.heading,
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.heading h1 {
+  margin: 4px 0 12px;
+  font-size: 28px;
+}
+.heading {
+  margin-bottom: 16px;
+}
+.filters {
+  --control-field-max-inline-size: none;
+  align-items: end;
+}
+.page input,
+.page select {
+  font: inherit;
+}
+.notice {
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-top: 12px;
+  background: var(--bc-feedback-warning-bg);
+  color: var(--bc-text-primary);
+}
+.notice summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.notice p {
+  margin: 4px 0;
+}
+.columns,
+.page .members li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(
+      0,
+      1.5fr
+    ) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.columns {
+  padding: 10px 8px;
+  background: var(--bc-surface-subtle);
+  color: var(--bc-text-secondary);
+}
+.result {
+  padding: 12px 0;
+}
+.page .members {
+  margin: 0;
+}
+.badge {
+  background: var(--bc-surface-subtle);
+  color: var(--bc-text-secondary);
+  padding: 4px 8px;
+  border-radius: 4px;
+  justify-self: start;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge[data-active="true"] {
+  background: var(--bc-feedback-success-bg);
+  color: var(--bc-feedback-success-text);
+}
 @media (max-width: 720px) {
+  .heading {
+    display: grid;
+  }
+  .heading h1 {
+    font-size: 22px;
+  }
+  .heading button {
+    width: 100%;
+  }
+  .columns {
+    display: none;
+  }
+  .page .members li {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .page .members li b {
+    grid-area: 1/1;
+  }
+  .badge {
+    grid-area: 1/2;
+  }
+  .page .members li button {
+    justify-self: start;
+  }
+  .page .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .filters > :first-child {
+    grid-column: 1/-1;
+  }
+
   .page {
     grid-template-columns: minmax(0, 1fr);
   }

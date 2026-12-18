@@ -6,6 +6,11 @@
         "type": "string",
         "format": "uuid",
         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "page": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 21474836
       }
     },
     "required": ["tenantId"],
@@ -14,6 +19,13 @@
   "directoryResponse": {
     "type": "object",
     "properties": {
+      "nextPage": {
+        "nullable": true,
+        "type": "integer",
+        "minimum": 0,
+        "exclusiveMinimum": true,
+        "maximum": 9007199254740991
+      },
       "members": {
         "type": "array",
         "items": {
@@ -91,121 +103,167 @@
               "maxItems": 64,
               "type": "array",
               "items": {
-                "type": "object",
-                "properties": {
-                  "action": {
-                    "type": "string",
-                    "enum": [
-                      "manageOrganization",
-                      "approveStructure",
-                      "planWork",
-                      "assignCrews",
-                      "submitWork",
-                      "acceptWork",
-                      "manageDefects",
-                      "resubmitWork",
-                      "additionalVolume",
-                      "createWarehouse",
-                      "materialCatalog",
-                      "individualNorms",
-                      "materialRequest",
-                      "approveDemand",
-                      "approveException",
-                      "warehouseIssue",
-                      "confirmReceipt",
-                      "allocateCrew",
-                      "reportUsage",
-                      "confirmUsage",
-                      "reviewVariance",
-                      "transfer",
-                      "crossProject",
-                      "reassignReservation",
-                      "reportLoss",
-                      "quarantine",
-                      "adjustDiscrepancy",
-                      "writeOffOwnLoss",
-                      "registerEquipment",
-                      "extendReturn",
-                      "checkFitness",
-                      "startInventory",
-                      "confirmInventory",
-                      "closeProject",
-                      "auditExport",
-                      "deletePosted",
-                      "finance"
-                    ]
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "subject": {
+                        "type": "string",
+                        "enum": ["scope"]
+                      },
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "approveStructure",
+                          "planWork",
+                          "acceptWork",
+                          "manageDefects",
+                          "checkFitness",
+                          "startInventory"
+                        ]
+                      },
+                      "effect": {
+                        "type": "string",
+                        "enum": ["allow", "deny"]
+                      },
+                      "from": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "until": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      }
+                    },
+                    "required": [
+                      "subject",
+                      "action",
+                      "effect",
+                      "from",
+                      "until"
+                    ],
+                    "additionalProperties": false
                   },
-                  "effect": {
-                    "type": "string",
-                    "enum": ["allow", "deny"]
-                  },
-                  "material": {
-                    "type": "string",
-                    "format": "uuid",
-                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                  },
-                  "subject": {
-                    "type": "string",
-                    "enum": ["material", "category"]
-                  },
-                  "basis": {
-                    "type": "string",
-                    "format": "uuid",
-                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                  },
-                  "unit": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
-                  },
-                  "absolute": {
-                    "type": "string",
-                    "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
-                  },
-                  "percent": {
-                    "type": "string",
-                    "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
-                  },
-                  "from": {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                  },
-                  "until": {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                  },
-                  "periodStart": {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                  },
-                  "periodEnd": {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                  },
-                  "crossProject": {
-                    "type": "boolean"
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "manageOrganization",
+                          "approveStructure",
+                          "planWork",
+                          "assignCrews",
+                          "submitWork",
+                          "acceptWork",
+                          "manageDefects",
+                          "resubmitWork",
+                          "additionalVolume",
+                          "createWarehouse",
+                          "materialCatalog",
+                          "individualNorms",
+                          "materialRequest",
+                          "approveDemand",
+                          "approveException",
+                          "warehouseIssue",
+                          "confirmReceipt",
+                          "allocateCrew",
+                          "reportUsage",
+                          "confirmUsage",
+                          "reviewVariance",
+                          "transfer",
+                          "crossProject",
+                          "reassignReservation",
+                          "reportLoss",
+                          "quarantine",
+                          "adjustDiscrepancy",
+                          "writeOffOwnLoss",
+                          "registerEquipment",
+                          "extendReturn",
+                          "checkFitness",
+                          "startInventory",
+                          "confirmInventory",
+                          "closeProject",
+                          "auditExport",
+                          "deletePosted",
+                          "finance"
+                        ]
+                      },
+                      "effect": {
+                        "type": "string",
+                        "enum": ["allow", "deny"]
+                      },
+                      "material": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "subject": {
+                        "type": "string",
+                        "enum": ["material", "category"]
+                      },
+                      "basis": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "absolute": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
+                      },
+                      "percent": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
+                      },
+                      "from": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "until": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "periodStart": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "periodEnd": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "crossProject": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "effect",
+                      "material",
+                      "subject",
+                      "basis",
+                      "unit",
+                      "absolute",
+                      "percent",
+                      "from",
+                      "until",
+                      "periodStart",
+                      "periodEnd",
+                      "crossProject"
+                    ],
+                    "additionalProperties": false
                   }
-                },
-                "required": [
-                  "action",
-                  "effect",
-                  "material",
-                  "subject",
-                  "basis",
-                  "unit",
-                  "absolute",
-                  "percent",
-                  "from",
-                  "until",
-                  "periodStart",
-                  "periodEnd",
-                  "crossProject"
-                ],
-                "additionalProperties": false
+                ]
               }
             },
             "version": {
@@ -266,121 +324,167 @@
             "policies": {
               "type": "array",
               "items": {
-                "type": "object",
-                "properties": {
-                  "action": {
-                    "type": "string",
-                    "enum": [
-                      "manageOrganization",
-                      "approveStructure",
-                      "planWork",
-                      "assignCrews",
-                      "submitWork",
-                      "acceptWork",
-                      "manageDefects",
-                      "resubmitWork",
-                      "additionalVolume",
-                      "createWarehouse",
-                      "materialCatalog",
-                      "individualNorms",
-                      "materialRequest",
-                      "approveDemand",
-                      "approveException",
-                      "warehouseIssue",
-                      "confirmReceipt",
-                      "allocateCrew",
-                      "reportUsage",
-                      "confirmUsage",
-                      "reviewVariance",
-                      "transfer",
-                      "crossProject",
-                      "reassignReservation",
-                      "reportLoss",
-                      "quarantine",
-                      "adjustDiscrepancy",
-                      "writeOffOwnLoss",
-                      "registerEquipment",
-                      "extendReturn",
-                      "checkFitness",
-                      "startInventory",
-                      "confirmInventory",
-                      "closeProject",
-                      "auditExport",
-                      "deletePosted",
-                      "finance"
-                    ]
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "subject": {
+                        "type": "string",
+                        "enum": ["scope"]
+                      },
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "approveStructure",
+                          "planWork",
+                          "acceptWork",
+                          "manageDefects",
+                          "checkFitness",
+                          "startInventory"
+                        ]
+                      },
+                      "effect": {
+                        "type": "string",
+                        "enum": ["allow", "deny"]
+                      },
+                      "from": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "until": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      }
+                    },
+                    "required": [
+                      "subject",
+                      "action",
+                      "effect",
+                      "from",
+                      "until"
+                    ],
+                    "additionalProperties": false
                   },
-                  "effect": {
-                    "type": "string",
-                    "enum": ["allow", "deny"]
-                  },
-                  "material": {
-                    "type": "string",
-                    "format": "uuid",
-                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                  },
-                  "subject": {
-                    "type": "string",
-                    "enum": ["material", "category"]
-                  },
-                  "basis": {
-                    "type": "string",
-                    "format": "uuid",
-                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                  },
-                  "unit": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
-                  },
-                  "absolute": {
-                    "type": "string",
-                    "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
-                  },
-                  "percent": {
-                    "type": "string",
-                    "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
-                  },
-                  "from": {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                  },
-                  "until": {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                  },
-                  "periodStart": {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                  },
-                  "periodEnd": {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                  },
-                  "crossProject": {
-                    "type": "boolean"
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "manageOrganization",
+                          "approveStructure",
+                          "planWork",
+                          "assignCrews",
+                          "submitWork",
+                          "acceptWork",
+                          "manageDefects",
+                          "resubmitWork",
+                          "additionalVolume",
+                          "createWarehouse",
+                          "materialCatalog",
+                          "individualNorms",
+                          "materialRequest",
+                          "approveDemand",
+                          "approveException",
+                          "warehouseIssue",
+                          "confirmReceipt",
+                          "allocateCrew",
+                          "reportUsage",
+                          "confirmUsage",
+                          "reviewVariance",
+                          "transfer",
+                          "crossProject",
+                          "reassignReservation",
+                          "reportLoss",
+                          "quarantine",
+                          "adjustDiscrepancy",
+                          "writeOffOwnLoss",
+                          "registerEquipment",
+                          "extendReturn",
+                          "checkFitness",
+                          "startInventory",
+                          "confirmInventory",
+                          "closeProject",
+                          "auditExport",
+                          "deletePosted",
+                          "finance"
+                        ]
+                      },
+                      "effect": {
+                        "type": "string",
+                        "enum": ["allow", "deny"]
+                      },
+                      "material": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "subject": {
+                        "type": "string",
+                        "enum": ["material", "category"]
+                      },
+                      "basis": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "unit": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "absolute": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
+                      },
+                      "percent": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
+                      },
+                      "from": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "until": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "periodStart": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "periodEnd": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "crossProject": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "effect",
+                      "material",
+                      "subject",
+                      "basis",
+                      "unit",
+                      "absolute",
+                      "percent",
+                      "from",
+                      "until",
+                      "periodStart",
+                      "periodEnd",
+                      "crossProject"
+                    ],
+                    "additionalProperties": false
                   }
-                },
-                "required": [
-                  "action",
-                  "effect",
-                  "material",
-                  "subject",
-                  "basis",
-                  "unit",
-                  "absolute",
-                  "percent",
-                  "from",
-                  "until",
-                  "periodStart",
-                  "periodEnd",
-                  "crossProject"
-                ],
-                "additionalProperties": false
+                ]
               }
             },
             "at": {
@@ -403,7 +507,7 @@
         }
       }
     },
-    "required": ["members", "resources", "assignments", "history"],
+    "required": ["nextPage", "members", "resources", "assignments", "history"],
     "additionalProperties": false
   },
   "scopeRequest": {
@@ -495,121 +599,161 @@
         "maxItems": 64,
         "type": "array",
         "items": {
-          "type": "object",
-          "properties": {
-            "action": {
-              "type": "string",
-              "enum": [
-                "manageOrganization",
-                "approveStructure",
-                "planWork",
-                "assignCrews",
-                "submitWork",
-                "acceptWork",
-                "manageDefects",
-                "resubmitWork",
-                "additionalVolume",
-                "createWarehouse",
-                "materialCatalog",
-                "individualNorms",
-                "materialRequest",
-                "approveDemand",
-                "approveException",
-                "warehouseIssue",
-                "confirmReceipt",
-                "allocateCrew",
-                "reportUsage",
-                "confirmUsage",
-                "reviewVariance",
-                "transfer",
-                "crossProject",
-                "reassignReservation",
-                "reportLoss",
-                "quarantine",
-                "adjustDiscrepancy",
-                "writeOffOwnLoss",
-                "registerEquipment",
-                "extendReturn",
-                "checkFitness",
-                "startInventory",
-                "confirmInventory",
-                "closeProject",
-                "auditExport",
-                "deletePosted",
-                "finance"
-              ]
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "subject": {
+                  "type": "string",
+                  "enum": ["scope"]
+                },
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "approveStructure",
+                    "planWork",
+                    "acceptWork",
+                    "manageDefects",
+                    "checkFitness",
+                    "startInventory"
+                  ]
+                },
+                "effect": {
+                  "type": "string",
+                  "enum": ["allow", "deny"]
+                },
+                "from": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "until": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": ["subject", "action", "effect", "from", "until"],
+              "additionalProperties": false
             },
-            "effect": {
-              "type": "string",
-              "enum": ["allow", "deny"]
-            },
-            "material": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            },
-            "subject": {
-              "type": "string",
-              "enum": ["material", "category"]
-            },
-            "basis": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            },
-            "unit": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "absolute": {
-              "type": "string",
-              "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
-            },
-            "percent": {
-              "type": "string",
-              "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
-            },
-            "from": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-            },
-            "until": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-            },
-            "periodStart": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-            },
-            "periodEnd": {
-              "type": "string",
-              "format": "date-time",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-            },
-            "crossProject": {
-              "type": "boolean"
+            {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "manageOrganization",
+                    "approveStructure",
+                    "planWork",
+                    "assignCrews",
+                    "submitWork",
+                    "acceptWork",
+                    "manageDefects",
+                    "resubmitWork",
+                    "additionalVolume",
+                    "createWarehouse",
+                    "materialCatalog",
+                    "individualNorms",
+                    "materialRequest",
+                    "approveDemand",
+                    "approveException",
+                    "warehouseIssue",
+                    "confirmReceipt",
+                    "allocateCrew",
+                    "reportUsage",
+                    "confirmUsage",
+                    "reviewVariance",
+                    "transfer",
+                    "crossProject",
+                    "reassignReservation",
+                    "reportLoss",
+                    "quarantine",
+                    "adjustDiscrepancy",
+                    "writeOffOwnLoss",
+                    "registerEquipment",
+                    "extendReturn",
+                    "checkFitness",
+                    "startInventory",
+                    "confirmInventory",
+                    "closeProject",
+                    "auditExport",
+                    "deletePosted",
+                    "finance"
+                  ]
+                },
+                "effect": {
+                  "type": "string",
+                  "enum": ["allow", "deny"]
+                },
+                "material": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "subject": {
+                  "type": "string",
+                  "enum": ["material", "category"]
+                },
+                "basis": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "absolute": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
+                },
+                "percent": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
+                },
+                "from": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "until": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "periodStart": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "periodEnd": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "crossProject": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "action",
+                "effect",
+                "material",
+                "subject",
+                "basis",
+                "unit",
+                "absolute",
+                "percent",
+                "from",
+                "until",
+                "periodStart",
+                "periodEnd",
+                "crossProject"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "action",
-            "effect",
-            "material",
-            "subject",
-            "basis",
-            "unit",
-            "absolute",
-            "percent",
-            "from",
-            "until",
-            "periodStart",
-            "periodEnd",
-            "crossProject"
-          ],
-          "additionalProperties": false
+          ]
         }
       },
       "tenantId": {

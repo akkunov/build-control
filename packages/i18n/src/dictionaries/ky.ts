@@ -2,6 +2,15 @@ import type { Catalog } from "../catalog.ts";
 
 export const catalog = {
   access: {
+    grantTitle: "Ыйгарым укук берүү",
+    protection: "Уруксаттарды коргоо",
+    explanation:
+      "Дайындоо тандалган уюмда күчүндө болот. Уруксат кайтарылса, сервер кийинки сурамда аны кайра текшерет.",
+    employee: "Кызматкер",
+    reset: "Тазалоо",
+    found: "Табылды",
+    organizationWide: "Бүт уюм",
+    scopePolicy: "Мөөнөттүү ыйгарым укук",
     noResources:
       "Объект, бригада же кампа катталгандан кийин бул ролдун аймактары көрүнөт.",
     brand: "BUILD CONTROL",

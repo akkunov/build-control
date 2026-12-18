@@ -50,6 +50,7 @@
     "format:check": "prettier --check .",
     "db:generate": "pnpm --filter @build-control/api db:generate",
     "db:migrate:deploy": "pnpm --filter @build-control/api db:migrate:deploy",
+    "test:access:e2e": "node scripts/integration.mjs --access-browser",
     "test:integration": "node scripts/integration.mjs",
     "test:smoke": "node scripts/smoke.mjs",
     "qa:auth": "pnpm db:generate && pnpm --filter @build-control/api build && pnpm --filter @build-control/web build && node scripts/integration.mjs --auth-manual",

@@ -27,6 +27,7 @@ export function DirectoryPanel({ labels: l }: { labels: AccessLabels }) {
     [tenant, setTenant] = useState("");
   const [tab, setTab] = useState<"users" | "rights" | "history">("users"),
     [member, setMember] = useState<Directory["members"][number] | null>(null);
+  const [choosing, setChoosing] = useState(false);
   const [status, setStatus] = useState<
     | "loading"
     | "error"
@@ -69,6 +70,22 @@ export function DirectoryPanel({ labels: l }: { labels: AccessLabels }) {
         return;
       }
       const directory = directoryResponse.parse(await res.json());
+      while (directory.nextPage !== null) {
+        const next = await request("access/directory", controller.signal, {
+          tenantId: id,
+          page: directory.nextPage,
+        });
+        if (!next.ok) {
+          setStatus(next.status === 401 ? "forbidden" : "error");
+          return;
+        }
+        const page = directoryResponse.parse(await next.json());
+        directory.members.push(...page.members);
+        directory.assignments.push(...page.assignments);
+        directory.resources.push(...page.resources);
+        directory.history.push(...page.history);
+        directory.nextPage = page.nextPage;
+      }
       if (controller.signal.aborted) return;
       selected.current = id;
       setTenants(list);
@@ -211,7 +228,47 @@ export function DirectoryPanel({ labels: l }: { labels: AccessLabels }) {
           <small>
             {l.settings} / {l.screen}
           </small>
-          <h1>{l.title}</h1>
+          <div className={styles.heading}>
+            <h1>{l.title}</h1>
+            {data && (
+              <Button
+                onClick={() => {
+                  setTab("users");
+                  setMember(null);
+                  setChoosing(true);
+                }}
+              >
+                {l.grantTitle}
+              </Button>
+            )}
+          </div>
+          {data && choosing && (
+            <label>
+              {l.employee}
+              <select
+                aria-label={l.employee}
+                value=""
+                onChange={(e) => {
+                  const target = data.members.find(
+                    (m) => m.active && m.id + m.role === e.target.value,
+                  );
+                  if (target) {
+                    setMember(target);
+                    setChoosing(false);
+                  }
+                }}
+              >
+                <option value="">—</option>
+                {data.members
+                  .filter((m) => m.active)
+                  .map((m) => (
+                    <option key={m.id + m.role} value={m.id + m.role}>
+                      {m.label} · {l[m.role]}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
           {tenants.length > 1 && (
             <label>
               {l.tenant}
@@ -276,6 +333,10 @@ export function DirectoryPanel({ labels: l }: { labels: AccessLabels }) {
                       </div>
                     ))}
                   </div>
+                  <details className={styles.notice}>
+                    <summary>{l.protection}</summary>
+                    <p>{l.explanation}</p>
+                  </details>
                   <div className={styles.card}>
                     {member ? (
                       <Editor
@@ -320,32 +381,58 @@ export function DirectoryPanel({ labels: l }: { labels: AccessLabels }) {
                             </select>
                           </label>
                         </div>
+                        <div className={styles.result}>
+                          <small>
+                            {l.found}: {members?.length ?? 0}
+                          </small>
+                          <Button
+                            variant="secondary"
+                            onClick={() => {
+                              setSearch("");
+                              setFilter("");
+                              setMemberStatus("");
+                            }}
+                          >
+                            {l.reset}
+                          </Button>
+                        </div>
+                        <div className={styles.columns} aria-hidden="true">
+                          <span>{l.employee}</span>
+                          <span>{l.role}</span>
+                          <span>{l.scope}</span>
+                          <span>{l.status}</span>
+                        </div>
                         {members?.length ? (
-                          <ul>
+                          <ul className={styles.members}>
                             {members.map((m) => (
                               <li key={m.id + m.role}>
                                 <b>{m.label}</b>
+                                <span>{l[m.role]}</span>
                                 <span>
-                                  {l[m.role]} ·{" "}
-                                  {m.active ? l.active : l.blocked}
+                                  {m.role === "DIR"
+                                    ? l.organizationWide
+                                    : data.assignments
+                                        .filter(
+                                          (a) =>
+                                            a.active &&
+                                            a.membershipId === m.id &&
+                                            a.role === m.role,
+                                        )
+                                        .map(
+                                          (a) =>
+                                            data.resources.find(
+                                              (r) =>
+                                                r.id === a.resourceId &&
+                                                r.kind === a.kind,
+                                            )?.label,
+                                        )
+                                        .join(", ")}
                                 </span>
-                                <span>
-                                  {data.assignments
-                                    .filter(
-                                      (a) =>
-                                        a.active &&
-                                        a.membershipId === m.id &&
-                                        a.role === m.role,
-                                    )
-                                    .map(
-                                      (a) =>
-                                        data.resources.find(
-                                          (r) =>
-                                            r.id === a.resourceId &&
-                                            r.kind === a.kind,
-                                        )?.label,
-                                    )
-                                    .join(", ")}
+                                <span
+                                  className={styles.badge}
+                                  data-active={m.active}
+                                >
+                                  {m.active ? l.active : l.blocked}
                                 </span>
                                 <Button
                                   variant="secondary"
@@ -415,8 +502,13 @@ export function DirectoryPanel({ labels: l }: { labels: AccessLabels }) {
                               <summary>{l.policyTitle}</summary>
                               {h.policies.map((p, index) => (
                                 <p key={index}>
-                                  {l[p.action]} · {l[p.effect]} · {p.absolute}{" "}
-                                  {p.unit} · {p.percent}% · {p.from} — {p.until}
+                                  {l[p.action]} · {l[p.effect]} ·{" "}
+                                  {p.subject !== "scope" && (
+                                    <>
+                                      {p.absolute} {p.unit} · {p.percent}%
+                                    </>
+                                  )}{" "}
+                                  · {p.from} — {p.until}
                                 </p>
                               ))}
                             </details>

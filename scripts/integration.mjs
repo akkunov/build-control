@@ -14,9 +14,12 @@ import { freeLoopbackPort, run, runPnpm, startServer } from "./process.mjs";
 const manualQa =
   process.argv.includes("--auth-manual") ||
   process.argv.includes("--auth-manual-smoke");
-const browserQa = process.argv.includes("--auth-browser") || manualQa;
+const accessOnly = process.argv.includes("--access-browser");
+const browserQa =
+  process.argv.includes("--auth-browser") || manualQa || accessOnly;
 const browserPassword = browserQa ? randomBytes(24).toString("hex") : undefined;
-const adminPassword = browserQa ? randomBytes(24).toString("hex") : undefined;
+const adminPassword =
+  browserQa && !accessOnly ? randomBytes(24).toString("hex") : undefined;
 const suffix = randomBytes(8).toString("hex");
 const database = `foundation_test_${suffix}`;
 const migrationPassword = randomBytes(24).toString("hex");
@@ -164,9 +167,16 @@ try {
   if (adminPassword) testEnv.FOUNDATION_TEST_ADMIN_PASSWORD = adminPassword;
   if (browserPassword)
     testEnv.FOUNDATION_TEST_BROWSER_PASSWORD = browserPassword;
-  await runPnpm(["--filter", "@build-control/api", "test:db"], {
-    env: testEnv,
-  });
+  await runPnpm(
+    [
+      "--filter",
+      "@build-control/api",
+      accessOnly ? "test:access:db" : "test:db",
+    ],
+    {
+      env: testEnv,
+    },
+  );
 
   if (manualQa) {
     const { runManualAuthQa } = await import("./auth-manual.mjs");
@@ -273,6 +283,7 @@ try {
         pin: proxy.pin,
         cert: proxy.cert,
         password: browserPassword,
+        accessOnly,
       });
     }
     await stopDatabase();

@@ -118,7 +118,16 @@ export async function exerciseAccess(
     commandKey: randomUUID(),
     reason: "QA",
     active: true,
-    policies: [policy],
+    policies: [
+      policy,
+      {
+        subject: "scope",
+        action: "approveStructure",
+        effect: "allow",
+        from: start,
+        until: end,
+      },
+    ],
   };
   const v = await changeAssignment(auth, director, cmd);
   assert.deepEqual(await changeAssignment(auth, director, cmd), v);
@@ -159,6 +168,17 @@ export async function exerciseAccess(
     quantity: "6.000001",
     crossProject: false,
   };
+  assert.deepEqual(
+    await auth.$transaction((tx) =>
+      authorize(tx, eng, "approveStructure", "execute", {
+        tenantId,
+        scopes: facts.scopes,
+        conditions: new Set(),
+        explicitlyDenied: false,
+      }),
+    ),
+    [v],
+  );
   const ids = [randomUUID(), randomUUID()] as const;
   const run = (operation: string) =>
     auth.$transaction((tx) =>
@@ -185,7 +205,7 @@ export async function exerciseAccess(
         "approveDemand",
         "execute",
         { ...facts, review: { kind: "shortage", originatorId: eng.actorId } },
-        demand,
+        { ...demand, quantity: "1" },
       ),
     ),
     { status: 403 },
@@ -239,5 +259,81 @@ export async function exerciseAccess(
     { status: 404 },
   );
   assert.equal((await directory(auth, director, tenantId)).history.length, 3);
+  for (const [actor, role, kind] of [
+    [brg, "BRG", "crew"],
+    [wh, "WH", "warehouse"],
+  ] as const) {
+    const resource = await owner.accessResource.create({
+      data: { tenantId, kind, id: randomUUID(), label: "QA " + kind },
+    });
+    const grant = {
+      ...cmd,
+      membershipId: actor.membershipId,
+      role,
+      kind,
+      resourceId: resource.id,
+      commandKey: randomUUID(),
+      policies: [],
+    };
+    const competing = await Promise.allSettled([
+      changeAssignment(auth, director, grant),
+      changeAssignment(auth, director, { ...grant, commandKey: randomUUID() }),
+    ]);
+    assert.equal(competing.filter((r) => r.status === "fulfilled").length, 1);
+    assert.equal(
+      competing.filter(
+        (r) => r.status === "rejected" && r.reason.code === "VERSION_CONFLICT",
+      ).length,
+      1,
+    );
+    assert.deepEqual(
+      (await scopedResources(auth, actor, tenantId, kind)).resources.map(
+        (r) => r.id,
+      ),
+      [resource.id],
+    );
+    const v = (await directory(auth, director, tenantId)).assignments.find(
+      (a) => a.resourceId === resource.id,
+    )!;
+    await changeAssignment(auth, director, {
+      ...grant,
+      commandKey: randomUUID(),
+      expectedVersion: v.version,
+      generation: v.generation,
+      active: false,
+    });
+    await assert.rejects(
+      scopedResources(auth, actor, tenantId, kind, resource.id),
+      { status: 404 },
+    );
+  }
+  if (!password) {
+    await owner.accessResource.createMany({
+      data: Array.from({ length: 51 }, (_, i) => ({
+        tenantId,
+        kind: "project",
+        id: randomUUID(),
+        label: "Page " + i,
+      })),
+    });
+    const page1 = await scopedResources(auth, director, tenantId, "project");
+    assert.equal(page1.resources.length, 50);
+    assert.ok(page1.next);
+    const page2 = await scopedResources(
+      auth,
+      director,
+      tenantId,
+      "project",
+      undefined,
+      page1.next,
+    );
+    assert.equal(page2.next, null);
+    assert.equal(
+      new Set([...page1.resources, ...page2.resources].map((r) => r.id)).size,
+      53,
+    );
+    assert.equal((await directory(auth, director, tenantId)).nextPage, 1);
+    assert.equal((await directory(auth, director, tenantId, 1)).nextPage, null);
+  }
   await assert.rejects(auth.accessEvent.deleteMany({ where: { tenantId } }));
 }
