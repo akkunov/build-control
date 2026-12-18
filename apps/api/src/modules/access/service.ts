@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
 import { applicable, withinLimits, type Demand } from "./delegation.js";
 import { tryIdentityLock } from "../../auth/identity-lock.js";
 import {
+  revision,
   decimal,
   accessPolicy,
   type Assignment,
@@ -17,14 +18,13 @@ import {
 } from "./matrix.js";
 import { z } from "zod";
 
-export class AccessError extends Error {
-  constructor(
-    readonly status: 401 | 403 | 404 | 409 | 422,
-    readonly code: string,
-  ) {
-    super(code);
-  }
-}
+import { randomUUID } from "node:crypto";
+import {
+  executeCommand,
+  checkVersion,
+  CommandError as AccessError,
+} from "../../common/command.js";
+export { AccessError };
 export type Identity = { actorId: string; sessionId: string };
 type Tx = Prisma.TransactionClient;
 const policyList = z.array(accessPolicy);
@@ -146,64 +146,68 @@ export async function changeAssignment(
   db: PrismaClient,
   id: Identity,
   data: Assignment,
+  correlationId: string = randomUUID(),
 ) {
-  return db.$transaction(async (tx) => {
-    await director(tx, id, data.tenantId);
-    // Recheck after locking because IAM may change while waiting for another writer.
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${data.tenantId},67812))`;
-    const membership = await tx.membership.findFirst({
-      where: { tenantId: data.tenantId, id: data.membershipId },
-      select: { userId: true },
-    });
-    await lockActors(
-      tx,
-      membership ? [id.actorId, membership.userId] : [id.actorId],
-    );
-    await director(tx, id, data.tenantId);
-    const target = await tx.membershipRole.findFirst({
-      where: {
-        tenantId: data.tenantId,
-        membershipId: data.membershipId,
-        role: data.role,
-        membership: { isActive: true, user: { isActive: true } },
-      },
-    });
-    const resource = await tx.$queryRaw<
-      { id: string }[]
-    >`SELECT id FROM access_resource WHERE tenant_id=${data.tenantId}::uuid AND kind=${data.kind} AND id=${data.resourceId}::uuid`;
-    if (!target || !resource.length)
-      throw new AccessError(404, "TARGET_UNAVAILABLE");
-    const payload = JSON.stringify(data);
-    const previous = await tx.$queryRaw<
-      { same: boolean; version: number; generation: string }[]
-    >`SELECT payload=${payload}::jsonb AS same,version,generation FROM access_event WHERE tenant_id=${data.tenantId}::uuid AND actor_id=${id.actorId}::uuid AND command_key=${data.commandKey}::uuid`;
-    if (previous[0]) {
-      if (!previous[0].same) throw new AccessError(409, "KEY_CONFLICT");
-      return {
-        version: previous[0].version,
-        generation: previous[0].generation,
-      };
-    }
-    const selector = Prisma.sql`tenant_id=${data.tenantId}::uuid AND membership_id=${data.membershipId}::uuid AND role=${data.role}::"IamRole" AND kind=${data.kind} AND resource_id=${data.resourceId}::uuid`;
-    const current = await tx.$queryRaw<
-      { version: number; generation: string }[]
-    >`SELECT version,generation FROM access_assignment WHERE ${selector} FOR UPDATE`;
-    if (
-      (current[0]?.version ?? 0) !== data.expectedVersion ||
-      (current[0]?.generation ?? null) !== data.generation
-    )
-      throw new AccessError(409, "VERSION_CONFLICT");
-    if (!data.active && !current.length)
-      throw new AccessError(404, "TARGET_UNAVAILABLE");
-    const [next] = await tx.$queryRaw<
-      { version: number; generation: string }[]
-    >`INSERT INTO access_assignment(tenant_id,membership_id,role,kind,resource_id,active,version,policies)
+  return executeCommand(db, {
+    ...data,
+    actorId: id.actorId,
+    scopeId: data.resourceId,
+    operation: "access.assignment",
+    correlationId,
+    payload: data,
+    parseResult: (value) => revision.parse(value),
+    authorize: async (tx) => {
+      await director(tx, id, data.tenantId);
+      // Recheck after locking because IAM may change while waiting for another writer.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${data.tenantId},67812))`;
+      const membership = await tx.membership.findFirst({
+        where: { tenantId: data.tenantId, id: data.membershipId },
+        select: { userId: true },
+      });
+      await lockActors(
+        tx,
+        membership ? [id.actorId, membership.userId] : [id.actorId],
+      );
+      await director(tx, id, data.tenantId);
+      const target = await tx.membershipRole.findFirst({
+        where: {
+          tenantId: data.tenantId,
+          membershipId: data.membershipId,
+          role: data.role,
+          membership: { isActive: true, user: { isActive: true } },
+        },
+      });
+      const resource = await tx.$queryRaw<
+        { id: string }[]
+      >`SELECT id FROM access_resource WHERE tenant_id=${data.tenantId}::uuid AND kind=${data.kind} AND id=${data.resourceId}::uuid`;
+      if (!target || !resource.length)
+        throw new AccessError(404, "TARGET_UNAVAILABLE");
+      return "DIR";
+    },
+    apply: async (tx) => {
+      const payload = JSON.stringify(data);
+      const selector = Prisma.sql`tenant_id=${data.tenantId}::uuid AND membership_id=${data.membershipId}::uuid AND role=${data.role}::"IamRole" AND kind=${data.kind} AND resource_id=${data.resourceId}::uuid`;
+      const current = await tx.$queryRaw<
+        { version: number; generation: string }[]
+      >`SELECT version,generation FROM access_assignment WHERE ${selector} FOR UPDATE`;
+      checkVersion(current[0]?.version ?? 0, data.expectedVersion);
+      if ((current[0]?.generation ?? null) !== data.generation)
+        throw new AccessError(409, "VERSION_CONFLICT");
+      if (!data.active && !current.length)
+        throw new AccessError(404, "TARGET_UNAVAILABLE");
+      const [next] = await tx.$queryRaw<
+        { version: number; generation: string }[]
+      >`INSERT INTO access_assignment(tenant_id,membership_id,role,kind,resource_id,active,version,policies)
       VALUES(${data.tenantId}::uuid,${data.membershipId}::uuid,${data.role}::"IamRole",${data.kind},${data.resourceId}::uuid,${data.active},1,${JSON.stringify(data.policies)}::jsonb)
       ON CONFLICT(tenant_id,membership_id,role,kind,resource_id) DO UPDATE SET active=EXCLUDED.active,version=access_assignment.version+1,policies=EXCLUDED.policies RETURNING version,generation`;
-    if (!next) throw new Error("Missing assignment version");
-    await tx.$executeRaw`INSERT INTO access_event(tenant_id,actor_id,command_key,membership_id,role,kind,resource_id,generation,version,payload) VALUES
-      (${data.tenantId}::uuid,${id.actorId}::uuid,${data.commandKey}::uuid,${data.membershipId}::uuid,${data.role}::"IamRole",${data.kind},${data.resourceId}::uuid,${next.generation}::uuid,${next.version},${payload}::jsonb)`;
-    return next;
+      if (!next) throw new Error("Missing assignment version");
+      const [fact] = await tx.$queryRaw<
+        { id: string }[]
+      >`INSERT INTO access_event(tenant_id,actor_id,command_key,membership_id,role,kind,resource_id,generation,version,payload) VALUES
+      (${data.tenantId}::uuid,${id.actorId}::uuid,${data.commandKey}::uuid,${data.membershipId}::uuid,${data.role}::"IamRole",${data.kind},${data.resourceId}::uuid,${next.generation}::uuid,${next.version},${payload}::jsonb) RETURNING id`;
+      if (!fact) throw new Error("Missing assignment fact");
+      return { factId: fact.id, result: next };
+    },
   });
 }
 

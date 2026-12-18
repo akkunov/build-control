@@ -76,6 +76,7 @@ model Membership {
   user         User             @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   roles        MembershipRole[]
   accessCommands AccessEvent[] @relation("AccessActor")
+  commandAudit CommandAudit[]
   accessChanges AccessEvent[] @relation("AccessTarget")
   accessCommitments AccessCommitment[]
 
@@ -297,4 +298,36 @@ model AuthAdminEvent {
   @@index([actorId, occurredAt])
   @@index([targetId, occurredAt])
   @@map("auth_admin_event")
+}
+
+model CommandAudit {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId String @map("tenant_id") @db.Uuid
+  actorId String @map("actor_id") @db.Uuid
+  actorRole IamRole @map("actor_role")
+  operation String
+  commandKey String @map("command_key") @db.Uuid
+  requestHash Bytes @map("request_hash")
+  scopeId String @map("scope_id") @db.Uuid
+  factId String @map("fact_id") @db.Uuid
+  version Int
+  result Json @db.JsonB
+  correlationId String? @map("correlation_id") @db.Uuid
+  occurredAt DateTime @default(dbgenerated("clock_timestamp()")) @map("occurred_at") @db.Timestamptz(6)
+  actor Membership @relation(fields:[tenantId,actorId],references:[tenantId,userId],onDelete:NoAction,onUpdate:NoAction)
+  delivery CommandOutbox?
+
+  @@unique([tenantId,actorId,operation,commandKey])
+  @@map("command_audit")
+}
+
+model CommandOutbox {
+  eventId String @id @map("event_id") @db.Uuid
+  availableAt DateTime @default(dbgenerated("clock_timestamp()")) @map("available_at") @db.Timestamptz(6)
+  leaseToken String? @map("lease_token") @db.Uuid
+  deliveredAt DateTime? @map("delivered_at") @db.Timestamptz(6)
+  attempts Int @default(0)
+  audit CommandAudit @relation(fields:[eventId],references:[id],onDelete:NoAction,onUpdate:NoAction)
+
+  @@map("command_outbox")
 }

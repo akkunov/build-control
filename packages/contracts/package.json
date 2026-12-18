@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./access-client": "./src/access-client.ts",
     "./access": "./src/access.ts"
   },
   "dependencies": {

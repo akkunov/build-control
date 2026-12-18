@@ -5,6 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { hashPassword } from "better-auth/crypto";
 import { z } from "zod";
 import { createAuthHttp } from "../src/auth/auth-http.js";
+import { verifyCommandUpgrade } from "./command-upgrade.integration.js";
 import { exerciseAccess } from "./access.integration.js";
 import { createLoginLimiter } from "../src/auth/login-limit.js";
 import {
@@ -99,8 +100,13 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       finished: true,
     },
     { migration_name: "20261218000000_rbac_scope", finished: true },
+    { migration_name: "20261218010000_command_infrastructure", finished: true },
   ]);
 
+  await verifyCommandUpgrade(testUrl("MIGRATION_DATABASE_URL"));
+  t.diagnostic(
+    "DEV-04.4: populated upgrade retained receipt and fact without scheduling delivery",
+  );
   t.diagnostic("stage: interactive transaction rollback");
   const id = randomUUID();
   const abort = new Error("Rollback sentinel");
@@ -1208,7 +1214,15 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
 
   // Optional fixture for the disposable HTTPS browser gate only.
   const browserPassword = process.env.FOUNDATION_TEST_BROWSER_PASSWORD;
-  await exerciseAccess(owner.prisma, authDatabase.prisma, browserPassword);
+  await exerciseAccess(
+    owner.prisma,
+    authDatabase.prisma,
+    browserPassword,
+    runtime.prisma,
+  );
+  t.diagnostic(
+    "AT-44 concurrent replay, conflict, access revocation and rollback; AT-47 committed fact and idempotent redelivery",
+  );
   t.diagnostic(
     "RBAC tenant, scope, four roles, race, retry, rollback, version and revocation PASS",
   );
