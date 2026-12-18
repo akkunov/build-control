@@ -1,5 +1,7 @@
+import { samplePdf } from "./attachment-fixture.js";
 import assert from "node:assert/strict";
-import { randomBytes, randomUUID } from "node:crypto";
+import { resolveAttachmentParent } from "../src/modules/attachments/parent.js";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { hashPassword } from "better-auth/crypto";
@@ -101,6 +103,11 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     },
     { migration_name: "20261218000000_rbac_scope", finished: true },
     { migration_name: "20261218010000_command_infrastructure", finished: true },
+    { migration_name: "20261218020000_private_attachments", finished: true },
+    {
+      migration_name: "20261218030000_attachment_download_grants",
+      finished: true,
+    },
   ]);
 
   await verifyCommandUpgrade(testUrl("MIGRATION_DATABASE_URL"));
@@ -416,10 +423,18 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     data: { isActive: true },
   });
   const httpSecret = randomBytes(32).toString("hex");
-  const httpAuth = createAuthHttp(authDatabase.prisma, {
-    origin,
-    secret: httpSecret,
-  });
+  const httpAuth = createAuthHttp(
+    authDatabase.prisma,
+    {
+      origin,
+      secret: httpSecret,
+    },
+    {
+      resolve: resolveAttachmentParent,
+      maxBytes: 1024 * 1024,
+      mediaTypes: ["image/png", "application/pdf"],
+    },
+  );
   const app = await createApplication(
     async () => {},
     async () => {},
@@ -506,6 +521,143 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     const parsedSession = publicSession.safeParse(await current.json());
     assert.ok(parsedSession.success, "expected redacted principal response");
     assert.equal(parsedSession.data.principal.id, user.id);
+
+    const parentId = randomUUID(),
+      crewId = randomUUID();
+    await owner.prisma.accessResource.create({
+      data: {
+        tenantId: orgA.id,
+        kind: "crew",
+        id: crewId,
+        label: "HTTP attachment QA",
+      },
+    });
+    await owner.prisma
+      .$executeRaw`INSERT INTO attachment_parent VALUES (${orgA.id}::uuid,'submission',${parentId}::uuid,'execute','execute')`;
+    await owner.prisma
+      .$executeRaw`INSERT INTO attachment_parent_scope VALUES (${orgA.id}::uuid,'submission',${parentId}::uuid,'crew',${crewId}::uuid)`;
+    await owner.prisma
+      .$executeRaw`INSERT INTO access_assignment(tenant_id,membership_id,role,kind,resource_id,version,active,policies)
+      VALUES(${orgA.id}::uuid,${membershipA.id}::uuid,'BRG','crew',${crewId}::uuid,1,true,'[]')`;
+    const image = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC",
+      "base64",
+    );
+    const fileHeaders = {
+      origin,
+      cookie: httpCookie,
+      "Content-Type": "image/png",
+      "Idempotency-Key": randomUUID(),
+      "X-Content-SHA256": createHash("sha256").update(image).digest("hex"),
+    };
+    const path = (tenant: string) =>
+      `${base}/api/v1/auth/attachments/${tenant}/submission/${parentId}`;
+    const send = (body: Buffer) =>
+      fetch(path(orgA.id), {
+        method: "POST",
+        headers: fileHeaders,
+        body: Uint8Array.from(body),
+      });
+    assert.equal((await send(Buffer.from("invalid"))).status, 422);
+    for (const scopeKind of ["project", "crew"]) {
+      const inaccessibleParent = randomUUID(),
+        otherScope = randomUUID();
+      await owner.prisma.accessResource.create({
+        data: {
+          tenantId: orgA.id,
+          kind: scopeKind,
+          id: otherScope,
+          label: "Other scope QA",
+        },
+      });
+      await owner.prisma
+        .$executeRaw`INSERT INTO attachment_parent VALUES (${orgA.id}::uuid,'submission',${inaccessibleParent}::uuid,'execute','execute')`;
+      await owner.prisma
+        .$executeRaw`INSERT INTO attachment_parent_scope VALUES (${orgA.id}::uuid,'submission',${inaccessibleParent}::uuid,${scopeKind},${otherScope}::uuid)`;
+      const deniedPath = path(orgA.id).replace(parentId, inaccessibleParent);
+      const deniedUpload = await fetch(deniedPath, {
+        method: "POST",
+        headers: fileHeaders,
+        body: image,
+      });
+      assert.equal(deniedUpload.status, 404);
+      const deniedDownload: Response = await fetch(
+        deniedPath + "/" + randomUUID(),
+        {
+          headers: { cookie: httpCookie },
+        },
+      );
+      assert.equal(deniedDownload.status, 404);
+    }
+    const uploaded = await fetch(path(orgA.id.toUpperCase()), {
+      method: "POST",
+      headers: fileHeaders,
+      body: image,
+    });
+    assert.equal(uploaded.status, 200);
+    const file = z
+      .object({ id: z.uuid(), state: z.enum(["available", "quarantined"]) })
+      .parse(await uploaded.json());
+    const getFile = (tenant: string, cookie: string) =>
+      fetch(path(tenant) + "/" + file.id, { headers: { cookie } });
+    assert.equal((await getFile(orgA.id, "")).status, 401);
+    assert.equal((await getFile(orgB.id, httpCookie)).status, 404);
+    const received = await getFile(orgA.id, httpCookie);
+    if (process.env.ATTACHMENT_REQUIRE_SCAN_TEST === "1")
+      assert.equal(file.state, "available");
+    if (file.state === "available") {
+      assert.equal(received.status, 200);
+      assert.equal(received.headers.get("content-disposition"), "attachment");
+      assert.deepEqual(Buffer.from(await received.arrayBuffer()), image);
+    } else assert.equal(received.status, 404);
+
+    const sample = samplePdf("q".repeat(256 * 1024));
+    const sampleHash = createHash("sha256").update(sample).digest("hex");
+    const initialRss = process.memoryUsage.rss();
+    const started = performance.now();
+    const uploads = await Promise.all(
+      Array.from({ length: 4 }, async () => {
+        const response = await fetch(path(orgA.id), {
+          method: "POST",
+          headers: {
+            ...fileHeaders,
+            "Content-Type": "application/pdf",
+            "Idempotency-Key": randomUUID(),
+            "X-Content-SHA256": sampleHash,
+          },
+          body: Uint8Array.from(sample),
+        });
+        assert.equal(response.status, 200);
+        return z
+          .object({ id: z.uuid(), state: z.enum(["available", "quarantined"]) })
+          .parse(await response.json());
+      }),
+    );
+    assert.equal(new Set(uploads.map((item) => item.id)).size, 4);
+    t.diagnostic(
+      `Attachment HTTP batch: bytes/file=${sample.length} parallel=4 elapsedMs=${Math.round(performance.now() - started)} rssEndMinusStart=${process.memoryUsage.rss() - initialRss}`,
+    );
+    if (process.env.ATTACHMENT_REQUIRE_SCAN_TEST === "1") {
+      await Promise.all(
+        uploads.map(async (item) => {
+          assert.equal(item.state, "available");
+          const result = await fetch(path(orgA.id) + "/" + item.id, {
+            headers: { cookie: httpCookie },
+          });
+          assert.equal(result.status, 200);
+          assert.equal(
+            createHash("sha256")
+              .update(Buffer.from(await result.arrayBuffer()))
+              .digest("hex"),
+            sampleHash,
+          );
+        }),
+      );
+    }
+    await owner.prisma
+      .$executeRaw`UPDATE access_assignment SET active=false WHERE tenant_id=${orgA.id}::uuid AND resource_id=${crewId}::uuid`;
+    assert.equal((await getFile(orgA.id, httpCookie)).status, 404);
+    assert.equal((await send(image)).status, 404);
 
     assert.equal(
       (await http("logout", "POST", {}, httpCookie, "https://other.invalid"))

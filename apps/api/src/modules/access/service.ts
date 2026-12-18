@@ -159,7 +159,7 @@ export async function changeAssignment(
     authorize: async (tx) => {
       await director(tx, id, data.tenantId);
       // Recheck after locking because IAM may change while waiting for another writer.
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${data.tenantId},67812))`;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${data.tenantId}::uuid::text,67812))`;
       const membership = await tx.membership.findFirst({
         where: { tenantId: data.tenantId, id: data.membershipId },
         select: { userId: true },
@@ -222,7 +222,7 @@ async function evaluate(
   demand?: Demand,
   replayId?: string,
 ) {
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${facts.tenantId},67812))`;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${facts.tenantId}::uuid::text,67812))`;
   await lockActors(tx, [id.actorId]);
   const roles = await memberships(tx, id, facts.tenantId);
   const active = await tx.$queryRaw<
@@ -286,7 +286,7 @@ async function evaluate(
       const versions = [...allowed.keys()]
         .map((a) => ({ generation: a.generation, version: a.version }))
         .sort((a, b) => a.generation.localeCompare(b.generation));
-      return { versions, checkedAt: clock.now };
+      return { role, versions, checkedAt: clock.now };
     }
   }
   throw new AccessError(403, "FORBIDDEN");
@@ -304,6 +304,15 @@ async function available(
   return !!used && withinLimits(p, d, used.quantity);
 }
 type Facts = Omit<AccessFacts, "policyAllows">;
+export async function authorizeRole(
+  tx: Tx,
+  id: Identity,
+  action: Action,
+  intent: Intent,
+  facts: Facts,
+) {
+  return (await evaluate(tx, id, action, intent, facts)).role;
+}
 export async function authorize(
   tx: Tx,
   id: Identity,

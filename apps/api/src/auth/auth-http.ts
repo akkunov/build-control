@@ -26,6 +26,22 @@ import {
   AccessError,
 } from "../modules/access/service.js";
 
+import {
+  uploadAttachment,
+  downloadAttachment,
+  type ResolveParent,
+} from "../modules/attachments/service.js";
+import {
+  InvalidAttachment,
+  type MediaType,
+} from "../modules/attachments/content.js";
+const attachmentMedia = z.enum(["image/jpeg", "image/png", "application/pdf"]);
+const attachmentId = z.uuid().toLowerCase();
+const parentPath = z.object({
+  tenantId: attachmentId,
+  kind: z.enum(["submission", "defect", "variance"]),
+  parentId: attachmentId,
+});
 const cookieName = "__Secure-build-control.session_token";
 const loginSchema = z.strictObject({
   email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
@@ -83,6 +99,11 @@ function sessionCookie(response: Response) {
 export function createAuthHttp(
   db: PrismaClient,
   settings: { origin: string; secret: string },
+  attachmentPolicy?: {
+    resolve: ResolveParent;
+    maxBytes: number;
+    mediaTypes: readonly MediaType[];
+  },
 ) {
   const auth = createBetterAuth(db, settings);
   const allowLogin = createLoginLimiter(db, settings.secret);
@@ -125,7 +146,108 @@ export function createAuthHttp(
     );
   }
 
+  // Bound in-flight file buffers per API runtime, including slow responses.
+  let activeTransfers = 0;
   return {
+    async attachment(
+      req: IncomingMessage,
+      res: ServerResponse,
+      params: unknown,
+      operation: "upload" | "download",
+    ) {
+      const correlationId = randomUUID();
+      res.setHeader("X-Correlation-Id", correlationId);
+      res.setHeader("Cache-Control", "private, no-store");
+      const fail = (status: number, error: CommandErrorCode) =>
+        respond(res, status, { error, correlationId });
+      if (operation === "upload" && req.headers.origin !== origin)
+        return fail(403, "FORBIDDEN");
+      let reserved = false;
+      let completed = false;
+      let closed = res.destroyed;
+      const release = () => {
+        if (reserved && completed && closed) {
+          reserved = false;
+          activeTransfers--;
+        }
+      };
+      res.once("close", () => {
+        closed = true;
+        release();
+      });
+      try {
+        const session = await getAuthenticatedSession(
+          auth,
+          db,
+          sessionHeaders(req),
+        );
+        if (!session) return fail(401, "UNAUTHORIZED");
+        const path = parentPath.safeParse(params);
+        if (!path.success) return fail(422, "INVALID_REQUEST");
+        if (!attachmentPolicy) return fail(404, "TARGET_UNAVAILABLE");
+        if (closed || activeTransfers >= 4) return fail(503, "UNAVAILABLE");
+        activeTransfers++;
+        reserved = true;
+        const identity = {
+          actorId: session.principal.id,
+          sessionId: session.sessionId,
+        };
+        const { tenantId, kind, parentId } = path.data;
+        const parent = { kind, id: parentId };
+        if (operation === "download") {
+          const fileId = z.object({ attachmentId }).safeParse(params);
+          if (!fileId.success) return fail(422, "INVALID_REQUEST");
+          const file = await downloadAttachment(
+            db,
+            attachmentPolicy.resolve,
+            identity,
+            tenantId,
+            parent,
+            fileId.data.attachmentId,
+          );
+          res.setHeader("Content-Disposition", "attachment");
+          res.setHeader("X-Content-Type-Options", "nosniff");
+          res.setHeader("Content-Type", file.media_type);
+          res.end(file.content);
+          return;
+        }
+        const meta = z
+          .object({
+            commandKey: attachmentId,
+            sha256: z.string().regex(/^[a-f0-9]{64}$/),
+            mediaType: attachmentMedia,
+            size: z
+              .string()
+              .regex(/^[1-9][0-9]*$/)
+              .transform(Number),
+          })
+          .safeParse({
+            commandKey: req.headers["idempotency-key"],
+            sha256: req.headers["x-content-sha256"],
+            mediaType: req.headers["content-type"],
+            size: req.headers["content-length"],
+          });
+        if (!meta.success || req.headers["content-encoding"])
+          return fail(422, "INVALID_REQUEST");
+        const result = await uploadAttachment(
+          db,
+          attachmentPolicy.resolve,
+          identity,
+          { ...meta.data, correlationId, tenantId, parent },
+          req,
+          attachmentPolicy,
+        );
+        return respond(res, 200, result);
+      } catch (error) {
+        if (error instanceof AccessError) return fail(error.status, error.code);
+        if (error instanceof InvalidAttachment)
+          return fail(422, "INVALID_REQUEST");
+        return fail(503, "UNAVAILABLE");
+      } finally {
+        completed = true;
+        release();
+      }
+    },
     async access(
       req: IncomingMessage,
       res: ServerResponse,

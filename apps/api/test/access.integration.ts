@@ -1,3 +1,10 @@
+import { samplePdf } from "./attachment-fixture.js";
+import { createHash } from "node:crypto";
+import {
+  uploadAttachment,
+  downloadAttachment,
+} from "../src/modules/attachments/service.js";
+import { resolveAttachmentParent } from "../src/modules/attachments/parent.js";
 import { deliverNext } from "../src/common/outbox.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -147,7 +154,12 @@ export async function exerciseAccess(
     >`SELECT a.id,a.fact_id AS "factId" FROM command_audit a JOIN access_event f ON f.id=a.fact_id WHERE a.command_key=${cmd.commandKey}::uuid AND a.scope_id=f.resource_id AND a.version=f.version AND a.actor_id=f.actor_id AND a.actor_role='DIR' AND a.correlation_id IS NOT NULL`;
     assert.ok(audit);
     const counts = () =>
-      owner.$queryRaw`SELECT (SELECT count(*) FROM access_event) facts,(SELECT count(*) FROM access_assignment) projections,(SELECT sum(version) FROM access_assignment) versions,(SELECT count(*) FROM command_audit) audit,(SELECT count(*) FROM command_outbox) outbox`;
+      owner.$queryRaw`SELECT
+        (SELECT count(*) FROM access_event WHERE tenant_id=${tenantId}::uuid) facts,
+        (SELECT count(*) FROM access_assignment WHERE tenant_id=${tenantId}::uuid) projections,
+        (SELECT sum(version) FROM access_assignment WHERE tenant_id=${tenantId}::uuid) versions,
+        (SELECT count(*) FROM command_audit WHERE tenant_id=${tenantId}::uuid) audit,
+        (SELECT count(*) FROM command_outbox o JOIN command_audit a ON a.id=o.event_id WHERE a.tenant_id=${tenantId}::uuid) outbox`;
     const committed = await counts();
     assert.deepEqual(committed, [
       { facts: 1n, projections: 1n, versions: 1n, audit: 1n, outbox: 1n },
@@ -215,7 +227,7 @@ export async function exerciseAccess(
       [{ effects: 1n }],
     );
     assert.deepEqual(
-      await owner.$queryRaw`SELECT attempts, delivered_at IS NOT NULL AS delivered FROM command_outbox`,
+      await owner.$queryRaw`SELECT attempts, delivered_at IS NOT NULL AS delivered FROM command_outbox WHERE event_id=${audit.id}::uuid`,
       [{ attempts: 2, delivered: true }],
     );
   }
@@ -395,6 +407,184 @@ export async function exerciseAccess(
       scopedResources(auth, actor, tenantId, kind, resource.id),
       { status: 404 },
     );
+  }
+  if (!password) {
+    const parent = { kind: "submission" as const, id: randomUUID() };
+    const crew = randomUUID();
+    await owner.accessResource.create({
+      data: { tenantId, kind: "crew", id: crew, label: "Attachment crew" },
+    });
+    await owner.$executeRaw`INSERT INTO attachment_parent VALUES (${tenantId}::uuid,'submission',${parent.id}::uuid,'execute','read')`;
+    await owner.$executeRaw`INSERT INTO attachment_parent_scope VALUES (${tenantId}::uuid,'submission',${parent.id}::uuid,'crew',${crew}::uuid)`;
+    const grant = {
+      ...cmd,
+      membershipId: brg.membershipId,
+      role: "BRG" as const,
+      kind: "crew" as const,
+      resourceId: crew,
+      policies: [],
+      commandKey: randomUUID(),
+    };
+    const assigned = await changeAssignment(auth, director, grant);
+    const bytes = samplePdf();
+    const request = {
+      tenantId,
+      parent,
+      commandKey: randomUUID(),
+      correlationId: randomUUID(),
+      size: bytes.length,
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+      mediaType: "application/pdf" as const,
+    };
+    async function* source() {
+      yield bytes;
+    }
+    const upload = (user: typeof brg) =>
+      uploadAttachment(auth, resolveAttachmentParent, user, request, source(), {
+        maxBytes: 1024,
+        mediaTypes: ["application/pdf"],
+      });
+    await assert.rejects(upload(eng), {
+      status: 404,
+      code: "TARGET_UNAVAILABLE",
+    });
+    await assert.rejects(
+      uploadAttachment(
+        auth,
+        resolveAttachmentParent,
+        brg,
+        { ...request, sha256: "0".repeat(64) },
+        source(),
+        { maxBytes: 1024, mediaTypes: ["application/pdf"] },
+      ),
+      /INVALID_ATTACHMENT/,
+    );
+    await assert.rejects(
+      auth.$queryRaw`SELECT content FROM private_attachment LIMIT 0`,
+      /permission denied/,
+    );
+    const [receipt, concurrent] = await Promise.all([upload(brg), upload(brg)]);
+    assert.deepEqual(concurrent, receipt);
+    if (process.env.ATTACHMENT_REQUIRE_SCAN_TEST === "1") {
+      assert.equal(receipt.state, "available");
+      const flagged = samplePdf("BUILD_CONTROL_SCAN_TEST");
+      async function* flaggedSource() {
+        yield flagged;
+      }
+      const infected = await uploadAttachment(
+        auth,
+        resolveAttachmentParent,
+        brg,
+        {
+          ...request,
+          commandKey: randomUUID(),
+          size: flagged.length,
+          sha256: createHash("sha256").update(flagged).digest("hex"),
+        },
+        flaggedSource(),
+        { maxBytes: 1024, mediaTypes: ["application/pdf"] },
+      );
+      assert.equal(infected.state, "quarantined");
+      await assert.rejects(
+        downloadAttachment(
+          auth,
+          resolveAttachmentParent,
+          director,
+          tenantId,
+          parent,
+          infected.id,
+        ),
+        { status: 404 },
+      );
+      const [row] = await owner.$queryRaw<
+        { scan_result: string }[]
+      >`SELECT scan_result FROM private_attachment WHERE tenant_id=${tenantId}::uuid AND id=${infected.id}::uuid`;
+      assert.deepEqual(
+        await auth.$queryRaw`SELECT id FROM clean_attachment_content WHERE tenant_id=${tenantId}::uuid AND id=${infected.id}::uuid`,
+        [],
+      );
+      assert.equal(row?.scan_result, "infected");
+    }
+    assert.deepEqual(await upload(brg), receipt);
+    const download = (org: string, target: typeof parent) =>
+      downloadAttachment(
+        auth,
+        resolveAttachmentParent,
+        director,
+        org,
+        target,
+        receipt.id,
+      );
+    await assert.rejects(download(foreign, parent), { status: 404 });
+    await assert.rejects(download(tenantId, { ...parent, id: randomUUID() }), {
+      status: 404,
+    });
+    if (receipt.state === "quarantined")
+      await assert.rejects(download(tenantId, parent), { status: 404 });
+    else
+      assert.deepEqual(
+        Buffer.from((await download(tenantId, parent)).content),
+        bytes,
+      );
+    const before = await owner.privateAttachment.count({ where: { tenantId } });
+    const failedKey = randomUUID();
+    await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_attachment_failure CHECK(false) NOT VALID`;
+    try {
+      await assert.rejects(
+        uploadAttachment(
+          auth,
+          resolveAttachmentParent,
+          brg,
+          { ...request, commandKey: failedKey },
+          source(),
+          { maxBytes: 1024, mediaTypes: ["application/pdf"] },
+        ),
+        /qa_attachment_failure/,
+      );
+    } finally {
+      await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_attachment_failure`;
+    }
+    assert.equal(
+      await owner.privateAttachment.count({ where: { tenantId } }),
+      before,
+    );
+    assert.equal(
+      await owner.commandAudit.count({
+        where: { tenantId, commandKey: failedKey },
+      }),
+      0,
+    );
+
+    // Revoke after the upload preflight and before its final transaction.
+    async function* revokeDuringRead() {
+      await changeAssignment(auth, director, {
+        ...grant,
+        active: false,
+        expectedVersion: assigned.version,
+        generation: assigned.generation,
+        commandKey: randomUUID(),
+      });
+      yield bytes;
+    }
+    await assert.rejects(
+      uploadAttachment(
+        auth,
+        resolveAttachmentParent,
+        brg,
+        { ...request, commandKey: randomUUID() },
+        revokeDuringRead(),
+        { maxBytes: 1024, mediaTypes: ["application/pdf"] },
+      ),
+      { status: 404 },
+    );
+    assert.equal(
+      await owner.privateAttachment.count({ where: { tenantId } }),
+      before,
+    );
+    await assert.rejects(upload(brg), {
+      status: 404,
+      code: "TARGET_UNAVAILABLE",
+    });
   }
   if (!password) {
     await owner.accessResource.createMany({

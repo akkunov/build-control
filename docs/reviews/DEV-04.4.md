@@ -54,3 +54,9 @@
 GitHub Actions на первом коммите реализации завершились успешно, 9/9 заданий в каждом запуске. [Push](https://github.com/akkunov/build-control/actions/runs/50275449615), [PR](https://github.com/akkunov/build-control/actions/runs/50275473931). Для итогового кода к моменту записи прошли все семь заданий визуальной регрессии и проверки PostgreSQL в foundation. Полный результат привязан к SHA. [Push dddba99](https://github.com/akkunov/build-control/actions/runs/50276312883), [PR dddba99](https://github.com/akkunov/build-control/actions/runs/50276319454). Проверки последующего документального коммита доступны в [PR №19](https://github.com/akkunov/build-control/pull/19/checks).
 
 Следующий шаг — приёмка владельцем. Финансы и DEV-TOOLING-01 остаются PAUSED.
+
+## Решение владельца и интеграция
+
+18.12.2026. Владелец утвердил DEV-04.4 в проверенных границах и переход к DEV-04.5 после слияния PR №19 и проверки main. AT-44 проверен на DIR-15. AT-47 ограничен outbox и идемпотентным тестовым получателем. Сквозная доставка уведомлений и экспорта остаётся открытой.
+
+Ревизия `129d5bca9a539ca0e0765ecaba79e5f8cc3c74eb` прошла [push](https://github.com/akkunov/build-control/actions/runs/50277769489) и [PR](https://github.com/akkunov/build-control/actions/runs/50277777149) по 9/9. [PR №19](https://github.com/akkunov/build-control/pull/19) слит с сохранением истории. Дерево файлов main `97f164362dcb690dd14223d4c730a4644c4148d6` совпадает с проверенным HEAD. [CI main](https://github.com/akkunov/build-control/actions/runs/50280934175) прошёл 9/9.
