@@ -12,6 +12,7 @@ import { createLoginLimiter } from "./login-limit.js";
 import { tryIdentityLock } from "./identity-lock.js";
 import { changeOwnPassword } from "./change-password.js";
 import {
+  type CommandErrorCode,
   assignmentSchema,
   directoryRequest,
   directoryResponse,
@@ -133,7 +134,7 @@ export function createAuthHttp(
     ) {
       const correlationId = randomUUID();
       res.setHeader("X-Correlation-Id", correlationId);
-      const fail = (status: number, error: string) =>
+      const fail = (status: number, error: CommandErrorCode) =>
         respond(res, status, { error, correlationId });
       if (!trustedJson(req)) return fail(403, "FORBIDDEN");
       try {

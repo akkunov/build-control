@@ -1,0 +1,12 @@
+{
+  "name": "@build-control/api-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./access": "./src/access-client.ts"
+  },
+  "dependencies": {
+    "@build-control/contracts": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

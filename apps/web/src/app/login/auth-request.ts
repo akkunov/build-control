@@ -1,4 +1,4 @@
-import { accessClient } from "@build-control/contracts/access-client";
+import { accessClient } from "@build-control/api-client/access";
 type Operation =
   "session" | "login" | "logout" | "revoke-all" | "change-password";
 type AdminOperation =

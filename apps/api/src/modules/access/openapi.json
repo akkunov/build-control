@@ -820,7 +820,19 @@
     "type": "object",
     "properties": {
       "error": {
-        "type": "string"
+        "type": "string",
+        "enum": [
+          "UNAUTHORIZED",
+          "FORBIDDEN",
+          "POLICY_DENIED",
+          "TARGET_UNAVAILABLE",
+          "IDENTITY_BUSY",
+          "KEY_CONFLICT",
+          "VERSION_CONFLICT",
+          "INVALID_REQUEST",
+          "INVALID_QUANTITY",
+          "UNAVAILABLE"
+        ]
       },
       "correlationId": {
         "type": "string",

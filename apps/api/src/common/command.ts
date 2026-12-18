@@ -1,10 +1,11 @@
+import type { CommandErrorCode } from "@build-control/contracts/access";
 import { Prisma, type PrismaClient } from "../generated/prisma/client.js";
 import type { IamRole } from "../generated/prisma/enums.js";
 
 export class CommandError extends Error {
   constructor(
     readonly status: 401 | 403 | 404 | 409 | 422,
-    readonly code: string,
+    readonly code: CommandErrorCode,
   ) {
     super(code);
   }
