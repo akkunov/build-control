@@ -159,8 +159,8 @@
       "ops": ["OPS-01", "OPS-21"],
       "acceptance": ["AT-01", "AT-02", "AT-09", "AT-27"],
       "deliverable": "Role/scope policies, cumulative limits/versioning, admin UI DIR-15",
-      "gate": "DIR-15 использует Application Shell DEV-03.2. Сверка геометрии, расхождения и аудит RBAC — docs/reviews/DEV-04.3-REFINEMENT.md. Визуальная приёмка владельца открыта.",
-      "status": "IN_REVIEW"
+      "gate": "DIR-15 использует Application Shell DEV-03.2. Сверка геометрии, расхождения и аудит RBAC — docs/reviews/DEV-04.3-REFINEMENT.md. 18.12.2026. Владелец принял проверенный объём с отклонениями на be65768. CI push и PR 9/9 каждый. Открыто до устранения — при параллельных изменениях реестра OFFSET может привести к пропуску или повтору строк между страницами.",
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-04.4",
