@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> **18.12.2026 — AUTH UI correction IN_PROGRESS / BLOCKED_ENV.** Владелец отклонил визуальное соответствие C4 и запросил исправление ввода. Изменения AuthFrame/PasswordInput и ручной HTTPS-стенд подготовлены только в отключившейся агентской среде, **не опубликованы**. GitHub пока не содержит qa:auth. До обрыва 24 HTTP UI-конфигурации и HTTPS preference controls PASS; новый PostgreSQL/HTTPS gate BLOCKED_ENV. См. [checkpoint восстановления](reviews/DEV-04.2-AUTH-UI-recovery-20261218.md). Приёмки/merge нет; следующий шаг — восстановить рабочую копию и завершить QA/публикацию этого же пакета.
+
 Дата baseline: 10.12.2026. Состояние проверено 17.12.2026. Обновлять после каждой задачи, не превращать в журнал.
 
 | Поле | Состояние |
