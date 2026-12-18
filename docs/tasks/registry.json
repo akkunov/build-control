@@ -159,7 +159,7 @@
       "ops": ["OPS-01", "OPS-21"],
       "acceptance": ["AT-01", "AT-02", "AT-09", "AT-27"],
       "deliverable": "Role/scope policies, cumulative limits/versioning, admin UI DIR-15",
-      "gate": "Локальные проверки матрицы §09, scope, конфликта actorId, смены политики и DIR-15 прошли. Evidence — docs/reviews/DEV-04.3.md. Ожидается решение владельца.",
+      "gate": "DIR-15 использует Application Shell DEV-03.2. Сверка геометрии, расхождения и аудит RBAC — docs/reviews/DEV-04.3-REFINEMENT.md. Визуальная приёмка владельца открыта.",
       "status": "IN_REVIEW"
     },
     {

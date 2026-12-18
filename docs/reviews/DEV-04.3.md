@@ -1,5 +1,7 @@
 # DEV-04.3 — полномочия и области доступа
 
+После запроса владельца выполнена отдельная [проверка оболочки, расхождений DIR-15 и серверной авторизации](DEV-04.3-REFINEMENT.md). Визуальная приёмка остаётся открытой.
+
 18.12.2026. Основание — приёмка DEV-04.1/04.2 владельцем, BUS-05 §09 и [план DEV-04.3](../architecture/DEV-04.3-PLAN.md). Рабочая ветка `feat/dev-04-3-rbac-scope` создана от main с checkpoint `f7347c3eba839d37e95a232e1b2568126e38561b`. Проверены объединение №15 в `04516f6` и №17 в `a42e095`, а также Foundation CI в main. [CI №15](https://github.com/akkunov/build-control/actions/runs/50231141038), [CI №17](https://github.com/akkunov/build-control/actions/runs/50232131655).
 
 | Пакет | Реализация и способ проверки |
