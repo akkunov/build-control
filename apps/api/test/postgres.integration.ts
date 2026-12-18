@@ -1,3 +1,4 @@
+import { samplePdf } from "./attachment-fixture.js";
 import assert from "node:assert/strict";
 import { resolveAttachmentParent } from "../src/modules/attachments/parent.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -103,6 +104,10 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     { migration_name: "20261218000000_rbac_scope", finished: true },
     { migration_name: "20261218010000_command_infrastructure", finished: true },
     { migration_name: "20261218020000_private_attachments", finished: true },
+    {
+      migration_name: "20261218030000_attachment_download_grants",
+      finished: true,
+    },
   ]);
 
   await verifyCommandUpgrade(testUrl("MIGRATION_DATABASE_URL"));
@@ -426,8 +431,8 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     },
     {
       resolve: resolveAttachmentParent,
-      maxBytes: 1024,
-      mediaTypes: ["image/png"],
+      maxBytes: 1024 * 1024,
+      mediaTypes: ["image/png", "application/pdf"],
     },
   );
   const app = await createApplication(
@@ -605,6 +610,50 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       assert.equal(received.headers.get("content-disposition"), "attachment");
       assert.deepEqual(Buffer.from(await received.arrayBuffer()), image);
     } else assert.equal(received.status, 404);
+
+    const sample = samplePdf("q".repeat(256 * 1024));
+    const sampleHash = createHash("sha256").update(sample).digest("hex");
+    const initialRss = process.memoryUsage.rss();
+    const started = performance.now();
+    const uploads = await Promise.all(
+      Array.from({ length: 4 }, async () => {
+        const response = await fetch(path(orgA.id), {
+          method: "POST",
+          headers: {
+            ...fileHeaders,
+            "Content-Type": "application/pdf",
+            "Idempotency-Key": randomUUID(),
+            "X-Content-SHA256": sampleHash,
+          },
+          body: Uint8Array.from(sample),
+        });
+        assert.equal(response.status, 200);
+        return z
+          .object({ id: z.uuid(), state: z.enum(["available", "quarantined"]) })
+          .parse(await response.json());
+      }),
+    );
+    assert.equal(new Set(uploads.map((item) => item.id)).size, 4);
+    t.diagnostic(
+      `Attachment HTTP batch: bytes/file=${sample.length} parallel=4 elapsedMs=${Math.round(performance.now() - started)} rssEndMinusStart=${process.memoryUsage.rss() - initialRss}`,
+    );
+    if (process.env.ATTACHMENT_REQUIRE_SCAN_TEST === "1") {
+      await Promise.all(
+        uploads.map(async (item) => {
+          assert.equal(item.state, "available");
+          const result = await fetch(path(orgA.id) + "/" + item.id, {
+            headers: { cookie: httpCookie },
+          });
+          assert.equal(result.status, 200);
+          assert.equal(
+            createHash("sha256")
+              .update(Buffer.from(await result.arrayBuffer()))
+              .digest("hex"),
+            sampleHash,
+          );
+        }),
+      );
+    }
     await owner.prisma
       .$executeRaw`UPDATE access_assignment SET active=false WHERE tenant_id=${orgA.id}::uuid AND resource_id=${crewId}::uuid`;
     assert.equal((await getFile(orgA.id, httpCookie)).status, 404);

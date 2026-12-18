@@ -179,7 +179,7 @@
       "ops": ["OPS-04", "OPS-06", "OPS-17"],
       "acceptance": ["AT-02"],
       "deliverable": "Upload/download, ACL, size/type/hash, scan/quarantine",
-      "gate": "Cross-tenant denied, invalid files rejected, no public object URLs. Реализованы закрытые вложения и HTTP-тесты AT-02. Проверки PR №20 и границы покрытия приведены в отчёте. См. docs/reviews/DEV-04.5.md.",
+      "gate": "Cross-tenant denied, invalid files rejected, no public object URLs. Реализованы закрытые вложения и HTTP-тесты AT-02. Итоговый технический аудит, проверки гонок и rollback, замеры памяти и результаты PR №20 приведены в отчёте. См. docs/reviews/DEV-04.5.md.",
       "status": "IN_REVIEW"
     },
     {

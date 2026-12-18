@@ -459,6 +459,10 @@ export async function exerciseAccess(
       ),
       /INVALID_ATTACHMENT/,
     );
+    await assert.rejects(
+      auth.$queryRaw`SELECT content FROM private_attachment LIMIT 0`,
+      /permission denied/,
+    );
     const [receipt, concurrent] = await Promise.all([upload(brg), upload(brg)]);
     assert.deepEqual(concurrent, receipt);
     if (process.env.ATTACHMENT_REQUIRE_SCAN_TEST === "1") {
@@ -495,6 +499,10 @@ export async function exerciseAccess(
       const [row] = await owner.$queryRaw<
         { scan_result: string }[]
       >`SELECT scan_result FROM private_attachment WHERE tenant_id=${tenantId}::uuid AND id=${infected.id}::uuid`;
+      assert.deepEqual(
+        await auth.$queryRaw`SELECT id FROM clean_attachment_content WHERE tenant_id=${tenantId}::uuid AND id=${infected.id}::uuid`,
+        [],
+      );
       assert.equal(row?.scan_result, "infected");
     }
     assert.deepEqual(await upload(brg), receipt);

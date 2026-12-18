@@ -126,9 +126,9 @@ export async function downloadAttachment(
     const [file] = await tx.$queryRaw<
       { content: Uint8Array; media_type: string }[]
     >`
-      SELECT content,media_type FROM private_attachment WHERE tenant_id=${tenantId}::uuid
+      SELECT content,media_type FROM clean_attachment_content WHERE tenant_id=${tenantId}::uuid
       AND id=${id}::uuid AND parent_kind=${parent.kind} AND parent_id=${parent.id}::uuid
-      AND scan_result='clean'`;
+      `;
     if (!file) throw new CommandError(404, "TARGET_UNAVAILABLE");
     return file;
   });
