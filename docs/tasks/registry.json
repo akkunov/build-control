@@ -169,8 +169,8 @@
       "ops": ["OPS-21"],
       "acceptance": ["AT-44", "AT-47"],
       "deliverable": "ExpectedVersion, idempotency, audit, outbox, structured errors, OpenAPI client",
-      "gate": "Concurrent replay/changed payload/rollback real DB, access on retry",
-      "status": "TODO"
+      "gate": "Concurrent replay/changed payload/rollback real DB, access on retry. 18.12.2026. PR №18 merged ef9cc43, main CI 50269664369 9/9. DEV-04.4 preflight only. CLI blocked in assistant session, AT-44/47 NOT_RUN_APP. See docs/reviews/DEV-04.4.md.",
+      "status": "IN_PROGRESS"
     },
     {
       "id": "DEV-04.5",
