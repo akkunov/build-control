@@ -187,3 +187,7 @@ Owner work PC QA on `62448ba1570f945ead2474f2beaaf4667a105c66` with exact five-f
 18.12.2026: AUTH-01 correction technical gate PASS; source 1baf34b23c971e3a7907e7a9c6c9b5e93711393b; Foundation CI 50216048111 — 9/9 success, включая auth-qa: 24 HTTP + 84 настоящие HTTPS UI-конфигурации, real PostgreSQL и manual stand login/logout сотрудника/администратора PASS. Визуальная приёмка владельцем остаётся открытой; DEV-04.2 IN_PROGRESS, no merge.
 
 [Проверенный CI](https://github.com/akkunov/build-control/actions/runs/50216048111); [отчёт](DEV-04.2-AUTH-UI-20261218.md); [инструкция ручного запуска](DEV-04.2-local-auth-QA.md). Следующая запись документации не меняет проверенный runtime/UI.
+
+### AUTH-03/04 и исправление auth-qa
+
+18.12.2026. DEV-04.2 IN_PROGRESS, проверен 60b3c9d67482db21ac0b6e0a95a6640e924bc079. После сбоя auth-qa в PR run 50221327136 исправлен выбор активной записи. AUTH-03 и AUTH-04 в границах авторизации прошли локально 24 HTTP и 148 HTTPS конфигураций, включая 64 новые, реальный 403 с действующей сессией, проверку связи без повторной записи и возврат после 401. Очередь черновиков и конфликты относятся к DEV-07.1. Свежий CI отдельной ревизии и приёмка владельца проверяются отдельно. DEV-04.1 IN_PROGRESS, без merge. [Отчёт и Evidence](DEV-04.2-AUTH-03-04-20261218.md).

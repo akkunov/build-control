@@ -1,0 +1,136 @@
+auth34-test-auth-e2e (exit 0)
+All migrations have been successfully applied.
+No pending migrations to apply.
+ℹ stage: owner connection and migration inventory
+ℹ stage: interactive transaction rollback
+ℹ stage: runtime connection and denied write
+ℹ stage: IAM constraints and roles
+ℹ stage: Better Auth profile constraints and IAM resolution
+ℹ stage: Better Auth runtime grants
+ℹ stage: dedicated auth role and real Better Auth sessions
+ℹ stage: explicit Nest auth HTTP and persistent login limits
+ℹ stage: system admin isolation and own session revocation
+ℹ stage: self-service password change
+ℹ stage: isolated identity administration and recovery
+ℹ stage: disposable HTTPS browser fixture provisioned
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+ℹ skipped 0
+GET /api/v1/health/live: 200
+GET /api/v1/health/ready: 200
+Auth UI admin-anonymous: 12 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+Auth UI admin-recovery: 12 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+Auth UI admin-authenticated: 12 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+Auth UI admin-denied: 16 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+HTTPS 403 for deactivated target, live session and directory recheck PASS
+HTTPS admin browser: session isolation, create user, roles, logout, recovery, revocation, deactivation and replay PASS
+GET /api/v1/health/live: 200
+GET /api/v1/health/ready: 200
+Auth runtime: disabled 404, local opt-in 401
+Auth UI business-anonymous: 12 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+Auth UI business-validation: 12 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+Auth UI business-authenticated: 12 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+Auth UI business-password: 12 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+Auth UI business-offline: 16 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+Auth UI business-connected: 16 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+Auth UI business-expired: 16 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+HTTPS browser: anonymous, wrong password, login, secure cookie, reload, logout, revoke all, password change and replay PASS
+GET /api/v1/health/ready: 503
+GET /api/v1/health/live: 200
+ Container foundation-test-9ac244c8e4a5a3f6-postgres-1 Removed
+ Volume foundation-test-9ac244c8e4a5a3f6_postgres-data Removed
+ Network foundation-test-9ac244c8e4a5a3f6_default Removed
+
+auth34-test-auth-manual (exit 0)
+All migrations have been successfully applied.
+No pending migrations to apply.
+ℹ stage: owner connection and migration inventory
+ℹ stage: interactive transaction rollback
+ℹ stage: runtime connection and denied write
+ℹ stage: IAM constraints and roles
+ℹ stage: Better Auth profile constraints and IAM resolution
+ℹ stage: Better Auth runtime grants
+ℹ stage: dedicated auth role and real Better Auth sessions
+ℹ stage: explicit Nest auth HTTP and persistent login limits
+ℹ stage: system admin isolation and own session revocation
+ℹ stage: self-service password change
+ℹ stage: isolated identity administration and recovery
+ℹ stage: disposable HTTPS browser fixture provisioned
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+ℹ skipped 0
+Manual HTTPS stand: real employee/admin login, password visibility and logout PASS
+ Container foundation-test-1584f6b1fff842e8-postgres-1 Removed
+ Volume foundation-test-1584f6b1fff842e8_postgres-data Removed
+ Network foundation-test-1584f6b1fff842e8_default Removed
+
+auth34-test-auth-browser (exit 0)
+Auth UI admin-insecure: 12 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+ℹ skipped 0
+
+auth34-test-i18n-browser (exit 0)
+All eight combinations and persistent preference verified in 159.0.8154.6
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+ℹ skipped 0
+
+auth34-test-smoke (exit 0)
+
+auth34-test (exit 0)
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+ℹ skipped 0
+ℹ tests 7
+ℹ pass 7
+ℹ fail 0
+ℹ skipped 0
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+ℹ skipped 0
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+ℹ skipped 0
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+ℹ skipped 0
+
+auth34-build (exit 0)
+ Tasks:    2 successful, 2 total
+
+final-format-check (exit 0)
+All matched files use Prettier code style!
+
+final-lint (exit 0)
+
+final-typecheck (exit 0)
+ Tasks:    4 successful, 4 total
+
+gate-test-design (exit 0)
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+ℹ skipped 0
+
+gate-test-controls (exit 0)
+
+gate-test-fonts (exit 0)
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+ℹ skipped 0
+
+gate-test-data-display (exit 0)
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+ℹ skipped 0
