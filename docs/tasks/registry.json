@@ -189,7 +189,7 @@
       "ops": ["OPS-01"],
       "acceptance": ["AT-01", "AT-02"],
       "deliverable": "DIR-02/03 project, block/floor/zone, responsible staff",
-      "gate": "Scoped create/activate, preserve IDs, used zone cannot delete. Вариант Б — активация без прораба под ответственностью директора. Проверить назначение и замену на активном объекте. Сверены каталоги и 4 PNG офлайн-превью. Figma Starter ограничил чтение слоёв. Модель Projects 5/5 локально. AT-01/02 для объектов NOT_RUN_APP. См. docs/reviews/DEV-05.1.md.",
+      "gate": "Scoped create/activate, preserve IDs, used zone cannot delete. Вариант Б — активация без прораба под ответственностью директора. Подключены PostgreSQL и API назначения и замены на активном объекте. Сверены каталоги и 4 PNG офлайн-превью. Figma Starter ограничил чтение слоёв. Модель Projects 5/5 локально. AT-01/02 частично покрыты серверными сценариями. Открыты структура объекта и UI. См. docs/reviews/DEV-05.1.md.",
       "status": "IN_PROGRESS"
     },
     {
