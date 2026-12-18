@@ -1,6 +1,6 @@
 # DEV-04.2 — AUTH-01 и ручной HTTPS QA, 18.12.2026
 
-Статус: **IN_PROGRESS / LOCAL_UI_PASS / HTTPS_CI_PENDING**. Ветка feat/dev-04-2-rev-01-better-auth, draft PR №17. Parent: 89db96893b235f9a42fdce00c97f694d84cef5d1. Визуальной приёмки и merge нет.
+Статус: **IN_PROGRESS / TECHNICAL_GATE_PASS / OWNER_VISUAL_REVIEW_PENDING**. Ветка feat/dev-04-2-rev-01-better-auth, draft PR №17. Parent: 89db96893b235f9a42fdce00c97f694d84cef5d1. Визуальной приёмки и merge нет.
 
 ## Проблема и исправление
 
@@ -20,9 +20,9 @@
 
 - Prisma Generate, API typecheck/build, общий typecheck/test/build — PASS локально.
 - Последовательные Web build, auth HTTP preview 24 конфигурации, настоящий HTTPS proxy preference test, production smoke и i18n browser — PASS после восстановления подключения.
-- Последние format/lint: см. gate-results.json и соответствующие логи; не подменять предыдущими результатами при незавершённом прогоне.
+- Последние format/lint — PASS; на проверенном source SHA общий CI также подтвердил frozen install, format/lint/typecheck/test/build, secret scan, dependency audit и общие browser regressions.
 - Существующая HTTP fail-closed защита: disabled credentials и отсутствие auth requests во всех 24 конфигурациях; axe/keyboard/геометрия PASS.
-- PostgreSQL auth E2E и manual smoke локально BLOCKED_ENV: restricted token 87/3; Docker daemon не отвечает. Новый отдельный auth-qa job CI проверяет 84 настоящие HTTPS UI-конфигурации и manual stand. До фактического завершения этого CI — не PASS.
+- Локальный PostgreSQL остаётся BLOCKED_ENV (restricted token 87/3; Docker daemon недоступен), но проверка реально выполнена на CI: миграции/noop, PostgreSQL invariants, 84 HTTPS UI-конфигурации, auth/security regression и manual stand employee/admin login, password visibility, logout — PASS. Это результат настоящего приложения/БД, без mocked sessions.
 - Взаимное наложение build и browser QA ранее вызвало отсутствие .next/BUILD_ID; после восстановления проверки повторены последовательно и прошли. Ошибки в промежуточных логах сохранены в истории gate-results.json.
 - Fresh frozen install здесь не выполнен из-за sandbox lock; использованы ранее установленные pinned dependencies. CI обязан выполнить frozen install самостоятельно.
 
@@ -34,4 +34,6 @@
 
 ![Mobile login, dark](assets/DEV-04.2/AUTH-UI-20261218/login-ru-dark-390.png)
 
-Дождаться CI на точном source SHA и проверить настоящие anonymous/validation/authenticated/recovery/password screenshots. При выявлении ошибок исправить в этом же пакете. После технического gate — визуальная приёмка владельцем; DEV-04.3 и merge не выполнять. MFA администратора перед production обязательно.
+Проверенный source SHA `1baf34b23c971e3a7907e7a9c6c9b5e93711393b`; [Foundation CI 9/9 PASS](https://github.com/akkunov/build-control/actions/runs/50216048111). [CI metadata](assets/DEV-04.2/AUTH-UI-20261218/ci-results.json), [полный auth-qa log](assets/DEV-04.2/AUTH-UI-20261218/auth-qa-ci.log), [архив CI screenshots](https://github.com/akkunov/build-control/actions/runs/50216048111/artifacts/17192075736). Получить архив в локальный sandbox для дополнительного просмотра не удалось из-за ошибки TLS в Invoke-WebRequest; скриншоты доступны в GitHub artifact. Локальные HTTP desktop/mobile изображения были просмотрены до публикации. Не подменять визуальную приёмку одним a11y PASS.
+
+Следующий шаг — визуальная приёмка владельцем и проверка KY терминологии. DEV-04.2 остаётся IN_PROGRESS; DEV-04.3 и merge не выполнять. MFA администратора перед production обязательно. Последующая фиксация этого отчёта меняет только документацию/evidence; исходники runtime/UI соответствуют указанному проверенному SHA.

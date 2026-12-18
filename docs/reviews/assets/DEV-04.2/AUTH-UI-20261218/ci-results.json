@@ -1,0 +1,62 @@
+{
+  "sourceSha": "1baf34b23c971e3a7907e7a9c6c9b5e93711393b",
+  "runId": 50216048111,
+  "url": "https://github.com/akkunov/build-control/actions/runs/50216048111",
+  "conclusion": "success",
+  "finishedAt": "2026-12-18T03:27:00Z",
+  "jobs": [
+    {
+      "id": 154871906707,
+      "name": "foundation",
+      "conclusion": "success"
+    },
+    {
+      "id": 154871906984,
+      "name": "visual-core (4)",
+      "conclusion": "success"
+    },
+    {
+      "id": 154871906985,
+      "name": "auth-qa",
+      "conclusion": "success"
+    },
+    {
+      "id": 154871907024,
+      "name": "visual-core (5)",
+      "conclusion": "success"
+    },
+    {
+      "id": 154871907034,
+      "name": "visual-shell",
+      "conclusion": "success"
+    },
+    {
+      "id": 154871907054,
+      "name": "visual-core (3)",
+      "conclusion": "success"
+    },
+    {
+      "id": 154871907055,
+      "name": "visual-core (0)",
+      "conclusion": "success"
+    },
+    {
+      "id": 154871907140,
+      "name": "visual-core (1)",
+      "conclusion": "success"
+    },
+    {
+      "id": 154871907248,
+      "name": "visual-core (2)",
+      "conclusion": "success"
+    }
+  ],
+  "auth": {
+    "httpConfigurations": 24,
+    "httpsConfigurations": 84,
+    "realPostgreSQL": true,
+    "manualStandSmoke": "PASS",
+    "artifactId": 17192075736,
+    "artifactUrl": "https://github.com/akkunov/build-control/actions/runs/50216048111/artifacts/17192075736"
+  }
+}

@@ -181,3 +181,9 @@ Owner work PC QA on `62448ba1570f945ead2474f2beaaf4667a105c66` with exact five-f
 18.12.2026: подключение восстановлено, локальные AUTH-01 исправления сохранены. Desktop split/mobile layout, общий AuthFrame/PasswordInput, компактные RU/KY/theme controls, валидация и ручной HTTPS QA-стенд. HTTP 24 конфигурации + реальные HTTPS preference controls PASS; новый PostgreSQL/HTTPS/manual gate локально BLOCKED_ENV, отдельный auth-qa CI job добавлен. Exact-source CI и визуальная приёмка ожидаются. C4 IN_PROGRESS; no merge.
 
 [Отчёт и evidence](DEV-04.2-AUTH-UI-20261218.md); [инструкция ручного запуска](DEV-04.2-local-auth-QA.md). Исторические результаты и перерыв среды сохранены.
+
+### AUTH-01 — технический gate завершён
+
+18.12.2026: AUTH-01 correction technical gate PASS; source 1baf34b23c971e3a7907e7a9c6c9b5e93711393b; Foundation CI 50216048111 — 9/9 success, включая auth-qa: 24 HTTP + 84 настоящие HTTPS UI-конфигурации, real PostgreSQL и manual stand login/logout сотрудника/администратора PASS. Визуальная приёмка владельцем остаётся открытой; DEV-04.2 IN_PROGRESS, no merge.
+
+[Проверенный CI](https://github.com/akkunov/build-control/actions/runs/50216048111); [отчёт](DEV-04.2-AUTH-UI-20261218.md); [инструкция ручного запуска](DEV-04.2-local-auth-QA.md). Следующая запись документации не меняет проверенный runtime/UI.
