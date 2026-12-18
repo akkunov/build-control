@@ -1,3 +1,10 @@
+import { z } from "zod";
+import {
+  projectQuery,
+  projectPage,
+  projectCommand,
+  receipt,
+} from "../modules/projects/service.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
   Body,
@@ -20,6 +27,10 @@ import {
 } from "@nestjs/swagger";
 import schemas from "../modules/access/openapi.json" with { type: "json" };
 import { applyDecorators } from "@nestjs/common";
+function projectSchema(schema: z.ZodType) {
+  const doc = z.toJSONSchema(schema, { target: "openapi-3.0" });
+  return JSON.parse(JSON.stringify(doc));
+}
 const accessErrors = () =>
   applyDecorators(
     ...[401, 403, 404, 409, 422, 503].map((status) =>
@@ -115,6 +126,29 @@ export class AuthController {
     @Body() body: unknown,
   ) {
     return this.auth.access(req, res, body, "assignment");
+  }
+
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(projectQuery) })
+  @ApiOkResponse({ schema: projectSchema(projectPage) })
+  @Post("projects/query")
+  projects(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "projects");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(projectCommand) })
+  @ApiOkResponse({ schema: projectSchema(receipt) })
+  @Post("projects/command")
+  projectCommand(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "projectCommand");
   }
 
   @Post("login")

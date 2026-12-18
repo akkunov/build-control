@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
@@ -244,6 +245,71 @@ export async function testAccessBrowser(browser, origin, password) {
               path: join(evidence, `DIR-15-${lang}-${theme}-${width}.png`),
             });
         }
+    async function projectRequest(context, route, data) {
+      return context.pages()[0].evaluate(
+        async ({ route, data }) => {
+          const r = await fetch("/api/v1/auth/" + route, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          return { status: r.status, body: await r.json() };
+        },
+        { route, data },
+      );
+    }
+    const dir = sessions[0],
+      engineer = sessions[1];
+    const directory = await projectRequest(dir, "access/directory", {
+      tenantId,
+    });
+    const foremanId = directory.body.members.find(
+      (m) => m.label === "QA ENG",
+    ).id;
+    const command = "projects/command",
+      query = "projects/query";
+    const create = {
+      kind: "CREATE",
+      tenantId,
+      commandKey: randomUUID(),
+      name: "HTTPS project",
+      address: null,
+      foremanId: null,
+    };
+    assert.equal((await projectRequest(engineer, command, create)).status, 403);
+    const result = await projectRequest(dir, command, create);
+    assert.equal(result.status, 200);
+    assert.deepEqual(await projectRequest(dir, command, create), result);
+    const key = { tenantId, projectId: result.body.projectId };
+    const activate = {
+      ...key,
+      kind: "ACTIVATE",
+      expectedVersion: 1,
+      commandKey: randomUUID(),
+    };
+    assert.equal((await projectRequest(dir, command, activate)).status, 200);
+    assert.equal((await projectRequest(engineer, query, key)).status, 404);
+    assert.equal(
+      (
+        await projectRequest(dir, command, {
+          ...key,
+          kind: "ASSIGN_FOREMAN",
+          foremanId,
+          expectedVersion: 2,
+          commandKey: randomUUID(),
+        })
+      ).status,
+      200,
+    );
+    const detail = await projectRequest(engineer, query, key);
+    assert.equal(detail.status, 200);
+    assert.equal(detail.body.projects[0].status, "ACTIVE");
+    assert.equal(detail.body.projects[0].foremanId, foremanId);
+    for (const user of sessions.slice(2))
+      assert.equal((await projectRequest(user, query, key)).status, 404);
+    console.log(
+      "Projects HTTPS: draft, replay, activation without a foreman, live assignment and isolation PASS",
+    );
     console.log(
       "DIR-15 HTTPS: four independent sessions, grant/revoke, matrix/history, 8 localized visual and axe configurations PASS",
     );

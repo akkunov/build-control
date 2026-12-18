@@ -54,6 +54,13 @@ async function director(tx: Tx, id: Identity, tenant: string) {
   if (!(await memberships(tx, id, tenant)).some((r) => r.role === "DIR"))
     throw new AccessError(403, "FORBIDDEN");
 }
+export async function projectViewer(tx: Tx, id: Identity, tenant: string) {
+  const roles = await memberships(tx, id, tenant);
+  return {
+    membershipId: roles[0]!.id,
+    director: roles.some((r) => r.role === "DIR"),
+  };
+}
 export async function projectDirector(
   tx: Tx,
   id: Identity,

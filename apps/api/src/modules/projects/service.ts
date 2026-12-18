@@ -6,7 +6,11 @@ import {
   CommandError,
   checkVersion,
 } from "../../common/command.js";
-import { projectDirector, type Identity } from "../access/service.js";
+import {
+  projectViewer,
+  projectDirector,
+  type Identity,
+} from "../access/service.js";
 import {
   createDraft,
   changeProject,
@@ -36,7 +40,7 @@ export const projectCommand = z.discriminatedUnion("kind", [
     foremanId: z.uuid(),
   }),
 ]);
-const receipt = z.strictObject({
+export const receipt = z.strictObject({
   projectId: z.uuid(),
   version: z.number().int().positive(),
 });
@@ -149,4 +153,56 @@ export async function writeProject(
       return { factId, result: { projectId, version: project.version } };
     },
   });
+}
+
+export const projectQuery = z.strictObject({
+  tenantId: z.uuid(),
+  projectId: z.uuid().optional(),
+  after: z.uuid().optional(),
+});
+export const projectPage = z.strictObject({
+  projects: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      name: z.string(),
+      address: z.string().nullable(),
+      status: z.enum(["DRAFT", "ACTIVE"]),
+      version: z.number().int().positive(),
+      foremanId: z.uuid().nullable(),
+    }),
+  ),
+  next: z.uuid().nullable(),
+});
+
+export async function readProjects(
+  db: PrismaClient,
+  identity: Identity,
+  input: unknown,
+) {
+  const parsed = projectQuery.safeParse(input);
+  if (!parsed.success || (parsed.data.projectId && parsed.data.after))
+    throw new CommandError(422, "INVALID_REQUEST");
+  const { tenantId, projectId, after } = parsed.data;
+  return db.$transaction(
+    async (tx) => {
+      const viewer = await projectViewer(tx, identity, tenantId);
+      const rows = await tx.$queryRaw<z.infer<typeof projectPage>["projects"]>`
+ SELECT p.id,p.name,p.address,p.status,p.version,f.membership_id AS "foremanId"
+ FROM project p LEFT JOIN project_foreman f ON f.tenant_id=p.tenant_id AND f.project_id=p.id
+ WHERE p.tenant_id=${tenantId}::uuid
+ AND (${projectId ?? null}::uuid IS NULL OR p.id=${projectId ?? null}::uuid)
+ AND (${after ?? null}::uuid IS NULL OR p.id>${after ?? null}::uuid)
+ AND (${viewer.director} OR f.membership_id=${viewer.membershipId}::uuid OR EXISTS(
+ SELECT 1 FROM access_assignment a WHERE a.tenant_id=p.tenant_id AND a.kind='project'
+ AND a.resource_id=p.id AND a.membership_id=${viewer.membershipId}::uuid AND a.active))
+ ORDER BY p.id LIMIT 51`;
+      if (projectId && !rows.length)
+        throw new CommandError(404, "TARGET_UNAVAILABLE");
+      return projectPage.parse({
+        projects: rows.slice(0, 50),
+        next: rows.length > 50 ? rows[49]!.id : null,
+      });
+    },
+    { isolationLevel: "RepeatableRead" },
+  );
 }
