@@ -159,8 +159,8 @@
       "ops": ["OPS-01", "OPS-21"],
       "acceptance": ["AT-01", "AT-02", "AT-09", "AT-27"],
       "deliverable": "Role/scope policies, cumulative limits/versioning, admin UI DIR-15",
-      "gate": "Matrix §09 tests including actor conflicts and policy changes",
-      "status": "TODO"
+      "gate": "Локальные проверки матрицы §09, scope, конфликта actorId, смены политики и DIR-15 прошли. Evidence — docs/reviews/DEV-04.3.md. Ожидается решение владельца.",
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-04.4",
