@@ -236,7 +236,60 @@
   background: var(--bc-feedback-success-bg);
   color: var(--bc-feedback-success-text);
 }
+.mobileTitle {
+  display: none;
+}
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--bc-text-secondary);
+  font-size: 12px;
+}
+.profile i {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-style: normal;
+  background: var(--bc-surface-subtle);
+  color: var(--bc-action-link);
+}
 @media (max-width: 720px) {
+  .desktopTitle,
+  .page article > small {
+    display: none;
+  }
+  .mobileTitle {
+    display: inline;
+  }
+  .page header {
+    min-height: 82px;
+  }
+  .page .heading {
+    justify-content: stretch;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .page .heading h1 {
+    margin: 0;
+  }
+  .page .heading button {
+    min-height: 48px;
+    justify-self: stretch;
+  }
+  .page .stats {
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .stats > div {
+    padding: 10px 12px;
+  }
+  .stats strong {
+    font-size: 20px;
+  }
+
   .heading {
     display: grid;
   }

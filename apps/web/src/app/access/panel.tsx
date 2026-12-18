@@ -221,8 +221,14 @@ export function DirectoryPanel({ labels: l }: { labels: AccessLabels }) {
       </aside>
       <section>
         <header>
-          <b>{l.settings}</b>
-          {data && <span>{l.DIR}</span>}
+          <b className={styles.desktopTitle}>{l.settings}</b>
+          <b className={styles.mobileTitle}>{l.title}</b>
+          {data && (
+            <span className={styles.profile}>
+              <i aria-hidden="true">{l.DIR.slice(0, 1)}</i>
+              {l.DIR}
+            </span>
+          )}
         </header>
         <article>
           <small>
