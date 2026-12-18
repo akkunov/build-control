@@ -1,0 +1,98 @@
+[
+  {
+    "state": "admin-authenticated",
+    "language": "ru",
+    "theme": "light",
+    "width": 320,
+    "axeViolations": 0,
+    "horizontalOverflow": false
+  },
+  {
+    "state": "admin-authenticated",
+    "language": "ru",
+    "theme": "light",
+    "width": 390,
+    "axeViolations": 0,
+    "horizontalOverflow": false
+  },
+  {
+    "state": "admin-authenticated",
+    "language": "ru",
+    "theme": "light",
+    "width": 1440,
+    "axeViolations": 0,
+    "horizontalOverflow": false
+  },
+  {
+    "state": "admin-authenticated",
+    "language": "ru",
+    "theme": "dark",
+    "width": 320,
+    "axeViolations": 0,
+    "horizontalOverflow": false
+  },
+  {
+    "state": "admin-authenticated",
+    "language": "ru",
+    "theme": "dark",
+    "width": 390,
+    "axeViolations": 0,
+    "horizontalOverflow": false
+  },
+  {
+    "state": "admin-authenticated",
+    "language": "ru",
+    "theme": "dark",
+    "width": 1440,
+    "axeViolations": 0,
+    "horizontalOverflow": false
+  },
+  {
+    "state": "admin-authenticated",
+    "language": "ky",
+    "theme": "light",
+    "width": 320,
+    "axeViolations": 0,
+    "horizontalOverflow": false
+  },
+  {
+    "state": "admin-authenticated",
+    "language": "ky",
+    "theme": "light",
+    "width": 390,
+    "axeViolations": 0,
+    "horizontalOverflow": false
+  },
+  {
+    "state": "admin-authenticated",
+    "language": "ky",
+    "theme": "light",
+    "width": 1440,
+    "axeViolations": 0,
+    "horizontalOverflow": false
+  },
+  {
+    "state": "admin-authenticated",
+    "language": "ky",
+    "theme": "dark",
+    "width": 320,
+    "axeViolations": 0,
+    "horizontalOverflow": false
+  },
+  {
+    "state": "admin-authenticated",
+    "language": "ky",
+    "theme": "dark",
+    "width": 390,
+    "axeViolations": 0,
+    "horizontalOverflow": false
+  },
+  {
+    "state": "admin-authenticated",
+    "language": "ky",
+    "theme": "dark",
+    "width": 1440,
+    "axeViolations": 0,
+    "horizontalOverflow": false
+  }
+]
