@@ -36,3 +36,7 @@
 ## Следующий шаг
 
 Проверить CI для опубликованного HEAD отдельно от исходного сбоя. Сверить DEV-04.1 и получить приёмку владельца в границах DEV-04.2. Полные AT-02/45/48 — NOT_RUN_APP. Открыты production MFA, операторская процедура, TLS, grants, аудит зависимостей и нагрузка, KY-терминология, screen reader, Safari и физические устройства. DEV-04.3 не начат. Слияния, deployment и изменений Figma нет.
+
+## Проверка сканера истории
+
+На `c5d0a7ebb12548fdb810fe9e4f423978ea505486` [push](https://github.com/akkunov/build-control/actions/runs/50226064252) и [PR](https://github.com/akkunov/build-control/actions/runs/50226069269) остановили foundation на Scan Git history for secrets. Gitleaks 8.30.1 с --redact=100 и --log-opts=--all воспроизвёл ровно четыре срабатывания generic-api-key в строках 3–6 [sha256.json](assets/DEV-04.2/AUTH-03-04-20261218/sha256.json). Содержимое каждой строки сверено с SHA-256 соответствующего PNG непосредственно через git show для указанного коммита. Это контрольные суммы четырёх Figma-референсов. В .gitleaksignore добавлены только четыре точных исторических отпечатка (commit, путь, правило, строка). Повтор по 242 коммитам — exit 0. Контрольный gitleaks dir --redact=100 --exit-code=42 по папке Evidence вне контекста исторического коммита всё ещё обнаруживает 4 совпадения, exit 42. Правила, CI и проверка новых записей сохранены.
