@@ -575,14 +575,14 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
         headers: fileHeaders,
         body: image,
       });
-      assert.equal(deniedUpload.status, 403);
+      assert.equal(deniedUpload.status, 404);
       const deniedDownload: Response = await fetch(
         deniedPath + "/" + randomUUID(),
         {
           headers: { cookie: httpCookie },
         },
       );
-      assert.equal(deniedDownload.status, 403);
+      assert.equal(deniedDownload.status, 404);
     }
     const uploaded = await send(image);
     assert.equal(uploaded.status, 200);
@@ -603,8 +603,8 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     } else assert.equal(received.status, 404);
     await owner.prisma
       .$executeRaw`UPDATE access_assignment SET active=false WHERE tenant_id=${orgA.id}::uuid AND resource_id=${crewId}::uuid`;
-    assert.equal((await getFile(orgA.id, httpCookie)).status, 403);
-    assert.equal((await send(image)).status, 403);
+    assert.equal((await getFile(orgA.id, httpCookie)).status, 404);
+    assert.equal((await send(image)).status, 404);
 
     assert.equal(
       (await http("logout", "POST", {}, httpCookie, "https://other.invalid"))

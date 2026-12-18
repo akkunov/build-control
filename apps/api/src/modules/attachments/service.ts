@@ -42,13 +42,19 @@ async function checkParent(
     !target.facts.scopes.length
   )
     throw new CommandError(404, "TARGET_UNAVAILABLE");
-  return authorizeRole(
-    tx,
-    identity,
-    target.action,
-    target.intent,
-    target.facts,
-  );
+  try {
+    return await authorizeRole(
+      tx,
+      identity,
+      target.action,
+      target.intent,
+      target.facts,
+    );
+  } catch (error) {
+    if (error instanceof CommandError && error.status === 403)
+      throw new CommandError(404, "TARGET_UNAVAILABLE");
+    throw error;
+  }
 }
 
 const receipt = z.object({

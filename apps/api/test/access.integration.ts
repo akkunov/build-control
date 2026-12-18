@@ -443,7 +443,10 @@ export async function exerciseAccess(
         maxBytes: 1024,
         mediaTypes: ["application/pdf"],
       });
-    await assert.rejects(upload(eng), { status: 403 });
+    await assert.rejects(upload(eng), {
+      status: 404,
+      code: "TARGET_UNAVAILABLE",
+    });
     await assert.rejects(
       uploadAttachment(
         auth,
@@ -520,7 +523,10 @@ export async function exerciseAccess(
       generation: assigned.generation,
       commandKey: randomUUID(),
     });
-    await assert.rejects(upload(brg), { status: 403 });
+    await assert.rejects(upload(brg), {
+      status: 404,
+      code: "TARGET_UNAVAILABLE",
+    });
   }
   if (!password) {
     await owner.accessResource.createMany({
