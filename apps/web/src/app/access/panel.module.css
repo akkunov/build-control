@@ -125,12 +125,12 @@
   gap: 12px;
 }
 .heading h1 {
-  margin: 4px 0 12px;
+  margin: 4px 0 8px;
   font-size: 28px;
   line-height: 36px;
 }
 .heading {
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 .filters {
   --control-field-max-inline-size: none;
@@ -155,7 +155,7 @@
   font-weight: 600;
 }
 .notice p {
-  margin: 4px 0;
+  margin: 4px 0 0;
 }
 .columns,
 .page .members li {
@@ -172,7 +172,7 @@
   color: var(--bc-text-secondary);
 }
 .result {
-  padding: 12px 0;
+  padding: 12px 0 0;
 }
 .page .members {
   margin: 0;
@@ -214,7 +214,7 @@
   .page .heading {
     justify-content: stretch;
     gap: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 20px;
   }
   .page .heading h1 {
     margin: 0;
@@ -308,6 +308,10 @@
   }
   .card {
     padding: 12px;
+    margin-top: 12px;
+  }
+  .notice {
+    padding: 10px 12px;
   }
 }
 .desktopHeading small,
