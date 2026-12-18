@@ -32,7 +32,7 @@ Business invariants I01–I15 from BUS-05 remain authoritative. DB transactions,
 
 ## Open decisions and release blockers
 1. DEV-00: actual registry/engines/peer compatibility, repo location, local Docker availability. Proposed Node26/PG18/Prisma7, exact pins after proof. No need for new cloud account.
-2. DEV-04: approved OIDC provider/hosting/session policy, recovery, provisioning, tenancy, retention. Do not guess credentials. Prefer local developer provider with same protocol; no fake auth accepted in production.
+2. DEV-04: Better Auth/NestJS/Prisma approved in REV-01; local sessions and lifecycle verified. Production hosting/session and MFA/operator policies, tenancy, retention and deployment review remain open. DEV-04.1 acceptance and AUTH-03/04 evidence must be reconciled before full DEV-04.2 closure; no fake auth accepted in production.
 3. DEV-08/09: real decimal scales/units, stock policy, transaction isolation, cumulative rules, thresholds and reservation times. Fixture values 10% etc not production defaults; if policy missing, deny delegated excess and explicit independent decision.
 4. DEV-10/11: equipment critical inspection policy, full count periodicity, independent reviewers, opening/closure procedures, export formats PDF/XLSX confirmation, archive/reopen procedure. LC-F02 strict re-count initially; alternative requires separate proof. Legal requirements owner/specialist review before pilot.
 5. DEV-12: production hosting, backup RPO/RTO, SLA, retention, observability, restore, security and permission review, real performance data. Proposed targets in MONOREPO, not agreed SLA. No deployment until owner approval. BUS-02 remains separate future plan; do not wire event consumers for accruals.
@@ -55,3 +55,5 @@ Implementation and tests match gate. CI green, source checks intact, no secrets,
 16.12.2026. Владелец принял DEV-02.5 с документированными отклонениями (ACCEPTED), разрешил слияние PR №12 с сохранением истории, проверку main и начало DEV-03.1. Восемь коммитов вошли в [merge d6f53fc](https://github.com/akkunov/build-control/commit/d6f53fc3195c2b9193c943dd9104d28393531cd3). [Foundation CI №323](https://github.com/akkunov/build-control/actions/runs/49733949051) — SUCCESS, 7/7 заданий, 56/56 шагов foundation. Новый PR и выпуск требуют отдельного решения.
 
 16.12.2026 — independent DEV-04.1 from main authorized. See [IAM specification](specifications/DEV-04.1.md). DEV-03.2 remains separate PR #14 while its remote CI gate is investigated; no redesign or financial scope added.
+
+16.12.2026 — DEV-04.2 REV-01 approved: Better Auth + NestJS + Prisma, canonical IAM and separate RBAC/Scope (DEV-04.3). Historical Keycloak branch retained. [Revised specification](specifications/DEV-04.2.md). No merge.

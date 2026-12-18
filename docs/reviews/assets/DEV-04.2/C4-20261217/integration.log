@@ -1,0 +1,47 @@
+[WARN] Could not lock the dependency install at C:\Users\Администратор\Documents\ChatGPT\build controller\repo-c4: Отказано в доступе. (os error 5). Installing without it, which is unsafe if another pnpm is installing there concurrently.
+Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
+
+  × installing dependencies
+  ╰─▶ Failed to open the store operation lock at "C:\\Users\\Администратор\\AppData\\Local\\pnpm-store-operation-locks\\all-stores.lock": Отказано в доступе. (os error 5)
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+$ node scripts/integration.mjs
+initdb: error: could not create restricted token: error code 87
+initdb: error: could not re-execute with restricted token: error code 3
+The files belonging to this database system will be owned by user "CodexSandboxOffline".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+creating directory C:/Users/�������������/Documents/ChatGPT/build controller/repo-c4/.foundation-cache/pg-test-1ITIDE/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... windows
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Asia/Bishkek
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+Success. You can now start the database server using:
+
+    ^"D^:^\build^-control^\^.foundation^-cache^\tools^\edb^-pg18^.7^\pgsql^\bin^\pg^_ctl^" -D ^"C^:^\Users^\^�^�^�^�^�^�^�^�^�^�^�^�^�^\Documents^\ChatGPT^\build^ controller^\repo^-c4^\^.foundation^-cache^\pg^-test^-1ITIDE^\data^" -l logfile start
+
+pg_ctl: could not create restricted token: error code 87
+pg_ctl: could not start server: error code 3
+file:///C:/Users/%D0%90%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%BE%D1%80/Documents/ChatGPT/build%20controller/repo-c4/scripts/process.mjs:19
+  if (code !== 0) throw new Error(`${command} exited with ${code ?? signal}`);
+                        ^
+
+Error: D:\build-control\.foundation-cache\tools\edb-pg18.7\pgsql\bin\pg_ctl.exe exited with 1
+    at run (file:///C:/Users/%D0%90%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%BE%D1%80/Documents/ChatGPT/build%20controller/repo-c4/scripts/process.mjs:19:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async startNative (file:///C:/Users/%D0%90%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%BE%D1%80/Documents/ChatGPT/build%20controller/repo-c4/scripts/integration.mjs:105:3)
+    at async file:///C:/Users/%D0%90%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%BE%D1%80/Documents/ChatGPT/build%20controller/repo-c4/scripts/integration.mjs:153:5
+
+Node.js v24.24.0
+[ELIFECYCLE] Command failed with exit code 1.

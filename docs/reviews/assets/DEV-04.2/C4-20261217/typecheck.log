@@ -1,0 +1,29 @@
+[WARN] Could not lock the dependency install at C:\Users\Администратор\Documents\ChatGPT\build controller\repo-c4: Отказано в доступе. (os error 5). Installing without it, which is unsafe if another pnpm is installing there concurrently.
+Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
+
+  × installing dependencies
+  ╰─▶ Failed to open the store operation lock at "C:\\Users\\Администратор\\AppData\\Local\\pnpm-store-operation-locks\\all-stores.lock": Отказано в доступе. (os error 5)
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+$ turbo run typecheck && tsc -p tools/figma-export --noEmit && tsc -p packages/design-tokens && tsc -p packages/i18n
+
+   • turbo 2.11.14
+   • Packages in scope: @build-control/api, @build-control/design-tokens, @build-control/i18n, @build-control/storybook, @build-control/ui, @build-control/web
+   • Running typecheck in 6 packages
+   • Remote caching disabled
+
+@build-control/api:typecheck: cache bypass, force executing 0619790a2b621c1a
+@build-control/storybook:typecheck: cache bypass, force executing ffc0c205df970df3
+@build-control/web:typecheck: cache bypass, force executing a0e8e967e958e00e
+@build-control/ui:typecheck: cache bypass, force executing db2ef2bc233129e3
+@build-control/storybook:typecheck: $ tsc --noEmit
+@build-control/web:typecheck: $ next typegen && tsc --noEmit
+@build-control/api:typecheck: $ tsc --noEmit
+@build-control/ui:typecheck: $ tsc --noEmit
+@build-control/web:typecheck: Generating route types...
+@build-control/web:typecheck: ✓ Types generated successfully
+
+ Tasks:    4 successful, 4 total
+Cached:    0 cached, 4 total
+  Time:    14.596s 
+

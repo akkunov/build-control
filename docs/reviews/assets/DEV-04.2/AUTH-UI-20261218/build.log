@@ -1,0 +1,49 @@
+[WARN] Could not lock the dependency install at C:\Users\Администратор\Documents\ChatGPT\build controller\repo-c4: Отказано в доступе. (os error 5). Installing without it, which is unsafe if another pnpm is installing there concurrently.
+Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
+
+  × installing dependencies
+  ╰─▶ Failed to open the store operation lock at "C:\\Users\\Администратор\\AppData\\Local\\pnpm-store-operation-locks\\all-stores.lock": Отказано в доступе. (os error 5)
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+$ turbo run build
+
+   • turbo 2.11.14
+   • Packages in scope: @build-control/api, @build-control/design-tokens, @build-control/i18n, @build-control/storybook, @build-control/ui, @build-control/web
+   • Running build in 6 packages
+   • Remote caching disabled
+
+@build-control/api:build: cache miss, executing c20e179191c90d77
+@build-control/web:build: cache miss, executing 4039bf9f001cfc69
+@build-control/api:build: $ tsc -p tsconfig.build.json
+@build-control/web:build: $ next build && node ../../scripts/copy-inter-license.mjs .next/static/licenses
+@build-control/web:build: ▲ Next.js 16.5.1 (Turbopack)
+@build-control/web:build: ✓ Running next.config took 78ms
+@build-control/web:build: 
+@build-control/web:build:   Creating an optimized production build ...
+@build-control/web:build: ✓ Compiled successfully in 342ms
+@build-control/web:build:   Running TypeScript ...
+@build-control/web:build:   Finished TypeScript in 2.6s ...
+@build-control/web:build:   Collecting page data using 8 workers ...
+@build-control/web:build:   Generating static pages using 8 workers (0/6) ...
+@build-control/web:build:   Generating static pages using 8 workers (1/6) 
+@build-control/web:build:   Generating static pages using 8 workers (2/6) 
+@build-control/web:build:   Generating static pages using 8 workers (4/6) 
+@build-control/web:build: ✓ Generating static pages using 8 workers (6/6) in 201ms
+@build-control/web:build:   Finalizing page optimization ...
+@build-control/web:build: 
+@build-control/web:build: Route (app)
+@build-control/web:build: ┌ ƒ /
+@build-control/web:build: ├ ƒ /_not-found
+@build-control/web:build: ├ ƒ /admin
+@build-control/web:build: ├ ƒ /health
+@build-control/web:build: ├ ƒ /login
+@build-control/web:build: └ ƒ /shell-preview/[role]/[[...section]]
+@build-control/web:build: 
+@build-control/web:build: 
+@build-control/web:build: ƒ  (Dynamic)  server-rendered on demand
+@build-control/web:build: 
+
+ Tasks:    2 successful, 2 total
+Cached:    0 cached, 2 total
+  Time:    8.916s 
+

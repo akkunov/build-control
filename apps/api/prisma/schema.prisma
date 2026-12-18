@@ -28,18 +28,25 @@ model Organization {
   createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   memberships Membership[]
+  adminEvents AuthAdminEvent[]
 
   @@map("iam_organization")
 }
 
 model User {
-  id          String             @id @default(uuid()) @db.Uuid
-  displayName String             @map("display_name")
-  isActive    Boolean            @default(false) @map("is_active")
-  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
-  identities  ExternalIdentity[]
-  memberships Membership[]
+  id             String              @id @default(uuid()) @db.Uuid
+  displayName    String              @map("display_name")
+  isActive       Boolean             @default(false) @map("is_active")
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  authProfile    AuthUser?
+  identities     ExternalIdentity[]
+  memberships    Membership[]
+  systemAdmin    SystemAdmin?
+  securityEvents AuthSecurityEvent[]
+  adminEvents    AuthAdminEvent[] @relation("AdminActor")
+  targetEvents   AuthAdminEvent[] @relation("AdminTarget")
+  recoveryCode   AuthRecoveryCode?
 
   @@map("iam_user")
 }
@@ -83,4 +90,141 @@ model MembershipRole {
 
   @@id([tenantId, membershipId, role])
   @@map("iam_membership_role")
+}
+
+model AuthUser {
+  id            String        @id @db.Uuid
+  name          String
+  email         String        @unique
+  emailVerified Boolean       @default(false) @map("email_verified")
+  image         String?
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  iamUser       User          @relation(fields: [id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  accounts      AuthAccount[]
+  sessions      AuthSession[]
+  adminSessions AuthAdminSession[]
+
+  @@map("ba_user")
+}
+
+model AuthAccount {
+  id                    String    @id
+  userId                String    @map("user_id") @db.Uuid
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user                  AuthUser  @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("ba_account")
+}
+
+model AuthSession {
+  id        String   @id
+  userId    String   @map("user_id") @db.Uuid
+  token     String   @unique
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      AuthUser @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("ba_session")
+}
+
+model AuthVerification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@index([expiresAt])
+  @@map("ba_verification")
+}
+
+model AuthLoginLimit {
+  key       String   @id
+  attempts  Int
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("ba_login_limit")
+}
+
+model SystemAdmin {
+  userId    String   @id @map("user_id") @db.Uuid
+  isActive  Boolean  @default(false) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("iam_system_admin")
+}
+
+model AuthSecurityEvent {
+  id           String   @id @db.Uuid
+  actorId      String   @map("actor_id") @db.Uuid
+  kind         String
+  sessionCount Int      @map("session_count")
+  occurredAt   DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  actor        User     @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([actorId, occurredAt])
+  @@map("auth_security_event")
+}
+
+model AuthAdminSession {
+  id        String   @id
+  userId    String   @map("user_id") @db.Uuid
+  token     String   @unique
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      AuthUser @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("ba_admin_session")
+}
+
+model AuthRecoveryCode {
+  userId    String   @id @map("user_id") @db.Uuid
+  digest    String   @unique @db.VarChar(64)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("auth_recovery_code")
+}
+
+model AuthAdminEvent {
+  id         String        @id @db.Uuid
+  actorId    String        @map("actor_id") @db.Uuid
+  targetId   String        @map("target_id") @db.Uuid
+  tenantId   String?       @map("tenant_id") @db.Uuid
+  kind       String
+  occurredAt DateTime      @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  actor      User          @relation("AdminActor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  target     User          @relation("AdminTarget", fields: [targetId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tenant     Organization? @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([actorId, occurredAt])
+  @@index([targetId, occurredAt])
+  @@map("auth_admin_event")
 }

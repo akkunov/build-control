@@ -1,0 +1,22 @@
+[WARN] Could not lock the dependency install at C:\Users\Администратор\Documents\ChatGPT\build controller\repo-c4: Отказано в доступе. (os error 5). Installing without it, which is unsafe if another pnpm is installing there concurrently.
+Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
+
+  × installing dependencies
+  ╰─▶ Failed to open the store operation lock at "C:\\Users\\Администратор\\AppData\\Local\\pnpm-store-operation-locks\\all-stores.lock": Отказано в доступе. (os error 5)
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+$ node --test packages/i18n/test.mjs && node scripts/check-ui-translations.mjs apps/web/src packages/ui/src apps/storybook/src
+Node v24.24.0, ICU 78.3
+✔ catalogs match namespaces, keys and ICU parameters and contain nonempty text (32.8923ms)
+✔ language negotiation prioritizes stored preference then supported browser language then Russian (0.4915ms)
+✔ ICU inflection, missing keys, Unicode and plaintext interpolation (33.4091ms)
+✔ Node Intl supports both locales, exact KGS and Bishkek date boundaries (9.223ms)
+✔ hardcoded JSX detection reports visible literals and ignores machine attributes (315.7369ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 538.7109

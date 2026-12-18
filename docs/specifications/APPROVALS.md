@@ -65,3 +65,25 @@
 - 16.12.2026: Owner accepted DEV-03.1 with deviations and KY terminology, authorized merge PR #13; main 9fd3a0a38997130f6db19c8291b669cbf288452a, CI #341 SUCCESS.
 - Owner accepted DEV-03.2 visual design and direct settings; verified local 7/7 at 3e1df19, remote CI #361/#362 failed, PR #14 remains draft with no merge authorization.
 - FAST-TRACK-02 local QA and evidence exception approved; other DEV-TOOLING-01 tasks PAUSED. Owner authorized independent DEV-04.1; specific auth provider and session architecture still require owner decision. No finance or Figma changes.
+
+## DEV-04.2 REV-01
+
+16.12.2026: owner approved replacing Keycloak + OIDC with Better Auth + NestJS + Prisma and own RBAC/Scope, compatibility audit and continued development without merge. Prior Keycloak evidence preserved; no finance, Figma or DEV-TOOLING-01 expansion. [Specification](DEV-04.2.md).
+
+## DEV-04.2 C4 — account lifecycle
+
+16.12.2026: owner approved C4 account lifecycle/security and explicitly selected a separate system administrator (not DIR/ENG/BRG/WH) for creation, deactivation and role assignment, and password recovery via administrator-issued one-time code rather than email delivery. No automatic administrator assignment, public signup, financial privileges or production activation. Bootstrap/admin authentication and recovery-code transport, expiry, consumption, throttling and transactional credential/session/audit policy require implementation and testing. No merge.
+
+- 17.12.2026: Owner authorized proceeding with the protected administrative HTTP/UI slice after the local internal identity lifecycle PASS on d47ceaa. No production activation or merge authorized; recovery delivery and MFA gates remain open.
+
+- 17.12.2026: Владелец утвердил локальную разработку без MFA; для системного администратора MFA обязателен до production. Метод MFA, enrollment/recovery и критерии production-приёмки требуют отдельного проектирования и проверки; production и merge не разрешены.
+
+- 17.12.2026: Владелец разрешил выполнить текущие C4-задачи одним пакетом: сверка локальной копии/GitHub, проверки безопасности, сборки, PostgreSQL/HTTPS, RU/KY visual/a11y аудит, исправления и Evidence. Это продолжение DEV-04.2; не приёмка, не разрешение merge/production и не начало DEV-04.3.
+
+- 18.12.2026: владелец потребовал восстановить соответствие AUTH-01/Figma и устранить невозможность ввода при ручном локальном QA. Разрешены исправления текущего C4 и пригодный для ручной проверки HTTPS-стенд; это не визуальная приёмка и не разрешение merge. Рабочая среда отключилась до публикации исходников; [checkpoint](../reviews/DEV-04.2-AUTH-UI-recovery-20261218.md). MFA администратора перед production остаётся обязательным.
+
+- 18.12.2026: после восстановления подключения продолжается ранее разрешённое исправление AUTH-01 и ручного HTTPS QA. Поля по HTTP остаются fail-closed, реальная ручная проверка — через отдельный одноразовый HTTPS-стенд. Финансы PAUSED, backend email/password сохранён; визуальной приёмки и merge нет. [Отчёт](../reviews/DEV-04.2-AUTH-UI-20261218.md).
+
+- 18.12.2026: владелец после локальной проверки подтвердил «хорошо теперь все подходит». Приняты просмотренные AUTH-экраны/оформление и ручной HTTPS-вход. Это не закрывает весь DEV-04.2, отдельные AUTH-03/04, приёмку dependency DEV-04.1, production security и не разрешает merge. KY специализированная терминология, manual screen reader/Safari/физические устройства не считаются отдельно проверенными. [Приёмка и следующий пакет](../reviews/DEV-04.2-next-package-20261218.md).
+
+- 18.12.2026. Владелец подтвердил «все хорошо» после просмотра четырёх скриншотов на `1e78f003f4dfae7de03762586c10dd0808871522`. Визуально приняты AUTH-03 (отказ в доступе) и AUTH-04 (нет подключения) на русском языке в вариантах Desktop Light 1440 и Mobile Dark 390. Решение не распространяется на остальные состояния, очередь DEV-07.1 или весь DEV-04.2. [Отчёт](../reviews/DEV-04.2-AUTH-03-04-20261218.md).

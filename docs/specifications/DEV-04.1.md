@@ -23,3 +23,7 @@ References checked 16.12.2026: Keycloak OIDC docs https://www.keycloak.org/secur
 ## Verification gate
 
 Existing isolated PostgreSQL integration runner applies migration twice and checks rollback plus runtime grants. Extend tests for inactive defaults, duplicate membership, multiple roles, duplicate role, cross-tenant composite FK rejection, duplicate external identity, restricted deletion and no runtime IAM access. Verify Prisma generation, API typecheck/build and disposable real PostgreSQL integration. AT-01/02 remain NOT_RUN_APP until actual authorized business use cases exist. No merge or provider installation until owner approval and CI.
+
+## Provider revision
+
+16.12.2026: owner approved DEV-04.2 REV-01 Better Auth instead of Keycloak/OIDC. IAM schema and tenant invariants remain unchanged; [revised auth specification](DEV-04.2.md). Historical IAM evidence remains scoped to prior commits.

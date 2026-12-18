@@ -1,0 +1,10 @@
+[WARN] Could not lock the dependency install at C:\Users\Администратор\Documents\ChatGPT\build controller\repo-c4: Отказано в доступе. (os error 5). Installing without it, which is unsafe if another pnpm is installing there concurrently.
+Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
+
+  × installing dependencies
+  ╰─▶ Failed to open the store operation lock at "C:\\Users\\Администратор\\AppData\\Local\\pnpm-store-operation-locks\\all-stores.lock": Отказано в доступе. (os error 5)
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+$ prettier --check .
+Checking formatting...
+All matched files use Prettier code style!

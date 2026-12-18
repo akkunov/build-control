@@ -1,0 +1,7 @@
+2026-12-18T04:02:03.3880589Z Auth UI admin-insecure: 12 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+2026-12-18T04:03:42.1316618Z Auth UI admin-anonymous: 12 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+2026-12-18T04:03:44.7322668Z Auth UI admin-recovery: 12 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+2026-12-18T04:04:15.3947808Z Error: Admin browser QA failed at administrator authenticated UI audit
+2026-12-18T04:04:15.3948614Z     at Module.testAdminHttpsBrowser (file:///home/runner/work/build-control/build-control/scripts/auth-https-browser.mjs:620:11)
+2026-12-18T04:04:15.4052766Z ##[error]Process completed with exit code 1.
+2026-12-18T04:04:17.5973437Z Artifact download URL: https://github.com/akkunov/build-control/actions/runs/50221327136/artifacts/17194590267

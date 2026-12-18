@@ -18,10 +18,12 @@ export function LanguageControl({
   language,
   label,
   error,
+  compact = false,
 }: {
   language: Language;
   label: string;
   error: string;
+  compact?: boolean;
 }) {
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
@@ -29,6 +31,36 @@ export function LanguageControl({
   useEffect(() => {
     document.documentElement.lang = localeByLanguage[language];
   }, [language]);
+
+  if (compact)
+    return (
+      <div role="group" aria-label={label}>
+        {languages.map((option) => (
+          <button
+            key={option}
+            type="button"
+            disabled={pending}
+            lang={localeByLanguage[option]}
+            aria-label={option.toUpperCase() + " — " + names[option]}
+            aria-pressed={language === option}
+            onClick={() => {
+              if (language === option) return;
+              setFailed(false);
+              startTransition(async () => {
+                try {
+                  setFailed(!(await saveLanguage(option)));
+                } catch {
+                  setFailed(true);
+                }
+              });
+            }}
+          >
+            {option.toUpperCase()}
+          </button>
+        ))}
+        {failed && <p role="alert">{error}</p>}
+      </div>
+    );
 
   return (
     <div>

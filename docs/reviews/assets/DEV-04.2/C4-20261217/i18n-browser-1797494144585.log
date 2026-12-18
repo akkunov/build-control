@@ -1,0 +1,39 @@
+[WARN] Could not lock the dependency install at C:\Users\Администратор\Documents\ChatGPT\build controller\repo-c4: Отказано в доступе. (os error 5). Installing without it, which is unsafe if another pnpm is installing there concurrently.
+Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
+
+  × installing dependencies
+  ╰─▶ Failed to open the store operation lock at "C:\\Users\\Администратор\\AppData\\Local\\pnpm-store-operation-locks\\all-stores.lock": Отказано в доступе. (os error 5)
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+$ node --test scripts/i18n-browser.mjs
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:61787
+- Network:       http://127.0.0.1:61787
+✓ Ready in 275ms
+✓ Running next.config took 29ms
+Browser opened with a clean profile
+Verified 1440px / light / ru
+Verified 1440px / light / ky
+Verified 1440px / dark / ru
+Verified 1440px / dark / ky
+Verified 390px / light / ru
+Verified 390px / light / ky
+Verified 390px / dark / ru
+Verified 390px / dark / ky
+{"NumberFormat":["ru-KG"],"DateTimeFormat":["ru-KG"],"RelativeTimeFormat":["ru-KG"],"PluralRules":["ru-KG","ky-KG"]}
+Closing browser and server before persistence check
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:61787
+- Network:       http://127.0.0.1:61787
+✓ Ready in 284ms
+✓ Running next.config took 28ms
+All eight combinations and persistent preference verified in 159.0.8154.6
+✔ switches RU/KY in eight viewport/theme states and restores preference after restart (3733.1841ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4123.2777

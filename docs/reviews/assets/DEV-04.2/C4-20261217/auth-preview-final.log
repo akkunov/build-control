@@ -1,0 +1,29 @@
+[WARN] Could not lock the dependency install at C:\Users\╨Р╨┤╨╝╨╕╨╜╨╕╤Б╤В╤А╨░╤В╨╛╤А\Documents\ChatGPT\build controller\repo-c4: ╨Ю╤В╨║╨░╨╖╨░╨╜╨╛ ╨▓ ╨┤╨╛╤Б╤В╤Г╨┐╨╡. (os error 5). Installing without it, which is unsafe if another pnpm is installing there concurrently.
+Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
+
+  ├Ч installing dependencies
+  тХ░тФАтЦ╢ Failed to open the store operation lock at "C:\\Users\\╨Р╨┤╨╝╨╕╨╜╨╕╤Б╤В╤А╨░╤В╨╛╤А\\AppData\\Local\\pnpm-store-operation-locks\\all-stores.lock": ╨Ю╤В╨║╨░╨╖╨░╨╜╨╛ ╨▓ ╨┤╨╛╤Б╤В╤Г╨┐╨╡. (os error 5)
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+$ node --test scripts/auth-browser.mjs
+тЦ▓ Next.js 16.5.1
+- Local:         http://127.0.0.1:54911
+- Network:       http://127.0.0.1:54911
+тЬУ Ready in 305ms
+тЬУ Running next.config took 26ms
+Auth UI admin-insecure: 12 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+тЬФ administrator HTTP preview is fail-closed in 12 configurations (3398.3771ms)
+тЦ▓ Next.js 16.5.1
+- Local:         http://127.0.0.1:54930
+- Network:       http://127.0.0.1:54930
+тЬУ Ready in 260ms
+тЬУ Running next.config took 30ms
+тЬФ login HTTP preview is fail-closed in 12 configurations (3028.0934ms)
+тД╣ tests 2
+тД╣ suites 0
+тД╣ pass 2
+тД╣ fail 0
+тД╣ cancelled 0
+тД╣ skipped 0
+тД╣ todo 0
+тД╣ duration_ms 6834.4606

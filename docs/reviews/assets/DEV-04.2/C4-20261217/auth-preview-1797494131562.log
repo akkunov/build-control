@@ -1,0 +1,29 @@
+[WARN] Could not lock the dependency install at C:\Users\Администратор\Documents\ChatGPT\build controller\repo-c4: Отказано в доступе. (os error 5). Installing without it, which is unsafe if another pnpm is installing there concurrently.
+Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
+
+  × installing dependencies
+  ╰─▶ Failed to open the store operation lock at "C:\\Users\\Администратор\\AppData\\Local\\pnpm-store-operation-locks\\all-stores.lock": Отказано в доступе. (os error 5)
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+$ node --test scripts/auth-browser.mjs
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:61711
+- Network:       http://127.0.0.1:61711
+✓ Ready in 264ms
+✓ Running next.config took 30ms
+Auth UI admin-insecure: 12 RU/KY, theme and viewport configurations; axe, keyboard and geometry PASS
+✔ administrator HTTP preview is fail-closed in 12 configurations (3751.5735ms)
+▲ Next.js 16.5.1
+- Local:         http://127.0.0.1:61732
+- Network:       http://127.0.0.1:61732
+✓ Ready in 261ms
+✓ Running next.config took 30ms
+✔ login HTTP preview is fail-closed in 12 configurations (3490.1175ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7618.146

@@ -1,0 +1,174 @@
+:global(body):has(.page) {
+  margin: 0;
+}
+
+.page select {
+  font: inherit;
+}
+
+.page {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: var(--bc-space-24);
+  display: grid;
+  gap: var(--bc-space-16);
+  align-content: start;
+}
+.header,
+.preferences,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bc-space-12);
+}
+.header h1,
+.header p,
+.page p {
+  margin: 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--bc-space-16);
+  align-items: start;
+}
+.card,
+.form {
+  min-width: 0;
+  display: grid;
+  gap: var(--bc-space-16);
+}
+.card {
+  padding: var(--bc-space-24);
+  background: var(--bc-surface-card);
+  border: 1px solid var(--bc-border-default);
+  border-radius: var(--bc-radius-12);
+}
+.signIn {
+  max-width: 480px;
+  width: 100%;
+  box-sizing: border-box;
+  justify-self: center;
+}
+.card h2,
+.card h3 {
+  margin: 0;
+}
+.list {
+  display: grid;
+  gap: var(--bc-space-8);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.list li {
+  display: grid;
+  gap: var(--bc-space-4);
+  border-bottom: 1px solid var(--bc-border-default);
+  padding-block: var(--bc-space-8);
+  overflow-wrap: anywhere;
+}
+.field {
+  display: grid;
+  gap: var(--bc-space-4);
+}
+.field select {
+  min-width: 0;
+  min-height: 44px;
+  color: var(--bc-text-primary);
+  background: var(--bc-surface-card);
+  border: 1px solid var(--bc-border-default);
+  border-radius: var(--bc-radius-8);
+  padding: var(--bc-space-8);
+}
+.roles {
+  display: grid;
+  gap: var(--bc-space-8);
+  border: 1px solid var(--bc-border-default);
+  border-radius: var(--bc-radius-8);
+  padding: var(--bc-space-12);
+}
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--bc-space-8);
+}
+.code {
+  overflow-wrap: anywhere;
+}
+.actions > * {
+  max-width: 100%;
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page,
+  .card {
+    padding: var(--bc-space-16);
+  }
+  .preferences {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .preferences > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+.signIn {
+  max-width: none;
+  display: grid;
+  gap: 16px;
+}
+.signIn input {
+  width: 100%;
+  max-width: none;
+}
+.context {
+  color: var(--bc-text-secondary);
+  font-weight: 600;
+}
+.localNote {
+  color: var(--bc-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.preferences > div {
+  display: flex;
+  gap: 4px;
+}
+.preferences button {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 32px;
+  border: 1px solid var(--bc-border-default);
+  border-radius: 6px;
+  background: var(--bc-surface-card);
+  color: var(--bc-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.preferences button[aria-pressed="true"] {
+  background: var(--bc-action-primary);
+  color: var(--bc-text-on-action);
+}
+.preferences button:focus-visible {
+  outline: 2px solid var(--bc-action-primary);
+  outline-offset: 2px;
+}

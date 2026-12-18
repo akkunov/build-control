@@ -1,0 +1,79 @@
+[WARN] Could not lock the dependency install at C:\Users\Администратор\Documents\ChatGPT\build controller\repo-c4: Отказано в доступе. (os error 5). Installing without it, which is unsafe if another pnpm is installing there concurrently.
+Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
+
+  × installing dependencies
+  ╰─▶ Failed to open the store operation lock at "C:\\Users\\Администратор\\AppData\\Local\\pnpm-store-operation-locks\\all-stores.lock": Отказано в доступе. (os error 5)
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+$ pnpm --filter @build-control/api test && node scripts/check-sources.mjs && pnpm test:figma-export && pnpm test:tokens && pnpm test:i18n && node --test scripts/shell-navigation.test.mjs
+$ tsc -p tsconfig.test.json && node --test dist-test/test/health.test.js
+✔ validates config and omits input values in errors (3.8806ms)
+✔ local auth opt-in rejects production, non-loopback and invalid roles (0.5221ms)
+[Nest] 10452  - 17.12.2026, 13:49:16    WARN [HealthService] PostgreSQL readiness failed correlationId=57cfc003-7284-48fb-bd99-697499e437c4
+[Nest] 10452  - 17.12.2026, 13:49:18    WARN [HealthService] PostgreSQL readiness failed correlationId=62ecd2fd-3560-4d5c-9547-36ff22287a38
+✔ serves versioned health and OpenAPI over HTTP (2682.9629ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3929.0504
+SHA-256 verified for 5 source files
+$ tsc -p tools/figma-export && node --test tools/figma-export/test.mjs && node tools/figma-export/package.mjs --check
+✔ reads selected pages in batches, retaining IDs, variants, links, RU text and modes (20.8088ms)
+✔ asset-only stage retains the instance, component and set without enumerating local tokens (1.8631ms)
+✔ empty requests fail before loading pages (0.9834ms)
+✔ ZIP includes actual SHA-256 and keeps both logical IDs for identical assets (8.6469ms)
+✔ Starter handshake and sequential PNG-only export use only the requested nodes (19.5338ms)
+✔ cancel preserves completed PNGs and skips remaining lookups (30.4595ms)
+✔ UI times out, retries, rejects stale replies and retains the manual key (1.5503ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 170.8868
+$ pnpm tokens:check && node --test packages/design-tokens/test.mjs
+$ node packages/design-tokens/generate.mjs --check
+{"collections":7,"variables":239,"color":197,"float":42,"css":170,"pairs":69,"aliases":138}
+✔ AUTH matches all Director semantic variables and generated TypeScript (1.7989ms)
+✔ every alias stays a CSS link and resolves to the source value in its theme (514.8882ms)
+✔ validation rejects duplicate names, dangling links, cycles and incompatible types or themes (0.7365ms)
+✔ rendering is deterministic and channel serialization retains alpha and precision (907.1051ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2143.0102
+$ node --test packages/i18n/test.mjs && node scripts/check-ui-translations.mjs apps/web/src packages/ui/src apps/storybook/src
+Node v24.24.0, ICU 78.3
+✔ catalogs match namespaces, keys and ICU parameters and contain nonempty text (36.2444ms)
+✔ language negotiation prioritizes stored preference then supported browser language then Russian (0.5668ms)
+✔ ICU inflection, missing keys, Unicode and plaintext interpolation (37.746ms)
+✔ Node Intl supports both locales, exact KGS and Bishkek date boundaries (11.2598ms)
+✔ hardcoded JSX detection reports visible literals and ignores machine attributes (338.3711ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 578.9617
+✔ BUS-05 role menus have only localized operational sections (2.9901ms)
+✔ unknown roles and unrelated grants do not add links (0.5686ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.2446

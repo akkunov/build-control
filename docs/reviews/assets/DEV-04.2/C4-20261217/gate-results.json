@@ -1,0 +1,124 @@
+{
+  "notes": "Earlier setup failures: external vendor link rejected by Turbopack, and exact label locator included required asterisk. Both corrected and retested. Historical source Evidence unchanged. Early duplicate scratch log names were reused before unique naming; gate-results lists latest result only.",
+  "results": [
+    {
+      "name": "lint",
+      "command": "pnpm lint",
+      "exitCode": 0,
+      "durationMs": 6412,
+      "log": "lint.log"
+    },
+    {
+      "name": "i18n",
+      "command": "pnpm test:i18n",
+      "exitCode": 0,
+      "durationMs": 3241,
+      "log": "i18n.log"
+    },
+    {
+      "name": "prisma-generate",
+      "command": "pnpm db:generate",
+      "exitCode": 0,
+      "durationMs": 4873,
+      "log": "prisma-generate.log"
+    },
+    {
+      "name": "api-typecheck",
+      "command": "pnpm --filter @build-control/api typecheck",
+      "exitCode": 0,
+      "durationMs": 10343,
+      "log": "api-typecheck.log"
+    },
+    {
+      "name": "api-build",
+      "command": "pnpm --filter @build-control/api build",
+      "exitCode": 0,
+      "durationMs": 9987,
+      "log": "api-build.log"
+    },
+    {
+      "name": "web-build",
+      "command": "pnpm --filter @build-control/web build",
+      "exitCode": 0,
+      "durationMs": 7205,
+      "log": "web-build.log"
+    },
+    {
+      "name": "integration",
+      "command": "pnpm test:integration",
+      "exitCode": 1,
+      "durationMs": 15517,
+      "log": "integration.log"
+    },
+    {
+      "name": "format",
+      "command": "pnpm format:check",
+      "exitCode": 0,
+      "durationMs": 8583,
+      "log": "format.log"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm typecheck",
+      "exitCode": 0,
+      "durationMs": 22388,
+      "log": "typecheck.log"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm test",
+      "exitCode": 0,
+      "durationMs": 20628,
+      "log": "unit.log"
+    },
+    {
+      "name": "build",
+      "command": "pnpm build",
+      "exitCode": 0,
+      "durationMs": 11372,
+      "log": "build.log"
+    },
+    {
+      "name": "auth-preview",
+      "command": "pnpm test:auth:browser",
+      "exitCode": 0,
+      "durationMs": 9848,
+      "log": "auth-preview-1797494131562.log"
+    },
+    {
+      "name": "smoke",
+      "command": "pnpm test:smoke",
+      "exitCode": 0,
+      "durationMs": 3174,
+      "log": "smoke-1797494141410.log"
+    },
+    {
+      "name": "i18n-browser",
+      "command": "pnpm test:i18n:browser",
+      "exitCode": 0,
+      "durationMs": 6346,
+      "log": "i18n-browser-1797494144585.log"
+    },
+    {
+      "name": "format-final",
+      "command": "pnpm format:check",
+      "exitCode": 0,
+      "durationMs": 5736,
+      "log": "format-final-1797494323226.log"
+    },
+    {
+      "name": "lint-final",
+      "command": "pnpm lint",
+      "exitCode": 0,
+      "durationMs": 5381,
+      "log": "lint-final-1797494328963.log"
+    },
+    {
+      "name": "auth-e2e",
+      "command": "pnpm test:auth:e2e",
+      "exitCode": 1,
+      "durationMs": 8174,
+      "log": "auth-e2e-1797494062471.log"
+    }
+  ]
+}

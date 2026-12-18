@@ -1,0 +1,220 @@
+{
+  "baseline": "89db96893b235f9a42fdce00c97f694d84cef5d1",
+  "results": [
+    {
+      "name": "lint",
+      "command": "pnpm lint",
+      "exitCode": 1,
+      "durationMs": 13522,
+      "log": "lint-1797562629212.log"
+    },
+    {
+      "name": "i18n",
+      "command": "pnpm test:i18n",
+      "exitCode": 0,
+      "durationMs": 3512,
+      "log": "i18n-1797562642734.log"
+    },
+    {
+      "name": "prisma-generate",
+      "command": "pnpm db:generate",
+      "exitCode": 0,
+      "durationMs": 7753,
+      "log": "prisma-generate-1797562646246.log"
+    },
+    {
+      "name": "api-typecheck",
+      "command": "pnpm --filter @build-control/api typecheck",
+      "exitCode": 0,
+      "durationMs": 10633,
+      "log": "api-typecheck-1797562653999.log"
+    },
+    {
+      "name": "api-build",
+      "command": "pnpm --filter @build-control/api build",
+      "exitCode": 0,
+      "durationMs": 9423,
+      "log": "api-build-1797562664632.log"
+    },
+    {
+      "name": "web-build",
+      "command": "pnpm --filter @build-control/web build",
+      "exitCode": 0,
+      "durationMs": 9458,
+      "log": "web-build-1797562674056.log"
+    },
+    {
+      "name": "web-build",
+      "command": "pnpm --filter @build-control/web build",
+      "exitCode": 0,
+      "durationMs": 7168,
+      "log": "web-build-1797562791466.log"
+    },
+    {
+      "name": "auth-preview",
+      "command": "pnpm test:auth:browser",
+      "exitCode": 1,
+      "durationMs": 7327,
+      "log": "auth-preview-1797562798709.log"
+    },
+    {
+      "name": "smoke",
+      "command": "pnpm test:smoke",
+      "exitCode": 0,
+      "durationMs": 3085,
+      "log": "smoke-1797562806036.log"
+    },
+    {
+      "name": "i18n-browser",
+      "command": "pnpm test:i18n:browser",
+      "exitCode": 0,
+      "durationMs": 6271,
+      "log": "i18n-browser-1797562809122.log"
+    },
+    {
+      "name": "auth-preview",
+      "command": "pnpm test:auth:browser",
+      "exitCode": 1,
+      "durationMs": 65935,
+      "log": "auth-preview-1797562839863.log"
+    },
+    {
+      "name": "auth-e2e",
+      "command": "pnpm test:auth:e2e",
+      "exitCode": 1,
+      "durationMs": 12250,
+      "log": "auth-e2e-1797562905800.log"
+    },
+    {
+      "name": "auth-manual",
+      "command": "pnpm test:auth:manual",
+      "exitCode": 1,
+      "durationMs": 9498,
+      "log": "auth-manual-1797562918051.log"
+    },
+    {
+      "name": "auth-preview",
+      "command": "pnpm test:auth:browser",
+      "exitCode": 1,
+      "durationMs": 6997,
+      "log": "auth-preview-1797562926088.log"
+    },
+    {
+      "name": "smoke",
+      "command": "pnpm test:smoke",
+      "exitCode": 0,
+      "durationMs": 3224,
+      "log": "smoke-1797562933085.log"
+    },
+    {
+      "name": "i18n-browser",
+      "command": "pnpm test:i18n:browser",
+      "exitCode": 0,
+      "durationMs": 7327,
+      "log": "i18n-browser-1797562936310.log"
+    },
+    {
+      "name": "format",
+      "command": "pnpm format:check",
+      "exitCode": 0,
+      "durationMs": 8419,
+      "log": "format-1797562943707.log"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm typecheck",
+      "exitCode": 0,
+      "durationMs": 14883,
+      "log": "typecheck-1797562952127.log"
+    },
+    {
+      "name": "web-build",
+      "command": "pnpm --filter @build-control/web build",
+      "exitCode": 0,
+      "durationMs": 8059,
+      "log": "web-build-1797562968525.log"
+    },
+    {
+      "name": "auth-preview",
+      "command": "pnpm test:auth:browser",
+      "exitCode": 0,
+      "durationMs": 11215,
+      "log": "auth-preview-1797562976663.log"
+    },
+    {
+      "name": "unit",
+      "command": "pnpm test",
+      "exitCode": 0,
+      "durationMs": 22865,
+      "log": "unit-1797562967010.log"
+    },
+    {
+      "name": "smoke",
+      "command": "pnpm test:smoke",
+      "exitCode": 0,
+      "durationMs": 3295,
+      "log": "smoke-1797562987879.log"
+    },
+    {
+      "name": "i18n-browser",
+      "command": "pnpm test:i18n:browser",
+      "exitCode": 1,
+      "durationMs": 3739,
+      "log": "i18n-browser-1797562991175.log"
+    },
+    {
+      "name": "build",
+      "command": "pnpm build",
+      "exitCode": 0,
+      "durationMs": 11589,
+      "log": "build-1797562989875.log"
+    },
+    {
+      "name": "web-build",
+      "command": "pnpm --filter @build-control/web build",
+      "exitCode": 0,
+      "durationMs": 7889,
+      "log": "web-build-1797563574805.log"
+    },
+    {
+      "name": "auth-preview",
+      "command": "pnpm test:auth:browser",
+      "exitCode": 0,
+      "durationMs": 11095,
+      "log": "auth-preview-1797563582766.log"
+    },
+    {
+      "name": "smoke",
+      "command": "pnpm test:smoke",
+      "exitCode": 0,
+      "durationMs": 3113,
+      "log": "smoke-1797563593862.log"
+    },
+    {
+      "name": "i18n-browser",
+      "command": "pnpm test:i18n:browser",
+      "exitCode": 0,
+      "durationMs": 6335,
+      "log": "i18n-browser-1797563596976.log"
+    },
+    {
+      "name": "format-final",
+      "command": "pnpm format:check",
+      "exitCode": 0,
+      "durationMs": 5899,
+      "log": "format-final-1797563603390.log"
+    },
+    {
+      "name": "lint-final",
+      "command": "pnpm lint",
+      "exitCode": 0,
+      "durationMs": 6301,
+      "log": "lint-final-1797563609290.log"
+    }
+  ],
+  "notes": [
+    "Прогоны до обрыва и после восстановления сохранены, последнее значение каждого gate см. логи.",
+    "PostgreSQL/HTTPS/manual runtime локально BLOCKED_ENV: pg_ctl restricted token 87/3; Docker daemon недоступен.",
+    "pnpm fresh install в sandbox не завершён; использованы установленные закреплённые зависимости, каждый script фактически исполнялся."
+  ]
+}
