@@ -40,6 +40,7 @@ export type LoginLabels = Record<
   | "retry"
   | "signedIn"
   | "scopePending"
+  | "accessTitle"
   | "changePassword"
   | "currentPassword"
   | "newPassword"
@@ -226,7 +227,11 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
       <div className={styles.form}>
         <p role="status">{labels.signedIn}</p>
         <strong>{session.displayName}</strong>
-        <p>{labels.scopePending}</p>
+        {session.directorTenants?.length ? (
+          <a href="/access">{labels.accessTitle}</a>
+        ) : (
+          <p>{labels.scopePending}</p>
+        )}
         {error && <p role="alert">{labels[error]}</p>}
         <Button loading={busy} onClick={() => void operate("logout")}>
           {labels.logout}

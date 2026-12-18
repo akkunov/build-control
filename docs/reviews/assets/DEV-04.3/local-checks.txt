@@ -1,0 +1,21 @@
+24e91c44d132f69cd843af9f6e7df1a01d5fa51f Windows / Node 24.24.0 / pnpm 12.28.0 / PostgreSQL 18.7
+pnpm format:check exit 0
+pnpm lint exit 0
+pnpm typecheck exit 0
+pnpm test exit 0
+pnpm build exit 0
+pnpm test:access:e2e exit 0
+pnpm test:auth:browser exit 0
+pnpm test:auth:e2e exit 0
+pnpm test:auth:manual exit 0
+d66b54430a0df825b5e706a440866964f0e1ede6
+pnpm --filter @build-control/web build exit 0
+pnpm test:access:e2e exit 0
+DIR-15 QA sign-in DIR 200
+DIR-15 QA sign-in ENG 200
+DIR-15 QA sign-in BRG 200
+DIR-15 QA sign-in WH 429
+DIR-15 QA sign-in WH 200
+DIR-15 HTTPS: four independent sessions, grant/revoke, matrix/history, 8 localized visual and axe configurations PASS
+Manual HTTPS stand: real employee/admin login, password visibility and logout PASS
+PostgreSQL 18.7: applied eight predecessor migrations, populated IAM, applied DEV-04.3 migration; membership and role unchanged; zero implicit grants. PASS

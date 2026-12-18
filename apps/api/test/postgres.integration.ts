@@ -5,6 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { hashPassword } from "better-auth/crypto";
 import { z } from "zod";
 import { createAuthHttp } from "../src/auth/auth-http.js";
+import { exerciseAccess } from "./access.integration.js";
 import { createLoginLimiter } from "../src/auth/login-limit.js";
 import {
   tryAdminCommandLock,
@@ -97,6 +98,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       migration_name: "20261217000000_self_password_change",
       finished: true,
     },
+    { migration_name: "20261218000000_rbac_scope", finished: true },
   ]);
 
   t.diagnostic("stage: interactive transaction rollback");
@@ -1206,6 +1208,10 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
 
   // Optional fixture for the disposable HTTPS browser gate only.
   const browserPassword = process.env.FOUNDATION_TEST_BROWSER_PASSWORD;
+  await exerciseAccess(owner.prisma, authDatabase.prisma, browserPassword);
+  t.diagnostic(
+    "RBAC tenant, scope, four roles, race, retry, rollback, version and revocation PASS",
+  );
   if (browserPassword !== undefined) {
     assert.ok(/^[a-f0-9]{48}$/.test(browserPassword), "Invalid QA password");
     const passwordHash = await hashPassword(browserPassword);

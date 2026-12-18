@@ -269,3 +269,11 @@
     background: var(--bc-surface-card);
   }
 }
+
+@media (max-width: 47.999rem) {
+  .bottom:not(:has(> :nth-child(4))) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}

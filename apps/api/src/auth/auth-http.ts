@@ -10,6 +10,19 @@ import { revokeOwnSessions } from "./revoke-sessions.js";
 import { createLoginLimiter } from "./login-limit.js";
 import { tryIdentityLock } from "./identity-lock.js";
 import { changeOwnPassword } from "./change-password.js";
+import {
+  assignmentSchema,
+  directoryRequest,
+  directoryResponse,
+  scopeRequest,
+  scopeResponse,
+} from "@build-control/contracts/access";
+import {
+  directory,
+  changeAssignment,
+  scopedResources,
+  AccessError,
+} from "../modules/access/service.js";
 
 const cookieName = "__Secure-build-control.session_token";
 const loginSchema = z.strictObject({
@@ -111,6 +124,59 @@ export function createAuthHttp(
   }
 
   return {
+    async access(
+      req: IncomingMessage,
+      res: ServerResponse,
+      body: unknown,
+      operation: "directory" | "assignment" | "scopes",
+    ) {
+      if (!trustedJson(req)) return respond(res, 403, { error: "FORBIDDEN" });
+      try {
+        const session = await getAuthenticatedSession(
+          auth,
+          db,
+          sessionHeaders(req),
+        );
+        if (!session) return respond(res, 401, { error: "UNAUTHORIZED" });
+        const id = {
+          actorId: session.principal.id,
+          sessionId: session.sessionId,
+        };
+        if (operation === "scopes") {
+          const parsed = scopeRequest.safeParse(body);
+          if (!parsed.success)
+            return respond(res, 422, { error: "INVALID_REQUEST" });
+          const { tenantId, kind, id: resource, after } = parsed.data;
+          return respond(
+            res,
+            200,
+            scopeResponse.parse(
+              await scopedResources(db, id, tenantId, kind, resource, after),
+            ),
+          );
+        }
+        if (operation === "directory") {
+          const parsed = directoryRequest.safeParse(body);
+          if (!parsed.success)
+            return respond(res, 422, { error: "INVALID_REQUEST" });
+          return respond(
+            res,
+            200,
+            directoryResponse.parse(
+              await directory(db, id, parsed.data.tenantId, parsed.data.page),
+            ),
+          );
+        }
+        const parsed = assignmentSchema.safeParse(body);
+        if (!parsed.success)
+          return respond(res, 422, { error: "INVALID_REQUEST" });
+        return respond(res, 200, await changeAssignment(db, id, parsed.data));
+      } catch (error) {
+        if (error instanceof AccessError)
+          return respond(res, error.status, { error: error.code });
+        return respond(res, 503, { error: "UNAVAILABLE" });
+      }
+    },
     async changePassword(
       req: IncomingMessage,
       res: ServerResponse,
