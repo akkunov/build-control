@@ -1,5 +1,9 @@
-import { createHash } from "node:crypto";
-import { readAttachment } from "../src/modules/attachments/content.js";
+import { samplePdf } from "./attachment-fixture.js";
+import { createHash, randomUUID } from "node:crypto";
+import {
+  readAttachment,
+  scanAttachment,
+} from "../src/modules/attachments/content.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -174,7 +178,7 @@ test("limits preserve decimals, period boundaries, deny and zero", () => {
 });
 
 test("attachments enforce the size, digest, media allowlist and content signature", async () => {
-  const bytes = Buffer.from("%PDF-1.7\n%%EOF");
+  const bytes = samplePdf();
   const declared = {
     size: bytes.length,
     mediaType: "application/pdf" as const,
@@ -210,4 +214,35 @@ test("attachments enforce the size, digest, media allowlist and content signatur
     ),
     /INVALID_ATTACHMENT/,
   );
+});
+
+test("missing scanner socket fails closed", async () => {
+  const socket =
+    process.platform === "win32"
+      ? "\\\\.\\pipe\\bc-missing-" + randomUUID()
+      : "/tmp/bc-missing-" + randomUUID();
+  assert.equal(await scanAttachment(samplePdf(), socket), "unavailable");
+});
+test("truncated media containers are rejected even with matching digests", async () => {
+  for (const [mediaType, data] of [
+    ["application/pdf", Buffer.from("%PDF-1.7\n%%EOF")],
+    ["image/jpeg", Buffer.from([0xff, 0xd8, 0xff, 0xd9])],
+    ["image/png", Buffer.from("89504e470d0a1a0a", "hex")],
+  ] as const) {
+    async function* source() {
+      yield data;
+    }
+    await assert.rejects(
+      readAttachment(
+        source(),
+        {
+          size: data.length,
+          sha256: createHash("sha256").update(data).digest("hex"),
+          mediaType,
+        },
+        { maxBytes: 1024, mediaTypes: [mediaType] },
+      ),
+      /INVALID_ATTACHMENT/,
+    );
+  }
 });

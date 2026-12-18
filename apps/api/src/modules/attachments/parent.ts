@@ -16,7 +16,7 @@ export const resolveAttachmentParent: ResolveParent = async (
   operation,
 ) => {
   // Registration, revocation and assignment changes share the tenant lock.
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${tenantId},67812))`;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${tenantId}::uuid::text,67812))`;
   const [rule] = await tx.$queryRaw<
     { upload_intent: Intent; download_intent: Intent }[]
   >`

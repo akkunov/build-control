@@ -1,3 +1,4 @@
+import { samplePdf } from "./attachment-fixture.js";
 import { createHash } from "node:crypto";
 import {
   uploadAttachment,
@@ -425,7 +426,7 @@ export async function exerciseAccess(
       commandKey: randomUUID(),
     };
     const assigned = await changeAssignment(auth, director, grant);
-    const bytes = Buffer.from("%PDF-1.7\n%%EOF");
+    const bytes = samplePdf();
     const request = {
       tenantId,
       parent,
@@ -458,10 +459,11 @@ export async function exerciseAccess(
       ),
       /INVALID_ATTACHMENT/,
     );
-    const receipt = await upload(brg);
+    const [receipt, concurrent] = await Promise.all([upload(brg), upload(brg)]);
+    assert.deepEqual(concurrent, receipt);
     if (process.env.ATTACHMENT_REQUIRE_SCAN_TEST === "1") {
       assert.equal(receipt.state, "available");
-      const flagged = Buffer.from("%PDF-1.7\nBUILD_CONTROL_SCAN_TEST\n%%EOF");
+      const flagged = samplePdf("BUILD_CONTROL_SCAN_TEST");
       async function* flaggedSource() {
         yield flagged;
       }
@@ -516,13 +518,61 @@ export async function exerciseAccess(
         Buffer.from((await download(tenantId, parent)).content),
         bytes,
       );
-    await changeAssignment(auth, director, {
-      ...grant,
-      active: false,
-      expectedVersion: assigned.version,
-      generation: assigned.generation,
-      commandKey: randomUUID(),
-    });
+    const before = await owner.privateAttachment.count({ where: { tenantId } });
+    const failedKey = randomUUID();
+    await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_attachment_failure CHECK(false) NOT VALID`;
+    try {
+      await assert.rejects(
+        uploadAttachment(
+          auth,
+          resolveAttachmentParent,
+          brg,
+          { ...request, commandKey: failedKey },
+          source(),
+          { maxBytes: 1024, mediaTypes: ["application/pdf"] },
+        ),
+        /qa_attachment_failure/,
+      );
+    } finally {
+      await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_attachment_failure`;
+    }
+    assert.equal(
+      await owner.privateAttachment.count({ where: { tenantId } }),
+      before,
+    );
+    assert.equal(
+      await owner.commandAudit.count({
+        where: { tenantId, commandKey: failedKey },
+      }),
+      0,
+    );
+
+    // Revoke after the upload preflight and before its final transaction.
+    async function* revokeDuringRead() {
+      await changeAssignment(auth, director, {
+        ...grant,
+        active: false,
+        expectedVersion: assigned.version,
+        generation: assigned.generation,
+        commandKey: randomUUID(),
+      });
+      yield bytes;
+    }
+    await assert.rejects(
+      uploadAttachment(
+        auth,
+        resolveAttachmentParent,
+        brg,
+        { ...request, commandKey: randomUUID() },
+        revokeDuringRead(),
+        { maxBytes: 1024, mediaTypes: ["application/pdf"] },
+      ),
+      { status: 404 },
+    );
+    assert.equal(
+      await owner.privateAttachment.count({ where: { tenantId } }),
+      before,
+    );
     await assert.rejects(upload(brg), {
       status: 404,
       code: "TARGET_UNAVAILABLE",

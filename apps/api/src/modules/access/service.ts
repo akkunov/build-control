@@ -159,7 +159,7 @@ export async function changeAssignment(
     authorize: async (tx) => {
       await director(tx, id, data.tenantId);
       // Recheck after locking because IAM may change while waiting for another writer.
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${data.tenantId},67812))`;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${data.tenantId}::uuid::text,67812))`;
       const membership = await tx.membership.findFirst({
         where: { tenantId: data.tenantId, id: data.membershipId },
         select: { userId: true },
@@ -222,7 +222,7 @@ async function evaluate(
   demand?: Demand,
   replayId?: string,
 ) {
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${facts.tenantId},67812))`;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${facts.tenantId}::uuid::text,67812))`;
   await lockActors(tx, [id.actorId]);
   const roles = await memberships(tx, id, facts.tenantId);
   const active = await tx.$queryRaw<

@@ -535,7 +535,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       .$executeRaw`INSERT INTO access_assignment(tenant_id,membership_id,role,kind,resource_id,version,active,policies)
       VALUES(${orgA.id}::uuid,${membershipA.id}::uuid,'BRG','crew',${crewId}::uuid,1,true,'[]')`;
     const image = Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC",
       "base64",
     );
     const fileHeaders = {
@@ -584,7 +584,11 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       );
       assert.equal(deniedDownload.status, 404);
     }
-    const uploaded = await send(image);
+    const uploaded = await fetch(path(orgA.id.toUpperCase()), {
+      method: "POST",
+      headers: fileHeaders,
+      body: image,
+    });
     assert.equal(uploaded.status, 200);
     const file = z
       .object({ id: z.uuid(), state: z.enum(["available", "quarantined"]) })
