@@ -169,8 +169,8 @@
       "ops": ["OPS-21"],
       "acceptance": ["AT-44", "AT-47"],
       "deliverable": "ExpectedVersion, idempotency, audit, outbox, structured errors, OpenAPI client",
-      "gate": "AT-44 пройден на команде DIR-15 и PostgreSQL 18.7. AT-47 пройден для outbox и идемпотентного тестового получателя. Миграция сохранённых результатов, откат и четыре HTTPS-сессии проверены. Реализация dddba99, PR №19, ожидается приёмка владельца. См. docs/reviews/DEV-04.4.md.",
-      "status": "IN_REVIEW"
+      "gate": "AT-44 пройден на команде DIR-15 и PostgreSQL 18.7. AT-47 пройден для outbox и идемпотентного тестового получателя. Миграция сохранённых результатов, откат и четыре HTTPS-сессии проверены. Принято 18.12.2026 на 129d5bc. PR №19 слит, main 97f1643 CI 9/9. См. docs/reviews/DEV-04.4.md.",
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-04.5",
@@ -179,8 +179,8 @@
       "ops": ["OPS-04", "OPS-06", "OPS-17"],
       "acceptance": ["AT-02"],
       "deliverable": "Upload/download, ACL, size/type/hash, scan/quarantine",
-      "gate": "Cross-tenant denied, invalid files rejected, no public object URLs",
-      "status": "TODO"
+      "gate": "Cross-tenant denied, invalid files rejected, no public object URLs. Первичная сверка требований, CLI заблокирован, AT-02 NOT_RUN_APP. См. docs/reviews/DEV-04.5.md.",
+      "status": "IN_PROGRESS"
     },
     {
       "id": "DEV-05.1",
