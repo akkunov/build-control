@@ -70,6 +70,19 @@ jobs:
         run: node scripts/generate-access-client.mjs --check
       - name: Build static Storybook
         run: pnpm build:storybook
+      - name: Start isolated ClamAV for attachment checks
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends clamav-daemon
+          mkdir -p "$RUNNER_TEMP/attachment-scan/db"
+          cd "$RUNNER_TEMP/attachment-scan"
+          printf 'BuildControlQA:0:*:4255494c445f434f4e54524f4c5f5343414e5f54455354\n' > db/qa.ndb
+          printf 'LocalSocket %s/clamd.sock\nDatabaseDirectory %s/db\nLogFile %s/clamd.log\n' "$PWD" "$PWD" "$PWD" > clamd.conf
+          /usr/sbin/clamd --config-file="$PWD/clamd.conf"
+          for i in {1..30}; do test -S clamd.sock && break; sleep 1; done
+          test -S clamd.sock
+          echo "ATTACHMENT_CLAMD_SOCKET=$PWD/clamd.sock" >> "$GITHUB_ENV"
+          echo "ATTACHMENT_REQUIRE_SCAN_TEST=1" >> "$GITHUB_ENV"
       - name: Migrate and test disposable PostgreSQL and API
         run: pnpm test:integration
       - name: Smoke test production web build

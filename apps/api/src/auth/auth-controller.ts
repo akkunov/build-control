@@ -1,7 +1,23 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { Body, Controller, Get, Inject, Post, Req, Res } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Post,
+  Req,
+  Res,
+} from "@nestjs/common";
 import type { AuthHttp } from "./auth-http.js";
-import { ApiBody, ApiOkResponse, ApiResponse } from "@nestjs/swagger";
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiHeader,
+  ApiProduces,
+  ApiOkResponse,
+  ApiResponse,
+} from "@nestjs/swagger";
 import schemas from "../modules/access/openapi.json" with { type: "json" };
 import { applyDecorators } from "@nestjs/common";
 const accessErrors = () =>
@@ -15,6 +31,56 @@ export const AUTH_HTTP = Symbol("AUTH_HTTP");
 @Controller("auth")
 export class AuthController {
   constructor(@Inject(AUTH_HTTP) private readonly auth: AuthHttp) {}
+
+  @accessErrors()
+  @ApiConsumes("image/png", "image/jpeg", "application/pdf")
+  @ApiBody({ schema: { type: "string", format: "binary" } })
+  @ApiHeader({
+    name: "Idempotency-Key",
+    required: true,
+    schema: { type: "string", format: "uuid" },
+  })
+  @ApiHeader({
+    name: "X-Content-SHA256",
+    required: true,
+    schema: { type: "string", pattern: "^[a-f0-9]{64}$" },
+  })
+  @ApiHeader({
+    name: "Content-Length",
+    required: true,
+    schema: { type: "integer", minimum: 1 },
+  })
+  @ApiOkResponse({
+    schema: {
+      type: "object",
+      required: ["id", "version", "state"],
+      properties: {
+        id: { type: "string", format: "uuid" },
+        version: { type: "integer", enum: [1] },
+        state: { type: "string", enum: ["available", "quarantined"] },
+      },
+    },
+  })
+  @Post("attachments/:tenantId/:kind/:parentId")
+  uploadAttachment(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Param() path: unknown,
+  ) {
+    return this.auth.attachment(req, res, path, "upload");
+  }
+
+  @accessErrors()
+  @ApiProduces("image/png", "image/jpeg", "application/pdf")
+  @ApiOkResponse({ schema: { type: "string", format: "binary" } })
+  @Get("attachments/:tenantId/:kind/:parentId/:attachmentId")
+  downloadAttachment(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Param() path: unknown,
+  ) {
+    return this.auth.attachment(req, res, path, "download");
+  }
 
   @accessErrors()
   @ApiBody({ schema: schemas.scopeRequest })

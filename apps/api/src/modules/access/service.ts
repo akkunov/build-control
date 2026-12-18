@@ -286,7 +286,7 @@ async function evaluate(
       const versions = [...allowed.keys()]
         .map((a) => ({ generation: a.generation, version: a.version }))
         .sort((a, b) => a.generation.localeCompare(b.generation));
-      return { versions, checkedAt: clock.now };
+      return { role, versions, checkedAt: clock.now };
     }
   }
   throw new AccessError(403, "FORBIDDEN");
@@ -304,6 +304,15 @@ async function available(
   return !!used && withinLimits(p, d, used.quantity);
 }
 type Facts = Omit<AccessFacts, "policyAllows">;
+export async function authorizeRole(
+  tx: Tx,
+  id: Identity,
+  action: Action,
+  intent: Intent,
+  facts: Facts,
+) {
+  return (await evaluate(tx, id, action, intent, facts)).role;
+}
 export async function authorize(
   tx: Tx,
   id: Identity,

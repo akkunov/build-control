@@ -1,3 +1,9 @@
+import { createHash } from "node:crypto";
+import {
+  uploadAttachment,
+  downloadAttachment,
+} from "../src/modules/attachments/service.js";
+import { resolveAttachmentParent } from "../src/modules/attachments/parent.js";
 import { deliverNext } from "../src/common/outbox.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -395,6 +401,121 @@ export async function exerciseAccess(
       scopedResources(auth, actor, tenantId, kind, resource.id),
       { status: 404 },
     );
+  }
+  if (!password) {
+    const parent = { kind: "submission" as const, id: randomUUID() };
+    const crew = randomUUID();
+    await owner.accessResource.create({
+      data: { tenantId, kind: "crew", id: crew, label: "Attachment crew" },
+    });
+    await owner.$executeRaw`INSERT INTO attachment_parent VALUES (${tenantId}::uuid,'submission',${parent.id}::uuid,'execute','read')`;
+    await owner.$executeRaw`INSERT INTO attachment_parent_scope VALUES (${tenantId}::uuid,'submission',${parent.id}::uuid,'crew',${crew}::uuid)`;
+    const grant = {
+      ...cmd,
+      membershipId: brg.membershipId,
+      role: "BRG" as const,
+      kind: "crew" as const,
+      resourceId: crew,
+      policies: [],
+      commandKey: randomUUID(),
+    };
+    const assigned = await changeAssignment(auth, director, grant);
+    const bytes = Buffer.from("%PDF-1.7\n%%EOF");
+    const request = {
+      tenantId,
+      parent,
+      commandKey: randomUUID(),
+      correlationId: randomUUID(),
+      size: bytes.length,
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+      mediaType: "application/pdf" as const,
+    };
+    async function* source() {
+      yield bytes;
+    }
+    const upload = (user: typeof brg) =>
+      uploadAttachment(auth, resolveAttachmentParent, user, request, source(), {
+        maxBytes: 1024,
+        mediaTypes: ["application/pdf"],
+      });
+    await assert.rejects(upload(eng), { status: 403 });
+    await assert.rejects(
+      uploadAttachment(
+        auth,
+        resolveAttachmentParent,
+        brg,
+        { ...request, sha256: "0".repeat(64) },
+        source(),
+        { maxBytes: 1024, mediaTypes: ["application/pdf"] },
+      ),
+      /INVALID_ATTACHMENT/,
+    );
+    const receipt = await upload(brg);
+    if (process.env.ATTACHMENT_REQUIRE_SCAN_TEST === "1") {
+      assert.equal(receipt.state, "available");
+      const flagged = Buffer.from("%PDF-1.7\nBUILD_CONTROL_SCAN_TEST\n%%EOF");
+      async function* flaggedSource() {
+        yield flagged;
+      }
+      const infected = await uploadAttachment(
+        auth,
+        resolveAttachmentParent,
+        brg,
+        {
+          ...request,
+          commandKey: randomUUID(),
+          size: flagged.length,
+          sha256: createHash("sha256").update(flagged).digest("hex"),
+        },
+        flaggedSource(),
+        { maxBytes: 1024, mediaTypes: ["application/pdf"] },
+      );
+      assert.equal(infected.state, "quarantined");
+      await assert.rejects(
+        downloadAttachment(
+          auth,
+          resolveAttachmentParent,
+          director,
+          tenantId,
+          parent,
+          infected.id,
+        ),
+        { status: 404 },
+      );
+      const [row] = await owner.$queryRaw<
+        { scan_result: string }[]
+      >`SELECT scan_result FROM private_attachment WHERE tenant_id=${tenantId}::uuid AND id=${infected.id}::uuid`;
+      assert.equal(row?.scan_result, "infected");
+    }
+    assert.deepEqual(await upload(brg), receipt);
+    const download = (org: string, target: typeof parent) =>
+      downloadAttachment(
+        auth,
+        resolveAttachmentParent,
+        director,
+        org,
+        target,
+        receipt.id,
+      );
+    await assert.rejects(download(foreign, parent), { status: 404 });
+    await assert.rejects(download(tenantId, { ...parent, id: randomUUID() }), {
+      status: 404,
+    });
+    if (receipt.state === "quarantined")
+      await assert.rejects(download(tenantId, parent), { status: 404 });
+    else
+      assert.deepEqual(
+        Buffer.from((await download(tenantId, parent)).content),
+        bytes,
+      );
+    await changeAssignment(auth, director, {
+      ...grant,
+      active: false,
+      expectedVersion: assigned.version,
+      generation: assigned.generation,
+      commandKey: randomUUID(),
+    });
+    await assert.rejects(upload(brg), { status: 403 });
   }
   if (!password) {
     await owner.accessResource.createMany({

@@ -1,3 +1,4 @@
+import { readAttachmentPolicy } from "../modules/attachments/parent.js";
 import { createApplication } from "./application.js";
 import { createAuthHttp } from "../auth/auth-http.js";
 import { readLocalAuthEnvironment } from "../auth/local-auth-environment.js";
@@ -22,7 +23,11 @@ async function main() {
     if (localAuth) {
       authDatabase = createDatabase(localAuth.url);
       await verifyLocalAuthRoles(database.prisma, authDatabase.prisma);
-      authHttp = createAuthHttp(authDatabase.prisma, localAuth);
+      authHttp = createAuthHttp(
+        authDatabase.prisma,
+        localAuth,
+        readAttachmentPolicy(process.env),
+      );
     }
     const app = await createApplication(
       async () => {
