@@ -2,6 +2,7 @@ import type { Catalog } from "../catalog.ts";
 
 export const catalog = {
   access: {
+    description: "Кызматкерлердин жеткиликтүүлүгүн башкаруу",
     grantTitle: "Ыйгарым укук берүү",
     protection: "Уруксаттарды коргоо",
     explanation:

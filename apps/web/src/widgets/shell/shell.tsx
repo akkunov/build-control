@@ -63,7 +63,7 @@ const icons = {
 } satisfies Record<Section, Parameters<typeof Icon>[0]["icon"]>;
 
 type Entry = { key: Section; href: string; label: string };
-type Labels = {
+export type ShellLabels = {
   brand: string;
   navigation: string;
   more: string;
@@ -82,8 +82,8 @@ export function ApplicationShell({
 }: {
   entries: readonly Entry[];
   active: Section;
-  roleLabel: string;
-  labels: Labels;
+  roleLabel: ReactNode;
+  labels: ShellLabels;
   preferences: ReactNode;
   children: ReactNode;
 }) {

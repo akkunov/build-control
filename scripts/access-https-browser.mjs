@@ -173,6 +173,39 @@ export async function testAccessBrowser(browser, origin, password) {
             ),
             false,
           );
+          const shell = director.locator("#shell-content");
+          assert.equal(await director.getByRole("main").count(), 1);
+          assert.equal(
+            await shell.locator("article h1").innerText(),
+            labels.title,
+          );
+          const header = await director.getByRole("banner").boundingBox();
+          assert.equal(header?.height, width === 390 ? 82 : 64);
+          const menu = director.getByRole("navigation").filter({
+            has: director.getByRole("link", {
+              name: labels.account,
+              exact: true,
+            }),
+          });
+          const visibleMenu = menu.filter({ visible: true });
+          assert.equal(await visibleMenu.count(), 1);
+          const currentLink = visibleMenu.getByRole("link", {
+            name: labels.settings,
+            exact: true,
+          });
+          assert.equal(await currentLink.getAttribute("aria-current"), "page");
+          if (width === 390) {
+            const bounds = await visibleMenu.boundingBox();
+            assert.equal(bounds?.y, 830);
+            assert.equal(bounds?.height, 70);
+          } else {
+            const sidebar = director.getByRole("complementary");
+            assert.equal((await sidebar.boundingBox())?.width, 224);
+            const toggle = sidebar.getByRole("button");
+            await toggle.click();
+            assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+            await toggle.click();
+          }
           await director.addScriptTag({ path: axePath });
           const audit = await director.evaluate(() =>
             window.axe.run(document, {

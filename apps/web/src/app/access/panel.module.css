@@ -1,69 +1,19 @@
-:global(body):has(.page) {
-  margin: 0;
-}
 .page {
   font:
     14px/1.5 Inter,
     system-ui,
     sans-serif;
-  min-height: 100dvh;
-  display: grid;
-  grid-template-columns: 224px minmax(0, 1fr);
-  background: var(--bc-surface-canvas);
-  color: var(--bc-text-primary);
 }
 .page * {
   box-sizing: border-box;
 }
-.page aside,
-.page header,
 .card,
 .stats > div {
   background: var(--bc-surface-card);
   border: 1px solid var(--bc-border-default);
 }
-.page aside {
-  padding: 24px 16px;
-}
-.brand,
-.sideLink {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.brand i {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: var(--bc-action-primary);
-  color: var(--bc-text-on-action);
-}
-.page .sideLink {
-  width: 100%;
-  background: transparent;
-  border: 0;
-  text-decoration: none;
-  font: inherit;
-  color: var(--bc-text-secondary);
-  padding: 12px 4px;
-  cursor: pointer;
-  text-align: start;
-}
-.page aside p {
-  margin-top: 48px;
-}
-.page header {
-  min-height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 28px;
-}
-.page article {
-  padding: 24px 28px;
-  max-width: 1600px;
+.page .members button {
+  justify-self: start;
 }
 .page small,
 .page caption {
@@ -134,7 +84,7 @@
   margin: 6px 0;
 }
 .page select,
-.page input:not([type="checkbox"]) {
+.page input:not([type="checkbox"], .filters input) {
   min-height: 40px;
   max-width: 100%;
   width: 100%;
@@ -177,6 +127,7 @@
 .heading h1 {
   margin: 4px 0 12px;
   font-size: 28px;
+  line-height: 36px;
 }
 .heading {
   margin-bottom: 16px;
@@ -184,6 +135,9 @@
 .filters {
   --control-field-max-inline-size: none;
   align-items: end;
+}
+.filters label {
+  margin: 0;
 }
 .page input,
 .page select {
@@ -207,8 +161,8 @@
 .page .members li {
   display: grid;
   grid-template-columns:
-    minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr)
-    minmax(0, 1fr) auto;
+    minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)
+    minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
   align-items: center;
 }
@@ -236,9 +190,6 @@
   background: var(--bc-feedback-success-bg);
   color: var(--bc-feedback-success-text);
 }
-.mobileTitle {
-  display: none;
-}
 .profile {
   display: flex;
   align-items: center;
@@ -256,16 +207,9 @@
   background: var(--bc-surface-subtle);
   color: var(--bc-action-link);
 }
-@media (max-width: 720px) {
-  .desktopTitle,
-  .page article > small {
+@media (max-width: 47.999rem) {
+  .page > small {
     display: none;
-  }
-  .mobileTitle {
-    display: inline;
-  }
-  .page header {
-    min-height: 82px;
   }
   .page .heading {
     justify-content: stretch;
@@ -295,6 +239,7 @@
   }
   .heading h1 {
     font-size: 22px;
+    line-height: 28px;
   }
   .heading button {
     width: 100%;
@@ -322,22 +267,14 @@
     grid-column: 1/-1;
   }
 
-  .page {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .page aside {
-    display: none;
-  }
-  .page article,
-  .page header {
-    padding: 16px;
-  }
   .page nav {
     gap: 0;
   }
   .page nav button {
     flex: 1;
     padding: 10px 4px;
+    font-size: 12px;
+    min-height: 44px;
   }
   .stats {
     grid-template-columns: 1fr 1fr;
@@ -350,5 +287,45 @@
   }
   .page fieldset {
     padding: 8px;
+  }
+}
+
+@media (min-width: 48rem) {
+  main:has(> .page) {
+    padding-block-start: var(--bc-space-16);
+  }
+  .stats > div {
+    min-height: 96px;
+  }
+  .page .members li {
+    min-height: 69px;
+  }
+}
+@media (max-width: 47.999rem) {
+  .page .filters div:has(> input),
+  .page .filters select {
+    min-height: 48px;
+  }
+  .card {
+    padding: 12px;
+  }
+}
+.desktopHeading small,
+.subtitle {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--bc-text-secondary);
+}
+.mobileHeading {
+  display: none;
+}
+@media (max-width: 47.999rem) {
+  .desktopHeading,
+  .subtitle {
+    display: none;
+  }
+  .mobileHeading {
+    display: inline;
   }
 }

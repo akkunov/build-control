@@ -1,5 +1,6 @@
 export const catalog = {
   access: {
+    description: "Управление доступом сотрудников",
     grantTitle: "Назначить полномочия",
     protection: "Защита доступа",
     explanation:

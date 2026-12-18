@@ -89,6 +89,11 @@ export async function exerciseAccess(
     await assert.rejects(directory(auth, user, tenantId), { status: 403 });
   await assert.rejects(directory(auth, director, foreign), { status: 403 });
   assert.equal((await directory(auth, director, tenantId)).members.length, 4);
+  // A live session belonging to another actor never authorizes directory access.
+  await assert.rejects(
+    directory(auth, { ...director, sessionId: eng.sessionId }, tenantId),
+    { status: 403 },
+  );
   const now = Date.now(),
     start = new Date(now - 60000).toISOString(),
     end = new Date(now + 3600000).toISOString();

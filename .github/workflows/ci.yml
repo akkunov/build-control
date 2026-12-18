@@ -337,6 +337,8 @@ jobs:
         run: pnpm test:auth:e2e
       - name: Verify manual stand employee and administrator login
         run: pnpm test:auth:manual
+      - name: Verify DIR-15 shell, RBAC and delegation with PostgreSQL and HTTPS
+        run: pnpm test:access:e2e
       - name: Preserve auth screenshots and audit results
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
