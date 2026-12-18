@@ -1,3 +1,4 @@
+import { deliverNext } from "../src/common/outbox.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
@@ -16,6 +17,7 @@ export async function exerciseAccess(
   owner: PrismaClient,
   auth: PrismaClient,
   password?: string,
+  worker?: PrismaClient,
 ) {
   const tenantId = (
     await owner.organization.create({
@@ -134,15 +136,97 @@ export async function exerciseAccess(
       },
     ],
   };
-  const v = await changeAssignment(auth, director, cmd);
+  const [v, replayed] = await Promise.all([
+    changeAssignment(auth, director, cmd),
+    changeAssignment(auth, director, cmd),
+  ]);
+  assert.deepEqual(replayed, v);
+  if (worker) {
+    const [audit] = await owner.$queryRaw<
+      { id: string; factId: string }[]
+    >`SELECT a.id,a.fact_id AS "factId" FROM command_audit a JOIN access_event f ON f.id=a.fact_id WHERE a.command_key=${cmd.commandKey}::uuid AND a.scope_id=f.resource_id AND a.version=f.version AND a.actor_id=f.actor_id AND a.actor_role='DIR' AND a.correlation_id IS NOT NULL`;
+    assert.ok(audit);
+    const counts = () =>
+      owner.$queryRaw`SELECT (SELECT count(*) FROM access_event) facts,(SELECT count(*) FROM access_assignment) projections,(SELECT sum(version) FROM access_assignment) versions,(SELECT count(*) FROM command_audit) audit,(SELECT count(*) FROM command_outbox) outbox`;
+    const committed = await counts();
+    assert.deepEqual(committed, [
+      { facts: 1n, projections: 1n, versions: 1n, audit: 1n, outbox: 1n },
+    ]);
+    await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_reject_new CHECK(false) NOT VALID`;
+    try {
+      await assert.rejects(
+        changeAssignment(auth, director, {
+          ...cmd,
+          commandKey: randomUUID(),
+          expectedVersion: v.version,
+          generation: v.generation,
+        }),
+        /qa_reject_new/,
+      );
+      assert.deepEqual(await counts(), committed);
+    } finally {
+      await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_reject_new`;
+    }
+    await owner.membership.update({
+      where: { id: director.membershipId },
+      data: { isActive: false },
+    });
+    await assert.rejects(changeAssignment(auth, director, cmd), {
+      status: 403,
+    });
+    await owner.membership.update({
+      where: { id: director.membershipId },
+      data: { isActive: true },
+    });
+    await assert.rejects(
+      auth.$executeRaw`UPDATE command_audit SET version=2`,
+      /permission denied/,
+    );
+    await assert.rejects(
+      auth.$executeRaw`DELETE FROM command_audit`,
+      /permission denied/,
+    );
+    await owner.$executeRaw`CREATE TABLE qa_delivery(event_id uuid PRIMARY KEY)`;
+    const consume = async (event: { eventId: string; factId: string }) => {
+      assert.equal(event.eventId, audit.id);
+      assert.equal(event.factId, audit.factId);
+      await owner.$executeRaw`INSERT INTO qa_delivery VALUES (${event.eventId}::uuid) ON CONFLICT DO NOTHING`;
+    };
+    await assert.rejects(
+      deliverNext(worker, "access.assignment", async (event) => {
+        await consume(event);
+        throw new Error("delivery interrupted before acknowledgement");
+      }),
+      /delivery interrupted/,
+    );
+    assert.deepEqual(await counts(), committed);
+    assert.equal(
+      await deliverNext(worker, "access.assignment", consume),
+      "empty",
+    );
+    await owner.$executeRaw`UPDATE command_outbox SET available_at=clock_timestamp() WHERE event_id=${audit.id}::uuid`;
+    const attempts = await Promise.all([
+      deliverNext(worker, "access.assignment", consume),
+      deliverNext(worker, "access.assignment", consume),
+    ]);
+    assert.deepEqual(attempts.sort(), ["delivered", "empty"]);
+    assert.deepEqual(
+      await owner.$queryRaw`SELECT count(*) AS effects FROM qa_delivery`,
+      [{ effects: 1n }],
+    );
+    assert.deepEqual(
+      await owner.$queryRaw`SELECT attempts, delivered_at IS NOT NULL AS delivered FROM command_outbox`,
+      [{ attempts: 2, delivered: true }],
+    );
+  }
   assert.deepEqual(await changeAssignment(auth, director, cmd), v);
   await assert.rejects(
     changeAssignment(auth, director, { ...cmd, reason: "different" }),
-    { status: 409 },
+    { status: 409, code: "KEY_CONFLICT" },
   );
   await assert.rejects(
     changeAssignment(auth, director, { ...cmd, commandKey: randomUUID() }),
-    { status: 409 },
+    { status: 409, code: "VERSION_CONFLICT" },
   );
   assert.deepEqual(
     (await scopedResources(auth, eng, tenantId, "project")).resources.map(

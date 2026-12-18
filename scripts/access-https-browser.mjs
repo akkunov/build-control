@@ -123,9 +123,18 @@ export async function testAccessBrowser(browser, origin, password) {
     }, tenantId);
     assert.equal(changed, true);
     await director.getByLabel(ru.access.reason).fill("QA stale");
+    const conflictResponse = director.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/v1/auth/access/assignment") &&
+        response.status() === 409,
+    );
     await director
       .getByRole("button", { name: ru.access.save, exact: true })
       .click();
+    const conflict = await conflictResponse;
+    const failure = await conflict.json();
+    assert.equal(failure.error, "VERSION_CONFLICT");
+    assert.match(failure.correlationId, /^[a-f0-9-]{36}$/);
     await director.getByText(ru.access.conflict, { exact: true }).waitFor();
     await director.getByRole("button", { name: ru.access.retry }).click();
     await edit();

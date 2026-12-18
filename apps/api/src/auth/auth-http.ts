@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
 import type { PrismaClient } from "../generated/prisma/client.js";
@@ -11,6 +12,7 @@ import { createLoginLimiter } from "./login-limit.js";
 import { tryIdentityLock } from "./identity-lock.js";
 import { changeOwnPassword } from "./change-password.js";
 import {
+  type CommandErrorCode,
   assignmentSchema,
   directoryRequest,
   directoryResponse,
@@ -130,22 +132,25 @@ export function createAuthHttp(
       body: unknown,
       operation: "directory" | "assignment" | "scopes",
     ) {
-      if (!trustedJson(req)) return respond(res, 403, { error: "FORBIDDEN" });
+      const correlationId = randomUUID();
+      res.setHeader("X-Correlation-Id", correlationId);
+      const fail = (status: number, error: CommandErrorCode) =>
+        respond(res, status, { error, correlationId });
+      if (!trustedJson(req)) return fail(403, "FORBIDDEN");
       try {
         const session = await getAuthenticatedSession(
           auth,
           db,
           sessionHeaders(req),
         );
-        if (!session) return respond(res, 401, { error: "UNAUTHORIZED" });
+        if (!session) return fail(401, "UNAUTHORIZED");
         const id = {
           actorId: session.principal.id,
           sessionId: session.sessionId,
         };
         if (operation === "scopes") {
           const parsed = scopeRequest.safeParse(body);
-          if (!parsed.success)
-            return respond(res, 422, { error: "INVALID_REQUEST" });
+          if (!parsed.success) return fail(422, "INVALID_REQUEST");
           const { tenantId, kind, id: resource, after } = parsed.data;
           return respond(
             res,
@@ -157,8 +162,7 @@ export function createAuthHttp(
         }
         if (operation === "directory") {
           const parsed = directoryRequest.safeParse(body);
-          if (!parsed.success)
-            return respond(res, 422, { error: "INVALID_REQUEST" });
+          if (!parsed.success) return fail(422, "INVALID_REQUEST");
           return respond(
             res,
             200,
@@ -168,13 +172,15 @@ export function createAuthHttp(
           );
         }
         const parsed = assignmentSchema.safeParse(body);
-        if (!parsed.success)
-          return respond(res, 422, { error: "INVALID_REQUEST" });
-        return respond(res, 200, await changeAssignment(db, id, parsed.data));
+        if (!parsed.success) return fail(422, "INVALID_REQUEST");
+        return respond(
+          res,
+          200,
+          await changeAssignment(db, id, parsed.data, correlationId),
+        );
       } catch (error) {
-        if (error instanceof AccessError)
-          return respond(res, error.status, { error: error.code });
-        return respond(res, 503, { error: "UNAVAILABLE" });
+        if (error instanceof AccessError) return fail(error.status, error.code);
+        return fail(503, "UNAVAILABLE");
       }
     },
     async changePassword(

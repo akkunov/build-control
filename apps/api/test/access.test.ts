@@ -11,6 +11,7 @@ test("published OpenAPI schemas match the shared runtime contract", () => {
     "directoryResponse",
     "assignmentSchema",
     "revision",
+    "commandFailure",
     "scopeRequest",
     "scopeResponse",
   ] as const) {

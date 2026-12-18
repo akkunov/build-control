@@ -815,5 +815,32 @@
     },
     "required": ["version", "generation"],
     "additionalProperties": false
+  },
+  "commandFailure": {
+    "type": "object",
+    "properties": {
+      "error": {
+        "type": "string",
+        "enum": [
+          "UNAUTHORIZED",
+          "FORBIDDEN",
+          "POLICY_DENIED",
+          "TARGET_UNAVAILABLE",
+          "IDENTITY_BUSY",
+          "KEY_CONFLICT",
+          "VERSION_CONFLICT",
+          "INVALID_REQUEST",
+          "INVALID_QUANTITY",
+          "UNAVAILABLE"
+        ]
+      },
+      "correlationId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+    },
+    "required": ["error", "correlationId"],
+    "additionalProperties": false
   }
 }

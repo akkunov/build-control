@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/i18n
+  - packages/api-client
   - packages/contracts
   - packages/design-tokens
   - packages/ui

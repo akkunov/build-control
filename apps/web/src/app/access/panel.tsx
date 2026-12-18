@@ -5,13 +5,11 @@ import {
   actions,
   matrix,
   role,
-  directoryResponse,
-  revision,
   type Assignment,
   type Directory,
 } from "@build-control/contracts/access";
 import type { AccessLabels } from "@build-control/i18n/messages";
-import { request, readSession, AuthInterruption } from "../login/auth-request";
+import { access, readSession, AuthInterruption } from "../login/auth-request";
 import { Editor } from "./editor";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import styles from "./panel.module.css";
@@ -70,24 +68,30 @@ export function DirectoryPanel({
       }
       const list = session.directorTenants;
       const id = list.includes(preferred) ? preferred : list[0]!;
-      const res = await request("access/directory", controller.signal, {
-        tenantId: id,
-      });
+      const res = await access.directory(
+        {
+          tenantId: id,
+        },
+        controller.signal,
+      );
       if (!res.ok) {
         setStatus(res.status === 401 ? "forbidden" : "error");
         return;
       }
-      const directory = directoryResponse.parse(await res.json());
+      const directory = res.data;
       while (directory.nextPage !== null) {
-        const next = await request("access/directory", controller.signal, {
-          tenantId: id,
-          page: directory.nextPage,
-        });
+        const next = await access.directory(
+          {
+            tenantId: id,
+            page: directory.nextPage,
+          },
+          controller.signal,
+        );
         if (!next.ok) {
           setStatus(next.status === 401 ? "forbidden" : "error");
           return;
         }
-        const page = directoryResponse.parse(await next.json());
+        const page = next.data;
         directory.members.push(...page.members);
         directory.assignments.push(...page.assignments);
         directory.resources.push(...page.resources);
@@ -141,14 +145,9 @@ export function DirectoryPanel({
     const controller = active.current;
     if (!controller) return;
     try {
-      const response = await request(
-        "access/assignment",
-        controller.signal,
-        command,
-      );
+      const response = await access.assignment(command, controller.signal);
       if (controller.signal.aborted) return;
       if (response.ok) {
-        revision.parse(await response.json());
         await load(tenant);
         return;
       }

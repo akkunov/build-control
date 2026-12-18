@@ -147,6 +147,22 @@ export const directoryResponse = z.strictObject({
     }),
   ),
 });
+export const commandFailure = z.strictObject({
+  error: z.enum([
+    "UNAUTHORIZED",
+    "FORBIDDEN",
+    "POLICY_DENIED",
+    "TARGET_UNAVAILABLE",
+    "IDENTITY_BUSY",
+    "KEY_CONFLICT",
+    "VERSION_CONFLICT",
+    "INVALID_REQUEST",
+    "INVALID_QUANTITY",
+    "UNAVAILABLE",
+  ]),
+  correlationId: z.uuid(),
+});
+export type CommandErrorCode = z.infer<typeof commandFailure>["error"];
 export type Assignment = z.infer<typeof assignmentSchema>;
 export type Delegation = z.infer<typeof delegationSchema>;
 export type Directory = z.infer<typeof directoryResponse>;

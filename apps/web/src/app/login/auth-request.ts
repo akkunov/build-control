@@ -1,11 +1,6 @@
+import { accessClient } from "@build-control/api-client/access";
 type Operation =
-  | "session"
-  | "login"
-  | "logout"
-  | "revoke-all"
-  | "change-password"
-  | "access/directory"
-  | "access/assignment";
+  "session" | "login" | "logout" | "revoke-all" | "change-password";
 type AdminOperation =
   | "login"
   | "session"
@@ -59,6 +54,8 @@ async function send(path: string, signal: AbortSignal, body?: object) {
   }
   return response;
 }
+
+export const access = accessClient(send);
 
 export function request(
   operation: Operation,

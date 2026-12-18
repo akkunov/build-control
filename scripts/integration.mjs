@@ -113,7 +113,7 @@ async function startNative(binDirectory) {
     "-l",
     join(directory, "postgres.log"),
     "-o",
-    `-h 127.0.0.1 -p ${pgPort}`,
+    `-h 127.0.0.1 -p ${pgPort} -c timezone=UTC`,
     "start",
   ]);
   running = true;

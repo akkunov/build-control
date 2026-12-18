@@ -66,6 +66,8 @@ jobs:
         run: pnpm test:data-display
       - name: Build
         run: pnpm build
+      - name: Verify generated access client against OpenAPI
+        run: node scripts/generate-access-client.mjs --check
       - name: Build static Storybook
         run: pnpm build:storybook
       - name: Migrate and test disposable PostgreSQL and API

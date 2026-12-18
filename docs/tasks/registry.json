@@ -169,8 +169,8 @@
       "ops": ["OPS-21"],
       "acceptance": ["AT-44", "AT-47"],
       "deliverable": "ExpectedVersion, idempotency, audit, outbox, structured errors, OpenAPI client",
-      "gate": "Concurrent replay/changed payload/rollback real DB, access on retry",
-      "status": "TODO"
+      "gate": "AT-44 пройден на команде DIR-15 и PostgreSQL 18.7. AT-47 пройден для outbox и идемпотентного тестового получателя. Миграция сохранённых результатов, откат и четыре HTTPS-сессии проверены. Реализация dddba99, PR №19, ожидается приёмка владельца. См. docs/reviews/DEV-04.4.md.",
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-04.5",
