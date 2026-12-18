@@ -91,9 +91,18 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
         path === (admin ? "/admin" : "/login") ||
         path === "/health" ||
         path.startsWith("/_next/static/");
+      // Next's existing language preference action; same-origin page POST only.
+      // API allowlists and the separate administrator/business origins stay intact.
+      const preferenceAction =
+        path === (admin ? "/admin" : "/login") &&
+        req.method === "POST" &&
+        typeof req.headers["next-action"] === "string" &&
+        req.headers.origin === `https://${req.headers.host}`;
       if (
         (auth && req.method !== auth) ||
-        (!auth && (!web || !["GET", "HEAD"].includes(req.method)))
+        (!auth &&
+          (!web ||
+            (!preferenceAction && !["GET", "HEAD"].includes(req.method))))
       ) {
         reject(404);
         return;
@@ -105,6 +114,10 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
         "content-type",
         "content-length",
         "origin",
+        "next-action",
+        "next-router-state-tree",
+        "rsc",
+        "next-url",
       ]) {
         if (req.headers[name] !== undefined) headers[name] = req.headers[name];
       }
@@ -197,7 +210,7 @@ export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
     const page = await context.newPage();
     const auth = ru.auth;
     const email = page.getByLabel(auth.email);
-    const secret = page.getByLabel(auth.password);
+    const secret = page.getByLabel(auth.password).and(page.locator("input"));
     const login = page.getByRole("button", { name: auth.submit });
     const signedIn = page.getByText(auth.signedIn, { exact: true });
     async function sessionStatus() {
@@ -215,9 +228,33 @@ export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
     assert.equal(await sessionStatus(), 401);
     stage = "business anonymous UI audit";
     await auditAuthUi(page, origin, "business-anonymous");
+    stage = "business field validation UI audit";
+    let validationPosts = 0;
+    const countValidationPosts = (request) => {
+      if (
+        request.method() === "POST" &&
+        new URL(request.url()).pathname === "/api/v1/auth/login"
+      )
+        validationPosts += 1;
+    };
+    page.on("request", countValidationPosts);
+    try {
+      await auditAuthUi(page, origin, "business-validation");
+      assert.equal(validationPosts, 0);
+    } finally {
+      page.off("request", countValidationPosts);
+    }
     stage = "incorrect credential";
     await email.fill("e2e@example.invalid");
     await secret.fill("incorrect-test-password");
+    await page
+      .getByRole("button", { name: auth.showPassword, exact: true })
+      .click();
+    assert.equal(await secret.getAttribute("type"), "text");
+    await page
+      .getByRole("button", { name: auth.hidePassword, exact: true })
+      .click();
+    assert.equal(await secret.getAttribute("type"), "password");
     await login.click();
     await page.getByRole("alert").filter({ hasText: auth.invalid }).waitFor();
 
@@ -429,7 +466,10 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
     await auditAuthUi(page, origin, "admin-anonymous");
     await auditAuthUi(page, origin, "admin-recovery");
     await page.getByLabel(auth.email).fill("admin-qa@example.invalid");
-    await page.getByLabel(auth.password).fill(password);
+    await page
+      .getByLabel(auth.password)
+      .and(page.locator("input"))
+      .fill(password);
     await page.getByRole("button", { name: auth.submit, exact: true }).click();
     await page.getByRole("heading", { name: a.users, exact: true }).waitFor();
     assert.equal(await status("session"), 200);
@@ -530,7 +570,10 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
     assert.equal(await status("directory"), 403);
     stage = "administrator revocation and deactivation";
     await page.getByLabel(auth.email).fill("admin-qa@example.invalid");
-    await page.getByLabel(auth.password).fill(password);
+    await page
+      .getByLabel(auth.password)
+      .and(page.locator("input"))
+      .fill(password);
     await page.getByRole("button", { name: auth.submit, exact: true }).click();
     await page.getByRole("heading", { name: a.users, exact: true }).waitFor();
     await tenant.selectOption({ label: "Browser QA organization" });

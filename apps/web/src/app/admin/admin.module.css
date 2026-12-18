@@ -120,3 +120,55 @@
     max-width: 100%;
   }
 }
+
+.signIn {
+  max-width: none;
+  display: grid;
+  gap: 16px;
+}
+.signIn input {
+  width: 100%;
+  max-width: none;
+}
+.context {
+  color: var(--bc-text-secondary);
+  font-weight: 600;
+}
+.localNote {
+  color: var(--bc-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.preferences > div {
+  display: flex;
+  gap: 4px;
+}
+.preferences button {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 32px;
+  border: 1px solid var(--bc-border-default);
+  border-radius: 6px;
+  background: var(--bc-surface-card);
+  color: var(--bc-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.preferences button[aria-pressed="true"] {
+  background: var(--bc-action-primary);
+  color: var(--bc-text-on-action);
+}
+.preferences button:focus-visible {
+  outline: 2px solid var(--bc-action-primary);
+  outline-offset: 2px;
+}

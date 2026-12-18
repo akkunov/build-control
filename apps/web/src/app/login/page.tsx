@@ -8,7 +8,7 @@ import { LanguageControl } from "../language-control";
 import { ThemeControl } from "../theme-control";
 import { requestLanguage } from "../locale-request";
 import { LoginForm, type LoginLabels } from "./login-form";
-import styles from "./login.module.css";
+import { AuthFrame, type AuthFrameProps } from "./auth-frame";
 
 export default async function LoginPage() {
   const language = await requestLanguage();
@@ -16,6 +16,12 @@ export default async function LoginPage() {
   const common = await getTranslator(language, "common");
   const design = await getTranslator(language, "design");
   const labels: LoginLabels = {
+    emailPlaceholder: await auth("emailPlaceholder"),
+    passwordPlaceholder: await auth("passwordPlaceholder"),
+    showPassword: await auth("showPassword"),
+    hidePassword: await auth("hidePassword"),
+    emailRequired: await auth("emailRequired"),
+    passwordRequired: await auth("passwordRequired"),
     checking: await auth("checking"),
     email: await auth("email"),
     password: await auth("password"),
@@ -44,32 +50,42 @@ export default async function LoginPage() {
     (await cookies()).get(themePreferenceCookie)?.value,
   );
 
+  const frameLabels: AuthFrameProps["labels"] = {
+    brand: await auth("brand"),
+    tagline: await auth("tagline"),
+    eyebrow: await auth("eyebrow"),
+    heroTitle: await auth("heroTitle"),
+    heroDescription: await auth("heroDescription"),
+    help: await auth("help"),
+    footer: await auth("footer"),
+  };
   return (
-    <main className={`${styles.page} bc-type-auth-body-default`}>
-      <div className={styles.preferences}>
-        <LanguageControl
-          language={language}
-          label={await common("language")}
-          error={await common("languageError")}
-        />
-        <ThemeControl
-          initial={preference}
-          label={await design("theme")}
-          options={{
-            system: await design("system"),
-            light: await design("light"),
-            dark: await design("dark"),
-          }}
-        />
-      </div>
-      <section className={styles.card} aria-labelledby="login-title">
-        <p className="bc-type-auth-body-emphasis">{await auth("brand")}</p>
-        <h1 id="login-title" className="bc-type-auth-heading-page">
-          {await auth("title")}
-        </h1>
-        <p className={styles.description}>{await auth("description")}</p>
-        <LoginForm labels={labels} />
-      </section>
-    </main>
+    <AuthFrame
+      title={await auth("title")}
+      description={await auth("description")}
+      labels={frameLabels}
+      preferences={
+        <>
+          <LanguageControl
+            compact
+            language={language}
+            label={await common("language")}
+            error={await common("languageError")}
+          />
+          <ThemeControl
+            compact
+            initial={preference}
+            label={await design("theme")}
+            options={{
+              system: await design("system"),
+              light: await design("light"),
+              dark: await design("dark"),
+            }}
+          />
+        </>
+      }
+    >
+      <LoginForm labels={labels} />
+    </AuthFrame>
   );
 }

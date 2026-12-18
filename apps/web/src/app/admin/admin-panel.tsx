@@ -3,6 +3,8 @@
 import { Button, Input } from "@build-control/ui";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "./admin.module.css";
+import { PasswordInput } from "../login/password-input";
+import { AuthFrame, type AuthFrameProps } from "../login/auth-frame";
 
 export type AdminLabels = Record<
   | "title"
@@ -47,6 +49,10 @@ export type AdminLabels = Record<
   | "recoveryDone"
   | "checking"
   | "email"
+  | "emailPlaceholder"
+  | "passwordPlaceholder"
+  | "showPassword"
+  | "hidePassword"
   | "password"
   | "submit"
   | "logout"
@@ -204,7 +210,13 @@ function RoleFields({
   );
 }
 
-export function AdminPanel({ labels }: { labels: AdminLabels }) {
+export function AdminPanel({
+  labels,
+  presentation,
+}: {
+  labels: AdminLabels;
+  presentation: Omit<AuthFrameProps, "children">;
+}) {
   const [session, setSession] = useState<Session>("checking");
   const [data, setData] = useState<Directory | null>(null);
   const [query, setQuery] = useState<Query>({});
@@ -396,88 +408,105 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
   if (session !== "admin") {
     const disabled = session !== "anonymous" || busy;
     return (
-      <section className={`${styles.card} ${styles.signIn}`}>
-        <h2 className="bc-type-auth-heading-section">
-          {recovery ? labels.recover : labels.submit}
-        </h2>
-        <form
-          className={styles.form}
-          method="post"
-          onSubmit={submitAuthentication}
-        >
-          {recovery ? (
-            <Input
-              key="code"
-              name="code"
-              label={labels.code}
-              required
-              autoComplete="off"
-              minLength={64}
-              maxLength={64}
-              disabled={disabled}
-            />
-          ) : (
-            <Input
-              key="email"
-              name="email"
-              label={labels.email}
-              type="email"
-              autoComplete="username"
-              required
-              maxLength={254}
-              disabled={disabled}
-            />
-          )}
-          <Input
-            key={recovery ? "new" : "current"}
-            name="password"
-            label={recovery ? labels.newPassword : labels.password}
-            type="password"
-            autoComplete={recovery ? "new-password" : "current-password"}
-            minLength={12}
-            maxLength={128}
-            required
-            disabled={disabled}
-          />
-          <Button type="submit" loading={busy} disabled={disabled}>
-            {recovery ? labels.recover : labels.submit}
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={disabled}
-            onClick={() => {
-              setRecovery(!recovery);
-              setNotice("");
-              setError("");
-            }}
+      <AuthFrame {...presentation}>
+        <section className={styles.signIn}>
+          <p className={styles.context}>{labels.title}</p>
+          <h2
+            className={
+              recovery ? "bc-type-auth-heading-section" : styles.srOnly
+            }
           >
-            {recovery ? labels.back : labels.recover}
-          </Button>
-          {session === "checking" && <p role="status">{labels.checking}</p>}
-          {session === "insecure" && (
-            <p role="status">{labels.httpsRequired}</p>
-          )}
-          {session === "unavailable" && (
-            <>
-              <p role="status">{labels.unavailable}</p>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => location.reload()}
-              >
-                {labels.retry}
-              </Button>
-            </>
-          )}
-          {notice && <p role="status">{notice}</p>}
-          {error && <p role="alert">{error}</p>}
-        </form>
-      </section>
+            {recovery ? labels.recover : labels.submit}
+          </h2>
+          <form
+            className={styles.form}
+            method="post"
+            onSubmit={submitAuthentication}
+          >
+            {recovery ? (
+              <Input
+                key="code"
+                name="code"
+                label={labels.code}
+                required
+                autoComplete="off"
+                minLength={64}
+                maxLength={64}
+                disabled={disabled}
+              />
+            ) : (
+              <Input
+                key="email"
+                placeholder={labels.emailPlaceholder}
+                name="email"
+                label={labels.email}
+                type="email"
+                autoComplete="username"
+                required
+                maxLength={254}
+                disabled={disabled}
+              />
+            )}
+            <PasswordInput
+              showLabel={labels.showPassword}
+              hideLabel={labels.hidePassword}
+              placeholder={labels.passwordPlaceholder}
+              key={recovery ? "new" : "current"}
+              name="password"
+              label={recovery ? labels.newPassword : labels.password}
+              autoComplete={recovery ? "new-password" : "current-password"}
+              minLength={12}
+              maxLength={128}
+              required
+              disabled={disabled}
+            />
+            <Button type="submit" loading={busy} disabled={disabled}>
+              {recovery ? labels.recover : labels.submit}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={disabled}
+              onClick={() => {
+                setRecovery(!recovery);
+                setNotice("");
+                setError("");
+              }}
+            >
+              {recovery ? labels.back : labels.recover}
+            </Button>
+            {session === "checking" && <p role="status">{labels.checking}</p>}
+            {session === "insecure" && (
+              <p role="status">{labels.httpsRequired}</p>
+            )}
+            {session === "unavailable" && (
+              <>
+                <p role="status">{labels.unavailable}</p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => location.reload()}
+                >
+                  {labels.retry}
+                </Button>
+              </>
+            )}
+            {notice && <p role="status">{notice}</p>}
+            {error && <p role="alert">{error}</p>}
+          </form>
+          <p className={styles.localNote}>{labels.localOnly}</p>
+        </section>
+      </AuthFrame>
     );
   }
   return (
-    <>
+    <main className={`${styles.page} bc-type-auth-body-default`}>
+      <header className={styles.header}>
+        <h1 className="bc-type-auth-heading-page">{labels.title}</h1>
+        <div className={styles.preferences}>{presentation.preferences}</div>
+      </header>
+      <p>{labels.description}</p>
+      <p role="note">{labels.localOnly}</p>
       <div className={styles.actions}>
         <Button
           variant="secondary"
@@ -724,6 +753,6 @@ export function AdminPanel({ labels }: { labels: AdminLabels }) {
           )}
         </div>
       </div>
-    </>
+    </main>
   );
 }

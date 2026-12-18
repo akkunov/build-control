@@ -3,6 +3,7 @@
 import { Button, Input } from "@build-control/ui";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "./login.module.css";
+import { PasswordInput } from "./password-input";
 
 type ErrorKey =
   | "unavailable"
@@ -15,6 +16,12 @@ export type LoginLabels = Record<
   | ErrorKey
   | "checking"
   | "email"
+  | "emailPlaceholder"
+  | "passwordPlaceholder"
+  | "showPassword"
+  | "hidePassword"
+  | "emailRequired"
+  | "passwordRequired"
   | "password"
   | "submit"
   | "logout"
@@ -94,6 +101,7 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
   const [session, setSession] = useState<Session>({ kind: "checking" });
   const [error, setError] = useState<ErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
+  const [invalidFields, setInvalidFields] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const [passwordChanged, setPasswordChanged] = useState(false);
   const active = useRef<AbortController | null>(null);
@@ -243,6 +251,13 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setInvalidFields(true);
+    if (!event.currentTarget.checkValidity()) {
+      event.currentTarget
+        .querySelector<HTMLInputElement>("input:invalid")
+        ?.focus();
+      return;
+    }
     if (session.kind === "anonymous") void operate("login");
   }
 
@@ -329,20 +344,39 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
 
   const disabled = session.kind !== "anonymous" || busy;
   return (
-    <form className={styles.form} method="post" onSubmit={submit}>
+    <form className={styles.form} method="post" noValidate onSubmit={submit}>
       <Input
         ref={email}
         label={labels.email}
+        placeholder={labels.emailPlaceholder}
+        error={
+          invalidFields && !email.current?.validity.valid
+            ? email.current?.value
+              ? labels.invalidRequest
+              : labels.emailRequired
+            : undefined
+        }
+        onInput={() => setInvalidFields(false)}
         type="email"
         autoComplete="username"
         maxLength={254}
         required
         disabled={disabled}
       />
-      <Input
+      <PasswordInput
+        showLabel={labels.showPassword}
+        hideLabel={labels.hidePassword}
         ref={password}
         label={labels.password}
-        type="password"
+        placeholder={labels.passwordPlaceholder}
+        error={
+          invalidFields && !password.current?.validity.valid
+            ? password.current?.value
+              ? labels.invalidRequest
+              : labels.passwordRequired
+            : undefined
+        }
+        onInput={() => setInvalidFields(false)}
         autoComplete="current-password"
         minLength={12}
         maxLength={128}

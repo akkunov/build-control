@@ -305,3 +305,42 @@ jobs:
       - name: Recoverable shell ZIP if artifact upload fails
         if: ${{ success() && steps.shell_upload.outcome == 'failure' }}
         run: python3 scripts/shell-evidence.py emit "$RUNNER_TEMP/shell-preview"
+
+  auth-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      BC_AUTH_EVIDENCE: ${{ runner.temp }}/auth-qa
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - name: Install pinned dependencies and Chromium
+        run: |
+          npm install --global pnpm@12.28.0
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      - name: Generate and build actual API and web
+        run: |
+          pnpm db:generate
+          pnpm --filter @build-control/api build
+          pnpm --filter @build-control/web build
+      - name: Verify HTTP preview and HTTPS preference controls
+        run: pnpm test:auth:browser
+      - name: Verify real PostgreSQL and HTTPS auth matrix
+        run: pnpm test:auth:e2e
+      - name: Verify manual stand employee and administrator login
+        run: pnpm test:auth:manual
+      - name: Preserve auth screenshots and audit results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: auth-qa-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/auth-qa
+          if-no-files-found: error
+          retention-days: 30

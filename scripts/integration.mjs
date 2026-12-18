@@ -11,7 +11,10 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { freeLoopbackPort, run, runPnpm, startServer } from "./process.mjs";
 
-const browserQa = process.argv.includes("--auth-browser");
+const manualQa =
+  process.argv.includes("--auth-manual") ||
+  process.argv.includes("--auth-manual-smoke");
+const browserQa = process.argv.includes("--auth-browser") || manualQa;
 const browserPassword = browserQa ? randomBytes(24).toString("hex") : undefined;
 const adminPassword = browserQa ? randomBytes(24).toString("hex") : undefined;
 const suffix = randomBytes(8).toString("hex");
@@ -165,107 +168,117 @@ try {
     env: testEnv,
   });
 
-  stopApi = await startServer(
-    ["dist/bootstrap/main.js"],
-    env,
-    `${health}/live`,
-    "apps/api",
-  );
-  await check("live", 200, "ok");
-  await check("ready", 200, "ok");
-  const authSession = health.replace("/health", "/auth/session");
-  const disabled = await fetch(authSession, {
-    signal: AbortSignal.timeout(3500),
-  });
-  assert.equal(disabled.status, 404);
-  const adminDisabled = await fetch(
-    health.replace("/health", "/admin-auth/session"),
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: "{}",
-    },
-  );
-  assert.equal(adminDisabled.status, 404);
-  await stopApi();
-  stopApi = undefined;
-
-  let browserModule;
-  if (browserQa) {
-    browserModule = await import("./auth-https-browser.mjs");
-    const webPort = await freeLoopbackPort();
-    const webOrigin = `http://127.0.0.1:${webPort}`;
-    stopWeb = await startServer(
-      [
-        "node_modules/next/dist/bin/next",
-        "start",
-        "--hostname",
-        "127.0.0.1",
-        "--port",
-        String(webPort),
-      ],
-      { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
-      webOrigin + "/health",
-      "apps/web",
+  if (manualQa) {
+    const { runManualAuthQa } = await import("./auth-manual.mjs");
+    await runManualAuthQa({
+      env,
+      browserPassword,
+      adminPassword,
+      smoke: process.argv.includes("--auth-manual-smoke"),
+    });
+  } else {
+    stopApi = await startServer(
+      ["dist/bootstrap/main.js"],
+      env,
+      `${health}/live`,
+      "apps/api",
     );
-    if (adminPassword) {
-      proxy = await browserModule.startAuthQaProxy(apiPort, webPort, true);
-      stopApi = await startServer(
-        ["dist/bootstrap/admin-qa.js"],
-        {
-          ...env,
-          NODE_ENV: "test",
-          ADMIN_QA_ENABLED: "1",
-          ADMIN_QA_ORIGIN: proxy.origin,
-          ADMIN_QA_SECRET: randomBytes(32).toString("hex"),
-        },
-        health + "/live",
-        "apps/api",
+    await check("live", 200, "ok");
+    await check("ready", 200, "ok");
+    const authSession = health.replace("/health", "/auth/session");
+    const disabled = await fetch(authSession, {
+      signal: AbortSignal.timeout(3500),
+    });
+    assert.equal(disabled.status, 404);
+    const adminDisabled = await fetch(
+      health.replace("/health", "/admin-auth/session"),
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      },
+    );
+    assert.equal(adminDisabled.status, 404);
+    await stopApi();
+    stopApi = undefined;
+
+    let browserModule;
+    if (browserQa) {
+      browserModule = await import("./auth-https-browser.mjs");
+      const webPort = await freeLoopbackPort();
+      const webOrigin = `http://127.0.0.1:${webPort}`;
+      stopWeb = await startServer(
+        [
+          "node_modules/next/dist/bin/next",
+          "start",
+          "--hostname",
+          "127.0.0.1",
+          "--port",
+          String(webPort),
+        ],
+        { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+        webOrigin + "/health",
+        "apps/web",
       );
-      await browserModule.testAdminHttpsBrowser({
+      if (adminPassword) {
+        proxy = await browserModule.startAuthQaProxy(apiPort, webPort, true);
+        stopApi = await startServer(
+          ["dist/bootstrap/admin-qa.js"],
+          {
+            ...env,
+            NODE_ENV: "test",
+            ADMIN_QA_ENABLED: "1",
+            ADMIN_QA_ORIGIN: proxy.origin,
+            ADMIN_QA_SECRET: randomBytes(32).toString("hex"),
+          },
+          health + "/live",
+          "apps/api",
+        );
+        await browserModule.testAdminHttpsBrowser({
+          origin: proxy.origin,
+          pin: proxy.pin,
+          password: adminPassword,
+          cert: proxy.cert,
+        });
+        await stopApi();
+        stopApi = undefined;
+        await proxy.close();
+        proxy = undefined;
+      }
+      proxy = await browserModule.startAuthQaProxy(apiPort, webPort);
+    }
+    stopApi = await startServer(
+      ["dist/bootstrap/main.js"],
+      {
+        ...env,
+        NODE_ENV: "test",
+        AUTH_LOCAL_ENABLED: "1",
+        AUTH_LOCAL_ORIGIN: proxy?.origin ?? "https://localhost:3000",
+        AUTH_LOCAL_SECRET: randomBytes(32).toString("hex"),
+        AUTH_LOCAL_DATABASE_URL: env.FOUNDATION_TEST_AUTH_DATABASE_URL,
+      },
+      `${health}/live`,
+      "apps/api",
+    );
+    await check("live", 200, "ok");
+    await check("ready", 200, "ok");
+    const enabled = await fetch(authSession, {
+      signal: AbortSignal.timeout(3500),
+    });
+    assert.equal(enabled.status, 401);
+    console.log("Auth runtime: disabled 404, local opt-in 401");
+    if (browserModule && proxy && browserPassword) {
+      await browserModule.testAuthHttpsBrowser({
         origin: proxy.origin,
         pin: proxy.pin,
-        password: adminPassword,
         cert: proxy.cert,
+        password: browserPassword,
       });
-      await stopApi();
-      stopApi = undefined;
-      await proxy.close();
-      proxy = undefined;
     }
-    proxy = await browserModule.startAuthQaProxy(apiPort, webPort);
+    await stopDatabase();
+    await check("ready", 503, "unavailable");
+    await check("live", 200, "ok");
   }
-  stopApi = await startServer(
-    ["dist/bootstrap/main.js"],
-    {
-      ...env,
-      NODE_ENV: "test",
-      AUTH_LOCAL_ENABLED: "1",
-      AUTH_LOCAL_ORIGIN: proxy?.origin ?? "https://localhost:3000",
-      AUTH_LOCAL_SECRET: randomBytes(32).toString("hex"),
-      AUTH_LOCAL_DATABASE_URL: env.FOUNDATION_TEST_AUTH_DATABASE_URL,
-    },
-    `${health}/live`,
-    "apps/api",
-  );
-  await check("live", 200, "ok");
-  await check("ready", 200, "ok");
-  const enabled = await fetch(authSession, {
-    signal: AbortSignal.timeout(3500),
-  });
-  assert.equal(enabled.status, 401);
-  console.log("Auth runtime: disabled 404, local opt-in 401");
-  if (browserModule && proxy && browserPassword) {
-    await browserModule.testAuthHttpsBrowser({
-      origin: proxy.origin,
-      pin: proxy.pin,
-      cert: proxy.cert,
-      password: browserPassword,
-    });
-  }
-  await stopDatabase();
-  await check("ready", 503, "unavailable");
-  await check("live", 200, "ok");
 } finally {
   try {
     await proxy?.close();

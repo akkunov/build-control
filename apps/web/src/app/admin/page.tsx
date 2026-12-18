@@ -8,7 +8,7 @@ import { LanguageControl } from "../language-control";
 import { ThemeControl } from "../theme-control";
 import { requestLanguage } from "../locale-request";
 import { AdminPanel, type AdminLabels } from "./admin-panel";
-import styles from "./admin.module.css";
+import type { AuthFrameProps } from "../login/auth-frame";
 
 export default async function AdminPage() {
   const language = await requestLanguage();
@@ -57,6 +57,10 @@ export default async function AdminPage() {
     noRoles: await admin("noRoles"),
     actionError: await admin("actionError"),
     recoveryDone: await admin("recoveryDone"),
+    emailPlaceholder: await auth("emailPlaceholder"),
+    passwordPlaceholder: await auth("passwordPlaceholder"),
+    showPassword: await auth("showPassword"),
+    hidePassword: await auth("hidePassword"),
     checking: await auth("checking"),
     email: await auth("email"),
     password: await auth("password"),
@@ -72,33 +76,44 @@ export default async function AdminPage() {
   const preference = parseThemePreference(
     (await cookies()).get(themePreferenceCookie)?.value,
   );
+  const frameLabels: AuthFrameProps["labels"] = {
+    brand: await auth("brand"),
+    tagline: await auth("tagline"),
+    eyebrow: await auth("eyebrow"),
+    heroTitle: await auth("heroTitle"),
+    heroDescription: await auth("heroDescription"),
+    help: await auth("help"),
+    footer: await auth("footer"),
+  };
   return (
-    <main className={`${styles.page} bc-type-auth-body-default`}>
-      <header className={styles.header}>
-        <div>
-          <p className="bc-type-auth-body-emphasis">{await auth("brand")}</p>
-          <h1 className="bc-type-auth-heading-page">{labels.title}</h1>
-        </div>
-        <div className={styles.preferences}>
-          <LanguageControl
-            language={language}
-            label={await common("language")}
-            error={await common("languageError")}
-          />
-          <ThemeControl
-            initial={preference}
-            label={await design("theme")}
-            options={{
-              system: await design("system"),
-              light: await design("light"),
-              dark: await design("dark"),
-            }}
-          />
-        </div>
-      </header>
-      <p>{labels.description}</p>
-      <p role="note">{labels.localOnly}</p>
-      <AdminPanel labels={labels} />
-    </main>
+    <AdminPanel
+      labels={labels}
+      presentation={{
+        title: await auth("title"),
+        description: await auth("description"),
+        labels: frameLabels,
+        preferences: (
+          <>
+            {" "}
+            <LanguageControl
+              compact
+              language={language}
+              label={await common("language")}
+              error={await common("languageError")}
+            />
+            <ThemeControl
+              compact
+              initial={preference}
+              label={await design("theme")}
+              options={{
+                system: await design("system"),
+                light: await design("light"),
+                dark: await design("dark"),
+              }}
+            />
+          </>
+        ),
+      }}
+    />
   );
 }

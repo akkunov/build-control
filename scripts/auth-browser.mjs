@@ -101,7 +101,12 @@ test("login HTTP preview is fail-closed in 12 configurations", async () => {
           await page.getByRole("heading", { name: auth.title }).waitFor();
           await page.getByText(auth.httpsRequired, { exact: true }).waitFor();
           assert.ok(await page.getByLabel(auth.email).isDisabled());
-          assert.ok(await page.getByLabel(auth.password).isDisabled());
+          assert.ok(
+            await page
+              .getByLabel(auth.password)
+              .and(page.locator("input"))
+              .isDisabled(),
+          );
           assert.ok(
             await page.getByRole("button", { name: auth.submit }).isDisabled(),
           );

@@ -19,6 +19,7 @@ export async function auditAuthUi(page, origin, state) {
   const consoleError = (message) => {
     const expectedAnonymous = [
       "business-anonymous",
+      "business-validation",
       "admin-anonymous",
       "admin-recovery",
     ].includes(state);
@@ -54,7 +55,10 @@ export async function auditAuthUi(page, origin, state) {
               .waitFor();
             assert.ok(await page.getByLabel(catalog.auth.email).isDisabled());
             assert.ok(
-              await page.getByLabel(catalog.auth.password).isDisabled(),
+              await page
+                .getByLabel(catalog.auth.password)
+                .and(page.locator("input"))
+                .isDisabled(),
             );
             assert.ok(
               await page
@@ -67,6 +71,29 @@ export async function auditAuthUi(page, origin, state) {
             );
             if (state === "business-insecure")
               assert.equal(await page.locator("form input[name]").count(), 0);
+          } else if (state === "business-validation") {
+            await page
+              .getByRole("button", { name: catalog.auth.submit, exact: true })
+              .click();
+            await page
+              .getByText(catalog.auth.emailRequired, { exact: true })
+              .waitFor();
+            await page
+              .getByText(catalog.auth.passwordRequired, { exact: true })
+              .waitFor();
+            assert.equal(
+              await page
+                .getByLabel(catalog.auth.email)
+                .getAttribute("aria-invalid"),
+              "true",
+            );
+            assert.equal(
+              await page
+                .getByLabel(catalog.auth.password)
+                .and(page.locator("input"))
+                .getAttribute("aria-invalid"),
+              "true",
+            );
           } else if (state === "admin-authenticated") {
             await page
               .getByRole("heading", { name: catalog.admin.users, exact: true })
@@ -183,7 +210,9 @@ export async function auditAuthUi(page, origin, state) {
               path: join(output, `${state}-${language}-${theme}-${width}.png`),
               fullPage: true,
               mask: [
-                page.locator('input[type="password"], input[name="code"]'),
+                page.locator(
+                  'input[autocomplete*="password"], input[name="code"]',
+                ),
               ],
             });
           }

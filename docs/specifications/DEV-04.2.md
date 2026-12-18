@@ -4,16 +4,16 @@
 
 ## Compatibility and boundaries
 
-| Component | Decision |
-|---|---|
-| Node / pnpm | Existing pinned 24.24.0 / 12.28.0 unchanged |
-| NestJS / Express | Mount official Better Auth Node handler before body parsing; no beta community Nest bridge |
+| Component                 | Decision                                                                                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node / pnpm               | Existing pinned 24.24.0 / 12.28.0 unchanged                                                                                                                                     |
+| NestJS / Express          | Mount official Better Auth Node handler before body parsing; no beta community Nest bridge                                                                                      |
 | Prisma 7.8.0 / PostgreSQL | Official Prisma adapter; existing generated client and driver adapter retained; local PostgreSQL integration verified by owner on 40ebf95; production integration remains gated |
-| Better Auth | Locked stable 1.7.30 for better-auth and @better-auth/prisma-adapter; owner frozen install verified, production audit 0 / full audit 5 dev Moderate findings |
-| Identity | Existing IAM User UUID remains canonical; separate AuthUser profile shares its primary key and restrictive FK |
-| Permissions | Existing Membership/MembershipRole authoritative; no Better Auth organization/admin roles, no email-based role assignment |
-| Credentials | Email/password initially; no public registration, social/OIDC providers, or automatic provisioning |
-| Session | Library-managed database session and signed cookie; cookie cache disabled; validate session and current active IAM principal on protected requests |
+| Better Auth               | Locked stable 1.7.30 for better-auth and @better-auth/prisma-adapter; owner frozen install verified, production audit 0 / full audit 5 dev Moderate findings                    |
+| Identity                  | Existing IAM User UUID remains canonical; separate AuthUser profile shares its primary key and restrictive FK                                                                   |
+| Permissions               | Existing Membership/MembershipRole authoritative; no Better Auth organization/admin roles, no email-based role assignment                                                       |
+| Credentials               | Email/password initially; no public registration, social/OIDC providers, or automatic provisioning                                                                              |
+| Session                   | Library-managed database session and signed cookie; cookie cache disabled; validate session and current active IAM principal on protected requests                              |
 
 ## Security contract
 
@@ -95,3 +95,9 @@ Use the existing DS typography for login/admin body and headings. HTTP preview m
 ## Acceptance boundary — 17.12.2026
 
 C4 local technical scope is ready for owner review; this does not close all DEV-04.2 deliverables. Registry still includes AUTH-01–04; separate acceptance evidence for AUTH-03/04 is not established by the C4 login/admin harness. Do not silently defer these requirements or start DEV-04.3. See [final review packet](../reviews/DEV-04.2-C4-final-review-20261217.md). Production and merge remain gated.
+
+## AUTH-01 correction — 18.12.2026
+
+Восстановить desktop split layout и мобильную форму по существующим PNG AUTH-01; общие DS-контролы, Inter, RU/KY и Light/Dark. Действующий контракт входа — email/password. Не добавлять телефонную авторизацию и финансовый scope. HTTP preview fail-closed сохраняется; для ручного входа — `pnpm qa:auth` с одноразовой PostgreSQL и раздельными HTTPS origins сотрудника/администратора. TLS-доверие только конкретным ключам временных сертификатов внутри тестового Chromium, без системного trust и production enablement.
+
+Новый gate: 24 HTTP UI-конфигурации, реальное переключение настроек через HTTPS, семь настоящих HTTPS UI-состояний × 12 конфигураций (84, включая пустые поля/ошибки), существующая auth/security регрессия и отдельный manual-stand smoke с реальными login/logout. Состояние проверки `business-validation` обязано не отправлять login POST. A11y/keyboard/геометрия не заменяют визуальную приёмку. Подробности и ограничения в [отчёте](../reviews/DEV-04.2-AUTH-UI-20261218.md).
