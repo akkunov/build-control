@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readAttachment } from "../src/modules/attachments/content.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -169,4 +171,43 @@ test("limits preserve decimals, period boundaries, deny and zero", () => {
   assert.equal(withinLimits(p, { ...d, crossProject: true }, "0"), false);
   assert.equal(applicable(p, d, new Date(p.periodStart)), true);
   assert.equal(applicable(p, d, new Date(p.periodEnd)), false);
+});
+
+test("attachments enforce the size, digest, media allowlist and content signature", async () => {
+  const bytes = Buffer.from("%PDF-1.7\n%%EOF");
+  const declared = {
+    size: bytes.length,
+    mediaType: "application/pdf" as const,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+  };
+  async function* chunks() {
+    yield bytes.subarray(0, 3);
+    yield bytes.subarray(3);
+  }
+  const policy = {
+    maxBytes: bytes.length,
+    mediaTypes: ["application/pdf" as const],
+  };
+  assert.deepEqual(await readAttachment(chunks(), declared, policy), bytes);
+  for (const size of [0, -1, bytes.length - 1, bytes.length + 1])
+    await assert.rejects(
+      readAttachment(chunks(), { ...declared, size }, policy),
+      /INVALID_ATTACHMENT/,
+    );
+  await assert.rejects(
+    readAttachment(chunks(), { ...declared, sha256: "a".repeat(64) }, policy),
+    /INVALID_ATTACHMENT/,
+  );
+  await assert.rejects(
+    readAttachment(chunks(), declared, { ...policy, mediaTypes: [] }),
+    /INVALID_ATTACHMENT/,
+  );
+  await assert.rejects(
+    readAttachment(
+      chunks(),
+      { ...declared, mediaType: "image/png" },
+      { ...policy, mediaTypes: ["image/png"] },
+    ),
+    /INVALID_ATTACHMENT/,
+  );
 });
