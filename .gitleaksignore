@@ -2484,3 +2484,9 @@
 77ffdc93b34a7ba0b33dcd0f0dc952fa732b750b:design/figma/raw/director/variables.json:generic-api-key:93
 77ffdc93b34a7ba0b33dcd0f0dc952fa732b750b:design/figma/raw/director/variables.json:generic-api-key:951
 77ffdc93b34a7ba0b33dcd0f0dc952fa732b750b:design/figma/raw/director/variables.json:generic-api-key:973
+
+# DEV-04.2: verified SHA-256 digests of the four AUTH-03/04 reference PNGs.
+c5d0a7ebb12548fdb810fe9e4f423978ea505486:docs/reviews/assets/DEV-04.2/AUTH-03-04-20261218/sha256.json:generic-api-key:3
+c5d0a7ebb12548fdb810fe9e4f423978ea505486:docs/reviews/assets/DEV-04.2/AUTH-03-04-20261218/sha256.json:generic-api-key:4
+c5d0a7ebb12548fdb810fe9e4f423978ea505486:docs/reviews/assets/DEV-04.2/AUTH-03-04-20261218/sha256.json:generic-api-key:5
+c5d0a7ebb12548fdb810fe9e4f423978ea505486:docs/reviews/assets/DEV-04.2/AUTH-03-04-20261218/sha256.json:generic-api-key:6
