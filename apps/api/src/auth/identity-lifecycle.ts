@@ -154,9 +154,14 @@ async function assign(tx: Tx, data: z.infer<typeof assignment>) {
     update: { isActive: true },
   });
   await tx.membershipRole.deleteMany({
-    where: { tenantId: data.tenantId, membershipId: membership.id },
+    where: {
+      tenantId: data.tenantId,
+      membershipId: membership.id,
+      role: { notIn: data.roles },
+    },
   });
   await tx.membershipRole.createMany({
+    skipDuplicates: true,
     data: data.roles.map((role) => ({
       tenantId: data.tenantId,
       membershipId: membership.id,

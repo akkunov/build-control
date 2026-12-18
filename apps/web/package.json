@@ -9,6 +9,7 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@build-control/contracts": "workspace:*",
     "@build-control/design-tokens": "workspace:*",
     "@build-control/ui": "workspace:*",
     "@build-control/i18n": "workspace:*",

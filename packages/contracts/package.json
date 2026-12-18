@@ -1,0 +1,11 @@
+{
+  "name": "@build-control/contracts",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./access": "./src/access.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

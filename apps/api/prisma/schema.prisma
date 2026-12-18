@@ -28,6 +28,7 @@ model Organization {
   createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   memberships Membership[]
+  accessResources AccessResource[]
   adminEvents AuthAdminEvent[]
 
   @@map("iam_organization")
@@ -74,6 +75,9 @@ model Membership {
   organization Organization     @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   user         User             @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   roles        MembershipRole[]
+  accessCommands AccessEvent[] @relation("AccessActor")
+  accessChanges AccessEvent[] @relation("AccessTarget")
+  accessCommitments AccessCommitment[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, userId])
@@ -88,10 +92,76 @@ model MembershipRole {
   createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   membership   Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Restrict, onUpdate: Restrict)
 
+  accessAssignments AccessAssignment[]
+
   @@id([tenantId, membershipId, role])
   @@map("iam_membership_role")
 }
 
+model AccessResource {
+  tenantId String @map("tenant_id") @db.Uuid
+  kind String
+  id String @db.Uuid
+  label String
+  organization Organization @relation(fields:[tenantId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  assignments AccessAssignment[]
+  events AccessEvent[]
+  @@id([tenantId,kind,id])
+  @@map("access_resource")
+}
+model AccessAssignment {
+  tenantId String @map("tenant_id") @db.Uuid
+  membershipId String @map("membership_id") @db.Uuid
+  role IamRole
+  kind String
+  resourceId String @map("resource_id") @db.Uuid
+  version Int
+  generation String @db.Uuid @default(dbgenerated("gen_random_uuid()"))
+  active Boolean
+  policies Json @db.JsonB
+  membershipRole MembershipRole @relation(fields:[tenantId,membershipId,role],references:[tenantId,membershipId,role],onDelete:Cascade,onUpdate:NoAction)
+  resource AccessResource @relation(fields:[tenantId,kind,resourceId],references:[tenantId,kind,id],onDelete:NoAction,onUpdate:NoAction)
+  @@id([tenantId,membershipId,role,kind,resourceId])
+  @@map("access_assignment")
+}
+model AccessEvent {
+  id String @id @db.Uuid @default(dbgenerated("gen_random_uuid()"))
+  tenantId String @map("tenant_id") @db.Uuid
+  actorId String @map("actor_id") @db.Uuid
+  membershipId String @map("membership_id") @db.Uuid
+  commandKey String @map("command_key") @db.Uuid
+  role IamRole
+  kind String
+  resourceId String @map("resource_id") @db.Uuid
+  generation String @db.Uuid
+  version Int
+  payload Json @db.JsonB
+  occurredAt DateTime @default(dbgenerated("clock_timestamp()")) @map("occurred_at") @db.Timestamptz(6)
+  actor Membership @relation("AccessActor",fields:[tenantId,actorId],references:[tenantId,userId],onDelete:NoAction,onUpdate:NoAction)
+  target Membership @relation("AccessTarget",fields:[tenantId,membershipId],references:[tenantId,id],onDelete:NoAction,onUpdate:NoAction)
+  resource AccessResource @relation(fields:[tenantId,kind,resourceId],references:[tenantId,kind,id],onDelete:NoAction,onUpdate:NoAction)
+  @@unique([tenantId,actorId,commandKey])
+  @@unique([generation,version])
+  @@map("access_event")
+}
+model AccessCommitment {
+  tenantId String @map("tenant_id") @db.Uuid
+  actorId String @map("actor_id") @db.Uuid
+  operationId String @map("operation_id") @db.Uuid
+  action String
+  basis String @db.Uuid
+  material String @db.Uuid
+  unit String
+  category String? @db.Uuid
+  command Json @db.JsonB
+  policies Json @db.JsonB
+  quantity Decimal @db.Decimal(24,6)
+  occurredAt DateTime @default(dbgenerated("clock_timestamp()")) @map("occurred_at") @db.Timestamptz(6)
+  actor Membership @relation(fields:[tenantId,actorId],references:[tenantId,userId],onDelete:NoAction,onUpdate:NoAction)
+  @@id([tenantId,operationId])
+  @@index([tenantId,action,basis,material,unit,occurredAt],map:"access_commitment_period")
+  @@map("access_commitment")
+}
 model AuthUser {
   id            String        @id @db.Uuid
   name          String

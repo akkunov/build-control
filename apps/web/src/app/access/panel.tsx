@@ -1,0 +1,448 @@
+"use client";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Icon, Button, Input } from "@build-control/ui";
+import {
+  actions,
+  matrix,
+  role,
+  directoryResponse,
+  revision,
+  type Assignment,
+  type Directory,
+} from "@build-control/contracts/access";
+import type { AccessLabels } from "@build-control/i18n/messages";
+import { request, readSession, AuthInterruption } from "../login/auth-request";
+import { Editor } from "./editor";
+import {
+  icon_settings,
+  icon_history,
+  icon_building_2,
+  icon_user_round,
+} from "@build-control/ui/icons";
+import styles from "./panel.module.css";
+
+export function DirectoryPanel({ labels: l }: { labels: AccessLabels }) {
+  const [data, setData] = useState<Directory | null>(null),
+    [tenants, setTenants] = useState<string[]>([]),
+    [tenant, setTenant] = useState("");
+  const [tab, setTab] = useState<"users" | "rights" | "history">("users"),
+    [member, setMember] = useState<Directory["members"][number] | null>(null);
+  const [status, setStatus] = useState<
+    | "loading"
+    | "error"
+    | "forbidden"
+    | "offline"
+    | "conflict"
+    | "invalid"
+    | null
+  >("loading");
+  const [search, setSearch] = useState(""),
+    [filter, setFilter] = useState(""),
+    [memberStatus, setMemberStatus] = useState("");
+  const active = useRef<AbortController | null>(null);
+  const selected = useRef("");
+  const load = useCallback(async (preferred: string) => {
+    active.current?.abort();
+    const controller = new AbortController();
+    active.current = controller;
+    setData(null);
+    setMember(null);
+    setTenants([]);
+    setStatus("loading");
+    try {
+      const session = await readSession(controller.signal);
+      if (controller.signal.aborted) return;
+      if (
+        session.kind !== "authenticated" ||
+        !session.directorTenants?.length
+      ) {
+        setStatus(session.kind === "unavailable" ? "error" : "forbidden");
+        return;
+      }
+      const list = session.directorTenants;
+      const id = list.includes(preferred) ? preferred : list[0]!;
+      const res = await request("access/directory", controller.signal, {
+        tenantId: id,
+      });
+      if (!res.ok) {
+        setStatus(res.status === 401 ? "forbidden" : "error");
+        return;
+      }
+      const directory = directoryResponse.parse(await res.json());
+      if (controller.signal.aborted) return;
+      selected.current = id;
+      setTenants(list);
+      setTenant(id);
+      setData(directory);
+      setStatus(null);
+    } catch (e) {
+      if (!controller.signal.aborted)
+        setStatus(
+          !navigator.onLine
+            ? "offline"
+            : e instanceof AuthInterruption && e.state === "denied"
+              ? "forbidden"
+              : "error",
+        );
+    }
+  }, []);
+  useEffect(() => {
+    const refresh = () => {
+      void load(selected.current);
+    };
+    const clear = () => {
+      active.current?.abort();
+      setData(null);
+      setMember(null);
+      setTenants([]);
+      setStatus(navigator.onLine ? "loading" : "offline");
+    };
+    const visibility = () => {
+      if (document.hidden) clear();
+      else refresh();
+    };
+    refresh();
+    window.addEventListener("offline", clear);
+    window.addEventListener("online", refresh);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      active.current?.abort();
+      window.removeEventListener("offline", clear);
+      window.removeEventListener("online", refresh);
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, [load]);
+  async function save(command: Assignment) {
+    const controller = active.current;
+    if (!controller) return;
+    try {
+      const response = await request(
+        "access/assignment",
+        controller.signal,
+        command,
+      );
+      if (controller.signal.aborted) return;
+      if (response.ok) {
+        revision.parse(await response.json());
+        await load(tenant);
+        return;
+      }
+      if (response.status === 409) {
+        setData(null);
+        setMember(null);
+        setStatus("conflict");
+        return;
+      }
+      if (response.status === 422) {
+        setStatus("invalid");
+        return;
+      }
+      if (response.status === 401) {
+        setData(null);
+        setMember(null);
+        setTenants([]);
+        setStatus("forbidden");
+        return;
+      }
+      setStatus("error");
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setData(null);
+        setMember(null);
+        setTenants([]);
+        setStatus(
+          !navigator.onLine
+            ? "offline"
+            : error instanceof AuthInterruption && error.state === "denied"
+              ? "forbidden"
+              : "error",
+        );
+      }
+    }
+  }
+  const members = data?.members.filter(
+    (m) =>
+      (!filter || filter === m.role) &&
+      (!memberStatus || memberStatus === (m.active ? "active" : "blocked")) &&
+      m.label.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
+  );
+  return (
+    <main className={styles.page}>
+      <aside>
+        <div className={styles.brand}>
+          <i>
+            <Icon icon={icon_building_2} size={20} decorative />
+          </i>
+          <strong>{l.brand}</strong>
+        </div>
+        <p>{l.settings}</p>
+        <button
+          type="button"
+          className={styles.sideLink}
+          onClick={() => {
+            setTab("users");
+            setMember(null);
+          }}
+        >
+          <Icon icon={icon_settings} size={20} decorative />
+          {l.title}
+        </button>
+        {data && (
+          <button
+            type="button"
+            className={styles.sideLink}
+            onClick={() => setTab("history")}
+          >
+            <Icon icon={icon_history} size={20} decorative />
+            {l.history}
+          </button>
+        )}
+        <a className={styles.sideLink} href="/login">
+          <Icon icon={icon_user_round} size={20} decorative />
+          {l.account}
+        </a>
+      </aside>
+      <section>
+        <header>
+          <b>{l.settings}</b>
+          {data && <span>{l.DIR}</span>}
+        </header>
+        <article>
+          <small>
+            {l.settings} / {l.screen}
+          </small>
+          <h1>{l.title}</h1>
+          {tenants.length > 1 && (
+            <label>
+              {l.tenant}
+              <select
+                value={tenant}
+                onChange={(e) => void load(e.target.value)}
+              >
+                {tenants.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {status && (
+            <div role={status === "loading" ? "status" : "alert"}>
+              <p>{l[status]}</p>
+              {status !== "loading" && (
+                <Button onClick={() => void load(tenant)}>{l.retry}</Button>
+              )}{" "}
+              {status === "forbidden" && <a href="/login">{l.login}</a>}
+            </div>
+          )}
+          {data && (
+            <>
+              <nav aria-label={l.title}>
+                {(["users", "rights", "history"] as const).map((t) => (
+                  <button
+                    aria-pressed={t === tab}
+                    key={t}
+                    onClick={() => {
+                      setTab(t);
+                      setMember(null);
+                    }}
+                  >
+                    {l[t]}
+                  </button>
+                ))}
+              </nav>
+              {tab === "users" && (
+                <>
+                  <div className={styles.stats}>
+                    {[
+                      [
+                        l.active,
+                        new Set(
+                          data.members.filter((m) => m.active).map((m) => m.id),
+                        ).size,
+                      ],
+                      [
+                        l.blocked,
+                        new Set(
+                          data.members
+                            .filter((m) => !m.active)
+                            .map((m) => m.id),
+                        ).size,
+                      ],
+                      [l.scope, data.resources.length],
+                    ].map(([label, count]) => (
+                      <div key={label}>
+                        <small>{label}</small>
+                        <strong>{count}</strong>
+                      </div>
+                    ))}
+                  </div>
+                  <div className={styles.card}>
+                    {member ? (
+                      <Editor
+                        member={member}
+                        data={data}
+                        tenant={tenant}
+                        labels={l}
+                        save={save}
+                        close={() => setMember(null)}
+                      />
+                    ) : (
+                      <>
+                        <div className={styles.filters}>
+                          <Input
+                            label={l.search}
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                          />
+                          <label>
+                            {l.role}
+                            <select
+                              value={filter}
+                              onChange={(e) => setFilter(e.target.value)}
+                            >
+                              <option value="">{l.all}</option>
+                              {role.options.map((r) => (
+                                <option value={r} key={r}>
+                                  {l[r]}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            {l.status}
+                            <select
+                              value={memberStatus}
+                              onChange={(e) => setMemberStatus(e.target.value)}
+                            >
+                              <option value="">{l.all}</option>
+                              <option value="active">{l.active}</option>
+                              <option value="blocked">{l.blocked}</option>
+                            </select>
+                          </label>
+                        </div>
+                        {members?.length ? (
+                          <ul>
+                            {members.map((m) => (
+                              <li key={m.id + m.role}>
+                                <b>{m.label}</b>
+                                <span>
+                                  {l[m.role]} ·{" "}
+                                  {m.active ? l.active : l.blocked}
+                                </span>
+                                <span>
+                                  {data.assignments
+                                    .filter(
+                                      (a) =>
+                                        a.active &&
+                                        a.membershipId === m.id &&
+                                        a.role === m.role,
+                                    )
+                                    .map(
+                                      (a) =>
+                                        data.resources.find(
+                                          (r) =>
+                                            r.id === a.resourceId &&
+                                            r.kind === a.kind,
+                                        )?.label,
+                                    )
+                                    .join(", ")}
+                                </span>
+                                <Button
+                                  variant="secondary"
+                                  disabled={!m.active}
+                                  onClick={() => setMember(m)}
+                                >
+                                  {l.open}
+                                </Button>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p>{l.empty}</p>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </>
+              )}
+              {tab === "rights" && (
+                <div className={styles.card}>
+                  <div className={styles.scroll}>
+                    <table>
+                      <caption>{l.rights}</caption>
+                      <thead>
+                        <tr>
+                          <th>{l.action}</th>
+                          {role.options.map((r) => (
+                            <th key={r}>{l[r]}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {actions
+                          .filter((a) => a !== "finance")
+                          .map((a) => (
+                            <tr key={a}>
+                              <th scope="row">{l[a]}</th>
+                              {matrix[a].map((cell, i) => (
+                                <td key={i}>{l[cell]}</td>
+                              ))}
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+              {tab === "history" && (
+                <div className={styles.card}>
+                  {data.history.length ? (
+                    <ul>
+                      {data.history.map((h, i) => (
+                        <li key={i}>
+                          <b>
+                            {data.members.find((m) => m.id === h.membershipId)
+                              ?.label ?? h.membershipId}
+                          </b>
+                          <span>
+                            {l[h.role]} · {h.active ? l.active : l.inactive}
+                          </span>
+                          <span>
+                            {l.version} {h.version} · {h.reason}
+                          </span>
+                          {h.policies.length > 0 && (
+                            <details>
+                              <summary>{l.policyTitle}</summary>
+                              {h.policies.map((p, index) => (
+                                <p key={index}>
+                                  {l[p.action]} · {l[p.effect]} · {p.absolute}{" "}
+                                  {p.unit} · {p.percent}% · {p.from} — {p.until}
+                                </p>
+                              ))}
+                            </details>
+                          )}
+                          <time dateTime={h.at}>
+                            {new Intl.DateTimeFormat(
+                              document.documentElement.lang || "ru-KG",
+                              {
+                                timeZone: "Asia/Bishkek",
+                                dateStyle: "short",
+                                timeStyle: "short",
+                              },
+                            ).format(new Date(h.at))}
+                          </time>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>{l.empty}</p>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </article>
+      </section>
+    </main>
+  );
+}

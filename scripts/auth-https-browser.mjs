@@ -10,6 +10,7 @@ import { chromium } from "playwright";
 import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
 import { run } from "./process.mjs";
 import { auditAuthUi } from "./auth-ui-audit.mjs";
+import { testAccessBrowser } from "./access-https-browser.mjs";
 
 const sessionCookie = "__Secure-build-control.session_token";
 const adminCookie = "__Secure-build-control-admin.session_token";
@@ -28,6 +29,9 @@ const adminRoutes = new Map(
   ].map((route) => ["/api/v1/admin-auth/" + route, "POST"]),
 );
 const authRoutes = new Map([
+  ["/api/v1/auth/access/scopes", "POST"],
+  ["/api/v1/auth/access/directory", "POST"],
+  ["/api/v1/auth/access/assignment", "POST"],
   ["/api/v1/auth/login", "POST"],
   ["/api/v1/auth/logout", "POST"],
   ["/api/v1/auth/revoke-all", "POST"],
@@ -89,6 +93,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
       const auth = (admin ? adminRoutes : authRoutes).get(path);
       const web =
         path === (admin ? "/admin" : "/login") ||
+        (!admin && path === "/access") ||
         path === "/health" ||
         path.startsWith("/_next/static/");
       // Next's existing language preference action; same-origin page POST only.
@@ -416,6 +421,8 @@ export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
     console.log(
       "HTTPS browser: anonymous, wrong password, login, secure cookie, reload, logout, revoke all, password change and replay PASS",
     );
+    stage = "DIR-15";
+    await testAccessBrowser(browser, origin, password);
   } catch {
     // Browser error details can include the input password or session token.
     throw new Error(`HTTPS browser QA failed at stage: ${stage}`);
