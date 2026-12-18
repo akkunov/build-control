@@ -576,9 +576,12 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
         body: image,
       });
       assert.equal(deniedUpload.status, 403);
-      const deniedDownload: Response = await fetch(deniedPath + "/" + randomUUID(), {
-        headers: { cookie: httpCookie },
-      });
+      const deniedDownload: Response = await fetch(
+        deniedPath + "/" + randomUUID(),
+        {
+          headers: { cookie: httpCookie },
+        },
+      );
       assert.equal(deniedDownload.status, 403);
     }
     const uploaded = await send(image);

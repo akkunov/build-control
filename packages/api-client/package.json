@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./attachments": "./src/attachment-client.ts",
     "./access": "./src/access-client.ts"
   },
   "dependencies": {

@@ -153,7 +153,12 @@ export async function exerciseAccess(
     >`SELECT a.id,a.fact_id AS "factId" FROM command_audit a JOIN access_event f ON f.id=a.fact_id WHERE a.command_key=${cmd.commandKey}::uuid AND a.scope_id=f.resource_id AND a.version=f.version AND a.actor_id=f.actor_id AND a.actor_role='DIR' AND a.correlation_id IS NOT NULL`;
     assert.ok(audit);
     const counts = () =>
-      owner.$queryRaw`SELECT (SELECT count(*) FROM access_event) facts,(SELECT count(*) FROM access_assignment) projections,(SELECT sum(version) FROM access_assignment) versions,(SELECT count(*) FROM command_audit) audit,(SELECT count(*) FROM command_outbox) outbox`;
+      owner.$queryRaw`SELECT
+        (SELECT count(*) FROM access_event WHERE tenant_id=${tenantId}::uuid) facts,
+        (SELECT count(*) FROM access_assignment WHERE tenant_id=${tenantId}::uuid) projections,
+        (SELECT sum(version) FROM access_assignment WHERE tenant_id=${tenantId}::uuid) versions,
+        (SELECT count(*) FROM command_audit WHERE tenant_id=${tenantId}::uuid) audit,
+        (SELECT count(*) FROM command_outbox o JOIN command_audit a ON a.id=o.event_id WHERE a.tenant_id=${tenantId}::uuid) outbox`;
     const committed = await counts();
     assert.deepEqual(committed, [
       { facts: 1n, projections: 1n, versions: 1n, audit: 1n, outbox: 1n },
@@ -221,7 +226,7 @@ export async function exerciseAccess(
       [{ effects: 1n }],
     );
     assert.deepEqual(
-      await owner.$queryRaw`SELECT attempts, delivered_at IS NOT NULL AS delivered FROM command_outbox`,
+      await owner.$queryRaw`SELECT attempts, delivered_at IS NOT NULL AS delivered FROM command_outbox WHERE event_id=${audit.id}::uuid`,
       [{ attempts: 2, delivered: true }],
     );
   }
