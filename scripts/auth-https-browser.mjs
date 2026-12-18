@@ -255,8 +255,29 @@ export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
       .getByRole("button", { name: auth.hidePassword, exact: true })
       .click();
     assert.equal(await secret.getAttribute("type"), "password");
+    await page
+      .getByRole("button", { name: auth.showPassword, exact: true })
+      .click();
     await login.click();
     await page.getByRole("alert").filter({ hasText: auth.invalid }).waitFor();
+    assert.equal(
+      await page
+        .getByRole("alert")
+        .locator('[data-feedback-family="message"]')
+        .getAttribute("data-tone"),
+      "error",
+    );
+    assert.equal(await secret.getAttribute("type"), "password");
+    assert.equal(await secret.inputValue(), "");
+    if (process.env.BC_AUTH_EVIDENCE) {
+      await page.screenshot({
+        path: join(
+          process.env.BC_AUTH_EVIDENCE,
+          "business-invalid-ru-light-1440.png",
+        ),
+        mask: [email, secret],
+      });
+    }
 
     stage = "successful sign-in";
     await email.fill("e2e@example.invalid");

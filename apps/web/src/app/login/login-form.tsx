@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Input } from "@build-control/ui";
+import { FeedbackMessage } from "@build-control/ui/overlay";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "./login.module.css";
 import { PasswordInput } from "./password-input";
@@ -304,6 +305,18 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
   const disabled = session.kind !== "anonymous" || busy;
   return (
     <form className={styles.form} method="post" noValidate onSubmit={submit}>
+      {session.kind === "unavailable" ? (
+        <div role="status">
+          <FeedbackMessage tone="error" title={labels.unavailable} />
+        </div>
+      ) : error ? (
+        <div role="alert">
+          <FeedbackMessage
+            tone={error === "limited" ? "warning" : "error"}
+            title={labels[error]}
+          />
+        </div>
+      ) : null}
       <Input
         ref={email}
         label={labels.email}
@@ -323,6 +336,7 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
         disabled={disabled}
       />
       <PasswordInput
+        key={busy ? "pending" : "entry"}
         showLabel={labels.showPassword}
         hideLabel={labels.hidePassword}
         ref={password}
@@ -352,7 +366,6 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
       )}
       {session.kind === "unavailable" && (
         <>
-          <p role="status">{labels.unavailable}</p>
           <Button
             variant="secondary"
             disabled={busy}
@@ -361,9 +374,6 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
             {labels.retry}
           </Button>
         </>
-      )}
-      {error && session.kind !== "unavailable" && (
-        <p role="alert">{labels[error]}</p>
       )}
     </form>
   );

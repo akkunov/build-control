@@ -412,7 +412,7 @@ export function AdminPanel({
               showLabel={labels.showPassword}
               hideLabel={labels.hidePassword}
               placeholder={labels.passwordPlaceholder}
-              key={recovery ? "new" : "current"}
+              key={busy ? "pending" : recovery ? "new" : "current"}
               name="password"
               label={recovery ? labels.newPassword : labels.password}
               autoComplete={recovery ? "new-password" : "current-password"}

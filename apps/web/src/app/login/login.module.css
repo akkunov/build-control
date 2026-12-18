@@ -167,6 +167,14 @@
   width: 100%;
   max-width: none;
 }
+.form [data-feedback-family="message"] {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--bc-feedback-error-bg);
+}
+.form [data-feedback-family="message"][data-tone="warning"] {
+  background: var(--bc-feedback-warning-bg);
+}
 .form > button[type="submit"] {
   margin-top: 8px;
 }
