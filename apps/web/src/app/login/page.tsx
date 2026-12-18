@@ -1,3 +1,4 @@
+import { AuthShell } from "./auth-shell";
 import { getTranslator } from "@build-control/i18n/messages";
 import { cookies } from "next/headers";
 import {
@@ -60,32 +61,34 @@ export default async function LoginPage() {
     footer: await auth("footer"),
   };
   return (
-    <AuthFrame
-      title={await auth("title")}
-      description={await auth("description")}
-      labels={frameLabels}
-      preferences={
-        <>
-          <LanguageControl
-            compact
-            language={language}
-            label={await common("language")}
-            error={await common("languageError")}
-          />
-          <ThemeControl
-            compact
-            initial={preference}
-            label={await design("theme")}
-            options={{
-              system: await design("system"),
-              light: await design("light"),
-              dark: await design("dark"),
-            }}
-          />
-        </>
-      }
-    >
-      <LoginForm labels={labels} />
-    </AuthFrame>
+    <AuthShell>
+      <AuthFrame
+        title={await auth("title")}
+        description={await auth("description")}
+        labels={frameLabels}
+        preferences={
+          <>
+            <LanguageControl
+              compact
+              language={language}
+              label={await common("language")}
+              error={await common("languageError")}
+            />
+            <ThemeControl
+              compact
+              initial={preference}
+              label={await design("theme")}
+              options={{
+                system: await design("system"),
+                light: await design("light"),
+                dark: await design("dark"),
+              }}
+            />
+          </>
+        }
+      >
+        <LoginForm labels={labels} />
+      </AuthFrame>
+    </AuthShell>
   );
 }

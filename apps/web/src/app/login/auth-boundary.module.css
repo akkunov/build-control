@@ -1,0 +1,135 @@
+:global(body):has(.page) {
+  margin: 0;
+}
+.page {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  background: var(--bc-surface-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px 48px;
+  overflow-wrap: anywhere;
+}
+.page * {
+  box-sizing: border-box;
+}
+.page h1,
+.page p {
+  margin: 0;
+}
+.page p,
+.page footer {
+  color: var(--bc-text-secondary);
+}
+.page h1:focus {
+  outline: none;
+}
+.page footer {
+  text-align: center;
+}
+.page section {
+  display: grid;
+  margin: auto;
+  width: 100%;
+}
+.denied {
+  text-align: center;
+  max-width: 480px;
+  gap: 16px;
+}
+.denied > strong {
+  color: var(--bc-action-link);
+}
+.card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  border: 1px solid var(--bc-border-default);
+  background: var(--bc-surface-card);
+  border-radius: 10px;
+  padding: 24px;
+}
+.card > svg {
+  color: var(--bc-feedback-error-text);
+  width: 32px;
+  height: 32px;
+}
+.page[data-view="connection"] {
+  padding-block: 16px;
+  gap: 12px;
+}
+.connection {
+  max-width: 720px;
+  gap: 12px;
+}
+.connection h1 {
+  margin-bottom: 4px;
+}
+.notice {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 10px;
+  color: var(--bc-text-primary);
+  background: var(--bc-feedback-warning-bg);
+}
+.notice [role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.notice svg {
+  color: var(--bc-feedback-warning-text);
+}
+.notice p {
+  margin-top: 4px;
+  color: inherit;
+}
+.notice[data-state="checking"] {
+  background: var(--bc-surface-selected);
+  color: var(--bc-text-primary);
+}
+.notice[data-state="checking"] svg {
+  color: var(--bc-action-link);
+}
+.notice[data-state="connected"] {
+  background: var(--bc-feedback-success-bg);
+  color: var(--bc-text-primary);
+}
+.notice[data-state="connected"] svg {
+  color: var(--bc-feedback-success-text);
+}
+.notice[data-state="expired"] {
+  background: var(--bc-surface-card);
+  border: 1px solid var(--bc-border-default);
+  color: var(--bc-text-primary);
+}
+.notice[data-state="expired"] svg {
+  color: var(--bc-feedback-warning-text);
+}
+@media (max-width: 767px) {
+  .page {
+    padding-inline: 16px;
+  }
+  .page header {
+    align-self: center;
+  }
+  .page[data-view="denied"] header {
+    margin-top: auto;
+  }
+  .page .denied {
+    margin-top: 0;
+  }
+  .page .connection {
+    margin-top: 0;
+  }
+  .connection h1 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .page button {
+    min-height: 48px;
+  }
+}

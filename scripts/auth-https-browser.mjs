@@ -284,6 +284,21 @@ export async function testAuthHttpsBrowser({ origin, pin, cert, password }) {
     await signedIn.waitFor();
     assert.equal(await sessionStatus(), 200);
 
+    stage = "network interruptions and expiry";
+    let writes = 0;
+    const countWrites = (req) => {
+      if (req.method() === "POST") writes++;
+    };
+    page.on("request", countWrites);
+    for (const state of [
+      "business-offline",
+      "business-connected",
+      "business-expired",
+    ])
+      await auditAuthUi(page, origin, state);
+    page.off("request", countWrites);
+    assert.equal(writes, 0);
+    await signedIn.waitFor();
     stage = "logout and replay";
     await page.getByRole("button", { name: auth.logout }).click();
     await login.waitFor();
@@ -509,6 +524,8 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
     assert.equal(crossOrigin, 403);
     stage = "administrator authenticated UI audit";
     await auditAuthUi(page, origin, "admin-authenticated");
+    stage = "real directory denial";
+    await auditAuthUi(page, origin, "admin-denied");
     stage = "create user: select organization";
     const tenant = page.getByRole("combobox", {
       name: a.organization,
@@ -599,11 +616,42 @@ export async function testAdminHttpsBrowser({ origin, pin, password, cert }) {
     await row.getByRole("button", { name: a.selectUser }).click();
     await editor.getByLabel(a.confirm, { exact: true }).check();
     stage = "deactivate user";
+    // Keep another tab open with the previously eligible target selected.
+    const stale = await context.newPage();
+    await stale.goto(origin + "/admin");
+    await stale
+      .getByRole("listitem")
+      .filter({ hasText: "admin-browser-user@example.invalid" })
+      .getByRole("button", { name: a.selectUser })
+      .click();
+    await stale.getByLabel(a.confirm, { exact: true }).check();
     await submit(
       "deactivate",
       editor.getByRole("button", { name: a.deactivate, exact: true }),
     );
     await row.getByText(a.inactive, { exact: true }).waitFor();
+    stage = "forbidden operation with live administrator session";
+    const [denial] = await Promise.all([
+      stale.waitForResponse(origin + "/api/v1/admin-auth/revoke-user"),
+      stale.getByRole("button", { name: a.revoke, exact: true }).click(),
+    ]);
+    assert.equal(denial.status(), 403);
+    assert.deepEqual(await denial.json(), { error: "DENIED" });
+    await stale
+      .getByRole("heading", { name: auth.deniedTitle, exact: true })
+      .waitFor();
+    assert.equal(await stale.getByRole("listitem").count(), 0);
+    assert.equal(await status("session"), 200);
+    await stale.getByRole("button", { name: auth.home, exact: true }).click();
+    await stale
+      .getByRole("listitem")
+      .filter({ hasText: "admin-browser-user@example.invalid" })
+      .getByText(a.inactive, { exact: true })
+      .waitFor();
+    await stale.close();
+    console.log(
+      "HTTPS 403 for deactivated target, live session and directory recheck PASS",
+    );
     await page.getByRole("button", { name: auth.logout, exact: true }).click();
     await page
       .getByRole("button", { name: auth.submit, exact: true })

@@ -5,6 +5,15 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import styles from "./login.module.css";
 import { PasswordInput } from "./password-input";
 
+import {
+  localHttps,
+  readSession,
+  request,
+  type Session,
+  AuthInterruption,
+} from "./auth-request";
+import { useAuthGuard } from "./auth-boundary";
+
 type ErrorKey =
   | "unavailable"
   | "invalid"
@@ -39,66 +48,10 @@ export type LoginLabels = Record<
   | "cancelPasswordChange",
   string
 >;
-type Session =
-  | { kind: "checking" | "insecure" | "unavailable" | "anonymous" }
-  | { kind: "authenticated"; displayName: string };
-
-function localHttps() {
-  return (
-    location.protocol === "https:" &&
-    (location.hostname === "localhost" || location.hostname === "127.0.0.1")
-  );
-}
-
-async function request(
-  operation: "session" | "login" | "logout" | "revoke-all" | "change-password",
-  signal: AbortSignal,
-  body?: object,
-) {
-  if (!localHttps()) throw new Error("HTTPS required");
-  return fetch("/api/v1/auth/" + operation, {
-    method: body ? "POST" : "GET",
-    credentials: "same-origin",
-    cache: "no-store",
-    redirect: "error",
-    signal,
-    ...(body
-      ? {
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }
-      : {}),
-  });
-}
-
-async function readSession(signal: AbortSignal): Promise<Session> {
-  if (!localHttps()) return { kind: "insecure" };
-  try {
-    const response = await request("session", signal);
-    if (response.status === 401) {
-      const data = await response.json();
-      if (data?.error === "UNAUTHORIZED") return { kind: "anonymous" };
-    }
-    if (response.ok) {
-      const data = await response.json();
-      if (
-        typeof data?.principal?.id === "string" &&
-        typeof data.principal.displayName === "string"
-      ) {
-        return {
-          kind: "authenticated",
-          displayName: data.principal.displayName,
-        };
-      }
-    }
-  } catch {
-    // Never display native errors or response details.
-  }
-  return { kind: "unavailable" };
-}
 
 export function LoginForm({ labels }: { labels: LoginLabels }) {
   const [session, setSession] = useState<Session>({ kind: "checking" });
+  const report = useAuthGuard(session.kind === "authenticated");
   const [error, setError] = useState<ErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
   const [invalidFields, setInvalidFields] = useState(false);
@@ -111,17 +64,24 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
   useEffect(() => {
     const controller = new AbortController();
     active.current = controller;
-    void readSession(controller.signal).then((result) => {
-      if (!controller.signal.aborted) {
-        setSession(result);
-        active.current = null;
-      }
-    });
+    void readSession(controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setSession(result);
+          active.current = null;
+        }
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          active.current = null;
+          if (!report(error)) setSession({ kind: "unavailable" });
+        }
+      });
     return () => {
       active.current?.abort();
       active.current = null;
     };
-  }, []);
+  }, [report]);
 
   async function operate(
     operation: "login" | "logout" | "revoke-all" | "retry",
@@ -157,6 +117,7 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
         }
       } else if (operation === "logout" || operation === "revoke-all") {
         const response = await request(operation, controller.signal, {});
+        if (response.status === 401) throw new AuthInterruption("expired");
         if (!response.ok) throw new Error("Logout failed");
       }
       const result = await readSession(controller.signal);
@@ -171,8 +132,8 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
           setError("unavailable");
         }
       }
-    } catch {
-      if (!controller.signal.aborted) {
+    } catch (error) {
+      if (!controller.signal.aborted && !report(error)) {
         setSession({ kind: "unavailable" });
         setError("unavailable");
       }
@@ -212,9 +173,7 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
       if (controller.signal.aborted) return;
       if (!response.ok) {
         if (response.status === 401) {
-          setChangingPassword(false);
-          setSession({ kind: "anonymous" });
-          setError("unavailable");
+          throw new AuthInterruption("expired");
         } else {
           setError(
             response.status === 422
@@ -235,8 +194,8 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
         if (result.kind === "anonymous") setPasswordChanged(true);
         else setError("unavailable");
       }
-    } catch {
-      if (!controller.signal.aborted) {
+    } catch (error) {
+      if (!controller.signal.aborted && !report(error)) {
         setChangingPassword(false);
         setSession({ kind: "unavailable" });
         setError("unavailable");

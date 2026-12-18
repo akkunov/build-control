@@ -18,7 +18,11 @@ export type AuthFrameProps = {
   children: ReactNode;
 };
 
-function Brand({ labels }: Pick<AuthFrameProps, "labels">) {
+export function Brand({
+  labels,
+}: {
+  labels: Pick<AuthFrameProps["labels"], "brand" | "tagline">;
+}) {
   return (
     <div className={styles.brand}>
       <span className={styles.mark} aria-hidden="true">

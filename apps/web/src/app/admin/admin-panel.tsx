@@ -2,6 +2,12 @@
 
 import { Button, Input } from "@build-control/ui";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useAuthGuard } from "../login/auth-boundary";
+import {
+  adminRequest as request,
+  readSession,
+  localHttps as httpsLocal,
+} from "../login/auth-request";
 import styles from "./admin.module.css";
 import { PasswordInput } from "../login/password-input";
 import { AuthFrame, type AuthFrameProps } from "../login/auth-frame";
@@ -76,18 +82,6 @@ type Directory = {
 };
 type Session = "checking" | "insecure" | "unavailable" | "anonymous" | "admin";
 type Query = { after?: string; organizationAfter?: string; tenantId?: string };
-type Operation =
-  | "login"
-  | "session"
-  | "directory"
-  | "create-user"
-  | "set-roles"
-  | "deactivate"
-  | "revoke-user"
-  | "issue-recovery"
-  | "redeem"
-  | "logout";
-
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -124,43 +118,9 @@ function directory(value: unknown): value is Directory {
       typeof value.nextOrganization === "string")
   );
 }
-function httpsLocal() {
-  return (
-    location.protocol === "https:" &&
-    ["127.0.0.1", "localhost"].includes(location.hostname)
-  );
-}
-async function request(
-  operation: Operation,
-  body: object,
-  signal: AbortSignal,
-) {
-  if (!httpsLocal()) throw new Error("HTTPS required");
-  return fetch("/api/v1/admin-auth/" + operation, {
-    method: "POST",
-    credentials: "same-origin",
-    cache: "no-store",
-    redirect: "error",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    signal,
-  });
-}
 async function sessionStatus(signal: AbortSignal): Promise<Session> {
-  if (!httpsLocal()) return "insecure";
-  try {
-    const response = await request("session", {}, signal);
-    const value: unknown = await response.json();
-    if (response.status === 401 && record(value) && value.error === "DENIED") {
-      return "anonymous";
-    }
-    if (response.ok && record(value) && typeof value.userId === "string") {
-      return "admin";
-    }
-  } catch {
-    // Redact underlying errors.
-  }
-  return "unavailable";
+  const result = await readSession(signal, true);
+  return result.kind === "authenticated" ? "admin" : result.kind;
 }
 async function readDirectory(query: Query, signal: AbortSignal) {
   const response = await request("directory", query, signal);
@@ -218,6 +178,7 @@ export function AdminPanel({
   presentation: Omit<AuthFrameProps, "children">;
 }) {
   const [session, setSession] = useState<Session>("checking");
+  const report = useAuthGuard(session === "admin");
   const [data, setData] = useState<Directory | null>(null);
   const [query, setQuery] = useState<Query>({});
   const [busy, setBusy] = useState(false);
@@ -243,24 +204,23 @@ export function AdminPanel({
     const controller = new AbortController();
     active.current = controller;
     void (async () => {
-      const result = await sessionStatus(controller.signal);
-      if (result === "admin") {
-        try {
+      try {
+        const result = await sessionStatus(controller.signal);
+        if (controller.signal.aborted) return;
+        if (result === "admin") {
           const list = await readDirectory({}, controller.signal);
-          if (!controller.signal.aborted) {
-            setData(list);
-            setSession("admin");
-          }
-        } catch {
-          if (!controller.signal.aborted) setSession("unavailable");
+          if (!controller.signal.aborted) setData(list);
         }
-      } else if (!controller.signal.aborted) {
-        setSession(result);
+        if (!controller.signal.aborted) setSession(result);
+      } catch (error) {
+        if (!controller.signal.aborted && !report(error))
+          setSession("unavailable");
+      } finally {
+        if (!controller.signal.aborted) active.current = null;
       }
-      if (!controller.signal.aborted) active.current = null;
     })();
     return () => active.current?.abort();
-  }, []);
+  }, [report]);
 
   async function run(operation: (signal: AbortSignal) => Promise<void>) {
     if (active.current || !httpsLocal()) return;
@@ -272,8 +232,9 @@ export function AdminPanel({
     setCode("");
     try {
       await operation(controller.signal);
-    } catch {
-      if (!controller.signal.aborted) setError(labels.actionError);
+    } catch (error) {
+      if (!controller.signal.aborted && !report(error))
+        setError(labels.actionError);
     } finally {
       if (!controller.signal.aborted) {
         active.current = null;
