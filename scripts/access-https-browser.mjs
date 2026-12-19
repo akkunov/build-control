@@ -371,6 +371,14 @@ export async function testAccessBrowser(browser, origin, password) {
       .pages()[0]
       .getByText(ru.access.forbidden, { exact: true })
       .waitFor();
+    assert.equal(
+      await engineer
+        .pages()[0]
+        .getByRole("main")
+        .locator("input,select,table")
+        .count(),
+      0,
+    );
     const main = director.getByRole("main");
     const click = (name) =>
       main.getByRole("button", { name, exact: true }).click();

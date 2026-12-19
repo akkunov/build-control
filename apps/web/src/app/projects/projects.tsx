@@ -239,7 +239,7 @@ export function Projects({
         {busy && <p role="status">{data ? l.saving : l.wait}</p>}
         {message && (
           <div role="alert">
-            {message}{" "}
+            <span>{message}</span>{" "}
             {!busy && message !== nav.forbidden && message !== l.used && (
               <button
                 onClick={() =>
