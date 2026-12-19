@@ -220,6 +220,7 @@ export const projectNode = z.strictObject({
 });
 const base = { tenantId: z.uuid(), commandKey: z.uuid() };
 const existing = {
+  reason: z.string().trim().min(1).optional(),
   ...base,
   projectId: z.uuid(),
   expectedVersion: z.number().int().positive(),
@@ -253,7 +254,30 @@ export function floorChanges(
     }))
     .filter((row) => row.before !== row.after);
 }
+const batchLabels = z
+  .array(z.string().trim().min(1))
+  .min(1)
+  .max(initialCellLimit);
 export const projectCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...existing,
+    kind: z.literal("EDIT_PROJECT"),
+    name: z.string().trim().min(1),
+    address: z.string().trim().nullable(),
+  }),
+  z.strictObject({
+    ...existing,
+    kind: z.literal("ADD_BATCH"),
+    level,
+    parentId: z.uuid().nullable(),
+    labels: batchLabels,
+  }),
+  z.strictObject({
+    ...existing,
+    kind: z.literal("COPY_BLOCK"),
+    blockId: z.uuid(),
+    labels: batchLabels,
+  }),
   z.strictObject({
     ...base,
     kind: z.literal("CREATE"),
@@ -306,23 +330,35 @@ export const projectReceipt = z.strictObject({
   nodeId: z.uuid().optional(),
   version: z.number().int().positive(),
 });
+export const eventKind = z.enum([
+  "CREATE",
+  "ACTIVATE",
+  "ASSIGN_FOREMAN",
+  "ADD_NODE",
+  "REMOVE_NODE",
+  "RENAME_NODE",
+  "RENUMBER",
+  "EDIT_PROJECT",
+  "COPY_BLOCK",
+  "ADD_BATCH",
+]);
 export const projectQuery = z.strictObject({
   tenantId: z.uuid(),
   projectId: z.uuid().optional(),
   after: z.uuid().optional(),
+  historyFilter: z
+    .strictObject({
+      from: z.iso.date().optional(),
+      to: z.iso.date().optional(),
+      person: z.string().trim().optional(),
+      kind: eventKind.optional(),
+    })
+    .optional(),
   historyBefore: z.number().int().positive().optional(),
 });
 export const projectHistory = z.strictObject({
   version: z.number().int(),
-  kind: z.enum([
-    "CREATE",
-    "ACTIVATE",
-    "ASSIGN_FOREMAN",
-    "ADD_NODE",
-    "REMOVE_NODE",
-    "RENAME_NODE",
-    "RENUMBER",
-  ]),
+  kind: eventKind,
   at: z.string(),
   actor: z.string(),
   prior: z.string().nullable(),
@@ -341,6 +377,18 @@ export const projectHistory = z.strictObject({
     .nullable(),
   detail: z
     .object({
+      reason: z.string().optional(),
+      oldName: z.string().optional(),
+      oldAddress: z.string().nullable().optional(),
+      batch: z
+        .object({
+          level,
+          labels: z.array(z.string()),
+          blocks: z.number(),
+          floors: z.number(),
+          zones: z.number(),
+        })
+        .optional(),
       name: z.string().optional(),
       address: z.string().nullable().optional(),
       parent: z.string().nullable().optional(),
@@ -360,6 +408,7 @@ export const projectHistory = z.strictObject({
     .nullable(),
 });
 export const projectPage = z.strictObject({
+  historyMore: z.boolean().optional(),
   history: z.array(projectHistory).optional(),
   nodes: z.array(projectNode).optional(),
   projects: z.array(

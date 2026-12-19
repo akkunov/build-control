@@ -298,6 +298,7 @@ export function Projects({
                     tenantId={data.tenant}
                     projectId={target.id}
                     initial={data.detail.history ?? []}
+                    hasMore={!!data.detail.historyMore}
                     onDenied={() => {
                       setData(null);
                       setMessage(nav.forbidden);

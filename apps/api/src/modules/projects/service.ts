@@ -1,3 +1,4 @@
+import { addBatch } from "./batch.js";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { PrismaClient, Prisma } from "../../generated/prisma/client.js";
@@ -128,7 +129,25 @@ export async function writeProject(
           if (!current) throw new CommandError(404, "TARGET_UNAVAILABLE");
           checkVersion(current.version, data.expectedVersion);
           previous = current.foremanId;
-          if (data.kind === "RENUMBER") {
+          if (data.kind === "EDIT_PROJECT") {
+            const address = data.address || null;
+            detail = {
+              oldName: current.name,
+              oldAddress: current.address,
+              name: data.name,
+              address,
+            };
+            project = {
+              ...current,
+              name: data.name,
+              address,
+              version: current.version + 1,
+            };
+            await tx.$executeRaw`UPDATE project SET name=${data.name},address=${address} WHERE tenant_id=${tenantId}::uuid AND id=${projectId}::uuid`;
+          } else if (data.kind === "ADD_BATCH" || data.kind === "COPY_BLOCK") {
+            detail = await addBatch(tx, data);
+            project = { ...current, version: current.version + 1 };
+          } else if (data.kind === "RENUMBER") {
             const rows = await tx.$queryRaw<
               { id: string; label: string; parent: string }[]
             >`SELECT f.id,f.label,b.label AS parent FROM project_floor f JOIN project_block b ON (b.tenant_id,b.project_id,b.id)=(f.tenant_id,f.project_id,f.block_id)
@@ -192,6 +211,7 @@ export async function writeProject(
  VALUES(${tenantId}::uuid,${projectId}::uuid,${project.foremanId}::uuid)
  ON CONFLICT(tenant_id,project_id) DO UPDATE SET membership_id=EXCLUDED.membership_id,generation=EXCLUDED.generation`;
       }
+      if ("reason" in data && data.reason) detail.reason = data.reason;
       const factId = randomUUID();
       await tx.$executeRaw`INSERT INTO project_event(id,tenant_id,project_id,actor_id,version,kind,prior_foreman,next_foreman,node_change,detail)
  VALUES(${factId}::uuid,${tenantId}::uuid,${projectId}::uuid,${identity.actorId}::uuid,${project.version}::integer,${kind},${previous}::uuid,${project.foremanId}::uuid,${node ? JSON.stringify(node) : null}::jsonb,${JSON.stringify(detail)}::jsonb || jsonb_build_object(
@@ -219,7 +239,10 @@ export async function readProjects(
   if (!parsed.success || (parsed.data.projectId && parsed.data.after))
     throw new CommandError(422, "INVALID_REQUEST");
   const { tenantId, projectId, after, historyBefore } = parsed.data;
-  if (historyBefore && !projectId)
+  const filter = parsed.data.historyFilter;
+  if (filter?.from && filter.to && filter.from > filter.to)
+    throw new CommandError(422, "INVALID_REQUEST");
+  if ((historyBefore || filter) && !projectId)
     throw new CommandError(422, "INVALID_REQUEST");
   return db.$transaction(
     async (tx) => {
@@ -240,11 +263,11 @@ export async function readProjects(
  ORDER BY p.id LIMIT 51`;
       if (projectId && !rows.length)
         throw new CommandError(404, "TARGET_UNAVAILABLE");
-      if (historyBefore && !viewer.director)
+      if ((historyBefore || filter) && !viewer.director)
         throw new CommandError(403, "FORBIDDEN");
       const history =
         projectId && viewer.director
-          ? await tx.$queryRaw`SELECT e.version,e.kind,
+          ? await tx.$queryRaw<unknown[]>`SELECT e.version,e.kind,
       to_char(e.occurred_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS at,
       e.actor_id AS "actorId",e.prior_foreman AS "priorId",e.next_foreman AS "nextId",
       coalesce(e.detail->>'actor',a.display_name,e.actor_id::text) AS actor,
@@ -259,11 +282,17 @@ export async function readProjects(
       LEFT JOIN iam_user v ON v.id=n.user_id
       WHERE e.tenant_id=${tenantId}::uuid AND e.project_id=${projectId}::uuid
       AND (${historyBefore ?? null}::bigint IS NULL OR e.version<${historyBefore ?? null}::bigint)
-      ORDER BY e.version DESC LIMIT 50`
+      AND (${filter?.kind ?? null}::text IS NULL OR e.kind=${filter?.kind ?? null})
+      AND (${filter?.from ?? null}::date IS NULL OR e.occurred_at >= (${filter?.from ?? null}::date::timestamp AT TIME ZONE 'Asia/Bishkek'))
+      AND (${filter?.to ?? null}::date IS NULL OR e.occurred_at < ((${filter?.to ?? null}::date+1)::timestamp AT TIME ZONE 'Asia/Bishkek'))
+      AND strpos(lower(concat_ws(' ',coalesce(e.detail->>'actor',a.display_name),coalesce(e.detail->>'prior',u.display_name),coalesce(e.detail->>'next',v.display_name))),lower(${filter?.person ?? ""}::text))>0
+      ORDER BY e.version DESC LIMIT 51`
           : undefined;
       return projectPage.parse({
-        ...(history ? { history } : {}),
-        ...(projectId && !historyBefore
+        ...(history
+          ? { history: history.slice(0, 50), historyMore: history.length > 50 }
+          : {}),
+        ...(projectId && !historyBefore && !filter
           ? { nodes: await listNodes(tx, tenantId, projectId) }
           : {}),
         projects: rows.slice(0, 50),

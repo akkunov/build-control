@@ -879,6 +879,95 @@ export async function exerciseAccess(
     );
     assert.equal(updated.history?.[0]?.detail?.changes?.length, 2);
     assert.equal(updated.history?.length, 3);
+    const source = original.find((n) => n.level === "BLOCK")!;
+    const copy = {
+      ...keyB,
+      kind: "COPY_BLOCK",
+      blockId: source.id,
+      labels: ["A", "B"],
+      commandKey: randomUUID(),
+      expectedVersion: 3,
+      reason: "Identical layout",
+    };
+    await assert.rejects(writeProject(auth, eng, copy), { status: 403 });
+    await assert.rejects(write({ ...copy, blockId: randomUUID() }), {
+      status: 404,
+    });
+    await assert.rejects(write({ ...copy, projectId, expectedVersion: 12 }), {
+      status: 404,
+    });
+    const copied = await write(copy);
+    assert.deepEqual(await write(copy), copied);
+    const resultB = await readB();
+    assert.equal(resultB.nodes?.length, 18);
+    for (const name of copy.labels) {
+      const block = resultB.nodes!.find(
+        (n) => n.level === "BLOCK" && n.label === name,
+      )!;
+      const children = resultB.nodes!.filter((n) => n.parentId === block.id);
+      assert.equal(children.length, 4);
+      const zone = resultB.nodes!.find((n) =>
+        children.some((f) => f.id === n.parentId),
+      );
+      assert.equal(zone?.label, "Office");
+      assert.notEqual(zone?.parentId, floor.id);
+    }
+    const batch = {
+      ...keyB,
+      kind: "ADD_BATCH",
+      commandKey: randomUUID(),
+      expectedVersion: 4,
+      level: "ZONE",
+      parentId: floor.id,
+      labels: ["North", "South"],
+    };
+    await assert.rejects(write({ ...batch, parentId: source.id }), {
+      status: 404,
+    });
+    await write(batch);
+    await write({
+      ...keyB,
+      kind: "EDIT_PROJECT",
+      commandKey: randomUUID(),
+      expectedVersion: 5,
+      name: "Updated",
+      address: "Office 2",
+      reason: "Relocation",
+    });
+    const changesB = await readB();
+    assert.equal(changesB.projects[0]?.name, "Updated");
+    assert.equal(changesB.projects[0]?.zones, 5);
+    assert.equal(changesB.history?.[0]?.detail?.oldName, create.name);
+    assert.equal(changesB.history?.[0]?.detail?.reason, "Relocation");
+    const alias = await owner.accessResource.findFirst({
+      where: { tenantId, id: basement.projectId, kind: "project" },
+    });
+    assert.equal(alias?.label, "Updated");
+    const filtered = await readProjects(auth, director, {
+      ...keyB,
+      historyFilter: {
+        person: "qa dir",
+        from: "2000-01-01",
+        to: "2100-01-01",
+        kind: "COPY_BLOCK",
+      },
+    });
+    assert.deepEqual(
+      filtered.history?.map((e) => e.version),
+      [4],
+    );
+    assert.equal(filtered.history?.[0]?.detail?.reason, copy.reason);
+    await assert.rejects(
+      readProjects(auth, director, {
+        ...keyB,
+        historyFilter: { from: "2027-01-02", to: "2027-01-01" },
+      }),
+      { status: 422 },
+    );
+    await assert.rejects(
+      readProjects(auth, eng, { tenantId, projectId, historyFilter: {} }),
+      { status: 403 },
+    );
   }
   if (password) await actor("ENG", "-reserve");
   await assert.rejects(auth.accessEvent.deleteMany({ where: { tenantId } }));
