@@ -223,6 +223,14 @@ export function DirectoryPanel({
     >
       <article className={styles.page}>
         <small>
+          {data && (
+            <>
+              <a href="/projects" style={{ color: "var(--bc-action-link)" }}>
+                {l.projects}
+              </a>{" "}
+              /{" "}
+            </>
+          )}
           {l.settings} / {l.screen}
         </small>
         <div className={styles.heading}>

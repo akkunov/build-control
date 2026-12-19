@@ -156,6 +156,7 @@ export const commandFailure = z.strictObject({
     "IDENTITY_BUSY",
     "KEY_CONFLICT",
     "VERSION_CONFLICT",
+    "NODE_IN_USE",
     "INVALID_REQUEST",
     "INVALID_QUANTITY",
     "UNAVAILABLE",
@@ -209,3 +210,219 @@ export const matrix = {
   (typeof actions)[number],
   readonly [string, string, string, string]
 >;
+
+const level = z.enum(["BLOCK", "FLOOR", "ZONE"]);
+export const projectNode = z.strictObject({
+  level,
+  id: z.uuid(),
+  label: z.string(),
+  parentId: z.uuid().nullable(),
+});
+const base = { tenantId: z.uuid(), commandKey: z.uuid() };
+const existing = {
+  reason: z.string().trim().min(1).optional(),
+  ...base,
+  projectId: z.uuid(),
+  expectedVersion: z.number().int().positive(),
+};
+export const initialCellLimit = 5000;
+const numbering = {
+  start: z.number().int().min(-2147483648).max(2147483647),
+  skipZero: z.boolean(),
+};
+export function floorNumber(start: number, index: number, skipZero: boolean) {
+  const value = start + index;
+  return skipZero && start <= 0 && value >= 0 ? value + 1 : value;
+}
+export function floorChanges(
+  rows: { id: string; label: string }[],
+  start: number,
+  skipZero: boolean,
+) {
+  return rows
+    .filter(
+      (row) =>
+        /^-?\d+$/.test(row.label) && Number.isSafeInteger(Number(row.label)),
+    )
+    .sort(
+      (a, b) => Number(a.label) - Number(b.label) || a.id.localeCompare(b.id),
+    )
+    .map((r, i) => ({
+      id: r.id,
+      before: r.label,
+      after: String(floorNumber(start, i, skipZero)),
+    }))
+    .filter((row) => row.before !== row.after);
+}
+const batchLabels = z
+  .array(z.string().trim().min(1))
+  .min(1)
+  .max(initialCellLimit);
+export const projectCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...existing,
+    kind: z.literal("EDIT_PROJECT"),
+    name: z.string().trim().min(1),
+    address: z.string().trim().nullable(),
+  }),
+  z.strictObject({
+    ...existing,
+    kind: z.literal("ADD_BATCH"),
+    level,
+    parentId: z.uuid().nullable(),
+    labels: batchLabels,
+  }),
+  z.strictObject({
+    ...existing,
+    kind: z.literal("COPY_BLOCK"),
+    blockId: z.uuid(),
+    labels: batchLabels,
+  }),
+  z.strictObject({
+    ...base,
+    kind: z.literal("CREATE"),
+    layout: z
+      .strictObject({
+        blocks: z.number().int().positive(),
+        floors: z.number().int().positive(),
+        numbering: z.strictObject(numbering).optional(),
+      })
+      .optional(),
+    name: z.string().trim().min(1),
+    address: z.string().nullable(),
+    foremanId: z.uuid().nullable(),
+  }),
+  z.strictObject({
+    ...existing,
+    kind: z.literal("RENUMBER"),
+    blockId: z.uuid(),
+    ...numbering,
+  }),
+  z.strictObject({ ...existing, kind: z.literal("ACTIVATE") }),
+  z.strictObject({
+    ...existing,
+    kind: z.literal("ASSIGN_FOREMAN"),
+    foremanId: z.uuid(),
+  }),
+  z.strictObject({
+    ...existing,
+    kind: z.literal("ADD_NODE"),
+    level,
+    parentId: z.uuid().nullable(),
+    label: z.string().trim().min(1),
+  }),
+  z.strictObject({
+    ...existing,
+    kind: z.literal("RENAME_NODE"),
+    level,
+    nodeId: z.uuid(),
+    label: z.string().trim().min(1),
+  }),
+  z.strictObject({
+    ...existing,
+    kind: z.literal("REMOVE_NODE"),
+    level,
+    nodeId: z.uuid(),
+  }),
+]);
+export const projectReceipt = z.strictObject({
+  projectId: z.uuid(),
+  nodeId: z.uuid().optional(),
+  version: z.number().int().positive(),
+});
+export const eventKind = z.enum([
+  "CREATE",
+  "ACTIVATE",
+  "ASSIGN_FOREMAN",
+  "ADD_NODE",
+  "REMOVE_NODE",
+  "RENAME_NODE",
+  "RENUMBER",
+  "EDIT_PROJECT",
+  "COPY_BLOCK",
+  "ADD_BATCH",
+]);
+export const projectQuery = z.strictObject({
+  tenantId: z.uuid(),
+  projectId: z.uuid().optional(),
+  after: z.uuid().optional(),
+  historyFilter: z
+    .strictObject({
+      from: z.iso.date().optional(),
+      to: z.iso.date().optional(),
+      person: z.string().trim().optional(),
+      kind: eventKind.optional(),
+    })
+    .optional(),
+  historyBefore: z.number().int().positive().optional(),
+});
+export const projectHistory = z.strictObject({
+  version: z.number().int(),
+  kind: eventKind,
+  at: z.string(),
+  actor: z.string(),
+  prior: z.string().nullable(),
+  next: z.string().nullable(),
+  actorId: z.uuid(),
+  priorId: z.uuid().nullable(),
+  nextId: z.uuid().nullable(),
+  node: z
+    .object({
+      id: z.uuid(),
+      level,
+      parentId: z.uuid().nullable(),
+      before: z.string().nullable(),
+      after: z.string().nullable(),
+    })
+    .nullable(),
+  detail: z
+    .object({
+      reason: z.string().optional(),
+      oldName: z.string().optional(),
+      oldAddress: z.string().nullable().optional(),
+      batch: z
+        .object({
+          level,
+          labels: z.array(z.string()),
+          blocks: z.number(),
+          floors: z.number(),
+          zones: z.number(),
+        })
+        .optional(),
+      name: z.string().optional(),
+      address: z.string().nullable().optional(),
+      parent: z.string().nullable().optional(),
+      layout: z
+        .object({
+          blocks: z.number(),
+          floors: z.number(),
+          numbering: z.object(numbering).optional(),
+        })
+        .optional(),
+      changes: z
+        .array(
+          z.object({ id: z.uuid(), before: z.string(), after: z.string() }),
+        )
+        .optional(),
+    })
+    .nullable(),
+});
+export const projectPage = z.strictObject({
+  historyMore: z.boolean().optional(),
+  history: z.array(projectHistory).optional(),
+  nodes: z.array(projectNode).optional(),
+  projects: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      name: z.string(),
+      address: z.string().nullable(),
+      status: z.enum(["DRAFT", "ACTIVE"]),
+      blocks: z.number().int().nonnegative(),
+      floors: z.number().int().nonnegative(),
+      zones: z.number().int().nonnegative(),
+      version: z.number().int().positive(),
+      foremanId: z.uuid().nullable(),
+    }),
+  ),
+  next: z.uuid().nullable(),
+});

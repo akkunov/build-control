@@ -1,0 +1,514 @@
+"use client";
+import { useEffect, useState, useRef } from "react";
+import { Button, Icon } from "@build-control/ui";
+import { icon_building_2 } from "@build-control/ui/icons";
+import type { ProjectLabels, AccessLabels } from "@build-control/i18n/messages";
+import type { Directory } from "@build-control/contracts/access";
+import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
+import { access, readSession, AuthInterruption } from "../login/auth-request";
+import { History } from "./history";
+import { Create, Detail } from "./forms";
+import s from "./projects.module.css";
+export type Query = Extract<
+  Awaited<ReturnType<typeof access.queryProjects>>,
+  { ok: true }
+>["data"];
+export type Project = Query["projects"][number];
+export type NodeRow = NonNullable<Query["nodes"]>[number];
+type Command = Parameters<typeof access.writeProject>[0];
+type WithoutKey<T> = T extends Command
+  ? Omit<T, "tenantId" | "commandKey">
+  : never;
+export type FormProps = {
+  l: ProjectLabels;
+  people: Directory["members"];
+  director: string;
+  send: (data: WithoutKey<Command>) => void;
+  back: () => void;
+};
+type Data = {
+  tenant: string;
+  tenants: string[];
+  people: Directory["members"];
+  rows: Project[];
+  detail?: Query;
+};
+export function Projects({
+  labels: l,
+  shell,
+  nav,
+}: {
+  labels: ProjectLabels;
+  shell: ShellLabels;
+  nav: Pick<
+    AccessLabels,
+    "settings" | "account" | "projects" | "DIR" | "forbidden"
+  >;
+}) {
+  const [data, setData] = useState<Data | null>(null);
+  const [target, setTarget] = useState({ tenant: "", id: "", saved: false });
+  const [showHistory, toggleHistory] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(true);
+  const [retry, setRetry] = useState<Command | null>(null);
+  const pending = useRef<AbortController | null>(null);
+  function go(tenant = "", id = "", saved = false) {
+    setData(null);
+    setMessage("");
+    setCreating(false);
+    toggleHistory(false);
+    setBusy(true);
+    setRetry(null);
+    setTarget({ tenant, id, saved });
+  }
+  useEffect(() => {
+    const c = new AbortController(),
+      signal = c.signal;
+    async function load() {
+      const session = await readSession(signal);
+      if (signal.aborted) return;
+      if (
+        session.kind !== "authenticated" ||
+        !session.directorTenants?.length
+      ) {
+        setMessage(session.kind === "unavailable" ? l.error : nav.forbidden);
+        return;
+      }
+      const tenants = session.directorTenants;
+      const tenant = target.tenant || tenants[0]!;
+      if (!tenants.includes(tenant)) {
+        setMessage(nav.forbidden);
+        return;
+      }
+      const people: Directory["members"] = [];
+      let page: number | null = 0;
+      do {
+        const r: Awaited<ReturnType<typeof access.directory>> =
+          await access.directory(
+            { tenantId: tenant, ...(page ? { page } : {}) },
+            signal,
+          );
+        if (!r.ok) throw Error();
+        people.push(
+          ...r.data.members.filter((m) => m.role === "ENG" && m.active),
+        );
+        page = r.data.nextPage;
+      } while (page !== null);
+      const rows: Project[] = [];
+      let after: string | null = null,
+        detail: Query | undefined;
+      do {
+        const r: Awaited<ReturnType<typeof access.queryProjects>> =
+          await access.queryProjects(
+            {
+              tenantId: tenant,
+              ...(target.id ? { projectId: target.id } : {}),
+              ...(after ? { after } : {}),
+            },
+            signal,
+          );
+        if (!r.ok) {
+          setMessage(
+            [401, 403, 404].includes(r.status) ? nav.forbidden : l.error,
+          );
+          return;
+        }
+        rows.push(...r.data.projects);
+        if (target.id) detail = r.data;
+        after = r.data.next;
+      } while (after);
+      if (!signal.aborted)
+        setData({
+          tenant,
+          tenants,
+          people,
+          rows,
+          ...(detail ? { detail } : {}),
+        });
+    }
+    void load()
+      .catch((error) => {
+        if (!signal.aborted)
+          setMessage(
+            error instanceof AuthInterruption && error.state === "denied"
+              ? nav.forbidden
+              : l.error,
+          );
+      })
+      .finally(() => {
+        if (!signal.aborted) setBusy(false);
+      });
+    return () => {
+      c.abort();
+      pending.current?.abort();
+      pending.current = null;
+    };
+  }, [target, l.error, nav.forbidden]);
+  async function write(command: Command) {
+    if (pending.current) return;
+    const c = new AbortController();
+    pending.current = c;
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await access.writeProject(command, c.signal);
+      if (c.signal.aborted) return;
+      if (result.ok) {
+        go(command.tenantId, result.data.projectId, true);
+        return;
+      }
+      if ([401, 403].includes(result.status)) {
+        setData(null);
+        setRetry(null);
+        setMessage(nav.forbidden);
+      } else if (result.status >= 500) {
+        setMessage(l.error);
+        setRetry(command);
+      } else {
+        setRetry(null);
+        setMessage(
+          result.error.error === "NODE_IN_USE"
+            ? l.used
+            : result.status === 422
+              ? l.invalid
+              : l.conflict,
+        );
+      }
+      setBusy(false);
+    } catch (error) {
+      if (!c.signal.aborted) {
+        if (error instanceof AuthInterruption && error.state === "denied") {
+          setData(null);
+          setRetry(null);
+          setMessage(nav.forbidden);
+          setBusy(false);
+          return;
+        }
+        setMessage(l.error);
+        setRetry(command);
+        setBusy(false);
+      }
+    } finally {
+      if (pending.current === c) pending.current = null;
+    }
+  }
+  const props: FormProps = {
+    l,
+    people: data?.people ?? [],
+    director: nav.DIR,
+    back: () => go(data?.tenant),
+    send: (input) => {
+      if (data && !busy && !retry)
+        void write({
+          ...input,
+          tenantId: data.tenant,
+          commandKey: crypto.randomUUID(),
+        });
+    },
+  };
+  return (
+    <ApplicationShell
+      labels={shell}
+      active="projects"
+      roleLabel={nav.projects}
+      preferences={nav.DIR}
+      entries={[
+        { key: "projects", label: nav.projects, href: "/projects" },
+        { key: "settings", label: nav.settings, href: "/access" },
+        { key: "profile", label: nav.account, href: "/login" },
+      ]}
+    >
+      <article className={s.page}>
+        <div className={s.heading}>
+          <div>
+            <h1>
+              {creating
+                ? l.create
+                : (data?.detail?.projects[0]?.name ?? l.title)}
+            </h1>
+            <small>
+              {creating
+                ? l.subtitle
+                : data?.detail
+                  ? data.rows[0]?.address
+                  : l.intro}
+            </small>
+          </div>
+          {data && !data.detail && !creating && (
+            <Button onClick={() => setCreating(true)}>+ {l.create}</Button>
+          )}
+        </div>
+        {busy && <p role="status">{data ? l.saving : l.wait}</p>}
+        {message && (
+          <div role="alert">
+            <span>{message}</span>{" "}
+            {!busy && message !== nav.forbidden && message !== l.used && (
+              <button
+                onClick={() =>
+                  retry ? void write(retry) : go(target.tenant, target.id)
+                }
+              >
+                {retry ? l.retry : l.reload}
+              </button>
+            )}{" "}
+            {message === nav.forbidden && <a href="/login">{nav.account}</a>}
+          </div>
+        )}
+        {data && (
+          <fieldset disabled={busy || !!retry}>
+            {data.tenants.length > 1 && !creating && !data.detail && (
+              <label>
+                {l.org}
+                <select
+                  value={data.tenant}
+                  onChange={(e) => go(e.target.value)}
+                >
+                  {data.tenants.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {creating ? (
+              <Create {...props} />
+            ) : data.detail ? (
+              <>
+                <p role="status">
+                  {target.saved && !message && !busy ? l.saved : null}
+                </p>
+                <div className={s.row}>
+                  <button
+                    aria-pressed={!showHistory}
+                    onClick={() => toggleHistory(false)}
+                  >
+                    {l.info}
+                  </button>
+                  <button
+                    aria-pressed={showHistory}
+                    onClick={() => toggleHistory(true)}
+                  >
+                    {l.history}
+                  </button>
+                </div>
+                {showHistory ? (
+                  <History
+                    l={l}
+                    director={nav.DIR}
+                    tenantId={data.tenant}
+                    projectId={target.id}
+                    initial={data.detail.history ?? []}
+                    hasMore={!!data.detail.historyMore}
+                    onDenied={() => {
+                      setData(null);
+                      setMessage(nav.forbidden);
+                    }}
+                  />
+                ) : (
+                  <Detail
+                    {...props}
+                    project={data.rows[0]!}
+                    nodes={data.detail.nodes ?? []}
+                  />
+                )}
+              </>
+            ) : (
+              <Registry
+                {...props}
+                rows={data.rows}
+                open={(id) => go(data.tenant, id)}
+              />
+            )}
+          </fieldset>
+        )}
+      </article>
+    </ApplicationShell>
+  );
+}
+function Registry({
+  l,
+  people,
+  rows,
+  open,
+  director,
+}: FormProps & { rows: Project[]; open: (id: string) => void }) {
+  const [search, q] = useState(""),
+    [status, filter] = useState(""),
+    [reverse, sort] = useState(false),
+    [table, view] = useState(false),
+    [page, turn] = useState(0);
+  const stats = [
+    [l.total, rows.length],
+    [l.active, rows.filter((p) => p.status === "ACTIVE").length],
+    [l.draft, rows.filter((p) => p.status === "DRAFT").length],
+    [l.free, rows.filter((p) => !p.foremanId).length],
+  ] as const;
+  const found = rows
+    .filter(
+      (p) =>
+        (!status || p.status === status) &&
+        [p.name, p.address].some((t) =>
+          t?.toLowerCase().includes(search.trim().toLowerCase()),
+        ),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name) * (reverse ? -1 : 1));
+  const shown = found.slice(page * 9, page * 9 + 9);
+  const owner = (p: Project) =>
+    p.foremanId
+      ? (people.find((m) => m.id === p.foremanId)?.label ?? l.unknown)
+      : director;
+  const badge = (p: Project) => (
+    <span className={s.badge}>
+      {p.status === "ACTIVE" ? l.active : l.single}
+    </span>
+  );
+  return (
+    <>
+      <div className={s.stats}>
+        {stats.map(([name, value]) => (
+          <div className={s.card} key={name}>
+            <small>{name}</small>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
+      <div className={s.card}>
+        <div className={s.filters}>
+          <label>
+            {l.search}
+            <input
+              type="search"
+              placeholder={l.placeholder}
+              value={search}
+              onChange={(e) => {
+                q(e.target.value);
+                turn(0);
+              }}
+            />
+          </label>
+          <label>
+            {l.status}
+            <select
+              value={status}
+              onChange={(e) => {
+                filter(e.target.value);
+                turn(0);
+              }}
+            >
+              <option value="">{l.all}</option>
+              <option value="ACTIVE">{l.active}</option>
+              <option value="DRAFT">{l.single}</option>
+            </select>
+          </label>
+          <label>
+            {l.sort}
+            <select
+              value={Number(reverse)}
+              onChange={(e) => {
+                sort(e.target.value === "1");
+                turn(0);
+              }}
+            >
+              <option value="0">{l.nameSort}</option>
+              <option value="1">{l.reverse}</option>
+            </select>
+          </label>
+        </div>
+        <div className={s.toggle}>
+          <button aria-pressed={!table} onClick={() => view(false)}>
+            {l.cards}
+          </button>
+          <button aria-pressed={table} onClick={() => view(true)}>
+            {l.table}
+          </button>
+        </div>
+      </div>
+      <h3>
+        {l.found} · {found.length}
+      </h3>
+      {!found.length && (
+        <div className={s.card}>
+          {rows.length ? (
+            <>
+              {l.none}{" "}
+              <button
+                onClick={() => {
+                  q("");
+                  filter("");
+                  turn(0);
+                }}
+              >
+                {l.reset}
+              </button>
+            </>
+          ) : (
+            l.empty
+          )}
+        </div>
+      )}
+      {table && !!found.length && (
+        <div className={s.desktop}>
+          <table>
+            <thead>
+              <tr>
+                {[l.name, l.status, l.responsible, l.blocks].map((k) => (
+                  <th key={k}>{k}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((p) => (
+                <tr key={p.id}>
+                  <td>
+                    <button onClick={() => open(p.id)}>{p.name}</button>
+                  </td>
+                  <td>{badge(p)}</td>
+                  <td>{owner(p)}</td>
+                  <td>{p.blocks}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className={table ? s.mobile : s.grid}>
+        {shown.map((p) => (
+          <div key={p.id}>
+            <div className={s.card}>
+              <h2 className={s.building}>
+                <Icon icon={icon_building_2} size={20} decorative />
+                {p.name}
+              </h2>
+              <small>{p.address}</small>
+              <p>{badge(p)}</p>
+              <div className={s.line}>
+                {l.block} · {p.blocks}　{l.floor} · {p.floors}　{l.zone} ·{" "}
+                {p.zones}
+              </div>
+              <small>
+                {l.responsible} · {owner(p)}
+              </small>
+            </div>
+            <button className={s.open} onClick={() => open(p.id)}>
+              {l.open}
+            </button>
+          </div>
+        ))}
+      </div>
+      {found.length > 9 && (
+        <div className={s.row}>
+          <button disabled={!page} onClick={() => turn(page - 1)}>
+            {l.prev}
+          </button>
+          {page + 1} / {Math.ceil(found.length / 9)}
+          <button
+            disabled={(page + 1) * 9 >= found.length}
+            onClick={() => turn(page + 1)}
+          >
+            {l.next}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}

@@ -23,6 +23,10 @@ const loaders = {
   ru: () => import("./dictionaries/ru.ts"),
   ky: () => import("./dictionaries/ky.ts"),
 } satisfies Record<Language, () => Promise<{ catalog: PartialCatalog }>>;
+export async function projectLabels(language: Language) {
+  return (await loaders[language]()).catalog.projects;
+}
+export type ProjectLabels = Record<Key<"projects">, string>;
 export async function accessLabels(language: Language) {
   const { catalog } = await loaders[language]();
   return catalog.access;

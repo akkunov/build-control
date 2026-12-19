@@ -54,6 +54,37 @@ async function director(tx: Tx, id: Identity, tenant: string) {
   if (!(await memberships(tx, id, tenant)).some((r) => r.role === "DIR"))
     throw new AccessError(403, "FORBIDDEN");
 }
+export async function projectViewer(tx: Tx, id: Identity, tenant: string) {
+  const roles = await memberships(tx, id, tenant);
+  return {
+    membershipId: roles[0]!.id,
+    director: roles.some((r) => r.role === "DIR"),
+  };
+}
+export async function projectDirector(
+  tx: Tx,
+  id: Identity,
+  tenant: string,
+  target: string | null,
+) {
+  await director(tx, id, tenant);
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${tenant}::uuid::text,67812))`;
+  const member = target
+    ? await tx.membership.findFirst({
+        where: { tenantId: tenant, id: target },
+        select: { userId: true },
+      })
+    : null;
+  await lockActors(tx, member ? [id.actorId, member.userId] : [id.actorId]);
+  const dir = (await memberships(tx, id, tenant)).find((r) => r.role === "DIR");
+  if (!dir) throw new AccessError(403, "FORBIDDEN");
+  return {
+    membershipId: dir.id,
+    tenantId: tenant,
+    active: true,
+    roles: ["DIR"],
+  };
+}
 export async function directory(
   db: PrismaClient,
   id: Identity,
@@ -124,7 +155,8 @@ export async function scopedResources(
       WHERE s.tenant_id=${tenant}::uuid AND s.kind=${kind}
       AND (${resourceId ?? null}::uuid IS NULL OR s.id=${resourceId ?? null}::uuid)
       AND (${after ?? null}::uuid IS NULL OR s.id>${after ?? null}::uuid)
-      AND (${roles.some((r) => r.role === "DIR")} OR EXISTS(SELECT 1 FROM access_assignment a WHERE a.tenant_id=s.tenant_id AND a.kind=s.kind AND a.resource_id=s.id AND a.membership_id=${roles[0]!.id}::uuid AND a.active))
+      AND (${roles.some((r) => r.role === "DIR")} OR EXISTS(SELECT 1 FROM access_assignment a WHERE a.tenant_id=s.tenant_id AND a.kind=s.kind AND a.resource_id=s.id AND a.membership_id=${roles[0]!.id}::uuid AND a.active)
+        OR (s.kind='project' AND EXISTS (SELECT 1 FROM project_foreman f WHERE f.tenant_id=s.tenant_id AND f.project_id=s.id AND f.membership_id=${roles[0]!.id}::uuid)))
       ORDER BY s.id LIMIT 51`;
       if (resourceId && !rows.length)
         throw new AccessError(404, "TARGET_UNAVAILABLE");
@@ -227,7 +259,9 @@ async function evaluate(
   const roles = await memberships(tx, id, facts.tenantId);
   const active = await tx.$queryRaw<
     AssignmentRow[]
-  >`SELECT role,kind,resource_id AS "resourceId",policies,generation,version FROM access_assignment WHERE tenant_id=${facts.tenantId}::uuid AND membership_id=${roles[0]!.id}::uuid AND active`;
+  >`SELECT role,kind,resource_id AS "resourceId",policies,generation,version FROM access_assignment WHERE tenant_id=${facts.tenantId}::uuid AND membership_id=${roles[0]!.id}::uuid AND active
+    UNION ALL SELECT role,'project',project_id,'[]'::jsonb,generation,1 FROM project_foreman
+    WHERE tenant_id=${facts.tenantId}::uuid AND membership_id=${roles[0]!.id}::uuid`;
   const [clock] = await tx.$queryRaw<
     { now: Date }[]
   >`SELECT clock_timestamp() AS now`;

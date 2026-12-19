@@ -1,0 +1,57 @@
+﻿ID,Device,Theme,Language,State,Width,Height,Name
+DIR-03.01,Desktop,Light,KY,Default,1440,960,DIR-03 · Desktop · Light · KY · Default
+DIR-03.02,Desktop,Light,RU,Default,1440,960,DIR-03 · Desktop · Light · RU · Default
+DIR-03.03,Desktop,Dark,KY,Default,1440,960,DIR-03 · Desktop · Dark · KY · Default
+DIR-03.04,Desktop,Dark,RU,Default,1440,960,DIR-03 · Desktop · Dark · RU · Default
+DIR-03.05,Desktop,Light,KY,Filled,1440,960,DIR-03 · Desktop · Light · KY · Filled
+DIR-03.06,Desktop,Light,RU,Filled,1440,960,DIR-03 · Desktop · Light · RU · Filled
+DIR-03.07,Desktop,Dark,KY,Filled,1440,960,DIR-03 · Desktop · Dark · KY · Filled
+DIR-03.08,Desktop,Dark,RU,Filled,1440,960,DIR-03 · Desktop · Dark · RU · Filled
+DIR-03.09,Desktop,Light,KY,Validation,1440,960,DIR-03 · Desktop · Light · KY · Validation
+DIR-03.10,Desktop,Light,RU,Validation,1440,960,DIR-03 · Desktop · Light · RU · Validation
+DIR-03.11,Desktop,Dark,KY,Validation,1440,960,DIR-03 · Desktop · Dark · KY · Validation
+DIR-03.12,Desktop,Dark,RU,Validation,1440,960,DIR-03 · Desktop · Dark · RU · Validation
+DIR-03.13,Desktop,Light,KY,Review,1440,960,DIR-03 · Desktop · Light · KY · Review
+DIR-03.14,Desktop,Light,RU,Review,1440,960,DIR-03 · Desktop · Light · RU · Review
+DIR-03.15,Desktop,Dark,KY,Review,1440,960,DIR-03 · Desktop · Dark · KY · Review
+DIR-03.16,Desktop,Dark,RU,Review,1440,960,DIR-03 · Desktop · Dark · RU · Review
+DIR-03.17,Desktop,Light,KY,Creating,1440,960,DIR-03 · Desktop · Light · KY · Creating
+DIR-03.18,Desktop,Light,RU,Creating,1440,960,DIR-03 · Desktop · Light · RU · Creating
+DIR-03.19,Desktop,Dark,KY,Creating,1440,960,DIR-03 · Desktop · Dark · KY · Creating
+DIR-03.20,Desktop,Dark,RU,Creating,1440,960,DIR-03 · Desktop · Dark · RU · Creating
+DIR-03.21,Desktop,Light,KY,Success,1440,960,DIR-03 · Desktop · Light · KY · Success
+DIR-03.22,Desktop,Light,RU,Success,1440,960,DIR-03 · Desktop · Light · RU · Success
+DIR-03.23,Desktop,Dark,KY,Success,1440,960,DIR-03 · Desktop · Dark · KY · Success
+DIR-03.24,Desktop,Dark,RU,Success,1440,960,DIR-03 · Desktop · Dark · RU · Success
+DIR-03.25,Desktop,Light,KY,Server error,1440,960,DIR-03 · Desktop · Light · KY · Server error
+DIR-03.26,Desktop,Light,RU,Server error,1440,960,DIR-03 · Desktop · Light · RU · Server error
+DIR-03.27,Desktop,Dark,KY,Server error,1440,960,DIR-03 · Desktop · Dark · KY · Server error
+DIR-03.28,Desktop,Dark,RU,Server error,1440,960,DIR-03 · Desktop · Dark · RU · Server error
+DIR-03.29,Mobile,Light,KY,Default,390,900,DIR-03 · Mobile · Light · KY · Default
+DIR-03.30,Mobile,Light,RU,Default,390,900,DIR-03 · Mobile · Light · RU · Default
+DIR-03.31,Mobile,Dark,KY,Default,390,900,DIR-03 · Mobile · Dark · KY · Default
+DIR-03.32,Mobile,Dark,RU,Default,390,900,DIR-03 · Mobile · Dark · RU · Default
+DIR-03.33,Mobile,Light,KY,Filled,390,900,DIR-03 · Mobile · Light · KY · Filled
+DIR-03.34,Mobile,Light,RU,Filled,390,900,DIR-03 · Mobile · Light · RU · Filled
+DIR-03.35,Mobile,Dark,KY,Filled,390,900,DIR-03 · Mobile · Dark · KY · Filled
+DIR-03.36,Mobile,Dark,RU,Filled,390,900,DIR-03 · Mobile · Dark · RU · Filled
+DIR-03.37,Mobile,Light,KY,Validation,390,900,DIR-03 · Mobile · Light · KY · Validation
+DIR-03.38,Mobile,Light,RU,Validation,390,900,DIR-03 · Mobile · Light · RU · Validation
+DIR-03.39,Mobile,Dark,KY,Validation,390,900,DIR-03 · Mobile · Dark · KY · Validation
+DIR-03.40,Mobile,Dark,RU,Validation,390,900,DIR-03 · Mobile · Dark · RU · Validation
+DIR-03.41,Mobile,Light,KY,Review,390,900,DIR-03 · Mobile · Light · KY · Review
+DIR-03.42,Mobile,Light,RU,Review,390,900,DIR-03 · Mobile · Light · RU · Review
+DIR-03.43,Mobile,Dark,KY,Review,390,900,DIR-03 · Mobile · Dark · KY · Review
+DIR-03.44,Mobile,Dark,RU,Review,390,900,DIR-03 · Mobile · Dark · RU · Review
+DIR-03.45,Mobile,Light,KY,Creating,390,900,DIR-03 · Mobile · Light · KY · Creating
+DIR-03.46,Mobile,Light,RU,Creating,390,900,DIR-03 · Mobile · Light · RU · Creating
+DIR-03.47,Mobile,Dark,KY,Creating,390,900,DIR-03 · Mobile · Dark · KY · Creating
+DIR-03.48,Mobile,Dark,RU,Creating,390,900,DIR-03 · Mobile · Dark · RU · Creating
+DIR-03.49,Mobile,Light,KY,Success,390,900,DIR-03 · Mobile · Light · KY · Success
+DIR-03.50,Mobile,Light,RU,Success,390,900,DIR-03 · Mobile · Light · RU · Success
+DIR-03.51,Mobile,Dark,KY,Success,390,900,DIR-03 · Mobile · Dark · KY · Success
+DIR-03.52,Mobile,Dark,RU,Success,390,900,DIR-03 · Mobile · Dark · RU · Success
+DIR-03.53,Mobile,Light,KY,Server error,390,900,DIR-03 · Mobile · Light · KY · Server error
+DIR-03.54,Mobile,Light,RU,Server error,390,900,DIR-03 · Mobile · Light · RU · Server error
+DIR-03.55,Mobile,Dark,KY,Server error,390,900,DIR-03 · Mobile · Dark · KY · Server error
+DIR-03.56,Mobile,Dark,RU,Server error,390,900,DIR-03 · Mobile · Dark · RU · Server error
