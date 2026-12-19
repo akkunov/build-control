@@ -305,6 +305,60 @@ export async function testAccessBrowser(browser, origin, password) {
     assert.equal(detail.status, 200);
     assert.equal(detail.body.projects[0].status, "ACTIVE");
     assert.equal(detail.body.projects[0].foremanId, foremanId);
+    const addNode = (level, parentId, expectedVersion) => ({
+      ...key,
+      kind: "ADD_NODE",
+      commandKey: randomUUID(),
+      expectedVersion,
+      level,
+      parentId,
+      label: level,
+    });
+    const firstNode = addNode("BLOCK", null, 3);
+    assert.equal(
+      (await projectRequest(engineer, command, firstNode)).status,
+      403,
+    );
+    const added = await projectRequest(dir, command, firstNode);
+    assert.equal(added.status, 200);
+    assert.deepEqual(await projectRequest(dir, command, firstNode), added);
+    const blockId = added.body.nodeId;
+    const floorResult = await projectRequest(
+      dir,
+      command,
+      addNode("FLOOR", blockId, 4),
+    );
+    assert.equal(floorResult.status, 200);
+    const floorId = floorResult.body.nodeId;
+    const zoneResult = await projectRequest(
+      dir,
+      command,
+      addNode("ZONE", floorId, 5),
+    );
+    assert.equal(zoneResult.status, 200);
+    const protectedBlock = await projectRequest(dir, command, {
+      ...key,
+      kind: "REMOVE_NODE",
+      level: "BLOCK",
+      nodeId: blockId,
+      expectedVersion: 6,
+      commandKey: randomUUID(),
+    });
+    assert.equal(protectedBlock.status, 409);
+    assert.equal(protectedBlock.body.error, "NODE_IN_USE");
+    const topology = await projectRequest(engineer, query, key);
+    assert.equal(topology.body.projects[0].version, 6);
+    assert.deepEqual(
+      topology.body.nodes.map((n) => [n.id, n.parentId]),
+      [
+        [blockId, null],
+        [floorId, blockId],
+        [zoneResult.body.nodeId, floorId],
+      ],
+    );
+    console.log(
+      "Projects topology HTTPS: director edits, engineer read-only, hierarchy and parent protection PASS",
+    );
     for (const user of sessions.slice(2))
       assert.equal((await projectRequest(user, query, key)).status, 404);
     console.log(

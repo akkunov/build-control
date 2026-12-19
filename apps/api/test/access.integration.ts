@@ -752,6 +752,7 @@ export async function exerciseAccess(
     await owner.$executeRaw`CREATE TABLE qa_zone_use(tenant_id uuid,project_id uuid,zone_id uuid,FOREIGN KEY(tenant_id,project_id,zone_id) REFERENCES project_zone(tenant_id,project_id,id) ON DELETE RESTRICT)`;
     const remove = (v: number, level: string, nodeId: string | undefined) =>
       edit(v, level, { kind: "REMOVE_NODE", nodeId });
+    let removed = false;
     try {
       await owner.$executeRaw`INSERT INTO qa_zone_use VALUES(${tenantId}::uuid,${projectId}::uuid,${z.nodeId}::uuid)`;
       for (const attempt of [
@@ -764,10 +765,30 @@ export async function exerciseAccess(
           code: "NODE_IN_USE",
         });
       assert.deepEqual(await snapshot(), before);
+      await owner.$executeRaw`DELETE FROM qa_zone_use`;
+      const [firstUse, deletion] = await Promise.allSettled([
+        owner.$executeRaw`INSERT INTO qa_zone_use VALUES(${tenantId}::uuid,${projectId}::uuid,${z.nodeId}::uuid)`,
+        write(remove(9, "ZONE", z.nodeId)),
+      ]);
+      assert.notEqual(firstUse.status, deletion.status);
+      removed = deletion.status === "fulfilled";
+      if (deletion.status === "rejected") {
+        assert.equal(deletion.reason.code, "NODE_IN_USE");
+        assert.deepEqual(await snapshot(), before);
+      } else {
+        assert.equal(
+          (await snapshot()).nodes?.some((n) => n.id === z.nodeId),
+          false,
+        );
+        assert.ok(
+          firstUse.status === "rejected" &&
+            /foreign key|23503/i.test(String(firstUse.reason)),
+        );
+      }
     } finally {
       await owner.$executeRaw`DROP TABLE qa_zone_use`;
     }
-    await write(remove(9, "ZONE", z.nodeId));
+    if (!removed) await write(remove(9, "ZONE", z.nodeId));
     await write(remove(10, "FLOOR", f.nodeId));
     await write(remove(11, "BLOCK", b.nodeId));
     assert.deepEqual((await snapshot()).nodes, []);
