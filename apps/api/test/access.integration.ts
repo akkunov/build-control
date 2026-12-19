@@ -795,6 +795,90 @@ export async function exerciseAccess(
     await write(remove(10, "FLOOR", f.nodeId));
     await write(remove(11, "BLOCK", b.nodeId));
     assert.deepEqual((await snapshot()).nodes, []);
+    assert.equal((await snapshot()).history, undefined);
+    await assert.rejects(
+      readProjects(auth, eng, { tenantId, projectId, historyBefore: 8 }),
+      { status: 403 },
+    );
+    const audit = (await readProjects(auth, director, { tenantId, projectId }))
+      .history!;
+    assert.equal(audit.length, 12);
+    assert.equal(audit.find((e) => e.version === 4)?.priorId, eng.membershipId);
+    assert.equal(
+      audit.find((e) => e.version === 4)?.nextId,
+      replacement.membershipId,
+    );
+    assert.equal(audit.find((e) => e.version === 9)?.node?.before, "West");
+    assert.deepEqual(
+      (
+        await readProjects(auth, director, {
+          tenantId,
+          projectId,
+          historyBefore: 3,
+        })
+      ).history?.map((e) => e.version),
+      [2, 1],
+    );
+    const basement = await write({
+      ...create,
+      commandKey: randomUUID(),
+      layout: {
+        blocks: 1,
+        floors: 4,
+        numbering: { start: -2, skipZero: true },
+      },
+    });
+    const keyB = { tenantId, projectId: basement.projectId };
+    const readB = () => readProjects(auth, director, keyB);
+    const original = (await readB()).nodes!;
+    const floors = original.filter((n) => n.level === "FLOOR");
+    assert.deepEqual(floors.map((n) => n.label).sort(), ["-1", "-2", "1", "2"]);
+    const floor = floors.find((n) => n.label === "1")!;
+    await write({
+      ...keyB,
+      commandKey: randomUUID(),
+      kind: "ADD_NODE",
+      expectedVersion: 1,
+      level: "ZONE",
+      parentId: floor.id,
+      label: "Office",
+    });
+    const renumber = {
+      ...keyB,
+      commandKey: randomUUID(),
+      kind: "RENUMBER",
+      expectedVersion: 2,
+      blockId: floor.parentId,
+      start: -1,
+      skipZero: false,
+    };
+    await assert.rejects(writeProject(auth, eng, renumber), { status: 403 });
+    await assert.rejects(write({ ...renumber, blockId: b.nodeId }), {
+      status: 404,
+    });
+    const receiptB = await write(renumber);
+    assert.deepEqual(await write(renumber), receiptB);
+    await assert.rejects(write({ ...renumber, commandKey: randomUUID() }), {
+      status: 409,
+    });
+    const updated = await readB();
+    assert.deepEqual(
+      updated.nodes
+        ?.filter((n) => n.level === "FLOOR")
+        .map((n) => n.label)
+        .sort(),
+      ["-1", "0", "1", "2"],
+    );
+    assert.equal(
+      updated.nodes?.find((n) => n.level === "ZONE")?.parentId,
+      floor.id,
+    );
+    assert.deepEqual(
+      updated.nodes?.filter((n) => n.level === "FLOOR").map((n) => n.id),
+      floors.map((n) => n.id),
+    );
+    assert.equal(updated.history?.[0]?.detail?.changes?.length, 2);
+    assert.equal(updated.history?.length, 3);
   }
   if (password) await actor("ENG", "-reserve");
   await assert.rejects(auth.accessEvent.deleteMany({ where: { tenantId } }));
