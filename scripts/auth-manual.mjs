@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
 import { startAuthQaProxy } from "./auth-https-browser.mjs";
@@ -70,11 +71,12 @@ export async function runManualAuthQa({
         `--ignore-certificate-errors-spki-list=${proxies.map((p) => p.pin).join(",")}`,
       ],
     });
+    // The manual browser must follow the native window, including OS scaling.
     const pages = [];
     for (const [i, proxy] of proxies.entries()) {
       const context = await browser.newContext({
         locale: "ru-KG",
-        viewport: { width: 1440, height: 960 },
+        viewport: null,
       });
       await context.addCookies([
         { name: "bc-language", value: "ru", url: proxy.origin },
@@ -105,7 +107,7 @@ export async function runManualAuthQa({
     const business = proxies[0].origin;
     const director = await browser.newContext({
       locale: "ru-KG",
-      viewport: { width: 1440, height: 960 },
+      viewport: null,
     });
     await director.addCookies([
       { name: "bc-language", value: "ru", url: business },
@@ -126,6 +128,47 @@ export async function runManualAuthQa({
       .click();
     await projects.getByLabel(ru.projects.search, { exact: true }).waitFor();
     if (smoke) {
+      for (const page of [...pages, projects])
+        assert.equal(page.viewportSize(), null);
+      await projects.goto(business + "/access");
+      await projects.getByLabel(ru.access.search, { exact: true }).waitFor();
+      const rows = projects.getByRole("main").locator("li");
+      assert.ok((await rows.count()) >= 5);
+      for (const [width, height] of [
+        [1536, 720],
+        [1920, 820],
+        [1280, 600],
+      ]) {
+        await projects.setViewportSize({ width, height });
+        await projects.evaluate(() => window.scrollTo(0, 0));
+        await projects.waitForFunction(() => window.scrollY === 0);
+        const header = projects.getByRole("banner");
+        assert.equal(
+          await header.evaluate((el) =>
+            Math.round(el.getBoundingClientRect().right),
+          ),
+          await projects.evaluate(() => document.documentElement.clientWidth),
+        );
+        await projects.keyboard.press("End");
+        await projects.waitForFunction(
+          () =>
+            window.scrollY > 0 &&
+            Math.ceil(window.scrollY + innerHeight) >=
+              document.documentElement.scrollHeight,
+        );
+        for (const row of [rows.nth(2), rows.last()]) {
+          const bounds = await row.boundingBox();
+          assert.ok(
+            bounds && bounds.y >= 0 && bounds.y + bounds.height <= height + 1,
+          );
+          await row
+            .getByRole("button", { name: ru.access.open, exact: true })
+            .click({ trial: true });
+        }
+      }
+      console.log(
+        "Manual QA native viewport and DIR-15 right edge, third and final rows PASS",
+      );
       await pages[0]
         .getByRole("button", { name: ru.auth.showPassword, exact: true })
         .click();
