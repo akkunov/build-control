@@ -11,12 +11,15 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { freeLoopbackPort, run, runPnpm, startServer } from "./process.mjs";
 
+import { findOpenSSL } from "./qa-openssl.mjs";
+
 const manualQa =
   process.argv.includes("--auth-manual") ||
   process.argv.includes("--auth-manual-smoke");
 const accessOnly = process.argv.includes("--access-browser");
 const browserQa =
   process.argv.includes("--auth-browser") || manualQa || accessOnly;
+if (browserQa) process.env.BC_QA_OPENSSL = await findOpenSSL();
 const browserPassword = browserQa ? randomBytes(24).toString("hex") : undefined;
 const adminPassword =
   browserQa && !accessOnly ? randomBytes(24).toString("hex") : undefined;

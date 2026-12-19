@@ -346,6 +346,8 @@ jobs:
           pnpm db:generate
           pnpm --filter @build-control/api build
           pnpm --filter @build-control/web build
+      - name: Verify OpenSSL selection for HTTPS QA
+        run: node --test scripts/qa-openssl.test.mjs
       - name: Verify HTTP preview and HTTPS preference controls
         run: pnpm test:auth:browser
       - name: Verify real PostgreSQL and HTTPS auth matrix

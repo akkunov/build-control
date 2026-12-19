@@ -45,6 +45,7 @@ const authRoutes = new Map([
 export async function startAuthQaProxy(apiPort, webPort, admin = false) {
   const directory = await mkdtemp(join(tmpdir(), "bc-auth-tls-"));
   let server;
+  let stage = "OpenSSL certificate generation";
   try {
     const keyFile = join(directory, "key.pem");
     const certFile = join(directory, "cert.pem");
@@ -65,6 +66,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
       "-out",
       certFile,
     ]);
+    stage = "certificate and private key loading";
     const [key, cert] = await Promise.all([
       readFile(keyFile),
       readFile(certFile),
@@ -78,6 +80,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
       )
       .digest("base64");
 
+    stage = "TLS server initialization";
     server = createServer({ key, cert, minVersion: "TLSv1.2" }, (req, res) => {
       function reject(status) {
         if (res.headersSent) {
@@ -169,6 +172,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
       res.on("close", () => upstream.destroy());
       req.pipe(upstream);
     });
+    stage = "loopback listener";
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
     const origin = `https://127.0.0.1:${server.address().port}`;
@@ -182,11 +186,15 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
         await rm(directory, { recursive: true, force: true });
       },
     };
-  } catch {
+  } catch (error) {
     server?.closeAllConnections();
     server?.close();
     await rm(directory, { recursive: true, force: true });
-    throw new Error("Disposable HTTPS proxy setup failed");
+    throw new Error(
+      "Disposable HTTPS proxy setup failed during " +
+        stage +
+        (error.code ? " (" + error.code + ")" : ""),
+    );
   }
 }
 
