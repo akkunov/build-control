@@ -6,9 +6,10 @@ import type { ProjectLabels, AccessLabels } from "@build-control/i18n/messages";
 import type { Directory } from "@build-control/contracts/access";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import { access, readSession, AuthInterruption } from "../login/auth-request";
+import { History } from "./history";
 import { Create, Detail } from "./forms";
 import s from "./projects.module.css";
-type Query = Extract<
+export type Query = Extract<
   Awaited<ReturnType<typeof access.queryProjects>>,
   { ok: true }
 >["data"];
@@ -46,6 +47,7 @@ export function Projects({
 }) {
   const [data, setData] = useState<Data | null>(null);
   const [target, setTarget] = useState({ tenant: "", id: "", saved: false });
+  const [showHistory, toggleHistory] = useState(false);
   const [creating, setCreating] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
@@ -55,6 +57,7 @@ export function Projects({
     setData(null);
     setMessage("");
     setCreating(false);
+    toggleHistory(false);
     setBusy(true);
     setRetry(null);
     setTarget({ tenant, id, saved });
@@ -274,11 +277,39 @@ export function Projects({
                 <p role="status">
                   {target.saved && !message && !busy ? l.saved : null}
                 </p>
-                <Detail
-                  {...props}
-                  project={data.rows[0]!}
-                  nodes={data.detail.nodes ?? []}
-                />
+                <div className={s.row}>
+                  <button
+                    aria-pressed={!showHistory}
+                    onClick={() => toggleHistory(false)}
+                  >
+                    {l.info}
+                  </button>
+                  <button
+                    aria-pressed={showHistory}
+                    onClick={() => toggleHistory(true)}
+                  >
+                    {l.history}
+                  </button>
+                </div>
+                {showHistory ? (
+                  <History
+                    l={l}
+                    director={nav.DIR}
+                    tenantId={data.tenant}
+                    projectId={target.id}
+                    initial={data.detail.history ?? []}
+                    onDenied={() => {
+                      setData(null);
+                      setMessage(nav.forbidden);
+                    }}
+                  />
+                ) : (
+                  <Detail
+                    {...props}
+                    project={data.rows[0]!}
+                    nodes={data.detail.nodes ?? []}
+                  />
+                )}
               </>
             ) : (
               <Registry

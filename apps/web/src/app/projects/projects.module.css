@@ -313,3 +313,39 @@
     min-height: 46px;
   }
 }
+.numbering {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.numbering label:last-of-type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 10px 0;
+}
+.numbering input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+}
+.mapping {
+  max-height: 42dvh;
+  overflow: auto;
+}
+.events {
+  padding: 0;
+  list-style: none;
+}
+.events li {
+  padding: 14px 0;
+  border-top: 1px solid var(--bc-border-default);
+}
+.events h3,
+.events p {
+  margin: 6px 0;
+}

@@ -1,8 +1,45 @@
 import { useState } from "react";
 import { Button } from "@build-control/ui";
-import { initialCellLimit } from "@build-control/contracts/access";
+import {
+  initialCellLimit,
+  floorNumber,
+  floorChanges,
+} from "@build-control/contracts/access";
 import type { FormProps, Project, NodeRow } from "./projects";
 import s from "./projects.module.css";
+function useNumbering(l: FormProps["l"]) {
+  const [first, setFirst] = useState("1"),
+    [skipZero, setSkip] = useState(true);
+  const start = Number(first.replace("−", "-"));
+  const valid =
+    first.trim() !== "" &&
+    Number.isInteger(start) &&
+    start >= -2147483648 &&
+    start <= 2147483647;
+  const controls = (
+    <div className={s.numbering}>
+      <label>
+        {l.first}
+        <input
+          type="text"
+          value={first}
+          onChange={(e) => setFirst(e.target.value)}
+          aria-invalid={!valid}
+        />
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={skipZero}
+          onChange={(e) => setSkip(e.target.checked)}
+        />
+        {l.skip}
+      </label>
+      {!valid && <p role="alert">{l.range}</p>}
+    </div>
+  );
+  return { controls, start, skipZero, valid };
+}
 export function Create({ l, people, send, back, director }: FormProps) {
   const [name, setName] = useState(""),
     [address, setAddress] = useState(""),
@@ -11,9 +48,11 @@ export function Create({ l, people, send, back, director }: FormProps) {
     [floors, setFloors] = useState("1"),
     [review, setReview] = useState(false),
     [error, invalid] = useState(false);
+  const numbers = useNumbering(l);
   const b = Number(blocks),
     f = Number(floors);
   const valid =
+    numbers.valid &&
     Number.isSafeInteger(b) &&
     Number.isSafeInteger(f) &&
     b > 0 &&
@@ -38,9 +77,12 @@ export function Create({ l, people, send, back, director }: FormProps) {
               </tr>
             </thead>
             <tbody>
-              {Array.from(
-                { length: Math.min(f, 3) },
-                (_, i) => Math.min(f, 3) - i,
+              {Array.from({ length: Math.min(f, 3) }, (_, i) =>
+                floorNumber(
+                  numbers.start,
+                  Math.min(f, 3) - i - 1,
+                  numbers.skipZero,
+                ),
               ).map((n) => (
                 <tr key={n}>
                   <th>{n}</th>
@@ -75,7 +117,11 @@ export function Create({ l, people, send, back, director }: FormProps) {
               name: name.trim(),
               address: address.trim() || null,
               foremanId: person || null,
-              layout: { blocks: b, floors: f },
+              layout: {
+                blocks: b,
+                floors: f,
+                numbering: { start: numbers.start, skipZero: numbers.skipZero },
+              },
             });
         }}
       >
@@ -149,7 +195,10 @@ export function Create({ l, people, send, back, director }: FormProps) {
                 />
               </label>
             </div>
-            <small>{l.hint}</small>
+            {numbers.controls}
+            <small>
+              {l.numberHint} {l.hint}
+            </small>
           </>
         )}
         <div className={s.inlinePreview}>{preview}</div>
@@ -183,6 +232,16 @@ export function Detail({
   const [person, choose] = useState(""),
     [action, edit] = useState<Action | null>(null),
     [label, setLabel] = useState("");
+  const [bulk, setBulk] = useState<NodeRow | null>(null);
+  const numbers = useNumbering(l);
+  const changes =
+    bulk && numbers.valid
+      ? floorChanges(
+          nodes.filter((n) => n.level === "FLOOR" && n.parentId === bulk.id),
+          numbers.start,
+          numbers.skipZero,
+        )
+      : [];
   const key = { projectId: p.id, expectedVersion: p.version };
   const names = { BLOCK: l.block, FLOOR: l.floor, ZONE: l.zone };
   const children = new Map<string | null, NodeRow[]>();
@@ -197,7 +256,11 @@ export function Detail({
         {children
           .get(id)
           ?.sort((a, b) =>
-            a.label.localeCompare(b.label, undefined, { numeric: true }),
+            level === "FLOOR" &&
+            /^[+-]?\d+$/.test(a.label) &&
+            /^[+-]?\d+$/.test(b.label)
+              ? Number(a.label) - Number(b.label)
+              : a.label.localeCompare(b.label, undefined, { numeric: true }),
           )
           .map((n) => (
             <details key={n.id}>
@@ -205,6 +268,9 @@ export function Detail({
                 {names[n.level]} · {n.label}
               </summary>
               <div className={s.row}>
+                {level === "BLOCK" && children.get(n.id)?.length && (
+                  <button onClick={() => setBulk(n)}>{l.bulk}</button>
+                )}
                 <button
                   onClick={() => {
                     edit({ kind: "RENAME_NODE", level, nodeId: n.id });
@@ -252,7 +318,54 @@ export function Detail({
       <div className={s.columns}>
         <section className={s.card}>
           <h2>{l.structure}</h2>
-          {action ? (
+          {bulk ? (
+            <>
+              <h3>
+                {l.bulk} · {l.block} {bulk.label}
+              </h3>
+              <p>{l.bulkHint}</p>
+              {numbers.controls}
+              {changes.length ? (
+                <div className={s.mapping}>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>{l.before}</th>
+                        <th>{l.after}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {changes.map((c) => (
+                        <tr key={c.id}>
+                          <td>{c.before}</td>
+                          <td>{c.after}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                numbers.valid && <p>{l.unchanged}</p>
+              )}
+              <div className={s.row}>
+                <button onClick={() => setBulk(null)}>{l.cancel}</button>
+                <Button
+                  disabled={!changes.length}
+                  onClick={() =>
+                    send({
+                      ...key,
+                      kind: "RENUMBER",
+                      blockId: bulk.id,
+                      start: numbers.start,
+                      skipZero: numbers.skipZero,
+                    })
+                  }
+                >
+                  {l.apply}
+                </Button>
+              </div>
+            </>
+          ) : action ? (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -280,7 +393,13 @@ export function Detail({
                   <input
                     required
                     value={label}
-                    onChange={(e) => setLabel(e.target.value)}
+                    onChange={(e) =>
+                      setLabel(
+                        action.level === "FLOOR"
+                          ? e.target.value.replace(/^−/, "-")
+                          : e.target.value,
+                      )
+                    }
                   />
                 </label>
               )}

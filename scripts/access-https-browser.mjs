@@ -497,6 +497,7 @@ export async function testAccessBrowser(browser, origin, password) {
           await main.getByLabel(l.address).fill("Osh");
           await main.getByLabel(l.blocks).fill("2");
           await main.getByLabel(l.floors).fill("3");
+          await main.getByLabel(l.first, { exact: true }).fill("-1");
           await capture("DIR-03-filled", lang, theme, width);
           const action = main.getByRole("button", {
             name: l.review,
@@ -576,6 +577,31 @@ export async function testAccessBrowser(browser, origin, password) {
     await click(t.open);
     await main.getByText("QA Reserve", { exact: true }).waitFor();
     assert.equal(await main.locator("summary").count(), 9);
+    await main.locator("summary").first().click();
+    const floors = main.locator("details details summary");
+    assert.deepEqual(
+      (await floors.allTextContents()).slice(0, 3).map((text) => text.trim()),
+      [t.floor + " · -1", t.floor + " · 1", t.floor + " · 2"],
+    );
+    await click(t.bulk);
+    await main.getByLabel(t.first, { exact: true }).fill("-2");
+    await click(t.apply);
+    await main.getByText(t.saved, { exact: true }).waitFor();
+    await main.locator("summary").first().click();
+    assert.equal((await floors.first().innerText()).trim(), t.floor + " · -2");
+    await floors.first().click();
+    await main.locator("summary").filter({ hasText: "East" }).waitFor();
+    await click(t.history);
+    await main.getByText(t.swapped, { exact: true }).waitFor();
+    await main.getByText("QA ENG → QA Reserve", { exact: true }).waitFor();
+    assert.equal(await main.locator("ol li").count(), 6);
+    await main.getByText(t.renumbered, { exact: true }).waitFor();
+    await capture("projects-history", "ru", "light", 1440);
+    await director.setViewportSize({ width: 390, height: 900 });
+    await capture("projects-history", "ru", "light", 390);
+    console.log(
+      "Project history, negative floors, stable zone and bulk numbering PASS",
+    );
     console.log(
       "DIR-02/03 HTTPS PASS: 8 configurations, axe, form validation, creation, activation, assignment, replacement, zone and reload",
     );
