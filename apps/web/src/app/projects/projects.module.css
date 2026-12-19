@@ -282,3 +282,34 @@
   color: var(--bc-action-link);
   flex-shrink: 0;
 }
+
+.sidePreview {
+  border: 1px solid var(--bc-border-default);
+  border-radius: 10px;
+  padding: 20px;
+  background: var(--bc-surface-card);
+}
+.inlinePreview {
+  display: none;
+}
+.page button,
+.page input,
+.page select,
+.page summary {
+  scroll-margin-block: 92px;
+}
+@media (max-width: 68rem) {
+  .sidePreview {
+    display: none;
+  }
+  .inlinePreview {
+    display: block;
+    border-top: 1px solid var(--bc-border-default);
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+  .page form .row button {
+    flex: 1;
+    min-height: 46px;
+  }
+}

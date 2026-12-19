@@ -19,6 +19,43 @@ export function Create({ l, people, send, back, director }: FormProps) {
     b > 0 &&
     f > 0 &&
     b * f <= initialCellLimit;
+  const preview = (
+    <section>
+      <h2>{l.preview}</h2>
+      <small>{l.cells}</small>
+      <strong className={s.count}>{valid ? b * f : "—"}</strong>
+      {valid && (
+        <>
+          <table>
+            <thead>
+              <tr>
+                <th>{l.floor}</th>
+                {Array.from({ length: Math.min(b, 3) }, (_, i) => (
+                  <th key={i}>
+                    {l.block} {i + 1}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {Array.from(
+                { length: Math.min(f, 3) },
+                (_, i) => Math.min(f, 3) - i,
+              ).map((n) => (
+                <tr key={n}>
+                  <th>{n}</th>
+                  {Array.from({ length: Math.min(b, 3) }, (_, i) => (
+                    <td key={i}>{String(n).padStart(2, "0")}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <small>{l.grid}</small>
+        </>
+      )}
+    </section>
+  );
   return (
     <div className={s.columns}>
       <form
@@ -65,7 +102,10 @@ export function Create({ l, people, send, back, director }: FormProps) {
                 required
                 aria-invalid={error && !name.trim()}
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  invalid(false);
+                }}
               />
             </label>
             <label>
@@ -112,6 +152,7 @@ export function Create({ l, people, send, back, director }: FormProps) {
             <small>{l.hint}</small>
           </>
         )}
+        <div className={s.inlinePreview}>{preview}</div>
         <div className={s.row}>
           <button
             type="button"
@@ -122,41 +163,7 @@ export function Create({ l, people, send, back, director }: FormProps) {
           <Button type="submit">{review ? l.save : l.review}</Button>
         </div>
       </form>
-      <section className={s.card}>
-        <h2>{l.preview}</h2>
-        <small>{l.cells}</small>
-        <strong className={s.count}>{valid ? b * f : "—"}</strong>
-        {valid && (
-          <>
-            <table>
-              <thead>
-                <tr>
-                  <th>{l.floor}</th>
-                  {Array.from({ length: Math.min(b, 3) }, (_, i) => (
-                    <th key={i}>
-                      {l.block} {i + 1}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {Array.from(
-                  { length: Math.min(f, 3) },
-                  (_, i) => Math.min(f, 3) - i,
-                ).map((n) => (
-                  <tr key={n}>
-                    <th>{n}</th>
-                    {Array.from({ length: Math.min(b, 3) }, (_, i) => (
-                      <td key={i}>{String(n).padStart(2, "0")}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <small>{l.grid}</small>
-          </>
-        )}
-      </section>
+      <div className={s.sidePreview}>{preview}</div>
     </div>
   );
 }
