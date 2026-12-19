@@ -273,3 +273,12 @@
     max-width: 100%;
   }
 }
+.building {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.building svg {
+  color: var(--bc-action-link);
+  flex-shrink: 0;
+}

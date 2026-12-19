@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { Button } from "@build-control/ui";
+import { Button, Icon } from "@build-control/ui";
+import { icon_building_2 } from "@build-control/ui/icons";
 import type { ProjectLabels, AccessLabels } from "@build-control/i18n/messages";
 import type { Directory } from "@build-control/contracts/access";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
@@ -442,7 +443,10 @@ function Registry({
         {shown.map((p) => (
           <div key={p.id}>
             <div className={s.card}>
-              <h2>{p.name}</h2>
+              <h2 className={s.building}>
+                <Icon icon={icon_building_2} size={20} decorative />
+                {p.name}
+              </h2>
               <small>{p.address}</small>
               <p>{badge(p)}</p>
               <div className={s.line}>

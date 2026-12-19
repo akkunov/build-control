@@ -37,6 +37,9 @@ export default async function LoginPage() {
     retry: await auth("retry"),
     signedIn: await auth("signedIn"),
     scopePending: await auth("scopePending"),
+    projectTitle: await (
+      await getTranslator(language, "navigation")
+    )("projects"),
     accessTitle: await (await getTranslator(language, "access"))("title"),
     changePassword: await auth("changePassword"),
     currentPassword: await auth("currentPassword"),

@@ -102,6 +102,29 @@ export async function runManualAuthQa({
       }
     }
     await fill();
+    const business = proxies[0].origin;
+    const director = await browser.newContext({
+      locale: "ru-KG",
+      viewport: { width: 1440, height: 960 },
+    });
+    await director.addCookies([
+      { name: "bc-language", value: "ru", url: business },
+      { name: "bc-theme", value: "light", url: business },
+    ]);
+    const projects = await director.newPage();
+    await projects.goto(business + "/login");
+    await projects.getByLabel(ru.auth.email).fill("rbac-dir@example.invalid");
+    await projects
+      .getByLabel(ru.auth.password)
+      .and(projects.locator("input"))
+      .fill(browserPassword);
+    await projects
+      .getByRole("button", { name: ru.auth.submit, exact: true })
+      .click();
+    await projects
+      .getByRole("link", { name: ru.navigation.projects, exact: true })
+      .click();
+    await projects.getByLabel(ru.projects.search, { exact: true }).waitFor();
     if (smoke) {
       await pages[0]
         .getByRole("button", { name: ru.auth.showPassword, exact: true })
@@ -136,7 +159,7 @@ export async function runManualAuthQa({
       return;
     }
     console.log(
-      "Локальный HTTPS-стенд открыт: две изолированные сессии — сотрудник и администратор.",
+      "Локальный HTTPS-стенд открыт: три изолированные сессии. У директора открыт реестр объектов.",
     );
     console.log(
       "Случайные тестовые данные заполнены в форме. Вход выполните кнопкой «Войти».",
@@ -145,7 +168,7 @@ export async function runManualAuthQa({
       "Для повторного заполнения после выхода нажмите Enter в этом терминале (язык RU).",
     );
     console.log(
-      "Закройте оба окна или нажмите Ctrl+C: стенд, сертификаты и тестовая база будут удалены.",
+      "Закройте все окна или нажмите Ctrl+C: стенд, сертификаты и тестовая база будут удалены.",
     );
     await new Promise((resolve, reject) => {
       onSignal = () => resolve();

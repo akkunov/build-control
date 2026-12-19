@@ -364,6 +364,7 @@ export async function testAccessBrowser(browser, origin, password) {
     console.log(
       "Projects HTTPS: draft, replay, activation without a foreman, live assignment and isolation PASS",
     );
+    console.log("DIR-02/03 starting director browser checks");
     const projectUrl = origin + "/projects";
     await engineer.pages()[0].goto(projectUrl);
     await engineer
@@ -374,6 +375,7 @@ export async function testAccessBrowser(browser, origin, password) {
     const click = (name) =>
       main.getByRole("button", { name, exact: true }).click();
     async function capture(screen, lang, theme, width) {
+      console.log("Checking", screen, lang, theme, width);
       await director.evaluate(() => document.fonts.ready);
       assert.equal(
         await director.evaluate(

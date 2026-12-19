@@ -209,7 +209,6 @@ export function DirectoryPanel({
               { key: "settings", label: l.settings, href: "/access" },
               { key: "audit", label: l.history, href: "/access?view=history" },
               { key: "profile", label: l.account, href: "/login" },
-              { key: "projects", label: l.projects, href: "/projects" },
             ]
           : [{ key: "profile", label: l.account, href: "/login" }]
       }
@@ -224,6 +223,14 @@ export function DirectoryPanel({
     >
       <article className={styles.page}>
         <small>
+          {data && (
+            <>
+              <a href="/projects" style={{ color: "var(--bc-action-link)" }}>
+                {l.projects}
+              </a>{" "}
+              /{" "}
+            </>
+          )}
           {l.settings} / {l.screen}
         </small>
         <div className={styles.heading}>
