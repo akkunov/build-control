@@ -1,3 +1,4 @@
+import { readProjects, writeProject } from "../modules/projects/service.js";
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
@@ -252,7 +253,8 @@ export function createAuthHttp(
       req: IncomingMessage,
       res: ServerResponse,
       body: unknown,
-      operation: "directory" | "assignment" | "scopes",
+      operation:
+        "directory" | "assignment" | "scopes" | "projects" | "projectCommand",
     ) {
       const correlationId = randomUUID();
       res.setHeader("X-Correlation-Id", correlationId);
@@ -270,6 +272,14 @@ export function createAuthHttp(
           actorId: session.principal.id,
           sessionId: session.sessionId,
         };
+        if (operation === "projects")
+          return respond(res, 200, await readProjects(db, id, body));
+        if (operation === "projectCommand")
+          return respond(
+            res,
+            200,
+            await writeProject(db, id, body, correlationId),
+          );
         if (operation === "scopes") {
           const parsed = scopeRequest.safeParse(body);
           if (!parsed.success) return fail(422, "INVALID_REQUEST");

@@ -49,6 +49,7 @@ test("catalogs match namespaces, keys and ICU parameters and contain nonempty te
     "navigation",
     "notifications",
     "overlay",
+    "projects",
     "reports",
     "statuses",
     "validation",

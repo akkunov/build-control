@@ -1,3 +1,4 @@
+import { readProjects, writeProject } from "../src/modules/projects/service.js";
 import { samplePdf } from "./attachment-fixture.js";
 import { createHash } from "node:crypto";
 import {
@@ -37,9 +38,12 @@ export async function exerciseAccess(
     })
   ).id;
   const passwordHash = password ? await hashPassword(password) : null;
-  async function actor(role: Role) {
+  async function actor(role: Role, suffix = "") {
     const user = await owner.user.create({
-      data: { displayName: "QA " + role, isActive: true },
+      data: {
+        displayName: suffix === "-reserve" ? "QA Reserve" : "QA " + role,
+        isActive: true,
+      },
     });
     const membership = await owner.membership.create({
       data: { tenantId, userId: user.id, isActive: true },
@@ -50,7 +54,7 @@ export async function exerciseAccess(
     await owner.authUser.create({
       data: {
         id: user.id,
-        email: "rbac-" + role.toLowerCase() + "@example.invalid",
+        email: "rbac-" + role.toLowerCase() + suffix + "@example.invalid",
         emailVerified: true,
         name: user.displayName,
       },
@@ -613,6 +617,360 @@ export async function exerciseAccess(
     );
     assert.equal((await directory(auth, director, tenantId)).nextPage, 1);
     assert.equal((await directory(auth, director, tenantId, 1)).nextPage, null);
+    const replacement = await actor("ENG", "-replacement");
+    const create = {
+      tenantId,
+      commandKey: randomUUID(),
+      kind: "CREATE",
+      name: "Project B",
+      address: null,
+      foremanId: null,
+    };
+    const write = (payload: object) => writeProject(auth, director, payload);
+    const [created, replayedCreate] = await Promise.all([
+      write(create),
+      write(create),
+    ]);
+    assert.deepEqual(created, replayedCreate);
+    const projectId = created.projectId;
+    const detail = (user: typeof eng) =>
+      scopedResources(auth, user, tenantId, "project", projectId);
+    await assert.rejects(writeProject(auth, eng, create), { status: 403 });
+    await assert.rejects(write({ ...create, tenantId: foreign }), {
+      status: 403,
+    });
+    await assert.rejects(write({ ...create, name: "changed" }), {
+      status: 409,
+    });
+    const activate = {
+      tenantId,
+      projectId,
+      kind: "ACTIVATE",
+      commandKey: randomUUID(),
+      expectedVersion: 1,
+    };
+    assert.equal((await write(activate)).version, 2);
+    await assert.rejects(detail(eng), { status: 404 });
+    const assign = {
+      tenantId,
+      projectId,
+      kind: "ASSIGN_FOREMAN",
+      commandKey: randomUUID(),
+      expectedVersion: 2,
+      foremanId: eng.membershipId,
+    };
+    await assert.rejects(write({ ...assign, foremanId: brg.membershipId }), {
+      status: 404,
+    });
+    assert.equal((await write(assign)).version, 3);
+    assert.equal((await detail(eng)).resources[0]?.id, projectId);
+    const swap = {
+      ...assign,
+      expectedVersion: 3,
+      foremanId: replacement.membershipId,
+      commandKey: randomUUID(),
+    };
+    await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_reject_project CHECK(false) NOT VALID`;
+    try {
+      await assert.rejects(write(swap), /qa_reject_project/);
+      assert.equal((await detail(eng)).resources.length, 1);
+      await assert.rejects(detail(replacement), { status: 404 });
+    } finally {
+      await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_reject_project`;
+    }
+    const attempts = await Promise.allSettled([
+      write(swap),
+      write({ ...swap, commandKey: randomUUID() }),
+    ]);
+    assert.equal(attempts.filter((a) => a.status === "fulfilled").length, 1);
+    assert.equal(
+      attempts.filter(
+        (a) => a.status === "rejected" && a.reason.code === "VERSION_CONFLICT",
+      ).length,
+      1,
+    );
+    await assert.rejects(detail(eng), { status: 404 });
+    assert.equal((await detail(replacement)).resources.length, 1);
+    const history = await owner.$queryRaw<
+      { version: number; prior: string | null; next: string | null }[]
+    >`SELECT version,prior_foreman AS prior,next_foreman AS next FROM project_event WHERE tenant_id=${tenantId}::uuid AND project_id=${projectId}::uuid ORDER BY version`;
+    assert.equal(history.length, 4);
+    assert.deepEqual(history[3], {
+      version: 4,
+      prior: eng.membershipId,
+      next: replacement.membershipId,
+    });
+    await changeAssignment(auth, director, {
+      ...cmd,
+      commandKey: randomUUID(),
+      membershipId: replacement.membershipId,
+      resourceId: projectId,
+      policies: [],
+    });
+    await write({ ...assign, expectedVersion: 4, commandKey: randomUUID() });
+    assert.equal((await detail(replacement)).resources.length, 1);
+    await assert.rejects(
+      auth.$executeRaw`DELETE FROM project_event WHERE project_id=${projectId}::uuid`,
+      /permission denied/,
+    );
+
+    const edit = (expectedVersion: number, level: string, fields: object) => ({
+      tenantId,
+      projectId,
+      commandKey: randomUUID(),
+      expectedVersion,
+      level,
+      ...fields,
+    });
+    const block = edit(5, "BLOCK", {
+      kind: "ADD_NODE",
+      parentId: null,
+      label: "A",
+    });
+    await assert.rejects(writeProject(auth, eng, block), { status: 403 });
+    const b = await write(block);
+    assert.deepEqual(await write(block), b);
+    await assert.rejects(
+      write(
+        edit(6, "FLOOR", {
+          kind: "ADD_NODE",
+          parentId: randomUUID(),
+          label: "1",
+        }),
+      ),
+      { status: 404 },
+    );
+    const f = await write(
+      edit(6, "FLOOR", { kind: "ADD_NODE", parentId: b.nodeId, label: "1" }),
+    );
+    const z = await write(
+      edit(7, "ZONE", { kind: "ADD_NODE", parentId: f.nodeId, label: "West" }),
+    );
+    await write(
+      edit(8, "ZONE", { kind: "RENAME_NODE", nodeId: z.nodeId, label: "East" }),
+    );
+    const snapshot = () => readProjects(auth, eng, { tenantId, projectId });
+    const before = await snapshot();
+    assert.equal(before.nodes?.find((n) => n.id === z.nodeId)?.label, "East");
+    await owner.$executeRaw`CREATE TABLE qa_zone_use(tenant_id uuid,project_id uuid,zone_id uuid,FOREIGN KEY(tenant_id,project_id,zone_id) REFERENCES project_zone(tenant_id,project_id,id) ON DELETE RESTRICT)`;
+    const remove = (v: number, level: string, nodeId: string | undefined) =>
+      edit(v, level, { kind: "REMOVE_NODE", nodeId });
+    let removed = false;
+    try {
+      await owner.$executeRaw`INSERT INTO qa_zone_use VALUES(${tenantId}::uuid,${projectId}::uuid,${z.nodeId}::uuid)`;
+      for (const attempt of [
+        remove(9, "BLOCK", b.nodeId),
+        remove(9, "FLOOR", f.nodeId),
+        remove(9, "ZONE", z.nodeId),
+      ])
+        await assert.rejects(write(attempt), {
+          status: 409,
+          code: "NODE_IN_USE",
+        });
+      assert.deepEqual(await snapshot(), before);
+      await owner.$executeRaw`DELETE FROM qa_zone_use`;
+      const [firstUse, deletion] = await Promise.allSettled([
+        owner.$executeRaw`INSERT INTO qa_zone_use VALUES(${tenantId}::uuid,${projectId}::uuid,${z.nodeId}::uuid)`,
+        write(remove(9, "ZONE", z.nodeId)),
+      ]);
+      assert.notEqual(firstUse.status, deletion.status);
+      removed = deletion.status === "fulfilled";
+      if (deletion.status === "rejected") {
+        assert.equal(deletion.reason.code, "NODE_IN_USE");
+        assert.deepEqual(await snapshot(), before);
+      } else {
+        assert.equal(
+          (await snapshot()).nodes?.some((n) => n.id === z.nodeId),
+          false,
+        );
+        assert.ok(
+          firstUse.status === "rejected" &&
+            /foreign key|23503/i.test(String(firstUse.reason)),
+        );
+      }
+    } finally {
+      await owner.$executeRaw`DROP TABLE qa_zone_use`;
+    }
+    if (!removed) await write(remove(9, "ZONE", z.nodeId));
+    await write(remove(10, "FLOOR", f.nodeId));
+    await write(remove(11, "BLOCK", b.nodeId));
+    assert.deepEqual((await snapshot()).nodes, []);
+    assert.equal((await snapshot()).history, undefined);
+    await assert.rejects(
+      readProjects(auth, eng, { tenantId, projectId, historyBefore: 8 }),
+      { status: 403 },
+    );
+    const audit = (await readProjects(auth, director, { tenantId, projectId }))
+      .history!;
+    assert.equal(audit.length, 12);
+    assert.equal(audit.find((e) => e.version === 4)?.priorId, eng.membershipId);
+    assert.equal(
+      audit.find((e) => e.version === 4)?.nextId,
+      replacement.membershipId,
+    );
+    assert.equal(audit.find((e) => e.version === 9)?.node?.before, "West");
+    assert.deepEqual(
+      (
+        await readProjects(auth, director, {
+          tenantId,
+          projectId,
+          historyBefore: 3,
+        })
+      ).history?.map((e) => e.version),
+      [2, 1],
+    );
+    const basement = await write({
+      ...create,
+      commandKey: randomUUID(),
+      layout: {
+        blocks: 1,
+        floors: 4,
+        numbering: { start: -2, skipZero: true },
+      },
+    });
+    const keyB = { tenantId, projectId: basement.projectId };
+    const readB = () => readProjects(auth, director, keyB);
+    const original = (await readB()).nodes!;
+    const floors = original.filter((n) => n.level === "FLOOR");
+    assert.deepEqual(floors.map((n) => n.label).sort(), ["-1", "-2", "1", "2"]);
+    const floor = floors.find((n) => n.label === "1")!;
+    await write({
+      ...keyB,
+      commandKey: randomUUID(),
+      kind: "ADD_NODE",
+      expectedVersion: 1,
+      level: "ZONE",
+      parentId: floor.id,
+      label: "Office",
+    });
+    const renumber = {
+      ...keyB,
+      commandKey: randomUUID(),
+      kind: "RENUMBER",
+      expectedVersion: 2,
+      blockId: floor.parentId,
+      start: -1,
+      skipZero: false,
+    };
+    await assert.rejects(writeProject(auth, eng, renumber), { status: 403 });
+    await assert.rejects(write({ ...renumber, blockId: b.nodeId }), {
+      status: 404,
+    });
+    const receiptB = await write(renumber);
+    assert.deepEqual(await write(renumber), receiptB);
+    await assert.rejects(write({ ...renumber, commandKey: randomUUID() }), {
+      status: 409,
+    });
+    const updated = await readB();
+    assert.deepEqual(
+      updated.nodes
+        ?.filter((n) => n.level === "FLOOR")
+        .map((n) => n.label)
+        .sort(),
+      ["-1", "0", "1", "2"],
+    );
+    assert.equal(
+      updated.nodes?.find((n) => n.level === "ZONE")?.parentId,
+      floor.id,
+    );
+    assert.deepEqual(
+      updated.nodes?.filter((n) => n.level === "FLOOR").map((n) => n.id),
+      floors.map((n) => n.id),
+    );
+    assert.equal(updated.history?.[0]?.detail?.changes?.length, 2);
+    assert.equal(updated.history?.length, 3);
+    const source = original.find((n) => n.level === "BLOCK")!;
+    const copy = {
+      ...keyB,
+      kind: "COPY_BLOCK",
+      blockId: source.id,
+      labels: ["A", "B"],
+      commandKey: randomUUID(),
+      expectedVersion: 3,
+      reason: "Identical layout",
+    };
+    await assert.rejects(writeProject(auth, eng, copy), { status: 403 });
+    await assert.rejects(write({ ...copy, blockId: randomUUID() }), {
+      status: 404,
+    });
+    await assert.rejects(write({ ...copy, projectId, expectedVersion: 12 }), {
+      status: 404,
+    });
+    const copied = await write(copy);
+    assert.deepEqual(await write(copy), copied);
+    const resultB = await readB();
+    assert.equal(resultB.nodes?.length, 18);
+    for (const name of copy.labels) {
+      const block = resultB.nodes!.find(
+        (n) => n.level === "BLOCK" && n.label === name,
+      )!;
+      const children: typeof original = resultB.nodes!.filter(
+        (n) => n.parentId === block.id,
+      );
+      assert.equal(children.length, 4);
+      const zone: (typeof original)[number] | undefined = resultB.nodes!.find(
+        (n) => children.some((f) => f.id === n.parentId),
+      );
+      assert.equal(zone?.label, "Office");
+      assert.notEqual(zone?.parentId, floor.id);
+    }
+    const batch = {
+      ...keyB,
+      kind: "ADD_BATCH",
+      commandKey: randomUUID(),
+      expectedVersion: 4,
+      level: "ZONE",
+      parentId: floor.id,
+      labels: ["North", "South"],
+    };
+    await assert.rejects(write({ ...batch, parentId: source.id }), {
+      status: 404,
+    });
+    await write(batch);
+    await write({
+      ...keyB,
+      kind: "EDIT_PROJECT",
+      commandKey: randomUUID(),
+      expectedVersion: 5,
+      name: "Updated",
+      address: "Office 2",
+      reason: "Relocation",
+    });
+    const changesB = await readB();
+    assert.equal(changesB.projects[0]?.name, "Updated");
+    assert.equal(changesB.projects[0]?.zones, 5);
+    assert.equal(changesB.history?.[0]?.detail?.oldName, create.name);
+    assert.equal(changesB.history?.[0]?.detail?.reason, "Relocation");
+    const alias = await owner.accessResource.findFirst({
+      where: { tenantId, id: basement.projectId, kind: "project" },
+    });
+    assert.equal(alias?.label, "Updated");
+    const filtered = await readProjects(auth, director, {
+      ...keyB,
+      historyFilter: {
+        person: "qa dir",
+        from: "2000-01-01",
+        to: "2100-01-01",
+        kind: "COPY_BLOCK",
+      },
+    });
+    assert.deepEqual(
+      filtered.history?.map((e) => e.version),
+      [4],
+    );
+    assert.equal(filtered.history?.[0]?.detail?.reason, copy.reason);
+    await assert.rejects(
+      readProjects(auth, director, {
+        ...keyB,
+        historyFilter: { from: "2027-01-02", to: "2027-01-01" },
+      }),
+      { status: 422 },
+    );
+    await assert.rejects(
+      readProjects(auth, eng, { tenantId, projectId, historyFilter: {} }),
+      { status: 403 },
+    );
   }
+  if (password) await actor("ENG", "-reserve");
   await assert.rejects(auth.accessEvent.deleteMany({ where: { tenantId } }));
 }

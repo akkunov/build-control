@@ -179,8 +179,8 @@
       "ops": ["OPS-04", "OPS-06", "OPS-17"],
       "acceptance": ["AT-02"],
       "deliverable": "Upload/download, ACL, size/type/hash, scan/quarantine",
-      "gate": "Cross-tenant denied, invalid files rejected, no public object URLs. Реализованы закрытые вложения и HTTP-тесты AT-02. Итоговый технический аудит, проверки гонок и rollback, замеры памяти и результаты PR №20 приведены в отчёте. См. docs/reviews/DEV-04.5.md.",
-      "status": "IN_REVIEW"
+      "gate": "Cross-tenant denied, invalid files rejected, no public object URLs. Реализованы закрытые вложения и HTTP-тесты AT-02. Итоговый технический аудит, проверки гонок и rollback, замеры памяти и результаты PR №20 приведены в отчёте. См. docs/reviews/DEV-04.5.md. Владелец принял проверенный объём ad2a484. PR №20 слит, main b323fa7 CI 9/9.",
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-05.1",
@@ -189,8 +189,8 @@
       "ops": ["OPS-01"],
       "acceptance": ["AT-01", "AT-02"],
       "deliverable": "DIR-02/03 project, block/floor/zone, responsible staff",
-      "gate": "Scoped create/activate, preserve IDs, used zone cannot delete",
-      "status": "TODO"
+      "gate": "Scoped create/activate, preserve IDs, used zone cannot delete. Вариант Б — активация без прораба под ответственностью директора. Подключены PostgreSQL и API назначения и замены на активном объекте. Сверены каталоги и 4 PNG офлайн-превью. Figma Starter ограничил чтение слоёв. Модель Projects 5/5 локально. AT-01/02 частично покрыты серверными сценариями. Структура и API-клиент реализованы. Защита зоны проверена на тестовом потребителе PostgreSQL. DIR-02/03 подключены к API. 235c817 — 100 состояний Chromium и 4 снимка действий, CI 18/18. Добавлены нумерация подземных этажей, изменение нумерации блока с сохранением ID и история объекта. Пакет 1–7 на dba22aa — CI 18/18, правка карточки, копирование структуры, пакетное добавление, фильтры, причины, сводка и шахматка. Открыты проверка прокрутки DIR-15 на Windows, визуальная приёмка и проверки будущих бизнес-связей. См. docs/reviews/DEV-05.1.md.",
+      "status": "IN_PROGRESS"
     },
     {
       "id": "DEV-05.2",

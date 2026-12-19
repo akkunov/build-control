@@ -89,6 +89,21 @@ export function attachmentClient(send:(path:string,options:RequestInit)=>Promise
     }`);
   }
   assert.equal(methods.length, 3);
+  for (const [route, name, input, output] of [
+    ["query", "queryProjects", "projectQuery", "projectPage"],
+    ["command", "writeProject", "projectCommand", "projectReceipt"],
+  ]) {
+    const path = "/api/v1/auth/projects/" + route;
+    const post = paths[path]?.post;
+    assert.ok(post?.requestBody.content["application/json"].schema);
+    assert.ok(post.responses["200"].content["application/json"].schema);
+    methods.push(`async ${name}(body: z.input<typeof schemas.${input}>, signal: AbortSignal) {
+      const response=await send("${path}",signal,schemas.${input}.parse(body));
+      const value: unknown=await response.json();
+      if(!response.ok) return {ok:false as const,status:response.status,error:schemas.commandFailure.parse(value)};
+      return {ok:true as const,data:schemas.${output}.parse(value)};
+    }`);
+  }
 } finally {
   await app.close();
 }

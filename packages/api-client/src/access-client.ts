@@ -62,5 +62,41 @@ export function accessClient(
         };
       return { ok: true as const, data: schemas.revision.parse(value) };
     },
+    async queryProjects(
+      body: z.input<typeof schemas.projectQuery>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/query",
+        signal,
+        schemas.projectQuery.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.projectPage.parse(value) };
+    },
+    async writeProject(
+      body: z.input<typeof schemas.projectCommand>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/command",
+        signal,
+        schemas.projectCommand.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.projectReceipt.parse(value) };
+    },
   };
 }
