@@ -598,7 +598,7 @@ export async function testAccessBrowser(browser, origin, password) {
     await main.getByText(t.swapped, { exact: true }).waitFor();
     await main.getByText("QA ENG → QA Reserve", { exact: true }).waitFor();
     assert.equal(await main.locator("ol li").count(), 6);
-    await main.getByText(t.renumbered, { exact: true }).waitFor();
+    await main.locator("ol").getByText(t.renumbered, { exact: true }).waitFor();
     await capture("projects-history", "ru", "light", 1440);
     await director.setViewportSize({ width: 390, height: 900 });
     await capture("projects-history", "ru", "light", 390);
@@ -648,7 +648,7 @@ export async function testAccessBrowser(browser, origin, password) {
     );
     await click(t.history);
     assert.equal(await main.locator("ol li").count(), 9);
-    await main.getByText(t.copied, { exact: true }).waitFor();
+    await main.locator("ol").getByText(t.copied, { exact: true }).waitFor();
     console.log(
       "Project edits, reasons, history filters, batch, copies and floor navigation PASS",
     );
