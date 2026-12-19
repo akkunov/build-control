@@ -4,7 +4,7 @@ import { Button } from "@build-control/ui";
 import type { ProjectLabels, AccessLabels } from "@build-control/i18n/messages";
 import type { Directory } from "@build-control/contracts/access";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
-import { access, readSession } from "../login/auth-request";
+import { access, readSession, AuthInterruption } from "../login/auth-request";
 import { Create, Detail } from "./forms";
 import s from "./projects.module.css";
 type Query = Extract<
@@ -124,8 +124,13 @@ export function Projects({
         });
     }
     void load()
-      .catch(() => {
-        if (!signal.aborted) setMessage(l.error);
+      .catch((error) => {
+        if (!signal.aborted)
+          setMessage(
+            error instanceof AuthInterruption && error.state === "denied"
+              ? nav.forbidden
+              : l.error,
+          );
       })
       .finally(() => {
         if (!signal.aborted) setBusy(false);
@@ -167,8 +172,15 @@ export function Projects({
         );
       }
       setBusy(false);
-    } catch {
+    } catch (error) {
       if (!c.signal.aborted) {
+        if (error instanceof AuthInterruption && error.state === "denied") {
+          setData(null);
+          setRetry(null);
+          setMessage(nav.forbidden);
+          setBusy(false);
+          return;
+        }
         setMessage(l.error);
         setRetry(command);
         setBusy(false);

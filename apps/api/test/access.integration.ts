@@ -40,7 +40,10 @@ export async function exerciseAccess(
   const passwordHash = password ? await hashPassword(password) : null;
   async function actor(role: Role, suffix = "") {
     const user = await owner.user.create({
-      data: { displayName: "QA " + role, isActive: true },
+      data: {
+        displayName: suffix === "-reserve" ? "QA Reserve" : "QA " + role,
+        isActive: true,
+      },
     });
     const membership = await owner.membership.create({
       data: { tenantId, userId: user.id, isActive: true },
@@ -793,5 +796,6 @@ export async function exerciseAccess(
     await write(remove(11, "BLOCK", b.nodeId));
     assert.deepEqual((await snapshot()).nodes, []);
   }
+  if (password) await actor("ENG", "-reserve");
   await assert.rejects(auth.accessEvent.deleteMany({ where: { tenantId } }));
 }

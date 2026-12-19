@@ -364,6 +364,120 @@ export async function testAccessBrowser(browser, origin, password) {
     console.log(
       "Projects HTTPS: draft, replay, activation without a foreman, live assignment and isolation PASS",
     );
+    const projectUrl = origin + "/projects";
+    await engineer.pages()[0].goto(projectUrl);
+    await engineer
+      .pages()[0]
+      .getByText(ru.access.forbidden, { exact: true })
+      .waitFor();
+    const main = director.getByRole("main");
+    const click = (name) =>
+      main.getByRole("button", { name, exact: true }).click();
+    async function capture(screen, lang, theme, width) {
+      await director.evaluate(() => document.fonts.ready);
+      assert.equal(
+        await director.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth,
+        ),
+        false,
+      );
+      if (evidence)
+        await director.screenshot({
+          path: join(evidence, [screen, lang, theme, width].join("-") + ".png"),
+          fullPage: true,
+        });
+      const violations = await director.evaluate(async () =>
+        (
+          await window.axe.run(document, {
+            runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] },
+          })
+        ).violations.map((v) => [
+          v.id,
+          v.nodes.map((n) => [n.target, n.failureSummary]),
+        ]),
+      );
+      if (violations.length)
+        console.error(
+          "Projects axe",
+          screen,
+          lang,
+          theme,
+          width,
+          JSON.stringify(violations).slice(0, 1200),
+        );
+      assert.equal(violations.length, 0);
+    }
+    for (const [lang, l] of [
+      ["ky", ky.projects],
+      ["ru", ru.projects],
+    ])
+      for (const theme of ["dark", "light"])
+        for (const width of [390, 1440]) {
+          await dir.addCookies([
+            { name: "bc-language", value: lang, url: origin },
+            { name: "bc-theme", value: theme, url: origin },
+          ]);
+          await director.setViewportSize({
+            width,
+            height: width === 390 ? 900 : 960,
+          });
+          await director.goto(projectUrl);
+          await main
+            .getByLabel(l.search, { exact: true })
+            .waitFor({ timeout: 10000 });
+          await director.addScriptTag({ path: axePath });
+          await capture("DIR-02", lang, theme, width);
+          if (width === 1440) {
+            await click(l.table);
+            await main.getByRole("table").waitFor();
+            await click(l.cards);
+          }
+          await main
+            .getByLabel(l.search, { exact: true })
+            .fill("missing-project");
+          await main.getByText(l.none, { exact: false }).first().waitFor();
+          await click(l.reset);
+          await click("+ " + l.create);
+          await capture("DIR-03", lang, theme, width);
+          await click(l.review);
+          await main.getByRole("alert").waitFor();
+          await main.getByLabel(l.name).fill("QA Skyline");
+          await main.getByLabel(l.address).fill("Osh");
+          await main.getByLabel(l.blocks).fill("2");
+          await main.getByLabel(l.floors).fill("3");
+          await click(l.review);
+          await main.getByText(l.check, { exact: true }).waitFor();
+          await capture("DIR-03-review", lang, theme, width);
+        }
+    const t = ru.projects;
+    await click(t.save);
+    await main.getByText(t.saved, { exact: true }).waitFor();
+    assert.equal(await main.locator("summary").count(), 8);
+    await click(t.activate);
+    await main.getByText(t.active, { exact: true }).waitFor();
+    await main.getByLabel(t.choose).selectOption({ label: "QA ENG" });
+    await click(t.assign);
+    await main.getByText("QA ENG", { exact: true }).waitFor();
+    await main.getByLabel(t.choose).selectOption({ label: "QA Reserve" });
+    await click(t.replace);
+    await main.getByText("QA Reserve", { exact: true }).waitFor();
+    await main.locator("summary").first().click();
+    await main.locator("details details summary").first().click();
+    await click("+ " + t.zone);
+    await main.getByLabel(t.label, { exact: true }).fill("East");
+    await click(t.add);
+    await main
+      .locator("summary")
+      .filter({ hasText: "East" })
+      .waitFor({ state: "attached" });
+    await director.reload();
+    await main.getByLabel(t.search, { exact: true }).fill("Skyline");
+    await click(t.open);
+    await main.getByText("QA Reserve", { exact: true }).waitFor();
+    assert.equal(await main.locator("summary").count(), 9);
+    console.log(
+      "DIR-02/03 HTTPS PASS: 8 configurations, axe, form validation, creation, activation, assignment, replacement, zone and reload",
+    );
     console.log(
       "DIR-15 HTTPS: four independent sessions, grant/revoke, matrix/history, 8 localized visual and axe configurations PASS",
     );
