@@ -349,3 +349,51 @@
 .events p {
   margin: 6px 0;
 }
+.totals,
+.board {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.totals > div,
+.board > section {
+  padding: 12px;
+  background: var(--bc-surface-subtle);
+  border-radius: 10px;
+}
+.totals strong,
+.board small {
+  display: block;
+}
+.totals strong {
+  font-size: 20px;
+}
+.board {
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  max-height: 56dvh;
+  overflow: auto;
+  padding: 5px;
+  align-items: start;
+}
+.board button {
+  width: 100%;
+  margin-bottom: 6px;
+  text-align: left;
+}
+.board h3 {
+  margin-top: 0;
+}
+.operation {
+  max-width: 760px;
+  border-top: 1px solid var(--bc-border-default);
+  margin-top: 14px;
+}
+.operation textarea {
+  background: var(--bc-surface-card);
+  color: inherit;
+  border: 1px solid var(--bc-text-secondary);
+  border-radius: 8px;
+  padding: 10px;
+  resize: vertical;
+  font: inherit;
+}

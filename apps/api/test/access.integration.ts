@@ -904,10 +904,12 @@ export async function exerciseAccess(
       const block = resultB.nodes!.find(
         (n) => n.level === "BLOCK" && n.label === name,
       )!;
-      const children = resultB.nodes!.filter((n) => n.parentId === block.id);
+      const children: typeof original = resultB.nodes!.filter(
+        (n) => n.parentId === block.id,
+      );
       assert.equal(children.length, 4);
-      const zone = resultB.nodes!.find((n) =>
-        children.some((f) => f.id === n.parentId),
+      const zone: (typeof original)[number] | undefined = resultB.nodes!.find(
+        (n) => children.some((f) => f.id === n.parentId),
       );
       assert.equal(zone?.label, "Office");
       assert.notEqual(zone?.parentId, floor.id);

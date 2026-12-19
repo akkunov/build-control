@@ -1,3 +1,4 @@
+import { Operations } from "./operations";
 import { useState } from "react";
 import { Button } from "@build-control/ui";
 import {
@@ -242,7 +243,19 @@ export function Detail({
           numbers.skipZero,
         )
       : [];
+  const [reason, setReason] = useState(""),
+    [assignmentReason, setAssignmentReason] = useState("");
   const key = { projectId: p.id, expectedVersion: p.version };
+  const structureKey = {
+    ...key,
+    ...(reason.trim() ? { reason: reason.trim() } : {}),
+  };
+  const why = (
+    <label>
+      {l.why}
+      <input value={reason} onChange={(e) => setReason(e.target.value)} />
+    </label>
+  );
   const names = { BLOCK: l.block, FLOOR: l.floor, ZONE: l.zone };
   const children = new Map<string | null, NodeRow[]>();
   for (const n of nodes) {
@@ -263,7 +276,7 @@ export function Detail({
               : a.label.localeCompare(b.label, undefined, { numeric: true }),
           )
           .map((n) => (
-            <details data-level={n.level} key={n.id}>
+            <details id={"node-" + n.id} data-level={n.level} key={n.id}>
               <summary>
                 {names[n.level]} · {n.label}
               </summary>
@@ -315,7 +328,10 @@ export function Detail({
           <span className={s.badge}>{l.active}</span>
         )}
       </div>
-      <div className={s.columns}>
+      {!bulk && !action && (
+        <Operations l={l} project={p} nodes={nodes} send={send} />
+      )}
+      <div className={s.columns} style={{ marginTop: 16 }}>
         <section className={s.card}>
           <h2>{l.structure}</h2>
           {bulk ? (
@@ -347,13 +363,21 @@ export function Detail({
               ) : (
                 numbers.valid && <p>{l.unchanged}</p>
               )}
+              {why}
               <div className={s.row}>
-                <button onClick={() => setBulk(null)}>{l.cancel}</button>
+                <button
+                  onClick={() => {
+                    setBulk(null);
+                    setReason("");
+                  }}
+                >
+                  {l.cancel}
+                </button>
                 <Button
                   disabled={!changes.length}
                   onClick={() =>
                     send({
-                      ...key,
+                      ...structureKey,
                       kind: "RENUMBER",
                       blockId: bulk.id,
                       start: numbers.start,
@@ -370,12 +394,17 @@ export function Detail({
               onSubmit={(e) => {
                 e.preventDefault();
                 if (action.kind === "REMOVE_NODE")
-                  send({ ...key, ...action, kind: "REMOVE_NODE" });
+                  send({ ...structureKey, ...action, kind: "REMOVE_NODE" });
                 else if (label.trim())
                   send(
                     action.kind === "ADD_NODE"
-                      ? { ...key, ...action, label }
-                      : { ...key, ...action, kind: "RENAME_NODE", label },
+                      ? { ...structureKey, ...action, label }
+                      : {
+                          ...structureKey,
+                          ...action,
+                          kind: "RENAME_NODE",
+                          label,
+                        },
                   );
               }}
             >
@@ -403,8 +432,15 @@ export function Detail({
                   />
                 </label>
               )}
+              {why}
               <div className={s.row}>
-                <button type="button" onClick={() => edit(null)}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    edit(null);
+                    setReason("");
+                  }}
+                >
                   {l.cancel}
                 </button>
                 <Button type="submit">
@@ -440,10 +476,24 @@ export function Detail({
                 ))}
             </select>
           </label>
+          <label>
+            {l.why}
+            <input
+              value={assignmentReason}
+              onChange={(e) => setAssignmentReason(e.target.value)}
+            />
+          </label>
           <Button
             disabled={!person}
             onClick={() =>
-              send({ ...key, kind: "ASSIGN_FOREMAN", foremanId: person })
+              send({
+                ...key,
+                kind: "ASSIGN_FOREMAN",
+                foremanId: person,
+                ...(assignmentReason.trim()
+                  ? { reason: assignmentReason.trim() }
+                  : {}),
+              })
             }
           >
             {p.foremanId ? l.replace : l.assign}

@@ -559,6 +559,7 @@ export async function testAccessBrowser(browser, origin, password) {
     await click(t.assign);
     await main.getByText("QA ENG", { exact: true }).waitFor();
     await main.getByLabel(t.choose).selectOption({ label: "QA Reserve" });
+    await main.getByLabel(t.why, { exact: true }).fill("QA rotation");
     await click(t.replace);
     await main.getByText("QA Reserve", { exact: true }).waitFor();
     await main.locator("summary").first().click();
@@ -601,6 +602,56 @@ export async function testAccessBrowser(browser, origin, password) {
     await capture("projects-history", "ru", "light", 1440);
     await director.setViewportSize({ width: 390, height: 900 });
     await capture("projects-history", "ru", "light", 390);
+    await main
+      .getByText(t.reason + " · QA rotation", { exact: true })
+      .waitFor();
+    await main.getByLabel(t.staff).fill("Reserve");
+    await main.locator('select[name="kind"]').selectOption("ASSIGN_FOREMAN");
+    await click(t.applyFilter);
+    await main.locator("ol li").nth(1).waitFor({ state: "detached" });
+    assert.equal(await main.locator("ol li").count(), 1);
+    await click(t.info);
+    await click(t.editProject);
+    await main.getByLabel(t.name, { exact: true }).fill("Skyline East");
+    await main.getByLabel(t.address, { exact: true }).fill("Osh 2");
+    await click(t.review);
+    await click(t.saveInfo);
+    await main
+      .getByRole("heading", { name: "Skyline East", exact: true })
+      .waitFor();
+    await click(t.copyBlock);
+    await main.getByLabel(t.chooseBlock).selectOption({ index: 1 });
+    await main.getByLabel(t.list).fill("A\nB");
+    await click(t.review);
+    await click(t.accept);
+    await main.locator('details[data-level="BLOCK"]').nth(3).waitFor();
+    assert.equal(await main.locator('details[data-level="ZONE"]').count(), 3);
+    await click(t.batchAdd);
+    await click(t.floor);
+    await main.getByLabel(t.parentNode).selectOption({ label: "A" });
+    await main.getByLabel(t.startAt).fill("8");
+    await click(t.generate);
+    await click(t.review);
+    await click(t.accept);
+    await main
+      .locator('details[data-level="FLOOR"]')
+      .nth(13)
+      .waitFor({ state: "attached" });
+    await click(t.board);
+    await capture("projects-board", "ru", "light", 390);
+    await director.setViewportSize({ width: 1440, height: 960 });
+    await capture("projects-board", "ru", "light", 1440);
+    await main.locator("[data-floor]").first().click();
+    assert.equal(
+      await main.locator('details[data-level="FLOOR"][open]').count(),
+      1,
+    );
+    await click(t.history);
+    assert.equal(await main.locator("ol li").count(), 9);
+    await main.getByText(t.copied, { exact: true }).waitFor();
+    console.log(
+      "Project edits, reasons, history filters, batch, copies and floor navigation PASS",
+    );
     console.log(
       "Project history, negative floors, stable zone and bulk numbering PASS",
     );
