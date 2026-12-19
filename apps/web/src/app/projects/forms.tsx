@@ -263,7 +263,7 @@ export function Detail({
               : a.label.localeCompare(b.label, undefined, { numeric: true }),
           )
           .map((n) => (
-            <details key={n.id}>
+            <details data-level={n.level} key={n.id}>
               <summary>
                 {names[n.level]} · {n.label}
               </summary>

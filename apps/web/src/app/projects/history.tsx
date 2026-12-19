@@ -104,7 +104,9 @@ export function History({
               )}
               {e.kind === "ASSIGN_FOREMAN" ? (
                 <p>
-                  {e.prior ?? director} → {e.next}
+                  {e.prior ?? director}
+                  {e.prior === e.next ? " (" + e.priorId + ")" : ""} → {e.next}
+                  {e.prior === e.next ? " (" + e.nextId + ")" : ""}
                 </p>
               ) : (
                 (e.kind === "CREATE" || e.kind === "ACTIVATE") && (

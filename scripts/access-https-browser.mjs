@@ -578,13 +578,14 @@ export async function testAccessBrowser(browser, origin, password) {
     await main.getByText("QA Reserve", { exact: true }).waitFor();
     assert.equal(await main.locator("summary").count(), 9);
     await main.locator("summary").first().click();
-    const floors = main.locator("details details summary");
+    const floors = main.locator('details[data-level="FLOOR"] > summary');
     assert.deepEqual(
       (await floors.allTextContents()).slice(0, 3).map((text) => text.trim()),
       [t.floor + " · -1", t.floor + " · 1", t.floor + " · 2"],
     );
     await click(t.bulk);
     await main.getByLabel(t.first, { exact: true }).fill("-2");
+    await capture("projects-renumber", "ru", "light", 1440);
     await click(t.apply);
     await main.getByText(t.saved, { exact: true }).waitFor();
     await main.locator("summary").first().click();
