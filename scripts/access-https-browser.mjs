@@ -571,6 +571,7 @@ export async function testAccessBrowser(browser, origin, password) {
       .filter({ hasText: "East" })
       .waitFor({ state: "attached" });
     await director.reload();
+    await director.addScriptTag({ path: axePath });
     await main
       .getByLabel(t.search, { exact: true })
       .fill("Skyline ru light 1440");
