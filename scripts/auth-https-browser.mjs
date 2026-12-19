@@ -95,7 +95,8 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
       const auth = (admin ? adminRoutes : authRoutes).get(path);
       const web =
         path === (admin ? "/admin" : "/login") ||
-        (!admin && path === "/access") ||
+        (!admin &&
+          ["/access", "/access?view=history", "/projects"].includes(path)) ||
         path === "/health" ||
         path.startsWith("/_next/static/");
       // Next's existing language preference action; same-origin page POST only.

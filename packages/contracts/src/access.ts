@@ -224,10 +224,17 @@ const existing = {
   projectId: z.uuid(),
   expectedVersion: z.number().int().positive(),
 };
+export const initialCellLimit = 5000;
 export const projectCommand = z.discriminatedUnion("kind", [
   z.strictObject({
     ...base,
     kind: z.literal("CREATE"),
+    layout: z
+      .strictObject({
+        blocks: z.number().int().positive(),
+        floors: z.number().int().positive(),
+      })
+      .optional(),
     name: z.string().trim().min(1),
     address: z.string().nullable(),
     foremanId: z.uuid().nullable(),
@@ -277,6 +284,9 @@ export const projectPage = z.strictObject({
       name: z.string(),
       address: z.string().nullable(),
       status: z.enum(["DRAFT", "ACTIVE"]),
+      blocks: z.number().int().nonnegative(),
+      floors: z.number().int().nonnegative(),
+      zones: z.number().int().nonnegative(),
       version: z.number().int().positive(),
       foremanId: z.uuid().nullable(),
     }),

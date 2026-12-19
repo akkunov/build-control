@@ -20,6 +20,7 @@ import {
 } from "./project.js";
 
 import {
+  initialCellLimit,
   projectCommand,
   projectPage,
   projectQuery,
@@ -55,6 +56,12 @@ export async function writeProject(
   if (!parsed.success) throw new CommandError(422, "INVALID_REQUEST");
   const data = parsed.data;
   const { tenantId, commandKey, kind } = data;
+  if (
+    data.kind === "CREATE" &&
+    data.layout &&
+    data.layout.blocks * data.layout.floors > initialCellLimit
+  )
+    throw new CommandError(422, "INVALID_REQUEST");
   const projectId = data.kind === "CREATE" ? randomUUID() : data.projectId;
   let actor: Member | undefined;
   return executeCommand(db, {
@@ -92,6 +99,15 @@ export async function writeProject(
           );
           await tx.$executeRaw`INSERT INTO project(tenant_id,id,name,address,status,version)
  VALUES(${tenantId}::uuid,${projectId}::uuid,${project.name},${project.address},${project.status},${project.version}::integer)`;
+          if (data.layout) {
+            const { blocks, floors } = data.layout;
+            await tx.$executeRaw`WITH generated AS (
+            INSERT INTO project_block(tenant_id,project_id,id,label)
+            SELECT ${tenantId}::uuid,${projectId}::uuid,gen_random_uuid(),i::text FROM generate_series(1,${blocks}::integer) AS b(i)
+            RETURNING tenant_id,project_id,id)
+            INSERT INTO project_floor(tenant_id,project_id,id,block_id,label)
+            SELECT tenant_id,project_id,gen_random_uuid(),id,j::text FROM generated CROSS JOIN generate_series(1,${floors}::integer) AS f(j)`;
+          }
         } else {
           const [current] = await tx.$queryRaw<
             Project[]
@@ -167,7 +183,11 @@ export async function readProjects(
     async (tx) => {
       const viewer = await projectViewer(tx, identity, tenantId);
       const rows = await tx.$queryRaw<z.infer<typeof projectPage>["projects"]>`
- SELECT p.id,p.name,p.address,p.status,p.version,f.membership_id AS "foremanId"
+ SELECT p.id,p.name,p.address,p.status,p.version,
+ (SELECT count(*)::int FROM project_block b WHERE b.tenant_id=p.tenant_id AND b.project_id=p.id) AS blocks,
+ (SELECT count(*)::int FROM project_floor b WHERE b.tenant_id=p.tenant_id AND b.project_id=p.id) AS floors,
+ (SELECT count(*)::int FROM project_zone b WHERE b.tenant_id=p.tenant_id AND b.project_id=p.id) AS zones,
+ f.membership_id AS "foremanId"
  FROM project p LEFT JOIN project_foreman f ON f.tenant_id=p.tenant_id AND f.project_id=p.id
  WHERE p.tenant_id=${tenantId}::uuid
  AND (${projectId ?? null}::uuid IS NULL OR p.id=${projectId ?? null}::uuid)
