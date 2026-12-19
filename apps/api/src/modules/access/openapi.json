@@ -829,6 +829,7 @@
           "IDENTITY_BUSY",
           "KEY_CONFLICT",
           "VERSION_CONFLICT",
+          "NODE_IN_USE",
           "INVALID_REQUEST",
           "INVALID_QUANTITY",
           "UNAVAILABLE"

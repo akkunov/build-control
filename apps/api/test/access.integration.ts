@@ -1,4 +1,4 @@
-import { writeProject } from "../src/modules/projects/service.js";
+import { readProjects, writeProject } from "../src/modules/projects/service.js";
 import { samplePdf } from "./attachment-fixture.js";
 import { createHash } from "node:crypto";
 import {
@@ -710,6 +710,67 @@ export async function exerciseAccess(
       auth.$executeRaw`DELETE FROM project_event WHERE project_id=${projectId}::uuid`,
       /permission denied/,
     );
+
+    const edit = (expectedVersion: number, level: string, fields: object) => ({
+      tenantId,
+      projectId,
+      commandKey: randomUUID(),
+      expectedVersion,
+      level,
+      ...fields,
+    });
+    const block = edit(5, "BLOCK", {
+      kind: "ADD_NODE",
+      parentId: null,
+      label: "A",
+    });
+    await assert.rejects(writeProject(auth, eng, block), { status: 403 });
+    const b = await write(block);
+    assert.deepEqual(await write(block), b);
+    await assert.rejects(
+      write(
+        edit(6, "FLOOR", {
+          kind: "ADD_NODE",
+          parentId: randomUUID(),
+          label: "1",
+        }),
+      ),
+      { status: 404 },
+    );
+    const f = await write(
+      edit(6, "FLOOR", { kind: "ADD_NODE", parentId: b.nodeId, label: "1" }),
+    );
+    const z = await write(
+      edit(7, "ZONE", { kind: "ADD_NODE", parentId: f.nodeId, label: "West" }),
+    );
+    await write(
+      edit(8, "ZONE", { kind: "RENAME_NODE", nodeId: z.nodeId, label: "East" }),
+    );
+    const snapshot = () => readProjects(auth, eng, { tenantId, projectId });
+    const before = await snapshot();
+    assert.equal(before.nodes?.find((n) => n.id === z.nodeId)?.label, "East");
+    await owner.$executeRaw`CREATE TABLE qa_zone_use(tenant_id uuid,project_id uuid,zone_id uuid,FOREIGN KEY(tenant_id,project_id,zone_id) REFERENCES project_zone(tenant_id,project_id,id) ON DELETE RESTRICT)`;
+    const remove = (v: number, level: string, nodeId: string | undefined) =>
+      edit(v, level, { kind: "REMOVE_NODE", nodeId });
+    try {
+      await owner.$executeRaw`INSERT INTO qa_zone_use VALUES(${tenantId}::uuid,${projectId}::uuid,${z.nodeId}::uuid)`;
+      for (const attempt of [
+        remove(9, "BLOCK", b.nodeId),
+        remove(9, "FLOOR", f.nodeId),
+        remove(9, "ZONE", z.nodeId),
+      ])
+        await assert.rejects(write(attempt), {
+          status: 409,
+          code: "NODE_IN_USE",
+        });
+      assert.deepEqual(await snapshot(), before);
+    } finally {
+      await owner.$executeRaw`DROP TABLE qa_zone_use`;
+    }
+    await write(remove(9, "ZONE", z.nodeId));
+    await write(remove(10, "FLOOR", f.nodeId));
+    await write(remove(11, "BLOCK", b.nodeId));
+    assert.deepEqual((await snapshot()).nodes, []);
   }
   await assert.rejects(auth.accessEvent.deleteMany({ where: { tenantId } }));
 }

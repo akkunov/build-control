@@ -19,31 +19,14 @@ import {
   type Member,
 } from "./project.js";
 
-const base = { tenantId: z.uuid(), commandKey: z.uuid() };
-const existing = {
-  ...base,
-  projectId: z.uuid(),
-  expectedVersion: z.number().int().positive(),
-};
-export const projectCommand = z.discriminatedUnion("kind", [
-  z.strictObject({
-    ...base,
-    kind: z.literal("CREATE"),
-    name: z.string().trim().min(1),
-    address: z.string().nullable(),
-    foremanId: z.uuid().nullable(),
-  }),
-  z.strictObject({ ...existing, kind: z.literal("ACTIVATE") }),
-  z.strictObject({
-    ...existing,
-    kind: z.literal("ASSIGN_FOREMAN"),
-    foremanId: z.uuid(),
-  }),
-]);
-export const receipt = z.strictObject({
-  projectId: z.uuid(),
-  version: z.number().int().positive(),
-});
+import {
+  projectCommand,
+  projectPage,
+  projectQuery,
+  projectReceipt as receipt,
+} from "@build-control/contracts/access";
+export { projectCommand, projectPage, projectQuery, receipt };
+import { editNode, listNodes } from "./nodes.js";
 async function engineer(
   tx: Prisma.TransactionClient,
   tenantId: string,
@@ -88,7 +71,7 @@ export async function writeProject(
         tx,
         identity,
         tenantId,
-        data.kind === "ACTIVATE" ? null : data.foremanId,
+        "foremanId" in data ? data.foremanId : null,
       );
       return "DIR";
     },
@@ -96,6 +79,7 @@ export async function writeProject(
       if (!actor) throw new CommandError(403, "FORBIDDEN");
       let previous: string | null = null;
       let project: Project;
+      let node: Awaited<ReturnType<typeof editNode>> | undefined;
       try {
         if (data.kind === "CREATE") {
           const target = data.foremanId
@@ -117,24 +101,29 @@ export async function writeProject(
           if (!current) throw new CommandError(404, "TARGET_UNAVAILABLE");
           checkVersion(current.version, data.expectedVersion);
           previous = current.foremanId;
-          const change =
-            data.kind === "ACTIVATE"
-              ? {
-                  kind: data.kind,
-                  currentForeman: previous
-                    ? await engineer(tx, tenantId, previous)
-                    : null,
-                }
-              : {
-                  kind: data.kind,
-                  next: await engineer(tx, tenantId, data.foremanId),
-                };
-          project = changeProject(
-            current,
-            actor,
-            data.expectedVersion,
-            change,
-          ).project;
+          if ("level" in data) {
+            node = await editNode(tx, data);
+            project = { ...current, version: current.version + 1 };
+          } else {
+            const change =
+              data.kind === "ACTIVATE"
+                ? {
+                    kind: data.kind,
+                    currentForeman: previous
+                      ? await engineer(tx, tenantId, previous)
+                      : null,
+                  }
+                : {
+                    kind: data.kind,
+                    next: await engineer(tx, tenantId, data.foremanId),
+                  };
+            project = changeProject(
+              current,
+              actor,
+              data.expectedVersion,
+              change,
+            ).project;
+          }
           await tx.$executeRaw`UPDATE project SET version=${project.version}::integer,status=${project.status} WHERE tenant_id=${tenantId}::uuid AND id=${projectId}::uuid`;
         }
       } catch (error) {
@@ -142,37 +131,28 @@ export async function writeProject(
           throw new CommandError(422, "INVALID_REQUEST");
         throw error;
       }
-      if (project.foremanId && kind !== "ACTIVATE") {
+      if (
+        project.foremanId &&
+        (kind === "CREATE" || kind === "ASSIGN_FOREMAN")
+      ) {
         await tx.$executeRaw`INSERT INTO project_foreman(tenant_id,project_id,membership_id)
  VALUES(${tenantId}::uuid,${projectId}::uuid,${project.foremanId}::uuid)
  ON CONFLICT(tenant_id,project_id) DO UPDATE SET membership_id=EXCLUDED.membership_id,generation=EXCLUDED.generation`;
       }
       const factId = randomUUID();
-      await tx.$executeRaw`INSERT INTO project_event(id,tenant_id,project_id,actor_id,version,kind,prior_foreman,next_foreman)
- VALUES(${factId}::uuid,${tenantId}::uuid,${projectId}::uuid,${identity.actorId}::uuid,${project.version}::integer,${kind},${previous}::uuid,${project.foremanId}::uuid)`;
-      return { factId, result: { projectId, version: project.version } };
+      await tx.$executeRaw`INSERT INTO project_event(id,tenant_id,project_id,actor_id,version,kind,prior_foreman,next_foreman,node_change)
+ VALUES(${factId}::uuid,${tenantId}::uuid,${projectId}::uuid,${identity.actorId}::uuid,${project.version}::integer,${kind},${previous}::uuid,${project.foremanId}::uuid,${node ? JSON.stringify(node) : null}::jsonb)`;
+      return {
+        factId,
+        result: {
+          projectId,
+          ...(node ? { nodeId: node.id } : {}),
+          version: project.version,
+        },
+      };
     },
   });
 }
-
-export const projectQuery = z.strictObject({
-  tenantId: z.uuid(),
-  projectId: z.uuid().optional(),
-  after: z.uuid().optional(),
-});
-export const projectPage = z.strictObject({
-  projects: z.array(
-    z.strictObject({
-      id: z.uuid(),
-      name: z.string(),
-      address: z.string().nullable(),
-      status: z.enum(["DRAFT", "ACTIVE"]),
-      version: z.number().int().positive(),
-      foremanId: z.uuid().nullable(),
-    }),
-  ),
-  next: z.uuid().nullable(),
-});
 
 export async function readProjects(
   db: PrismaClient,
@@ -199,6 +179,9 @@ export async function readProjects(
       if (projectId && !rows.length)
         throw new CommandError(404, "TARGET_UNAVAILABLE");
       return projectPage.parse({
+        ...(projectId
+          ? { nodes: await listNodes(tx, tenantId, projectId) }
+          : {}),
         projects: rows.slice(0, 50),
         next: rows.length > 50 ? rows[49]!.id : null,
       });

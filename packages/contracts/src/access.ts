@@ -156,6 +156,7 @@ export const commandFailure = z.strictObject({
     "IDENTITY_BUSY",
     "KEY_CONFLICT",
     "VERSION_CONFLICT",
+    "NODE_IN_USE",
     "INVALID_REQUEST",
     "INVALID_QUANTITY",
     "UNAVAILABLE",
@@ -209,3 +210,76 @@ export const matrix = {
   (typeof actions)[number],
   readonly [string, string, string, string]
 >;
+
+const level = z.enum(["BLOCK", "FLOOR", "ZONE"]);
+export const projectNode = z.strictObject({
+  level,
+  id: z.uuid(),
+  label: z.string(),
+  parentId: z.uuid().nullable(),
+});
+const base = { tenantId: z.uuid(), commandKey: z.uuid() };
+const existing = {
+  ...base,
+  projectId: z.uuid(),
+  expectedVersion: z.number().int().positive(),
+};
+export const projectCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...base,
+    kind: z.literal("CREATE"),
+    name: z.string().trim().min(1),
+    address: z.string().nullable(),
+    foremanId: z.uuid().nullable(),
+  }),
+  z.strictObject({ ...existing, kind: z.literal("ACTIVATE") }),
+  z.strictObject({
+    ...existing,
+    kind: z.literal("ASSIGN_FOREMAN"),
+    foremanId: z.uuid(),
+  }),
+  z.strictObject({
+    ...existing,
+    kind: z.literal("ADD_NODE"),
+    level,
+    parentId: z.uuid().nullable(),
+    label: z.string().trim().min(1),
+  }),
+  z.strictObject({
+    ...existing,
+    kind: z.literal("RENAME_NODE"),
+    level,
+    nodeId: z.uuid(),
+    label: z.string().trim().min(1),
+  }),
+  z.strictObject({
+    ...existing,
+    kind: z.literal("REMOVE_NODE"),
+    level,
+    nodeId: z.uuid(),
+  }),
+]);
+export const projectReceipt = z.strictObject({
+  projectId: z.uuid(),
+  nodeId: z.uuid().optional(),
+  version: z.number().int().positive(),
+});
+export const projectQuery = z.strictObject({
+  tenantId: z.uuid(),
+  projectId: z.uuid().optional(),
+  after: z.uuid().optional(),
+});
+export const projectPage = z.strictObject({
+  nodes: z.array(projectNode).optional(),
+  projects: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      name: z.string(),
+      address: z.string().nullable(),
+      status: z.enum(["DRAFT", "ACTIVE"]),
+      version: z.number().int().positive(),
+      foremanId: z.uuid().nullable(),
+    }),
+  ),
+  next: z.uuid().nullable(),
+});
