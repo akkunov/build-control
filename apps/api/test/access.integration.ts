@@ -936,6 +936,43 @@ export async function exerciseAccess(
       address: "Office 2",
       reason: "Relocation",
     });
+    const unit = randomUUID();
+    const work = randomUUID();
+    const line = randomUUID();
+    const zoneId = updated.nodes?.find((n) => n.level === "ZONE")?.id;
+    assert.ok(zoneId);
+    const pid = basement.projectId;
+    await auth.$executeRaw`INSERT INTO catalog_measurement_unit VALUES (${tenantId}::uuid,${unit}::uuid,'m2',2)`;
+    const insertWork = (org: string) =>
+      auth.$executeRaw`INSERT INTO project_work_type VALUES (${org}::uuid,${work}::uuid,'QA',${unit}::uuid)`;
+    await assert.rejects(insertWork(foreign), { meta: { code: "23503" } });
+    await insertWork(tenantId);
+    const insertLine = (project: string) =>
+      auth.$executeRaw`INSERT INTO project_plan_line VALUES (${tenantId}::uuid,${project}::uuid,${line}::uuid,${zoneId}::uuid,${work}::uuid,${unit}::uuid,2)`;
+    await assert.rejects(insertLine(projectId), { meta: { code: "23503" } });
+    await insertLine(pid);
+    const publish = (version: number, qty: string) => auth.$executeRaw`
+      INSERT INTO project_plan_revision
+        (tenant_id,project_id,line_id,revision,unit_scale,quantity,deadline,approved_by)
+      VALUES (${tenantId}::uuid,${pid}::uuid,${line}::uuid,${version}::integer,2,
+        ${qty}::numeric,DATE '2027-03-01',${director.actorId}::uuid)`;
+    for (const qty of ["-1", "0.001", "NaN", "Infinity"])
+      await assert.rejects(publish(1, qty), { meta: { code: "23514" } });
+    await publish(1, "9007199254740993.01");
+    await assert.rejects(publish(3, "10"), { meta: { code: "23503" } });
+    const race = await Promise.allSettled([
+      publish(2, "9007199254740993.02"),
+      publish(2, "9007199254740993.03"),
+    ]);
+    assert.equal(race.filter((r) => r.status === "fulfilled").length, 1);
+    await assert.rejects(
+      auth.$executeRaw`DELETE FROM project_plan_revision WHERE line_id=${line}::uuid`,
+      { meta: { code: "42501" } },
+    );
+    assert.deepEqual(
+      await auth.$queryRaw`SELECT quantity::text AS qty FROM project_plan_revision WHERE line_id=${line}::uuid AND revision=1`,
+      [{ qty: "9007199254740993.01" }],
+    );
     const changesB = await readB();
     assert.equal(changesB.projects[0]?.name, "Updated");
     assert.equal(changesB.projects[0]?.zones, 5);
