@@ -492,12 +492,28 @@ export const planReceipt = z.strictObject({
   version: z.number().int().positive(),
 });
 export const planQuery = z.strictObject({
+  workHistory: z.uuid().optional(),
   ...planScope,
   after: z.uuid().optional(),
   lineId: z.uuid().optional(),
   before: z.number().int().positive().max(2147483647).optional(),
 });
 export const planPage = z.strictObject({
+  events: z
+    .array(
+      z.strictObject({
+        version: z.number().int(),
+        actor: z.string(),
+        at: z.string(),
+        reason: z.string().nullable(),
+        label: z.string(),
+        labelKy: z.string().nullable(),
+        category: z.string().nullable(),
+        code: z.string().nullable(),
+        active: z.boolean(),
+      }),
+    )
+    .optional(),
   units: z.array(
     z.strictObject({
       id: z.uuid(),

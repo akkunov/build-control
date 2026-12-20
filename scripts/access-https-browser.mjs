@@ -687,6 +687,9 @@ export async function testAccessBrowser(browser, origin, password) {
     await click("Проверить");
     await click("Восстановить");
     await main.getByRole("button", { name: "Деактивировать" }).waitFor();
+    await click("История вида работ");
+    await main.getByRole("heading", { name: /Версия 3/ }).waitFor();
+    await click("Назад");
     await capture("projects-plans", "ru", "light", 1440);
     await director.setViewportSize({ width: 390, height: 900 });
     await capture("projects-plans", "ru", "light", 390);

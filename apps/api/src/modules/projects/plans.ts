@@ -166,7 +166,13 @@ export async function readPlan(
   const parsed = planQuery.safeParse(input);
   if (!parsed.success) return invalid();
   const { tenantId: t, projectId: p, after, lineId, before } = parsed.data;
-  if ((before && !lineId) || (lineId && after)) return invalid();
+  const workHistory = parsed.data.workHistory;
+  if (
+    (before && !lineId && !workHistory) ||
+    (lineId && after) ||
+    (workHistory && (lineId || after))
+  )
+    return invalid();
   return db.$transaction(
     async (tx) => {
       const viewer = await projectViewer(tx, identity, t);
@@ -176,6 +182,14 @@ export async function readPlan(
 WHERE p.tenant_id=${t}::uuid AND p.id=${p}::uuid AND (${viewer.director} OR f.membership_id=${viewer.membershipId}::uuid OR EXISTS(
 SELECT 1 FROM access_assignment a WHERE a.tenant_id=p.tenant_id AND a.kind='project' AND a.resource_id=p.id AND a.membership_id=${viewer.membershipId}::uuid AND a.active))`;
       if (!allowed) missing();
+      if (workHistory) {
+        if (!viewer.director) throw new CommandError(403, "FORBIDDEN");
+        const events =
+          await tx.$queryRaw`SELECT e.version,u.display_name AS actor,to_char(e.occurred_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI') AS at,e.reason,
+e.snapshot->>'label' AS label,e.snapshot->>'label_ky' AS "labelKy",e.snapshot->>'category' AS category,e.snapshot->>'code' AS code,(e.snapshot->>'active')::boolean AS active
+FROM project_work_event e JOIN iam_user u ON u.id=e.actor_id WHERE e.tenant_id=${t}::uuid AND e.work_id=${workHistory}::uuid AND (${before ?? null}::int IS NULL OR e.version<${before ?? null}::int) ORDER BY e.version DESC LIMIT 50`;
+        return planPage.parse({ units: [], works: [], lines: [], events });
+      }
       const units =
         await tx.$queryRaw`SELECT id,symbol,scale FROM catalog_measurement_unit WHERE tenant_id=${t}::uuid AND (${after ?? null}::uuid IS NULL OR id>${after ?? null}::uuid) ORDER BY id LIMIT 50`;
       const works =

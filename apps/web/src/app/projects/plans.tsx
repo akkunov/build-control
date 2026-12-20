@@ -5,6 +5,9 @@ import type { NodeRow } from "./projects";
 import s from "./projects.module.css";
 
 const ru = {
+  nameRu: "Название на русском",
+  nameKy: "Название на кыргызском",
+  audit: "История вида работ",
   code: "Код",
   category: "Категория",
   all: "Все",
@@ -47,6 +50,9 @@ const ru = {
   search: "Поиск по виду работ",
 };
 const ky: typeof ru = {
+  nameRu: "Орусча аталышы",
+  nameKy: "Кыргызча аталышы",
+  audit: "Иш түрүнүн тарыхы",
   code: "Код",
   category: "Категория",
   all: "Баары",
@@ -141,6 +147,7 @@ export function Plans({
   nodes: NodeRow[];
   l: typeof ru;
 }) {
+  const [events, display] = useState<Page["events"]>();
   const [page, set] = useState<Page>(),
     [issue, error] = useState(""),
     [busy, wait] = useState(false),
@@ -177,6 +184,7 @@ export function Plans({
     };
   }, [tenantId, projectId, epoch, l]);
   function close() {
+    display(undefined);
     edit(undefined);
     open(null);
     select(undefined);
@@ -188,6 +196,36 @@ export function Plans({
     close();
     set(undefined);
     reload((v) => v + 1);
+  }
+  async function audit(workHistory: string) {
+    const ac = new AbortController();
+    request.current = ac;
+    wait(true);
+    error("");
+    try {
+      const rows: NonNullable<Page["events"]> = [];
+      for (;;) {
+        const before = rows.at(-1)?.version;
+        const result = await access.queryPlans(
+          { tenantId, projectId, workHistory, ...(before ? { before } : {}) },
+          ac.signal,
+        );
+        if (!result.ok) {
+          close();
+          set(undefined);
+          error(l.denied);
+          return;
+        }
+        const chunk = result.data.events ?? [];
+        rows.push(...chunk);
+        if (chunk.length < 50) break;
+      }
+      display(rows);
+    } catch {
+      if (!ac.signal.aborted) error(l.error);
+    } finally {
+      wait(false);
+    }
   }
   async function run(input: Input | Line) {
     if (busy) return;
@@ -255,6 +293,34 @@ export function Plans({
     return [block?.label, floor?.label, zone?.label].join(" / ");
   };
   const unit = (id: string) => page.units.find((u) => u.id === id)?.symbol;
+  if (events)
+    return (
+      <section className={s.card}>
+        <h2>{l.audit}</h2>
+        <button onClick={close}>{l.back}</button>
+        {!events.length && <p>{l.none}</p>}
+        {events.map((e) => (
+          <article key={e.version} className={s.card}>
+            <h3>
+              {l.version} {e.version} · {e.active ? l.active : l.inactive}
+            </h3>
+            <p>
+              {[e.code, e.label, e.labelKy, e.category]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+            <small>
+              {e.at} · {e.actor}
+            </small>
+            {e.reason && (
+              <p>
+                {l.reason} · {e.reason}
+              </p>
+            )}
+          </article>
+        ))}
+      </section>
+    );
   const active = page.works.filter((w) => w.active);
   const matching = page.works.filter(
     (w) =>
@@ -357,6 +423,7 @@ export function Plans({
                   >
                     {w.active ? l.off : l.on}
                   </button>
+                  <button onClick={() => void audit(w.id)}>{l.audit}</button>
                 </div>
               </article>
             ))}
@@ -509,7 +576,7 @@ export function Plans({
                     />
                   </label>
                   <label>
-                    {l.work} RU
+                    {l.nameRu}
                     <input
                       name="work"
                       required
@@ -518,7 +585,7 @@ export function Plans({
                     />
                   </label>
                   <label>
-                    {l.work} KY
+                    {l.nameKy}
                     <input
                       name="labelKy"
                       required
