@@ -877,7 +877,9 @@ export async function testAccessBrowser(browser, origin, password) {
       response.url().includes("/auth/attachments/"),
     );
     await engBoard.getByRole("button", { name: "Прикрепить чертёж" }).click();
-    console.log("OPS-03 upload HTTP", (await uploaded).status());
+    const receipt = await (await uploaded).json();
+    console.log("OPS-03 drawing available", receipt.state === "available");
+    assert.equal(receipt.state, "available");
     await engBoard.getByRole("button", { name: "Чертёж 1" }).waitFor();
     const crewPage = leader.pages()[0];
     assert.equal((await crewPage.goto(origin + "/brigades"))?.status(), 200);
