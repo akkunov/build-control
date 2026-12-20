@@ -547,3 +547,44 @@ export const planPage = z.strictObject({
     }),
   ),
 });
+
+const brigadeKey = { tenantId: z.uuid(), commandKey: z.uuid() };
+const actionKey = {
+  ...brigadeKey,
+  projectId: z.uuid(),
+  assignmentId: z.uuid(),
+  brigadeId: z.uuid(),
+  expectedVersion: z.number().int().positive(),
+};
+export const brigadeCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...brigadeKey,
+    kind: z.literal("CREATE_BRIGADE"),
+    leaderId: z.uuid(),
+    label: z.string().trim().min(1).max(120),
+  }),
+  z.strictObject({
+    ...brigadeKey,
+    kind: z.literal("ASSIGN"),
+    projectId: z.uuid(),
+    lineId: z.uuid(),
+    brigadeId: z.uuid(),
+    revision: z.number().int().positive(),
+    segment: z.string().trim().normalize().min(1).max(180),
+    description: z.string().trim().min(1).max(2000),
+    quantity: terms.quantity,
+    deadline: terms.deadline,
+  }),
+  z.strictObject({ ...actionKey, kind: z.literal("ACK") }),
+  z.strictObject({ ...actionKey, kind: z.literal("START") }),
+  z.strictObject({
+    ...actionKey,
+    kind: z.literal("OBSTACLE"),
+    reason: z.string().trim().min(1).max(1000),
+  }),
+]);
+export const brigadeReceipt = z.strictObject({
+  id: z.uuid(),
+  version: z.number().int().positive(),
+  state: z.enum(["CREATED", "ASSIGNED", "ACKNOWLEDGED", "IN_PROGRESS"]),
+});

@@ -121,7 +121,7 @@ WHERE z.tenant_id=${t}::uuid AND z.project_id=${p}::uuid AND z.id=${data.zoneId}
         } else {
           const [line] = await tx.$queryRaw<
             (ApprovedLine & { accepted: string | null })[]
-          >`SELECT l.tenant_id AS "tenantId", l.project_id AS "projectId",l.id AS "lineId",l.zone_id AS "zoneId",l.work_type_id AS "workTypeId",l.unit_id AS "unitId",l.unit_scale AS scale,r.revision,r.quantity::text AS quantity,a.accepted::text AS accepted
+          >`SELECT l.tenant_id AS "tenantId", l.project_id AS "projectId",l.id AS "lineId",l.zone_id AS "zoneId",l.work_type_id AS "workTypeId",l.unit_id AS "unitId",l.unit_scale AS scale,r.revision,r.quantity::text AS quantity,(a.accepted+(SELECT coalesce(sum(x.quantity-x.accepted),0) FROM project_assignment x WHERE x.tenant_id=l.tenant_id AND x.project_id=l.project_id AND x.line_id=l.id))::text AS accepted
 FROM project_plan_line l JOIN project_plan_revision r ON (r.tenant_id,r.project_id,r.line_id)=(l.tenant_id,l.project_id,l.id)
 LEFT JOIN project_plan_acceptance a ON (a.tenant_id,a.project_id,a.line_id)=(l.tenant_id,l.project_id,l.id)
 WHERE l.tenant_id=${t}::uuid AND l.project_id=${p}::uuid AND l.id=${id}::uuid ORDER BY r.revision DESC LIMIT 1`;

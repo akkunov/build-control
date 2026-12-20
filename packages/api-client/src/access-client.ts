@@ -134,5 +134,23 @@ export function accessClient(
         };
       return { ok: true as const, data: schemas.planReceipt.parse(value) };
     },
+    async writeBrigade(
+      body: z.input<typeof schemas.brigadeCommand>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/brigades/command",
+        signal,
+        schemas.brigadeCommand.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.brigadeReceipt.parse(value) };
+    },
   };
 }

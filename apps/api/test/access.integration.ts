@@ -1,3 +1,4 @@
+import { writeBrigade } from "../src/modules/projects/brigades.js";
 import { readPlan, writePlan } from "../src/modules/projects/plans.js";
 import { readProjects, writeProject } from "../src/modules/projects/service.js";
 import { samplePdf } from "./attachment-fixture.js";
@@ -1134,6 +1135,143 @@ export async function exerciseAccess(
     await assert.rejects(
       readProjects(auth, eng, { tenantId, projectId, historyFilter: {} }),
       { status: 403 },
+    );
+    await write({
+      ...activate,
+      projectId: pid,
+      expectedVersion: 6,
+      commandKey: randomUUID(),
+    });
+    const newCrew = {
+      tenantId,
+      kind: "CREATE_BRIGADE",
+      label: "QA crew",
+      leaderId: brg.membershipId,
+      commandKey: randomUUID(),
+    };
+    await assert.rejects(writeBrigade(auth, eng, newCrew), { status: 403 });
+    const team = await writeBrigade(auth, director, newCrew);
+    assert.deepEqual(await writeBrigade(auth, director, newCrew), team);
+    const plan100 = await writePlan(auth, director, {
+      ...approval,
+      quantity: "100",
+      commandKey: randomUUID(),
+    });
+    const issue = {
+      ...scope,
+      kind: "ASSIGN",
+      lineId: plan100.id,
+      revision: 1,
+      brigadeId: team.id,
+      quantity: "60",
+      description: "QA segment",
+      segment: "West",
+      deadline: "2027-02-01",
+      commandKey: randomUUID(),
+    };
+    await assert.rejects(writeBrigade(auth, director, issue), { status: 404 });
+    const crewAccess = {
+      ...cmd,
+      role: "BRG" as const,
+      membershipId: brg.membershipId,
+      kind: "crew" as const,
+      resourceId: team.id,
+      policies: [],
+      commandKey: randomUUID(),
+    };
+    const accessVersion = await changeAssignment(auth, director, crewAccess);
+    await assert.rejects(writeBrigade(auth, eng, issue), { status: 403 });
+    await write({
+      ...assign,
+      projectId: pid,
+      foremanId: eng.membershipId,
+      expectedVersion: 7,
+      commandKey: randomUUID(),
+    });
+    const east = { ...issue, segment: "East", commandKey: randomUUID() };
+    const concurrentIssues = await Promise.allSettled([
+      writeBrigade(auth, eng, issue),
+      writeBrigade(auth, director, east),
+    ]);
+    assert.equal(
+      concurrentIssues.filter((x) => x.status === "fulfilled").length,
+      1,
+    );
+    const winner = concurrentIssues[0]?.status === "fulfilled" ? issue : east;
+    const issued = await writeBrigade(
+      auth,
+      winner === issue ? eng : director,
+      winner,
+    );
+    assert.equal(issued.state, "ASSIGNED");
+    await assert.rejects(
+      writeBrigade(auth, director, {
+        ...issue,
+        segment: "Another",
+        quantity: "40.01",
+        commandKey: randomUUID(),
+      }),
+      { status: 422 },
+    );
+    await assert.rejects(
+      writeBrigade(auth, director, {
+        ...winner,
+        segment: winner.segment.toUpperCase(),
+        quantity: "1",
+        commandKey: randomUUID(),
+      }),
+      { status: 422 },
+    );
+    await assert.rejects(
+      writePlan(auth, director, {
+        ...change,
+        lineId: plan100.id,
+        quantity: "59.99",
+        commandKey: randomUUID(),
+      }),
+      { status: 422 },
+    );
+    const ack = {
+      ...scope,
+      kind: "ACK",
+      brigadeId: team.id,
+      assignmentId: issued.id,
+      commandKey: randomUUID(),
+      expectedVersion: 1,
+    };
+    await assert.rejects(writeBrigade(auth, brg, { ...ack, kind: "START" }), {
+      status: 422,
+    });
+    assert.equal((await writeBrigade(auth, brg, ack)).state, "ACKNOWLEDGED");
+    const blocker = {
+      ...ack,
+      kind: "OBSTACLE",
+      reason: "QA",
+      expectedVersion: 2,
+      commandKey: randomUUID(),
+    };
+    assert.equal((await writeBrigade(auth, brg, blocker)).version, 3);
+    assert.equal(
+      (
+        await writeBrigade(auth, brg, {
+          ...ack,
+          kind: "START",
+          expectedVersion: 3,
+          commandKey: randomUUID(),
+        })
+      ).state,
+      "IN_PROGRESS",
+    );
+    await changeAssignment(auth, director, {
+      ...crewAccess,
+      active: false,
+      generation: accessVersion.generation,
+      expectedVersion: accessVersion.version,
+      commandKey: randomUUID(),
+    });
+    await assert.rejects(writeBrigade(auth, brg, ack), { status: 403 });
+    console.log(
+      "OPS-03: concurrent 60 + 60 / 100, capacity, lifecycle and revoked replay PASS",
     );
   }
   if (password) await actor("ENG", "-reserve");

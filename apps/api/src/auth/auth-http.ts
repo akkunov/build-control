@@ -1,3 +1,4 @@
+import { writeBrigade } from "../modules/projects/brigades.js";
 import { readPlan, writePlan } from "../modules/projects/plans.js";
 import { readProjects, writeProject } from "../modules/projects/service.js";
 import { randomUUID } from "node:crypto";
@@ -261,7 +262,8 @@ export function createAuthHttp(
         | "projects"
         | "projectCommand"
         | "plans"
-        | "planCommand",
+        | "planCommand"
+        | "brigadeCommand",
     ) {
       const correlationId = randomUUID();
       res.setHeader("X-Correlation-Id", correlationId);
@@ -281,6 +283,12 @@ export function createAuthHttp(
         };
         if (operation === "plans")
           return respond(res, 200, await readPlan(db, id, body));
+        if (operation === "brigadeCommand")
+          return respond(
+            res,
+            200,
+            await writeBrigade(db, id, body, correlationId),
+          );
         if (operation === "planCommand")
           return respond(
             res,
