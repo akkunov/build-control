@@ -12,6 +12,7 @@ export default async function ProjectsPage() {
     await accessLabels(language);
   return (
     <Projects
+      language={language}
       labels={await projectLabels(language)}
       nav={{ settings, projects, account, DIR, forbidden }}
       shell={{

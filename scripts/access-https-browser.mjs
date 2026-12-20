@@ -649,6 +649,33 @@ export async function testAccessBrowser(browser, origin, password) {
     await click(t.history);
     assert.equal(await main.locator("ol li").count(), 9);
     await main.locator("ol").getByText(t.copied, { exact: true }).waitFor();
+    await click("План работ");
+    await click("Единица измерения");
+    await main.locator('input[name="symbol"]').fill("м²");
+    await main.locator('input[name="scale"]').fill("2");
+    await click("Проверить");
+    await click("Добавить");
+    await click("Вид работ");
+    await main.locator('input[name="work"]').fill("QA Finish");
+    await click("Проверить");
+    await click("Добавить");
+    await click("Утвердить план");
+    await main.locator('input[name="qty"]').fill("100,01");
+    await main.locator('input[name="date"]').fill("2027-05-01");
+    await click("Проверить");
+    await click("Утвердить план");
+    await click("Изменить");
+    await main.locator('input[name="qty"]').fill("120");
+    await click("Проверить");
+    await click("Утвердить изменения");
+    await click("Версии");
+    await main.getByText(/100\.01 м²/).waitFor();
+    await main.getByText(/120 м²/).waitFor();
+    await click("Назад");
+    await capture("projects-plans", "ru", "light", 1440);
+    await director.setViewportSize({ width: 390, height: 900 });
+    await capture("projects-plans", "ru", "light", 390);
+    await director.setViewportSize({ width: 1440, height: 960 });
     console.log(
       "Project edits, reasons, history filters, batch, copies and floor navigation PASS",
     );
