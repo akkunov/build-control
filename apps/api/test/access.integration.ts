@@ -945,11 +945,11 @@ export async function exerciseAccess(
     await auth.$executeRaw`INSERT INTO catalog_measurement_unit VALUES (${tenantId}::uuid,${unit}::uuid,'m2',2)`;
     const insertWork = (org: string) =>
       auth.$executeRaw`INSERT INTO project_work_type VALUES (${org}::uuid,${work}::uuid,'QA',${unit}::uuid)`;
-    await assert.rejects(insertWork(foreign), { meta: { code: "23503" } });
+    await assert.rejects(insertWork(foreign), /Code: `23503`/);
     await insertWork(tenantId);
     const insertLine = (project: string) =>
       auth.$executeRaw`INSERT INTO project_plan_line VALUES (${tenantId}::uuid,${project}::uuid,${line}::uuid,${zoneId}::uuid,${work}::uuid,${unit}::uuid,2)`;
-    await assert.rejects(insertLine(projectId), { meta: { code: "23503" } });
+    await assert.rejects(insertLine(projectId), /Code: `23503`/);
     await insertLine(pid);
     const publish = (version: number, qty: string) => auth.$executeRaw`
       INSERT INTO project_plan_revision
@@ -957,9 +957,9 @@ export async function exerciseAccess(
       VALUES (${tenantId}::uuid,${pid}::uuid,${line}::uuid,${version}::integer,2,
         ${qty}::numeric,DATE '2027-03-01',${director.actorId}::uuid)`;
     for (const qty of ["-1", "0.001", "NaN", "Infinity"])
-      await assert.rejects(publish(1, qty), { meta: { code: "23514" } });
+      await assert.rejects(publish(1, qty), /Code: `23514`/);
     await publish(1, "9007199254740993.01");
-    await assert.rejects(publish(3, "10"), { meta: { code: "23503" } });
+    await assert.rejects(publish(3, "10"), /Code: `23503`/);
     const race = await Promise.allSettled([
       publish(2, "9007199254740993.02"),
       publish(2, "9007199254740993.03"),
@@ -967,7 +967,7 @@ export async function exerciseAccess(
     assert.equal(race.filter((r) => r.status === "fulfilled").length, 1);
     await assert.rejects(
       auth.$executeRaw`DELETE FROM project_plan_revision WHERE line_id=${line}::uuid`,
-      { meta: { code: "42501" } },
+      /Code: `42501`/,
     );
     assert.deepEqual(
       await auth.$queryRaw`SELECT quantity::text AS qty FROM project_plan_revision WHERE line_id=${line}::uuid AND revision=1`,

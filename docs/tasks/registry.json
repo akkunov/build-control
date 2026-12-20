@@ -199,7 +199,7 @@
       "ops": ["OPS-02"],
       "acceptance": ["AT-03", "AT-41"],
       "deliverable": "DIR-14 work types/units, plan revision, deadlines",
-      "gate": "Cannot reduce below accepted; no tariffs",
+      "gate": "Cannot reduce below accepted; no tariffs. См. docs/reviews/DEV-05.2.md",
       "status": "IN_PROGRESS"
     },
     {
