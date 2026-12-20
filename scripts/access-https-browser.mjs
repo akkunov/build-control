@@ -873,7 +873,11 @@ export async function testAccessBrowser(browser, origin, password) {
       mimeType: "image/png",
       buffer: drawing,
     });
+    const uploaded = engBoard.waitForResponse((response) =>
+      response.url().includes("/auth/attachments/"),
+    );
     await engBoard.getByRole("button", { name: "Прикрепить чертёж" }).click();
+    console.log("OPS-03 upload HTTP", (await uploaded).status());
     await engBoard.getByRole("button", { name: "Чертёж 1" }).waitFor();
     const crewPage = leader.pages()[0];
     assert.equal((await crewPage.goto(origin + "/brigades"))?.status(), 200);
