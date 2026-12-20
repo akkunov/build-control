@@ -1231,6 +1231,43 @@ export async function exerciseAccess(
       }),
       { status: 422 },
     );
+    const remainder = {
+      ...issue,
+      segment: "Last section",
+      quantity: "40",
+      commandKey: randomUUID(),
+    };
+    await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_reject_brigade CHECK(false) NOT VALID`;
+    try {
+      await assert.rejects(writeBrigade(auth, eng, remainder), /Code: `23514`/);
+    } finally {
+      await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_reject_brigade`;
+    }
+    assert.deepEqual(
+      await owner.$queryRaw`SELECT id FROM project_assignment WHERE line_id=${plan100.id}::uuid`,
+      [{ id: issued.id }],
+    );
+    const concurrentRevision = await Promise.allSettled([
+      writeBrigade(auth, eng, remainder),
+      writePlan(auth, director, {
+        ...change,
+        lineId: plan100.id,
+        quantity: "80",
+        commandKey: randomUUID(),
+      }),
+    ]);
+    assert.equal(
+      concurrentRevision.filter((r) => r.status === "fulfilled").length,
+      1,
+    );
+    const revisionWon = concurrentRevision[1]?.status === "fulfilled";
+    if (revisionWon)
+      await assert.rejects(writeBrigade(auth, eng, remainder), { status: 409 });
+    else
+      assert.equal(
+        (await writeBrigade(auth, eng, remainder)).state,
+        "ASSIGNED",
+      );
     const ack = {
       ...scope,
       kind: "ACK",

@@ -209,7 +209,7 @@
       "ops": ["OPS-03"],
       "acceptance": ["AT-03", "AT-30"],
       "deliverable": "DIR-07/08, ENG work registry, BRG ack/start",
-      "gate": "Concurrent plan allocation, remaining reassignment only",
+      "gate": "Concurrent plan allocation, remaining reassignment only. 942584d: PostgreSQL проверил 60 + 60 при плане 100. Передача остатка пока только в модели.",
       "status": "IN_PROGRESS"
     },
     {
