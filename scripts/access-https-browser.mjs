@@ -272,6 +272,19 @@ export async function testAccessBrowser(browser, origin, password) {
       main.getByRole("button", { name, exact: true }).click();
     async function capture(screen, lang, theme, width) {
       console.log("Checking", screen, lang, theme, width);
+      if (screen.startsWith("DIR-07") || screen.startsWith("DIR-08")) {
+        assert.equal(await main.getAttribute("id"), "shell-content");
+        assert.equal(
+          await director
+            .locator('nav a[href="/brigades"][aria-current="page"]:visible')
+            .count(),
+          1,
+        );
+        const last = main.locator("button:visible").last();
+        await last.focus();
+        await last.scrollIntoViewIfNeeded();
+        await last.click({ trial: true });
+      }
       await main.evaluate((el) => {
         let current = el;
         while (current) {

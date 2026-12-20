@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { access, readSession } from "../login/auth-request";
 import { attachmentClient } from "@build-control/api-client/attachments";
 import { brigadeCommand } from "@build-control/contracts/access";
+import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import s from "../projects/projects.module.css";
 
 const ru = {
@@ -187,7 +188,15 @@ async function load(scope: Scope, signal: AbortSignal) {
     after = end;
   }
 }
-export function Brigades({ language }: { language: "ru" | "ky" }) {
+export function Brigades({
+  language,
+  shell,
+  nav,
+}: {
+  language: "ru" | "ky";
+  shell: ShellLabels;
+  nav: { projects: string; settings: string; account: string; DIR: string };
+}) {
   const l = language === "ru" ? ru : ky;
   const [options, setOptions] = useState<Option[]>(),
     [index, choose] = useState(0),
@@ -205,52 +214,81 @@ export function Brigades({ language }: { language: "ru" | "ky" }) {
     return () => ac.abort();
   }, [epoch, l]);
   const option = options?.[index];
+  const director =
+    option &&
+    options?.some(
+      (o) =>
+        o.scope.tenantId === option.scope.tenantId &&
+        !o.scope.projectId &&
+        !o.scope.brigadeId,
+    );
+  const teams = {
+    key: "teams" as const,
+    label: language === "ru" ? "Бригады" : "Бригадалар",
+    href: "/brigades",
+  };
+  const account = {
+    key: "profile" as const,
+    label: nav.account,
+    href: "/login",
+  };
   return (
-    <main
-      className={s.page}
-      style={{ maxWidth: 1100, margin: "auto", padding: 16 }}
+    <ApplicationShell
+      labels={shell}
+      active="teams"
+      roleLabel={teams.label}
+      preferences={director ? nav.DIR : language.toUpperCase()}
+      entries={
+        director
+          ? [
+              { key: "projects", label: nav.projects, href: "/projects" },
+              teams,
+              account,
+              { key: "settings", label: nav.settings, href: "/access" },
+            ]
+          : [teams, account]
+      }
     >
-      <div className={s.heading}>
-        <h1>{l.title}</h1>
-        <a style={{ color: "var(--bc-action-link)" }} href="/login">
-          {l.back}
-        </a>
-      </div>
-      <button
-        onClick={() => {
-          choose(0);
-          fail(false);
-          setOptions(undefined);
-          refresh((v) => v + 1);
-        }}
-      >
-        {l.retry}
-      </button>
-      {failed ? (
-        <p role="alert">{l.fail}</p>
-      ) : !options ? (
-        <p>{l.loading}</p>
-      ) : !option ? (
-        <p>{l.noScope}</p>
-      ) : (
-        <>
-          <label>
-            {l.scope}
-            <select
-              value={index}
-              onChange={(e) => choose(Number(e.target.value))}
-            >
-              {options.map((o, i) => (
-                <option key={JSON.stringify(o.scope)} value={i}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Board key={index} scope={option.scope} l={l} />
-        </>
-      )}
-    </main>
+      <article className={s.page}>
+        <div className={s.heading}>
+          <h1>{l.title}</h1>
+          <button
+            onClick={() => {
+              choose(0);
+              fail(false);
+              setOptions(undefined);
+              refresh((v) => v + 1);
+            }}
+          >
+            {l.retry}
+          </button>
+        </div>
+        {failed ? (
+          <p role="alert">{l.fail}</p>
+        ) : !options ? (
+          <p>{l.loading}</p>
+        ) : !option ? (
+          <p>{l.noScope}</p>
+        ) : (
+          <>
+            <label>
+              {l.scope}
+              <select
+                value={index}
+                onChange={(e) => choose(Number(e.target.value))}
+              >
+                {options.map((o, i) => (
+                  <option key={JSON.stringify(o.scope)} value={i}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Board key={index} scope={option.scope} l={l} />
+          </>
+        )}
+      </article>
+    </ApplicationShell>
   );
 }
 function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
