@@ -1,0 +1,523 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+import { access, readSession } from "../login/auth-request";
+import { brigadeCommand } from "@build-control/contracts/access";
+import s from "../projects/projects.module.css";
+
+const ru = {
+  title: "Бригады и задания",
+  back: "Учётная запись",
+  loading: "Загрузка…",
+  empty: "Нет заданий",
+  noScope: "Нет доступных объектов или бригад",
+  retry: "Обновить",
+  fail: "Данные недоступны. Проверьте подключение и права доступа.",
+  invalid: "Проверьте объём, участок и срок",
+  conflict: "Данные изменились. Обновите список.",
+  scope: "Область работы",
+  registry: "Реестр бригад",
+  crew: "Бригада",
+  leader: "Бригадир",
+  create: "Создать бригаду",
+  grant: "Требуется доступ к бригаде",
+  ready: "Доступ открыт",
+  settings: "Настройки доступа",
+  assign: "Назначить работу",
+  line: "Работа и свободный объём",
+  segment: "Участок",
+  qty: "Объём",
+  deadline: "Срок",
+  description: "Техническое описание",
+  history: "История задания",
+  close: "Закрыть",
+  ack: "Подтвердить получение",
+  start: "Начать работу",
+  reason: "Препятствие",
+  report: "Сообщить о препятствии",
+  ASSIGNED: "Назначено",
+  ACKNOWLEDGED: "Получено",
+  IN_PROGRESS: "В работе",
+  tasks: "Задания",
+  saved: "Сохранено",
+  search: "Поиск заданий",
+  unknown: "Ответ не получен. Повторите команду без изменения данных.",
+};
+const ky: typeof ru = {
+  title: "Бригадалар жана тапшырмалар",
+  back: "Эсеп жазуусу",
+  loading: "Жүктөлүүдө…",
+  empty: "Тапшырмалар жок",
+  noScope: "Жеткиликтүү объект же бригада жок",
+  retry: "Жаңыртуу",
+  fail: "Маалымат жеткиликсиз. Байланышты жана укуктарды текшериңиз.",
+  invalid: "Көлөмдү, тилкени жана мөөнөттү текшериңиз",
+  conflict: "Маалымат өзгөрдү. Тизмени жаңыртыңыз.",
+  scope: "Иш чөйрөсү",
+  registry: "Бригадалардын тизмеси",
+  crew: "Бригада",
+  leader: "Бригадир",
+  create: "Бригада түзүү",
+  grant: "Бригадага кирүү укугу керек",
+  ready: "Кирүүгө уруксат берилген",
+  settings: "Укуктарды жөндөө",
+  assign: "Иш дайындоо",
+  line: "Иш жана бош көлөм",
+  segment: "Тилке",
+  qty: "Көлөм",
+  deadline: "Мөөнөт",
+  description: "Техникалык сүрөттөмө",
+  history: "Тапшырманын тарыхы",
+  close: "Жабуу",
+  ack: "Алганымды ырастоо",
+  start: "Ишти баштоо",
+  reason: "Тоскоолдук",
+  report: "Тоскоолдук жөнүндө билдирүү",
+  ASSIGNED: "Дайындалды",
+  ACKNOWLEDGED: "Алынды",
+  IN_PROGRESS: "Иш жүрүүдө",
+  tasks: "Тапшырмалар",
+  saved: "Сакталды",
+  search: "Тапшырмаларды издөө",
+  unknown: "Жооп келген жок. Маалыматты өзгөртпөй кайра жөнөтүңүз.",
+};
+type Page = Extract<
+  Awaited<ReturnType<typeof access.queryBrigades>>,
+  { ok: true }
+>["data"];
+type Command = Parameters<typeof access.writeBrigade>[0];
+type Scope = { tenantId: string; projectId?: string; brigadeId?: string };
+type Option = { scope: Scope; label: string };
+type Person = { id: string; label: string };
+async function scopes(signal: AbortSignal, l: typeof ru) {
+  const session = await readSession(signal);
+  if (session.kind !== "authenticated") throw Error();
+  const result: Option[] = [];
+  const seen = new Set<string>();
+  for (const { tenantId, role } of session.workScopes ?? []) {
+    if (role === "DIR")
+      result.push({
+        scope: { tenantId },
+        label: l.registry + " · " + tenantId.slice(0, 8),
+      });
+    const kind = role === "BRG" ? "crew" : "project";
+    if (seen.has(tenantId + kind)) continue;
+    seen.add(tenantId + kind);
+    let after: string | null = null;
+    do {
+      const r: Awaited<ReturnType<typeof access.scopes>> = await access.scopes(
+        { tenantId, kind, ...(after ? { after } : {}) },
+        signal,
+      );
+      if (!r.ok) throw Error();
+      for (const item of r.data.resources)
+        result.push({
+          scope:
+            kind === "crew"
+              ? { tenantId, brigadeId: item.id }
+              : { tenantId, projectId: item.id },
+          label: item.label,
+        });
+      after = r.data.next;
+    } while (after);
+  }
+  return result;
+}
+async function load(scope: Scope, signal: AbortSignal) {
+  const page: Page = { crews: [], tasks: [], lines: [], events: [] };
+  const leaders: Person[] = [];
+  if (!scope.projectId && !scope.brigadeId) {
+    let number: number | null = 0;
+    do {
+      const d: Awaited<ReturnType<typeof access.directory>> =
+        await access.directory(
+          { tenantId: scope.tenantId, page: number },
+          signal,
+        );
+      if (!d.ok) throw Error();
+      leaders.push(
+        ...d.data.members.filter((m) => m.active && m.role === "BRG"),
+      );
+      number = d.data.nextPage;
+    } while (number !== null);
+  }
+  let after: string | undefined;
+  for (;;) {
+    const r: Awaited<ReturnType<typeof access.queryBrigades>> =
+      await access.queryBrigades(
+        { ...scope, ...(after ? { after } : {}) },
+        signal,
+      );
+    if (!r.ok) throw Error();
+    const { crews, tasks, lines } = r.data;
+    const end = [crews, tasks, lines]
+      .flatMap((rows) => (rows.length === 50 ? [rows[49]!.id] : []))
+      .sort()[0];
+    const include = (x: { id: string }) => !end || x.id <= end;
+    page.crews.push(...crews.filter(include));
+    page.tasks.push(...tasks.filter(include));
+    page.lines.push(...lines.filter(include));
+    if (!end) return { ...page, leaders };
+    after = end;
+  }
+}
+export function Brigades({ language }: { language: "ru" | "ky" }) {
+  const l = language === "ru" ? ru : ky;
+  const [options, setOptions] = useState<Option[]>(),
+    [index, choose] = useState(0),
+    [epoch, refresh] = useState(0),
+    [failed, fail] = useState(false);
+  useEffect(() => {
+    const ac = new AbortController();
+    void scopes(ac.signal, l)
+      .then((r) => {
+        if (!ac.signal.aborted) setOptions(r);
+      })
+      .catch(() => {
+        if (!ac.signal.aborted) fail(true);
+      });
+    return () => ac.abort();
+  }, [epoch, l]);
+  const option = options?.[index];
+  return (
+    <main
+      className={s.page}
+      style={{ maxWidth: 1100, margin: "auto", padding: 16 }}
+    >
+      <div className={s.heading}>
+        <h1>{l.title}</h1>
+        <a href="/login">{l.back}</a>
+      </div>
+      <button
+        onClick={() => {
+          choose(0);
+          fail(false);
+          setOptions(undefined);
+          refresh((v) => v + 1);
+        }}
+      >
+        {l.retry}
+      </button>
+      {failed ? (
+        <p role="alert">{l.fail}</p>
+      ) : !options ? (
+        <p>{l.loading}</p>
+      ) : !option ? (
+        <p>{l.noScope}</p>
+      ) : (
+        <>
+          <label>
+            {l.scope}
+            <select
+              value={index}
+              onChange={(e) => choose(Number(e.target.value))}
+            >
+              {options.map((o, i) => (
+                <option key={JSON.stringify(o.scope)} value={i}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Board key={index} scope={option.scope} l={l} />
+        </>
+      )}
+    </main>
+  );
+}
+function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
+  const [data, set] = useState<Awaited<ReturnType<typeof load>>>(),
+    [busy, wait] = useState(false),
+    [message, notify] = useState(""),
+    [epoch, reload] = useState(0),
+    [filter, search] = useState(""),
+    [history, show] = useState<{ id: string; events: Page["events"] }>();
+  const controller = useRef<AbortController | null>(null),
+    retry = useRef<{ payload: string; key: string } | null>(null);
+  useEffect(() => {
+    const ac = new AbortController();
+    controller.current = ac;
+    void load(scope, ac.signal)
+      .then((r) => {
+        if (!ac.signal.aborted) set(r);
+      })
+      .catch(() => {
+        if (!ac.signal.aborted) notify(l.fail);
+      });
+    return () => ac.abort();
+  }, [scope, epoch, l]);
+  async function run(body: Command | string) {
+    const signal = controller.current?.signal;
+    if (!signal || busy) return;
+    wait(true);
+    notify("");
+    try {
+      if (typeof body === "string") {
+        const events: Page["events"] = [];
+        for (;;) {
+          const before = events.at(-1)?.version;
+          const r = await access.queryBrigades(
+            { ...scope, assignmentId: body, ...(before ? { before } : {}) },
+            signal,
+          );
+          if (!r.ok) throw Error();
+          events.push(...r.data.events);
+          if (r.data.events.length < 50) break;
+        }
+        show({ id: body, events });
+        return;
+      }
+      if (!brigadeCommand.safeParse(body).success) {
+        notify(l.invalid);
+        return;
+      }
+      const payload = JSON.stringify({ ...body, commandKey: null });
+      if (retry.current?.payload !== payload)
+        retry.current = { payload, key: body.commandKey };
+      const result = await access
+        .writeBrigade({ ...body, commandKey: retry.current.key }, signal)
+        .catch(() => null);
+      if (!result) {
+        notify(l.unknown);
+        return;
+      }
+      if (!result.ok) {
+        if (result.status === 422 || result.status === 409) {
+          notify(result.status === 409 ? l.conflict : l.invalid);
+          return;
+        }
+        throw Error();
+      }
+      retry.current = null;
+      show(undefined);
+      set(undefined);
+      notify(l.saved);
+      reload((v) => v + 1);
+    } catch {
+      if (!signal.aborted) {
+        set(undefined);
+        notify(l.fail);
+      }
+    } finally {
+      wait(false);
+    }
+  }
+  if (!data)
+    return <p role="status">{message === l.fail ? message : l.loading}</p>;
+  const { tenantId, projectId, brigadeId } = scope;
+  const work = (r: { work: string; workKy: string | null }) =>
+    l === ky ? (r.workKy ?? r.work) : r.work;
+  const tasks = data.tasks.filter((t) =>
+    [t.segment, t.brigade, t.zone, t.project, work(t)]
+      .join(" ")
+      .toLowerCase()
+      .includes(filter.trim().toLowerCase()),
+  );
+  return (
+    <fieldset disabled={busy}>
+      {message && <p role="status">{message}</p>}
+      {!projectId && !brigadeId ? (
+        <>
+          <h2>{l.registry}</h2>
+          <form
+            className={s.card}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const v = new FormData(e.currentTarget);
+              void run({
+                kind: "CREATE_BRIGADE",
+                tenantId,
+                commandKey: crypto.randomUUID(),
+                label: String(v.get("label")),
+                leaderId: String(v.get("leader")),
+              });
+            }}
+          >
+            <label>
+              {l.crew}
+              <input required maxLength={120} name="label" />
+            </label>
+            <label>
+              {l.leader}
+              <select name="leader" required>
+                {data.leaders.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button disabled={!data.leaders.length}>{l.create}</button>
+          </form>
+          <a href="/access">{l.settings}</a>
+          {data.crews.map((c) => (
+            <article className={s.card} key={c.id}>
+              <h3>{c.label}</h3>
+              <p>
+                {c.leader} · {c.enabled ? l.ready : l.grant}
+              </p>
+            </article>
+          ))}
+        </>
+      ) : (
+        <>
+          {projectId && (
+            <details className={s.card}>
+              <summary>{l.assign}</summary>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const v = new FormData(e.currentTarget);
+                  const line = data.lines.find((r) => r.id === v.get("line"));
+                  if (!line) return;
+                  void run({
+                    kind: "ASSIGN",
+                    tenantId,
+                    projectId,
+                    commandKey: crypto.randomUUID(),
+                    lineId: line.id,
+                    revision: line.revision,
+                    brigadeId: String(v.get("crew")),
+                    quantity: String(v.get("qty")).replace(",", "."),
+                    description: String(v.get("description")),
+                    segment: String(v.get("segment")),
+                    deadline: String(v.get("date")),
+                  });
+                }}
+              >
+                <label>
+                  {l.crew}
+                  <select name="crew" required>
+                    {data.crews
+                      .filter((c) => c.enabled)
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.label}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <label>
+                  {l.line}
+                  <select name="line" required>
+                    {data.lines.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.zone} · {work(r)} · {r.remaining} {r.unit} ·{" "}
+                        {r.deadline}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {l.segment}
+                  <input name="segment" required maxLength={180} />
+                </label>
+                <label>
+                  {l.qty}
+                  <input name="qty" required inputMode="decimal" />
+                </label>
+                <label>
+                  {l.deadline}
+                  <input type="date" name="date" required />
+                </label>
+                <label>
+                  {l.description}
+                  <input name="description" maxLength={2000} required />
+                </label>
+                <button>{l.assign}</button>
+              </form>
+            </details>
+          )}
+          <h2>{l.tasks}</h2>
+          <label>
+            {l.search}
+            <input value={filter} onChange={(e) => search(e.target.value)} />
+          </label>
+          {!tasks.length && <p>{l.empty}</p>}
+          {tasks.map((t) => {
+            const key = {
+              tenantId,
+              projectId: t.projectId,
+              assignmentId: t.id,
+              brigadeId: t.brigadeId,
+              expectedVersion: t.version,
+            };
+            return (
+              <article className={s.card} key={t.id}>
+                <h3>
+                  {work(t)} · {t.quantity} {t.unit}
+                </h3>
+                <p>
+                  {t.project} · {t.zone} · {t.segment}
+                </p>
+                <strong>
+                  {t.brigade} · {l[t.state]}
+                </strong>
+                <p>
+                  {l.deadline} · {t.deadline}
+                </p>
+                <p>{t.description}</p>
+                {t.obstacle && (
+                  <p>
+                    {l.reason} · {t.obstacle}
+                  </p>
+                )}
+                {brigadeId && (
+                  <>
+                    <div className={s.row}>
+                      {t.state !== "IN_PROGRESS" && (
+                        <button
+                          onClick={() =>
+                            void run({
+                              ...key,
+                              kind: t.state === "ASSIGNED" ? "ACK" : "START",
+                              commandKey: crypto.randomUUID(),
+                            })
+                          }
+                        >
+                          {t.state === "ASSIGNED" ? l.ack : l.start}
+                        </button>
+                      )}
+                    </div>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void run({
+                          ...key,
+                          kind: "OBSTACLE",
+                          reason: String(
+                            new FormData(e.currentTarget).get("reason"),
+                          ),
+                          commandKey: crypto.randomUUID(),
+                        });
+                      }}
+                    >
+                      <label>
+                        {l.reason}
+                        <input name="reason" required maxLength={1000} />
+                      </label>
+                      <button>{l.report}</button>
+                    </form>
+                  </>
+                )}
+                {history?.id === t.id ? (
+                  <>
+                    <button onClick={() => show(undefined)}>{l.close}</button>
+                    <ol>
+                      {history.events.map((e) => (
+                        <li key={e.version}>
+                          {e.at} · {e.actor} · {l[e.state]} {e.obstacle}
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                ) : (
+                  <button onClick={() => void run(t.id)}>{l.history}</button>
+                )}
+              </article>
+            );
+          })}
+        </>
+      )}
+    </fieldset>
+  );
+}

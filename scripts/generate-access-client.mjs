@@ -95,6 +95,7 @@ export function attachmentClient(send:(path:string,options:RequestInit)=>Promise
     ["plans/query", "queryPlans", "planQuery", "planPage"],
     ["plans/command", "writePlan", "planCommand", "planReceipt"],
     ["brigades/command", "writeBrigade", "brigadeCommand", "brigadeReceipt"],
+    ["brigades/query", "queryBrigades", "brigadeQuery", "brigadePage"],
   ]) {
     const path = "/api/v1/auth/projects/" + route;
     const post = paths[path]?.post;

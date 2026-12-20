@@ -774,6 +774,143 @@ export async function testAccessBrowser(browser, origin, password) {
       "DIR-14 HTTPS: 55 work types, 5 pages, search, filters, RU/KY light/dark PASS",
     );
     await director.setViewportSize({ width: 1440, height: 960 });
+    const crewRoute = "projects/brigades/command",
+      boardRoute = "projects/brigades/query";
+    const crewLead = directory.body.members.find(
+      (m) => m.label === "QA BRG",
+    ).id;
+    const createTeam = {
+      tenantId,
+      kind: "CREATE_BRIGADE",
+      label: "QA Team",
+      leaderId: crewLead,
+      commandKey: randomUUID(),
+    };
+    assert.equal(
+      (await projectRequest(engineer, crewRoute, createTeam)).status,
+      403,
+    );
+    const teamReply = await projectRequest(dir, crewRoute, createTeam);
+    assert.equal(teamReply.status, 200);
+    const brigadeId = teamReply.body.id;
+    const crewScope = { tenantId, brigadeId };
+    const leader = sessions[2];
+    assert.equal(
+      (await projectRequest(leader, boardRoute, crewScope)).status,
+      403,
+    );
+    const permission = {
+      tenantId,
+      role: "BRG",
+      membershipId: crewLead,
+      kind: "crew",
+      resourceId: brigadeId,
+      active: true,
+      reason: "QA crew",
+      policies: [],
+      expectedVersion: 0,
+      generation: null,
+      commandKey: randomUUID(),
+    };
+    const permit = await projectRequest(dir, "access/assignment", permission);
+    assert.equal(permit.status, 200);
+    const lineReply = await projectRequest(dir, "projects/plans/command", {
+      ...key,
+      kind: "APPROVE",
+      zoneId: zoneResult.body.nodeId,
+      workTypeId: catalogResult.body.works[0].id,
+      quantity: "100",
+      deadline: "2027-08-01",
+      note: null,
+      commandKey: randomUUID(),
+    });
+    assert.equal(lineReply.status, 200);
+    const issueTask = {
+      ...key,
+      kind: "ASSIGN",
+      brigadeId,
+      lineId: lineReply.body.id,
+      revision: 1,
+      segment: "Sector North",
+      quantity: "35.25",
+      description: "QA detail",
+      deadline: "2027-07-01",
+      commandKey: randomUUID(),
+    };
+    const assignedTask = await projectRequest(engineer, crewRoute, issueTask);
+    assert.equal(assignedTask.status, 200);
+    assert.deepEqual(
+      await projectRequest(engineer, crewRoute, issueTask),
+      assignedTask,
+    );
+    const taskId = assignedTask.body.id;
+    for (const user of [dir, engineer]) {
+      const board = await projectRequest(user, boardRoute, key);
+      assert.equal(board.status, 200);
+      assert.equal(board.body.tasks[0].id, taskId);
+      assert.equal(board.body.lines[0].remaining, "64.75");
+    }
+    assert.equal(
+      (await projectRequest(sessions[3], boardRoute, key)).status,
+      403,
+    );
+    assert.equal((await projectRequest(leader, boardRoute, key)).status, 403);
+    assert.equal(
+      (await projectRequest(leader, boardRoute, crewScope)).body.tasks[0].id,
+      taskId,
+    );
+    const crewPage = leader.pages()[0];
+    await crewPage.goto(origin + "/brigades");
+    await crewPage
+      .getByLabel("Область работы")
+      .selectOption({ label: "QA Team" });
+    await crewPage
+      .getByRole("button", { name: "Подтвердить получение" })
+      .click();
+    await crewPage.getByRole("button", { name: "Начать работу" }).click();
+    await crewPage.getByText(/QA Team · В работе/).waitFor();
+    await crewPage
+      .getByLabel("Препятствие", { exact: true })
+      .fill("QA blocker");
+    await crewPage
+      .getByRole("button", { name: "Сообщить о препятствии" })
+      .click();
+    await crewPage.getByText("Препятствие · QA blocker").waitFor();
+    await crewPage.getByRole("button", { name: "История задания" }).click();
+    await crewPage.locator("ol li").nth(3).waitFor();
+    const timeline = await projectRequest(engineer, boardRoute, {
+      ...key,
+      assignmentId: taskId,
+    });
+    assert.deepEqual(
+      timeline.body.events.map((e) => e.version),
+      [4, 3, 2, 1],
+    );
+    await director.goto(origin + "/brigades");
+    await director.addScriptTag({ path: axePath });
+    await main.getByRole("heading", { name: "QA Team" }).waitFor();
+    await capture("DIR-07-brigades", "ru", "light", 1440);
+    await main
+      .getByLabel("Область работы")
+      .selectOption({ label: "HTTPS project" });
+    await main.getByText("Препятствие · QA blocker").waitFor();
+    await director.setViewportSize({ width: 390, height: 900 });
+    await capture("DIR-08-assignments", "ru", "light", 390);
+    const revokeCrew = await projectRequest(dir, "access/assignment", {
+      ...permission,
+      active: false,
+      expectedVersion: permit.body.version,
+      generation: permit.body.generation,
+      commandKey: randomUUID(),
+    });
+    assert.equal(revokeCrew.status, 200);
+    assert.equal(
+      (await projectRequest(leader, boardRoute, crewScope)).status,
+      403,
+    );
+    console.log(
+      "OPS-03 HTTPS: director, engineer, leader, warehouse, history and revocation PASS",
+    );
     console.log(
       "Project edits, reasons, history filters, batch, copies and floor navigation PASS",
     );

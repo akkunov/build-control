@@ -588,3 +588,64 @@ export const brigadeReceipt = z.strictObject({
   version: z.number().int().positive(),
   state: z.enum(["CREATED", "ASSIGNED", "ACKNOWLEDGED", "IN_PROGRESS"]),
 });
+
+export const brigadeQuery = z.strictObject({
+  tenantId: z.uuid(),
+  projectId: z.uuid().optional(),
+  brigadeId: z.uuid().optional(),
+  after: z.uuid().optional(),
+  assignmentId: z.uuid().optional(),
+  before: z.number().int().positive().max(2147483647).optional(),
+});
+const taskState = z.enum(["ASSIGNED", "ACKNOWLEDGED", "IN_PROGRESS"]);
+export const brigadePage = z.strictObject({
+  lines: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      zone: z.string(),
+      work: z.string(),
+      workKy: z.string().nullable(),
+      unit: z.string(),
+      revision: z.number().int(),
+      remaining: z.string(),
+      deadline: z.string(),
+    }),
+  ),
+  crews: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      label: z.string(),
+      leader: z.string(),
+      enabled: z.boolean(),
+    }),
+  ),
+  tasks: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      projectId: z.uuid(),
+      project: z.string(),
+      zone: z.string(),
+      work: z.string(),
+      workKy: z.string().nullable(),
+      unit: z.string(),
+      brigadeId: z.uuid(),
+      brigade: z.string(),
+      segment: z.string(),
+      quantity: z.string(),
+      deadline: z.string(),
+      description: z.string(),
+      state: taskState,
+      version: z.number().int(),
+      obstacle: z.string().nullable(),
+    }),
+  ),
+  events: z.array(
+    z.strictObject({
+      version: z.number().int(),
+      state: taskState,
+      obstacle: z.string().nullable(),
+      actor: z.string(),
+      at: z.string(),
+    }),
+  ),
+});

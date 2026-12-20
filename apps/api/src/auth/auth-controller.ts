@@ -1,4 +1,6 @@
 import {
+  brigadeQuery,
+  brigadePage,
   brigadeCommand,
   brigadeReceipt,
   planCommand,
@@ -190,6 +192,17 @@ export class AuthController {
     @Body() body: unknown,
   ) {
     return this.auth.access(req, res, body, "brigadeCommand");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(brigadeQuery) })
+  @ApiOkResponse({ schema: projectSchema(brigadePage) })
+  @Post("projects/brigades/query")
+  brigadeQuery(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "brigadeQuery");
   }
 
   @Post("login")

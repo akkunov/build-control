@@ -11,6 +11,8 @@ import {
   type Identity,
 } from "../access/service.js";
 import {
+  brigadeQuery,
+  brigadePage,
   brigadeCommand,
   brigadeReceipt,
 } from "@build-control/contracts/access";
@@ -154,4 +156,95 @@ WHERE x.tenant_id=${t}::uuid AND x.project_id=${p}::uuid AND x.id=${id}::uuid AN
       return { factId, result: { id, version, state } };
     },
   });
+}
+
+export async function readBrigades(
+  db: PrismaClient,
+  identity: Identity,
+  input: unknown,
+) {
+  const data = brigadeQuery.safeParse(input);
+  if (!data.success) return invalid();
+  const {
+    tenantId: t,
+    projectId: p,
+    brigadeId: b,
+    after,
+    assignmentId: id,
+    before,
+  } = data.data;
+  if ((p && b) || (before && !id) || (id && after) || (!p && !b && id))
+    return invalid();
+  return db.$transaction(
+    async (tx) => {
+      if (!p && !b) await projectDirector(tx, identity, t, null);
+      else {
+        const role = await authorizeRole(
+          tx,
+          identity,
+          "assignCrews",
+          b ? "read" : "execute",
+          {
+            tenantId: t,
+            scopes: [
+              { tenantId: t, kind: b ? "crew" : "project", id: b ?? p! },
+            ],
+            conditions: new Set(),
+            explicitlyDenied: false,
+          },
+        );
+        if (b) {
+          if (role !== "BRG") throw new CommandError(403, "FORBIDDEN");
+          const [leader] = await tx.$queryRaw<
+            { id: string }[]
+          >`SELECT b.id FROM project_brigade b JOIN iam_membership m ON m.id=b.leader_id AND m.tenant_id=b.tenant_id WHERE b.tenant_id=${t}::uuid AND b.id=${b}::uuid AND m.user_id=${identity.actorId}::uuid`;
+          if (!leader) missing();
+        }
+      }
+      const crews =
+        b || id
+          ? []
+          : await tx.$queryRaw`SELECT b.id,b.label,u.display_name AS leader,
+ (m.is_active AND u.is_active AND EXISTS(SELECT 1 FROM access_assignment a WHERE a.tenant_id=b.tenant_id AND a.kind='crew' AND a.resource_id=b.id AND a.membership_id=m.id AND a.role='BRG' AND a.active)) AS enabled
+ FROM project_brigade b JOIN iam_membership m ON m.tenant_id=b.tenant_id AND m.id=b.leader_id JOIN iam_user u ON u.id=m.user_id
+ WHERE b.tenant_id=${t}::uuid AND (${after ?? null}::uuid IS NULL OR b.id>${after ?? null}::uuid) ORDER BY b.id LIMIT 50`;
+      if (!p && !b)
+        return brigadePage.parse({ crews, lines: [], tasks: [], events: [] });
+      const tasks = await tx.$queryRaw<
+        { projectId: string }[]
+      >`SELECT x.id,x.project_id AS "projectId",p.name AS project,concat_ws(' / ',block.label,f.label,z.label) AS zone,w.label AS work,w.label_ky AS "workKy",u.symbol AS unit,x.brigade_id AS "brigadeId",b.label AS brigade,x.segment,x.quantity::text AS quantity,to_char(x.deadline,'YYYY-MM-DD') AS deadline,x.description,e.state,e.version,e.obstacle
+ FROM project_assignment x
+ JOIN project p ON p.tenant_id=x.tenant_id AND p.id=x.project_id
+ JOIN project_brigade b ON b.tenant_id=x.tenant_id AND b.id=x.brigade_id
+ JOIN project_plan_line l ON l.tenant_id=x.tenant_id AND l.project_id=x.project_id AND l.id=x.line_id
+ JOIN project_work_type w ON w.tenant_id=x.tenant_id AND w.id=l.work_type_id
+ JOIN catalog_measurement_unit u ON u.tenant_id=x.tenant_id AND u.id=l.unit_id
+ JOIN project_zone z ON z.tenant_id=x.tenant_id AND z.project_id=x.project_id AND z.id=l.zone_id
+ JOIN project_floor f ON f.tenant_id=x.tenant_id AND f.project_id=x.project_id AND f.id=z.floor_id
+ JOIN project_block block ON block.tenant_id=x.tenant_id AND block.project_id=x.project_id AND block.id=f.block_id
+ CROSS JOIN LATERAL (SELECT state,version,obstacle FROM project_assignment_event WHERE tenant_id=x.tenant_id AND project_id=x.project_id AND assignment_id=x.id ORDER BY version DESC LIMIT 1) e
+ WHERE x.tenant_id=${t}::uuid AND (${p ?? null}::uuid IS NULL OR x.project_id=${p ?? null}::uuid) AND (${b ?? null}::uuid IS NULL OR x.brigade_id=${b ?? null}::uuid)
+ AND (${id ?? null}::uuid IS NULL OR x.id=${id ?? null}::uuid) AND (${after ?? null}::uuid IS NULL OR x.id>${after ?? null}::uuid)
+ ORDER BY x.id LIMIT 50`;
+      if (id && !tasks.length) missing();
+      const events = id
+        ? await tx.$queryRaw`SELECT e.version,e.state,e.obstacle,u.display_name AS actor,to_char(e.occurred_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI') AS at FROM project_assignment_event e JOIN iam_user u ON u.id=e.actor_id WHERE e.tenant_id=${t}::uuid AND e.project_id=${tasks[0]!.projectId}::uuid AND e.assignment_id=${id}::uuid AND (${before ?? null}::int IS NULL OR e.version<${before ?? null}::int) ORDER BY e.version DESC LIMIT 50`
+        : [];
+      const lines =
+        !p || id
+          ? []
+          : await tx.$queryRaw`SELECT l.id,concat_ws(' / ',block.label,f.label,z.label) AS zone,w.label AS work,w.label_ky AS "workKy",u.symbol AS unit,r.revision,to_char(r.deadline,'YYYY-MM-DD') AS deadline,
+(r.quantity-a.accepted-(SELECT coalesce(sum(x.quantity-x.accepted),0) FROM project_assignment x WHERE x.tenant_id=l.tenant_id AND x.project_id=l.project_id AND x.line_id=l.id))::text AS remaining
+FROM project_plan_line l JOIN project_work_type w ON w.tenant_id=l.tenant_id AND w.id=l.work_type_id AND w.active
+JOIN catalog_measurement_unit u ON u.tenant_id=l.tenant_id AND u.id=l.unit_id
+JOIN project_zone z ON z.tenant_id=l.tenant_id AND z.project_id=l.project_id AND z.id=l.zone_id
+JOIN project_floor f ON f.tenant_id=l.tenant_id AND f.project_id=l.project_id AND f.id=z.floor_id
+JOIN project_block block ON block.tenant_id=l.tenant_id AND block.project_id=l.project_id AND block.id=f.block_id
+JOIN project_plan_acceptance a ON a.tenant_id=l.tenant_id AND a.project_id=l.project_id AND a.line_id=l.id
+CROSS JOIN LATERAL (SELECT revision,quantity,deadline FROM project_plan_revision WHERE tenant_id=l.tenant_id AND project_id=l.project_id AND line_id=l.id ORDER BY revision DESC LIMIT 1) r
+WHERE l.tenant_id=${t}::uuid AND l.project_id=${p}::uuid AND (${after ?? null}::uuid IS NULL OR l.id>${after ?? null}::uuid) ORDER BY l.id LIMIT 50`;
+      return brigadePage.parse({ crews, tasks, events, lines });
+    },
+    { isolationLevel: "ReadCommitted" },
+  );
 }
