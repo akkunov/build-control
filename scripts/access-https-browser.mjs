@@ -834,6 +834,7 @@ export async function testAccessBrowser(browser, origin, password) {
       segment: "Sector North",
       quantity: "35.25",
       description: "QA detail",
+      materialNeed: "QA cement",
       deadline: "2027-07-01",
       commandKey: randomUUID(),
     };
@@ -867,6 +868,7 @@ export async function testAccessBrowser(browser, origin, password) {
     await crewPage
       .getByRole("button", { name: "Подтвердить получение" })
       .click();
+    await crewPage.getByText(/QA cement/).waitFor();
     await crewPage.getByRole("button", { name: "Начать работу" }).click();
     await crewPage.getByText(/QA Team · В работе/).waitFor();
     await crewPage

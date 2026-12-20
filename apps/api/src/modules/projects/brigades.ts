@@ -126,8 +126,8 @@ WHERE l.tenant_id=${t}::uuid AND l.project_id=${p}::uuid AND l.id=${d.lineId}::u
           (d.quantity.split(".")[1]?.length ?? 0) > line.scale
         )
           invalid();
-        await tx.$executeRaw`INSERT INTO project_assignment(tenant_id,project_id,id,brigade_id,line_id,revision,unit_scale,segment,quantity,deadline,description)
-VALUES(${t}::uuid,${p}::uuid,${id}::uuid,${d.brigadeId}::uuid,${d.lineId}::uuid,${d.revision}::int,${line.scale}::smallint,${d.segment},${d.quantity}::numeric,${d.deadline}::date,${d.description})`;
+        await tx.$executeRaw`INSERT INTO project_assignment(tenant_id,project_id,id,brigade_id,line_id,revision,unit_scale,segment,quantity,deadline,description,material_need)
+VALUES(${t}::uuid,${p}::uuid,${id}::uuid,${d.brigadeId}::uuid,${d.lineId}::uuid,${d.revision}::int,${line.scale}::smallint,${d.segment},${d.quantity}::numeric,${d.deadline}::date,${d.description},${d.materialNeed ?? null})`;
       } else {
         const [prior] = await tx.$queryRaw<
           {
@@ -212,7 +212,7 @@ export async function readBrigades(
         return brigadePage.parse({ crews, lines: [], tasks: [], events: [] });
       const tasks = await tx.$queryRaw<
         { projectId: string }[]
-      >`SELECT x.id,x.project_id AS "projectId",p.name AS project,concat_ws(' / ',block.label,f.label,z.label) AS zone,w.label AS work,w.label_ky AS "workKy",u.symbol AS unit,x.brigade_id AS "brigadeId",b.label AS brigade,x.segment,x.quantity::text AS quantity,to_char(x.deadline,'YYYY-MM-DD') AS deadline,x.description,e.state,e.version,e.obstacle
+      >`SELECT x.id,x.project_id AS "projectId",p.name AS project,concat_ws(' / ',block.label,f.label,z.label) AS zone,w.label AS work,w.label_ky AS "workKy",u.symbol AS unit,x.brigade_id AS "brigadeId",b.label AS brigade,x.segment,x.quantity::text AS quantity,to_char(x.deadline,'YYYY-MM-DD') AS deadline,x.description,x.material_need AS "materialNeed",ARRAY(SELECT file.id FROM clean_attachment_content file WHERE file.tenant_id=x.tenant_id AND file.parent_kind='assignment' AND file.parent_id=x.id ORDER BY file.id) AS drawings,e.state,e.version,e.obstacle
  FROM project_assignment x
  JOIN project p ON p.tenant_id=x.tenant_id AND p.id=x.project_id
  JOIN project_brigade b ON b.tenant_id=x.tenant_id AND b.id=x.brigade_id

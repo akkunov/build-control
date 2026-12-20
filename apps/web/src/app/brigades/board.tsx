@@ -1,10 +1,15 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { access, readSession } from "../login/auth-request";
+import { attachmentClient } from "@build-control/api-client/attachments";
 import { brigadeCommand } from "@build-control/contracts/access";
 import s from "../projects/projects.module.css";
 
 const ru = {
+  need: "Потребность в материалах",
+  drawing: "Чертёж",
+  upload: "Прикрепить чертёж",
+  quarantine: "Файл в карантине",
   title: "Бригады и задания",
   back: "Учётная запись",
   loading: "Загрузка…",
@@ -43,6 +48,10 @@ const ru = {
   unknown: "Ответ не получен. Повторите команду без изменения данных.",
 };
 const ky: typeof ru = {
+  need: "Материалдарга муктаждык",
+  drawing: "Чийме",
+  upload: "Чиймени тиркөө",
+  quarantine: "Файл карантинде",
   title: "Бригадалар жана тапшырмалар",
   back: "Эсеп жазуусу",
   loading: "Жүктөлүүдө…",
@@ -303,6 +312,71 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
       wait(false);
     }
   }
+  async function transfer(taskId: string, target: File | string) {
+    const signal = controller.current?.signal;
+    if (!signal || busy) return;
+    wait(true);
+    notify("");
+    const api = attachmentClient((path, options) =>
+      fetch(path, {
+        ...options,
+        credentials: "same-origin",
+        redirect: "error",
+        cache: "no-store",
+      }),
+    );
+    const parent = {
+      tenantId: scope.tenantId,
+      kind: "assignment" as const,
+      parentId: taskId,
+    };
+    try {
+      if (typeof target === "string") {
+        const result = await api.download(parent, target, signal);
+        if (!result.ok) throw Error();
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(result.data);
+        link.href = url;
+        link.download =
+          target +
+          "." +
+          (result.data.type === "application/pdf"
+            ? "pdf"
+            : result.data.type === "image/png"
+              ? "png"
+              : "jpg");
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      } else {
+        const digest = await crypto.subtle.digest(
+          "SHA-256",
+          await target.arrayBuffer(),
+        );
+        const hash = Array.from(new Uint8Array(digest), (b) =>
+          b.toString(16).padStart(2, "0"),
+        ).join("");
+        const result = await api.upload(
+          parent,
+          target,
+          hash,
+          crypto.randomUUID(),
+          signal,
+        );
+        if (!result.ok) throw Error();
+        if (result.data.state === "quarantined") {
+          notify(l.quarantine);
+          return;
+        }
+        set(undefined);
+        reload((v) => v + 1);
+        notify(l.saved);
+      }
+    } catch {
+      notify(l.fail);
+    } finally {
+      wait(false);
+    }
+  }
   if (!data)
     return <p role="status">{message === l.fail ? message : l.loading}</p>;
   const { tenantId, projectId, brigadeId } = scope;
@@ -383,6 +457,9 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
                     brigadeId: String(v.get("crew")),
                     quantity: String(v.get("qty")).replace(",", "."),
                     description: String(v.get("description")),
+                    ...(String(v.get("need")).trim()
+                      ? { materialNeed: String(v.get("need")) }
+                      : {}),
                     segment: String(v.get("segment")),
                     deadline: String(v.get("date")),
                   });
@@ -427,6 +504,10 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
                   {l.description}
                   <input name="description" maxLength={2000} required />
                 </label>
+                <label>
+                  {l.need}
+                  <input name="need" maxLength={2000} />
+                </label>
                 <button>{l.assign}</button>
               </form>
             </details>
@@ -460,6 +541,37 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
                   {l.deadline} · {t.deadline}
                 </p>
                 <p>{t.description}</p>
+                {t.materialNeed && (
+                  <p>
+                    {l.need} · {t.materialNeed}
+                  </p>
+                )}
+                {t.drawings.map((file, i) => (
+                  <button key={file} onClick={() => void transfer(t.id, file)}>
+                    {l.drawing} {i + 1}
+                  </button>
+                ))}
+                {projectId && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const file = new FormData(e.currentTarget).get("drawing");
+                      if (file instanceof File && file.size)
+                        void transfer(t.id, file);
+                    }}
+                  >
+                    <label>
+                      {l.drawing}
+                      <input
+                        name="drawing"
+                        type="file"
+                        required
+                        accept="image/png,image/jpeg,application/pdf"
+                      />
+                    </label>
+                    <button>{l.upload}</button>
+                  </form>
+                )}
                 {t.obstacle && (
                   <p>
                     {l.reason} · {t.obstacle}

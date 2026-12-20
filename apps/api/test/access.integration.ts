@@ -1280,6 +1280,49 @@ export async function exerciseAccess(
       status: 422,
     });
     assert.equal((await writeBrigade(auth, brg, ack)).state, "ACKNOWLEDGED");
+    const drawingParent = { kind: "assignment" as const, id: issued.id };
+    const drawingBytes = samplePdf();
+    const drawingRequest = {
+      tenantId,
+      parent: drawingParent,
+      commandKey: randomUUID(),
+      correlationId: randomUUID(),
+      size: drawingBytes.length,
+      sha256: createHash("sha256").update(drawingBytes).digest("hex"),
+      mediaType: "application/pdf" as const,
+    };
+    async function* drawingStream() {
+      yield drawingBytes;
+    }
+    const sendDrawing = (user: typeof brg) =>
+      uploadAttachment(
+        auth,
+        resolveAttachmentParent,
+        user,
+        drawingRequest,
+        drawingStream(),
+        { maxBytes: 1024, mediaTypes: ["application/pdf"] },
+      );
+    await assert.rejects(sendDrawing(brg), { status: 404 });
+    const drawing = await sendDrawing(eng);
+    if (process.env.ATTACHMENT_REQUIRE_SCAN_TEST === "1")
+      assert.equal(drawing.state, "available");
+    const getDrawing = (user: typeof brg) =>
+      downloadAttachment(
+        auth,
+        resolveAttachmentParent,
+        user,
+        tenantId,
+        drawingParent,
+        drawing.id,
+      );
+    if (drawing.state === "available")
+      assert.deepEqual(
+        Buffer.from((await getDrawing(brg)).content),
+        Buffer.from(drawingBytes),
+      );
+    else await assert.rejects(getDrawing(brg), { status: 404 });
+    await assert.rejects(getDrawing(wh), { status: 404 });
     const blocker = {
       ...ack,
       kind: "OBSTACLE",
@@ -1306,6 +1349,7 @@ export async function exerciseAccess(
       expectedVersion: accessVersion.version,
       commandKey: randomUUID(),
     });
+    await assert.rejects(getDrawing(brg), { status: 404 });
     await assert.rejects(writeBrigade(auth, brg, ack), { status: 403 });
     console.log(
       "OPS-03: concurrent 60 + 60 / 100, capacity, lifecycle and revoked replay PASS",

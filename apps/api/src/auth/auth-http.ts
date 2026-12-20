@@ -42,7 +42,7 @@ const attachmentMedia = z.enum(["image/jpeg", "image/png", "application/pdf"]);
 const attachmentId = z.uuid().toLowerCase();
 const parentPath = z.object({
   tenantId: attachmentId,
-  kind: z.enum(["submission", "defect", "variance"]),
+  kind: z.enum(["submission", "defect", "variance", "assignment"]),
   parentId: attachmentId,
 });
 const cookieName = "__Secure-build-control.session_token";
