@@ -76,6 +76,85 @@ export async function verifyCommandUpgrade(ownerUrl: string) {
       },
     ]);
     assert.equal((await db.query("SELECT * FROM command_outbox")).rowCount, 0);
+    const project = randomUUID(),
+      block = randomUUID(),
+      floor = randomUUID(),
+      zone = randomUUID(),
+      unit = randomUUID(),
+      work = randomUUID(),
+      line = randomUUID();
+    let seeded = false;
+    for (const name of dirs
+      .filter((d) => d.isDirectory() && d.name > migration)
+      .map((d) => d.name)
+      .sort()) {
+      await db.query(await readFile(root + name + "/migration.sql", "utf8"));
+      if (name !== "20261220000000_work_plans") continue;
+      await db.query(
+        "INSERT INTO project(tenant_id,id,name,status,version) VALUES ($1,$2,'Upgrade','ACTIVE',1)",
+        [tenant, project],
+      );
+      await db.query("INSERT INTO project_block VALUES ($1,$2,$3,'A')", [
+        tenant,
+        project,
+        block,
+      ]);
+      await db.query("INSERT INTO project_floor VALUES ($1,$2,$3,$4,'-1')", [
+        tenant,
+        project,
+        floor,
+        block,
+      ]);
+      await db.query("INSERT INTO project_zone VALUES ($1,$2,$3,$4,'East')", [
+        tenant,
+        project,
+        zone,
+        floor,
+      ]);
+      await db.query(
+        "INSERT INTO catalog_measurement_unit VALUES ($1,$2,'m2',2)",
+        [tenant, unit],
+      );
+      await db.query(
+        "INSERT INTO project_work_type SELECT $1,gen_random_uuid(),'Existing '||i,$2 FROM generate_series(1,1200) i",
+        [tenant, unit],
+      );
+      await db.query(
+        "INSERT INTO project_work_type VALUES ($1,$2,'Existing 1',$3)",
+        [tenant, work, unit],
+      );
+      await db.query(
+        "INSERT INTO project_plan_line VALUES ($1,$2,$3,$4,$5,$6,2)",
+        [tenant, project, line, zone, work, unit],
+      );
+      await db.query(
+        "INSERT INTO project_plan_revision(tenant_id,project_id,line_id,revision,unit_scale,quantity,deadline,approved_by) VALUES ($1,$2,$3,1,2,9007199254740993.01,'2027-06-30',$4)",
+        [tenant, project, line, actor],
+      );
+      seeded = true;
+    }
+    assert.ok(seeded);
+    assert.equal(
+      (
+        await db.query(
+          "SELECT count(*)::int AS n FROM project_work_type WHERE tenant_id=$1 AND active AND version=1 AND code IS NULL",
+          [tenant],
+        )
+      ).rows[0].n,
+      1201,
+    );
+    assert.deepEqual(
+      (
+        await db.query(
+          "SELECT w.id,l.zone_id,r.quantity::text AS qty,a.accepted FROM project_plan_line l JOIN project_work_type w ON w.tenant_id=l.tenant_id AND w.id=l.work_type_id JOIN project_plan_revision r ON r.tenant_id=l.tenant_id AND r.project_id=l.project_id AND r.line_id=l.id LEFT JOIN project_plan_acceptance a ON a.tenant_id=l.tenant_id AND a.project_id=l.project_id AND a.line_id=l.id WHERE l.tenant_id=$1 AND l.id=$2",
+          [tenant, line],
+        )
+      ).rows,
+      [{ id: work, zone_id: zone, qty: "9007199254740993.01", accepted: null }],
+    );
+    console.log(
+      "DIR-14 upgrade: 1201 legacy records, homonyms, zone and exact volume preserved",
+    );
   } finally {
     await db.end();
     await owner.end();

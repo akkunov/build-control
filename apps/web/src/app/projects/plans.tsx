@@ -5,6 +5,11 @@ import type { NodeRow } from "./projects";
 import s from "./projects.module.css";
 
 const ru = {
+  registry: "Виды строительных работ",
+  found: "Найдено",
+  reset: "Сбросить",
+  next: "Далее",
+  previous: "Назад",
   nameRu: "Название на русском",
   nameKy: "Название на кыргызском",
   audit: "История вида работ",
@@ -50,6 +55,11 @@ const ru = {
   search: "Поиск по виду работ",
 };
 const ky: typeof ru = {
+  registry: "Курулуш иштеринин түрлөрү",
+  found: "Табылды",
+  reset: "Тазалоо",
+  next: "Кийинки",
+  previous: "Артка",
   nameRu: "Орусча аталышы",
   nameKy: "Кыргызча аталышы",
   audit: "Иш түрүнүн тарыхы",
@@ -158,6 +168,7 @@ export function Plans({
     [selected, select] = useState<Line>(),
     [past, history] = useState<Line[]>([]),
     [preview, review] = useState<Input>(),
+    [index, move] = useState(0),
     [query, search] = useState(""),
     [category, filter] = useState(""),
     [status, show] = useState(""),
@@ -292,7 +303,8 @@ export function Plans({
       block = nodes.find((n) => n.id === floor?.parentId);
     return [block?.label, floor?.label, zone?.label].join(" / ");
   };
-  const unit = (id: string) => page.units.find((u) => u.id === id)?.symbol;
+  const symbols = new Map(page.units.map((u) => [u.id, u.symbol]));
+  const unit = (id: string) => symbols.get(id);
   if (events)
     return (
       <section className={s.card}>
@@ -322,18 +334,20 @@ export function Plans({
       </section>
     );
   const active = page.works.filter((w) => w.active);
+  const needle = query.trim().normalize().toLowerCase();
   const matching = page.works.filter(
     (w) =>
       (!category || w.category === category) &&
       (!status || String(w.active) === status) &&
       [w.label, w.labelKy, w.code, w.category, unit(w.unitId)].some((v) =>
-        v
-          ?.normalize()
-          .toLowerCase()
-          .includes(query.trim().normalize().toLowerCase()),
+        v?.normalize().toLowerCase().includes(needle),
       ),
   );
-  const work = (id: string) => page.works.find((w) => w.id === id);
+  const size = 12;
+  const pages = Math.max(1, Math.ceil(matching.length / size));
+  const current = Math.min(index, pages - 1);
+  const byId = new Map(page.works.map((w) => [w.id, w]));
+  const work = (id: string) => byId.get(id);
   const label = (id: string) =>
     [
       l === ky ? (work(id)?.labelKy ?? work(id)?.label) : work(id)?.label,
@@ -366,16 +380,38 @@ export function Plans({
                 {l.approve}
               </button>
             </div>
+            <h3>{l.registry}</h3>
+            <div className={s.pair}>
+              <div className={s.card}>
+                {l.active}
+                <strong className={s.count}>{active.length}</strong>
+              </div>
+              <div className={s.card}>
+                {l.inactive}
+                <strong className={s.count}>
+                  {page.works.length - active.length}
+                </strong>
+              </div>
+            </div>
             <label>
               {l.search}
-              <input value={query} onChange={(e) => search(e.target.value)} />
+              <input
+                value={query}
+                onChange={(e) => {
+                  move(0);
+                  search(e.target.value);
+                }}
+              />
             </label>
             <div className={s.row}>
               <label>
                 {l.category}
                 <select
                   value={category}
-                  onChange={(e) => filter(e.target.value)}
+                  onChange={(e) => {
+                    move(0);
+                    filter(e.target.value);
+                  }}
                 >
                   <option value="">{l.all}</option>
                   {Array.from(new Set(page.works.map((w) => w.category)))
@@ -385,16 +421,53 @@ export function Plans({
               </label>
               <label>
                 {l.status}
-                <select value={status} onChange={(e) => show(e.target.value)}>
+                <select
+                  value={status}
+                  onChange={(e) => {
+                    move(0);
+                    show(e.target.value);
+                  }}
+                >
                   <option value="">{l.all}</option>
                   <option value="true">{l.active}</option>
                   <option value="false">{l.inactive}</option>
                 </select>
               </label>
             </div>
+            <div className={s.row}>
+              <span role="status" data-found={matching.length}>
+                {l.found} · {matching.length}
+              </span>
+              <button
+                onClick={() => {
+                  move(0);
+                  search("");
+                  show("");
+                  filter("");
+                }}
+              >
+                {l.reset}
+              </button>
+              {pages > 1 && (
+                <>
+                  <button disabled={!current} onClick={() => move(current - 1)}>
+                    {l.previous}
+                  </button>
+                  <span>
+                    {current + 1} / {pages}
+                  </span>
+                  <button
+                    disabled={current + 1 === pages}
+                    onClick={() => move(current + 1)}
+                  >
+                    {l.next}
+                  </button>
+                </>
+              )}
+            </div>
             {!matching.length && <p>{l.none}</p>}
-            {matching.map((w) => (
-              <article key={w.id} className={s.card}>
+            {matching.slice(current * size, (current + 1) * size).map((w) => (
+              <article data-work={w.id} key={w.id} className={s.card}>
                 <h3>{label(w.id)}</h3>
                 <p>
                   {[
