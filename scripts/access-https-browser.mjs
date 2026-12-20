@@ -860,7 +860,7 @@ export async function testAccessBrowser(browser, origin, password) {
       taskId,
     );
     const crewPage = leader.pages()[0];
-    await crewPage.goto(origin + "/brigades");
+    assert.equal((await crewPage.goto(origin + "/brigades"))?.status(), 200);
     await crewPage
       .getByLabel("Область работы")
       .selectOption({ label: "QA Team" });
@@ -886,7 +886,7 @@ export async function testAccessBrowser(browser, origin, password) {
       timeline.body.events.map((e) => e.version),
       [4, 3, 2, 1],
     );
-    await director.goto(origin + "/brigades");
+    assert.equal((await director.goto(origin + "/brigades"))?.status(), 200);
     await director.addScriptTag({ path: axePath });
     await main.getByRole("heading", { name: "QA Team" }).waitFor();
     await capture("DIR-07-brigades", "ru", "light", 1440);

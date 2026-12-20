@@ -185,7 +185,9 @@ export function Brigades({ language }: { language: "ru" | "ky" }) {
     >
       <div className={s.heading}>
         <h1>{l.title}</h1>
-        <a href="/login">{l.back}</a>
+        <a style={{ color: "var(--bc-action-link)" }} href="/login">
+          {l.back}
+        </a>
       </div>
       <button
         onClick={() => {
@@ -348,7 +350,9 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
             </label>
             <button disabled={!data.leaders.length}>{l.create}</button>
           </form>
-          <a href="/access">{l.settings}</a>
+          <a style={{ color: "var(--bc-action-link)" }} href="/access">
+            {l.settings}
+          </a>
           {data.crews.map((c) => (
             <article className={s.card} key={c.id}>
               <h3>{c.label}</h3>
