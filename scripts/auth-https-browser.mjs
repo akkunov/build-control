@@ -30,6 +30,8 @@ const adminRoutes = new Map(
 );
 const authRoutes = new Map([
   ["/api/v1/auth/projects/query", "POST"],
+  ["/api/v1/auth/projects/plans/query", "POST"],
+  ["/api/v1/auth/projects/plans/command", "POST"],
   ["/api/v1/auth/projects/command", "POST"],
   ["/api/v1/auth/access/scopes", "POST"],
   ["/api/v1/auth/access/directory", "POST"],
