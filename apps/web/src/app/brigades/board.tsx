@@ -6,6 +6,10 @@ import { brigadeCommand } from "@build-control/contracts/access";
 import s from "../projects/projects.module.css";
 
 const ru = {
+  handover: "Передать остаток",
+  why: "Причина передачи",
+  available: "Можно передать",
+  locked: "Нет свободного остатка или не завершена сверка сдач и материалов",
   need: "Потребность в материалах",
   drawing: "Чертёж",
   upload: "Прикрепить чертёж",
@@ -48,6 +52,10 @@ const ru = {
   unknown: "Ответ не получен. Повторите команду без изменения данных.",
 };
 const ky: typeof ru = {
+  handover: "Калдыкты өткөрүү",
+  why: "Өткөрүүнүн себеби",
+  available: "Өткөрүүгө болот",
+  locked: "Бош калдык жок же иштерди жана материалдарды салыштыруу бүтө элек",
   need: "Материалдарга муктаждык",
   drawing: "Чийме",
   upload: "Чиймени тиркөө",
@@ -577,7 +585,63 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
                     {l.reason} · {t.obstacle}
                   </p>
                 )}
-                {brigadeId && (
+                {projectId && (
+                  <details>
+                    <summary>{l.handover}</summary>
+                    {t.transferable ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const v = new FormData(e.currentTarget);
+                          void run({
+                            tenantId,
+                            projectId,
+                            kind: "HANDOVER",
+                            sourceId: t.id,
+                            brigadeId: String(v.get("target")),
+                            quantity: String(v.get("qty")).replace(",", "."),
+                            expectedVersion: t.version,
+                            reason: String(v.get("why")),
+                            segment: String(v.get("segment")),
+                            commandKey: crypto.randomUUID(),
+                          });
+                        }}
+                      >
+                        <p>
+                          {l.available} · {t.transferable} {t.unit}
+                        </p>
+                        <label>
+                          {l.crew}
+                          <select name="target" required>
+                            {data.crews
+                              .filter((c) => c.enabled && c.id !== t.brigadeId)
+                              .map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.label}
+                                </option>
+                              ))}
+                          </select>
+                        </label>
+                        <label>
+                          {l.segment}
+                          <input name="segment" maxLength={180} required />
+                        </label>
+                        <label>
+                          {l.qty}
+                          <input name="qty" inputMode="decimal" required />
+                        </label>
+                        <label>
+                          {l.why}
+                          <input name="why" maxLength={500} required />
+                        </label>
+                        <button>{l.handover}</button>
+                      </form>
+                    ) : (
+                      <p>{l.locked}</p>
+                    )}
+                  </details>
+                )}
+                {brigadeId && /[1-9]/.test(t.quantity) && (
                   <>
                     <div className={s.row}>
                       {t.state !== "IN_PROGRESS" && (
@@ -622,6 +686,11 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
                       {history.events.map((e) => (
                         <li key={e.version}>
                           {e.at} · {e.actor} · {l[e.state]} {e.obstacle}
+                          {e.handover && (
+                            <p>
+                              {l.why} · {e.handover}
+                            </p>
+                          )}
                         </li>
                       ))}
                     </ol>

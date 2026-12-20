@@ -1342,6 +1342,50 @@ export async function exerciseAccess(
       ).state,
       "IN_PROGRESS",
     );
+    const secondTeam = await writeBrigade(auth, director, {
+      ...newCrew,
+      label: "Second",
+      commandKey: randomUUID(),
+    });
+    await changeAssignment(auth, director, {
+      ...crewAccess,
+      resourceId: secondTeam.id,
+      commandKey: randomUUID(),
+    });
+    const handover = {
+      ...scope,
+      kind: "HANDOVER",
+      sourceId: issued.id,
+      brigadeId: secondTeam.id,
+      expectedVersion: 4,
+      quantity: "45",
+      segment: "Transfer sector",
+      reason: "QA handover",
+      commandKey: randomUUID(),
+    };
+    await assert.rejects(writeBrigade(auth, eng, handover), { status: 422 });
+    await owner.$executeRaw`UPDATE project_assignment SET accepted=10 WHERE tenant_id=${tenantId}::uuid AND id=${issued.id}::uuid`;
+    await owner.$executeRaw`UPDATE project_plan_acceptance SET accepted=10 WHERE tenant_id=${tenantId}::uuid AND line_id=${plan100.id}::uuid`;
+    await owner.$executeRaw`INSERT INTO assignment_reconciliation VALUES(${tenantId}::uuid,${pid}::uuid,${issued.id}::uuid,4,5,false)`;
+    await assert.rejects(writeBrigade(auth, eng, handover), { status: 422 });
+    await owner.$executeRaw`UPDATE assignment_reconciliation SET materials_clear=true WHERE tenant_id=${tenantId}::uuid AND assignment_id=${issued.id}::uuid`;
+    await assert.rejects(
+      writeBrigade(auth, eng, { ...handover, quantity: "45.01" }),
+      { status: 422 },
+    );
+    const moved = await writeBrigade(auth, eng, handover);
+    assert.deepEqual(await writeBrigade(auth, eng, handover), moved);
+    await assert.rejects(
+      writeBrigade(auth, eng, { ...handover, commandKey: randomUUID() }),
+      { status: 409 },
+    );
+    assert.deepEqual(
+      await owner.$queryRaw`SELECT retained::text AS qty FROM project_assignment_balance WHERE tenant_id=${tenantId}::uuid AND id IN (${issued.id}::uuid,${moved.id}::uuid) ORDER BY retained`,
+      [{ qty: "15" }, { qty: "45" }],
+    );
+    console.log(
+      "AT-30: 60 minus 10 accepted and 5 pending, 45 transferred after material clearance PASS",
+    );
     await changeAssignment(auth, director, {
       ...crewAccess,
       active: false,

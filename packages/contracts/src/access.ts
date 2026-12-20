@@ -559,6 +559,17 @@ const actionKey = {
 export const brigadeCommand = z.discriminatedUnion("kind", [
   z.strictObject({
     ...brigadeKey,
+    kind: z.literal("HANDOVER"),
+    projectId: z.uuid(),
+    sourceId: z.uuid(),
+    brigadeId: z.uuid(),
+    expectedVersion: z.number().int().positive(),
+    segment: z.string().trim().normalize().min(1).max(180),
+    quantity: terms.quantity,
+    reason: z.string().trim().min(1).max(500),
+  }),
+  z.strictObject({
+    ...brigadeKey,
     kind: z.literal("CREATE_BRIGADE"),
     leaderId: z.uuid(),
     label: z.string().trim().min(1).max(120),
@@ -637,6 +648,7 @@ export const brigadePage = z.strictObject({
       description: z.string(),
       materialNeed: z.string().nullable(),
       drawings: z.array(z.uuid()),
+      transferable: z.string().nullable(),
       state: taskState,
       version: z.number().int(),
       obstacle: z.string().nullable(),
@@ -646,6 +658,7 @@ export const brigadePage = z.strictObject({
     z.strictObject({
       version: z.number().int(),
       state: taskState,
+      handover: z.string().nullable(),
       obstacle: z.string().nullable(),
       actor: z.string(),
       at: z.string(),
