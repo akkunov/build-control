@@ -5,6 +5,7 @@ import type { NodeRow } from "./projects";
 import s from "./projects.module.css";
 
 const ru = {
+  total: "Всего видов",
   registry: "Виды строительных работ",
   found: "Найдено",
   reset: "Сбросить",
@@ -55,6 +56,7 @@ const ru = {
   search: "Поиск по виду работ",
 };
 const ky: typeof ru = {
+  total: "Жалпы түрлөр",
   registry: "Курулуш иштеринин түрлөрү",
   found: "Табылды",
   reset: "Тазалоо",
@@ -381,7 +383,7 @@ export function Plans({
               </button>
             </div>
             <h3>{l.registry}</h3>
-            <div className={s.pair}>
+            <div className={s.registryStats}>
               <div className={s.card}>
                 {l.active}
                 <strong className={s.count}>{active.length}</strong>
@@ -392,18 +394,22 @@ export function Plans({
                   {page.works.length - active.length}
                 </strong>
               </div>
+              <div className={s.card}>
+                {l.total}
+                <strong className={s.count}>{page.works.length}</strong>
+              </div>
             </div>
-            <label>
-              {l.search}
-              <input
-                value={query}
-                onChange={(e) => {
-                  move(0);
-                  search(e.target.value);
-                }}
-              />
-            </label>
-            <div className={s.row}>
+            <div className={s.registryFilters}>
+              <label>
+                {l.search}
+                <input
+                  value={query}
+                  onChange={(e) => {
+                    move(0);
+                    search(e.target.value);
+                  }}
+                />
+              </label>
               <label>
                 {l.category}
                 <select
@@ -467,7 +473,7 @@ export function Plans({
             </div>
             {!matching.length && <p>{l.none}</p>}
             {matching.slice(current * size, (current + 1) * size).map((w) => (
-              <article data-work={w.id} key={w.id} className={s.card}>
+              <article data-work={w.id} key={w.id} className={s.registryEntry}>
                 <h3>{label(w.id)}</h3>
                 <p>
                   {[
