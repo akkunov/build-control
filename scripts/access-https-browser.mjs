@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
 import { catalog as ky } from "../packages/i18n/src/dictionaries/ky.ts";
@@ -860,11 +860,32 @@ export async function testAccessBrowser(browser, origin, password) {
       (await projectRequest(leader, boardRoute, crewScope)).body.tasks[0].id,
       taskId,
     );
+    const engBoard = engineer.pages()[0];
+    await engBoard.goto(origin + "/brigades");
+    await engBoard
+      .getByLabel("Область работы")
+      .selectOption({ label: "HTTPS project" });
+    const drawing = await engBoard
+      .locator('input[name="drawing"]')
+      .screenshot();
+    await engBoard.locator('input[name="drawing"]').setInputFiles({
+      name: "plan.png",
+      mimeType: "image/png",
+      buffer: drawing,
+    });
+    await engBoard.getByRole("button", { name: "Прикрепить чертёж" }).click();
+    await engBoard.getByRole("button", { name: "Чертёж 1" }).waitFor();
     const crewPage = leader.pages()[0];
     assert.equal((await crewPage.goto(origin + "/brigades"))?.status(), 200);
     await crewPage
       .getByLabel("Область работы")
       .selectOption({ label: "QA Team" });
+    const [download] = await Promise.all([
+      crewPage.waitForEvent("download"),
+      crewPage.getByRole("button", { name: "Чертёж 1" }).click(),
+    ]);
+    assert.ok(drawing.equals(await readFile(await download.path())));
+    console.log("OPS-03 HTTPS drawing upload and byte comparison PASS");
     await crewPage
       .getByRole("button", { name: "Подтвердить получение" })
       .click();
@@ -888,16 +909,40 @@ export async function testAccessBrowser(browser, origin, password) {
       timeline.body.events.map((e) => e.version),
       [4, 3, 2, 1],
     );
-    assert.equal((await director.goto(origin + "/brigades"))?.status(), 200);
-    await director.addScriptTag({ path: axePath });
-    await main.getByRole("heading", { name: "QA Team" }).waitFor();
-    await capture("DIR-07-brigades", "ru", "light", 1440);
-    await main
-      .getByLabel("Область работы")
-      .selectOption({ label: "HTTPS project" });
-    await main.getByText("Препятствие · QA blocker").waitFor();
-    await director.setViewportSize({ width: 390, height: 900 });
-    await capture("DIR-08-assignments", "ru", "light", 390);
+    for (const lang of ["ky", "ru"]) {
+      for (const theme of ["dark", "light"]) {
+        await dir.addCookies([
+          { name: "bc-language", value: lang, url: origin },
+          { name: "bc-theme", value: theme, url: origin },
+        ]);
+        assert.equal(
+          (await director.goto(origin + "/brigades"))?.status(),
+          200,
+        );
+        await director.addScriptTag({ path: axePath });
+        await main.getByRole("heading", { name: "QA Team" }).waitFor();
+        assert.equal(
+          await director.locator("html").getAttribute("lang"),
+          lang + "-KG",
+        );
+        assert.equal(
+          await director.locator("html").getAttribute("data-theme"),
+          theme,
+        );
+        for (const width of [1440, 390]) {
+          await director.setViewportSize({ width, height: 900 });
+          await capture("DIR-07-brigades", lang, theme, width);
+        }
+        await main
+          .getByLabel(lang === "ru" ? "Область работы" : "Иш чөйрөсү")
+          .selectOption({ label: "HTTPS project" });
+        await main.getByText(/QA blocker/).waitFor();
+        for (const width of [390, 1440]) {
+          await director.setViewportSize({ width, height: 900 });
+          await capture("DIR-08-assignments", lang, theme, width);
+        }
+      }
+    }
     const revokeCrew = await projectRequest(dir, "access/assignment", {
       ...permission,
       active: false,
