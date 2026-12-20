@@ -53,18 +53,59 @@ export async function writePlan(
       return "DIR";
     },
     apply: async (tx) => {
-      const id = data.kind === "REVISE" ? data.lineId : randomUUID();
+      const id =
+        data.kind === "REVISE"
+          ? data.lineId
+          : data.kind === "SET_ACTIVE" || data.kind === "EDIT_WORK"
+            ? data.workTypeId
+            : randomUUID();
+      const factId = randomUUID();
       let version = 1;
       if (data.kind === "UNIT") {
         const count =
           await tx.$executeRaw`INSERT INTO catalog_measurement_unit(tenant_id,id,symbol,scale)
 VALUES(${t}::uuid,${id}::uuid,${data.symbol},${data.scale}::smallint) ON CONFLICT(tenant_id,symbol) DO NOTHING`;
         if (!count) invalid();
-      } else if (data.kind === "WORK") {
-        const count =
-          await tx.$executeRaw`INSERT INTO project_work_type(tenant_id,id,label,unit_id)
-SELECT tenant_id,${id}::uuid,${data.label},id FROM catalog_measurement_unit WHERE tenant_id=${t}::uuid AND id=${data.unitId}::uuid`;
-        if (!count) missing();
+      } else if (
+        data.kind === "WORK" ||
+        data.kind === "EDIT_WORK" ||
+        data.kind === "SET_ACTIVE"
+      ) {
+        if (data.kind !== "WORK") {
+          const [prior] = await tx.$queryRaw<
+            { version: number; code: string | null; active: boolean }[]
+          >`SELECT version,code,active FROM project_work_type WHERE tenant_id=${t}::uuid AND id=${id}::uuid FOR UPDATE`;
+          if (!prior) return missing();
+          checkVersion(prior.version, data.expectedVersion);
+          version = prior.version + 1;
+          if (
+            data.kind === "EDIT_WORK" &&
+            prior.code !== null &&
+            prior.code !== data.code
+          )
+            invalid();
+          if (data.kind === "SET_ACTIVE" && prior.active === data.active)
+            invalid();
+        }
+        if (data.kind === "SET_ACTIVE") {
+          await tx.$executeRaw`UPDATE project_work_type SET active=${data.active},version=version+1 WHERE tenant_id=${t}::uuid AND id=${id}::uuid`;
+        } else {
+          const [duplicate] = await tx.$queryRaw<
+            { id: string }[]
+          >`SELECT id FROM project_work_type WHERE tenant_id=${t}::uuid AND id<>${id}::uuid
+AND (work_key(code)=work_key(${data.code}) OR work_key(label)=work_key(${data.label}) OR work_key(label_ky)=work_key(${data.labelKy})) LIMIT 1`;
+          if (duplicate) invalid();
+          if (data.kind === "WORK") {
+            const count =
+              await tx.$executeRaw`INSERT INTO project_work_type(tenant_id,id,label,unit_id,code,label_ky,category)
+SELECT tenant_id,${id}::uuid,${data.label},id,${data.code},${data.labelKy},${data.category} FROM catalog_measurement_unit WHERE tenant_id=${t}::uuid AND id=${data.unitId}::uuid`;
+            if (!count) missing();
+          } else {
+            await tx.$executeRaw`UPDATE project_work_type SET label=${data.label},label_ky=${data.labelKy},category=${data.category},code=${data.code},version=version+1 WHERE tenant_id=${t}::uuid AND id=${id}::uuid`;
+          }
+        }
+        await tx.$executeRaw`INSERT INTO project_work_event(tenant_id,work_id,version,id,actor_id,reason,snapshot)
+SELECT tenant_id,id,version,${factId}::uuid,${identity.actorId}::uuid,${data.kind === "WORK" ? null : data.reason},to_jsonb(w) FROM project_work_type w WHERE tenant_id=${t}::uuid AND id=${id}::uuid`;
       } else {
         let scale: number;
         if (data.kind === "APPROVE") {
@@ -72,7 +113,7 @@ SELECT tenant_id,${id}::uuid,${data.label},id FROM catalog_measurement_unit WHER
             { scale: number }[]
           >`INSERT INTO project_plan_line(tenant_id,project_id,id,zone_id,work_type_id,unit_id,unit_scale)
 SELECT z.tenant_id,z.project_id,${id}::uuid,z.id,w.id,u.id,u.scale FROM project_zone z
-JOIN project_work_type w ON w.tenant_id=z.tenant_id JOIN catalog_measurement_unit u ON u.tenant_id=w.tenant_id AND u.id=w.unit_id
+JOIN project_work_type w ON w.active AND w.tenant_id=z.tenant_id JOIN catalog_measurement_unit u ON u.tenant_id=w.tenant_id AND u.id=w.unit_id
 WHERE z.tenant_id=${t}::uuid AND z.project_id=${p}::uuid AND z.id=${data.zoneId}::uuid AND w.id=${data.workTypeId}::uuid RETURNING unit_scale AS scale`;
           if (!row) return missing();
           scale = row.scale;
@@ -104,7 +145,13 @@ WHERE l.tenant_id=${t}::uuid AND l.project_id=${p}::uuid AND l.id=${id}::uuid OR
 VALUES(${t}::uuid,${p}::uuid,${id}::uuid,${version}::integer,${scale}::smallint,${data.quantity}::numeric,${data.deadline}::date,${data.note},${identity.actorId}::uuid)`;
       }
       return {
-        factId: data.kind === "REVISE" ? randomUUID() : id,
+        factId:
+          data.kind === "WORK" ||
+          data.kind === "EDIT_WORK" ||
+          data.kind === "SET_ACTIVE" ||
+          data.kind === "REVISE"
+            ? factId
+            : id,
         result: { id, version },
       };
     },
@@ -132,7 +179,7 @@ SELECT 1 FROM access_assignment a WHERE a.tenant_id=p.tenant_id AND a.kind='proj
       const units =
         await tx.$queryRaw`SELECT id,symbol,scale FROM catalog_measurement_unit WHERE tenant_id=${t}::uuid AND (${after ?? null}::uuid IS NULL OR id>${after ?? null}::uuid) ORDER BY id LIMIT 50`;
       const works =
-        await tx.$queryRaw`SELECT id,label,unit_id AS "unitId" FROM project_work_type WHERE tenant_id=${t}::uuid AND (${after ?? null}::uuid IS NULL OR id>${after ?? null}::uuid) ORDER BY id LIMIT 50`;
+        await tx.$queryRaw`SELECT id,label,label_ky AS "labelKy",code,category,active,version,unit_id AS "unitId" FROM project_work_type WHERE tenant_id=${t}::uuid AND (${after ?? null}::uuid IS NULL OR id>${after ?? null}::uuid) ORDER BY id LIMIT 50`;
       const lines =
         await tx.$queryRaw`SELECT l.id,l.zone_id AS "zoneId",l.work_type_id AS "workTypeId",r.revision AS version,r.quantity::text AS quantity,to_char(r.deadline,'YYYY-MM-DD') AS deadline,r.constraints_note AS note,r.approved_by AS "approvedBy",r.approved_at::text AS "approvedAt"
 FROM project_plan_line l CROSS JOIN LATERAL (SELECT * FROM project_plan_revision v WHERE v.tenant_id=l.tenant_id AND v.project_id=l.project_id AND v.line_id=l.id AND (${before ?? null}::int IS NULL OR v.revision<${before ?? null}::int) ORDER BY v.revision DESC LIMIT ${lineId ? 50 : 1}) r

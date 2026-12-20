@@ -657,6 +657,9 @@ export async function testAccessBrowser(browser, origin, password) {
     await click("Добавить");
     await click("Вид работ");
     await main.locator('input[name="work"]').fill("QA Finish");
+    await main.locator('input[name="labelKy"]').fill("Жасалгалоо");
+    await main.locator('input[name="code"]').fill("FIN");
+    await main.locator('input[name="category"]').fill("Отделка");
     await click("Проверить");
     await click("Добавить");
     await click("Утвердить план");
@@ -672,6 +675,18 @@ export async function testAccessBrowser(browser, origin, password) {
     await main.getByText(/100\.01 м²/).waitFor();
     await main.getByText(/120 м²/).waitFor();
     await click("Назад");
+    await main.getByLabel("Поиск по виду работ").fill("missing");
+    await main.getByText("Ничего не найдено").waitFor();
+    await main.getByLabel("Поиск по виду работ").fill("fin");
+    await click("Деактивировать");
+    await main.locator('input[name="reason"]').fill("QA");
+    await click("Проверить");
+    await click("Деактивировать");
+    await click("Восстановить");
+    await main.locator('input[name="reason"]').fill("QA");
+    await click("Проверить");
+    await click("Восстановить");
+    await main.getByRole("button", { name: "Деактивировать" }).waitFor();
     await capture("projects-plans", "ru", "light", 1440);
     await director.setViewportSize({ width: 390, height: 900 });
     await capture("projects-plans", "ru", "light", 390);

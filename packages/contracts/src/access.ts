@@ -437,6 +437,18 @@ const terms = {
   deadline: z.iso.date().refine((v) => !v.startsWith("0000")),
   note: z.string().trim().max(1000).nullable(),
 };
+const workFields = {
+  label: z.string().trim().normalize().min(1).max(180),
+  labelKy: z.string().trim().normalize().min(1).max(180),
+  category: z.string().trim().normalize().min(1).max(100),
+  code: z.string().trim().normalize().min(1).max(48),
+};
+const workChange = {
+  ...planKey,
+  workTypeId: z.uuid(),
+  expectedVersion: z.number().int().positive(),
+  reason: z.string().trim().min(1).max(500),
+};
 export const planCommand = z.discriminatedUnion("kind", [
   z.strictObject({
     ...planKey,
@@ -448,7 +460,17 @@ export const planCommand = z.discriminatedUnion("kind", [
     ...planKey,
     kind: z.literal("WORK"),
     unitId: z.uuid(),
-    label: z.string().trim().min(1).max(180),
+    ...workFields,
+  }),
+  z.strictObject({
+    ...workChange,
+    ...workFields,
+    kind: z.literal("EDIT_WORK"),
+  }),
+  z.strictObject({
+    ...workChange,
+    kind: z.literal("SET_ACTIVE"),
+    active: z.boolean(),
   }),
   z.strictObject({
     ...planKey,
@@ -484,7 +506,16 @@ export const planPage = z.strictObject({
     }),
   ),
   works: z.array(
-    z.strictObject({ id: z.uuid(), label: z.string(), unitId: z.uuid() }),
+    z.strictObject({
+      id: z.uuid(),
+      label: z.string(),
+      unitId: z.uuid(),
+      code: z.string().nullable(),
+      category: z.string().nullable(),
+      labelKy: z.string().nullable(),
+      active: z.boolean(),
+      version: z.number().int(),
+    }),
   ),
   lines: z.array(
     z.strictObject({

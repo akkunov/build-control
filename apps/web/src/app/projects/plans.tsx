@@ -5,6 +5,18 @@ import type { NodeRow } from "./projects";
 import s from "./projects.module.css";
 
 const ru = {
+  code: "Код",
+  category: "Категория",
+  all: "Все",
+  active: "Активные",
+  inactive: "Неактивные",
+  status: "Статус",
+  edit: "Редактировать",
+  off: "Деактивировать",
+  on: "Восстановить",
+  reason: "Причина изменения",
+  none: "Ничего не найдено",
+  duplicate: "Проверьте код и оба названия. Они должны быть уникальными.",
   title: "План работ",
   unit: "Единица измерения",
   scale: "Знаков после запятой",
@@ -35,6 +47,18 @@ const ru = {
   search: "Поиск по виду работ",
 };
 const ky: typeof ru = {
+  code: "Код",
+  category: "Категория",
+  all: "Баары",
+  active: "Активдүү",
+  inactive: "Активдүү эмес",
+  status: "Абал",
+  edit: "Түзөтүү",
+  off: "Өчүрүү",
+  on: "Калыбына келтирүү",
+  reason: "Өзгөртүүнүн себеби",
+  none: "Эч нерсе табылган жок",
+  duplicate: "Кодду жана эки аталышты текшериңиз. Алар кайталанбашы керек.",
   title: "Иш планы",
   unit: "Өлчөө бирдиги",
   scale: "Үтүрдөн кийинки орундар",
@@ -121,11 +145,16 @@ export function Plans({
     [issue, error] = useState(""),
     [busy, wait] = useState(false),
     [epoch, reload] = useState(0),
-    [mode, open] = useState<"unit" | "work" | "line" | "history" | null>(null),
+    [mode, open] = useState<
+      "unit" | "work" | "status" | "line" | "history" | null
+    >(null),
     [selected, select] = useState<Line>(),
     [past, history] = useState<Line[]>([]),
     [preview, review] = useState<Input>(),
-    [query, search] = useState("");
+    [query, search] = useState(""),
+    [category, filter] = useState(""),
+    [status, show] = useState(""),
+    [editing, edit] = useState<Page["works"][number]>();
   const request = useRef<AbortController | null>(null);
   useEffect(() => {
     const ac = new AbortController();
@@ -148,6 +177,7 @@ export function Plans({
     };
   }, [tenantId, projectId, epoch, l]);
   function close() {
+    edit(undefined);
     open(null);
     select(undefined);
     review(undefined);
@@ -186,7 +216,14 @@ export function Plans({
           close();
           set(undefined);
           error(l.denied);
-        } else error(result.status === 409 ? l.conflict : l.invalid);
+        } else
+          error(
+            result.status === 409
+              ? l.conflict
+              : input.kind === "WORK" || input.kind === "EDIT_WORK"
+                ? l.duplicate
+                : l.invalid,
+          );
         return;
       }
       refresh();
@@ -218,9 +255,24 @@ export function Plans({
     return [block?.label, floor?.label, zone?.label].join(" / ");
   };
   const unit = (id: string) => page.units.find((u) => u.id === id)?.symbol;
+  const active = page.works.filter((w) => w.active);
+  const matching = page.works.filter(
+    (w) =>
+      (!category || w.category === category) &&
+      (!status || String(w.active) === status) &&
+      [w.label, w.labelKy, w.code, w.category, unit(w.unitId)].some((v) =>
+        v
+          ?.normalize()
+          .toLowerCase()
+          .includes(query.trim().normalize().toLowerCase()),
+      ),
+  );
   const work = (id: string) => page.works.find((w) => w.id === id);
   const label = (id: string) =>
-    [work(id)?.label, unit(work(id)?.unitId ?? "")].join(" · ");
+    [
+      l === ky ? (work(id)?.labelKy ?? work(id)?.label) : work(id)?.label,
+      unit(work(id)?.unitId ?? ""),
+    ].join(" · ");
   return (
     <section className={s.card}>
       <h2>{l.title}</h2>
@@ -242,7 +294,7 @@ export function Plans({
                 {l.work}
               </button>
               <button
-                disabled={!page.works.length || !zones.length}
+                disabled={!active.length || !zones.length}
                 onClick={() => open("line")}
               >
                 {l.approve}
@@ -252,15 +304,62 @@ export function Plans({
               {l.search}
               <input value={query} onChange={(e) => search(e.target.value)} />
             </label>
-            <ul>
-              {page.works
-                .filter((w) =>
-                  w.label.toLowerCase().includes(query.toLowerCase()),
-                )
-                .map((w) => (
-                  <li key={w.id}>{label(w.id)}</li>
-                ))}
-            </ul>
+            <div className={s.row}>
+              <label>
+                {l.category}
+                <select
+                  value={category}
+                  onChange={(e) => filter(e.target.value)}
+                >
+                  <option value="">{l.all}</option>
+                  {Array.from(new Set(page.works.map((w) => w.category)))
+                    .sort()
+                    .map((c) => c && <option key={c}>{c}</option>)}
+                </select>
+              </label>
+              <label>
+                {l.status}
+                <select value={status} onChange={(e) => show(e.target.value)}>
+                  <option value="">{l.all}</option>
+                  <option value="true">{l.active}</option>
+                  <option value="false">{l.inactive}</option>
+                </select>
+              </label>
+            </div>
+            {!matching.length && <p>{l.none}</p>}
+            {matching.map((w) => (
+              <article key={w.id} className={s.card}>
+                <h3>{label(w.id)}</h3>
+                <p>
+                  {[
+                    w.code,
+                    w.category,
+                    w.active ? l.active : l.inactive,
+                    l.version + " " + w.version,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                <div className={s.row}>
+                  <button
+                    onClick={() => {
+                      edit(w);
+                      open("work");
+                    }}
+                  >
+                    {l.edit}
+                  </button>
+                  <button
+                    onClick={() => {
+                      edit(w);
+                      open("status");
+                    }}
+                  >
+                    {w.active ? l.off : l.on}
+                  </button>
+                </div>
+              </article>
+            ))}
             {!page.lines.length && <p>{l.empty}</p>}
           </>
         )}
@@ -317,28 +416,52 @@ export function Plans({
                       symbol: v("symbol"),
                       scale: Number(v("scale")),
                     }
-                  : mode === "work"
+                  : editing && mode === "status"
                     ? {
                         ...key,
-                        kind: "WORK",
-                        label: v("work"),
-                        unitId: v("unit"),
+                        kind: "SET_ACTIVE",
+                        workTypeId: editing.id,
+                        expectedVersion: editing.version,
+                        active: !editing.active,
+                        reason: v("reason"),
                       }
-                    : selected
-                      ? {
-                          ...key,
-                          ...terms,
-                          kind: "REVISE",
-                          lineId: selected.id,
-                          expectedVersion: selected.version,
-                        }
-                      : {
-                          ...key,
-                          ...terms,
-                          kind: "APPROVE",
-                          workTypeId: v("work"),
-                          zoneId: v("zone"),
-                        },
+                    : mode === "work"
+                      ? editing
+                        ? {
+                            ...key,
+                            kind: "EDIT_WORK",
+                            workTypeId: editing.id,
+                            expectedVersion: editing.version,
+                            reason: v("reason"),
+                            label: v("work"),
+                            code: v("code"),
+                            category: v("category"),
+                            labelKy: v("labelKy"),
+                          }
+                        : {
+                            ...key,
+                            kind: "WORK",
+                            code: v("code"),
+                            label: v("work"),
+                            labelKy: v("labelKy"),
+                            category: v("category"),
+                            unitId: v("unit"),
+                          }
+                      : selected
+                        ? {
+                            ...key,
+                            ...terms,
+                            kind: "REVISE",
+                            lineId: selected.id,
+                            expectedVersion: selected.version,
+                          }
+                        : {
+                            ...key,
+                            ...terms,
+                            kind: "APPROVE",
+                            workTypeId: v("work"),
+                            zoneId: v("zone"),
+                          },
               );
             }}
           >
@@ -360,15 +483,57 @@ export function Plans({
                     />
                   </label>
                 </>
+              ) : mode === "status" && editing ? (
+                <p>
+                  {label(editing.id)} · {editing.active ? l.off : l.on}
+                </p>
               ) : mode === "work" ? (
                 <>
                   <label>
-                    {l.work}
-                    <input name="work" maxLength={180} required />
+                    {l.code}
+                    <input
+                      name="code"
+                      required
+                      maxLength={48}
+                      readOnly={!!editing?.code}
+                      defaultValue={editing?.code ?? ""}
+                    />
+                  </label>
+                  <label>
+                    {l.category}
+                    <input
+                      name="category"
+                      required
+                      maxLength={100}
+                      defaultValue={editing?.category ?? ""}
+                    />
+                  </label>
+                  <label>
+                    {l.work} RU
+                    <input
+                      name="work"
+                      required
+                      maxLength={180}
+                      defaultValue={editing?.label}
+                    />
+                  </label>
+                  <label>
+                    {l.work} KY
+                    <input
+                      name="labelKy"
+                      required
+                      maxLength={180}
+                      defaultValue={editing?.labelKy ?? ""}
+                    />
                   </label>
                   <label>
                     {l.unit}
-                    <select name="unit" required>
+                    <select
+                      name="unit"
+                      required
+                      disabled={!!editing}
+                      defaultValue={editing?.unitId}
+                    >
                       {page.units.map((u) => (
                         <option key={u.id} value={u.id}>
                           {u.symbol}
@@ -390,7 +555,7 @@ export function Plans({
                       <label>
                         {l.work}
                         <select name="work" required>
-                          {page.works.map((w) => (
+                          {active.map((w) => (
                             <option key={w.id} value={w.id}>
                               {label(w.id)}
                             </option>
@@ -439,6 +604,12 @@ export function Plans({
                   </label>
                 </>
               )}
+              {editing && (
+                <label>
+                  {l.reason}
+                  <input name="reason" required maxLength={500} />
+                </label>
+              )}
             </fieldset>
             {preview && "quantity" in preview && (
               <p>
@@ -459,7 +630,13 @@ export function Plans({
                     ? selected
                       ? l.save
                       : l.approve
-                    : l.add}
+                    : editing
+                      ? mode === "status"
+                        ? editing.active
+                          ? l.off
+                          : l.on
+                        : l.save
+                      : l.add}
               </button>
             </div>
           </form>

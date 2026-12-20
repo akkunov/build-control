@@ -992,6 +992,9 @@ export async function exerciseAccess(
       ...scope,
       kind: "WORK",
       label: "QA work",
+      code: "FIN",
+      category: "QA",
+      labelKy: "Сыноо",
       unitId: newUnit.id,
       commandKey: randomUUID(),
     });
@@ -1008,6 +1011,67 @@ export async function exerciseAccess(
     await assert.rejects(
       writePlan(auth, director, { ...approval, quantity: "0.001" }),
       { status: 422 },
+    );
+    const statusChange = {
+      ...scope,
+      kind: "SET_ACTIVE",
+      workTypeId: newWork.id,
+      expectedVersion: 1,
+      reason: "QA",
+      active: false,
+      commandKey: randomUUID(),
+    };
+    await assert.rejects(writePlan(auth, eng, statusChange), { status: 403 });
+    assert.equal((await writePlan(auth, director, statusChange)).version, 2);
+    await assert.rejects(writePlan(auth, director, approval), { status: 404 });
+    const another = {
+      ...scope,
+      kind: "WORK",
+      label: "Other",
+      code: "fin",
+      labelKy: "Башка",
+      category: "QA",
+      unitId: newUnit.id,
+    };
+    for (const values of [
+      {},
+      { code: "other", label: "qa WORK" },
+      { code: "other", labelKy: "СЫНОО" },
+    ])
+      await assert.rejects(
+        writePlan(auth, director, {
+          ...another,
+          ...values,
+          commandKey: randomUUID(),
+        }),
+        { status: 422 },
+      );
+    await writePlan(auth, director, {
+      ...statusChange,
+      active: true,
+      expectedVersion: 2,
+      commandKey: randomUUID(),
+    });
+    const editWork = {
+      ...scope,
+      kind: "EDIT_WORK",
+      expectedVersion: 3,
+      workTypeId: newWork.id,
+      label: "QA updated",
+      labelKy: "Сыноо",
+      code: "FIN",
+      category: "Finish",
+      reason: "QA",
+      commandKey: randomUUID(),
+    };
+    await assert.rejects(
+      writePlan(auth, director, { ...editWork, code: "NEW" }),
+      { status: 422 },
+    );
+    await writePlan(auth, director, editWork);
+    assert.deepEqual(
+      await owner.$queryRaw`SELECT version FROM project_work_event WHERE work_id=${newWork.id}::uuid ORDER BY version`,
+      [{ version: 1 }, { version: 2 }, { version: 3 }, { version: 4 }],
     );
     const savedPlan = await writePlan(auth, director, approval);
     const change = {
