@@ -200,7 +200,7 @@
       "acceptance": ["AT-03", "AT-41"],
       "deliverable": "DIR-14 work types/units, plan revision, deadlines",
       "gate": "Cannot reduce below accepted; no tariffs. API 10b5a69, CI 18/18. Реестр DIR-14 и журнал изменений в PR №22. Аудит eb3558f: 8 конфигураций, 1201 запись при обновлении. См. docs/reviews/DEV-05.2.md",
-      "status": "IN_PROGRESS"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-05.3",
@@ -210,7 +210,7 @@
       "acceptance": ["AT-03", "AT-30"],
       "deliverable": "DIR-07/08, ENG work registry, BRG ack/start",
       "gate": "Concurrent plan allocation, remaining reassignment only",
-      "status": "TODO"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "DEV-06.1",
