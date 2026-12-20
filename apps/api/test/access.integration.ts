@@ -1,3 +1,4 @@
+import { readPlan, writePlan } from "../src/modules/projects/plans.js";
 import { readProjects, writeProject } from "../src/modules/projects/service.js";
 import { samplePdf } from "./attachment-fixture.js";
 import { createHash } from "node:crypto";
@@ -973,6 +974,69 @@ export async function exerciseAccess(
       await auth.$queryRaw`SELECT quantity::text AS qty FROM project_plan_revision WHERE line_id=${line}::uuid AND revision=1`,
       [{ qty: "9007199254740993.01" }],
     );
+    const scope = { tenantId, projectId: pid };
+    const unitCmd = {
+      ...scope,
+      kind: "UNIT",
+      symbol: "QA-m",
+      scale: 2,
+      commandKey: randomUUID(),
+    };
+    await assert.rejects(writePlan(auth, eng, unitCmd), { status: 403 });
+    const newUnit = await writePlan(auth, director, unitCmd);
+    assert.deepEqual(await writePlan(auth, director, unitCmd), newUnit);
+    await assert.rejects(writePlan(auth, director, { ...unitCmd, scale: 1 }), {
+      status: 409,
+    });
+    const newWork = await writePlan(auth, director, {
+      ...scope,
+      kind: "WORK",
+      label: "QA work",
+      unitId: newUnit.id,
+      commandKey: randomUUID(),
+    });
+    const approval = {
+      ...scope,
+      kind: "APPROVE",
+      zoneId,
+      workTypeId: newWork.id,
+      quantity: "100.01",
+      deadline: "2027-03-01",
+      note: null,
+      commandKey: randomUUID(),
+    };
+    await assert.rejects(
+      writePlan(auth, director, { ...approval, quantity: "0.001" }),
+      { status: 422 },
+    );
+    const savedPlan = await writePlan(auth, director, approval);
+    const change = {
+      ...scope,
+      kind: "REVISE",
+      lineId: savedPlan.id,
+      expectedVersion: 1,
+      quantity: "60",
+      deadline: "2027-04-01",
+      note: "QA",
+      commandKey: randomUUID(),
+    };
+    await owner.$executeRaw`UPDATE project_plan_acceptance SET accepted=60.01 WHERE line_id=${savedPlan.id}::uuid`;
+    await assert.rejects(writePlan(auth, director, change), { status: 422 });
+    const corrected = { ...change, quantity: "60.01" };
+    assert.equal((await writePlan(auth, director, corrected)).version, 2);
+    await assert.rejects(
+      writePlan(auth, director, { ...corrected, commandKey: randomUUID() }),
+      { status: 409 },
+    );
+    const historyPage = await readPlan(auth, director, {
+      ...scope,
+      lineId: savedPlan.id,
+    });
+    assert.deepEqual(
+      historyPage.lines.map((item) => item.quantity),
+      ["60.01", "100.01"],
+    );
+    await assert.rejects(readPlan(auth, eng, scope), { status: 404 });
     const changesB = await readB();
     assert.equal(changesB.projects[0]?.name, "Updated");
     assert.equal(changesB.projects[0]?.zones, 5);

@@ -426,3 +426,77 @@ export const projectPage = z.strictObject({
   ),
   next: z.uuid().nullable(),
 });
+
+const planScope = { tenantId: z.uuid(), projectId: z.uuid() };
+const planKey = { ...planScope, commandKey: z.uuid() };
+const terms = {
+  quantity: z
+    .string()
+    .max(128)
+    .regex(/^(0|[1-9][0-9]*)(\.[0-9]+)?$/),
+  deadline: z.iso.date().refine((v) => !v.startsWith("0000")),
+  note: z.string().trim().max(1000).nullable(),
+};
+export const planCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...planKey,
+    kind: z.literal("UNIT"),
+    symbol: z.string().trim().min(1).max(32),
+    scale: z.number().int().min(0).max(16383),
+  }),
+  z.strictObject({
+    ...planKey,
+    kind: z.literal("WORK"),
+    unitId: z.uuid(),
+    label: z.string().trim().min(1).max(180),
+  }),
+  z.strictObject({
+    ...planKey,
+    ...terms,
+    kind: z.literal("APPROVE"),
+    workTypeId: z.uuid(),
+    zoneId: z.uuid(),
+  }),
+  z.strictObject({
+    ...planKey,
+    ...terms,
+    kind: z.literal("REVISE"),
+    lineId: z.uuid(),
+    expectedVersion: z.number().int().positive().max(2147483646),
+  }),
+]);
+export const planReceipt = z.strictObject({
+  id: z.uuid(),
+  version: z.number().int().positive(),
+});
+export const planQuery = z.strictObject({
+  ...planScope,
+  after: z.uuid().optional(),
+  lineId: z.uuid().optional(),
+  before: z.number().int().positive().max(2147483647).optional(),
+});
+export const planPage = z.strictObject({
+  units: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      symbol: z.string(),
+      scale: z.number().int(),
+    }),
+  ),
+  works: z.array(
+    z.strictObject({ id: z.uuid(), label: z.string(), unitId: z.uuid() }),
+  ),
+  lines: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      zoneId: z.uuid(),
+      workTypeId: z.uuid(),
+      version: z.number().int(),
+      quantity: z.string(),
+      deadline: z.string(),
+      note: z.string().nullable(),
+      approvedBy: z.uuid(),
+      approvedAt: z.string(),
+    }),
+  ),
+});

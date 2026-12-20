@@ -1,3 +1,9 @@
+import {
+  planCommand,
+  planQuery,
+  planReceipt,
+  planPage,
+} from "@build-control/contracts/access";
 import { z } from "zod";
 import {
   projectQuery,
@@ -149,6 +155,28 @@ export class AuthController {
     @Body() body: unknown,
   ) {
     return this.auth.access(req, res, body, "projectCommand");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(planQuery) })
+  @ApiOkResponse({ schema: projectSchema(planPage) })
+  @Post("projects/plans/query")
+  plans(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "plans");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(planCommand) })
+  @ApiOkResponse({ schema: projectSchema(planReceipt) })
+  @Post("projects/plans/command")
+  planCommand(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "planCommand");
   }
 
   @Post("login")
