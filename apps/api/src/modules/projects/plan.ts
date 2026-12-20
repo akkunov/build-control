@@ -73,3 +73,65 @@ export function progressRatio(approved: ApprovedLine, accepted: Volume) {
   if (numerator > denominator) throw new Error("BELOW_ACCEPTED");
   return denominator === 0n ? null : { numerator, denominator };
 }
+
+// Server snapshots under the project lock. Retained quantity excludes any
+// released or transferred part, but includes accepted and pending work.
+export type AssignmentBalance = Readonly<{
+  assignmentId: string;
+  brigadeId: string;
+  retained: Volume;
+  accepted: Volume;
+  pending: Volume;
+}>;
+
+function balance(line: ApprovedLine, assignment: AssignmentBalance) {
+  const accepted = ticks(line, assignment.accepted);
+  const pending = ticks(line, assignment.pending);
+  const outstanding = ticks(line, assignment.retained) - accepted;
+  if (outstanding < pending) throw new Error("INCONSISTENT_BALANCE");
+  return { accepted, outstanding, free: outstanding - pending };
+}
+
+// acceptedTotal includes closed assignments. Only add outstanding work
+// from assignments that still reserve capacity.
+export function checkAssignmentCapacity(
+  line: ApprovedLine,
+  acceptedTotal: Volume,
+  reservations: readonly AssignmentBalance[],
+  increment: Volume,
+) {
+  const total = ticks(line, acceptedTotal);
+  let accounted = 0n,
+    occupied = total;
+  const seen = new Set<string>();
+  for (const row of reservations) {
+    if (seen.has(row.assignmentId)) throw new Error("DUPLICATE_ASSIGNMENT");
+    seen.add(row.assignmentId);
+    const amounts = balance(line, row);
+    accounted += amounts.accepted;
+    occupied += amounts.outstanding;
+  }
+  if (accounted > total) throw new Error("INCONSISTENT_BALANCE");
+  const extra = ticks(line, increment);
+  if (extra === 0n) throw new Error("INVALID_QUANTITY");
+  if (occupied + extra > ticks(line, line)) throw new Error("PLAN_EXCEEDED");
+}
+
+// The caller verifies the target brigade's live scope and reconciles
+// materials before splitting an assignment. This function performs no I/O.
+export function checkHandover(
+  line: ApprovedLine,
+  source: AssignmentBalance,
+  targetBrigadeId: string,
+  quantity: Volume,
+  materials: "CLEARED" | "OPEN" | "UNKNOWN",
+) {
+  if (!targetBrigadeId || targetBrigadeId === source.brigadeId)
+    throw new Error("INVALID_BRIGADE");
+  if (materials !== "CLEARED")
+    throw new Error("MATERIAL_RECONCILIATION_REQUIRED");
+  const requested = ticks(line, quantity);
+  if (requested === 0n) throw new Error("INVALID_QUANTITY");
+  if (requested > balance(line, source).free)
+    throw new Error("HANDOVER_EXCEEDED");
+}
