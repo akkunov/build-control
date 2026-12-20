@@ -935,6 +935,15 @@ export async function testAccessBrowser(browser, origin, password) {
           await director.locator("html").getAttribute("data-theme"),
           theme,
         );
+        const lookup = main.getByRole("searchbox");
+        await lookup.fill("absent-qa-crew");
+        assert.equal(
+          await main.getByRole("heading", { name: "QA Team" }).count(),
+          0,
+        );
+        await lookup.fill("qa team");
+        await main.getByRole("heading", { name: "QA Team" }).waitFor();
+        await lookup.clear();
         for (const width of [1440, 390]) {
           await director.setViewportSize({ width, height: 900 });
           await capture("DIR-07-brigades", lang, theme, width);
@@ -943,6 +952,15 @@ export async function testAccessBrowser(browser, origin, password) {
           .getByLabel(lang === "ru" ? "Область работы" : "Иш чөйрөсү")
           .selectOption({ label: "HTTPS project" });
         await main.getByText(/QA blocker/).waitFor();
+        await main
+          .getByRole("combobox", { name: "Бригада", exact: true })
+          .selectOption({ label: "QA Team" });
+        await main.getByRole("heading", { name: "QA Team" }).waitFor();
+        await main
+          .getByText(
+            lang === "ru" ? "С препятствиями · 1" : "Тоскоолдуктар бар · 1",
+          )
+          .waitFor();
         for (const width of [390, 1440]) {
           await director.setViewportSize({ width, height: 900 });
           await capture("DIR-08-assignments", lang, theme, width);

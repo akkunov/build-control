@@ -24,6 +24,11 @@ const ru = {
   invalid: "Проверьте объём, участок и срок",
   conflict: "Данные изменились. Обновите список.",
   scope: "Область работы",
+  all: "Все бригады",
+  findCrew: "Поиск по бригаде или бригадиру",
+  none: "Бригады не найдены",
+  issues: "С препятствиями",
+  needs: "С потребностью в материалах",
   registry: "Реестр бригад",
   crew: "Бригада",
   leader: "Бригадир",
@@ -70,6 +75,11 @@ const ky: typeof ru = {
   invalid: "Көлөмдү, тилкени жана мөөнөттү текшериңиз",
   conflict: "Маалымат өзгөрдү. Тизмени жаңыртыңыз.",
   scope: "Иш чөйрөсү",
+  all: "Бардык бригадалар",
+  findCrew: "Бригада же бригадир боюнча издөө",
+  none: "Бригадалар табылган жок",
+  issues: "Тоскоолдуктар бар",
+  needs: "Материал керектелет",
   registry: "Бригадалардын тизмеси",
   crew: "Бригада",
   leader: "Бригадир",
@@ -248,6 +258,7 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
     [busy, wait] = useState(false),
     [message, notify] = useState(""),
     [epoch, reload] = useState(0),
+    [crewId, selectCrew] = useState(""),
     [filter, search] = useState(""),
     [history, show] = useState<{ id: string; events: Page["events"] }>();
   const controller = useRef<AbortController | null>(null),
@@ -390,7 +401,15 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
   const { tenantId, projectId, brigadeId } = scope;
   const work = (r: { work: string; workKy: string | null }) =>
     l === ky ? (r.workKy ?? r.work) : r.work;
-  const tasks = data.tasks.filter((t) =>
+  const crews = data.crews.filter((c) =>
+    [c.label, c.leader]
+      .join(" ")
+      .toLowerCase()
+      .includes(filter.trim().toLowerCase()),
+  );
+  const selected = data.crews.find((c) => c.id === crewId);
+  const assigned = data.tasks.filter((t) => !crewId || t.brigadeId === crewId);
+  const tasks = assigned.filter((t) =>
     [t.segment, t.brigade, t.zone, t.project, work(t)]
       .join(" ")
       .toLowerCase()
@@ -435,7 +454,16 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
           <a style={{ color: "var(--bc-action-link)" }} href="/access">
             {l.settings}
           </a>
-          {data.crews.map((c) => (
+          <label>
+            {l.findCrew}
+            <input
+              type="search"
+              value={filter}
+              onChange={(e) => search(e.target.value)}
+            />
+          </label>
+          {!crews.length && <p role="status">{l.none}</p>}
+          {crews.map((c) => (
             <article className={s.card} key={c.id}>
               <h3>{c.label}</h3>
               <p>
@@ -519,6 +547,43 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
                 <button>{l.assign}</button>
               </form>
             </details>
+          )}
+          {projectId && (
+            <label>
+              {l.crew}
+              <select
+                value={crewId}
+                onChange={(e) => {
+                  selectCrew(e.target.value);
+                  search("");
+                  show(undefined);
+                }}
+              >
+                <option value="">{l.all}</option>
+                {data.crews.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {selected && (
+            <section className={s.card}>
+              <h2>{selected.label}</h2>
+              <p>
+                {l.leader} · {selected.leader}
+              </p>
+              <p>
+                {l.tasks} · {assigned.length}
+              </p>
+              <p>
+                {l.issues} · {assigned.filter((t) => t.obstacle).length}
+              </p>
+              <p>
+                {l.needs} · {assigned.filter((t) => t.materialNeed).length}
+              </p>
+            </section>
           )}
           <h2>{l.tasks}</h2>
           <label>
