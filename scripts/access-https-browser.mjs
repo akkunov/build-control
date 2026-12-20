@@ -649,6 +649,131 @@ export async function testAccessBrowser(browser, origin, password) {
     await click(t.history);
     assert.equal(await main.locator("ol li").count(), 9);
     await main.locator("ol").getByText(t.copied, { exact: true }).waitFor();
+    await click("План работ");
+    await click("Единица измерения");
+    await main.locator('input[name="symbol"]').fill("м²");
+    await main.locator('input[name="scale"]').fill("2");
+    await click("Проверить");
+    await click("Добавить");
+    await click("Вид работ");
+    await main.locator('input[name="work"]').fill("QA Finish");
+    await main.locator('input[name="labelKy"]').fill("Жасалгалоо");
+    await main.locator('input[name="code"]').fill("FIN");
+    await main.locator('input[name="category"]').fill("Отделка");
+    await click("Проверить");
+    await click("Добавить");
+    await click("Утвердить план");
+    await main.locator('input[name="qty"]').fill("100,01");
+    await main.locator('input[name="date"]').fill("2027-05-01");
+    await click("Проверить");
+    await click("Утвердить план");
+    await click("Изменить");
+    await main.locator('input[name="qty"]').fill("120");
+    await click("Проверить");
+    await click("Утвердить изменения");
+    await click("Версии");
+    await main.getByText(/100\.01 м²/).waitFor();
+    await main.getByText(/120 м²/).waitFor();
+    await click("Назад");
+    await main.getByLabel("Поиск по виду работ").fill("missing");
+    await main.getByText("Ничего не найдено").waitFor();
+    await main.getByLabel("Поиск по виду работ").fill("fin");
+    await click("Деактивировать");
+    await main.locator('input[name="reason"]').fill("QA");
+    await click("Проверить");
+    await click("Деактивировать");
+    await click("Восстановить");
+    await main.locator('input[name="reason"]').fill("QA");
+    await click("Проверить");
+    await click("Восстановить");
+    await main.getByRole("button", { name: "Деактивировать" }).waitFor();
+    await click("История вида работ");
+    await main.getByRole("heading", { name: /Версия 3/ }).waitFor();
+    await click("Назад");
+    await capture("projects-plans", "ru", "light", 1440);
+    await director.setViewportSize({ width: 390, height: 900 });
+    await capture("projects-plans", "ru", "light", 390);
+    const catalogResult = await projectRequest(
+      dir,
+      "projects/plans/query",
+      key,
+    );
+    assert.equal(catalogResult.status, 200);
+    const unitId = catalogResult.body.units[0].id;
+    for (let i = 1; i <= 54; i++) {
+      const createdWork = await projectRequest(dir, "projects/plans/command", {
+        ...key,
+        unitId,
+        kind: "WORK",
+        commandKey: randomUUID(),
+        code: "W-" + i,
+        label: "Монтаж " + i,
+        labelKy: "Орнотуу " + i,
+        category: "QA-54",
+      });
+      assert.equal(createdWork.status, 200);
+    }
+    for (const [lang, l] of [
+      ["ky", ky.projects],
+      ["ru", ru.projects],
+    ]) {
+      for (const theme of ["dark", "light"]) {
+        await dir.addCookies([
+          { name: "bc-language", value: lang, url: origin },
+          { name: "bc-theme", value: theme, url: origin },
+        ]);
+        await director.goto(projectUrl);
+        await director.addScriptTag({ path: axePath });
+        await main.getByLabel(l.search, { exact: true }).fill("Skyline East");
+        await click(l.open);
+        await click(lang === "ru" ? "План работ" : "Иш планы");
+        const found = (n) => main.locator('[data-found="' + n + '"]').waitFor();
+        await found(55);
+        assert.equal(
+          await director.locator("html").getAttribute("lang"),
+          lang + "-KG",
+        );
+        assert.equal(
+          await director.locator("html").getAttribute("data-theme"),
+          theme,
+        );
+        assert.equal(await main.locator("[data-work]").count(), 12);
+        for (const width of [390, 1440]) {
+          await director.setViewportSize({
+            width,
+            height: width === 390 ? 900 : 960,
+          });
+          await capture("DIR-14-registry", lang, theme, width);
+        }
+        for (let i = 0; i < 4; i++)
+          await click(lang === "ru" ? "Далее" : "Кийинки");
+        assert.equal(await main.locator("[data-work]").count(), 7);
+        const searchWork = main.getByLabel(
+          lang === "ru" ? "Поиск по виду работ" : "Иштин түрү боюнча издөө",
+          { exact: true },
+        );
+        await searchWork.fill("w-54");
+        await found(1);
+        await main
+          .getByRole("heading", {
+            name: lang === "ru" ? /Монтаж 54/ : /Орнотуу 54/,
+          })
+          .waitFor();
+        await click(lang === "ru" ? "Сбросить" : "Тазалоо");
+        await found(55);
+        await main
+          .locator("select")
+          .filter({ has: director.locator('option[value="false"]') })
+          .selectOption("false");
+        await found(0);
+        await click(lang === "ru" ? "Сбросить" : "Тазалоо");
+        await found(55);
+      }
+    }
+    console.log(
+      "DIR-14 HTTPS: 55 work types, 5 pages, search, filters, RU/KY light/dark PASS",
+    );
+    await director.setViewportSize({ width: 1440, height: 960 });
     console.log(
       "Project edits, reasons, history filters, batch, copies and floor navigation PASS",
     );

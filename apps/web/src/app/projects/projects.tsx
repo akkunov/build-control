@@ -6,6 +6,7 @@ import type { ProjectLabels, AccessLabels } from "@build-control/i18n/messages";
 import type { Directory } from "@build-control/contracts/access";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import { access, readSession, AuthInterruption } from "../login/auth-request";
+import { Plans, planLabels } from "./plans";
 import { History } from "./history";
 import { Create, Detail } from "./forms";
 import s from "./projects.module.css";
@@ -34,10 +35,12 @@ type Data = {
   detail?: Query;
 };
 export function Projects({
+  language,
   labels: l,
   shell,
   nav,
 }: {
+  language: keyof typeof planLabels;
   labels: ProjectLabels;
   shell: ShellLabels;
   nav: Pick<
@@ -47,7 +50,7 @@ export function Projects({
 }) {
   const [data, setData] = useState<Data | null>(null);
   const [target, setTarget] = useState({ tenant: "", id: "", saved: false });
-  const [showHistory, toggleHistory] = useState(false);
+  const [showHistory, toggleHistory] = useState<boolean | "plans">(false);
   const [creating, setCreating] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
@@ -285,13 +288,27 @@ export function Projects({
                     {l.info}
                   </button>
                   <button
-                    aria-pressed={showHistory}
+                    aria-pressed={showHistory === true}
                     onClick={() => toggleHistory(true)}
                   >
                     {l.history}
                   </button>
+                  <button
+                    aria-pressed={showHistory === "plans"}
+                    onClick={() => toggleHistory("plans")}
+                  >
+                    {planLabels[language].title}
+                  </button>
                 </div>
-                {showHistory ? (
+                {showHistory === "plans" ? (
+                  <Plans
+                    key={data.tenant + target.id}
+                    tenantId={data.tenant}
+                    projectId={target.id}
+                    nodes={data.detail.nodes ?? []}
+                    l={planLabels[language]}
+                  />
+                ) : showHistory ? (
                   <History
                     l={l}
                     director={nav.DIR}

@@ -1,3 +1,4 @@
+import { readPlan, writePlan } from "../modules/projects/plans.js";
 import { readProjects, writeProject } from "../modules/projects/service.js";
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -254,7 +255,13 @@ export function createAuthHttp(
       res: ServerResponse,
       body: unknown,
       operation:
-        "directory" | "assignment" | "scopes" | "projects" | "projectCommand",
+        | "directory"
+        | "assignment"
+        | "scopes"
+        | "projects"
+        | "projectCommand"
+        | "plans"
+        | "planCommand",
     ) {
       const correlationId = randomUUID();
       res.setHeader("X-Correlation-Id", correlationId);
@@ -272,6 +279,14 @@ export function createAuthHttp(
           actorId: session.principal.id,
           sessionId: session.sessionId,
         };
+        if (operation === "plans")
+          return respond(res, 200, await readPlan(db, id, body));
+        if (operation === "planCommand")
+          return respond(
+            res,
+            200,
+            await writePlan(db, id, body, correlationId),
+          );
         if (operation === "projects")
           return respond(res, 200, await readProjects(db, id, body));
         if (operation === "projectCommand")

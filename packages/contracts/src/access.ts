@@ -426,3 +426,124 @@ export const projectPage = z.strictObject({
   ),
   next: z.uuid().nullable(),
 });
+
+const planScope = { tenantId: z.uuid(), projectId: z.uuid() };
+const planKey = { ...planScope, commandKey: z.uuid() };
+const terms = {
+  quantity: z
+    .string()
+    .max(128)
+    .regex(/^(0|[1-9][0-9]*)(\.[0-9]+)?$/),
+  deadline: z.iso.date().refine((v) => !v.startsWith("0000")),
+  note: z.string().trim().max(1000).nullable(),
+};
+const workFields = {
+  label: z.string().trim().normalize().min(1).max(180),
+  labelKy: z.string().trim().normalize().min(1).max(180),
+  category: z.string().trim().normalize().min(1).max(100),
+  code: z.string().trim().normalize().min(1).max(48),
+};
+const workChange = {
+  ...planKey,
+  workTypeId: z.uuid(),
+  expectedVersion: z.number().int().positive(),
+  reason: z.string().trim().min(1).max(500),
+};
+export const planCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...planKey,
+    kind: z.literal("UNIT"),
+    symbol: z.string().trim().min(1).max(32),
+    scale: z.number().int().min(0).max(16383),
+  }),
+  z.strictObject({
+    ...planKey,
+    kind: z.literal("WORK"),
+    unitId: z.uuid(),
+    ...workFields,
+  }),
+  z.strictObject({
+    ...workChange,
+    ...workFields,
+    kind: z.literal("EDIT_WORK"),
+  }),
+  z.strictObject({
+    ...workChange,
+    kind: z.literal("SET_ACTIVE"),
+    active: z.boolean(),
+  }),
+  z.strictObject({
+    ...planKey,
+    ...terms,
+    kind: z.literal("APPROVE"),
+    workTypeId: z.uuid(),
+    zoneId: z.uuid(),
+  }),
+  z.strictObject({
+    ...planKey,
+    ...terms,
+    kind: z.literal("REVISE"),
+    lineId: z.uuid(),
+    expectedVersion: z.number().int().positive().max(2147483646),
+  }),
+]);
+export const planReceipt = z.strictObject({
+  id: z.uuid(),
+  version: z.number().int().positive(),
+});
+export const planQuery = z.strictObject({
+  workHistory: z.uuid().optional(),
+  ...planScope,
+  after: z.uuid().optional(),
+  lineId: z.uuid().optional(),
+  before: z.number().int().positive().max(2147483647).optional(),
+});
+export const planPage = z.strictObject({
+  events: z
+    .array(
+      z.strictObject({
+        version: z.number().int(),
+        actor: z.string(),
+        at: z.string(),
+        reason: z.string().nullable(),
+        label: z.string(),
+        labelKy: z.string().nullable(),
+        category: z.string().nullable(),
+        code: z.string().nullable(),
+        active: z.boolean(),
+      }),
+    )
+    .optional(),
+  units: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      symbol: z.string(),
+      scale: z.number().int(),
+    }),
+  ),
+  works: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      label: z.string(),
+      unitId: z.uuid(),
+      code: z.string().nullable(),
+      category: z.string().nullable(),
+      labelKy: z.string().nullable(),
+      active: z.boolean(),
+      version: z.number().int(),
+    }),
+  ),
+  lines: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      zoneId: z.uuid(),
+      workTypeId: z.uuid(),
+      version: z.number().int(),
+      quantity: z.string(),
+      deadline: z.string(),
+      note: z.string().nullable(),
+      approvedBy: z.uuid(),
+      approvedAt: z.string(),
+    }),
+  ),
+});
