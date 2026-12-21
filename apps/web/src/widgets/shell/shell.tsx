@@ -206,7 +206,11 @@ export function ApplicationShell({
         <strong>{roleLabel}</strong>
         <div className={styles.preferences}>{preferences}</div>
       </header>
-      <main id="shell-content" className={styles.content} tabIndex={-1}>
+      <main
+        id="shell-content"
+        className={styles.content}
+        tabIndex={workspace ? 0 : -1}
+      >
         {children}
       </main>
       <nav className={styles.bottom} aria-label={labels.navigation}>
