@@ -131,7 +131,7 @@ export function usePerformers(
       <small>{l.empty}</small>
     );
   }
-  return { render, refresh, l };
+  return { render, refresh, l, rows, failed };
 }
 export function Performers({
   tenantId,

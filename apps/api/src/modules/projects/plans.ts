@@ -195,8 +195,8 @@ FROM project_work_event e JOIN iam_user u ON u.id=e.actor_id WHERE e.tenant_id=$
       const works =
         await tx.$queryRaw`SELECT id,label,label_ky AS "labelKy",code,category,active,version,unit_id AS "unitId" FROM project_work_type WHERE tenant_id=${t}::uuid AND (${after ?? null}::uuid IS NULL OR id>${after ?? null}::uuid) ORDER BY id LIMIT 50`;
       const lines =
-        await tx.$queryRaw`SELECT l.id,l.zone_id AS "zoneId",l.work_type_id AS "workTypeId",r.revision AS version,r.quantity::text AS quantity,to_char(r.deadline,'YYYY-MM-DD') AS deadline,r.constraints_note AS note,r.approved_by AS "approvedBy",r.approved_at::text AS "approvedAt"
-FROM project_plan_line l CROSS JOIN LATERAL (SELECT * FROM project_plan_revision v WHERE v.tenant_id=l.tenant_id AND v.project_id=l.project_id AND v.line_id=l.id AND (${before ?? null}::int IS NULL OR v.revision<${before ?? null}::int) ORDER BY v.revision DESC LIMIT ${lineId ? 50 : 1}) r
+        await tx.$queryRaw`SELECT l.id,l.zone_id AS "zoneId",l.work_type_id AS "workTypeId",r.revision AS version,r.quantity::text AS quantity,CASE WHEN ${lineId ?? null}::uuid IS NULL THEN a.accepted::text END AS accepted,to_char(r.deadline,'YYYY-MM-DD') AS deadline,r.constraints_note AS note,r.approved_by AS "approvedBy",r.approved_at::text AS "approvedAt"
+FROM project_plan_line l LEFT JOIN project_plan_acceptance a ON a.tenant_id=l.tenant_id AND a.project_id=l.project_id AND a.line_id=l.id CROSS JOIN LATERAL (SELECT * FROM project_plan_revision v WHERE v.tenant_id=l.tenant_id AND v.project_id=l.project_id AND v.line_id=l.id AND (${before ?? null}::int IS NULL OR v.revision<${before ?? null}::int) ORDER BY v.revision DESC LIMIT ${lineId ? 50 : 1}) r
 WHERE l.tenant_id=${t}::uuid AND l.project_id=${p}::uuid AND (${lineId ?? null}::uuid IS NULL OR l.id=${lineId ?? null}::uuid) AND (${after ?? null}::uuid IS NULL OR l.id>${after ?? null}::uuid) ORDER BY l.id,r.revision DESC LIMIT 50`;
       return planPage.parse({ units, works, lines });
     },

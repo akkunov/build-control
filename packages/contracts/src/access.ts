@@ -542,6 +542,7 @@ export const planPage = z.strictObject({
       quantity: z.string(),
       deadline: z.string(),
       note: z.string().nullable(),
+      accepted: z.string().nullable().optional(),
       approvedBy: z.uuid(),
       approvedAt: z.string(),
     }),

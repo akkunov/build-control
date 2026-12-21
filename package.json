@@ -10,7 +10,7 @@
     "dev": "turbo run dev",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "turbo run typecheck && tsc -p tools/figma-export --noEmit && tsc -p packages/design-tokens && tsc -p packages/i18n",
-    "test": "pnpm --filter @build-control/api test && node scripts/check-sources.mjs && pnpm test:figma-export && pnpm test:tokens && pnpm test:i18n && node --test scripts/shell-navigation.test.mjs",
+    "test": "pnpm --filter @build-control/api test && node scripts/check-sources.mjs && pnpm test:figma-export && pnpm test:tokens && pnpm test:i18n && node --test scripts/shell-navigation.test.mjs scripts/project-progress.test.mjs",
     "test:i18n": "node --test packages/i18n/test.mjs && node scripts/check-ui-translations.mjs apps/web/src packages/ui/src apps/storybook/src",
     "test:auth:e2e": "node scripts/integration.mjs --auth-browser",
     "test:auth:browser": "node --test scripts/auth-browser.mjs scripts/auth-preferences-browser.mjs",
