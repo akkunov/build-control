@@ -294,7 +294,7 @@ export async function testAccessBrowser(browser, origin, password) {
     const main = director.getByRole("main");
     const click = (name) =>
       main.getByRole("button", { name, exact: true }).click();
-    async function capture(screen, lang, theme, width) {
+    async function capture(screen, lang, theme, width, focus) {
       console.log("Checking", screen, lang, theme, width);
       if (screen.startsWith("DIR-07") || screen.startsWith("DIR-08")) {
         assert.equal(await main.getAttribute("id"), "shell-content");
@@ -318,6 +318,13 @@ export async function testAccessBrowser(browser, origin, password) {
         window.scrollTo(0, 0);
       });
       await director.evaluate(() => document.fonts.ready);
+      if (focus) {
+        await focus.evaluate((el) =>
+          el.scrollIntoView({ block: "center", behavior: "instant" }),
+        );
+        const bounds = await focus.boundingBox();
+        assert.ok(bounds && bounds.y > 64 && bounds.y + bounds.height < 830);
+      }
       assert.equal(
         await director.evaluate(
           () => document.documentElement.scrollWidth > innerWidth,
@@ -1234,17 +1241,15 @@ export async function testAccessBrowser(browser, origin, password) {
       await entry.getByText(/QA BRG/).waitFor();
       await entry.getByText("Назначено", { exact: true }).waitFor();
     }
-    await capture("plan-executors", "ru", "light", 390);
-    if (evidence) {
-      const lineCard = main.getByRole("article").filter({
-        has: director.locator(
-          '[data-plan-executors="' + linesForZones[0].id + '"]',
-        ),
-      });
-      await lineCard.screenshot({
-        path: join(evidence, "plan-executor-card-ru-light-390.png"),
-      });
-    }
+    await capture(
+      "plan-executors",
+      "ru",
+      "light",
+      390,
+      main.locator(
+        '[data-plan-executors="' + linesForZones[0].id + '"] [data-performer]',
+      ),
+    );
     console.log(
       "Multi-floor zones, bulk approval and assignment line identity PASS",
     );
