@@ -351,7 +351,7 @@ export function Detail({
   nodes,
   director,
 }: FormProps & {
-  matrix: boolean;
+  matrix: () => void;
   busy: boolean;
   retryPending: boolean;
   message: string;
@@ -577,16 +577,6 @@ export function Detail({
       {!bulk && (
         <Operations
           matrix={matrix}
-          language={language}
-          selected={floor?.id}
-          reveal={(x) => {
-            selectLocation({ block: x.parentId ?? "", floor: x.id });
-            requestAnimationFrame(() => {
-              const el = document.getElementById("node-" + x.id);
-              el?.focus({ preventScroll: true });
-              el?.scrollIntoView({ block: "center" });
-            });
-          }}
           l={l}
           project={p}
           nodes={nodes}

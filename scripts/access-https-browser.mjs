@@ -601,9 +601,12 @@ export async function testAccessBrowser(browser, origin, password) {
           if (width === 1440 && lang === "ru" && theme === "light") {
             await click("Открыть шахматку");
             await main
-              .getByRole("heading", { name: l.board, exact: true })
+              .getByRole("heading", {
+                name: "Строительная шахматка",
+                exact: true,
+              })
               .waitFor();
-            await click(l.board);
+            await click("← К объекту");
           }
         }
     const t = ru.projects;
@@ -709,7 +712,28 @@ export async function testAccessBrowser(browser, origin, password) {
     await click(t.accept);
     await main.locator("[data-block]").filter({ hasText: "A" }).click();
     await main.locator("[data-level=FLOOR]").nth(4).waitFor();
+    const matrixGate = Promise.withResolvers();
+    await director.route(
+      "**/auth/projects/plans/query",
+      async (route) => {
+        await matrixGate.promise;
+        await route.fulfill({
+          status: 503,
+          json: { error: "UNAVAILABLE", correlationId: randomUUID() },
+        });
+      },
+      { times: 1 },
+    );
     await click(t.board);
+    try {
+      await main.getByText("Загрузка данных…", { exact: true }).waitFor();
+      await capture("DIR-04-loading", "ru", "light", 390);
+    } finally {
+      matrixGate.resolve();
+    }
+    await main.getByRole("alert").waitFor();
+    await capture("DIR-04-error", "ru", "light", 390);
+    await click(t.retry);
     await main.locator("[data-floor]").first().waitFor();
     assert.equal(await main.locator("[data-floor]").count(), 14);
     await capture("projects-board", "ru", "light", 390);
@@ -717,11 +741,23 @@ export async function testAccessBrowser(browser, origin, password) {
     await capture("projects-board", "ru", "light", 1440);
     const cell = main.locator("[data-floor]").first();
     assert.equal((await cell.boundingBox()).width, 96);
+    const statusSelect = main.getByLabel(t.status, { exact: true });
+    await statusSelect.selectOption("1");
+    await main.locator("[data-floor]").first().waitFor();
+    assert.ok((await main.locator("[data-floor]").count()) < 14);
+    await capture("DIR-04-filtered", "ru", "light", 1440);
+    await statusSelect.selectOption("2");
+    await main.getByText("Ячейки не найдены").waitFor();
+    await capture("DIR-04-no-results", "ru", "light", 1440);
+    await click("Сбросить фильтры");
     await click("Компактный");
     assert.equal((await cell.boundingBox()).width, 56);
     await capture("projects-compact", "ru", "light", 1440);
     const id = await cell.getAttribute("data-floor");
     await cell.click();
+    await main.locator("[data-floor][aria-pressed=true]").waitFor();
+    await capture("DIR-04-selected", "ru", "light", 1440);
+    await click("Открыть этаж");
     await main.locator("#node-" + id + "[aria-pressed=true]").waitFor();
     assert.equal(
       await main.locator("[data-level=FLOOR][aria-pressed=true]").count(),

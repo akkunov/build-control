@@ -7,6 +7,7 @@ import type { Directory } from "@build-control/contracts/access";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import { access, readSession, AuthInterruption } from "../login/auth-request";
 import { Plans, planLabels } from "./plans";
+import { Matrix } from "./matrix";
 import { History } from "./history";
 import { Create, Detail } from "./forms";
 import s from "./projects.module.css";
@@ -259,25 +260,27 @@ export function Projects({
       ]}
     >
       <article className={s.page} data-projects="">
-        <div className={s.heading}>
-          <div>
-            <h1>
-              {creating
-                ? l.create
-                : (data?.detail?.projects[0]?.name ?? l.title)}
-            </h1>
-            <small>
-              {creating
-                ? l.subtitle
-                : data?.detail
-                  ? data.rows[0]?.address
-                  : l.intro}
-            </small>
+        {!matrix && (
+          <div className={s.heading}>
+            <div>
+              <h1>
+                {creating
+                  ? l.create
+                  : (data?.detail?.projects[0]?.name ?? l.title)}
+              </h1>
+              <small>
+                {creating
+                  ? l.subtitle
+                  : data?.detail
+                    ? data.rows[0]?.address
+                    : l.intro}
+              </small>
+            </div>
+            {data && !data.detail && !creating && (
+              <Button onClick={() => setCreating(true)}>+ {l.create}</Button>
+            )}
           </div>
-          {data && !data.detail && !creating && (
-            <Button onClick={() => setCreating(true)}>+ {l.create}</Button>
-          )}
-        </div>
+        )}
         {busy && <p role="status">{data ? l.saving : l.wait}</p>}
         {message && (
           <div role="alert">
@@ -315,6 +318,25 @@ export function Projects({
                 language={language}
                 created={!!created}
                 open={(board) => go(data.tenant, created, false, board)}
+              />
+            ) : data.detail && matrix ? (
+              <Matrix
+                l={l}
+                language={language}
+                project={data.rows[0]!}
+                tenantId={data.tenant}
+                nodes={data.detail.nodes ?? []}
+                initial={location.floor}
+                back={() => setMatrix(false)}
+                reveal={(x) => {
+                  selectLocation({ block: x.parentId ?? "", floor: x.id });
+                  setMatrix(false);
+                  requestAnimationFrame(() => {
+                    const el = document.getElementById("node-" + x.id);
+                    el?.focus({ preventScroll: true });
+                    el?.scrollIntoView({ block: "center" });
+                  });
+                }}
               />
             ) : data.detail ? (
               <>
@@ -364,7 +386,10 @@ export function Projects({
                   />
                 ) : (
                   <Detail
-                    matrix={matrix}
+                    matrix={() => {
+                      setMatrix(true);
+                      document.getElementById("shell-content")?.scrollTo(0, 0);
+                    }}
                     busy={busy}
                     retryPending={!!retry}
                     message={message}

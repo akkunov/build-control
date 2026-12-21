@@ -114,7 +114,11 @@ type Page = Extract<
 type Line = Page["lines"][number];
 type Input = Parameters<typeof access.writePlan>[0];
 type Scope = { tenantId: string; projectId: string };
-async function fetchPage(scope: Scope, signal: AbortSignal, lineId?: string) {
+export async function fetchPage(
+  scope: Scope,
+  signal: AbortSignal,
+  lineId?: string,
+) {
   const page: Page = { units: [], works: [], lines: [] };
   let after: string | undefined, before: number | undefined;
   for (;;) {

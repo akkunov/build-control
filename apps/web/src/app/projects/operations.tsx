@@ -9,21 +9,18 @@ type Props = Pick<FormProps, "l" | "send"> & {
 };
 type Mode = "copyBlock" | "batchAdd" | "editProject" | "board";
 type Level = NodeRow["level"];
-function compare(a: NodeRow, b: NodeRow) {
+export function compare(a: NodeRow, b: NodeRow) {
   if (/^-?\d+$/.test(a.label) && /^-?\d+$/.test(b.label))
     return Number(a.label) - Number(b.label);
   return a.label.localeCompare(b.label, undefined, { numeric: true });
 }
 export function Operations(
   props: Props & {
-    language: "ru" | "ky";
-    matrix: boolean;
-    selected: string | undefined;
-    reveal: (f: NodeRow) => void;
+    matrix: () => void;
   },
 ) {
   const { l, project: p, nodes } = props;
-  const [mode, setMode] = useState<Mode | null>(props.matrix ? "board" : null);
+  const [mode, setMode] = useState<Exclude<Mode, "board"> | null>(null);
   const blocks = nodes.filter((n) => n.level === "BLOCK").sort(compare);
   const floors = nodes.filter((n) => n.level === "FLOOR").sort(compare);
   const zones = nodes.filter((n) => n.level === "ZONE");
@@ -32,29 +29,6 @@ export function Operations(
     if (z.parentId) counts.set(z.parentId, (counts.get(z.parentId) ?? 0) + 1);
   const levels = { BLOCK: l.block, FLOOR: l.floor, ZONE: l.zone };
   const modes: Mode[] = ["editProject", "copyBlock", "batchAdd", "board"];
-  const [compact, density] = useState(false);
-  const [search, find] = useState("");
-  const copy = {
-    ky: {
-      normal: "Кадимки",
-      compactLabel: "Чакан",
-      legend: "Сан зоналардын санын көрсөтөт. Сызыкча — кабат жок.",
-    },
-    ru: {
-      normal: "Обычный",
-      compactLabel: "Компактный",
-      legend:
-        "Число в ячейке — количество зон. Прочерк означает, что в блоке нет такого этажа.",
-    },
-  }[props.language];
-  const visible =
-    mode === "board"
-      ? blocks.filter((x) =>
-          x.label.toLowerCase().includes(search.trim().toLowerCase()),
-        )
-      : [];
-  const labels = [...new Set(floors.map((f) => f.label))].reverse();
-  const cells = new Map(floors.map((f) => [f.parentId + "/" + f.label, f]));
   return (
     <section className={s.card}>
       <h2>{l.summary}</h2>
@@ -78,116 +52,24 @@ export function Operations(
             key={k}
             disabled={k === "copyBlock" && !blocks.length}
             aria-pressed={mode === k}
-            onClick={() => setMode(k === mode ? null : k)}
+            onClick={() =>
+              k === "board" ? props.matrix() : setMode(k === mode ? null : k)
+            }
           >
             {l[k]}
           </button>
         ))}
       </div>
-      {mode === "board" ? (
-        <>
-          <h3>{l.board}</h3>
-          <p>{l.boardHint}</p>
-          <div className={s.row}>
-            <label>
-              {l.block}
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => find(e.target.value)}
-              />
-            </label>
-            <button aria-pressed={!compact} onClick={() => density(false)}>
-              {copy.normal} · 100%
-            </button>
-            <button aria-pressed={compact} onClick={() => density(true)}>
-              {copy.compactLabel}
-            </button>
-            <button
-              onClick={() => {
-                find("");
-                density(false);
-              }}
-            >
-              {l.reset}
-            </button>
-          </div>
-          {!visible.length || !labels.length ? (
-            <p>{l.noNodes}</p>
-          ) : (
-            <div
-              className={s.matrix}
-              data-compact={compact}
-              role="region"
-              aria-label={l.board}
-              tabIndex={0}
-            >
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">{l.floor}</th>
-                    {visible.map((x) => (
-                      <th scope="col" key={x.id}>
-                        {l.block} {x.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {labels.map((label) => (
-                    <tr key={label}>
-                      <th scope="row">{label}</th>
-                      {visible.map((x) => {
-                        const f = cells.get(x.id + "/" + label);
-                        const count = f ? (counts.get(f.id) ?? 0) : 0;
-                        return (
-                          <td key={x.id}>
-                            {f ? (
-                              <button
-                                data-floor={f.id}
-                                data-filled={count > 0}
-                                aria-pressed={props.selected === f.id}
-                                aria-label={[
-                                  l.block,
-                                  x.label,
-                                  l.floor,
-                                  label,
-                                  l.zone,
-                                  count,
-                                ].join(" ")}
-                                onClick={() => props.reveal(f)}
-                              >
-                                <strong>{count}</strong>
-                                <span>{l.zone}</span>
-                              </button>
-                            ) : (
-                              "—"
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          <p>
-            <small>{copy.legend}</small>
-          </p>
-        </>
-      ) : (
-        mode && (
-          <Batch
-            key={mode}
-            {...props}
-            mode={mode}
-            blocks={blocks}
-            floors={floors}
-            counts={counts}
-            close={() => setMode(null)}
-          />
-        )
+      {mode && (
+        <Batch
+          key={mode}
+          {...props}
+          mode={mode}
+          blocks={blocks}
+          floors={floors}
+          counts={counts}
+          close={() => setMode(null)}
+        />
       )}
     </section>
   );
