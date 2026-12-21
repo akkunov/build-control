@@ -349,39 +349,19 @@
 .events p {
   margin: 6px 0;
 }
-.totals,
-.board {
+.totals {
   display: grid;
-  gap: 10px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
-.totals > div,
-.board > section {
-  padding: 12px;
-  background: var(--bc-surface-subtle);
-  border-radius: 10px;
-}
-.totals strong,
-.board small {
-  display: block;
+.totals > div {
+  padding: 8px 12px;
+  background: var(--bc-surface-canvas);
+  border-radius: 8px;
 }
 .totals strong {
+  display: block;
   font-size: 20px;
-}
-.board {
-  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
-  max-height: 56dvh;
-  overflow: auto;
-  padding: 5px;
-  align-items: start;
-}
-.board button {
-  width: 100%;
-  margin-bottom: 6px;
-  text-align: left;
-}
-.board h3 {
-  margin-top: 0;
 }
 .operation {
   max-width: 760px;
@@ -796,4 +776,25 @@
   .page .floorList button {
     padding: 10px;
   }
+}
+.page .sidePreview h2,
+.page .inlinePreview h2 {
+  font-size: 20px;
+  line-height: 28px;
+}
+.page .sidePreview section,
+.page .inlinePreview section {
+  display: grid;
+  gap: 12px;
+}
+.page .sidePreview section > *,
+.page .inlinePreview section > * {
+  margin: 0;
+}
+.columns[data-create] .count {
+  line-height: 40px;
+}
+.columns[data-create] small {
+  font-size: 12px;
+  line-height: 16px;
 }

@@ -116,35 +116,17 @@ export function Create({ l, people, send, back, director }: FormProps) {
       </strong>
       {valid && (
         <>
-          <table>
-            <thead>
-              <tr>
-                <th>{l.floor}</th>
-                {Array.from({ length: Math.min(b, 3) }, (_, i) => (
-                  <th key={i}>
-                    {l.block} {i + 1}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {Array.from({ length: Math.min(f, 3) }, (_, i) =>
-                floorNumber(
-                  numbers.start,
-                  Math.min(f, 3) - i - 1,
-                  numbers.skipZero,
-                ),
-              ).map((n) => (
-                <tr key={n}>
-                  <th>{n}</th>
-                  {Array.from({ length: Math.min(b, 3) }, (_, i) => (
-                    <td key={i}>{String(n).padStart(2, "0")}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <small>{l.grid}</small>
+          <p>
+            {l.block} · {b} × {l.floor} · {f}
+          </p>
+          <p>
+            {l.first} · {numbers.start} →{" "}
+            {floorNumber(numbers.start, f - 1, numbers.skipZero)}
+          </p>
+          <div className={s.line}>
+            <small>{l.numberHint}</small>
+          </div>
+          <small>{l.hint}</small>
         </>
       )}
     </section>
@@ -314,7 +296,18 @@ export function Detail({
     list.push(n);
     children.set(n.parentId, list);
   }
-  const ky = language === "ky";
+  const copy = {
+    ky: {
+      addZone:
+        "Иш планын бекитүү үчүн кабатка батир, бөлмө же башка зона кошуңуз.",
+      addFloor: "Блокко кабат кошуңуз.",
+    },
+    ru: {
+      addZone:
+        "Чтобы утвердить план работ, добавьте на этаж квартиру, помещение или другую зону.",
+      addFloor: "Добавьте этаж в этот блок.",
+    },
+  }[language];
   const sorted = (id: string | null) =>
     (children.get(id) ?? []).sort((a, b) =>
       /^[+-]?\d+$/.test(a.label) && /^[+-]?\d+$/.test(b.label)
@@ -431,19 +424,11 @@ export function Detail({
                       {actions(z)}
                     </div>
                   ))}
-                  {zones.length === 0 && (
-                    <p>
-                      {ky
-                        ? "Иш планын бекитүү үчүн кабатка батир, бөлмө же башка зона кошуңуз."
-                        : "Чтобы утвердить план работ, добавьте на этаж квартиру, помещение или другую зону."}
-                    </p>
-                  )}
+                  {zones.length === 0 && <p>{copy.addZone}</p>}
                   {add("ZONE", floor.id)}
                 </>
               ) : (
-                <p>
-                  {ky ? "Блокко кабат кошуңуз." : "Добавьте этаж в этот блок."}
-                </p>
+                <p>{copy.addFloor}</p>
               )}
             </div>
           </div>

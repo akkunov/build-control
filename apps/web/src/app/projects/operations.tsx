@@ -33,7 +33,19 @@ export function Operations(
   const modes: Mode[] = ["editProject", "copyBlock", "batchAdd", "board"];
   const [compact, density] = useState(false);
   const [search, find] = useState("");
-  const ky = props.language === "ky";
+  const copy = {
+    ky: {
+      normal: "Кадимки",
+      compactLabel: "Чакан",
+      legend: "Сан зоналардын санын көрсөтөт. Сызыкча — кабат жок.",
+    },
+    ru: {
+      normal: "Обычный",
+      compactLabel: "Компактный",
+      legend:
+        "Число в ячейке — количество зон. Прочерк означает, что в блоке нет такого этажа.",
+    },
+  }[props.language];
   const visible =
     mode === "board"
       ? blocks.filter((x) =>
@@ -85,10 +97,10 @@ export function Operations(
               />
             </label>
             <button aria-pressed={!compact} onClick={() => density(false)}>
-              {ky ? "Кадимки" : "Обычный"} · 100%
+              {copy.normal} · 100%
             </button>
             <button aria-pressed={compact} onClick={() => density(true)}>
-              {ky ? "Чакан" : "Компактный"}
+              {copy.compactLabel}
             </button>
             <button
               onClick={() => {
@@ -160,11 +172,7 @@ export function Operations(
             </div>
           )}
           <p>
-            <small>
-              {ky
-                ? "Сан зоналардын санын көрсөтөт. Сызыкча — кабат жок."
-                : "Число в ячейке — количество зон. Прочерк означает, что в блоке нет такого этажа."}
-            </small>
+            <small>{copy.legend}</small>
           </p>
         </>
       ) : (
