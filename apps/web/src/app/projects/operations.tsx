@@ -4,6 +4,7 @@ import { floorNumber, initialCellLimit } from "@build-control/contracts/access";
 import type { FormProps, NodeRow, Project } from "./projects";
 import s from "./projects.module.css";
 type Props = Pick<FormProps, "l" | "send"> & {
+  language: "ru" | "ky";
   project: Project;
   nodes: NodeRow[];
 };
@@ -75,6 +76,8 @@ export function Operations(
   );
 }
 function Batch({
+  nodes,
+  language,
   l,
   project: p,
   mode,
@@ -103,6 +106,16 @@ function Batch({
     [skip, setSkip] = useState(true);
   const editing = mode === "editProject",
     copy = mode === "copyBlock";
+  const [picked, pick] = useState<string[]>([]);
+  const ru = language === "ru",
+    all = ru ? "Выбрать все" : "Баарын тандоо",
+    clear = ru ? "Снять выбор" : "Тандоону тазалоо",
+    skipped = ru ? "Уже существуют" : "Мурда түзүлгөн",
+    duplicate = ru
+      ? "Повторяются названия зон"
+      : "Аймактардын аттары кайталанууда";
+  const multi = level === "ZONE";
+  const selected = floors.filter((x) => picked.includes(x.id));
   const parents = level === "ZONE" ? floors : blocks;
   const needsParent = copy || level !== "BLOCK";
   const names = new Map(blocks.map((b) => [b.id, b.label]));
@@ -110,13 +123,30 @@ function Batch({
     .split(/\r?\n/)
     .map((t) => t.trim())
     .filter(Boolean);
+  const normalize = (x: string) => x.trim().normalize().toLowerCase();
+  const repeated =
+    multi && new Set(labels.map(normalize)).size !== labels.length;
+  const existing = new Set(
+    nodes
+      .filter((x) => x.level === "ZONE")
+      .map((x) => x.parentId + "/" + normalize(x.label)),
+  );
+  const over = multi && selected.length * labels.length > initialCellLimit;
+  const groups = over
+    ? []
+    : selected.map((x) => ({
+        floor: x,
+        add: labels.filter(
+          (label) => !existing.has(x.id + "/" + normalize(label)),
+        ),
+      }));
   const source = copy ? floors.filter((f) => f.parentId === parent) : [];
   const n = labels.length;
   const b = level === "BLOCK" ? n : 0,
     f = level === "FLOOR" ? n : source.length * n,
     z =
       level === "ZONE"
-        ? n
+        ? groups.reduce((sum, g) => sum + g.add.length, 0)
         : source.reduce((sum, x) => sum + (counts.get(x.id) ?? 0), 0) * n;
   const key = {
     projectId: p.id,
@@ -126,7 +156,9 @@ function Batch({
   const valid = editing
     ? !!name.trim() &&
       (name.trim() !== p.name || address.trim() !== (p.address ?? ""))
-    : n > 0 && (!needsParent || !!parent) && b + f + z <= initialCellLimit;
+    : n > 0 &&
+      (multi ? z > 0 && !repeated : !needsParent || !!parent) &&
+      b + f + z <= initialCellLimit;
   const count = Number(amount),
     first = Number(start.replace("−", "-"));
   const generate =
@@ -157,7 +189,18 @@ function Batch({
           });
         else if (copy)
           send({ ...key, kind: "COPY_BLOCK", blockId: parent, labels });
-        else
+        else if (multi) {
+          const commands = groups
+            .filter((g) => g.add.length)
+            .map((g) => ({
+              ...key,
+              kind: "ADD_BATCH" as const,
+              level: "ZONE" as const,
+              parentId: g.floor.id,
+              labels: g.add,
+            }));
+          if (commands[0]) send(commands[0], commands.slice(1));
+        } else
           send({
             ...key,
             kind: "ADD_BATCH",
@@ -182,7 +225,17 @@ function Batch({
             </>
           ) : (
             <>
-              {needsParent && (
+              {multi && (
+                <div className={s.mapping}>
+                  {groups.map((g) => (
+                    <p key={g.floor.id}>
+                      {parentLabel(g.floor)} · +{g.add.length} · {skipped}{" "}
+                      {n - g.add.length}
+                    </p>
+                  ))}
+                </div>
+              )}
+              {needsParent && !multi && (
                 <p>
                   {copy ? l.chooseBlock : l.parentNode} ·{" "}
                   {parentLabel(parents.find((r) => r.id === parent)!)}
@@ -231,6 +284,7 @@ function Batch({
                       aria-pressed={k === level}
                       onClick={() => {
                         setLevel(k);
+                        pick([]);
                         choose("");
                         setList("");
                       }}
@@ -239,7 +293,76 @@ function Batch({
                     </button>
                   ))}
               </div>
-              {needsParent && (
+              {multi && (
+                <fieldset data-zone-floors="">
+                  <legend>
+                    {l.floors} · {picked.length} / {floors.length}
+                  </legend>
+                  <div className={s.row}>
+                    <button
+                      type="button"
+                      onClick={() => pick(floors.map((x) => x.id))}
+                    >
+                      {all}
+                    </button>
+                    <button type="button" onClick={() => pick([])}>
+                      {clear}
+                    </button>
+                  </div>
+                  <div className={s.floorPicker}>
+                    {blocks.map((block) => {
+                      const items = floors.filter(
+                        (x) => x.parentId === block.id,
+                      );
+                      if (!items.length) return null;
+                      const checked = items.every((x) => picked.includes(x.id));
+                      return (
+                        <div key={block.id}>
+                          <button
+                            type="button"
+                            aria-pressed={checked}
+                            onClick={() =>
+                              pick(
+                                checked
+                                  ? picked.filter(
+                                      (id) => !items.some((x) => x.id === id),
+                                    )
+                                  : [
+                                      ...new Set([
+                                        ...picked,
+                                        ...items.map((x) => x.id),
+                                      ]),
+                                    ],
+                              )
+                            }
+                          >
+                            {l.block} {block.label}
+                          </button>
+                          {items.map((x) => (
+                            <label key={x.id}>
+                              <input
+                                type="checkbox"
+                                checked={picked.includes(x.id)}
+                                aria-label={parentLabel(x)}
+                                onChange={(e) =>
+                                  pick(
+                                    e.target.checked
+                                      ? [...picked, x.id]
+                                      : picked.filter((id) => id !== x.id),
+                                  )
+                                }
+                              />
+                              {l.floor} {x.label}
+                            </label>
+                          ))}
+                        </div>
+                      );
+                    })}
+                    {!floors.length && l.noNodes}
+                  </div>
+                </fieldset>
+              )}
+              {needsParent && !multi && (
                 <label>
                   {copy ? l.chooseBlock : l.parentNode}
                   <select
@@ -321,7 +444,13 @@ function Batch({
                   onChange={(e) => setList(e.target.value)}
                 />
               </label>
-              {b + f + z > initialCellLimit && (
+              {multi && !over && !repeated && (
+                <p role="status">
+                  {l.zone} · +{z} · {skipped} {n * selected.length - z}
+                </p>
+              )}
+              {repeated && <p role="alert">{duplicate}</p>}
+              {(over || b + f + z > initialCellLimit) && (
                 <p role="alert">{l.limitBatch}</p>
               )}
             </>

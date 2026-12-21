@@ -25,7 +25,10 @@ export type FormProps = {
   l: ProjectLabels;
   people: Directory["members"];
   director: string;
-  send: (data: WithoutKey<Command>) => void;
+  send: (
+    data: WithoutKey<Command>,
+    more?: Extract<WithoutKey<Command>, { kind: "ADD_BATCH" }>[],
+  ) => void;
   back: () => void;
 };
 type Data = {
@@ -66,8 +69,12 @@ export function Projects({
       document.querySelector<HTMLButtonElement>("[data-zone-add]")?.focus();
     }
   }, [data, busy]);
+  const sequence = useRef<Extract<Command, { kind: "ADD_BATCH" }>[]>([]);
+  const [progress, report] = useState("");
   const pending = useRef<AbortController | null>(null);
   function go(tenant = "", id = "", saved = false, board = false) {
+    report("");
+    sequence.current = [];
     setCreated("");
     setMatrix(board);
     setData(null);
@@ -170,7 +177,24 @@ export function Projects({
     setBusy(true);
     setMessage("");
     try {
-      const result = await access.writeProject(command, c.signal);
+      let result = await access.writeProject(command, c.signal);
+      while (result.ok && !c.signal.aborted && sequence.current.length) {
+        const next = sequence.current.shift()!;
+        command = { ...next, expectedVersion: result.data.version };
+        report(
+          l.floor +
+            " · " +
+            (data?.detail?.nodes?.find((x) => x.id === next.parentId)?.label ??
+              "") +
+            " · " +
+            l.saved +
+            " " +
+            (total.current - sequence.current.length - 1) +
+            " / " +
+            total.current,
+        );
+        result = await access.writeProject(command, c.signal);
+      }
       if (c.signal.aborted) return;
       if (result.ok) {
         if (command.kind === "CREATE") {
@@ -222,18 +246,28 @@ export function Projects({
       if (pending.current === c) pending.current = null;
     }
   }
+  const total = useRef(0);
   const props: FormProps = {
     l,
     people: data?.people ?? [],
     director: nav.DIR,
     back: () => go(data?.tenant),
-    send: (input) => {
-      if (data && !busy && !retry)
+    send: (input, more = []) => {
+      if (data && !busy && !retry && !pending.current) {
+        sequence.current = more.map((x) => ({
+          ...x,
+          tenantId: data.tenant,
+          commandKey: crypto.randomUUID(),
+        }));
+        total.current = more.length + 1;
+        if (more.length)
+          report(l.floor + " · " + l.saved + " 0 / " + total.current);
         void write({
           ...input,
           tenantId: data.tenant,
           commandKey: crypto.randomUUID(),
         });
+      }
     },
   };
   return (
@@ -282,6 +316,7 @@ export function Projects({
           </div>
         )}
         {busy && <p role="status">{data ? l.saving : l.wait}</p>}
+        {progress && <p role="status">{progress}</p>}
         {message && (
           <div role="alert">
             <span>{message}</span>{" "}
@@ -298,7 +333,7 @@ export function Projects({
           </div>
         )}
         {data && (
-          <fieldset disabled={busy || !!retry}>
+          <fieldset disabled={busy || !!retry || !!progress}>
             {data.tenants.length > 1 && !creating && !data.detail && (
               <label>
                 {l.org}

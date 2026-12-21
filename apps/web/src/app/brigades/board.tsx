@@ -6,9 +6,11 @@ import { brigadeCommand } from "@build-control/contracts/access";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import { Button } from "@build-control/ui";
 import b from "./brigades.module.css";
+import { Multi } from "./multi";
 import s from "../projects/projects.module.css";
 
 const ru = {
+  multi: "Назначить по зонам",
   cards: "Карточки",
   table: "Таблица",
   access: "Доступ",
@@ -71,6 +73,7 @@ const ru = {
   unknown: "Ответ не получен. Повторите команду без изменения данных.",
 };
 const ky: typeof ru = {
+  multi: "Аймактар боюнча дайындоо",
   cards: "Карточкалар",
   table: "Таблица",
   access: "Уруксат",
@@ -369,6 +372,7 @@ function Board({
     [busy, wait] = useState(false),
     [message, notify] = useState(""),
     [epoch, reload] = useState(0),
+    [multi, batch] = useState(false),
     [crewId, selectCrew] = useState(initial),
     [table, setTable] = useState(false),
     [permission, setPermission] = useState(""),
@@ -769,7 +773,36 @@ function Board({
               </div>
             </section>
           )}
-          {projectId && (
+          {projectId && enabled > 0 && data.lines.length > 0 && (
+            <section className={s.card}>
+              <button aria-pressed={multi} onClick={() => batch(!multi)}>
+                {l.multi}
+              </button>
+              {multi && (
+                <Multi
+                  initial={crewId}
+                  lines={data.lines}
+                  crews={data.crews}
+                  tenantId={tenantId}
+                  projectId={projectId}
+                  ky={l === ky}
+                  l={l}
+                  lockBoard={wait}
+                  done={(n) => {
+                    batch(false);
+                    set(undefined);
+                    show(undefined);
+                    search("");
+                    setState("");
+                    selectCrew("");
+                    notify(n ? l.saved + " · " + n : "");
+                    reload((v) => v + 1);
+                  }}
+                />
+              )}
+            </section>
+          )}
+          {projectId && !multi && (
             <details className={s.card}>
               <summary>{l.assign}</summary>
               {!data.lines.length ? (

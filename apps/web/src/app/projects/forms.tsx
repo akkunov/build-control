@@ -576,6 +576,7 @@ export function Detail({
       </div>
       {!bulk && (
         <Operations
+          language={language}
           matrix={matrix}
           l={l}
           project={p}

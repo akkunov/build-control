@@ -1112,6 +1112,79 @@ export async function testAccessBrowser(browser, origin, password) {
         }
       }
     }
+    const original = await projectRequest(dir, query, key);
+    const secondFloor = await projectRequest(dir, command, {
+      ...addNode("FLOOR", blockId, original.body.projects[0].version),
+      label: "F2",
+    });
+    assert.equal(secondFloor.status, 200);
+    await director.goto(projectUrl);
+    await director.addScriptTag({ path: axePath });
+    await main.getByLabel(t.search, { exact: true }).fill("HTTPS project");
+    await click("HTTPS project");
+    await click(t.batchAdd);
+    await click(t.zone);
+    const picker = main.locator("[data-zone-floors]");
+    await picker.getByRole("button", { name: "Выбрать все" }).click();
+    assert.equal(await picker.locator("input:checked").count(), 2);
+    await main.locator("textarea").fill("QA bulk");
+    await click(t.review);
+    await capture("multi-floor-review", "ru", "light", 1440);
+    await click(t.accept);
+    await main.getByText(t.saved, { exact: true }).waitFor();
+    const fresh = await projectRequest(dir, query, key);
+    const bulkZones = fresh.body.nodes.filter(
+      (n) => n.level === "ZONE" && n.label === "QA bulk",
+    );
+    assert.equal(bulkZones.length, 2);
+    assert.equal(new Set(bulkZones.map((z) => z.parentId)).size, 2);
+    for (const zone of bulkZones) {
+      const r = await projectRequest(dir, "projects/plans/command", {
+        ...key,
+        kind: "APPROVE",
+        zoneId: zone.id,
+        workTypeId: catalogResult.body.works[0].id,
+        quantity: "12",
+        deadline: "2027-08-01",
+        note: null,
+        commandKey: randomUUID(),
+      });
+      assert.equal(r.status, 200);
+    }
+    await director.goto(origin + "/brigades");
+    await director.addScriptTag({ path: axePath });
+    await main
+      .getByLabel("Область работы")
+      .selectOption({ label: "HTTPS project" });
+    await click("Назначить по зонам");
+    const multi = main.locator("[data-multi]");
+    await multi.locator("select[name=crew]").selectOption({ label: "QA Team" });
+    await multi.getByRole("searchbox").fill("QA bulk");
+    await multi.getByRole("button", { name: "Выбрать все (2)" }).click();
+    await multi.locator("input[inputmode=decimal]").first().fill("13");
+    assert.ok(
+      await multi
+        .getByRole("button", { name: "Проверить назначения" })
+        .isDisabled(),
+    );
+    await multi.locator("input[inputmode=decimal]").first().fill("7,5");
+    await multi.locator("input[name=segment]").fill("QA multiple");
+    await multi.locator("input[name=date]").fill("2027-07-01");
+    await multi.locator("input[name=description]").fill("QA walls");
+    await click("Проверить назначения");
+    await director.setViewportSize({ width: 390, height: 900 });
+    await capture("multi-zone-review", "ru", "light", 390);
+    await click("Назначить работу");
+    await main.getByText("Сохранено · 2", { exact: true }).waitFor();
+    const afterBulk = await projectRequest(dir, boardRoute, key);
+    assert.deepEqual(
+      afterBulk.body.tasks
+        .filter((x) => x.segment === "QA multiple")
+        .map((x) => Number(x.quantity))
+        .sort((a, b) => a - b),
+      [7.5, 12],
+    );
+    console.log("Multi-floor zones and multi-zone assignment PASS");
     const revokeCrew = await projectRequest(dir, "access/assignment", {
       ...permission,
       active: false,
