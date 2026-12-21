@@ -10,6 +10,21 @@ import { Multi } from "./multi";
 import s from "../projects/projects.module.css";
 
 const ru = {
+  profile: "Карточка бригады",
+  returnList: "К списку бригад",
+  objects: "Объекты",
+  timeline: "История",
+  jobs: "Работы",
+  summary: "Общие показатели",
+  found: "Найдено",
+  sort: "Сортировка",
+  byName: "По названию",
+  byLeader: "По бригадиру",
+  review: "Проверить",
+  previous: "Назад",
+  incomplete:
+    "Часть объектов недоступна. Итоги показаны по загруженным объектам.",
+  help: "После создания откройте доступ бригадиру через настройки.",
   multi: "Назначить по зонам",
   cards: "Карточки",
   table: "Таблица",
@@ -73,6 +88,20 @@ const ru = {
   unknown: "Ответ не получен. Повторите команду без изменения данных.",
 };
 const ky: typeof ru = {
+  profile: "Бригаданын карточкасы",
+  returnList: "Бригадалар тизмесине",
+  objects: "Объекттер",
+  timeline: "Тарых",
+  jobs: "Иштер",
+  summary: "Жалпы көрсөткүчтөр",
+  found: "Табылды",
+  sort: "Иреттөө",
+  byName: "Аты боюнча",
+  byLeader: "Бригадир боюнча",
+  review: "Текшерүү",
+  previous: "Артка",
+  incomplete: "Айрым объекттер жеткиликсиз. Жүктөлгөн объекттер көрсөтүлдү.",
+  help: "Түзгөндөн кийин жөндөөлөрдөн бригадирге уруксат бериңиз.",
   multi: "Аймактар боюнча дайындоо",
   cards: "Карточкалар",
   table: "Таблица",
@@ -299,7 +328,9 @@ export function Brigades({
       <article className={[s.page, b.page].join(" ")}>
         <div className={s.heading}>
           <div>
-            <h1>{l.title}</h1>
+            <h1>
+              {director && !option?.scope.projectId ? teams.label : l.title}
+            </h1>
             <small>{l.subtitle}</small>
           </div>
           <button
@@ -374,6 +405,10 @@ function Board({
     [epoch, reload] = useState(0),
     [multi, batch] = useState(false),
     [crewId, selectCrew] = useState(initial),
+    [profile, inspect] = useState(""),
+    [leader, byLeader] = useState(""),
+    [order, sort] = useState("label" as "label" | "leader"),
+    [pickProject, pick] = useState(""),
     [table, setTable] = useState(false),
     [permission, setPermission] = useState(""),
     [state, setState] = useState(""),
@@ -528,10 +563,17 @@ function Board({
   const projects = options
     .map((o, i) => ({ ...o, i }))
     .filter((o) => o.scope.tenantId === tenantId && o.scope.projectId);
-  const actions = (id: string) =>
-    projects.length ? (
-      <details>
-        <summary>{l.open}</summary>
+  const actions = (id: string) => (
+    <div className={b.actions}>
+      {projects.length > 0 && (
+        <button
+          className={b.primary}
+          onClick={() => pick(pickProject === id ? "" : id)}
+        >
+          {l.assign}
+        </button>
+      )}
+      {pickProject === id && (
         <label>
           {l.pick}
           <select
@@ -550,10 +592,17 @@ function Board({
             ))}
           </select>
         </label>
-      </details>
-    ) : (
-      <small>{l.noScope}</small>
-    );
+      )}
+      <button
+        onClick={() => {
+          inspect(id);
+          document.getElementById("shell-content")?.scrollTo(0, 0);
+        }}
+      >
+        {l.profile}
+      </button>
+    </div>
+  );
   const badge = (enabled: boolean) => (
     <span className={enabled ? b.ready : b.pending}>
       {enabled ? l.ready : l.grant}
@@ -561,12 +610,31 @@ function Board({
   );
   const crews = data.crews.filter(
     (c) =>
+      (!leader || leader === c.leader) &&
       (!permission || String(c.enabled) === permission) &&
       [c.label, c.leader]
         .join(" ")
         .toLowerCase()
         .includes(filter.trim().toLowerCase()),
   );
+  crews.sort((a, b) =>
+    a[order].localeCompare(b[order], undefined, { numeric: true }),
+  );
+  const card = data.crews.find((c) => c.id === profile);
+  if (card && !projectId && !brigadeId)
+    return (
+      <CrewProfile
+        l={l}
+        crew={card}
+        options={options}
+        tenantId={tenantId}
+        navigate={navigate}
+        back={() => {
+          inspect("");
+          pick("");
+        }}
+      />
+    );
   const selected = data.crews.find((c) => c.id === crewId);
   const assigned = data.tasks.filter((t) => !crewId || t.brigadeId === crewId);
   const tasks = assigned.filter(
@@ -582,142 +650,191 @@ function Board({
       {message && <p role="status">{message}</p>}
       {!projectId && !brigadeId ? (
         <>
-          <section className={s.card}>
-            <div className={b.bar}>
-              <h2>{l.registry}</h2>
-              <Button onClick={() => setCreating(!creating)}>
-                {creating ? l.close : "+ " + l.create}
-              </Button>
-            </div>
-            <div className={b.metrics}>
-              {[
-                [l.all, data.crews.length],
-                [l.ready, enabled],
-                [l.grant, data.crews.length - enabled],
-              ].map(([label, n]) => (
-                <div key={label}>
-                  <small>{label}</small>
-                  <strong>{n}</strong>
-                </div>
-              ))}
-            </div>
-          </section>
-          {creating && (
-            <form
-              className={s.card}
-              onSubmit={(e) => {
-                e.preventDefault();
-                const v = new FormData(e.currentTarget);
-                void run({
-                  kind: "CREATE_BRIGADE",
-                  tenantId,
-                  commandKey: crypto.randomUUID(),
-                  label: String(v.get("label")),
-                  leaderId: String(v.get("leader")),
-                });
-              }}
-            >
-              <label>
-                {l.crew}
-                <input required maxLength={120} name="label" />
-              </label>
-              <label>
-                {l.leader}
-                <select name="leader" required>
-                  {data.leaders.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button disabled={!data.leaders.length}>{l.create}</button>
-            </form>
+          {!creating && (
+            <section className={s.card}>
+              <small>{l.summary}</small>
+              <div className={b.metrics}>
+                {[
+                  [l.all, data.crews.length],
+                  [l.ready, enabled],
+                  [l.grant, data.crews.length - enabled],
+                ].map(([label, n]) => (
+                  <div key={label}>
+                    <small>{label}</small>
+                    <strong>{n}</strong>
+                  </div>
+                ))}
+              </div>
+            </section>
           )}
-          <div className={b.bar}>
-            <a style={{ color: "var(--bc-action-link)" }} href="/access">
-              {l.settings}
-            </a>
-            <button aria-pressed={!table} onClick={() => setTable(false)}>
-              {l.cards}
-            </button>
-            <button aria-pressed={table} onClick={() => setTable(true)}>
-              {l.table}
-            </button>
-          </div>
-          <div className={b.bar}>
-            <label>
-              {l.findCrew}
-              <input
-                type="search"
-                value={filter}
-                onChange={(e) => search(e.target.value)}
-              />
-            </label>
-            <label>
-              {l.access}
-              <select
-                value={permission}
-                onChange={(e) => setPermission(e.target.value)}
+          {creating ? (
+            <div className={b.createPanel}>
+              <form
+                className={s.card}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const v = new FormData(e.currentTarget);
+                  void run({
+                    kind: "CREATE_BRIGADE",
+                    tenantId,
+                    commandKey: crypto.randomUUID(),
+                    label: String(v.get("label")),
+                    leaderId: String(v.get("leader")),
+                  });
+                }}
               >
-                <option value="">{l.any}</option>
-                <option value="true">{l.ready}</option>
-                <option value="false">{l.grant}</option>
-              </select>
-            </label>
-            <button
-              onClick={() => {
-                search("");
-                setPermission("");
-              }}
-            >
-              {l.reset}
-            </button>
-          </div>
-          {!crews.length ? (
-            <p className={s.card} role="status">
-              {l.none}
-            </p>
-          ) : table ? (
-            <div className={b.scroll}>
-              <table aria-label={l.registry}>
-                <thead>
-                  <tr>
-                    {[l.crew, l.leader, l.access, l.tasks].map((v) => (
-                      <th key={v}>{v}</th>
+                <label>
+                  {l.crew}
+                  <input required maxLength={120} name="label" />
+                </label>
+                <label>
+                  {l.leader}
+                  <select name="leader" required>
+                    {data.leaders.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.label}
+                      </option>
                     ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {crews.map((c) => (
-                    <tr key={c.id}>
-                      <th scope="row">{c.label}</th>
-                      <td>{c.leader}</td>
-                      <td>{badge(c.enabled)}</td>
-                      <td>{actions(c.id)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </select>
+                </label>
+                <div className={b.actions}>
+                  <button className={b.primary} disabled={!data.leaders.length}>
+                    {l.create}
+                  </button>
+                  <button type="button" onClick={() => setCreating(false)}>
+                    {l.previous}
+                  </button>
+                </div>
+              </form>
+              <section className={s.card}>
+                <h2>{l.access}</h2>
+                <p>{l.help}</p>
+                <a className={b.link} href="/access">
+                  {l.settings}
+                </a>
+              </section>
             </div>
           ) : (
-            <div className={b.grid}>
-              {crews.map((c) => (
-                <article className={s.card} key={c.id}>
-                  <div className={b.identity}>
-                    <strong aria-hidden="true">{c.label.slice(0, 1)}</strong>
-                    <div>
-                      <h3>{c.label}</h3>
-                      <small>
-                        {l.leader} · {c.leader}
-                      </small>
-                    </div>
-                  </div>
-                  {badge(c.enabled)}
-                  {actions(c.id)}
-                </article>
-              ))}
-            </div>
+            <>
+              <section className={s.card}>
+                <input
+                  type="search"
+                  aria-label={l.findCrew}
+                  placeholder={l.findCrew}
+                  value={filter}
+                  onChange={(e) => search(e.target.value)}
+                />
+                <div className={b.filters}>
+                  <label>
+                    {l.leader}
+                    <select
+                      value={leader}
+                      onChange={(e) => byLeader(e.target.value)}
+                    >
+                      <option value="">{l.any}</option>
+                      {Array.from(new Set(data.crews.map((c) => c.leader))).map(
+                        (x) => (
+                          <option key={x}>{x}</option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                  <label>
+                    {l.access}
+                    <select
+                      value={permission}
+                      onChange={(e) => setPermission(e.target.value)}
+                    >
+                      <option value="">{l.any}</option>
+                      <option value="true">{l.ready}</option>
+                      <option value="false">{l.grant}</option>
+                    </select>
+                  </label>
+                  <label>
+                    {l.sort}
+                    <select
+                      value={order}
+                      onChange={(e) =>
+                        sort(e.target.value === "leader" ? "leader" : "label")
+                      }
+                    >
+                      <option value="label">{l.byName}</option>
+                      <option value="leader">{l.byLeader}</option>
+                    </select>
+                  </label>
+                </div>
+                <div className={b.toolbar}>
+                  <button aria-pressed={!table} onClick={() => setTable(false)}>
+                    {l.cards}
+                  </button>
+                  <button aria-pressed={table} onClick={() => setTable(true)}>
+                    {l.table}
+                  </button>
+                  <button
+                    onClick={() => {
+                      search("");
+                      setPermission("");
+                      sort("label");
+                      byLeader("");
+                    }}
+                  >
+                    {l.reset}
+                  </button>
+                  <Button onClick={() => setCreating(true)}>{l.create}</Button>
+                  <a className={b.link} href="/access">
+                    {l.settings}
+                  </a>
+                </div>
+              </section>
+              <strong role="status">
+                {l.found} · {crews.length} / {data.crews.length}
+              </strong>
+              {!crews.length ? (
+                <p className={s.card} role="status">
+                  {l.none}
+                </p>
+              ) : table ? (
+                <div className={b.scroll}>
+                  <table aria-label={l.registry}>
+                    <thead>
+                      <tr>
+                        {[l.crew, l.leader, l.access, l.tasks].map((v) => (
+                          <th key={v}>{v}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {crews.map((c) => (
+                        <tr key={c.id}>
+                          <th scope="row">{c.label}</th>
+                          <td>{c.leader}</td>
+                          <td>{badge(c.enabled)}</td>
+                          <td>{actions(c.id)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className={b.grid}>
+                  {crews.map((c) => (
+                    <article className={s.card} key={c.id}>
+                      <div className={b.identity}>
+                        <strong aria-hidden="true">{initials(c.label)}</strong>
+                        <div>
+                          <h3>{c.label}</h3>
+                          <small>
+                            {l.leader} · {c.leader}
+                          </small>
+                        </div>
+                      </div>
+                      {badge(c.enabled)}
+                      {actions(c.id)}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </>
       ) : (
@@ -1090,5 +1207,320 @@ function Board({
         </>
       )}
     </fieldset>
+  );
+}
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.replace("№", "").slice(0, 1))
+    .join("")
+    .toUpperCase();
+}
+function CrewProfile({
+  crew,
+  l,
+  options,
+  tenantId,
+  navigate,
+  back,
+}: {
+  crew: Page["crews"][number];
+  l: typeof ru;
+  options: Option[];
+  tenantId: string;
+  navigate: (i: number, id: string) => void;
+  back: () => void;
+}) {
+  const [rows, setRows] = useState<Page["tasks"]>(),
+    [partial, mark] = useState(false),
+    [tab, switchTab] = useState("jobs"),
+    [needle, search] = useState(""),
+    [project, pick] = useState(""),
+    [state, filter] = useState(""),
+    [detail, show] = useState(""),
+    [epoch, refresh] = useState(0);
+  const [events, history] = useState<Page["events"]>(),
+    [failed, fail] = useState(false);
+  const projects = options
+    .map((o, i) => ({ ...o, i }))
+    .filter((o) => o.scope.tenantId === tenantId && o.scope.projectId);
+  useEffect(() => {
+    const ac = new AbortController();
+    const scopes = options.filter(
+      (o) => o.scope.tenantId === tenantId && o.scope.projectId,
+    );
+    const tasks: Page["tasks"] = [];
+    async function read() {
+      while (scopes.length && !ac.signal.aborted) {
+        const item = scopes.shift()!;
+        try {
+          const result = await load(item.scope, ac.signal);
+          tasks.push(...result.tasks.filter((t) => t.brigadeId === crew.id));
+        } catch {
+          if (!ac.signal.aborted) mark(true);
+        }
+      }
+    }
+    void Promise.all([read(), read()]).then(() => {
+      if (!ac.signal.aborted)
+        setRows(tasks.sort((a, b) => a.deadline.localeCompare(b.deadline)));
+    });
+    return () => ac.abort();
+  }, [options, tenantId, crew.id, epoch]);
+  const current = rows?.find((r) => r.id === detail);
+  useEffect(() => {
+    if (!current) return;
+    const ac = new AbortController();
+    async function read(task: Page["tasks"][number]) {
+      const all: Page["events"] = [];
+      for (;;) {
+        const before = all.at(-1)?.version;
+        const result = await access.queryBrigades(
+          {
+            tenantId,
+            projectId: task.projectId,
+            assignmentId: task.id,
+            ...(before ? { before } : {}),
+          },
+          ac.signal,
+        );
+        if (ac.signal.aborted) return;
+        if (!result.ok) throw Error();
+        all.push(...result.data.events);
+        if (result.data.events.length < 50) break;
+      }
+      history(all);
+    }
+    void read(current).catch(() => {
+      if (!ac.signal.aborted) fail(true);
+    });
+    return () => ac.abort();
+  }, [current, tenantId]);
+  const work = (r: Page["tasks"][number]) =>
+    l === ky ? (r.workKy ?? r.work) : r.work;
+  const tasks =
+    rows?.filter(
+      (t) =>
+        (!project || t.projectId === project) &&
+        (!state || state === t.state) &&
+        [work(t), t.zone, t.project, t.segment]
+          .join(" ")
+          .toLowerCase()
+          .includes(needle.trim().toLowerCase()),
+    ) ?? [];
+  const assigned = projects.filter((o) =>
+    rows?.some((t) => t.projectId === o.scope.projectId),
+  );
+  return (
+    <div className={b.profile}>
+      <div className={b.bar}>
+        <button onClick={back}>← {l.returnList}</button>
+        <button
+          onClick={() => {
+            setRows(undefined);
+            mark(false);
+            refresh((v) => v + 1);
+            show("");
+          }}
+        >
+          {l.retry}
+        </button>
+      </div>
+      <section className={s.card}>
+        <div className={b.identity}>
+          <strong aria-hidden="true">{initials(crew.label)}</strong>
+          <div>
+            <h2>{crew.label}</h2>
+            <small>
+              {l.leader} · {crew.leader}
+            </small>
+          </div>
+        </div>
+        <span className={crew.enabled ? b.ready : b.pending}>
+          {crew.enabled ? l.ready : l.grant}
+        </span>
+        <small>{assigned.map((o) => o.label).join(" · ")}</small>
+      </section>
+      {partial && <p role="alert">{l.incomplete}</p>}
+      {!rows ? (
+        <p role="status">{l.loading}</p>
+      ) : (
+        <>
+          <section className={s.card}>
+            <small>{l.summary}</small>
+            <div className={b.metrics}>
+              {[
+                [l.jobs, rows.length],
+                [
+                  l.IN_PROGRESS,
+                  rows.filter((t) => t.state === "IN_PROGRESS").length,
+                ],
+                [l.objects, assigned.length],
+              ].map(([label, n]) => (
+                <div key={label}>
+                  <small>{label}</small>
+                  <strong>{n}</strong>
+                </div>
+              ))}
+            </div>
+          </section>
+          <div className={b.tabs}>
+            {(["jobs", "objects", "timeline"] as const).map((k) => (
+              <button
+                key={k}
+                aria-pressed={tab === k}
+                onClick={() => {
+                  switchTab(k);
+                  show("");
+                }}
+              >
+                {l[k]}
+              </button>
+            ))}
+          </div>
+          <section className={s.card}>
+            {tab === "objects" ? (
+              projects.map((o) => (
+                <div className={b.taskRow} key={o.i}>
+                  <strong>{o.label}</strong>
+                  <small>
+                    {l.tasks} ·{" "}
+                    {
+                      rows.filter((t) => t.projectId === o.scope.projectId)
+                        .length
+                    }
+                  </small>
+                  <button onClick={() => navigate(o.i, crew.id)}>
+                    {l.assign}
+                  </button>
+                </div>
+              ))
+            ) : (
+              <>
+                <h2>{tab === "jobs" ? l.jobs : l.timeline}</h2>
+                <div className={b.filters}>
+                  <label>
+                    {l.search}
+                    <input
+                      type="search"
+                      value={needle}
+                      onChange={(e) => search(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    {l.objects}
+                    <select
+                      value={project}
+                      onChange={(e) => pick(e.target.value)}
+                    >
+                      <option value="">{l.any}</option>
+                      {assigned.map((o) => (
+                        <option key={o.i} value={o.scope.projectId}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {l.state}
+                    <select
+                      value={state}
+                      onChange={(e) => filter(e.target.value)}
+                    >
+                      <option value="">{l.any}</option>
+                      {(
+                        ["ASSIGNED", "ACKNOWLEDGED", "IN_PROGRESS"] as const
+                      ).map((k) => (
+                        <option key={k} value={k}>
+                          {l[k]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <small>
+                  {l.found} · {tasks.length} / {rows.length}
+                </small>
+                {!tasks.length && <p>{l.empty}</p>}
+                {tasks.map((t) => (
+                  <article className={b.taskRow} key={t.id}>
+                    <div>
+                      <h3>
+                        {work(t)} · {t.segment}
+                      </h3>
+                      <small>
+                        {t.project} · {t.zone}
+                      </small>
+                    </div>
+                    <strong>
+                      {t.quantity} {t.unit}
+                    </strong>
+                    <span className={t.obstacle ? b.pending : b.ready}>
+                      {l[t.state]}
+                    </span>
+                    <button
+                      onClick={() => {
+                        fail(false);
+                        history(undefined);
+                        show(detail === t.id ? "" : t.id);
+                      }}
+                    >
+                      {detail === t.id
+                        ? l.close
+                        : tab === "timeline"
+                          ? l.history
+                          : l.open}
+                    </button>
+                    {detail === t.id && (
+                      <div className={b.expanded}>
+                        <p>
+                          {t.description} · {l.deadline} {t.deadline}
+                        </p>
+                        {t.obstacle && (
+                          <p>
+                            {l.reason} · {t.obstacle}
+                          </p>
+                        )}
+                        {t.materialNeed && (
+                          <p>
+                            {l.need} · {t.materialNeed}
+                          </p>
+                        )}
+                        <h3>{l.history}</h3>
+                        {failed ? (
+                          <p role="alert">{l.fail}</p>
+                        ) : !events ? (
+                          <p>{l.loading}</p>
+                        ) : (
+                          <ol>
+                            {events.map((e) => (
+                              <li key={e.version}>
+                                {e.at} · {e.actor} · {l[e.state]} {e.obstacle}{" "}
+                                {e.handover}
+                              </li>
+                            ))}
+                          </ol>
+                        )}
+                        <button
+                          onClick={() => {
+                            const o = assigned.find(
+                              (o) => o.scope.projectId === t.projectId,
+                            );
+                            if (o) navigate(o.i, crew.id);
+                          }}
+                        >
+                          {l.tasks}
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </>
+            )}
+          </section>
+        </>
+      )}
+    </div>
   );
 }

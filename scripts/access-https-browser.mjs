@@ -1093,6 +1093,19 @@ export async function testAccessBrowser(browser, origin, password) {
           await director.setViewportSize({ width, height: 900 });
           await capture("DIR-07-brigades", lang, theme, width);
         }
+        if (lang === "ru") {
+          await click("Карточка бригады");
+          await main
+            .getByRole("button", { name: "Открыть задания", exact: true })
+            .waitFor();
+          await capture("DIR-08-profile", lang, theme, 390);
+          await click("История");
+          await click("История задания");
+          await main.locator("ol li").nth(3).waitFor();
+          await director.setViewportSize({ width: 1440, height: 960 });
+          await capture("DIR-08-history", lang, theme, 1440);
+          await click("← К списку бригад");
+        }
         await main
           .getByLabel(lang === "ru" ? "Область работы" : "Иш чөйрөсү")
           .selectOption({ label: "HTTPS project" });

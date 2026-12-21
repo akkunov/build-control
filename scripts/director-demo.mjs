@@ -85,17 +85,7 @@ export async function seedDirectorDemo(browser, page, password) {
   );
   const types = [],
     crews = [];
-  for (const [i, [label, labelKy, symbol, category]] of works.entries()) {
-    const unit = await post(plan, { kind: "UNIT", symbol, scale: 2 });
-    const type = await post(plan, {
-      kind: "WORK",
-      unitId: unit.id,
-      label,
-      labelKy,
-      category,
-      code: "DEMO-" + (i + 1),
-    });
-    types.push(type.id);
+  for (const [i, [, , , category]] of works.entries()) {
     const crew = await post(team, {
       kind: "CREATE_BRIGADE",
       leaderId,
@@ -165,6 +155,26 @@ export async function seedDirectorDemo(browser, page, password) {
       }
       await change({ kind: "ACTIVATE" });
       await change({ kind: "ASSIGN_FOREMAN", foremanId });
+      if (!i) {
+        for (const [i, [label, labelKy, symbol, category]] of works.entries()) {
+          const unit = await post(plan, {
+            ...scope,
+            kind: "UNIT",
+            symbol,
+            scale: 2,
+          });
+          const type = await post(plan, {
+            ...scope,
+            kind: "WORK",
+            unitId: unit.id,
+            label,
+            labelKy,
+            category,
+            code: "QA-" + (i + 1),
+          });
+          types.push(type.id);
+        }
+      }
       const { nodes } = await post("projects/query", scope);
       const floors = nodes.filter((n) => n.level === "FLOOR");
       assert.equal(floors.length, 10);
