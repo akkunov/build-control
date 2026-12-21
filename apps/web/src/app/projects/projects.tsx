@@ -6,6 +6,7 @@ import type { ProjectLabels, AccessLabels } from "@build-control/i18n/messages";
 import type { Directory } from "@build-control/contracts/access";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import { access, readSession, AuthInterruption } from "../login/auth-request";
+import { Performers } from "./performers";
 import { Plans, planLabels } from "./plans";
 import { Matrix } from "./matrix";
 import { History } from "./history";
@@ -400,6 +401,7 @@ export function Projects({
                 </div>
                 {showHistory === "plans" ? (
                   <Plans
+                    lock={setBusy}
                     key={data.tenant + target.id}
                     tenantId={data.tenant}
                     projectId={target.id}
@@ -420,21 +422,30 @@ export function Projects({
                     }}
                   />
                 ) : (
-                  <Detail
-                    matrix={() => {
-                      setMatrix(true);
-                      document.getElementById("shell-content")?.scrollTo(0, 0);
-                    }}
-                    busy={busy}
-                    retryPending={!!retry}
-                    message={message}
-                    language={language}
-                    location={location}
-                    selectLocation={selectLocation}
-                    {...props}
-                    project={data.rows[0]!}
-                    nodes={data.detail.nodes ?? []}
-                  />
+                  <>
+                    <Detail
+                      matrix={() => {
+                        setMatrix(true);
+                        document
+                          .getElementById("shell-content")
+                          ?.scrollTo(0, 0);
+                      }}
+                      busy={busy}
+                      retryPending={!!retry}
+                      message={message}
+                      language={language}
+                      location={location}
+                      selectLocation={selectLocation}
+                      {...props}
+                      project={data.rows[0]!}
+                      nodes={data.detail.nodes ?? []}
+                    />
+                    <Performers
+                      language={language}
+                      tenantId={data.tenant}
+                      projectId={target.id}
+                    />
+                  </>
                 )}
               </>
             ) : (

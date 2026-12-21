@@ -787,6 +787,10 @@ export async function testAccessBrowser(browser, origin, password) {
     await click("Проверить");
     await click("Добавить");
     await click("Утвердить план");
+    await main
+      .locator("[data-plan-batch] input[type=checkbox]")
+      .first()
+      .check();
     await main.locator('input[name="qty"]').fill("100,01");
     await main.locator('input[name="date"]').fill("2027-05-01");
     await click("Проверить");
@@ -1151,19 +1155,27 @@ export async function testAccessBrowser(browser, origin, password) {
     );
     assert.equal(bulkZones.length, 2);
     assert.equal(new Set(bulkZones.map((z) => z.parentId)).size, 2);
-    for (const zone of bulkZones) {
-      const r = await projectRequest(dir, "projects/plans/command", {
-        ...key,
-        kind: "APPROVE",
-        zoneId: zone.id,
-        workTypeId: catalogResult.body.works[0].id,
-        quantity: "12",
-        deadline: "2027-08-01",
-        note: null,
-        commandKey: randomUUID(),
-      });
-      assert.equal(r.status, 200);
-    }
+    await click("План работ");
+    await click("Утвердить план");
+    const approval = main.locator("[data-plan-batch]");
+    await approval
+      .locator("select[name=work]")
+      .selectOption(catalogResult.body.works[0].id);
+    await approval.getByRole("searchbox").fill("QA bulk");
+    await click("Выбрать все найденные (2)");
+    assert.equal(await approval.locator("input:checked").count(), 2);
+    await approval.locator("input[name=qty]").fill("12");
+    await approval.locator("input[name=date]").fill("2027-08-01");
+    await click("Проверить");
+    await approval.getByText(/2 × 12 = 24/).waitFor();
+    await capture("plan-batch-review", "ru", "light", 1440);
+    await click("Утвердить план");
+    await main.locator("[data-plan-executors]").nth(2).waitFor();
+    const approvedBulk = await projectRequest(dir, "projects/plans/query", key);
+    const linesForZones = approvedBulk.body.lines.filter((row) =>
+      bulkZones.some((z) => z.id === row.zoneId),
+    );
+    assert.equal(linesForZones.length, 2);
     await director.goto(origin + "/brigades");
     await director.addScriptTag({ path: axePath });
     await main
@@ -1197,7 +1209,35 @@ export async function testAccessBrowser(browser, origin, password) {
         .sort((a, b) => a - b),
       [7.5, 12],
     );
-    console.log("Multi-floor zones and multi-zone assignment PASS");
+    await director.goto(projectUrl);
+    await director.addScriptTag({ path: axePath });
+    await main.getByLabel(t.search, { exact: true }).fill("HTTPS project");
+    await click("HTTPS project");
+    await main.locator("[data-performer]").nth(2).waitFor();
+    await main
+      .locator("[data-performer]")
+      .filter({ hasText: "QA blocker" })
+      .getByText("В работе", { exact: true })
+      .waitFor();
+    await click("План работ");
+    for (const line of linesForZones) {
+      const task = afterBulk.body.tasks.find((x) => x.lineId === line.id);
+      assert.ok(task);
+      const entry = main.locator(
+        '[data-plan-executors="' +
+          line.id +
+          '"] [data-performer="' +
+          task.id +
+          '"]',
+      );
+      await entry.getByText("QA Team", { exact: true }).waitFor();
+      await entry.getByText(/QA BRG/).waitFor();
+      await entry.getByText("Назначено", { exact: true }).waitFor();
+    }
+    await capture("plan-executors", "ru", "light", 390);
+    console.log(
+      "Multi-floor zones, bulk approval and assignment line identity PASS",
+    );
     const revokeCrew = await projectRequest(dir, "access/assignment", {
       ...permission,
       active: false,

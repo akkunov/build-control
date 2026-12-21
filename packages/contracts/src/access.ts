@@ -634,6 +634,7 @@ export const brigadePage = z.strictObject({
   tasks: z.array(
     z.strictObject({
       id: z.uuid(),
+      lineId: z.uuid(),
       projectId: z.uuid(),
       project: z.string(),
       zone: z.string(),
