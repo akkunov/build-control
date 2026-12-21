@@ -568,7 +568,7 @@ export async function testAccessBrowser(browser, origin, password) {
           await capture("DIR-03-success", lang, theme, width);
         }
     const t = ru.projects;
-    assert.equal(await main.locator("summary").count(), 8);
+    assert.equal(await main.locator("[data-block]").count(), 2);
     await click(t.activate);
     await main.getByText(t.active, { exact: true }).waitFor();
     await main.getByLabel(t.choose).selectOption({ label: "QA ENG" });
@@ -578,13 +578,13 @@ export async function testAccessBrowser(browser, origin, password) {
     await main.getByLabel(t.why, { exact: true }).fill("QA rotation");
     await click(t.replace);
     await main.getByText("QA Reserve", { exact: true }).waitFor();
-    await main.locator("summary").first().click();
-    await main.locator("details details summary").first().click();
+
+    await main.locator("[data-level=FLOOR]").first().click();
     await click("+ " + t.zone);
     await main.getByLabel(t.label, { exact: true }).fill("East");
     await click(t.add);
     await main
-      .locator("summary")
+      .locator("[data-zone]")
       .filter({ hasText: "East" })
       .waitFor({ state: "attached" });
     await director.reload();
@@ -594,9 +594,9 @@ export async function testAccessBrowser(browser, origin, password) {
       .fill("Skyline ru light 1440");
     await click(t.open);
     await main.getByText("QA Reserve", { exact: true }).waitFor();
-    assert.equal(await main.locator("summary").count(), 9);
-    await main.locator("summary").first().click();
-    const floors = main.locator('details[data-level="FLOOR"] > summary');
+    assert.equal(await main.locator("[data-zone]").count(), 1);
+
+    const floors = main.locator('[data-level="FLOOR"] strong');
     assert.deepEqual(
       (await floors.allTextContents()).slice(0, 3).map((text) => text.trim()),
       [t.floor + " · -1", t.floor + " · 1", t.floor + " · 2"],
@@ -606,10 +606,10 @@ export async function testAccessBrowser(browser, origin, password) {
     await capture("projects-renumber", "ru", "light", 1440);
     await click(t.apply);
     await main.getByText(t.saved, { exact: true }).waitFor();
-    await main.locator("summary").first().click();
+
     assert.equal((await floors.first().innerText()).trim(), t.floor + " · -2");
     await floors.first().click();
-    await main.locator("summary").filter({ hasText: "East" }).waitFor();
+    await main.locator("[data-zone]").filter({ hasText: "East" }).waitFor();
     await click(t.history);
     await main.getByText(t.swapped, { exact: true }).waitFor();
     await main.getByText("QA ENG → QA Reserve", { exact: true }).waitFor();
@@ -640,8 +640,11 @@ export async function testAccessBrowser(browser, origin, password) {
     await main.getByLabel(t.list).fill("A\nB");
     await click(t.review);
     await click(t.accept);
-    await main.locator('details[data-level="BLOCK"]').nth(3).waitFor();
-    assert.equal(await main.locator('details[data-level="ZONE"]').count(), 3);
+    await main.locator("[data-block]").nth(3).waitFor();
+    for (const label of ["A", "B"]) {
+      await main.locator("[data-block]").filter({ hasText: label }).click();
+      await main.locator("[data-zone]").filter({ hasText: "East" }).waitFor();
+    }
     await click(t.batchAdd);
     await click(t.floor);
     await main.getByLabel(t.parentNode).selectOption({ label: "A" });
@@ -649,17 +652,24 @@ export async function testAccessBrowser(browser, origin, password) {
     await click(t.generate);
     await click(t.review);
     await click(t.accept);
-    await main
-      .locator('details[data-level="FLOOR"]')
-      .nth(13)
-      .waitFor({ state: "attached" });
+    await main.locator("[data-block]").filter({ hasText: "A" }).click();
+    await main.locator("[data-level=FLOOR]").nth(4).waitFor();
     await click(t.board);
+    await main.locator("[data-floor]").first().waitFor();
+    assert.equal(await main.locator("[data-floor]").count(), 14);
     await capture("projects-board", "ru", "light", 390);
     await director.setViewportSize({ width: 1440, height: 960 });
     await capture("projects-board", "ru", "light", 1440);
-    await main.locator("[data-floor]").first().click();
+    const cell = main.locator("[data-floor]").first();
+    assert.equal((await cell.boundingBox()).width, 96);
+    await click("Компактный");
+    assert.equal((await cell.boundingBox()).width, 56);
+    await capture("projects-compact", "ru", "light", 1440);
+    const id = await cell.getAttribute("data-floor");
+    await cell.click();
+    await main.locator("#node-" + id + "[aria-pressed=true]").waitFor();
     assert.equal(
-      await main.locator('details[data-level="FLOOR"][open]').count(),
+      await main.locator("[data-level=FLOOR][aria-pressed=true]").count(),
       1,
     );
     await click(t.history);

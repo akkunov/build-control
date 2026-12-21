@@ -264,6 +264,9 @@ type Action =
   | { kind: "ADD_NODE"; level: Level; parentId: string | null }
   | { kind: "RENAME_NODE" | "REMOVE_NODE"; level: Level; nodeId: string };
 export function Detail({
+  language,
+  location,
+  selectLocation,
   l,
   people,
   send,
@@ -271,7 +274,13 @@ export function Detail({
   project: p,
   nodes,
   director,
-}: FormProps & { project: Project; nodes: NodeRow[] }) {
+}: FormProps & {
+  language: "ru" | "ky";
+  location: { block: string; floor: string };
+  selectLocation: (v: { block: string; floor: string }) => void;
+  project: Project;
+  nodes: NodeRow[];
+}) {
   const [person, choose] = useState(""),
     [action, edit] = useState<Action | null>(null),
     [label, setLabel] = useState("");
@@ -305,57 +314,141 @@ export function Detail({
     list.push(n);
     children.set(n.parentId, list);
   }
-  function tree(id: string | null, level: Level) {
+  const ky = language === "ky";
+  const sorted = (id: string | null) =>
+    (children.get(id) ?? []).sort((a, b) =>
+      /^[+-]?\d+$/.test(a.label) && /^[+-]?\d+$/.test(b.label)
+        ? Number(a.label) - Number(b.label)
+        : a.label.localeCompare(b.label, undefined, { numeric: true }),
+    );
+  const blocks = sorted(null),
+    block = blocks.find((x) => x.id === location.block) ?? blocks[0],
+    floors = block ? sorted(block.id) : [],
+    floor = floors.find((x) => x.id === location.floor) ?? floors[0],
+    zones = floor ? sorted(floor.id) : [];
+  function add(level: Level, parentId: string | null) {
     return (
-      <div className={s.branch}>
-        {children
-          .get(id)
-          ?.sort((a, b) =>
-            level === "FLOOR" &&
-            /^[+-]?\d+$/.test(a.label) &&
-            /^[+-]?\d+$/.test(b.label)
-              ? Number(a.label) - Number(b.label)
-              : a.label.localeCompare(b.label, undefined, { numeric: true }),
-          )
-          .map((n) => (
-            <details id={"node-" + n.id} data-level={n.level} key={n.id}>
-              <summary>
-                {names[n.level]} · {n.label}
-              </summary>
-              <div className={s.row}>
-                {level === "BLOCK" && children.get(n.id)?.length && (
-                  <button onClick={() => setBulk(n)}>{l.bulk}</button>
-                )}
-                <button
-                  onClick={() => {
-                    edit({ kind: "RENAME_NODE", level, nodeId: n.id });
-                    setLabel(n.label);
-                  }}
-                >
-                  {l.rename}
-                </button>
-                <button
-                  onClick={() => {
-                    edit({ kind: "REMOVE_NODE", level, nodeId: n.id });
-                    setLabel(n.label);
-                  }}
-                >
-                  {l.remove}
-                </button>
-              </div>
-              {level !== "ZONE" &&
-                tree(n.id, level === "BLOCK" ? "FLOOR" : "ZONE")}
-            </details>
-          ))}
-        <button
-          onClick={() => {
-            edit({ kind: "ADD_NODE", level, parentId: id });
-            setLabel("");
-          }}
-        >
-          + {names[level]}
-        </button>
+      <button
+        className={level === "ZONE" ? s.zoneAdd : undefined}
+        onClick={() => {
+          edit({ kind: "ADD_NODE", level, parentId });
+          setLabel("");
+        }}
+      >
+        + {names[level]}
+      </button>
+    );
+  }
+  function actions(n: NodeRow) {
+    return (
+      <div className={s.nodeActions}>
+        {(["RENAME_NODE", "REMOVE_NODE"] as const).map((kind) => (
+          <button
+            key={kind}
+            aria-label={
+              (kind === "RENAME_NODE" ? l.rename : l.remove) +
+              " · " +
+              names[n.level] +
+              " " +
+              n.label
+            }
+            onClick={() => {
+              edit({ kind, level: n.level, nodeId: n.id });
+              setLabel(n.label);
+            }}
+          >
+            {kind === "RENAME_NODE" ? l.rename : l.remove}
+          </button>
+        ))}
       </div>
+    );
+  }
+  function structure() {
+    return (
+      <>
+        <div className={s.blockBar}>
+          {blocks.map((x) => (
+            <button
+              key={x.id}
+              data-block={x.id}
+              aria-pressed={x === block}
+              onClick={() => selectLocation({ block: x.id, floor: "" })}
+            >
+              {l.block} {x.label}
+            </button>
+          ))}
+          {add("BLOCK", null)}
+        </div>
+        {block && (
+          <div className={s.split}>
+            <div className={s.levels}>
+              <div className={s.nodeTitle}>
+                <h3>
+                  {l.block} {block.label}
+                </h3>
+                {add("FLOOR", block.id)}
+              </div>
+              <div className={s.floorList}>
+                {floors.map((x) => (
+                  <button
+                    key={x.id}
+                    data-level="FLOOR"
+                    id={"node-" + x.id}
+                    aria-pressed={x === floor}
+                    onClick={() =>
+                      selectLocation({ block: block.id, floor: x.id })
+                    }
+                  >
+                    <strong>
+                      {l.floor} · {x.label}
+                    </strong>
+                    <small>
+                      {l.zone} · {children.get(x.id)?.length ?? 0}
+                    </small>
+                  </button>
+                ))}
+              </div>
+              {floors.length > 0 && (
+                <button onClick={() => setBulk(block)}>{l.bulk}</button>
+              )}
+              {actions(block)}
+            </div>
+            <div className={s.zoneList}>
+              {floor ? (
+                <>
+                  <small>
+                    {l.block} {block.label} / {l.floor} {floor.label}
+                  </small>
+                  <div className={s.nodeTitle}>
+                    <h3>
+                      {l.zone} · {zones.length}
+                    </h3>
+                    {actions(floor)}
+                  </div>
+                  {zones.map((z) => (
+                    <div className={s.zoneRow} data-zone={z.id} key={z.id}>
+                      <strong>{z.label}</strong>
+                      {actions(z)}
+                    </div>
+                  ))}
+                  {zones.length === 0 && (
+                    <p>
+                      {ky
+                        ? "Иш планын бекитүү үчүн кабатка батир, бөлмө же башка зона кошуңуз."
+                        : "Чтобы утвердить план работ, добавьте на этаж квартиру, помещение или другую зону."}
+                    </p>
+                  )}
+                  {add("ZONE", floor.id)}
+                </>
+              ) : (
+                <p>
+                  {ky ? "Блокко кабат кошуңуз." : "Добавьте этаж в этот блок."}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+      </>
     );
   }
   return (
@@ -371,9 +464,24 @@ export function Detail({
         )}
       </div>
       {!bulk && !action && (
-        <Operations l={l} project={p} nodes={nodes} send={send} />
+        <Operations
+          language={language}
+          selected={floor?.id}
+          reveal={(x) => {
+            selectLocation({ block: x.parentId ?? "", floor: x.id });
+            requestAnimationFrame(() => {
+              const el = document.getElementById("node-" + x.id);
+              el?.focus({ preventScroll: true });
+              el?.scrollIntoView({ block: "center" });
+            });
+          }}
+          l={l}
+          project={p}
+          nodes={nodes}
+          send={send}
+        />
       )}
-      <div className={s.columns} style={{ marginTop: 16 }}>
+      <div className={s.structureLayout}>
         <section className={s.card}>
           <h2>{l.structure}</h2>
           {bulk ? (
@@ -495,16 +603,18 @@ export function Detail({
               </div>
             </form>
           ) : (
-            tree(null, "BLOCK")
+            structure()
           )}
         </section>
-        <section className={s.card}>
-          <h2>{l.responsible}</h2>
-          <p>
-            {p.foremanId
-              ? (people.find((m) => m.id === p.foremanId)?.label ?? l.unknown)
-              : director}
-          </p>
+        <section className={s.ownerPanel}>
+          <div>
+            <h2>{l.responsible}</h2>
+            <p>
+              {p.foremanId
+                ? (people.find((m) => m.id === p.foremanId)?.label ?? l.unknown)
+                : director}
+            </p>
+          </div>
           <label>
             {l.choose}
             <select value={person} onChange={(e) => choose(e.target.value)}>

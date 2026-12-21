@@ -14,7 +14,13 @@ function compare(a: NodeRow, b: NodeRow) {
     return Number(a.label) - Number(b.label);
   return a.label.localeCompare(b.label, undefined, { numeric: true });
 }
-export function Operations(props: Props) {
+export function Operations(
+  props: Props & {
+    language: "ru" | "ky";
+    selected: string | undefined;
+    reveal: (f: NodeRow) => void;
+  },
+) {
   const { l, project: p, nodes } = props;
   const [mode, setMode] = useState<Mode | null>(null);
   const blocks = nodes.filter((n) => n.level === "BLOCK").sort(compare);
@@ -25,22 +31,17 @@ export function Operations(props: Props) {
     if (z.parentId) counts.set(z.parentId, (counts.get(z.parentId) ?? 0) + 1);
   const levels = { BLOCK: l.block, FLOOR: l.floor, ZONE: l.zone };
   const modes: Mode[] = ["editProject", "copyBlock", "batchAdd", "board"];
-  function reveal(floor: NodeRow) {
-    const el = document.getElementById("node-" + floor.id);
-    if (!el) return;
-    for (let n: HTMLElement | null = el; n; n = n.parentElement)
-      if (n instanceof HTMLDetailsElement) n.open = true;
-    el.querySelector("summary")?.focus({ preventScroll: true });
-    el.scrollIntoView({ block: "center" });
-  }
-  const grouped = new Map<string, NodeRow[]>();
-  if (mode === "board")
-    for (const f of floors) {
-      if (!f.parentId) continue;
-      const list = grouped.get(f.parentId) ?? [];
-      list.push(f);
-      grouped.set(f.parentId, list);
-    }
+  const [compact, density] = useState(false);
+  const [search, find] = useState("");
+  const ky = props.language === "ky";
+  const visible =
+    mode === "board"
+      ? blocks.filter((x) =>
+          x.label.toLowerCase().includes(search.trim().toLowerCase()),
+        )
+      : [];
+  const labels = [...new Set(floors.map((f) => f.label))].reverse();
+  const cells = new Map(floors.map((f) => [f.parentId + "/" + f.label, f]));
   return (
     <section className={s.card}>
       <h2>{l.summary}</h2>
@@ -72,35 +73,99 @@ export function Operations(props: Props) {
       </div>
       {mode === "board" ? (
         <>
+          <h3>{l.board}</h3>
           <p>{l.boardHint}</p>
-          {!blocks.length && <p>{l.noNodes}</p>}
-          <div className={s.board}>
-            {blocks.map((block) => (
-              <section key={block.id}>
-                <h3>
-                  {l.block} · {block.label}
-                </h3>
-                {(grouped.get(block.id) ?? [])
-                  .slice()
-                  .reverse()
-                  .map((f) => (
-                    <button
-                      data-floor={f.id}
-                      key={f.id}
-                      onClick={() => reveal(f)}
-                    >
-                      <strong>
-                        {l.floor} · {f.label}
-                      </strong>
-                      <small>
-                        {l.zone} · {counts.get(f.id) ?? 0}
-                      </small>
-                    </button>
-                  ))}
-                {!grouped.has(block.id) && <small>{l.noNodes}</small>}
-              </section>
-            ))}
+          <div className={s.row}>
+            <label>
+              {l.block}
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => find(e.target.value)}
+              />
+            </label>
+            <button aria-pressed={!compact} onClick={() => density(false)}>
+              {ky ? "Кадимки" : "Обычный"} · 100%
+            </button>
+            <button aria-pressed={compact} onClick={() => density(true)}>
+              {ky ? "Чакан" : "Компактный"}
+            </button>
+            <button
+              onClick={() => {
+                find("");
+                density(false);
+              }}
+            >
+              {l.reset}
+            </button>
           </div>
+          {!visible.length || !labels.length ? (
+            <p>{l.noNodes}</p>
+          ) : (
+            <div
+              className={s.matrix}
+              data-compact={compact}
+              role="region"
+              aria-label={l.board}
+              tabIndex={0}
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{l.floor}</th>
+                    {visible.map((x) => (
+                      <th scope="col" key={x.id}>
+                        {l.block} {x.label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {labels.map((label) => (
+                    <tr key={label}>
+                      <th scope="row">{label}</th>
+                      {visible.map((x) => {
+                        const f = cells.get(x.id + "/" + label);
+                        const count = f ? (counts.get(f.id) ?? 0) : 0;
+                        return (
+                          <td key={x.id}>
+                            {f ? (
+                              <button
+                                data-floor={f.id}
+                                data-filled={count > 0}
+                                aria-pressed={props.selected === f.id}
+                                aria-label={[
+                                  l.block,
+                                  x.label,
+                                  l.floor,
+                                  label,
+                                  l.zone,
+                                  count,
+                                ].join(" ")}
+                                onClick={() => props.reveal(f)}
+                              >
+                                <strong>{count}</strong>
+                                <span>{l.zone}</span>
+                              </button>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p>
+            <small>
+              {ky
+                ? "Сан зоналардын санын көрсөтөт. Сызыкча — кабат жок."
+                : "Число в ячейке — количество зон. Прочерк означает, что в блоке нет такого этажа."}
+            </small>
+          </p>
         </>
       ) : (
         mode && (

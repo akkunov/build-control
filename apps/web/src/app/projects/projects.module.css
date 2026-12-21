@@ -597,3 +597,203 @@
     top: 0;
   }
 }
+.structureLayout {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.blockBar,
+.nodeTitle,
+.zoneRow,
+.nodeActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.blockBar {
+  padding: 4px 0 16px;
+  border-bottom: 1px solid var(--bc-border-default);
+}
+.nodeTitle,
+.zoneRow {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.zoneRow {
+  border-bottom: 1px solid var(--bc-border-default);
+  padding: 12px 0;
+}
+.split {
+  display: grid;
+  grid-template-columns: 40% 60%;
+}
+.levels,
+.zoneList {
+  padding: 20px 16px;
+}
+.levels {
+  border-right: 1px solid var(--bc-border-default);
+  background: var(--bc-surface-canvas);
+}
+.floorList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+  max-height: 42dvh;
+  overflow: auto;
+  padding: 4px;
+}
+.page .floorList button {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  padding: 14px;
+}
+.page .floorList button[aria-pressed="true"],
+.page .blockBar button[aria-pressed="true"] {
+  background: var(--bc-surface-selected);
+  color: var(--bc-action-link);
+  border-color: currentColor;
+}
+.split h3,
+.ownerPanel p {
+  margin: 0;
+}
+.page .nodeActions button {
+  background: transparent;
+  border: 0;
+  font-size: 13px;
+  padding: 6px;
+  color: var(--bc-text-secondary);
+}
+.page .nodeActions button:hover {
+  color: var(--bc-action-link);
+  text-decoration: underline;
+}
+.page .zoneAdd {
+  border: 0;
+  padding: 12px 18px;
+  color: var(--bc-text-on-action);
+  background: var(--bc-action-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.zoneList p {
+  border: 1px dashed var(--bc-border-default);
+  background: var(--bc-surface-canvas);
+  border-radius: 10px;
+  padding: 24px;
+  line-height: 1.6;
+}
+.ownerPanel {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr auto;
+  align-items: end;
+  padding: 16px;
+  border: 1px solid var(--bc-border-default);
+  background: var(--bc-surface-card);
+  border-radius: 12px;
+  gap: 12px;
+}
+.matrix {
+  --cw: 96px;
+  --ch: 56px;
+  max-height: 58dvh;
+  overflow: auto;
+  isolation: isolate;
+  scroll-padding: 34px 6px 6px 46px;
+}
+.matrix[data-compact="true"] {
+  --cw: 56px;
+  --ch: 48px;
+}
+.page .matrix table {
+  width: max-content;
+  table-layout: auto;
+  border: 0;
+  border-spacing: 4px;
+  margin: -4px 0 0 -4px;
+}
+.page .matrix th,
+.page .matrix td {
+  padding: 0;
+  text-align: center;
+  font-size: 12px;
+  width: var(--cw);
+  min-width: var(--cw);
+  max-width: var(--cw);
+  height: var(--ch);
+  overflow-wrap: anywhere;
+}
+.page .matrix th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bc-surface-card);
+  box-shadow: 0 0 0 3px var(--bc-surface-card);
+}
+.page .matrix thead th {
+  height: 24px;
+  top: 0;
+  left: auto;
+  z-index: 2;
+}
+.page .matrix tr th:first-child {
+  width: 36px;
+  min-width: 36px;
+  max-width: 36px;
+  left: 0;
+}
+.page .matrix thead th:first-child {
+  z-index: 3;
+}
+.page .matrix button {
+  width: 100%;
+  height: var(--ch);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 6px;
+  background: var(--bc-surface-subtle);
+  font-size: 12px;
+  line-height: 16px;
+}
+.page .matrix button[data-filled="true"] {
+  background: var(--bc-surface-selected);
+  color: var(--bc-action-link);
+}
+.page .matrix button:is(:hover, [aria-pressed="true"]) {
+  color: var(--bc-action-link);
+  background: var(--bc-surface-selected);
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.page .matrix button:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 64rem) {
+  .split,
+  .ownerPanel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .levels {
+    border: 0;
+  }
+  .levels,
+  .zoneList {
+    padding: 14px 0;
+  }
+  .floorList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .page .floorList button {
+    padding: 10px;
+  }
+}

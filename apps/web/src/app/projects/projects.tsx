@@ -55,6 +55,7 @@ export function Projects({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
   const [retry, setRetry] = useState<Command | null>(null);
+  const [location, selectLocation] = useState({ block: "", floor: "" });
   const pending = useRef<AbortController | null>(null);
   function go(tenant = "", id = "", saved = false) {
     setData(null);
@@ -63,6 +64,8 @@ export function Projects({
     toggleHistory(false);
     setBusy(true);
     setRetry(null);
+    if (id !== target.id || tenant !== target.tenant)
+      selectLocation({ block: "", floor: "" });
     setTarget({ tenant, id, saved });
   }
   useEffect(() => {
@@ -333,6 +336,9 @@ export function Projects({
                   />
                 ) : (
                   <Detail
+                    language={language}
+                    location={location}
+                    selectLocation={selectLocation}
                     {...props}
                     project={data.rows[0]!}
                     nodes={data.detail.nodes ?? []}
