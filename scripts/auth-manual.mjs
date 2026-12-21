@@ -1,3 +1,4 @@
+import { seedDirectorDemo } from "./director-demo.mjs";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
@@ -199,8 +200,10 @@ export async function runManualAuthQa({
       console.log(
         "Manual HTTPS stand: real employee/admin login, password visibility and logout PASS",
       );
-      return;
     }
+    await seedDirectorDemo(browser, projects, browserPassword);
+    if (smoke) return;
+    await projects.bringToFront();
     console.log(
       "Локальный HTTPS-стенд открыт: три изолированные сессии. У директора открыт реестр объектов.",
     );
