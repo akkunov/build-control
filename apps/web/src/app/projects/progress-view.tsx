@@ -98,7 +98,7 @@ export function Details({
 }) {
   const l = labels[ctx.language];
   return (
-    <div className={s.zoneList} data-floor-detail="">
+    <div className={s.matrixZones} data-floor-detail="">
       <h3>{l.details}</h3>
       {zones.map((z) => {
         const lines = byZone.get(z.id) ?? [];

@@ -744,6 +744,13 @@ export async function testAccessBrowser(browser, origin, password) {
     await main.locator("[data-floor]").first().waitFor();
     assert.equal(await main.locator("[data-floor]").count(), 14);
     await capture("projects-board", "ru", "light", 390);
+    const mobileOptions = main.getByRole("button", {
+      name: "Фильтры и масштаб",
+      exact: true,
+    });
+    await mobileOptions.click();
+    await main.getByRole("combobox", { name: t.status, exact: true }).waitFor();
+    await mobileOptions.click();
     await director.setViewportSize({ width: 1440, height: 960 });
     await capture("projects-board", "ru", "light", 1440);
     const cell = main.locator("[data-floor]").first();

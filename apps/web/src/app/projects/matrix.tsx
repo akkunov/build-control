@@ -13,6 +13,7 @@ const copy = {
     work: "Вид работы",
     all: "Все виды работ",
     states: "Все статусы",
+    options: "Фильтры и масштаб",
     scale: "Масштаб",
     normal: "Обычный · 100%",
     compact: "Компактный",
@@ -46,6 +47,7 @@ const copy = {
     work: "Иштин түрү",
     all: "Бардык иштер",
     states: "Бардык абалдар",
+    options: "Чыпкалар жана масштаб",
     scale: "Масштаб",
     normal: "Кадимки · 100%",
     compact: "Чакан",
@@ -152,6 +154,7 @@ export function Matrix({
     [epoch, retry] = useState(0);
   const [work, choose] = useState(""),
     [state, filter] = useState(""),
+    [options, expand] = useState(false),
     [compact, density] = useState(false),
     [selected, select] = useState(initial),
     [search, find] = useState("");
@@ -193,14 +196,23 @@ export function Matrix({
         <div>
           <h1>{t.title}</h1>
           <small>
-            {project.name} · {l.blocks} {blocks.length} · {l.floors}{" "}
-            {rows.length}
+            {project.name} · {l.block} · {blocks.length} · {l.floor} ·{" "}
+            {floors.length}
           </small>
         </div>
         <button onClick={back}>← {t.back}</button>
       </div>
       <small>{t.note}</small>
-      <section className={s.card}>
+      <button
+        className={s.matrixOptions}
+        aria-expanded={options}
+        onClick={() => expand(!options)}
+      >
+        {t.options}
+        {(work || state || search) &&
+          " · " + [work, state, search].filter(Boolean).length}
+      </button>
+      <section className={s.card} data-filters={options}>
         <div className={s.pair}>
           <label>
             {t.work}
@@ -293,10 +305,9 @@ export function Matrix({
         ) : (
           <>
             <h2>
-              {l.blocks} {blocks.length} × {l.floors} {rows.length} · {t.cells}{" "}
-              {floors.length}
+              {t.cells} · {found.length} / {floors.length}
             </h2>
-            <small>{t.scroll}</small>
+            {visible.length > 3 && <small>{t.scroll}</small>}
             <div
               className={s.matrix}
               role="region"
@@ -355,10 +366,28 @@ export function Matrix({
                               aria-label={description}
                               title={description}
                               aria-pressed={selected === c.floor.id}
-                              onClick={() => select(c.floor.id)}
+                              onClick={() => {
+                                select(c.floor.id);
+                                requestAnimationFrame(() =>
+                                  document
+                                    .getElementById("matrix-floor-info")
+                                    ?.scrollIntoView({ block: "nearest" }),
+                                );
+                              }}
                             >
                               {c.percent ? (
-                                <strong>{c.percent}</strong>
+                                <strong>
+                                  {!compact && c.state >= 3 && (
+                                    <b aria-hidden="true">
+                                      {
+                                        ["", "", "", "→", "▶", "!", "⚠", "✓"][
+                                          c.state
+                                        ]
+                                      }
+                                    </b>
+                                  )}
+                                  {c.percent}
+                                </strong>
                               ) : (
                                 <svg
                                   width="16"
@@ -401,7 +430,7 @@ export function Matrix({
               {t.count} · {found.length} / {floors.length}
             </small>
             {current && (
-              <div className={s.floorInfo}>
+              <div className={s.floorInfo} id="matrix-floor-info">
                 <div className={s.selection}>
                   <strong>
                     {l.block}{" "}
