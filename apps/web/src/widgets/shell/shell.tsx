@@ -83,7 +83,7 @@ export function ApplicationShell({
   preferences,
   children,
 }: {
-  director?: DirectorConfig;
+  director?: DirectorConfig | undefined;
   workspace?: { search: string; empty: string; account: string };
   entries: readonly Entry[];
   active: Section;
