@@ -741,7 +741,10 @@ export async function testAccessBrowser(browser, origin, password) {
     await capture("projects-board", "ru", "light", 1440);
     const cell = main.locator("[data-floor]").first();
     assert.equal((await cell.boundingBox()).width, 96);
-    const statusSelect = main.getByLabel(t.status, { exact: true });
+    const statusSelect = main.getByRole("combobox", {
+      name: t.status,
+      exact: true,
+    });
     await statusSelect.selectOption("1");
     await main.locator("[data-floor]").first().waitFor();
     assert.ok((await main.locator("[data-floor]").count()) < 14);
@@ -942,6 +945,17 @@ export async function testAccessBrowser(browser, origin, password) {
       commandKey: randomUUID(),
     });
     assert.equal(lineReply.status, 200);
+    await director.goto(projectUrl);
+    await director.addScriptTag({ path: axePath });
+    await main.getByLabel(t.search, { exact: true }).fill("HTTPS project");
+    await click("Открыть шахматку");
+    await main.locator("[data-plan='2'][data-floor]").first().waitFor();
+    await main
+      .getByRole("combobox", { name: "Вид работы", exact: true })
+      .selectOption(catalogResult.body.works[0].id);
+    await statusSelect.selectOption("2");
+    assert.equal(await main.locator("[data-floor]").count(), 1);
+    await capture("DIR-04-approved", "ru", "light", 1440);
     const issueTask = {
       ...key,
       kind: "ASSIGN",

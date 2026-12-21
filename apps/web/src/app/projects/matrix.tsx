@@ -162,6 +162,7 @@ export function Matrix({
           <label>
             {t.work}
             <select
+              aria-label={t.work}
               value={work}
               disabled={!plan}
               onChange={(e) => choose(e.target.value)}
@@ -176,7 +177,11 @@ export function Matrix({
           </label>
           <label>
             {l.status}
-            <select value={state} onChange={(e) => filter(e.target.value)}>
+            <select
+              aria-label={l.status}
+              value={state}
+              onChange={(e) => filter(e.target.value)}
+            >
               <option value="">{t.states}</option>
               {t.legend.map((label, i) => (
                 <option key={label} value={i}>
