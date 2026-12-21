@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
 import { catalog as ky } from "../packages/i18n/src/dictionaries/ky.ts";
@@ -210,6 +210,30 @@ export async function testAccessBrowser(browser, origin, password) {
             assert.equal(bounds?.height, 70);
           } else {
             const sidebar = director.getByRole("complementary");
+            assert.equal(
+              (
+                await director
+                  .getByRole("banner")
+                  .getByRole("search")
+                  .boundingBox()
+              )?.width,
+              320,
+            );
+            assert.equal(
+              (
+                await sidebar
+                  .getByRole("link", { name: labels.settings, exact: true })
+                  .boundingBox()
+              )?.height,
+              36,
+            );
+            const topToggle = director
+              .getByRole("banner")
+              .getByRole("button")
+              .first();
+            await topToggle.click();
+            assert.equal((await sidebar.boundingBox())?.width, 72);
+            await topToggle.click();
             assert.equal((await sidebar.boundingBox())?.width, 224);
             const toggle = sidebar.getByRole("button");
             await toggle.click();
@@ -270,8 +294,21 @@ export async function testAccessBrowser(browser, origin, password) {
     const main = director.getByRole("main");
     const click = (name) =>
       main.getByRole("button", { name, exact: true }).click();
-    async function capture(screen, lang, theme, width) {
+    async function capture(screen, lang, theme, width, focus) {
       console.log("Checking", screen, lang, theme, width);
+      if (screen.startsWith("DIR-07") || screen.startsWith("DIR-08")) {
+        assert.equal(await main.getAttribute("id"), "shell-content");
+        assert.equal(
+          await director
+            .locator('nav a[href="/brigades"][aria-current="page"]:visible')
+            .count(),
+          1,
+        );
+        const last = main.locator("button:visible").last();
+        await last.focus();
+        await last.scrollIntoViewIfNeeded();
+        await last.click({ trial: true });
+      }
       await main.evaluate((el) => {
         let current = el;
         while (current) {
@@ -281,6 +318,13 @@ export async function testAccessBrowser(browser, origin, password) {
         window.scrollTo(0, 0);
       });
       await director.evaluate(() => document.fonts.ready);
+      if (focus) {
+        await focus.evaluate((el) =>
+          el.scrollIntoView({ block: "center", behavior: "instant" }),
+        );
+        const bounds = await focus.boundingBox();
+        assert.ok(bounds && bounds.y > 64 && bounds.y + bounds.height < 830);
+      }
       assert.equal(
         await director.evaluate(
           () => document.documentElement.scrollWidth > innerWidth,
@@ -495,9 +539,20 @@ export async function testAccessBrowser(browser, origin, password) {
             .getByLabel(l.name)
             .fill("QA Skyline " + lang + " " + theme + " " + width);
           await main.getByLabel(l.address).fill("Osh");
-          await main.getByLabel(l.blocks).fill("2");
-          await main.getByLabel(l.floors).fill("3");
+          await main.getByRole("spinbutton", { name: l.blocks }).fill("1");
+          await main
+            .getByRole("button", { name: "+ " + l.blocks, exact: true })
+            .click();
+          await main.getByRole("spinbutton", { name: l.floors }).fill("3");
           await main.getByLabel(l.first, { exact: true }).fill("-1");
+          assert.deepEqual(
+            await main
+              .locator(
+                "[data-sample]:visible > div:not(:first-child) > span:first-child",
+              )
+              .allTextContents(),
+            ["2", "1", "-1"],
+          );
           await capture("DIR-03-filled", lang, theme, width);
           const action = main.getByRole("button", {
             name: l.review,
@@ -550,9 +605,19 @@ export async function testAccessBrowser(browser, origin, password) {
           assert.equal(retryRequest.postDataJSON().commandKey, keySent);
           await main.getByText(l.saved, { exact: true }).waitFor();
           await capture("DIR-03-success", lang, theme, width);
+          if (width === 1440 && lang === "ru" && theme === "light") {
+            await click("Открыть шахматку");
+            await main
+              .getByRole("heading", {
+                name: "Строительная шахматка",
+                exact: true,
+              })
+              .waitFor();
+            await click("← К объекту");
+          }
         }
     const t = ru.projects;
-    assert.equal(await main.locator("summary").count(), 8);
+    assert.equal(await main.locator("[data-block]").count(), 2);
     await click(t.activate);
     await main.getByText(t.active, { exact: true }).waitFor();
     await main.getByLabel(t.choose).selectOption({ label: "QA ENG" });
@@ -562,13 +627,29 @@ export async function testAccessBrowser(browser, origin, password) {
     await main.getByLabel(t.why, { exact: true }).fill("QA rotation");
     await click(t.replace);
     await main.getByText("QA Reserve", { exact: true }).waitFor();
-    await main.locator("summary").first().click();
-    await main.locator("details details summary").first().click();
-    await click("+ " + t.zone);
-    await main.getByLabel(t.label, { exact: true }).fill("East");
-    await click(t.add);
+
+    await main.locator("[data-level=FLOOR]").first().click();
+    const addZone = main.locator("[data-zone-add]");
+    await director.setViewportSize({ width: 390, height: 900 });
+    await addZone.click();
+    const modal = director.getByRole("dialog");
+    await modal.waitFor();
+    assert.equal(
+      await modal.getByLabel(t.label, { exact: true }).inputValue(),
+      "Квартира 1",
+    );
+    assert.equal(await main.locator("[data-level=FLOOR]").count(), 3);
+    await capture("projects-zone-dialog", "ru", "light", 390);
+    await director.keyboard.press("Escape");
+    await modal.waitFor({ state: "detached" });
+    assert.ok(await addZone.evaluate((el) => el === document.activeElement));
+    await director.setViewportSize({ width: 1440, height: 960 });
+    await addZone.click();
+    await capture("projects-zone-dialog", "ru", "light", 1440);
+    await modal.getByLabel(t.label, { exact: true }).fill("East");
+    await modal.getByRole("button", { name: t.add, exact: true }).click();
     await main
-      .locator("summary")
+      .locator("[data-zone]")
       .filter({ hasText: "East" })
       .waitFor({ state: "attached" });
     await director.reload();
@@ -576,11 +657,11 @@ export async function testAccessBrowser(browser, origin, password) {
     await main
       .getByLabel(t.search, { exact: true })
       .fill("Skyline ru light 1440");
-    await click(t.open);
+    await click("QA Skyline ru light 1440");
     await main.getByText("QA Reserve", { exact: true }).waitFor();
-    assert.equal(await main.locator("summary").count(), 9);
-    await main.locator("summary").first().click();
-    const floors = main.locator('details[data-level="FLOOR"] > summary');
+    assert.equal(await main.locator("[data-zone]").count(), 1);
+
+    const floors = main.locator('[data-level="FLOOR"] strong');
     assert.deepEqual(
       (await floors.allTextContents()).slice(0, 3).map((text) => text.trim()),
       [t.floor + " · -1", t.floor + " · 1", t.floor + " · 2"],
@@ -590,10 +671,10 @@ export async function testAccessBrowser(browser, origin, password) {
     await capture("projects-renumber", "ru", "light", 1440);
     await click(t.apply);
     await main.getByText(t.saved, { exact: true }).waitFor();
-    await main.locator("summary").first().click();
+
     assert.equal((await floors.first().innerText()).trim(), t.floor + " · -2");
     await floors.first().click();
-    await main.locator("summary").filter({ hasText: "East" }).waitFor();
+    await main.locator("[data-zone]").filter({ hasText: "East" }).waitFor();
     await click(t.history);
     await main.getByText(t.swapped, { exact: true }).waitFor();
     await main.getByText("QA ENG → QA Reserve", { exact: true }).waitFor();
@@ -624,8 +705,11 @@ export async function testAccessBrowser(browser, origin, password) {
     await main.getByLabel(t.list).fill("A\nB");
     await click(t.review);
     await click(t.accept);
-    await main.locator('details[data-level="BLOCK"]').nth(3).waitFor();
-    assert.equal(await main.locator('details[data-level="ZONE"]').count(), 3);
+    await main.locator("[data-block]").nth(3).waitFor();
+    for (const label of ["A", "B"]) {
+      await main.locator("[data-block]").filter({ hasText: label }).click();
+      await main.locator("[data-zone]").filter({ hasText: "East" }).waitFor();
+    }
     await click(t.batchAdd);
     await click(t.floor);
     await main.getByLabel(t.parentNode).selectOption({ label: "A" });
@@ -633,17 +717,64 @@ export async function testAccessBrowser(browser, origin, password) {
     await click(t.generate);
     await click(t.review);
     await click(t.accept);
-    await main
-      .locator('details[data-level="FLOOR"]')
-      .nth(13)
-      .waitFor({ state: "attached" });
+    await main.locator("[data-block]").filter({ hasText: "A" }).click();
+    await main.locator("[data-level=FLOOR]").nth(4).waitFor();
+    const matrixGate = Promise.withResolvers();
+    await director.route(
+      "**/auth/projects/plans/query",
+      async (route) => {
+        await matrixGate.promise;
+        await route.fulfill({
+          status: 503,
+          json: { error: "UNAVAILABLE", correlationId: randomUUID() },
+        });
+      },
+      { times: 1 },
+    );
     await click(t.board);
+    try {
+      await main.getByText("Загрузка данных…", { exact: true }).waitFor();
+      await capture("DIR-04-loading", "ru", "light", 390);
+    } finally {
+      matrixGate.resolve();
+    }
+    await main.getByRole("alert").waitFor();
+    await capture("DIR-04-error", "ru", "light", 390);
+    await click(t.retry);
+    await main.locator("[data-floor]").first().waitFor();
+    assert.equal(await main.locator("[data-floor]").count(), 14);
     await capture("projects-board", "ru", "light", 390);
     await director.setViewportSize({ width: 1440, height: 960 });
     await capture("projects-board", "ru", "light", 1440);
-    await main.locator("[data-floor]").first().click();
+    const cell = main.locator("[data-floor]").first();
+    assert.equal((await cell.boundingBox()).width, 96);
+    const statusSelect = main.getByRole("combobox", {
+      name: t.status,
+      exact: true,
+    });
+    await statusSelect.selectOption("1");
+    await main.locator("[data-floor]").first().waitFor();
+    assert.ok((await main.locator("[data-floor]").count()) < 14);
+    await capture("DIR-04-filtered", "ru", "light", 1440);
+    await statusSelect.selectOption("2");
+    await main.getByText("Ячейки не найдены").waitFor();
+    await capture("DIR-04-no-results", "ru", "light", 1440);
+    await main
+      .getByText("Ячейки не найдены", { exact: true })
+      .locator("..")
+      .getByRole("button")
+      .click();
+    await click("Компактный");
+    assert.equal((await cell.boundingBox()).width, 56);
+    await capture("projects-compact", "ru", "light", 1440);
+    const id = await cell.getAttribute("data-floor");
+    await cell.click();
+    await main.locator("[data-floor][aria-pressed=true]").waitFor();
+    await capture("DIR-04-selected", "ru", "light", 1440);
+    await click("Открыть этаж");
+    await main.locator("#node-" + id + "[aria-pressed=true]").waitFor();
     assert.equal(
-      await main.locator('details[data-level="FLOOR"][open]').count(),
+      await main.locator("[data-level=FLOOR][aria-pressed=true]").count(),
       1,
     );
     await click(t.history);
@@ -663,6 +794,10 @@ export async function testAccessBrowser(browser, origin, password) {
     await click("Проверить");
     await click("Добавить");
     await click("Утвердить план");
+    await main
+      .locator("[data-plan-batch] input[type=checkbox]")
+      .first()
+      .check();
     await main.locator('input[name="qty"]').fill("100,01");
     await main.locator('input[name="date"]').fill("2027-05-01");
     await click("Проверить");
@@ -725,7 +860,7 @@ export async function testAccessBrowser(browser, origin, password) {
         await director.goto(projectUrl);
         await director.addScriptTag({ path: axePath });
         await main.getByLabel(l.search, { exact: true }).fill("Skyline East");
-        await click(l.open);
+        await main.locator("[data-project-card] h2 button").click();
         await click(lang === "ru" ? "План работ" : "Иш планы");
         const found = (n) => main.locator('[data-found="' + n + '"]').waitFor();
         await found(55);
@@ -774,6 +909,365 @@ export async function testAccessBrowser(browser, origin, password) {
       "DIR-14 HTTPS: 55 work types, 5 pages, search, filters, RU/KY light/dark PASS",
     );
     await director.setViewportSize({ width: 1440, height: 960 });
+    const crewRoute = "projects/brigades/command",
+      boardRoute = "projects/brigades/query";
+    const crewLead = directory.body.members.find(
+      (m) => m.label === "QA BRG",
+    ).id;
+    const createTeam = {
+      tenantId,
+      kind: "CREATE_BRIGADE",
+      label: "QA Team",
+      leaderId: crewLead,
+      commandKey: randomUUID(),
+    };
+    assert.equal(
+      (await projectRequest(engineer, crewRoute, createTeam)).status,
+      403,
+    );
+    const teamReply = await projectRequest(dir, crewRoute, createTeam);
+    assert.equal(teamReply.status, 200);
+    const brigadeId = teamReply.body.id;
+    const crewScope = { tenantId, brigadeId };
+    const leader = sessions[2];
+    assert.equal(
+      (await projectRequest(leader, boardRoute, crewScope)).status,
+      403,
+    );
+    const permission = {
+      tenantId,
+      role: "BRG",
+      membershipId: crewLead,
+      kind: "crew",
+      resourceId: brigadeId,
+      active: true,
+      reason: "QA crew",
+      policies: [],
+      expectedVersion: 0,
+      generation: null,
+      commandKey: randomUUID(),
+    };
+    const permit = await projectRequest(dir, "access/assignment", permission);
+    assert.equal(permit.status, 200);
+    const lineReply = await projectRequest(dir, "projects/plans/command", {
+      ...key,
+      kind: "APPROVE",
+      zoneId: zoneResult.body.nodeId,
+      workTypeId: catalogResult.body.works[0].id,
+      quantity: "100",
+      deadline: "2027-08-01",
+      note: null,
+      commandKey: randomUUID(),
+    });
+    assert.equal(lineReply.status, 200);
+    await director.goto(projectUrl);
+    await director.addScriptTag({ path: axePath });
+    await main.getByLabel(t.search, { exact: true }).fill("HTTPS project");
+    await click("Открыть шахматку");
+    await main.locator("[data-plan='2'][data-floor]").first().waitFor();
+    await main
+      .getByRole("combobox", { name: "Вид работы", exact: true })
+      .selectOption(catalogResult.body.works[0].id);
+    await statusSelect.selectOption("2");
+    assert.equal(await main.locator("[data-floor]").count(), 1);
+    await capture("DIR-04-approved", "ru", "light", 1440);
+    const issueTask = {
+      ...key,
+      kind: "ASSIGN",
+      brigadeId,
+      lineId: lineReply.body.id,
+      revision: 1,
+      segment: "Sector North",
+      quantity: "35.25",
+      description: "QA detail",
+      materialNeed: "QA cement",
+      deadline: "2027-07-01",
+      commandKey: randomUUID(),
+    };
+    const assignedTask = await projectRequest(engineer, crewRoute, issueTask);
+    assert.equal(assignedTask.status, 200);
+    assert.deepEqual(
+      await projectRequest(engineer, crewRoute, issueTask),
+      assignedTask,
+    );
+    const taskId = assignedTask.body.id;
+    for (const user of [dir, engineer]) {
+      const board = await projectRequest(user, boardRoute, key);
+      assert.equal(board.status, 200);
+      assert.equal(board.body.tasks[0].id, taskId);
+      assert.equal(board.body.lines[0].remaining, "64.75");
+    }
+    assert.equal(
+      (await projectRequest(sessions[3], boardRoute, key)).status,
+      403,
+    );
+    assert.equal((await projectRequest(leader, boardRoute, key)).status, 403);
+    assert.equal(
+      (await projectRequest(leader, boardRoute, crewScope)).body.tasks[0].id,
+      taskId,
+    );
+    const engBoard = engineer.pages()[0];
+    await engBoard.goto(origin + "/brigades");
+    await engBoard
+      .getByLabel("Область работы")
+      .selectOption({ label: "HTTPS project" });
+    const drawing = await engBoard
+      .locator('input[name="drawing"]')
+      .screenshot();
+    await engBoard.locator('input[name="drawing"]').setInputFiles({
+      name: "plan.png",
+      mimeType: "image/png",
+      buffer: drawing,
+    });
+    const uploaded = engBoard.waitForResponse((response) =>
+      response.url().includes("/auth/attachments/"),
+    );
+    await engBoard.getByRole("button", { name: "Прикрепить чертёж" }).click();
+    const receipt = await (await uploaded).json();
+    console.log("OPS-03 drawing available", receipt.state === "available");
+    assert.equal(receipt.state, "available");
+    await engBoard.getByRole("button", { name: "Чертёж 1" }).waitFor();
+    const crewPage = leader.pages()[0];
+    assert.equal((await crewPage.goto(origin + "/brigades"))?.status(), 200);
+    await crewPage
+      .getByLabel("Область работы")
+      .selectOption({ label: "QA Team" });
+    const [download] = await Promise.all([
+      crewPage.waitForEvent("download"),
+      crewPage.getByRole("button", { name: "Чертёж 1" }).click(),
+    ]);
+    assert.ok(drawing.equals(await readFile(await download.path())));
+    console.log("OPS-03 HTTPS drawing upload and byte comparison PASS");
+    await crewPage
+      .getByRole("button", { name: "Подтвердить получение" })
+      .click();
+    await crewPage.getByText(/QA cement/).waitFor();
+    await crewPage.getByRole("button", { name: "Начать работу" }).click();
+    await crewPage.getByText(/QA Team · В работе/).waitFor();
+    await crewPage
+      .getByLabel("Препятствие", { exact: true })
+      .fill("QA blocker");
+    await crewPage
+      .getByRole("button", { name: "Сообщить о препятствии" })
+      .click();
+    await crewPage.getByText("Препятствие · QA blocker").waitFor();
+    await crewPage.getByRole("button", { name: "История задания" }).click();
+    await crewPage.locator("ol li").nth(3).waitFor();
+    const timeline = await projectRequest(engineer, boardRoute, {
+      ...key,
+      assignmentId: taskId,
+    });
+    assert.deepEqual(
+      timeline.body.events.map((e) => e.version),
+      [4, 3, 2, 1],
+    );
+    for (const lang of ["ky", "ru"]) {
+      for (const theme of ["dark", "light"]) {
+        await dir.addCookies([
+          { name: "bc-language", value: lang, url: origin },
+          { name: "bc-theme", value: theme, url: origin },
+        ]);
+        assert.equal(
+          (await director.goto(origin + "/brigades"))?.status(),
+          200,
+        );
+        await director.addScriptTag({ path: axePath });
+        await main.getByRole("heading", { name: "QA Team" }).waitFor();
+        assert.equal(
+          await director.locator("html").getAttribute("lang"),
+          lang + "-KG",
+        );
+        assert.equal(
+          await director.locator("html").getAttribute("data-theme"),
+          theme,
+        );
+        const lookup = main.getByRole("searchbox");
+        await lookup.fill("absent-qa-crew");
+        assert.equal(
+          await main.getByRole("heading", { name: "QA Team" }).count(),
+          0,
+        );
+        await lookup.fill("qa team");
+        await main.getByRole("heading", { name: "QA Team" }).waitFor();
+        await lookup.clear();
+        await main
+          .getByRole("button", { name: "Таблица", exact: true })
+          .click();
+        await main.getByRole("rowheader", { name: "QA Team" }).waitFor();
+        await main
+          .getByRole("button", {
+            name: lang === "ru" ? "Карточки" : "Карточкалар",
+          })
+          .click();
+        await main.getByRole("heading", { name: "QA Team" }).waitFor();
+        for (const width of [1440, 390]) {
+          await director.setViewportSize({ width, height: 900 });
+          await capture("DIR-07-brigades", lang, theme, width);
+        }
+        if (lang === "ru") {
+          await click("Карточка бригады");
+          await main
+            .getByRole("button", { name: "Открыть задания", exact: true })
+            .waitFor();
+          await capture("DIR-08-profile", lang, theme, 390);
+          await click("История");
+          await click("История задания");
+          await main.locator("ol li").nth(3).waitFor();
+          await director.setViewportSize({ width: 1440, height: 960 });
+          await capture("DIR-08-history", lang, theme, 1440);
+          await click("← К списку бригад");
+        }
+        await main
+          .getByLabel(lang === "ru" ? "Область работы" : "Иш чөйрөсү")
+          .selectOption({ label: "HTTPS project" });
+        await main.getByText(/QA blocker/).waitFor();
+        await main
+          .getByRole("combobox", { name: "Бригада", exact: true })
+          .selectOption({ label: "QA Team" });
+        await main.getByRole("heading", { name: "QA Team" }).waitFor();
+        await main
+          .getByText(
+            lang === "ru" ? "С препятствиями · 1" : "Тоскоолдуктар бар · 1",
+          )
+          .waitFor();
+        for (const width of [390, 1440]) {
+          await director.setViewportSize({ width, height: 900 });
+          await capture("DIR-08-assignments", lang, theme, width);
+        }
+      }
+    }
+    const original = await projectRequest(dir, query, key);
+    const secondFloor = await projectRequest(dir, command, {
+      ...addNode("FLOOR", blockId, original.body.projects[0].version),
+      label: "F2",
+    });
+    assert.equal(secondFloor.status, 200);
+    await director.goto(projectUrl);
+    await director.addScriptTag({ path: axePath });
+    await main.getByLabel(t.search, { exact: true }).fill("HTTPS project");
+    await click("HTTPS project");
+    await click(t.batchAdd);
+    await click(t.zone);
+    const picker = main.locator("[data-zone-floors]");
+    await picker.getByRole("button", { name: "Выбрать все" }).click();
+    assert.equal(await picker.locator("input:checked").count(), 2);
+    await main.locator("textarea").fill("QA bulk");
+    await click(t.review);
+    await capture("multi-floor-review", "ru", "light", 1440);
+    await click(t.accept);
+    await main.getByText(t.saved, { exact: true }).waitFor();
+    const fresh = await projectRequest(dir, query, key);
+    const bulkZones = fresh.body.nodes.filter(
+      (n) => n.level === "ZONE" && n.label === "QA bulk",
+    );
+    assert.equal(bulkZones.length, 2);
+    assert.equal(new Set(bulkZones.map((z) => z.parentId)).size, 2);
+    await click("План работ");
+    await click("Утвердить план");
+    const approval = main.locator("[data-plan-batch]");
+    await approval
+      .locator("select[name=work]")
+      .selectOption(catalogResult.body.works[0].id);
+    await approval.getByRole("searchbox").fill("QA bulk");
+    await click("Выбрать все найденные (2)");
+    assert.equal(await approval.locator("input:checked").count(), 2);
+    await approval.locator("input[name=qty]").fill("12");
+    await approval.locator("input[name=date]").fill("2027-08-01");
+    await click("Проверить");
+    await approval.getByText(/2 × 12 = 24/).waitFor();
+    await capture("plan-batch-review", "ru", "light", 1440);
+    await click("Утвердить план");
+    await main.locator("[data-plan-executors]").nth(2).waitFor();
+    const approvedBulk = await projectRequest(dir, "projects/plans/query", key);
+    const linesForZones = approvedBulk.body.lines.filter((row) =>
+      bulkZones.some((z) => z.id === row.zoneId),
+    );
+    assert.equal(linesForZones.length, 2);
+    await director.goto(origin + "/brigades");
+    await director.addScriptTag({ path: axePath });
+    await main
+      .getByLabel("Область работы")
+      .selectOption({ label: "HTTPS project" });
+    await click("Назначить по зонам");
+    const multi = main.locator("[data-multi]");
+    await multi.locator("select[name=crew]").selectOption({ label: "QA Team" });
+    await multi.getByRole("searchbox").fill("QA bulk");
+    await multi.getByRole("button", { name: "Выбрать все (2)" }).click();
+    await multi.locator("input[inputmode=decimal]").first().fill("13");
+    assert.ok(
+      await multi
+        .getByRole("button", { name: "Проверить назначения" })
+        .isDisabled(),
+    );
+    await multi.locator("input[inputmode=decimal]").first().fill("7,5");
+    await multi.locator("input[name=segment]").fill("QA multiple");
+    await multi.locator("input[name=date]").fill("2027-07-01");
+    await multi.locator("input[name=description]").fill("QA walls");
+    await click("Проверить назначения");
+    await director.setViewportSize({ width: 390, height: 900 });
+    await capture("multi-zone-review", "ru", "light", 390);
+    await click("Назначить работу");
+    await main.getByText("Сохранено · 2", { exact: true }).waitFor();
+    const afterBulk = await projectRequest(dir, boardRoute, key);
+    assert.deepEqual(
+      afterBulk.body.tasks
+        .filter((x) => x.segment === "QA multiple")
+        .map((x) => Number(x.quantity))
+        .sort((a, b) => a - b),
+      [7.5, 12],
+    );
+    await director.goto(projectUrl);
+    await director.addScriptTag({ path: axePath });
+    await main.getByLabel(t.search, { exact: true }).fill("HTTPS project");
+    await click("HTTPS project");
+    await main.locator("[data-performer]").nth(2).waitFor();
+    await main
+      .locator("[data-performer]")
+      .filter({ hasText: "QA blocker" })
+      .getByText("В работе", { exact: true })
+      .waitFor();
+    await click("План работ");
+    for (const line of linesForZones) {
+      const task = afterBulk.body.tasks.find((x) => x.lineId === line.id);
+      assert.ok(task);
+      const entry = main.locator(
+        '[data-plan-executors="' +
+          line.id +
+          '"] [data-performer="' +
+          task.id +
+          '"]',
+      );
+      await entry.getByText("QA Team", { exact: true }).waitFor();
+      await entry.getByText(/QA BRG/).waitFor();
+      await entry.getByText("Назначено", { exact: true }).waitFor();
+    }
+    await capture(
+      "plan-executors",
+      "ru",
+      "light",
+      390,
+      main.locator(
+        '[data-plan-executors="' + linesForZones[0].id + '"] [data-performer]',
+      ),
+    );
+    console.log(
+      "Multi-floor zones, bulk approval and assignment line identity PASS",
+    );
+    const revokeCrew = await projectRequest(dir, "access/assignment", {
+      ...permission,
+      active: false,
+      expectedVersion: permit.body.version,
+      generation: permit.body.generation,
+      commandKey: randomUUID(),
+    });
+    assert.equal(revokeCrew.status, 200);
+    assert.equal(
+      (await projectRequest(leader, boardRoute, crewScope)).status,
+      403,
+    );
+    console.log(
+      "OPS-03 HTTPS: director, engineer, leader, warehouse, history and revocation PASS",
+    );
     console.log(
       "Project edits, reasons, history filters, batch, copies and floor navigation PASS",
     );

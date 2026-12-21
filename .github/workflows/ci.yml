@@ -70,7 +70,8 @@ jobs:
         run: node scripts/generate-access-client.mjs --check
       - name: Build static Storybook
         run: pnpm build:storybook
-      - name: Start isolated ClamAV for attachment checks
+      - &attachment-scan
+        name: Start isolated ClamAV for attachment checks
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends clamav-daemon
@@ -350,6 +351,7 @@ jobs:
         run: node --test scripts/qa-openssl.test.mjs
       - name: Verify HTTP preview and HTTPS preference controls
         run: pnpm test:auth:browser
+      - *attachment-scan
       - name: Verify real PostgreSQL and HTTPS auth matrix
         run: pnpm test:auth:e2e
       - name: Verify manual stand employee and administrator login

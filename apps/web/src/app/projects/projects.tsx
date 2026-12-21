@@ -6,7 +6,9 @@ import type { ProjectLabels, AccessLabels } from "@build-control/i18n/messages";
 import type { Directory } from "@build-control/contracts/access";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import { access, readSession, AuthInterruption } from "../login/auth-request";
+import { Performers } from "./performers";
 import { Plans, planLabels } from "./plans";
+import { Matrix } from "./matrix";
 import { History } from "./history";
 import { Create, Detail } from "./forms";
 import s from "./projects.module.css";
@@ -24,7 +26,10 @@ export type FormProps = {
   l: ProjectLabels;
   people: Directory["members"];
   director: string;
-  send: (data: WithoutKey<Command>) => void;
+  send: (
+    data: WithoutKey<Command>,
+    more?: Extract<WithoutKey<Command>, { kind: "ADD_BATCH" }>[],
+  ) => void;
   back: () => void;
 };
 type Data = {
@@ -51,18 +56,36 @@ export function Projects({
   const [data, setData] = useState<Data | null>(null);
   const [target, setTarget] = useState({ tenant: "", id: "", saved: false });
   const [showHistory, toggleHistory] = useState<boolean | "plans">(false);
+  const [created, setCreated] = useState("");
+  const [matrix, setMatrix] = useState(false);
   const [creating, setCreating] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
   const [retry, setRetry] = useState<Command | null>(null);
+  const [location, selectLocation] = useState({ block: "", floor: "" });
+  const restoreZone = useRef(false);
+  useEffect(() => {
+    if (data?.detail && restoreZone.current && !busy) {
+      restoreZone.current = false;
+      document.querySelector<HTMLButtonElement>("[data-zone-add]")?.focus();
+    }
+  }, [data, busy]);
+  const sequence = useRef<Extract<Command, { kind: "ADD_BATCH" }>[]>([]);
+  const [progress, report] = useState("");
   const pending = useRef<AbortController | null>(null);
-  function go(tenant = "", id = "", saved = false) {
+  function go(tenant = "", id = "", saved = false, board = false) {
+    report("");
+    sequence.current = [];
+    setCreated("");
+    setMatrix(board);
     setData(null);
     setMessage("");
     setCreating(false);
     toggleHistory(false);
     setBusy(true);
     setRetry(null);
+    if (id !== target.id || tenant !== target.tenant)
+      selectLocation({ block: "", floor: "" });
     setTarget({ tenant, id, saved });
   }
   useEffect(() => {
@@ -155,9 +178,37 @@ export function Projects({
     setBusy(true);
     setMessage("");
     try {
-      const result = await access.writeProject(command, c.signal);
+      let result = await access.writeProject(command, c.signal);
+      while (result.ok && !c.signal.aborted && sequence.current.length) {
+        const next = sequence.current.shift()!;
+        command = { ...next, expectedVersion: result.data.version };
+        report(
+          l.floor +
+            " · " +
+            (data?.detail?.nodes?.find((x) => x.id === next.parentId)?.label ??
+              "") +
+            " · " +
+            l.saved +
+            " " +
+            (total.current - sequence.current.length - 1) +
+            " / " +
+            total.current,
+        );
+        result = await access.writeProject(command, c.signal);
+      }
       if (c.signal.aborted) return;
       if (result.ok) {
+        if (command.kind === "CREATE") {
+          setCreated(result.data.projectId);
+          setRetry(null);
+          setBusy(false);
+          return;
+        }
+        restoreZone.current =
+          (command.kind === "ADD_NODE" ||
+            command.kind === "RENAME_NODE" ||
+            command.kind === "REMOVE_NODE") &&
+          command.level === "ZONE";
         go(command.tenantId, result.data.projectId, true);
         return;
       }
@@ -196,53 +247,77 @@ export function Projects({
       if (pending.current === c) pending.current = null;
     }
   }
+  const total = useRef(0);
   const props: FormProps = {
     l,
     people: data?.people ?? [],
     director: nav.DIR,
     back: () => go(data?.tenant),
-    send: (input) => {
-      if (data && !busy && !retry)
+    send: (input, more = []) => {
+      if (data && !busy && !retry && !pending.current) {
+        sequence.current = more.map((x) => ({
+          ...x,
+          tenantId: data.tenant,
+          commandKey: crypto.randomUUID(),
+        }));
+        total.current = more.length + 1;
+        if (more.length)
+          report(l.floor + " · " + l.saved + " 0 / " + total.current);
         void write({
           ...input,
           tenantId: data.tenant,
           commandKey: crypto.randomUUID(),
         });
+      }
     },
   };
   return (
     <ApplicationShell
+      director={{ language, nav }}
       labels={shell}
+      workspace={{
+        search: language === "ru" ? "Поиск по меню" : "Менюдан издөө",
+        empty: language === "ru" ? "Раздел не найден" : "Бөлүм табылган жок",
+        account: nav.account,
+      }}
       active="projects"
       roleLabel={nav.projects}
       preferences={nav.DIR}
       entries={[
         { key: "projects", label: nav.projects, href: "/projects" },
+        {
+          key: "teams",
+          label: language === "ru" ? "Бригады" : "Бригадалар",
+          href: "/brigades",
+        },
         { key: "settings", label: nav.settings, href: "/access" },
         { key: "profile", label: nav.account, href: "/login" },
       ]}
     >
-      <article className={s.page}>
-        <div className={s.heading}>
-          <div>
-            <h1>
-              {creating
-                ? l.create
-                : (data?.detail?.projects[0]?.name ?? l.title)}
-            </h1>
-            <small>
-              {creating
-                ? l.subtitle
-                : data?.detail
-                  ? data.rows[0]?.address
-                  : l.intro}
-            </small>
+      <article className={s.page} data-projects="">
+        {!matrix && (
+          <div className={s.heading}>
+            <div>
+              <h1>
+                {creating
+                  ? l.create
+                  : (data?.detail?.projects[0]?.name ?? l.title)}
+              </h1>
+              <small>
+                {creating
+                  ? l.subtitle
+                  : data?.detail
+                    ? data.rows[0]?.address
+                    : l.intro}
+              </small>
+            </div>
+            {data && !data.detail && !creating && (
+              <Button onClick={() => setCreating(true)}>+ {l.create}</Button>
+            )}
           </div>
-          {data && !data.detail && !creating && (
-            <Button onClick={() => setCreating(true)}>+ {l.create}</Button>
-          )}
-        </div>
+        )}
         {busy && <p role="status">{data ? l.saving : l.wait}</p>}
+        {progress && <p role="status">{progress}</p>}
         {message && (
           <div role="alert">
             <span>{message}</span>{" "}
@@ -259,7 +334,7 @@ export function Projects({
           </div>
         )}
         {data && (
-          <fieldset disabled={busy || !!retry}>
+          <fieldset disabled={busy || !!retry || !!progress}>
             {data.tenants.length > 1 && !creating && !data.detail && (
               <label>
                 {l.org}
@@ -274,7 +349,31 @@ export function Projects({
               </label>
             )}
             {creating ? (
-              <Create {...props} />
+              <Create
+                {...props}
+                language={language}
+                created={!!created}
+                open={(board) => go(data.tenant, created, false, board)}
+              />
+            ) : data.detail && matrix ? (
+              <Matrix
+                l={l}
+                language={language}
+                project={data.rows[0]!}
+                tenantId={data.tenant}
+                nodes={data.detail.nodes ?? []}
+                initial={location.floor}
+                back={() => setMatrix(false)}
+                reveal={(x) => {
+                  selectLocation({ block: x.parentId ?? "", floor: x.id });
+                  setMatrix(false);
+                  requestAnimationFrame(() => {
+                    const el = document.getElementById("node-" + x.id);
+                    el?.focus({ preventScroll: true });
+                    el?.scrollIntoView({ block: "center" });
+                  });
+                }}
+              />
             ) : data.detail ? (
               <>
                 <p role="status">
@@ -302,6 +401,7 @@ export function Projects({
                 </div>
                 {showHistory === "plans" ? (
                   <Plans
+                    lock={setBusy}
                     key={data.tenant + target.id}
                     tenantId={data.tenant}
                     projectId={target.id}
@@ -322,18 +422,38 @@ export function Projects({
                     }}
                   />
                 ) : (
-                  <Detail
-                    {...props}
-                    project={data.rows[0]!}
-                    nodes={data.detail.nodes ?? []}
-                  />
+                  <>
+                    <Detail
+                      matrix={() => {
+                        setMatrix(true);
+                        document
+                          .getElementById("shell-content")
+                          ?.scrollTo(0, 0);
+                      }}
+                      busy={busy}
+                      retryPending={!!retry}
+                      message={message}
+                      language={language}
+                      location={location}
+                      selectLocation={selectLocation}
+                      {...props}
+                      project={data.rows[0]!}
+                      nodes={data.detail.nodes ?? []}
+                    />
+                    <Performers
+                      language={language}
+                      tenantId={data.tenant}
+                      projectId={target.id}
+                    />
+                  </>
                 )}
               </>
             ) : (
               <Registry
                 {...props}
                 rows={data.rows}
-                open={(id) => go(data.tenant, id)}
+                language={language}
+                open={(id, board = false) => go(data.tenant, id, false, board)}
               />
             )}
           </fieldset>
@@ -343,13 +463,26 @@ export function Projects({
   );
 }
 function Registry({
+  language,
   l,
   people,
   rows,
   open,
   director,
-}: FormProps & { rows: Project[]; open: (id: string) => void }) {
-  const [search, q] = useState(""),
+}: FormProps & {
+  language: "ru" | "ky";
+  rows: Project[];
+  open: (id: string, board?: boolean) => void;
+}) {
+  const ru = language === "ru";
+  const matrixLabel = ru ? "Открыть шахматку" : "Шахматканы ачуу";
+  const approved = ru ? "Утверждённые работы" : "Бекитилген иштер";
+  const unavailable = ru ? "Нет данных" : "Маалымат жок";
+  const blockUnit = "бл.",
+    floorUnit = ru ? "эт." : "каб.";
+  const [search, q] = useState(
+      () => new URLSearchParams(window.location.search).get("q")?.trim() ?? "",
+    ),
     [status, filter] = useState(""),
     [reverse, sort] = useState(false),
     [table, view] = useState(false),
@@ -375,7 +508,22 @@ function Registry({
       ? (people.find((m) => m.id === p.foremanId)?.label ?? l.unknown)
       : director;
   const badge = (p: Project) => (
-    <span className={s.badge}>
+    <span className={s.badge} data-state={p.status}>
+      {p.status === "ACTIVE" && (
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          fill="none"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3 12a9 9 0 0 1 15-6.7L21 8m0-5v5h-5M21 12a9 9 0 0 1-15 6.7L3 16m0 5v-5h5" />
+        </svg>
+      )}
       {p.status === "ACTIVE" ? l.active : l.single}
     </span>
   );
@@ -440,28 +588,25 @@ function Registry({
           </button>
         </div>
       </div>
-      <h3>
-        {l.found} · {found.length}
-      </h3>
+      <div className={s.results}>
+        <strong role="status">
+          {l.found} · {found.length}
+        </strong>
+        {(search || status || reverse) && (
+          <button
+            onClick={() => {
+              q("");
+              filter("");
+              sort(false);
+              turn(0);
+            }}
+          >
+            {l.reset}
+          </button>
+        )}
+      </div>
       {!found.length && (
-        <div className={s.card}>
-          {rows.length ? (
-            <>
-              {l.none}{" "}
-              <button
-                onClick={() => {
-                  q("");
-                  filter("");
-                  turn(0);
-                }}
-              >
-                {l.reset}
-              </button>
-            </>
-          ) : (
-            l.empty
-          )}
-        </div>
+        <div className={s.card}>{rows.length ? <>{l.none} </> : l.empty}</div>
       )}
       {table && !!found.length && (
         <div className={s.desktop}>
@@ -490,24 +635,43 @@ function Registry({
       )}
       <div className={table ? s.mobile : s.grid}>
         {shown.map((p) => (
-          <div key={p.id}>
-            <div className={s.card}>
-              <h2 className={s.building}>
-                <Icon icon={icon_building_2} size={20} decorative />
-                {p.name}
-              </h2>
-              <small>{p.address}</small>
-              <p>{badge(p)}</p>
-              <div className={s.line}>
-                {l.block} · {p.blocks}　{l.floor} · {p.floors}　{l.zone} ·{" "}
-                {p.zones}
+          <div key={p.id} className={s.projectTile}>
+            <div className={s.card} data-project-card="">
+              <div className={s.building}>
+                <Icon icon={icon_building_2} size={24} decorative />
+                <div>
+                  <h2>
+                    <button
+                      className={s.titleLink}
+                      onClick={() => open(p.id)}
+                      title={l.open}
+                    >
+                      {p.name}
+                    </button>
+                  </h2>
+                  <small>
+                    {[
+                      p.address,
+                      p.blocks + " " + blockUnit,
+                      p.floors + " " + floorUnit,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </small>
+                </div>
               </div>
-              <small>
-                {l.responsible} · {owner(p)}
+              {badge(p)}
+              <div className={s.progress}>
+                <small>{approved}</small>
+                <span>{unavailable}</span>
+                <div aria-hidden="true" />
+              </div>
+              <small className={s.owner}>
+                {l.responsible}: {owner(p)}
               </small>
             </div>
-            <button className={s.open} onClick={() => open(p.id)}>
-              {l.open}
+            <button className={s.open} onClick={() => open(p.id, true)}>
+              {matrixLabel}
             </button>
           </div>
         ))}

@@ -17,6 +17,29 @@ export const resolveAttachmentParent: ResolveParent = async (
 ) => {
   // Registration, revocation and assignment changes share the tenant lock.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${tenantId}::uuid::text,67812))`;
+  if (parent.kind === "assignment") {
+    const [task] = await tx.$queryRaw<
+      { project: string; crew: string; leader: boolean }[]
+    >`SELECT x.project_id AS project,x.brigade_id AS crew,m.user_id=${_identity.actorId}::uuid AS leader FROM project_assignment x JOIN project_brigade b ON b.tenant_id=x.tenant_id AND b.id=x.brigade_id JOIN iam_membership m ON m.tenant_id=b.tenant_id AND m.id=b.leader_id WHERE x.tenant_id=${tenantId}::uuid AND x.id=${parent.id}::uuid`;
+    if (!task) return null;
+    const crew = operation === "download" && task.leader;
+    return {
+      action: "assignCrews",
+      intent: crew ? "read" : "execute",
+      facts: {
+        tenantId,
+        scopes: [
+          {
+            tenantId,
+            kind: crew ? "crew" : "project",
+            id: crew ? task.crew : task.project,
+          },
+        ],
+        conditions: new Set(),
+        explicitlyDenied: false,
+      },
+    };
+  }
   const [rule] = await tx.$queryRaw<
     { upload_intent: Intent; download_intent: Intent }[]
   >`

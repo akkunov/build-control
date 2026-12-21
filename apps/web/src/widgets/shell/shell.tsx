@@ -30,6 +30,7 @@ import {
   icon_wrench,
 } from "@build-control/ui/icons";
 import type { Section } from "./navigation";
+import { DirectorNavigation, type DirectorConfig } from "./director";
 import styles from "./shell.module.css";
 
 const icons = {
@@ -73,6 +74,8 @@ export type ShellLabels = {
 };
 
 export function ApplicationShell({
+  director,
+  workspace,
   entries,
   active,
   roleLabel,
@@ -80,6 +83,8 @@ export function ApplicationShell({
   preferences,
   children,
 }: {
+  director?: DirectorConfig | undefined;
+  workspace?: { search: string; empty: string; account: string };
   entries: readonly Entry[];
   active: Section;
   roleLabel: ReactNode;
@@ -132,37 +137,95 @@ export function ApplicationShell({
     );
   }
 
+  const [query, setQuery] = useState("");
+  const matches = entries.filter((e) =>
+    e.label.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  const toggle = (
+    <button
+      type="button"
+      className={styles.toggle}
+      aria-label={collapsed ? labels.expand : labels.collapse}
+      aria-expanded={!collapsed}
+      aria-controls={navigationId}
+      onClick={() => setCollapsed((value) => !value)}
+    >
+      <Icon icon={icon_panel_left} size={20} decorative />
+    </button>
+  );
   return (
-    <div className={styles.shell} data-collapsed={collapsed}>
+    <div
+      data-director={director ? "true" : undefined}
+      data-workspace={workspace ? "true" : undefined}
+      className={styles.shell}
+      data-collapsed={collapsed}
+    >
       <a className={styles.skip} href="#shell-content">
         {labels.skip}
       </a>
-      <aside className={styles.sidebar}>
-        <div className={styles.brand}>
-          <span className={styles.mark}>
-            <Icon icon={icon_building_2} size={20} decorative />
-          </span>
-          <strong>{labels.brand}</strong>
-        </div>
-        <button
-          type="button"
-          className={styles.toggle}
-          aria-label={collapsed ? labels.expand : labels.collapse}
-          aria-expanded={!collapsed}
-          aria-controls={navigationId}
-          onClick={() => setCollapsed((value) => !value)}
-        >
-          <Icon icon={icon_panel_left} size={20} decorative />
-        </button>
-        <nav id={navigationId} aria-label={labels.navigation}>
-          {entries.map(item)}
-        </nav>
-      </aside>
+      {director ? (
+        <DirectorNavigation
+          config={director}
+          labels={labels}
+          active={active}
+          collapsed={collapsed}
+          toggle={() => setCollapsed((v) => !v)}
+          id={navigationId}
+        />
+      ) : (
+        <aside className={styles.sidebar}>
+          <div className={styles.brand}>
+            <span className={styles.mark}>
+              <Icon icon={icon_building_2} size={20} decorative />
+            </span>
+            <strong>{labels.brand}</strong>
+          </div>
+          {!workspace && toggle}
+          <nav id={navigationId} aria-label={labels.navigation}>
+            {(workspace ? matches : entries).map(item)}
+            {workspace && !matches.length && (
+              <small role="status">{workspace.empty}</small>
+            )}
+          </nav>
+          {workspace && (
+            <a
+              className={styles.account}
+              href="/login"
+              aria-label={workspace.account}
+            >
+              <Icon icon={icon_user_round} size={20} decorative />
+              <span>{preferences}</span>
+            </a>
+          )}
+        </aside>
+      )}
       <header className={styles.header}>
+        {workspace && !director && (
+          <div className={styles.tools}>
+            {toggle}
+            <input
+              type="search"
+              aria-label={workspace.search}
+              placeholder={workspace.search}
+              value={query}
+              onChange={(e) => {
+                setCollapsed(false);
+                setQuery(e.target.value);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setQuery("");
+              }}
+            />
+          </div>
+        )}
         <strong>{roleLabel}</strong>
         <div className={styles.preferences}>{preferences}</div>
       </header>
-      <main id="shell-content" className={styles.content} tabIndex={-1}>
+      <main
+        id="shell-content"
+        className={styles.content}
+        tabIndex={workspace ? 0 : -1}
+      >
         {children}
       </main>
       <nav className={styles.bottom} aria-label={labels.navigation}>

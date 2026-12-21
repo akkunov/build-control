@@ -1,3 +1,4 @@
+import { readBrigades, writeBrigade } from "../modules/projects/brigades.js";
 import { readPlan, writePlan } from "../modules/projects/plans.js";
 import { readProjects, writeProject } from "../modules/projects/service.js";
 import { randomUUID } from "node:crypto";
@@ -41,7 +42,7 @@ const attachmentMedia = z.enum(["image/jpeg", "image/png", "application/pdf"]);
 const attachmentId = z.uuid().toLowerCase();
 const parentPath = z.object({
   tenantId: attachmentId,
-  kind: z.enum(["submission", "defect", "variance"]),
+  kind: z.enum(["submission", "defect", "variance", "assignment"]),
   parentId: attachmentId,
 });
 const cookieName = "__Secure-build-control.session_token";
@@ -261,7 +262,9 @@ export function createAuthHttp(
         | "projects"
         | "projectCommand"
         | "plans"
-        | "planCommand",
+        | "planCommand"
+        | "brigadeQuery"
+        | "brigadeCommand",
     ) {
       const correlationId = randomUUID();
       res.setHeader("X-Correlation-Id", correlationId);
@@ -281,6 +284,14 @@ export function createAuthHttp(
         };
         if (operation === "plans")
           return respond(res, 200, await readPlan(db, id, body));
+        if (operation === "brigadeQuery")
+          return respond(res, 200, await readBrigades(db, id, body));
+        if (operation === "brigadeCommand")
+          return respond(
+            res,
+            200,
+            await writeBrigade(db, id, body, correlationId),
+          );
         if (operation === "planCommand")
           return respond(
             res,

@@ -2,6 +2,8 @@ import { planCommand } from "@build-control/contracts/access";
 import { useEffect, useState, useRef } from "react";
 import { access } from "../login/auth-request";
 import type { NodeRow } from "./projects";
+import { Approve } from "./approve";
+import { usePerformers } from "./performers";
 import s from "./projects.module.css";
 
 const ru = {
@@ -114,7 +116,11 @@ type Page = Extract<
 type Line = Page["lines"][number];
 type Input = Parameters<typeof access.writePlan>[0];
 type Scope = { tenantId: string; projectId: string };
-async function fetchPage(scope: Scope, signal: AbortSignal, lineId?: string) {
+export async function fetchPage(
+  scope: Scope,
+  signal: AbortSignal,
+  lineId?: string,
+) {
   const page: Page = { units: [], works: [], lines: [] };
   let after: string | undefined, before: number | undefined;
   for (;;) {
@@ -149,16 +155,19 @@ async function fetchPage(scope: Scope, signal: AbortSignal, lineId?: string) {
 }
 
 export function Plans({
+  lock,
   tenantId,
   projectId,
   nodes,
   l,
 }: {
+  lock: (v: boolean) => void;
   tenantId: string;
   projectId: string;
   nodes: NodeRow[];
   l: typeof ru;
 }) {
+  const performers = usePerformers(tenantId, projectId, l === ky);
   const [events, display] = useState<Page["events"]>();
   const [page, set] = useState<Page>(),
     [issue, error] = useState(""),
@@ -357,7 +366,10 @@ export function Plans({
     ].join(" · ");
   return (
     <section className={s.card}>
-      <h2>{l.title}</h2>
+      <div className={s.heading}>
+        <h2>{l.title}</h2>
+        {!mode && performers.refresh}
+      </div>
       {issue && (
         <p role={issue === l.saved ? "status" : "alert"}>
           {issue}{" "}
@@ -519,6 +531,12 @@ export function Plans({
             </p>
             <p>{row.note}</p>
             {!mode && (
+              <div data-plan-executors={row.id}>
+                <strong>{performers.l.heading}</strong>
+                {performers.render(row.id)}
+              </div>
+            )}
+            {!mode && (
               <div className={s.row}>
                 <button
                   onClick={() => {
@@ -534,7 +552,20 @@ export function Plans({
           </article>
         ))}
         {mode === "history" && <button onClick={close}>{l.back}</button>}
-        {mode && mode !== "history" && (
+        {mode === "line" && !selected && (
+          <Approve
+            tenantId={tenantId}
+            projectId={projectId}
+            page={page}
+            nodes={nodes}
+            language={l === ky ? "ky" : "ru"}
+            l={l}
+            close={close}
+            refresh={refresh}
+            lock={lock}
+          />
+        )}
+        {mode && mode !== "history" && (mode !== "line" || selected) && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -593,21 +624,13 @@ export function Plans({
                             category: v("category"),
                             unitId: v("unit"),
                           }
-                      : selected
-                        ? {
-                            ...key,
-                            ...terms,
-                            kind: "REVISE",
-                            lineId: selected.id,
-                            expectedVersion: selected.version,
-                          }
-                        : {
-                            ...key,
-                            ...terms,
-                            kind: "APPROVE",
-                            workTypeId: v("work"),
-                            zoneId: v("zone"),
-                          },
+                      : {
+                          ...key,
+                          ...terms,
+                          kind: "REVISE",
+                          lineId: selected!.id,
+                          expectedVersion: selected!.version,
+                        },
               );
             }}
           >
@@ -690,35 +713,12 @@ export function Plans({
                 </>
               ) : (
                 <>
-                  {selected ? (
+                  {selected && (
                     <p>
                       {label(selected.workTypeId)} · {location(selected.zoneId)}{" "}
                       · {l.old} {selected.quantity} · {selected.deadline} ·{" "}
                       {selected.note}
                     </p>
-                  ) : (
-                    <>
-                      <label>
-                        {l.work}
-                        <select name="work" required>
-                          {active.map((w) => (
-                            <option key={w.id} value={w.id}>
-                              {label(w.id)}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        {l.zone}
-                        <select name="zone" required>
-                          {zones.map((n) => (
-                            <option key={n.id} value={n.id}>
-                              {location(n.id)}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    </>
                   )}
                   <label>
                     {l.qty}

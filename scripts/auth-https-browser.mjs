@@ -32,6 +32,8 @@ const authRoutes = new Map([
   ["/api/v1/auth/projects/query", "POST"],
   ["/api/v1/auth/projects/plans/query", "POST"],
   ["/api/v1/auth/projects/plans/command", "POST"],
+  ["/api/v1/auth/projects/brigades/command", "POST"],
+  ["/api/v1/auth/projects/brigades/query", "POST"],
   ["/api/v1/auth/projects/command", "POST"],
   ["/api/v1/auth/access/scopes", "POST"],
   ["/api/v1/auth/access/directory", "POST"],
@@ -97,11 +99,25 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
         reject(403);
         return;
       }
-      const auth = (admin ? adminRoutes : authRoutes).get(path);
+      const drawing =
+        !admin &&
+        /^\/api\/v1\/auth\/attachments\/[0-9a-f-]{36}\/assignment\/[0-9a-f-]{36}(\/[0-9a-f-]{36})?$/.exec(
+          path,
+        );
+      const auth = drawing
+        ? drawing[1]
+          ? "GET"
+          : "POST"
+        : (admin ? adminRoutes : authRoutes).get(path);
       const web =
         path === (admin ? "/admin" : "/login") ||
         (!admin &&
-          ["/access", "/access?view=history", "/projects"].includes(path)) ||
+          [
+            "/access",
+            "/access?view=history",
+            "/projects",
+            "/brigades",
+          ].includes(path)) ||
         path === "/health" ||
         path.startsWith("/_next/static/");
       // Next's existing language preference action; same-origin page POST only.
@@ -134,6 +150,10 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
       ]) {
         if (req.headers[name] !== undefined) headers[name] = req.headers[name];
       }
+      if (drawing)
+        for (const name of ["idempotency-key", "x-content-sha256"])
+          if (req.headers[name] !== undefined)
+            headers[name] = req.headers[name];
       const cookies = (req.headers.cookie ?? "")
         .split(";")
         .map((part) => part.trim())

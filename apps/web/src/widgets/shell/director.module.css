@@ -1,0 +1,205 @@
+.side,
+.header {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .side,
+  .header {
+    --line: var(--bc-border-default);
+    --edge: var(--bc-text-secondary);
+    --accent: var(--bc-action-link);
+    display: flex;
+    box-sizing: border-box;
+    background: var(--bc-surface-card);
+    border: 1px solid var(--line);
+    min-width: 0;
+    font:
+      400 14px/20px Inter,
+      sans-serif;
+  }
+  :global([data-theme="light"]) .side,
+  :global([data-theme="light"]) .header {
+    --line: #e0e6ee;
+    --edge: #8090a5;
+    --accent: #2563eb;
+    color: #17212e;
+  }
+  .side {
+    grid-area: sidebar;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 12px;
+    min-height: 0;
+    overflow: auto;
+  }
+  .side nav {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+  }
+  .side a,
+  .header a {
+    text-decoration: none;
+    color: inherit;
+  }
+  .side button,
+  .header button {
+    font: inherit;
+    cursor: pointer;
+    color: inherit;
+    background: transparent;
+    padding: 0;
+    border: 0;
+  }
+  .brand,
+  .account,
+  .side .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+  }
+  .brand {
+    min-height: 36px;
+  }
+  .side strong,
+  .side .row {
+    font-weight: 600;
+  }
+  .side small {
+    display: block;
+    color: var(--bc-text-secondary);
+    font:
+      400 12px/16px Inter,
+      sans-serif;
+  }
+  .brand small {
+    white-space: nowrap;
+    letter-spacing: -0.2px;
+  }
+  .mark,
+  .avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--bc-text-on-action);
+  }
+  .avatar {
+    border-radius: 50%;
+    background: var(--bc-surface-selected);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .side .row {
+    padding: 8px 12px;
+    border-radius: 8px;
+    box-sizing: border-box;
+    min-height: 36px;
+    overflow-wrap: anywhere;
+  }
+  .row svg {
+    flex: none;
+    color: var(--bc-text-secondary);
+  }
+  .row[aria-disabled] {
+    cursor: not-allowed;
+  }
+  .row[aria-disabled]:hover {
+    background: var(--bc-surface-subtle);
+  }
+  .side a.row:hover,
+  .side button:hover,
+  .header button:enabled:hover {
+    background: var(--bc-surface-subtle);
+  }
+  .side .row[aria-current] {
+    color: var(--accent);
+    background: var(--bc-surface-selected);
+  }
+  .row[aria-current] svg {
+    color: inherit;
+  }
+  .account {
+    border-top: 1px solid var(--line);
+    margin-top: auto;
+    padding-top: 8px;
+  }
+  .side[data-mini="true"]
+    :is(.brand div, .account div, .row span, nav > small) {
+    display: none;
+  }
+  .side[data-mini="true"] :is(.row, .brand, .account) {
+    justify-content: center;
+  }
+  .header {
+    grid-area: header;
+    height: 64px;
+    align-items: center;
+    padding: 8px 24px;
+    gap: 12px;
+  }
+  .header > span {
+    margin-left: auto;
+    color: var(--bc-text-secondary);
+  }
+  .header .control,
+  .search {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    border: 1px solid var(--edge);
+  }
+  .header .control {
+    flex: none;
+    width: 40px;
+    justify-content: center;
+  }
+  .header .control:disabled {
+    opacity: 1;
+    cursor: not-allowed;
+  }
+  .search {
+    width: 320px;
+    min-width: 0;
+    gap: 8px;
+    padding: 0 12px;
+    color: var(--bc-text-secondary);
+  }
+  .search svg {
+    flex: none;
+  }
+  .search input {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    min-width: 0;
+    width: 100%;
+    font: inherit;
+    color: var(--bc-text-primary);
+  }
+  .search input::placeholder {
+    color: var(--bc-text-secondary);
+    opacity: 1;
+  }
+  .search:focus-within,
+  .side :focus-visible,
+  .header :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .search input:focus {
+    outline: 0;
+  }
+}

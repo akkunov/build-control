@@ -41,9 +41,9 @@ import {z} from "zod";
 import {commandFailure} from "@build-control/contracts/access";
 const receipt=z.object({id:z.uuid(),version:z.literal(1),state:z.enum(${JSON.stringify(receipt.properties.state.enum)})});
 const mediaType=z.enum(${JSON.stringify(mediaTypes)});
-type Parent={tenantId:string;kind:"submission"|"defect"|"variance";parentId:string};
+type Parent={tenantId:string;kind:"submission"|"defect"|"variance"|"assignment";parentId:string};
 function path(template:string,parent:Parent){
- return template.replace("{tenantId}",z.uuid().parse(parent.tenantId)).replace("{kind}",z.enum(["submission","defect","variance"]).parse(parent.kind)).replace("{parentId}",z.uuid().parse(parent.parentId));
+ return template.replace("{tenantId}",z.uuid().parse(parent.tenantId)).replace("{kind}",z.enum(["submission","defect","variance","assignment"]).parse(parent.kind)).replace("{parentId}",z.uuid().parse(parent.parentId));
 }
 export function attachmentClient(send:(path:string,options:RequestInit)=>Promise<Response>){
  return {
@@ -94,6 +94,8 @@ export function attachmentClient(send:(path:string,options:RequestInit)=>Promise
     ["command", "writeProject", "projectCommand", "projectReceipt"],
     ["plans/query", "queryPlans", "planQuery", "planPage"],
     ["plans/command", "writePlan", "planCommand", "planReceipt"],
+    ["brigades/command", "writeBrigade", "brigadeCommand", "brigadeReceipt"],
+    ["brigades/query", "queryBrigades", "brigadeQuery", "brigadePage"],
   ]) {
     const path = "/api/v1/auth/projects/" + route;
     const post = paths[path]?.post;

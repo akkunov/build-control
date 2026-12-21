@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  checkAssignmentCapacity,
+  checkHandover,
   reviseLine,
   checkAllocation,
   progressRatio,
@@ -93,5 +95,104 @@ test("no binary rounding, excess precision or malformed decimal input", () => {
   assert.throws(
     () => progressRatio(line, { ...line, scale: 2 }),
     /PLAN_BASIS_MISMATCH/,
+  );
+});
+
+const reservation = {
+  assignmentId: "a",
+  brigadeId: "crew-a",
+  retained: amount("60"),
+  accepted: amount("20"),
+  pending: amount("5.000001"),
+};
+
+test("AT-03 counts accepted work once across closed and current assignments", () => {
+  const second = {
+    ...reservation,
+    assignmentId: "b",
+    retained: amount("15"),
+    accepted: amount("5"),
+    pending: amount("0"),
+  };
+  // 30 accepted (including 5 closed) + 40 + 10 outstanding = 80.
+  const check = (q: string) =>
+    checkAssignmentCapacity(
+      line,
+      amount("30"),
+      [reservation, second],
+      amount(q),
+    );
+  check("20");
+  assert.throws(() => check("20.000001"), /PLAN_EXCEEDED/);
+  assert.throws(() => check("0"), /INVALID_QUANTITY/);
+  assert.throws(
+    () =>
+      checkAssignmentCapacity(
+        line,
+        amount("24"),
+        [reservation, second],
+        amount("1"),
+      ),
+    /INCONSISTENT_BALANCE/,
+  );
+  assert.throws(
+    () =>
+      checkAssignmentCapacity(
+        line,
+        amount("40"),
+        [reservation, reservation],
+        amount("1"),
+      ),
+    /DUPLICATE_ASSIGNMENT/,
+  );
+});
+
+test("AT-30 retains accepted and pending work and requires material clearance", () => {
+  checkHandover(line, reservation, "crew-b", amount("34.999999"), "CLEARED");
+  assert.throws(
+    () => checkHandover(line, reservation, "crew-b", amount("35"), "CLEARED"),
+    /HANDOVER_EXCEEDED/,
+  );
+  for (const state of ["OPEN", "UNKNOWN"] as const)
+    assert.throws(
+      () => checkHandover(line, reservation, "crew-b", amount("1"), state),
+      /MATERIAL_RECONCILIATION_REQUIRED/,
+    );
+  assert.throws(
+    () => checkHandover(line, reservation, "crew-a", amount("1"), "CLEARED"),
+    /INVALID_BRIGADE/,
+  );
+});
+
+test("handover rejects mixed scopes and impossible submission balances", () => {
+  for (const key of [
+    "tenantId",
+    "projectId",
+    "zoneId",
+    "lineId",
+    "unitId",
+    "workTypeId",
+  ])
+    assert.throws(
+      () =>
+        checkHandover(
+          line,
+          reservation,
+          "crew-b",
+          { ...amount("1"), [key]: "other" },
+          "CLEARED",
+        ),
+      /PLAN_BASIS_MISMATCH/,
+    );
+  assert.throws(
+    () =>
+      checkHandover(
+        line,
+        { ...reservation, pending: amount("41") },
+        "crew-b",
+        amount("1"),
+        "CLEARED",
+      ),
+    /INCONSISTENT_BALANCE/,
   );
 });

@@ -266,6 +266,8 @@ try {
         ...env,
         NODE_ENV: "test",
         AUTH_LOCAL_ENABLED: "1",
+        ATTACHMENT_MAX_BYTES: "1048576",
+        ATTACHMENT_MEDIA_TYPES: "image/png",
         AUTH_LOCAL_ORIGIN: proxy?.origin ?? "https://localhost:3000",
         AUTH_LOCAL_SECRET: randomBytes(32).toString("hex"),
         AUTH_LOCAL_DATABASE_URL: env.FOUNDATION_TEST_AUTH_DATABASE_URL,

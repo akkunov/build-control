@@ -1,3 +1,7 @@
+import {
+  readBrigades,
+  writeBrigade,
+} from "../src/modules/projects/brigades.js";
 import { readPlan, writePlan } from "../src/modules/projects/plans.js";
 import { readProjects, writeProject } from "../src/modules/projects/service.js";
 import { samplePdf } from "./attachment-fixture.js";
@@ -1134,6 +1138,311 @@ export async function exerciseAccess(
     await assert.rejects(
       readProjects(auth, eng, { tenantId, projectId, historyFilter: {} }),
       { status: 403 },
+    );
+    await write({
+      ...activate,
+      projectId: pid,
+      expectedVersion: 6,
+      commandKey: randomUUID(),
+    });
+    const newCrew = {
+      tenantId,
+      kind: "CREATE_BRIGADE",
+      label: "QA crew",
+      leaderId: brg.membershipId,
+      commandKey: randomUUID(),
+    };
+    await assert.rejects(writeBrigade(auth, eng, newCrew), { status: 403 });
+    const team = await writeBrigade(auth, director, newCrew);
+    assert.deepEqual(await writeBrigade(auth, director, newCrew), team);
+    const plan100 = await writePlan(auth, director, {
+      ...approval,
+      quantity: "100",
+      commandKey: randomUUID(),
+    });
+    const issue = {
+      ...scope,
+      kind: "ASSIGN",
+      lineId: plan100.id,
+      revision: 1,
+      brigadeId: team.id,
+      quantity: "60",
+      description: "QA segment",
+      segment: "West",
+      deadline: "2027-02-01",
+      commandKey: randomUUID(),
+    };
+    await assert.rejects(writeBrigade(auth, director, issue), { status: 404 });
+    const crewAccess = {
+      ...cmd,
+      role: "BRG" as const,
+      membershipId: brg.membershipId,
+      kind: "crew" as const,
+      resourceId: team.id,
+      policies: [],
+      commandKey: randomUUID(),
+    };
+    const accessVersion = await changeAssignment(auth, director, crewAccess);
+    await assert.rejects(writeBrigade(auth, eng, issue), { status: 403 });
+    await write({
+      ...assign,
+      projectId: pid,
+      foremanId: eng.membershipId,
+      expectedVersion: 7,
+      commandKey: randomUUID(),
+    });
+    const east = { ...issue, segment: "East", commandKey: randomUUID() };
+    const concurrentIssues = await Promise.allSettled([
+      writeBrigade(auth, eng, issue),
+      writeBrigade(auth, director, east),
+    ]);
+    assert.equal(
+      concurrentIssues.filter((x) => x.status === "fulfilled").length,
+      1,
+    );
+    const winner = concurrentIssues[0]?.status === "fulfilled" ? issue : east;
+    const issued = await writeBrigade(
+      auth,
+      winner === issue ? eng : director,
+      winner,
+    );
+    assert.equal(issued.state, "ASSIGNED");
+    await assert.rejects(
+      writeBrigade(auth, director, {
+        ...issue,
+        segment: "Another",
+        quantity: "40.01",
+        commandKey: randomUUID(),
+      }),
+      { status: 422 },
+    );
+    await assert.rejects(
+      writeBrigade(auth, director, {
+        ...winner,
+        segment: winner.segment.toUpperCase(),
+        quantity: "1",
+        commandKey: randomUUID(),
+      }),
+      { status: 422 },
+    );
+    await assert.rejects(
+      writePlan(auth, director, {
+        ...change,
+        lineId: plan100.id,
+        quantity: "59.99",
+        commandKey: randomUUID(),
+      }),
+      { status: 422 },
+    );
+    const remainder = {
+      ...issue,
+      segment: "Last section",
+      quantity: "40",
+      commandKey: randomUUID(),
+    };
+    await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_reject_brigade CHECK(false) NOT VALID`;
+    try {
+      await assert.rejects(writeBrigade(auth, eng, remainder), /Code: `23514`/);
+    } finally {
+      await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_reject_brigade`;
+    }
+    assert.deepEqual(
+      await owner.$queryRaw`SELECT id FROM project_assignment WHERE line_id=${plan100.id}::uuid`,
+      [{ id: issued.id }],
+    );
+    const concurrentRevision = await Promise.allSettled([
+      writeBrigade(auth, eng, remainder),
+      writePlan(auth, director, {
+        ...change,
+        lineId: plan100.id,
+        quantity: "80",
+        commandKey: randomUUID(),
+      }),
+    ]);
+    assert.equal(
+      concurrentRevision.filter((r) => r.status === "fulfilled").length,
+      1,
+    );
+    const revisionWon = concurrentRevision[1]?.status === "fulfilled";
+    if (revisionWon)
+      await assert.rejects(writeBrigade(auth, eng, remainder), { status: 409 });
+    else
+      assert.equal(
+        (await writeBrigade(auth, eng, remainder)).state,
+        "ASSIGNED",
+      );
+    const ack = {
+      ...scope,
+      kind: "ACK",
+      brigadeId: team.id,
+      assignmentId: issued.id,
+      commandKey: randomUUID(),
+      expectedVersion: 1,
+    };
+    await assert.rejects(writeBrigade(auth, brg, { ...ack, kind: "START" }), {
+      status: 422,
+    });
+    assert.equal((await writeBrigade(auth, brg, ack)).state, "ACKNOWLEDGED");
+    const drawingParent = { kind: "assignment" as const, id: issued.id };
+    const drawingBytes = samplePdf();
+    const drawingRequest = {
+      tenantId,
+      parent: drawingParent,
+      commandKey: randomUUID(),
+      correlationId: randomUUID(),
+      size: drawingBytes.length,
+      sha256: createHash("sha256").update(drawingBytes).digest("hex"),
+      mediaType: "application/pdf" as const,
+    };
+    async function* drawingStream() {
+      yield drawingBytes;
+    }
+    const sendDrawing = (user: typeof brg) =>
+      uploadAttachment(
+        auth,
+        resolveAttachmentParent,
+        user,
+        drawingRequest,
+        drawingStream(),
+        { maxBytes: 1024, mediaTypes: ["application/pdf"] },
+      );
+    await assert.rejects(sendDrawing(brg), { status: 404 });
+    const drawing = await sendDrawing(eng);
+    if (process.env.ATTACHMENT_REQUIRE_SCAN_TEST === "1")
+      assert.equal(drawing.state, "available");
+    const getDrawing = (user: typeof brg) =>
+      downloadAttachment(
+        auth,
+        resolveAttachmentParent,
+        user,
+        tenantId,
+        drawingParent,
+        drawing.id,
+      );
+    if (drawing.state === "available")
+      assert.deepEqual(
+        Buffer.from((await getDrawing(brg)).content),
+        Buffer.from(drawingBytes),
+      );
+    else await assert.rejects(getDrawing(brg), { status: 404 });
+    await assert.rejects(getDrawing(wh), { status: 404 });
+    const blocker = {
+      ...ack,
+      kind: "OBSTACLE",
+      reason: "QA",
+      expectedVersion: 2,
+      commandKey: randomUUID(),
+    };
+    assert.equal((await writeBrigade(auth, brg, blocker)).version, 3);
+    assert.equal(
+      (
+        await writeBrigade(auth, brg, {
+          ...ack,
+          kind: "START",
+          expectedVersion: 3,
+          commandKey: randomUUID(),
+        })
+      ).state,
+      "IN_PROGRESS",
+    );
+    const secondTeam = await writeBrigade(auth, director, {
+      ...newCrew,
+      label: "Second",
+      commandKey: randomUUID(),
+    });
+    await changeAssignment(auth, director, {
+      ...crewAccess,
+      resourceId: secondTeam.id,
+      commandKey: randomUUID(),
+    });
+    const handover = {
+      ...scope,
+      kind: "HANDOVER",
+      sourceId: issued.id,
+      brigadeId: secondTeam.id,
+      expectedVersion: 4,
+      quantity: "45",
+      segment: "Transfer sector",
+      reason: "QA handover",
+      commandKey: randomUUID(),
+    };
+    await assert.rejects(writeBrigade(auth, eng, handover), { status: 422 });
+    await owner.$executeRaw`UPDATE project_assignment SET accepted=10 WHERE tenant_id=${tenantId}::uuid AND id=${issued.id}::uuid`;
+    await owner.$executeRaw`UPDATE project_plan_acceptance SET accepted=10 WHERE tenant_id=${tenantId}::uuid AND line_id=${plan100.id}::uuid`;
+    await owner.$executeRaw`INSERT INTO assignment_reconciliation VALUES(${tenantId}::uuid,${pid}::uuid,${issued.id}::uuid,4,5,false)`;
+    await assert.rejects(writeBrigade(auth, eng, handover), { status: 422 });
+    await owner.$executeRaw`UPDATE assignment_reconciliation SET materials_clear=true WHERE tenant_id=${tenantId}::uuid AND assignment_id=${issued.id}::uuid`;
+    await assert.rejects(
+      writeBrigade(auth, eng, { ...handover, quantity: "45.01" }),
+      { status: 422 },
+    );
+    const moved = await writeBrigade(auth, eng, handover);
+    assert.deepEqual(await writeBrigade(auth, eng, handover), moved);
+    await assert.rejects(
+      writeBrigade(auth, eng, { ...handover, commandKey: randomUUID() }),
+      { status: 409 },
+    );
+    assert.deepEqual(
+      await owner.$queryRaw`SELECT retained::text AS qty FROM project_assignment_balance WHERE tenant_id=${tenantId}::uuid AND id IN (${issued.id}::uuid,${moved.id}::uuid) ORDER BY retained`,
+      [{ qty: "15" }, { qty: "45" }],
+    );
+    const crewHistory = (brigadeId: string, assignmentId: string) =>
+      readBrigades(auth, brg, { tenantId, brigadeId, assignmentId });
+    const sourceHistory = await crewHistory(team.id, issued.id);
+    const targetHistory = await crewHistory(secondTeam.id, moved.id);
+    assert.deepEqual(
+      sourceHistory.events.map((e) => [e.version, e.state, e.handover]),
+      [
+        [5, "IN_PROGRESS", handover.reason],
+        [4, "IN_PROGRESS", null],
+        [3, "ACKNOWLEDGED", null],
+        [2, "ACKNOWLEDGED", null],
+        [1, "ASSIGNED", null],
+      ],
+    );
+    assert.equal(sourceHistory.events[2]?.obstacle, blocker.reason);
+    assert.deepEqual(
+      targetHistory.events.map((e) => [e.version, e.state, e.handover]),
+      [[1, "ASSIGNED", handover.reason]],
+    );
+    for (const view of [sourceHistory, targetHistory]) {
+      assert.equal(view.tasks.length, 1);
+      assert.equal(view.tasks[0]?.lineId, plan100.id);
+      assert.equal(view.tasks[0]?.transferable, null);
+    }
+    assert.equal(sourceHistory.tasks[0]?.quantity, "15");
+    assert.equal(targetHistory.tasks[0]?.quantity, "45");
+    await assert.rejects(crewHistory(team.id, moved.id), { status: 404 });
+    await assert.rejects(crewHistory(secondTeam.id, issued.id), {
+      status: 404,
+    });
+    await assert.rejects(
+      writeBrigade(auth, eng, {
+        ...handover,
+        commandKey: randomUUID(),
+        expectedVersion: 5,
+        quantity: "1",
+        segment: "Another transfer",
+      }),
+      { status: 422 },
+    );
+    console.log(
+      "AT-30: both crew histories, isolated reads and expired clearance PASS",
+    );
+    console.log(
+      "AT-30: 60 minus 10 accepted and 5 pending, 45 transferred after material clearance PASS",
+    );
+    await changeAssignment(auth, director, {
+      ...crewAccess,
+      active: false,
+      generation: accessVersion.generation,
+      expectedVersion: accessVersion.version,
+      commandKey: randomUUID(),
+    });
+    await assert.rejects(getDrawing(brg), { status: 404 });
+    await assert.rejects(writeBrigade(auth, brg, ack), { status: 403 });
+    console.log(
+      "OPS-03: concurrent 60 + 60 / 100, capacity, lifecycle and revoked replay PASS",
     );
   }
   if (password) await actor("ENG", "-reserve");

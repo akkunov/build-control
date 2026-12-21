@@ -74,7 +74,12 @@ export function adminRequest(
 
 export type Session =
   | { kind: "checking" | "insecure" | "unavailable" | "anonymous" }
-  | { kind: "authenticated"; displayName: string; directorTenants?: string[] };
+  | {
+      kind: "authenticated";
+      displayName: string;
+      workScopes?: { tenantId: string; role: string }[];
+      directorTenants?: string[];
+    };
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -108,6 +113,24 @@ export async function readSession(
         return {
           kind: "authenticated",
           displayName: data.principal.displayName,
+          workScopes: Array.isArray(data.principal.memberships)
+            ? data.principal.memberships.flatMap((m: unknown) => {
+                if (
+                  !record(m) ||
+                  typeof m.tenantId !== "string" ||
+                  !Array.isArray(m.roles)
+                )
+                  return [];
+                const tenantId = m.tenantId;
+                return m.roles.flatMap((r: unknown) =>
+                  record(r) &&
+                  typeof r.role === "string" &&
+                  ["DIR", "ENG", "BRG"].includes(r.role)
+                    ? [{ tenantId, role: r.role }]
+                    : [],
+                );
+              })
+            : [],
           directorTenants: Array.isArray(data.principal.memberships)
             ? data.principal.memberships.flatMap((m: unknown) =>
                 record(m) &&

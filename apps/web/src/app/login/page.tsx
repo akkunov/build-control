@@ -37,6 +37,8 @@ export default async function LoginPage() {
     retry: await auth("retry"),
     signedIn: await auth("signedIn"),
     scopePending: await auth("scopePending"),
+    brigadesTitle:
+      language === "ky" ? "Бригадалар жана тапшырмалар" : "Бригады и задания",
     projectTitle: await (
       await getTranslator(language, "navigation")
     )("projects"),
