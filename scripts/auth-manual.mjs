@@ -201,9 +201,27 @@ export async function runManualAuthQa({
         "Manual HTTPS stand: real employee/admin login, password visibility and logout PASS",
       );
     }
-    await seedDirectorDemo(browser, projects, browserPassword);
+    console.log(
+      "Подготовка 10 объектов. Дождитесь сообщения о готовности стенда.",
+    );
+    await seedDirectorDemo(
+      browser,
+      director,
+      browserPassword,
+      proxies[0],
+      smoke
+        ? async () => {
+            await projects.reload();
+            console.log("Director tab reloaded during demo initialization");
+          }
+        : undefined,
+    );
+    const ready = projects.isClosed() ? await director.newPage() : projects;
+    await ready.goto(business + "/projects");
+    await ready.getByLabel(ru.projects.search, { exact: true }).waitFor();
+    await ready.locator("[data-project-card]").first().waitFor();
     if (smoke) return;
-    await projects.bringToFront();
+    await ready.bringToFront();
     console.log(
       "Локальный HTTPS-стенд открыт: три изолированные сессии. У директора открыт реестр объектов.",
     );

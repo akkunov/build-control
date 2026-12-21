@@ -1,3 +1,4 @@
+import { request } from "node:https";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
@@ -29,30 +30,72 @@ const works = [
 ];
 const day = (n) =>
   new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
-export async function seedDirectorDemo(browser, page, password) {
-  const origin = new URL(page.url()).origin;
+// Keep API traffic independent of the lifetime of the renderer document.
+export async function seedDirectorDemo(
+  browser,
+  director,
+  password,
+  { origin, cert },
+  duringThirdProject,
+) {
   assert.match(origin, /^https:\/\/127\.0\.0\.1:\d+$/);
-  const tenantId = await page.evaluate(
-    async () =>
-      (await (await fetch("/api/v1/auth/session")).json()).principal
-        .memberships[0].tenantId,
-  );
-  async function post(route, body, actor = page) {
+  async function api(context, route, data) {
+    const session = (await context.cookies(origin)).find(
+      (c) => c.name === "__Secure-build-control.session_token",
+    );
+    assert.ok(session?.secure && session.httpOnly, "Missing demo session");
+    const payload = data ? JSON.stringify(data) : undefined;
+    return new Promise((resolve, reject) => {
+      const req = request(
+        origin + "/api/v1/auth/" + route,
+        {
+          method: payload ? "POST" : "GET",
+          ca: cert,
+          headers: {
+            origin,
+            cookie: session.name + "=" + session.value,
+            ...(payload
+              ? {
+                  "content-type": "application/json",
+                  "content-length": Buffer.byteLength(payload),
+                }
+              : {}),
+          },
+        },
+        (response) => {
+          let raw = "";
+          response.setEncoding("utf8");
+          response.on("data", (part) => {
+            raw += part;
+          });
+          response.on("error", reject);
+          response.on("end", () => {
+            try {
+              resolve({ status: response.statusCode, body: JSON.parse(raw) });
+            } catch {
+              reject(
+                Error(
+                  "Demo response " + route + " HTTP " + response.statusCode,
+                ),
+              );
+            }
+          });
+        },
+      );
+      req.on("error", reject);
+      req.setTimeout(15000, () => req.destroy(Error("Timeout on " + route)));
+      req.end(payload);
+    });
+  }
+  const session = await api(director, "session");
+  assert.equal(session.status, 200);
+  const tenantId = session.body.principal.memberships[0].tenantId;
+  async function post(route, body, actor = director) {
     const data = { tenantId, ...body };
     if (route.endsWith("/command") || route === "access/assignment")
       data.commandKey = randomUUID();
     for (let attempt = 0; ; attempt++) {
-      const r = await actor.evaluate(
-        async ({ route, data }) => {
-          const response = await fetch("/api/v1/auth/" + route, {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify(data),
-          });
-          return { status: response.status, body: await response.json() };
-        },
-        { route, data },
-      );
+      const r = await api(actor, route, data);
       if (r.status === 429 && attempt < 3) {
         await delay(11000);
         continue;
@@ -153,7 +196,10 @@ export async function seedDirectorDemo(browser, page, password) {
         version = r.version;
         return r;
       }
-      await change({ kind: "ACTIVATE" });
+      await Promise.all([
+        change({ kind: "ACTIVATE" }),
+        i === 2 ? duringThirdProject?.() : undefined,
+      ]);
       await change({ kind: "ASSIGN_FOREMAN", foremanId });
       if (!i) {
         for (const [i, [label, labelKy, symbol, category]] of works.entries()) {
@@ -219,7 +265,7 @@ export async function seedDirectorDemo(browser, page, password) {
               kind,
               ...extra,
             },
-            leader,
+            context,
           );
         };
         if (j % 3 !== 0) await step("ACK");
@@ -251,6 +297,4 @@ export async function seedDirectorDemo(browser, page, password) {
   console.log(
     "Director demo PASS: 10 projects, 10 crews, 10 work types, 100 zones, 100 assignments",
   );
-  await page.goto(origin + "/projects");
-  await page.getByLabel(ru.projects.search, { exact: true }).waitFor();
 }
