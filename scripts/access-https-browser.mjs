@@ -580,9 +580,25 @@ export async function testAccessBrowser(browser, origin, password) {
     await main.getByText("QA Reserve", { exact: true }).waitFor();
 
     await main.locator("[data-level=FLOOR]").first().click();
-    await click("+ " + t.zone);
-    await main.getByLabel(t.label, { exact: true }).fill("East");
-    await click(t.add);
+    const addZone = main.locator("[data-zone-add]");
+    await director.setViewportSize({ width: 390, height: 900 });
+    await addZone.click();
+    const modal = director.getByRole("dialog");
+    await modal.waitFor();
+    assert.equal(
+      await modal.getByLabel(t.label, { exact: true }).inputValue(),
+      "Квартира 1",
+    );
+    assert.equal(await main.locator("[data-level=FLOOR]").count(), 3);
+    await capture("projects-zone-dialog", "ru", "light", 390);
+    await director.keyboard.press("Escape");
+    await modal.waitFor({ state: "detached" });
+    assert.ok(await addZone.evaluate((el) => el === document.activeElement));
+    await director.setViewportSize({ width: 1440, height: 960 });
+    await addZone.click();
+    await capture("projects-zone-dialog", "ru", "light", 1440);
+    await modal.getByLabel(t.label, { exact: true }).fill("East");
+    await modal.getByRole("button", { name: t.add, exact: true }).click();
     await main
       .locator("[data-zone]")
       .filter({ hasText: "East" })

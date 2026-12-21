@@ -798,3 +798,42 @@
   font-size: 12px;
   line-height: 16px;
 }
+.nodeDialog {
+  box-sizing: border-box;
+  width: min(410px, 94vw);
+  max-width: 94vw;
+  max-height: 90dvh;
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--bc-border-default);
+  border-radius: 16px;
+  background: var(--bc-surface-card);
+  color: var(--bc-text-primary);
+  box-shadow: 0 16px 48px #12284826;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.nodeDialog::backdrop {
+  background: #12284866;
+}
+.nodeDialog h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.nodeDialog p {
+  margin: 0 0 16px;
+  color: var(--bc-text-secondary);
+}
+.nodeDialog .row {
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 0;
+}
+.nodeDialog form input {
+  scroll-margin-block: 8px;
+}
+@media (max-width: 480px) {
+  .nodeDialog {
+    padding: 18px;
+  }
+}

@@ -1,5 +1,5 @@
 import { Operations } from "./operations";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@build-control/ui";
 import {
   initialCellLimit,
@@ -246,6 +246,9 @@ type Action =
   | { kind: "ADD_NODE"; level: Level; parentId: string | null }
   | { kind: "RENAME_NODE" | "REMOVE_NODE"; level: Level; nodeId: string };
 export function Detail({
+  busy,
+  retryPending,
+  message,
   language,
   location,
   selectLocation,
@@ -257,6 +260,9 @@ export function Detail({
   nodes,
   director,
 }: FormProps & {
+  busy: boolean;
+  retryPending: boolean;
+  message: string;
   language: "ru" | "ky";
   location: { block: string; floor: string };
   selectLocation: (v: { block: string; floor: string }) => void;
@@ -267,6 +273,26 @@ export function Detail({
     [action, edit] = useState<Action | null>(null),
     [label, setLabel] = useState("");
   const [bulk, setBulk] = useState<NodeRow | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const dialogTitle = useId();
+  const [submitted, setSubmitted] = useState(false);
+  function dismiss() {
+    dialog.current?.close();
+    edit(null);
+    setReason("");
+    setSubmitted(false);
+  }
+  useEffect(() => {
+    const el = dialog.current;
+    if (!action || !el) return;
+    el.showModal();
+    const input = el.querySelector("input");
+    if (action.kind !== "REMOVE_NODE") input?.select();
+    return () => el.close();
+  }, [action]);
+  useEffect(() => {
+    if (retryPending && action) dismiss();
+  }, [retryPending, action]);
   const numbers = useNumbering(l);
   const changes =
     bulk && numbers.valid
@@ -298,11 +324,15 @@ export function Detail({
   }
   const copy = {
     ky: {
+      apartment: "Батир",
+      createZone: "Зона кошуу",
       addZone:
         "Иш планын бекитүү үчүн кабатка батир, бөлмө же башка зона кошуңуз.",
       addFloor: "Блокко кабат кошуңуз.",
     },
     ru: {
+      apartment: "Квартира",
+      createZone: "Добавить зону",
       addZone:
         "Чтобы утвердить план работ, добавьте на этаж квартиру, помещение или другую зону.",
       addFloor: "Добавьте этаж в этот блок.",
@@ -322,13 +352,17 @@ export function Detail({
   function add(level: Level, parentId: string | null) {
     return (
       <button
+        data-zone-add={level === "ZONE" ? "" : undefined}
         className={level === "ZONE" ? s.zoneAdd : undefined}
         onClick={() => {
           edit({ kind: "ADD_NODE", level, parentId });
-          setLabel("");
+          let next = zones.length + 1;
+          const taken = new Set(zones.map((z) => z.label.toLowerCase()));
+          while (taken.has((copy.apartment + " " + next).toLowerCase())) next++;
+          setLabel(level === "ZONE" ? copy.apartment + " " + next : "");
         }}
       >
-        + {names[level]}
+        + {level === "ZONE" ? copy.createZone : names[level]}
       </button>
     );
   }
@@ -448,7 +482,7 @@ export function Detail({
           <span className={s.badge}>{l.active}</span>
         )}
       </div>
-      {!bulk && !action && (
+      {!bulk && (
         <Operations
           language={language}
           selected={floor?.id}
@@ -524,71 +558,88 @@ export function Detail({
                 </Button>
               </div>
             </>
-          ) : action ? (
-            <form
-              onSubmit={(e) => {
+          ) : (
+            structure()
+          )}
+          {action && (
+            <dialog
+              ref={dialog}
+              aria-labelledby={dialogTitle}
+              className={s.nodeDialog}
+              onCancel={(e) => {
                 e.preventDefault();
-                if (action.kind === "REMOVE_NODE")
-                  send({ ...structureKey, ...action, kind: "REMOVE_NODE" });
-                else if (label.trim())
-                  send(
-                    action.kind === "ADD_NODE"
-                      ? { ...structureKey, ...action, label }
-                      : {
-                          ...structureKey,
-                          ...action,
-                          kind: "RENAME_NODE",
-                          label,
-                        },
-                  );
+                if (!busy) dismiss();
               }}
             >
-              <h3>
-                {names[action.level]} ·{" "}
-                {action.kind === "REMOVE_NODE"
-                  ? label
-                  : action.kind === "ADD_NODE"
-                    ? l.add
-                    : l.rename}
-              </h3>
-              {action.kind !== "REMOVE_NODE" && (
-                <label>
-                  {l.label}
-                  <input
-                    required
-                    value={label}
-                    onChange={(e) =>
-                      setLabel(
-                        action.level === "FLOOR"
-                          ? e.target.value.replace(/^−/, "-")
-                          : e.target.value,
-                      )
-                    }
-                  />
-                </label>
-              )}
-              {why}
-              <div className={s.row}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    edit(null);
-                    setReason("");
-                  }}
-                >
-                  {l.cancel}
-                </button>
-                <Button type="submit">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setSubmitted(true);
+                  if (action.kind === "REMOVE_NODE")
+                    send({ ...structureKey, ...action, kind: "REMOVE_NODE" });
+                  else if (label.trim())
+                    send(
+                      action.kind === "ADD_NODE"
+                        ? { ...structureKey, ...action, label }
+                        : {
+                            ...structureKey,
+                            ...action,
+                            kind: "RENAME_NODE",
+                            label,
+                          },
+                    );
+                }}
+              >
+                <h3 id={dialogTitle}>
+                  {names[action.level]} ·{" "}
                   {action.kind === "REMOVE_NODE"
-                    ? l.confirm
+                    ? label
                     : action.kind === "ADD_NODE"
                       ? l.add
                       : l.rename}
-                </Button>
-              </div>
-            </form>
-          ) : (
-            structure()
+                </h3>
+                {action.level === "ZONE" && floor && block && (
+                  <p>
+                    {l.block} {block.label} / {l.floor} {floor.label}
+                  </p>
+                )}
+                {submitted && message && <p role="alert">{message}</p>}
+                {action.kind !== "REMOVE_NODE" && (
+                  <label>
+                    {l.label}
+                    <input
+                      required
+                      value={label}
+                      onChange={(e) =>
+                        setLabel(
+                          action.level === "FLOOR"
+                            ? e.target.value.replace(/^−/, "-")
+                            : e.target.value,
+                        )
+                      }
+                    />
+                  </label>
+                )}
+                {why}
+                <div className={s.row}>
+                  <button type="button" onClick={dismiss}>
+                    {l.cancel}
+                  </button>
+                  <Button
+                    type="submit"
+                    disabled={
+                      busy || (action.kind !== "REMOVE_NODE" && !label.trim())
+                    }
+                  >
+                    {action.kind === "REMOVE_NODE"
+                      ? l.confirm
+                      : action.kind === "ADD_NODE"
+                        ? l.add
+                        : l.rename}
+                  </Button>
+                </div>
+              </form>
+            </dialog>
           )}
         </section>
         <section className={s.ownerPanel}>

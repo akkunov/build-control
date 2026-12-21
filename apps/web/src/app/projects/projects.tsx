@@ -56,6 +56,13 @@ export function Projects({
   const [busy, setBusy] = useState(true);
   const [retry, setRetry] = useState<Command | null>(null);
   const [location, selectLocation] = useState({ block: "", floor: "" });
+  const restoreZone = useRef(false);
+  useEffect(() => {
+    if (data?.detail && restoreZone.current && !busy) {
+      restoreZone.current = false;
+      document.querySelector<HTMLButtonElement>("[data-zone-add]")?.focus();
+    }
+  }, [data, busy]);
   const pending = useRef<AbortController | null>(null);
   function go(tenant = "", id = "", saved = false) {
     setData(null);
@@ -161,6 +168,11 @@ export function Projects({
       const result = await access.writeProject(command, c.signal);
       if (c.signal.aborted) return;
       if (result.ok) {
+        restoreZone.current =
+          (command.kind === "ADD_NODE" ||
+            command.kind === "RENAME_NODE" ||
+            command.kind === "REMOVE_NODE") &&
+          command.level === "ZONE";
         go(command.tenantId, result.data.projectId, true);
         return;
       }
@@ -336,6 +348,9 @@ export function Projects({
                   />
                 ) : (
                   <Detail
+                    busy={busy}
+                    retryPending={!!retry}
+                    message={message}
                     language={language}
                     location={location}
                     selectLocation={selectLocation}
