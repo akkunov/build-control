@@ -752,7 +752,11 @@ export async function testAccessBrowser(browser, origin, password) {
     await statusSelect.selectOption("2");
     await main.getByText("Ячейки не найдены").waitFor();
     await capture("DIR-04-no-results", "ru", "light", 1440);
-    await click("Сбросить фильтры");
+    await main
+      .getByText("Ячейки не найдены", { exact: true })
+      .locator("..")
+      .getByRole("button")
+      .click();
     await click("Компактный");
     assert.equal((await cell.boundingBox()).width, 56);
     await capture("projects-compact", "ru", "light", 1440);
