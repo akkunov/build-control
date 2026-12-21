@@ -1,0 +1,132 @@
+.page {
+  max-width: 1160px;
+  margin-inline: auto;
+}
+.page fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.page h2,
+.page h3,
+.page p {
+  margin: 0;
+}
+.bar,
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bar {
+  justify-content: space-between;
+  align-items: end;
+}
+.page > .bar {
+  margin-bottom: 16px;
+}
+.bar a {
+  margin-right: auto;
+}
+.bar label {
+  flex: 1 1 230px;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.grid,
+.metrics,
+.form {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+}
+.metrics {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+.metrics > * {
+  background: var(--bc-surface-subtle);
+  padding: 12px;
+  border-radius: 8px;
+}
+.metrics strong {
+  display: block;
+  font-size: 22px;
+}
+.identity {
+  flex-wrap: nowrap;
+}
+.identity > strong {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--bc-surface-selected);
+  color: var(--bc-action-link);
+  font-size: 18px;
+}
+.grid article,
+.page fieldset > article,
+.page section {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.grid details {
+  border-top: 1px solid var(--bc-border-default);
+  padding-top: 10px;
+}
+.page summary {
+  color: var(--bc-action-link);
+  font-weight: 600;
+  padding: 10px 0;
+}
+.ready,
+.pending {
+  display: inline-block;
+  justify-self: start;
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 13px;
+  background: var(--bc-surface-selected);
+}
+.pending {
+  background: var(--bc-feedback-warning-bg);
+}
+.scroll {
+  overflow: auto;
+}
+.scroll table {
+  width: 100%;
+  min-width: 720px;
+  text-align: left;
+}
+.scroll th,
+.scroll td {
+  padding: 12px;
+}
+.form {
+  align-items: center;
+  gap: 12px;
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (max-width: 640px) {
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .metrics > :last-child {
+    grid-column: 1/-1;
+  }
+  .form {
+    grid-template-columns: 1fr;
+  }
+  .bar a {
+    width: 100%;
+  }
+}

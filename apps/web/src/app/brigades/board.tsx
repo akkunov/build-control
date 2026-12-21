@@ -4,9 +4,22 @@ import { access, readSession } from "../login/auth-request";
 import { attachmentClient } from "@build-control/api-client/attachments";
 import { brigadeCommand } from "@build-control/contracts/access";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
+import { Button } from "@build-control/ui";
+import b from "./brigades.module.css";
 import s from "../projects/projects.module.css";
 
 const ru = {
+  cards: "Карточки",
+  table: "Таблица",
+  access: "Доступ",
+  any: "Все",
+  open: "Открыть задания",
+  pick: "Выберите объект",
+  noLines:
+    "Нет работ для назначения. Проверьте утверждение плана и свободный объём в карточке объекта.",
+  reset: "Сбросить",
+  state: "Статус задания",
+  subtitle: "Состав, доступ и назначение работ",
   handover: "Передать остаток",
   why: "Причина передачи",
   available: "Можно передать",
@@ -58,6 +71,17 @@ const ru = {
   unknown: "Ответ не получен. Повторите команду без изменения данных.",
 };
 const ky: typeof ru = {
+  cards: "Карточкалар",
+  table: "Таблица",
+  access: "Уруксат",
+  any: "Баары",
+  open: "Тапшырмаларды ачуу",
+  pick: "Объектти тандаңыз",
+  noLines:
+    "Дайындай турган иш жок. Объекттин карточкасынан план бекитилгенин жана бош көлөмдү текшериңиз.",
+  reset: "Тазалоо",
+  state: "Тапшырманын абалы",
+  subtitle: "Курамы, уруксат жана иш дайындоо",
   handover: "Калдыкты өткөрүү",
   why: "Өткөрүүнүн себеби",
   available: "Өткөрүүгө болот",
@@ -214,6 +238,19 @@ export function Brigades({
     return () => ac.abort();
   }, [epoch, l]);
   const option = options?.[index];
+  const [initial, setInitial] = useState("");
+  function navigate(i: number, id = "") {
+    setInitial(id);
+    choose(i);
+  }
+  const registryIndex =
+    options?.findIndex(
+      (o) =>
+        o.scope.tenantId === option?.scope.tenantId &&
+        !o.scope.projectId &&
+        !o.scope.brigadeId,
+    ) ?? -1;
+
   const director =
     option &&
     options?.some(
@@ -235,6 +272,12 @@ export function Brigades({
   return (
     <ApplicationShell
       labels={shell}
+
+      workspace={{
+        search: language === "ru" ? "Поиск по меню" : "Менюдан издөө",
+        empty: language === "ru" ? "Раздел не найден" : "Бөлүм табылган жок",
+        account: nav.account,
+      }}
       active="teams"
       roleLabel={teams.label}
       preferences={director ? nav.DIR : language.toUpperCase()}
@@ -243,18 +286,21 @@ export function Brigades({
           ? [
               { key: "projects", label: nav.projects, href: "/projects" },
               teams,
-              account,
               { key: "settings", label: nav.settings, href: "/access" },
+              account,
             ]
           : [teams, account]
       }
     >
-      <article className={s.page}>
+      <article className={[s.page, b.page].join(" ")}>
         <div className={s.heading}>
-          <h1>{l.title}</h1>
+          <div>
+            <h1>{l.title}</h1>
+            <small>{l.subtitle}</small>
+          </div>
           <button
             onClick={() => {
-              choose(0);
+              navigate(0);
               fail(false);
               setOptions(undefined);
               refresh((v) => v + 1);
@@ -271,32 +317,62 @@ export function Brigades({
           <p>{l.noScope}</p>
         ) : (
           <>
-            <label>
-              {l.scope}
-              <select
-                value={index}
-                onChange={(e) => choose(Number(e.target.value))}
-              >
-                {options.map((o, i) => (
-                  <option key={JSON.stringify(o.scope)} value={i}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Board key={index} scope={option.scope} l={l} />
+            <div className={b.bar}>
+              {director && option.scope.projectId && registryIndex >= 0 && (
+                <button onClick={() => navigate(registryIndex)}>
+                  ← {l.registry}
+                </button>
+              )}
+              <label>
+                {l.scope}
+                <select
+                  value={index}
+                  onChange={(e) => navigate(Number(e.target.value))}
+                >
+                  {options.map((o, i) => (
+                    <option key={JSON.stringify(o.scope)} value={i}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <Board
+              initial={initial}
+              options={options}
+              navigate={navigate}
+              key={index}
+              scope={option.scope}
+              l={l}
+            />
           </>
         )}
       </article>
     </ApplicationShell>
   );
 }
-function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
+function Board({
+  scope,
+  l,
+  initial,
+  options,
+  navigate,
+}: {
+  initial: string;
+  options: Option[];
+  navigate: (i: number, id: string) => void;
+  scope: Scope;
+  l: typeof ru;
+}) {
   const [data, set] = useState<Awaited<ReturnType<typeof load>>>(),
     [busy, wait] = useState(false),
     [message, notify] = useState(""),
     [epoch, reload] = useState(0),
-    [crewId, selectCrew] = useState(""),
+    [crewId, selectCrew] = useState(initial),
+    [table, setTable] = useState(false),
+    [permission, setPermission] = useState(""),
+    [state, setState] = useState(""),
+    [creating, setCreating] = useState(false),
     [filter, search] = useState(""),
     [history, show] = useState<{ id: string; events: Page["events"] }>();
   const controller = useRef<AbortController | null>(null),
@@ -356,6 +432,10 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
         throw Error();
       }
       retry.current = null;
+      setCreating(false);
+      search("");
+      setPermission("");
+      setState("");
       show(undefined);
       set(undefined);
       notify(l.saved);
@@ -439,153 +519,204 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
   const { tenantId, projectId, brigadeId } = scope;
   const work = (r: { work: string; workKy: string | null }) =>
     l === ky ? (r.workKy ?? r.work) : r.work;
-  const crews = data.crews.filter((c) =>
-    [c.label, c.leader]
-      .join(" ")
-      .toLowerCase()
-      .includes(filter.trim().toLowerCase()),
+  const enabled = data.crews.filter((c) => c.enabled).length;
+  const projects = options
+    .map((o, i) => ({ ...o, i }))
+    .filter((o) => o.scope.tenantId === tenantId && o.scope.projectId);
+  const actions = (id: string) =>
+    projects.length ? (
+      <details>
+        <summary>{l.open}</summary>
+        <label>
+          {l.pick}
+          <select
+            defaultValue=""
+            onChange={(e) => {
+              if (e.target.value) navigate(Number(e.target.value), id);
+            }}
+          >
+            <option value="" disabled>
+              {l.pick}
+            </option>
+            {projects.map((o) => (
+              <option key={o.i} value={o.i}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </details>
+    ) : (
+      <small>{l.noScope}</small>
+    );
+  const badge = (enabled: boolean) => (
+    <span className={enabled ? b.ready : b.pending}>
+      {enabled ? l.ready : l.grant}
+    </span>
+  );
+  const crews = data.crews.filter(
+    (c) =>
+      (!permission || String(c.enabled) === permission) &&
+      [c.label, c.leader]
+        .join(" ")
+        .toLowerCase()
+        .includes(filter.trim().toLowerCase()),
   );
   const selected = data.crews.find((c) => c.id === crewId);
   const assigned = data.tasks.filter((t) => !crewId || t.brigadeId === crewId);
-  const tasks = assigned.filter((t) =>
-    [t.segment, t.brigade, t.zone, t.project, work(t)]
-      .join(" ")
-      .toLowerCase()
-      .includes(filter.trim().toLowerCase()),
+  const tasks = assigned.filter(
+    (t) =>
+      (!state || t.state === state) &&
+      [t.segment, t.brigade, t.zone, t.project, work(t)]
+        .join(" ")
+        .toLowerCase()
+        .includes(filter.trim().toLowerCase()),
   );
   return (
     <fieldset disabled={busy}>
       {message && <p role="status">{message}</p>}
       {!projectId && !brigadeId ? (
         <>
-          <h2>{l.registry}</h2>
-          <form
-            className={s.card}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const v = new FormData(e.currentTarget);
-              void run({
-                kind: "CREATE_BRIGADE",
-                tenantId,
-                commandKey: crypto.randomUUID(),
-                label: String(v.get("label")),
-                leaderId: String(v.get("leader")),
-              });
-            }}
-          >
+          <section className={s.card}>
+            <div className={b.bar}>
+              <h2>{l.registry}</h2>
+              <Button onClick={() => setCreating(!creating)}>
+                {creating ? l.close : "+ " + l.create}
+              </Button>
+            </div>
+            <div className={b.metrics}>
+              {[
+                [l.all, data.crews.length],
+                [l.ready, enabled],
+                [l.grant, data.crews.length - enabled],
+              ].map(([label, n]) => (
+                <div key={label}>
+                  <small>{label}</small>
+                  <strong>{n}</strong>
+                </div>
+              ))}
+            </div>
+          </section>
+          {creating && (
+            <form
+              className={s.card}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const v = new FormData(e.currentTarget);
+                void run({
+                  kind: "CREATE_BRIGADE",
+                  tenantId,
+                  commandKey: crypto.randomUUID(),
+                  label: String(v.get("label")),
+                  leaderId: String(v.get("leader")),
+                });
+              }}
+            >
+              <label>
+                {l.crew}
+                <input required maxLength={120} name="label" />
+              </label>
+              <label>
+                {l.leader}
+                <select name="leader" required>
+                  {data.leaders.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button disabled={!data.leaders.length}>{l.create}</button>
+            </form>
+          )}
+          <div className={b.bar}>
+            <a style={{ color: "var(--bc-action-link)" }} href="/access">
+              {l.settings}
+            </a>
+            <button aria-pressed={!table} onClick={() => setTable(false)}>
+              {l.cards}
+            </button>
+            <button aria-pressed={table} onClick={() => setTable(true)}>
+              {l.table}
+            </button>
+          </div>
+          <div className={b.bar}>
             <label>
-              {l.crew}
-              <input required maxLength={120} name="label" />
+              {l.findCrew}
+              <input
+                type="search"
+                value={filter}
+                onChange={(e) => search(e.target.value)}
+              />
             </label>
             <label>
-              {l.leader}
-              <select name="leader" required>
-                {data.leaders.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
+              {l.access}
+              <select
+                value={permission}
+                onChange={(e) => setPermission(e.target.value)}
+              >
+                <option value="">{l.any}</option>
+                <option value="true">{l.ready}</option>
+                <option value="false">{l.grant}</option>
               </select>
             </label>
-            <button disabled={!data.leaders.length}>{l.create}</button>
-          </form>
-          <a style={{ color: "var(--bc-action-link)" }} href="/access">
-            {l.settings}
-          </a>
-          <label>
-            {l.findCrew}
-            <input
-              type="search"
-              value={filter}
-              onChange={(e) => search(e.target.value)}
-            />
-          </label>
-          {!crews.length && <p role="status">{l.none}</p>}
-          {crews.map((c) => (
-            <article className={s.card} key={c.id}>
-              <h3>{c.label}</h3>
-              <p>
-                {c.leader} · {c.enabled ? l.ready : l.grant}
-              </p>
-            </article>
-          ))}
+            <button
+              onClick={() => {
+                search("");
+                setPermission("");
+              }}
+            >
+              {l.reset}
+            </button>
+          </div>
+          {!crews.length ? (
+            <p className={s.card} role="status">
+              {l.none}
+            </p>
+          ) : table ? (
+            <div className={b.scroll}>
+              <table aria-label={l.registry}>
+                <thead>
+                  <tr>
+                    {[l.crew, l.leader, l.access, l.tasks].map((v) => (
+                      <th key={v}>{v}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {crews.map((c) => (
+                    <tr key={c.id}>
+                      <th scope="row">{c.label}</th>
+                      <td>{c.leader}</td>
+                      <td>{badge(c.enabled)}</td>
+                      <td>{actions(c.id)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className={b.grid}>
+              {crews.map((c) => (
+                <article className={s.card} key={c.id}>
+                  <div className={b.identity}>
+                    <strong aria-hidden="true">{c.label.slice(0, 1)}</strong>
+                    <div>
+                      <h3>{c.label}</h3>
+                      <small>
+                        {l.leader} · {c.leader}
+                      </small>
+                    </div>
+                  </div>
+                  {badge(c.enabled)}
+                  {actions(c.id)}
+                </article>
+              ))}
+            </div>
+          )}
         </>
       ) : (
         <>
-          {projectId && (
-            <details className={s.card}>
-              <summary>{l.assign}</summary>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const v = new FormData(e.currentTarget);
-                  const line = data.lines.find((r) => r.id === v.get("line"));
-                  if (!line) return;
-                  void run({
-                    kind: "ASSIGN",
-                    tenantId,
-                    projectId,
-                    commandKey: crypto.randomUUID(),
-                    lineId: line.id,
-                    revision: line.revision,
-                    brigadeId: String(v.get("crew")),
-                    quantity: String(v.get("qty")).replace(",", "."),
-                    description: String(v.get("description")),
-                    ...(String(v.get("need")).trim()
-                      ? { materialNeed: String(v.get("need")) }
-                      : {}),
-                    segment: String(v.get("segment")),
-                    deadline: String(v.get("date")),
-                  });
-                }}
-              >
-                <label>
-                  {l.crew}
-                  <select name="crew" required>
-                    {data.crews
-                      .filter((c) => c.enabled)
-                      .map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.label}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                <label>
-                  {l.line}
-                  <select name="line" required>
-                    {data.lines.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.zone} · {work(r)} · {r.remaining} {r.unit} ·{" "}
-                        {r.deadline}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  {l.segment}
-                  <input name="segment" required maxLength={180} />
-                </label>
-                <label>
-                  {l.qty}
-                  <input name="qty" required inputMode="decimal" />
-                </label>
-                <label>
-                  {l.deadline}
-                  <input type="date" name="date" required />
-                </label>
-                <label>
-                  {l.description}
-                  <input name="description" maxLength={2000} required />
-                </label>
-                <label>
-                  {l.need}
-                  <input name="need" maxLength={2000} />
-                </label>
-                <button>{l.assign}</button>
-              </form>
-            </details>
-          )}
           {projectId && (
             <label>
               {l.crew}
@@ -593,6 +724,7 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
                 value={crewId}
                 onChange={(e) => {
                   selectCrew(e.target.value);
+                  setState("");
                   search("");
                   show(undefined);
                 }}
@@ -612,22 +744,139 @@ function Board({ scope, l }: { scope: Scope; l: typeof ru }) {
               <p>
                 {l.leader} · {selected.leader}
               </p>
-              <p>
-                {l.tasks} · {assigned.length}
-              </p>
-              <p>
-                {l.issues} · {assigned.filter((t) => t.obstacle).length}
-              </p>
-              <p>
-                {l.needs} · {assigned.filter((t) => t.materialNeed).length}
-              </p>
+              {badge(selected.enabled)}
+              <div className={b.metrics}>
+                <p>
+                  {l.tasks} · {assigned.length}
+                </p>
+                <p>
+                  {l.issues} ·{" "}
+                  {
+                    assigned.filter(
+                      (t) => (!state || t.state === state) && t.obstacle,
+                    ).length
+                  }
+                </p>
+                <p>
+                  {l.needs} ·{" "}
+                  {
+                    assigned.filter(
+                      (t) => (!state || t.state === state) && t.materialNeed,
+                    ).length
+                  }
+                </p>
+              </div>
             </section>
           )}
+          {projectId && (
+            <details className={s.card}>
+              <summary>{l.assign}</summary>
+              {!data.lines.length ? (
+                <p>{l.noLines}</p>
+              ) : !enabled ? (
+                <p>{l.grant}</p>
+              ) : (
+                <form
+                  className={b.form}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const v = new FormData(e.currentTarget);
+                    const line = data.lines.find((r) => r.id === v.get("line"));
+                    if (!line) return;
+                    void run({
+                      kind: "ASSIGN",
+                      tenantId,
+                      projectId,
+                      commandKey: crypto.randomUUID(),
+                      lineId: line.id,
+                      revision: line.revision,
+                      brigadeId: String(v.get("crew")),
+                      quantity: String(v.get("qty")).replace(",", "."),
+                      description: String(v.get("description")),
+                      ...(String(v.get("need")).trim()
+                        ? { materialNeed: String(v.get("need")) }
+                        : {}),
+                      segment: String(v.get("segment")),
+                      deadline: String(v.get("date")),
+                    });
+                  }}
+                >
+                  <label>
+                    {l.crew}
+                    <select
+                      key={crewId}
+                      defaultValue={selected?.enabled ? crewId : ""}
+                      name="crew"
+                      required
+                    >
+                      <option value="" disabled>
+                        {l.crew}
+                      </option>
+                      {data.crews
+                        .filter((c) => c.enabled)
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.label}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <label>
+                    {l.line}
+                    <select name="line" required>
+                      {data.lines.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.zone} · {work(r)} · {r.remaining} {r.unit} ·{" "}
+                          {r.deadline}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {l.segment}
+                    <input name="segment" required maxLength={180} />
+                  </label>
+                  <label>
+                    {l.qty}
+                    <input name="qty" required inputMode="decimal" />
+                  </label>
+                  <label>
+                    {l.deadline}
+                    <input type="date" name="date" required />
+                  </label>
+                  <label>
+                    {l.description}
+                    <input name="description" maxLength={2000} required />
+                  </label>
+                  <label>
+                    {l.need}
+                    <input name="need" maxLength={2000} />
+                  </label>
+                  <button>{l.assign}</button>
+                </form>
+              )}
+            </details>
+          )}
           <h2>{l.tasks}</h2>
-          <label>
-            {l.search}
-            <input value={filter} onChange={(e) => search(e.target.value)} />
-          </label>
+          <div className={b.bar}>
+            <label>
+              {l.search}
+              <input value={filter} onChange={(e) => search(e.target.value)} />
+            </label>
+            <label>
+              {l.state}
+              <select value={state} onChange={(e) => setState(e.target.value)}>
+                <option value="">{l.any}</option>
+                {(["ASSIGNED", "ACKNOWLEDGED", "IN_PROGRESS"] as const).map(
+                  (v) => (
+                    <option key={v} value={v}>
+                      {l[v]}
+                    </option>
+                  ),
+                )}
+              </select>
+            </label>
+          </div>
           {!tasks.length && <p>{l.empty}</p>}
           {tasks.map((t) => {
             const key = {

@@ -986,6 +986,16 @@ export async function testAccessBrowser(browser, origin, password) {
         await lookup.fill("qa team");
         await main.getByRole("heading", { name: "QA Team" }).waitFor();
         await lookup.clear();
+        await main
+          .getByRole("button", { name: "Таблица", exact: true })
+          .click();
+        await main.getByRole("rowheader", { name: "QA Team" }).waitFor();
+        await main
+          .getByRole("button", {
+            name: lang === "ru" ? "Карточки" : "Карточкалар",
+          })
+          .click();
+        await main.getByRole("heading", { name: "QA Team" }).waitFor();
         for (const width of [1440, 390]) {
           await director.setViewportSize({ width, height: 900 });
           await capture("DIR-07-brigades", lang, theme, width);
