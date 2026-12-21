@@ -354,3 +354,17 @@
     display: none;
   }
 }
+
+@media (min-width: 48rem) {
+  .shell[data-director] {
+    height: 100dvh;
+    grid-template-rows: 64px minmax(0, 1fr);
+  }
+  .shell[data-director] .header {
+    display: none;
+  }
+  .shell[data-director] .content {
+    min-height: 0;
+    overflow: auto;
+  }
+}

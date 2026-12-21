@@ -271,6 +271,7 @@ export function Brigades({
   };
   return (
     <ApplicationShell
+      director={director ? { language, nav } : undefined}
       labels={shell}
 
       workspace={{

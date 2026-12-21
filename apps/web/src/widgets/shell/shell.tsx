@@ -30,6 +30,7 @@ import {
   icon_wrench,
 } from "@build-control/ui/icons";
 import type { Section } from "./navigation";
+import { DirectorNavigation, type DirectorConfig } from "./director";
 import styles from "./shell.module.css";
 
 const icons = {
@@ -73,6 +74,7 @@ export type ShellLabels = {
 };
 
 export function ApplicationShell({
+  director,
   workspace,
   entries,
   active,
@@ -81,6 +83,7 @@ export function ApplicationShell({
   preferences,
   children,
 }: {
+  director?: DirectorConfig;
   workspace?: { search: string; empty: string; account: string };
   entries: readonly Entry[];
   active: Section;
@@ -152,6 +155,7 @@ export function ApplicationShell({
   );
   return (
     <div
+      data-director={director ? "true" : undefined}
       data-workspace={workspace ? "true" : undefined}
       className={styles.shell}
       data-collapsed={collapsed}
@@ -159,33 +163,44 @@ export function ApplicationShell({
       <a className={styles.skip} href="#shell-content">
         {labels.skip}
       </a>
-      <aside className={styles.sidebar}>
-        <div className={styles.brand}>
-          <span className={styles.mark}>
-            <Icon icon={icon_building_2} size={20} decorative />
-          </span>
-          <strong>{labels.brand}</strong>
-        </div>
-        {!workspace && toggle}
-        <nav id={navigationId} aria-label={labels.navigation}>
-          {(workspace ? matches : entries).map(item)}
-          {workspace && !matches.length && (
-            <small role="status">{workspace.empty}</small>
+      {director ? (
+        <DirectorNavigation
+          config={director}
+          labels={labels}
+          active={active}
+          collapsed={collapsed}
+          toggle={() => setCollapsed((v) => !v)}
+          id={navigationId}
+        />
+      ) : (
+        <aside className={styles.sidebar}>
+          <div className={styles.brand}>
+            <span className={styles.mark}>
+              <Icon icon={icon_building_2} size={20} decorative />
+            </span>
+            <strong>{labels.brand}</strong>
+          </div>
+          {!workspace && toggle}
+          <nav id={navigationId} aria-label={labels.navigation}>
+            {(workspace ? matches : entries).map(item)}
+            {workspace && !matches.length && (
+              <small role="status">{workspace.empty}</small>
+            )}
+          </nav>
+          {workspace && (
+            <a
+              className={styles.account}
+              href="/login"
+              aria-label={workspace.account}
+            >
+              <Icon icon={icon_user_round} size={20} decorative />
+              <span>{preferences}</span>
+            </a>
           )}
-        </nav>
-        {workspace && (
-          <a
-            className={styles.account}
-            href="/login"
-            aria-label={workspace.account}
-          >
-            <Icon icon={icon_user_round} size={20} decorative />
-            <span>{preferences}</span>
-          </a>
-        )}
-      </aside>
+        </aside>
+      )}
       <header className={styles.header}>
-        {workspace && (
+        {workspace && !director && (
           <div className={styles.tools}>
             {toggle}
             <input

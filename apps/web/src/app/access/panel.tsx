@@ -15,10 +15,12 @@ import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import styles from "./panel.module.css";
 
 export function DirectoryPanel({
+  language,
   labels: l,
   shellLabels,
   historyView,
 }: {
+  language: "ru" | "ky";
   labels: AccessLabels;
   shellLabels: ShellLabels;
   historyView: boolean;
@@ -192,6 +194,7 @@ export function DirectoryPanel({
   );
   return (
     <ApplicationShell
+      director={data ? { language, nav: l } : undefined}
       labels={shellLabels}
       active={tab === "history" ? "audit" : "settings"}
       roleLabel={

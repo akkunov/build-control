@@ -210,6 +210,30 @@ export async function testAccessBrowser(browser, origin, password) {
             assert.equal(bounds?.height, 70);
           } else {
             const sidebar = director.getByRole("complementary");
+            assert.equal(
+              (
+                await director
+                  .getByRole("banner")
+                  .getByRole("searchbox")
+                  .boundingBox()
+              )?.width,
+              320,
+            );
+            assert.equal(
+              (
+                await sidebar
+                  .getByRole("link", { name: labels.settings, exact: true })
+                  .boundingBox()
+              )?.height,
+              36,
+            );
+            const topToggle = director
+              .getByRole("banner")
+              .getByRole("button")
+              .first();
+            await topToggle.click();
+            assert.equal((await sidebar.boundingBox())?.width, 72);
+            await topToggle.click();
             assert.equal((await sidebar.boundingBox())?.width, 224);
             const toggle = sidebar.getByRole("button");
             await toggle.click();

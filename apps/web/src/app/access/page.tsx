@@ -11,6 +11,7 @@ export default async function AccessPage({
   const a11y = await getTranslator(language, "accessibility");
   return (
     <DirectoryPanel
+      language={language}
       labels={await accessLabels(language)}
       historyView={(await searchParams).view === "history"}
       shellLabels={{

@@ -227,6 +227,7 @@ export function Projects({
   };
   return (
     <ApplicationShell
+      director={{ language, nav }}
       labels={shell}
       workspace={{
         search: language === "ru" ? "Поиск по меню" : "Менюдан издөө",
@@ -380,7 +381,9 @@ function Registry({
   open,
   director,
 }: FormProps & { rows: Project[]; open: (id: string) => void }) {
-  const [search, q] = useState(""),
+  const [search, q] = useState(
+      () => new URLSearchParams(window.location.search).get("q")?.trim() ?? "",
+    ),
     [status, filter] = useState(""),
     [reverse, sort] = useState(false),
     [table, view] = useState(false),
