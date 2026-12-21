@@ -214,7 +214,7 @@ export async function testAccessBrowser(browser, origin, password) {
               (
                 await director
                   .getByRole("banner")
-                  .getByRole("searchbox")
+                  .getByRole("search")
                   .boundingBox()
               )?.width,
               320,
