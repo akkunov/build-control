@@ -73,6 +73,7 @@ export type ShellLabels = {
 };
 
 export function ApplicationShell({
+  workspace,
   entries,
   active,
   roleLabel,
@@ -80,6 +81,7 @@ export function ApplicationShell({
   preferences,
   children,
 }: {
+  workspace?: { search: string; empty: string; account: string };
   entries: readonly Entry[];
   active: Section;
   roleLabel: ReactNode;
@@ -132,8 +134,28 @@ export function ApplicationShell({
     );
   }
 
+  const [query, setQuery] = useState("");
+  const matches = entries.filter((e) =>
+    e.label.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  const toggle = (
+    <button
+      type="button"
+      className={styles.toggle}
+      aria-label={collapsed ? labels.expand : labels.collapse}
+      aria-expanded={!collapsed}
+      aria-controls={navigationId}
+      onClick={() => setCollapsed((value) => !value)}
+    >
+      <Icon icon={icon_panel_left} size={20} decorative />
+    </button>
+  );
   return (
-    <div className={styles.shell} data-collapsed={collapsed}>
+    <div
+      data-workspace={workspace ? "true" : undefined}
+      className={styles.shell}
+      data-collapsed={collapsed}
+    >
       <a className={styles.skip} href="#shell-content">
         {labels.skip}
       </a>
@@ -144,21 +166,43 @@ export function ApplicationShell({
           </span>
           <strong>{labels.brand}</strong>
         </div>
-        <button
-          type="button"
-          className={styles.toggle}
-          aria-label={collapsed ? labels.expand : labels.collapse}
-          aria-expanded={!collapsed}
-          aria-controls={navigationId}
-          onClick={() => setCollapsed((value) => !value)}
-        >
-          <Icon icon={icon_panel_left} size={20} decorative />
-        </button>
+        {!workspace && toggle}
         <nav id={navigationId} aria-label={labels.navigation}>
-          {entries.map(item)}
+          {(workspace ? matches : entries).map(item)}
+          {workspace && !matches.length && (
+            <small role="status">{workspace.empty}</small>
+          )}
         </nav>
+        {workspace && (
+          <a
+            className={styles.account}
+            href="/login"
+            aria-label={workspace.account}
+          >
+            <Icon icon={icon_user_round} size={20} decorative />
+            <span>{preferences}</span>
+          </a>
+        )}
       </aside>
       <header className={styles.header}>
+        {workspace && (
+          <div className={styles.tools}>
+            {toggle}
+            <input
+              type="search"
+              aria-label={workspace.search}
+              placeholder={workspace.search}
+              value={query}
+              onChange={(e) => {
+                setCollapsed(false);
+                setQuery(e.target.value);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setQuery("");
+              }}
+            />
+          </div>
+        )}
         <strong>{roleLabel}</strong>
         <div className={styles.preferences}>{preferences}</div>
       </header>

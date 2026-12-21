@@ -213,16 +213,26 @@ export function Projects({
   return (
     <ApplicationShell
       labels={shell}
+      workspace={{
+        search: language === "ru" ? "Поиск по меню" : "Менюдан издөө",
+        empty: language === "ru" ? "Раздел не найден" : "Бөлүм табылган жок",
+        account: nav.account,
+      }}
       active="projects"
       roleLabel={nav.projects}
       preferences={nav.DIR}
       entries={[
         { key: "projects", label: nav.projects, href: "/projects" },
+        {
+          key: "teams",
+          label: language === "ru" ? "Бригады" : "Бригадалар",
+          href: "/brigades",
+        },
         { key: "settings", label: nav.settings, href: "/access" },
         { key: "profile", label: nav.account, href: "/login" },
       ]}
     >
-      <article className={s.page}>
+      <article className={s.page} data-projects="">
         <div className={s.heading}>
           <div>
             <h1>
@@ -375,7 +385,7 @@ function Registry({
       ? (people.find((m) => m.id === p.foremanId)?.label ?? l.unknown)
       : director;
   const badge = (p: Project) => (
-    <span className={s.badge}>
+    <span className={s.badge} data-state={p.status}>
       {p.status === "ACTIVE" ? l.active : l.single}
     </span>
   );
@@ -440,28 +450,25 @@ function Registry({
           </button>
         </div>
       </div>
-      <h3>
-        {l.found} · {found.length}
-      </h3>
+      <div className={s.results}>
+        <strong role="status">
+          {l.found} · {found.length}
+        </strong>
+        {(search || status || reverse) && (
+          <button
+            onClick={() => {
+              q("");
+              filter("");
+              sort(false);
+              turn(0);
+            }}
+          >
+            {l.reset}
+          </button>
+        )}
+      </div>
       {!found.length && (
-        <div className={s.card}>
-          {rows.length ? (
-            <>
-              {l.none}{" "}
-              <button
-                onClick={() => {
-                  q("");
-                  filter("");
-                  turn(0);
-                }}
-              >
-                {l.reset}
-              </button>
-            </>
-          ) : (
-            l.empty
-          )}
-        </div>
+        <div className={s.card}>{rows.length ? <>{l.none} </> : l.empty}</div>
       )}
       {table && !!found.length && (
         <div className={s.desktop}>
@@ -490,18 +497,28 @@ function Registry({
       )}
       <div className={table ? s.mobile : s.grid}>
         {shown.map((p) => (
-          <div key={p.id}>
+          <div key={p.id} className={s.projectTile}>
             <div className={s.card}>
-              <h2 className={s.building}>
-                <Icon icon={icon_building_2} size={20} decorative />
-                {p.name}
-              </h2>
-              <small>{p.address}</small>
-              <p>{badge(p)}</p>
-              <div className={s.line}>
-                {l.block} · {p.blocks}　{l.floor} · {p.floors}　{l.zone} ·{" "}
-                {p.zones}
+              <div className={s.tileHead}>
+                <h2 className={s.building}>
+                  <Icon icon={icon_building_2} size={20} decorative />
+                  {p.name}
+                </h2>
+                {badge(p)}
               </div>
+              <small>{p.address}</small>
+              <dl className={s.metrics}>
+                {[
+                  [l.block, p.blocks],
+                  [l.floor, p.floors],
+                  [l.zone, p.zones],
+                ].map(([label, count]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{count}</dd>
+                  </div>
+                ))}
+              </dl>
               <small>
                 {l.responsible} · {owner(p)}
               </small>

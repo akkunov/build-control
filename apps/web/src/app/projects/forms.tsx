@@ -1,5 +1,5 @@
 import { Operations } from "./operations";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "@build-control/ui";
 import {
   initialCellLimit,
@@ -41,6 +41,54 @@ function useNumbering(l: FormProps["l"]) {
   );
   return { controls, start, skipZero, valid };
 }
+function Dimension({
+  label,
+  value,
+  change,
+  max,
+}: {
+  label: string;
+  value: string;
+  change: (next: string) => void;
+  max: number;
+}) {
+  const id = useId();
+  const n = Number(value);
+  function shift(step: number) {
+    change(String(Math.max(1, Math.min(max, Math.trunc(n || 0) + step))));
+  }
+  return (
+    <div>
+      <label htmlFor={id}>{label} *</label>
+      <div className={s.dimension}>
+        <button
+          type="button"
+          aria-label={"− " + label}
+          disabled={n <= 1}
+          onClick={() => shift(-1)}
+        >
+          −
+        </button>
+        <input
+          id={id}
+          type="number"
+          required
+          min="1"
+          value={value}
+          onChange={(e) => change(e.target.value)}
+        />
+        <button
+          type="button"
+          aria-label={"+ " + label}
+          disabled={n >= max}
+          onClick={() => shift(1)}
+        >
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
 export function Create({ l, people, send, back, director }: FormProps) {
   const [name, setName] = useState(""),
     [address, setAddress] = useState(""),
@@ -63,7 +111,9 @@ export function Create({ l, people, send, back, director }: FormProps) {
     <section>
       <h2>{l.preview}</h2>
       <small>{l.cells}</small>
-      <strong className={s.count}>{valid ? b * f : "—"}</strong>
+      <strong aria-live="polite" className={s.count}>
+        {valid ? b * f : "—"}
+      </strong>
       {valid && (
         <>
           <table>
@@ -100,7 +150,7 @@ export function Create({ l, people, send, back, director }: FormProps) {
     </section>
   );
   return (
-    <div className={s.columns}>
+    <div className={s.columns} data-create="">
       <form
         className={s.card}
         noValidate
@@ -175,26 +225,18 @@ export function Create({ l, people, send, back, director }: FormProps) {
             </label>
             <h2 className={s.line}>{l.structure}</h2>
             <div className={s.pair}>
-              <label>
-                {l.blocks} *
-                <input
-                  type="number"
-                  required
-                  min="1"
-                  value={blocks}
-                  onChange={(e) => setBlocks(e.target.value)}
-                />
-              </label>
-              <label>
-                {l.floors} *
-                <input
-                  type="number"
-                  required
-                  min="1"
-                  value={floors}
-                  onChange={(e) => setFloors(e.target.value)}
-                />
-              </label>
+              <Dimension
+                label={l.blocks}
+                value={blocks}
+                change={setBlocks}
+                max={Math.floor(initialCellLimit / Math.max(1, f))}
+              />
+              <Dimension
+                label={l.floors}
+                value={floors}
+                change={setFloors}
+                max={Math.floor(initialCellLimit / Math.max(1, b))}
+              />
             </div>
             {numbers.controls}
             <small>

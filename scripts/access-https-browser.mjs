@@ -508,8 +508,11 @@ export async function testAccessBrowser(browser, origin, password) {
             .getByLabel(l.name)
             .fill("QA Skyline " + lang + " " + theme + " " + width);
           await main.getByLabel(l.address).fill("Osh");
-          await main.getByLabel(l.blocks).fill("2");
-          await main.getByLabel(l.floors).fill("3");
+          await main.getByRole("spinbutton", { name: l.blocks }).fill("1");
+          await main
+            .getByRole("button", { name: "+ " + l.blocks, exact: true })
+            .click();
+          await main.getByRole("spinbutton", { name: l.floors }).fill("3");
           await main.getByLabel(l.first, { exact: true }).fill("-1");
           await capture("DIR-03-filled", lang, theme, width);
           const action = main.getByRole("button", {

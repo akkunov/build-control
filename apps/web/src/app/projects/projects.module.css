@@ -467,3 +467,133 @@
     justify-content: flex-end;
   }
 }
+
+.page[data-projects] .heading h1 {
+  margin: 0 0 4px;
+}
+.page[data-projects] .stats {
+  gap: 8px;
+}
+.page[data-projects] .stats .card {
+  padding: 8px 16px;
+}
+.page[data-projects] .stats strong {
+  line-height: 24px;
+}
+.results,
+.tileHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.results {
+  margin: 12px 0;
+  min-height: 32px;
+}
+.projectTile {
+  border-radius: 12px;
+  border: 1px solid var(--bc-border-default);
+  background: var(--bc-surface-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.projectTile:hover,
+.projectTile:focus-within {
+  border-color: var(--bc-action-link);
+}
+.projectTile .card {
+  border: 0;
+  padding: 0;
+}
+.projectTile .open {
+  margin: 0;
+  color: var(--bc-action-link);
+  background: var(--bc-surface-selected);
+  border-color: transparent;
+}
+.projectTile .open:hover {
+  border-color: currentColor;
+}
+.tileHead .building {
+  margin: 0;
+  flex: 1;
+  min-width: 120px;
+}
+.tileHead {
+  margin-bottom: 6px;
+}
+.tileHead .badge {
+  font-size: 12px;
+}
+.page .badge[data-state="DRAFT"] {
+  color: var(--bc-text-secondary);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 12px 0;
+  padding-block: 10px;
+  border-block: 1px solid var(--bc-border-default);
+}
+.metrics dt {
+  font-size: 12px;
+  color: var(--bc-text-secondary);
+}
+.metrics dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 16px;
+}
+.page[data-projects] .grid,
+.columns[data-create] {
+  gap: 16px;
+}
+.columns[data-create] .card,
+.columns[data-create] .sidePreview {
+  padding: 16px;
+}
+.columns[data-create] .row {
+  justify-content: space-between;
+  border-top: 1px solid var(--bc-border-default);
+  padding-top: 16px;
+}
+.columns[data-create] .pair {
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.dimension {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 6px;
+}
+.dimension input {
+  text-align: center;
+  appearance: textfield;
+}
+.dimension input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.dimension button {
+  font-size: 18px;
+}
+.columns[data-create] .pair label {
+  margin-bottom: 5px;
+}
+.columns[data-create] td {
+  background: var(--bc-surface-selected);
+  color: var(--bc-action-link);
+  font-weight: 600;
+}
+@media (min-width: 68.01rem) {
+  .columns[data-create] {
+    grid-template-columns: minmax(0, 680fr) minmax(0, 464fr);
+  }
+  .columns[data-create] .sidePreview {
+    position: sticky;
+    top: 0;
+  }
+}
