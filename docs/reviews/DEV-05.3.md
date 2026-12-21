@@ -76,3 +76,8 @@ access.integration.ts на реальной БД вызывает сервис. 
 ## DS-08 Director
 
 DIR-07/08 REV-04 7ea39146049475b7eb41e0bdf915cffbe480908b — [push](https://github.com/akkunov/build-control/actions/runs/50768372908) и [PR](https://github.com/akkunov/build-control/actions/runs/50768380065) по 9/9. Для директора подключены общие desktop header и sidebar по Director_header.svg и Director_sidebar.svg. Поиск через реестр объектов. Мобильное меню сохранено. Пункты без маршрутов и уведомления недоступны, счётчик согласований не имитируется. Визуальная приёмка открыта.
+
+
+## DIR-02 и DIR-03 по SVG владельца
+
+DS-08 ba79d9979da40cb9269e7faef3412491dc3b8657 — [push](https://github.com/akkunov/build-control/actions/runs/50773332000) и [PR](https://github.com/akkunov/build-control/actions/runs/50773339878) по 9/9. В реестре переход к объекту по заголовку и отдельно к шахматке. Доля утверждённых работ отсутствует в ответе реестра, отображается отсутствие данных. В форме предпросмотр ограничен 3 × 3, проверка перед сохранением и отдельное состояние успеха. Приёмка ожидается.

@@ -538,6 +538,14 @@ export async function testAccessBrowser(browser, origin, password) {
             .click();
           await main.getByRole("spinbutton", { name: l.floors }).fill("3");
           await main.getByLabel(l.first, { exact: true }).fill("-1");
+          assert.deepEqual(
+            await main
+              .locator(
+                "[data-sample]:visible > div:not(:first-child) > span:first-child",
+              )
+              .allTextContents(),
+            ["2", "1", "-1"],
+          );
           await capture("DIR-03-filled", lang, theme, width);
           const action = main.getByRole("button", {
             name: l.review,
@@ -590,6 +598,13 @@ export async function testAccessBrowser(browser, origin, password) {
           assert.equal(retryRequest.postDataJSON().commandKey, keySent);
           await main.getByText(l.saved, { exact: true }).waitFor();
           await capture("DIR-03-success", lang, theme, width);
+          if (width === 1440 && lang === "ru" && theme === "light") {
+            await click("Открыть шахматку");
+            await main
+              .getByRole("heading", { name: l.board, exact: true })
+              .waitFor();
+            await click(l.board);
+          }
         }
     const t = ru.projects;
     assert.equal(await main.locator("[data-block]").count(), 2);
@@ -632,7 +647,7 @@ export async function testAccessBrowser(browser, origin, password) {
     await main
       .getByLabel(t.search, { exact: true })
       .fill("Skyline ru light 1440");
-    await click(t.open);
+    await click("QA Skyline ru light 1440");
     await main.getByText("QA Reserve", { exact: true }).waitFor();
     assert.equal(await main.locator("[data-zone]").count(), 1);
 
@@ -791,7 +806,7 @@ export async function testAccessBrowser(browser, origin, password) {
         await director.goto(projectUrl);
         await director.addScriptTag({ path: axePath });
         await main.getByLabel(l.search, { exact: true }).fill("Skyline East");
-        await click(l.open);
+        await main.locator("[data-project-card] h2 button").click();
         await click(lang === "ru" ? "План работ" : "Иш планы");
         const found = (n) => main.locator('[data-found="' + n + '"]').waitFor();
         await found(55);

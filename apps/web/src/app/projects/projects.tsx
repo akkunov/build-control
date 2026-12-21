@@ -51,6 +51,8 @@ export function Projects({
   const [data, setData] = useState<Data | null>(null);
   const [target, setTarget] = useState({ tenant: "", id: "", saved: false });
   const [showHistory, toggleHistory] = useState<boolean | "plans">(false);
+  const [created, setCreated] = useState("");
+  const [matrix, setMatrix] = useState(false);
   const [creating, setCreating] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
@@ -64,7 +66,9 @@ export function Projects({
     }
   }, [data, busy]);
   const pending = useRef<AbortController | null>(null);
-  function go(tenant = "", id = "", saved = false) {
+  function go(tenant = "", id = "", saved = false, board = false) {
+    setCreated("");
+    setMatrix(board);
     setData(null);
     setMessage("");
     setCreating(false);
@@ -168,6 +172,12 @@ export function Projects({
       const result = await access.writeProject(command, c.signal);
       if (c.signal.aborted) return;
       if (result.ok) {
+        if (command.kind === "CREATE") {
+          setCreated(result.data.projectId);
+          setRetry(null);
+          setBusy(false);
+          return;
+        }
         restoreZone.current =
           (command.kind === "ADD_NODE" ||
             command.kind === "RENAME_NODE" ||
@@ -300,7 +310,12 @@ export function Projects({
               </label>
             )}
             {creating ? (
-              <Create {...props} />
+              <Create
+                {...props}
+                language={language}
+                created={!!created}
+                open={(board) => go(data.tenant, created, false, board)}
+              />
             ) : data.detail ? (
               <>
                 <p role="status">
@@ -349,6 +364,7 @@ export function Projects({
                   />
                 ) : (
                   <Detail
+                    matrix={matrix}
                     busy={busy}
                     retryPending={!!retry}
                     message={message}
@@ -365,7 +381,8 @@ export function Projects({
               <Registry
                 {...props}
                 rows={data.rows}
-                open={(id) => go(data.tenant, id)}
+                language={language}
+                open={(id, board = false) => go(data.tenant, id, false, board)}
               />
             )}
           </fieldset>
@@ -375,12 +392,23 @@ export function Projects({
   );
 }
 function Registry({
+  language,
   l,
   people,
   rows,
   open,
   director,
-}: FormProps & { rows: Project[]; open: (id: string) => void }) {
+}: FormProps & {
+  language: "ru" | "ky";
+  rows: Project[];
+  open: (id: string, board?: boolean) => void;
+}) {
+  const ru = language === "ru";
+  const matrixLabel = ru ? "Открыть шахматку" : "Шахматканы ачуу";
+  const approved = ru ? "Утверждённые работы" : "Бекитилген иштер";
+  const unavailable = ru ? "Нет данных" : "Маалымат жок";
+  const blockUnit = "бл.",
+    floorUnit = ru ? "эт." : "каб.";
   const [search, q] = useState(
       () => new URLSearchParams(window.location.search).get("q")?.trim() ?? "",
     ),
@@ -410,6 +438,21 @@ function Registry({
       : director;
   const badge = (p: Project) => (
     <span className={s.badge} data-state={p.status}>
+      {p.status === "ACTIVE" && (
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          fill="none"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3 12a9 9 0 0 1 15-6.7L21 8m0-5v5h-5M21 12a9 9 0 0 1-15 6.7L3 16m0 5v-5h5" />
+        </svg>
+      )}
       {p.status === "ACTIVE" ? l.active : l.single}
     </span>
   );
@@ -522,33 +565,42 @@ function Registry({
       <div className={table ? s.mobile : s.grid}>
         {shown.map((p) => (
           <div key={p.id} className={s.projectTile}>
-            <div className={s.card}>
-              <div className={s.tileHead}>
-                <h2 className={s.building}>
-                  <Icon icon={icon_building_2} size={20} decorative />
-                  {p.name}
-                </h2>
-                {badge(p)}
+            <div className={s.card} data-project-card="">
+              <div className={s.building}>
+                <Icon icon={icon_building_2} size={24} decorative />
+                <div>
+                  <h2>
+                    <button
+                      className={s.titleLink}
+                      onClick={() => open(p.id)}
+                      title={l.open}
+                    >
+                      {p.name}
+                    </button>
+                  </h2>
+                  <small>
+                    {[
+                      p.address,
+                      p.blocks + " " + blockUnit,
+                      p.floors + " " + floorUnit,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </small>
+                </div>
               </div>
-              <small>{p.address}</small>
-              <dl className={s.metrics}>
-                {[
-                  [l.block, p.blocks],
-                  [l.floor, p.floors],
-                  [l.zone, p.zones],
-                ].map(([label, count]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{count}</dd>
-                  </div>
-                ))}
-              </dl>
-              <small>
-                {l.responsible} · {owner(p)}
+              {badge(p)}
+              <div className={s.progress}>
+                <small>{approved}</small>
+                <span>{unavailable}</span>
+                <div aria-hidden="true" />
+              </div>
+              <small className={s.owner}>
+                {l.responsible}: {owner(p)}
               </small>
             </div>
-            <button className={s.open} onClick={() => open(p.id)}>
-              {l.open}
+            <button className={s.open} onClick={() => open(p.id, true)}>
+              {matrixLabel}
             </button>
           </div>
         ))}

@@ -17,12 +17,13 @@ function compare(a: NodeRow, b: NodeRow) {
 export function Operations(
   props: Props & {
     language: "ru" | "ky";
+    matrix: boolean;
     selected: string | undefined;
     reveal: (f: NodeRow) => void;
   },
 ) {
   const { l, project: p, nodes } = props;
-  const [mode, setMode] = useState<Mode | null>(null);
+  const [mode, setMode] = useState<Mode | null>(props.matrix ? "board" : null);
   const blocks = nodes.filter((n) => n.level === "BLOCK").sort(compare);
   const floors = nodes.filter((n) => n.level === "FLOOR").sort(compare);
   const zones = nodes.filter((n) => n.level === "ZONE");

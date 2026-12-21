@@ -74,6 +74,8 @@ function Dimension({
           type="number"
           required
           min="1"
+          max={max}
+          aria-invalid={!Number.isInteger(n) || n < 1 || n > max}
           value={value}
           onChange={(e) => change(e.target.value)}
         />
@@ -89,7 +91,33 @@ function Dimension({
     </div>
   );
 }
-export function Create({ l, people, send, back, director }: FormProps) {
+export function Create({
+  language,
+  created,
+  open,
+  l,
+  people,
+  send,
+  back,
+  director,
+}: FormProps & {
+  language: "ru" | "ky";
+  created: boolean;
+  open: (board: boolean) => void;
+}) {
+  const ru = language === "ru";
+  const boardLabel = ru ? "Открыть шахматку" : "Шахматканы ачуу";
+  const sample = ru ? "Первые блоки и этажи" : "Алгачкы блоктор жана кабаттар";
+  const example = ru ? "Например, ЖК Ала-Тоо" : "Мисалы, ЖК Ала-Тоо";
+  const city = ru ? "Город, улица" : "Шаар, көчө";
+  const check = ru
+    ? "Проверьте данные перед созданием объекта."
+    : "Объектти түзүүдөн мурда маалыматты текшериңиз.";
+  const waiting = ru
+    ? "Введите число блоков и этажей"
+    : "Блоктордун жана кабаттардын санын киргизиңиз";
+  const section = "Б";
+
   const [name, setName] = useState(""),
     [address, setAddress] = useState(""),
     [person, choose] = useState(""),
@@ -106,7 +134,20 @@ export function Create({ l, people, send, back, director }: FormProps) {
     Number.isSafeInteger(f) &&
     b > 0 &&
     f > 0 &&
-    b * f <= initialCellLimit;
+    b * f <= initialCellLimit &&
+    floorNumber(numbers.start, f - 1, numbers.skipZero) <= 2147483647;
+  const columns = valid
+    ? Array.from(
+        { length: Math.min(3, b) },
+        (_, i) => section + String(i + 1).padStart(2, "0"),
+      )
+    : [];
+  const floorsShown = valid
+    ? Array.from({ length: Math.min(3, f) }, (_, i) =>
+        floorNumber(numbers.start, i, numbers.skipZero),
+      ).reverse()
+    : [];
+
   const preview = (
     <section>
       <h2>{l.preview}</h2>
@@ -114,71 +155,115 @@ export function Create({ l, people, send, back, director }: FormProps) {
       <strong aria-live="polite" className={s.count}>
         {valid ? b * f : "—"}
       </strong>
-      {valid && (
+      {valid ? (
         <>
-          <p>
+          <small>
             {l.block} · {b} × {l.floor} · {f}
-          </p>
-          <p>
-            {l.first} · {numbers.start} →{" "}
-            {floorNumber(numbers.start, f - 1, numbers.skipZero)}
-          </p>
-          <div className={s.line}>
-            <small>{l.numberHint}</small>
+          </small>
+          <div className={s.sample} data-sample="">
+            <div>
+              <span>{l.floor}</span>
+              {columns.map((col) => (
+                <span key={col}>{col}</span>
+              ))}
+            </div>
+            {floorsShown.map((floor) => (
+              <div key={floor}>
+                <span>{floor}</span>
+                {columns.map((col) => (
+                  <span key={col}>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 6v6l4 2" />
+                    </svg>
+                    {String(floor).padStart(2, "0")}
+                  </span>
+                ))}
+              </div>
+            ))}
           </div>
-          <small>{l.hint}</small>
+          <small>
+            {sample} · {columns.length} × {floorsShown.length}
+          </small>
+          <small>
+            {l.first} · {floorNumber(numbers.start, 0, numbers.skipZero)} →{" "}
+            {floorNumber(numbers.start, f - 1, numbers.skipZero)}
+          </small>
         </>
+      ) : (
+        <small>{waiting}</small>
       )}
+      <small className={s.line}>
+        {l.numberHint} {l.hint}
+      </small>
     </section>
   );
   return (
     <div className={s.columns} data-create="">
-      <form
-        className={s.card}
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!valid || !name.trim()) {
-            invalid(true);
-            return;
-          }
-          invalid(false);
-          if (!review) setReview(true);
-          else
-            send({
-              kind: "CREATE",
-              name: name.trim(),
-              address: address.trim() || null,
-              foremanId: person || null,
-              layout: {
-                blocks: b,
-                floors: f,
-                numbering: { start: numbers.start, skipZero: numbers.skipZero },
-              },
-            });
-        }}
-      >
-        <strong className={s.step}>{review ? l.check : l.step}</strong>
-        <h2>{l.info}</h2>
-        {error && <p role="alert">{l.invalid}</p>}
-        {review ? (
-          <>
-            <h3>{name}</h3>
-            <p>{address}</p>
-            <p>
-              {l.responsible} ·{" "}
-              {people.find((p) => p.id === person)?.label ?? director}
-            </p>
-            <p>
-              {l.cells} · {b} × {f}
-            </p>
-          </>
-        ) : (
-          <>
+      {created ? (
+        <section className={s.card}>
+          <strong className={s.step}>{l.check}</strong>
+          <p role="status" className={s.success}>
+            {l.saved}
+          </p>
+          <h2>{name}</h2>
+          <small>
+            {address} · {b} × {f}
+          </small>
+          <div className={s.inlinePreview}>{preview}</div>
+          <div className={s.row}>
+            <Button onClick={() => open(true)}>{boardLabel}</Button>
+            <button onClick={() => open(false)}>{l.open}</button>
+            <button onClick={back}>{l.back}</button>
+          </div>
+        </section>
+      ) : (
+        <form
+          className={s.card}
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!valid || !name.trim()) {
+              invalid(true);
+              return;
+            }
+            invalid(false);
+            if (!review) setReview(true);
+            else
+              send({
+                kind: "CREATE",
+                name: name.trim(),
+                address: address.trim() || null,
+                foremanId: person || null,
+                layout: {
+                  blocks: b,
+                  floors: f,
+                  numbering: {
+                    start: numbers.start,
+                    skipZero: numbers.skipZero,
+                  },
+                },
+              });
+          }}
+        >
+          <strong className={s.step}>{review ? l.check : l.step}</strong>
+          {review && <p className={s.notice}>{check}</p>}
+          <h2>{l.info}</h2>
+          {error && <p role="alert">{l.invalid}</p>}
+          <fieldset disabled={review}>
             <label>
               {l.name} *
               <input
                 required
+                placeholder={example}
                 aria-invalid={error && !name.trim()}
                 value={name}
                 onChange={(e) => {
@@ -190,6 +275,7 @@ export function Create({ l, people, send, back, director }: FormProps) {
             <label>
               {l.address}
               <input
+                placeholder={city}
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
               />
@@ -210,33 +296,37 @@ export function Create({ l, people, send, back, director }: FormProps) {
               <Dimension
                 label={l.blocks}
                 value={blocks}
-                change={setBlocks}
+                change={(v) => {
+                  setBlocks(v);
+                  invalid(false);
+                }}
                 max={Math.floor(initialCellLimit / Math.max(1, f))}
               />
               <Dimension
                 label={l.floors}
                 value={floors}
-                change={setFloors}
+                change={(v) => {
+                  setFloors(v);
+                  invalid(false);
+                }}
                 max={Math.floor(initialCellLimit / Math.max(1, b))}
               />
             </div>
             {numbers.controls}
-            <small>
-              {l.numberHint} {l.hint}
-            </small>
-          </>
-        )}
-        <div className={s.inlinePreview}>{preview}</div>
-        <div className={s.row}>
-          <button
-            type="button"
-            onClick={() => (review ? setReview(false) : back())}
-          >
-            {review ? l.edit : l.cancel}
-          </button>
-          <Button type="submit">{review ? l.save : l.review}</Button>
-        </div>
-      </form>
+            <small>{l.numberHint}</small>
+          </fieldset>
+          <div className={s.inlinePreview}>{preview}</div>
+          <div className={s.row}>
+            <button
+              type="button"
+              onClick={() => (review ? setReview(false) : back())}
+            >
+              {review ? l.edit : l.cancel}
+            </button>
+            <Button type="submit">{review ? l.save : l.review}</Button>
+          </div>
+        </form>
+      )}
       <div className={s.sidePreview}>{preview}</div>
     </div>
   );
@@ -246,6 +336,7 @@ type Action =
   | { kind: "ADD_NODE"; level: Level; parentId: string | null }
   | { kind: "RENAME_NODE" | "REMOVE_NODE"; level: Level; nodeId: string };
 export function Detail({
+  matrix,
   busy,
   retryPending,
   message,
@@ -260,6 +351,7 @@ export function Detail({
   nodes,
   director,
 }: FormProps & {
+  matrix: boolean;
   busy: boolean;
   retryPending: boolean;
   message: string;
@@ -484,6 +576,7 @@ export function Detail({
       </div>
       {!bulk && (
         <Operations
+          matrix={matrix}
           language={language}
           selected={floor?.id}
           reveal={(x) => {
