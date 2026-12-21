@@ -1,4 +1,7 @@
-import { writeBrigade } from "../src/modules/projects/brigades.js";
+import {
+  readBrigades,
+  writeBrigade,
+} from "../src/modules/projects/brigades.js";
 import { readPlan, writePlan } from "../src/modules/projects/plans.js";
 import { readProjects, writeProject } from "../src/modules/projects/service.js";
 import { samplePdf } from "./attachment-fixture.js";
@@ -1382,6 +1385,49 @@ export async function exerciseAccess(
     assert.deepEqual(
       await owner.$queryRaw`SELECT retained::text AS qty FROM project_assignment_balance WHERE tenant_id=${tenantId}::uuid AND id IN (${issued.id}::uuid,${moved.id}::uuid) ORDER BY retained`,
       [{ qty: "15" }, { qty: "45" }],
+    );
+    const crewHistory = (brigadeId: string, assignmentId: string) =>
+      readBrigades(auth, brg, { tenantId, brigadeId, assignmentId });
+    const sourceHistory = await crewHistory(team.id, issued.id);
+    const targetHistory = await crewHistory(secondTeam.id, moved.id);
+    assert.deepEqual(
+      sourceHistory.events.map((e) => [e.version, e.state, e.handover]),
+      [
+        [5, "IN_PROGRESS", handover.reason],
+        [4, "IN_PROGRESS", null],
+        [3, "ACKNOWLEDGED", null],
+        [2, "ACKNOWLEDGED", null],
+        [1, "ASSIGNED", null],
+      ],
+    );
+    assert.equal(sourceHistory.events[2]?.obstacle, blocker.reason);
+    assert.deepEqual(
+      targetHistory.events.map((e) => [e.version, e.state, e.handover]),
+      [[1, "ASSIGNED", handover.reason]],
+    );
+    for (const view of [sourceHistory, targetHistory]) {
+      assert.equal(view.tasks.length, 1);
+      assert.equal(view.tasks[0]?.lineId, plan100.id);
+      assert.equal(view.tasks[0]?.transferable, null);
+    }
+    assert.equal(sourceHistory.tasks[0]?.quantity, "15");
+    assert.equal(targetHistory.tasks[0]?.quantity, "45");
+    await assert.rejects(crewHistory(team.id, moved.id), { status: 404 });
+    await assert.rejects(crewHistory(secondTeam.id, issued.id), {
+      status: 404,
+    });
+    await assert.rejects(
+      writeBrigade(auth, eng, {
+        ...handover,
+        commandKey: randomUUID(),
+        expectedVersion: 5,
+        quantity: "1",
+        segment: "Another transfer",
+      }),
+      { status: 422 },
+    );
+    console.log(
+      "AT-30: both crew histories, isolated reads and expired clearance PASS",
     );
     console.log(
       "AT-30: 60 minus 10 accepted and 5 pending, 45 transferred after material clearance PASS",

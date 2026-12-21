@@ -1235,6 +1235,16 @@ export async function testAccessBrowser(browser, origin, password) {
       await entry.getByText("Назначено", { exact: true }).waitFor();
     }
     await capture("plan-executors", "ru", "light", 390);
+    if (evidence) {
+      const lineCard = main.getByRole("article").filter({
+        has: director.locator(
+          '[data-plan-executors="' + linesForZones[0].id + '"]',
+        ),
+      });
+      await lineCard.screenshot({
+        path: join(evidence, "plan-executor-card-ru-light-390.png"),
+      });
+    }
     console.log(
       "Multi-floor zones, bulk approval and assignment line identity PASS",
     );
