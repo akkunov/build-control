@@ -1,3 +1,4 @@
+import { readCatalog, writeCatalog } from "../modules/catalog/service.js";
 import { readBrigades, writeBrigade } from "../modules/projects/brigades.js";
 import { readPlan, writePlan } from "../modules/projects/plans.js";
 import { readProjects, writeProject } from "../modules/projects/service.js";
@@ -259,6 +260,8 @@ export function createAuthHttp(
         | "directory"
         | "assignment"
         | "scopes"
+        | "catalog"
+        | "catalogCommand"
         | "projects"
         | "projectCommand"
         | "plans"
@@ -297,6 +300,14 @@ export function createAuthHttp(
             res,
             200,
             await writePlan(db, id, body, correlationId),
+          );
+        if (operation === "catalog")
+          return respond(res, 200, await readCatalog(db, id, body));
+        if (operation === "catalogCommand")
+          return respond(
+            res,
+            200,
+            await writeCatalog(db, id, body, correlationId),
           );
         if (operation === "projects")
           return respond(res, 200, await readProjects(db, id, body));

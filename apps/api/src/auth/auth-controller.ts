@@ -1,4 +1,8 @@
 import {
+  catalogQuery,
+  catalogPage,
+  catalogCommand,
+  catalogReceipt,
   brigadeQuery,
   brigadePage,
   brigadeCommand,
@@ -53,6 +57,28 @@ export const AUTH_HTTP = Symbol("AUTH_HTTP");
 export class AuthController {
   constructor(@Inject(AUTH_HTTP) private readonly auth: AuthHttp) {}
 
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(catalogQuery) })
+  @ApiOkResponse({ schema: projectSchema(catalogPage) })
+  @Post("catalog/query")
+  catalog(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "catalog");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(catalogCommand) })
+  @ApiOkResponse({ schema: projectSchema(catalogReceipt) })
+  @Post("catalog/command")
+  catalogCommand(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "catalogCommand");
+  }
   @accessErrors()
   @ApiConsumes("image/png", "image/jpeg", "application/pdf")
   @ApiBody({ schema: { type: "string", format: "binary" } })

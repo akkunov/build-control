@@ -1,3 +1,4 @@
+import { exerciseCatalog } from "./catalog.integration.js";
 import {
   readBrigades,
   writeBrigade,
@@ -1756,6 +1757,8 @@ export async function exerciseAccess(
       "OPS-03: concurrent 60 + 60 / 100, capacity, lifecycle and revoked replay PASS",
     );
   }
+  if (!password)
+    await exerciseCatalog(owner, auth, director, eng, tenantId, foreign);
   if (password) await actor("ENG", "-reserve");
   await assert.rejects(auth.accessEvent.deleteMany({ where: { tenantId } }));
 }

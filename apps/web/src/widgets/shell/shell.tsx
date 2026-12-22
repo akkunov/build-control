@@ -30,7 +30,11 @@ import {
   icon_wrench,
 } from "@build-control/ui/icons";
 import type { Section } from "./navigation";
-import { DirectorNavigation, type DirectorConfig } from "./director";
+import {
+  warehouseEntry,
+  DirectorNavigation,
+  type DirectorConfig,
+} from "./director";
 import styles from "./shell.module.css";
 
 const icons = {
@@ -98,6 +102,8 @@ export function ApplicationShell({
   const summary = useRef<HTMLElement>(null);
   const primary = entries.slice(0, 3);
   const secondary = entries.slice(3);
+  if (director && !entries.some((entry) => entry.key === "warehouses"))
+    secondary.unshift(warehouseEntry(director.language));
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 48rem)");

@@ -275,26 +275,32 @@ export function Projects({
   };
   return (
     <ApplicationShell
-      director={{ language, nav }}
+      director={data ? { language, nav } : undefined}
       labels={shell}
-      workspace={{
-        search: language === "ru" ? "Поиск по меню" : "Менюдан издөө",
-        empty: language === "ru" ? "Раздел не найден" : "Бөлүм табылган жок",
-        account: nav.account,
-      }}
+      {...(data && {
+        workspace: {
+          search: language === "ru" ? "Поиск по меню" : "Менюдан издөө",
+          empty: language === "ru" ? "Раздел не найден" : "Бөлүм табылган жок",
+          account: nav.account,
+        },
+      })}
       active="projects"
       roleLabel={nav.projects}
-      preferences={nav.DIR}
-      entries={[
-        { key: "projects", label: nav.projects, href: "/projects" },
-        {
-          key: "teams",
-          label: language === "ru" ? "Бригады" : "Бригадалар",
-          href: "/brigades",
-        },
-        { key: "settings", label: nav.settings, href: "/access" },
-        { key: "profile", label: nav.account, href: "/login" },
-      ]}
+      preferences={data && nav.DIR}
+      entries={
+        data
+          ? [
+              { key: "projects", label: nav.projects, href: "/projects" },
+              {
+                key: "teams",
+                label: language === "ru" ? "Бригады" : "Бригадалар",
+                href: "/brigades",
+              },
+              { key: "settings", label: nav.settings, href: "/access" },
+              { key: "profile", label: nav.account, href: "/login" },
+            ]
+          : [{ key: "profile", label: nav.account, href: "/login" }]
+      }
     >
       <article className={s.page} data-projects="">
         {!matrix && (

@@ -1,0 +1,216 @@
+.page {
+  color: var(--bc-text-primary);
+  font:
+    14px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+  max-width: 1440px;
+  margin: auto;
+}
+.page * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.page fieldset {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.page h1,
+.page h2,
+.page p {
+  margin: 0;
+}
+.page h1 {
+  font-size: 22px;
+}
+.page h2 {
+  font-size: 17px;
+}
+.page small,
+.page dt,
+.page label {
+  color: var(--bc-text-secondary);
+  font-size: 13px;
+}
+.top,
+.actions,
+.tools,
+.rows button,
+.page dl div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.top,
+.page dl div,
+.rows button {
+  justify-content: space-between;
+}
+.page input,
+.page select,
+.page button:not([class]) {
+  color: var(--bc-text-primary);
+  font: inherit;
+  border: 1px solid var(--bc-border-default);
+  border-radius: 8px;
+  background: var(--bc-surface-card);
+  padding: 9px 12px;
+  min-height: 42px;
+}
+.page button {
+  cursor: pointer;
+}
+.page button:disabled {
+  cursor: wait;
+}
+.page button:not([class]):hover {
+  border-color: var(--bc-action-link);
+}
+.page :focus-visible {
+  outline: 2px solid var(--bc-action-link);
+  outline-offset: 2px;
+}
+.page section:focus {
+  outline: none;
+}
+.page input,
+.page select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  color: var(--bc-text-primary);
+  font-size: 14px;
+  border-color: var(--bc-text-secondary);
+}
+.page [role="alert"] {
+  background: var(--bc-feedback-warning-bg);
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+.page [role="status"] {
+  margin-top: 10px;
+  color: var(--bc-action-link);
+}
+.stats,
+.filters,
+.grid {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grid {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+}
+.stats div,
+.card {
+  padding: 16px;
+  background: var(--bc-surface-card);
+  border-radius: 12px;
+  border: 1px solid var(--bc-border-default);
+}
+.stats strong {
+  display: block;
+  font-size: 22px;
+  margin-top: 6px;
+}
+.stats div:first-child strong,
+.rows button > b,
+.tools button:not([class]) {
+  color: var(--bc-action-link);
+}
+.card {
+  scroll-margin: 90px 0 100px;
+}
+.card form {
+  display: grid;
+  gap: 14px;
+}
+.tools,
+.page dl div {
+  border-top: 1px solid var(--bc-border-default);
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.page dd {
+  margin: 0;
+  font-weight: 600;
+}
+.rows {
+  max-height: 56vh;
+  overflow: auto;
+  padding: 4px;
+  margin: 8px -4px 0;
+}
+.rows button:not([class]) {
+  text-align: left;
+  width: 100%;
+  border-color: transparent;
+  flex-wrap: nowrap;
+}
+.rows button[aria-pressed="true"] {
+  background: var(--bc-surface-selected);
+}
+.rows small {
+  display: block;
+  margin-top: 4px;
+}
+.empty {
+  padding: 36px 0;
+  text-align: center;
+}
+.empty p {
+  margin-bottom: 10px;
+}
+@media (max-width: 62rem) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .filters label:first-child {
+    grid-column: 1/-1;
+  }
+  .rows {
+    max-height: 32vh;
+  }
+}
+@media (max-width: 36rem) {
+  .stats,
+  .grid,
+  .filters {
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .stats div {
+    padding: 10px 6px;
+  }
+  .stats small {
+    font-size: 11px;
+  }
+  .card {
+    padding: 12px;
+  }
+  .page select,
+  .page input {
+    font-size: 16px;
+  }
+  .page h1 {
+    font-size: 20px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .page button:not([class]) {
+    padding: 8px;
+  }
+  .tools {
+    gap: 6px;
+  }
+}

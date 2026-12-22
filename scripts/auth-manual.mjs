@@ -1,3 +1,4 @@
+import { testCatalog } from "./catalog-browser.mjs";
 import { seedDirectorDemo } from "./director-demo.mjs";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -48,6 +49,8 @@ export async function runManualAuthQa({
           }
         : {
             AUTH_LOCAL_ENABLED: "1",
+            ATTACHMENT_MAX_BYTES: "1048576",
+            ATTACHMENT_MEDIA_TYPES: "image/png,image/jpeg",
             AUTH_LOCAL_ORIGIN: proxy.origin,
             AUTH_LOCAL_SECRET: randomBytes(32).toString("hex"),
             AUTH_LOCAL_DATABASE_URL: env.FOUNDATION_TEST_AUTH_DATABASE_URL,
@@ -115,6 +118,23 @@ export async function runManualAuthQa({
       { name: "bc-theme", value: "light", url: business },
     ]);
     const projects = await director.newPage();
+    if (smoke) {
+      await projects.goto(business + "/projects");
+      await projects.getByText(ru.access.forbidden, { exact: true }).waitFor();
+      assert.equal(await projects.locator("[data-director]").count(), 0);
+      assert.equal(
+        await projects.getByText(ru.access.DIR, { exact: true }).count(),
+        0,
+      );
+      assert.equal(await projects.locator("[data-project-card]").count(), 0);
+      await projects.goto(business + "/catalog");
+      await projects
+        .getByRole("alert")
+        .filter({ hasText: ru.access.forbidden })
+        .waitFor();
+      assert.equal(await projects.locator("[data-director]").count(), 0);
+      assert.equal(await projects.locator("main form").count(), 0);
+    }
     await projects.goto(business + "/login");
     await projects.getByLabel(ru.auth.email).fill("rbac-dir@example.invalid");
     await projects
@@ -128,6 +148,7 @@ export async function runManualAuthQa({
       .getByRole("link", { name: ru.navigation.projects, exact: true })
       .click();
     await projects.getByLabel(ru.projects.search, { exact: true }).waitFor();
+    await projects.locator('[data-director="true"]').first().waitFor();
     if (smoke) {
       for (const page of [...pages, projects])
         assert.equal(page.viewportSize(), null);
@@ -220,7 +241,7 @@ export async function runManualAuthQa({
     await ready.goto(business + "/projects");
     await ready.getByLabel(ru.projects.search, { exact: true }).waitFor();
     await ready.locator("[data-project-card]").first().waitFor();
-    if (smoke) return;
+    if (smoke) return await testCatalog(ready, business);
     await ready.bringToFront();
     console.log(
       "Локальный HTTPS-стенд открыт: три изолированные сессии. У директора открыт реестр объектов.",

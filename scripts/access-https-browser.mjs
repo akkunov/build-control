@@ -5,8 +5,66 @@ import { mkdir, readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
 import { catalog as ky } from "../packages/i18n/src/dictionaries/ky.ts";
+import { localeByLanguage } from "../packages/i18n/src/locale.ts";
 import { createRequire } from "node:module";
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+
+// Projects renders its filters only after the session, directory and list load.
+// Subscribe before navigation so fast responses are observed as well.
+async function openProjectList(page, origin, lang, theme, reload = false) {
+  const labels = (lang === "ru" ? ru : ky).projects;
+  const url = origin + "/projects";
+  const started = performance.now();
+  async function expectResponse(path, method) {
+    const response = await page.waitForResponse(
+      (r) =>
+        r.url() === origin + "/api/v1/auth/" + path &&
+        r.request().method() === method,
+    );
+    console.log(
+      "Projects",
+      path,
+      response.status(),
+      Math.round(performance.now() - started),
+      "ms",
+    );
+    assert.equal(response.status(), 200, "Projects " + path);
+    assert.equal(await response.finished(), null);
+  }
+  async function navigate() {
+    const response = reload ? await page.reload() : await page.goto(url);
+    assert.equal(response?.status(), 200, "Projects document");
+    assert.equal(page.url(), url);
+    const html = page.locator("html");
+    assert.equal(await html.getAttribute("lang"), localeByLanguage[lang]);
+    assert.equal(await html.getAttribute("data-theme"), theme);
+  }
+  await Promise.all([
+    expectResponse("session", "GET"),
+    expectResponse("access/directory", "POST"),
+    expectResponse("projects/query", "POST"),
+    navigate(),
+  ]);
+  const main = page.getByRole("main");
+  const search = main.getByLabel(labels.search, { exact: true }).and(
+    main.getByRole("searchbox", {
+      name: labels.search,
+      exact: true,
+      disabled: false,
+    }),
+  );
+  await search.waitFor({ timeout: 10000 });
+  assert.equal(await search.isEnabled(), true);
+  assert.equal(await main.getByRole("alert").count(), 0);
+  assert.equal(
+    await page.locator("nextjs-portal [data-nextjs-dialog-overlay]").count(),
+    0,
+  );
+  await main
+    .getByRole("heading", { name: labels.title, exact: true })
+    .waitFor();
+  console.log("Projects search ready", lang, theme, page.viewportSize().width);
+}
 
 export async function testAccessBrowser(browser, origin, password) {
   const sessions = [];
@@ -371,10 +429,7 @@ export async function testAccessBrowser(browser, origin, password) {
             width,
             height: width === 390 ? 900 : 960,
           });
-          await director.goto(projectUrl);
-          await main
-            .getByLabel(l.search, { exact: true })
-            .waitFor({ timeout: 10000 });
+          await openProjectList(director, origin, lang, theme);
           await director.addScriptTag({ path: axePath });
           await main.getByText(l.empty, { exact: true }).waitFor();
           await capture("DIR-02-empty", lang, theme, width);
@@ -506,10 +561,7 @@ export async function testAccessBrowser(browser, origin, password) {
             width,
             height: width === 390 ? 900 : 960,
           });
-          await director.goto(projectUrl);
-          await main
-            .getByLabel(l.search, { exact: true })
-            .waitFor({ timeout: 10000 });
+          await openProjectList(director, origin, lang, theme);
           await director.addScriptTag({ path: axePath });
           await capture("DIR-02", lang, theme, width);
           if (width === 1440) {
@@ -652,7 +704,7 @@ export async function testAccessBrowser(browser, origin, password) {
       .locator("[data-zone]")
       .filter({ hasText: "East" })
       .waitFor({ state: "attached" });
-    await director.reload();
+    await openProjectList(director, origin, "ru", "light", true);
     await director.addScriptTag({ path: axePath });
     await main
       .getByLabel(t.search, { exact: true })
@@ -864,7 +916,7 @@ export async function testAccessBrowser(browser, origin, password) {
           { name: "bc-language", value: lang, url: origin },
           { name: "bc-theme", value: theme, url: origin },
         ]);
-        await director.goto(projectUrl);
+        await openProjectList(director, origin, lang, theme);
         await director.addScriptTag({ path: axePath });
         await main.getByLabel(l.search, { exact: true }).fill("Skyline East");
         await main.locator("[data-project-card] h2 button").click();
@@ -967,7 +1019,7 @@ export async function testAccessBrowser(browser, origin, password) {
       commandKey: randomUUID(),
     });
     assert.equal(lineReply.status, 200);
-    await director.goto(projectUrl);
+    await openProjectList(director, origin, "ru", "light");
     await director.addScriptTag({ path: axePath });
     await main.getByLabel(t.search, { exact: true }).fill("HTTPS project");
     await click("Открыть шахматку");
@@ -1161,7 +1213,7 @@ export async function testAccessBrowser(browser, origin, password) {
       label: "F2",
     });
     assert.equal(secondFloor.status, 200);
-    await director.goto(projectUrl);
+    await openProjectList(director, origin, "ru", "light");
     await director.addScriptTag({ path: axePath });
     await main.getByLabel(t.search, { exact: true }).fill("HTTPS project");
     await click("HTTPS project");
@@ -1235,7 +1287,7 @@ export async function testAccessBrowser(browser, origin, password) {
         .sort((a, b) => a - b),
       [7.5, 12],
     );
-    await director.goto(projectUrl);
+    await openProjectList(director, origin, "ru", "light");
     await director.addScriptTag({ path: axePath });
     await main.getByLabel(t.search, { exact: true }).fill("HTTPS project");
     await click("HTTPS project");
@@ -1278,7 +1330,7 @@ export async function testAccessBrowser(browser, origin, password) {
           { name: "bc-language", value: lang, url: origin },
           { name: "bc-theme", value: theme, url: origin },
         ]);
-        await director.goto(projectUrl);
+        await openProjectList(director, origin, lang, theme);
         await director.addScriptTag({ path: axePath });
         await main
           .getByLabel((lang === "ru" ? ru : ky).projects.search, {
@@ -1531,7 +1583,7 @@ export async function testAccessBrowser(browser, origin, password) {
           /^\s+at /.test(line) && line.includes("access-https-browser.mjs:"),
       )
       .map((line) => line.match(/access-https-browser\.mjs:\d+:\d+/)?.[0]);
-    console.error("DIR-15 QA location", frames.join(", "));
+    console.error("DIR-15 QA location", frames.join(", "), error?.name);
     throw error;
   } finally {
     for (const context of sessions) await context.close();

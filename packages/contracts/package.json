@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./catalog": "./src/catalog.ts",
     "./access": "./src/access.ts"
   },
   "dependencies": {

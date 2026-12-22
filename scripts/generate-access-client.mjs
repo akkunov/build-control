@@ -90,6 +90,8 @@ export function attachmentClient(send:(path:string,options:RequestInit)=>Promise
   }
   assert.equal(methods.length, 3);
   for (const [route, name, input, output] of [
+    ["catalog/query", "queryCatalog", "catalogQuery", "catalogPage"],
+    ["catalog/command", "writeCatalog", "catalogCommand", "catalogReceipt"],
     ["query", "queryProjects", "projectQuery", "projectPage"],
     ["command", "writeProject", "projectCommand", "projectReceipt"],
     ["plans/query", "queryPlans", "planQuery", "planPage"],
@@ -97,7 +99,9 @@ export function attachmentClient(send:(path:string,options:RequestInit)=>Promise
     ["brigades/command", "writeBrigade", "brigadeCommand", "brigadeReceipt"],
     ["brigades/query", "queryBrigades", "brigadeQuery", "brigadePage"],
   ]) {
-    const path = "/api/v1/auth/projects/" + route;
+    const path =
+      "/api/v1/auth/" +
+      (route.startsWith("catalog/") ? route : "projects/" + route);
     const post = paths[path]?.post;
     assert.ok(post?.requestBody.content["application/json"].schema);
     assert.ok(post.responses["200"].content["application/json"].schema);

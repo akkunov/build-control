@@ -1,3 +1,4 @@
+export * from "@build-control/contracts/catalog";
 import { z } from "zod";
 export const actions = [
   "manageOrganization",

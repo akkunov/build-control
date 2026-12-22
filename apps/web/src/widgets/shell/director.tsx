@@ -45,6 +45,13 @@ const copy = {
     pending: "Бөлүм азырынча жеткиликсиз",
   },
 };
+export function warehouseEntry(language: keyof typeof copy) {
+  return {
+    key: "warehouses",
+    label: copy[language].warehouse,
+    href: "/catalog",
+  } as const;
+}
 export type DirectorConfig = {
   language: keyof typeof copy;
   nav: { DIR: string; projects: string; settings: string; account: string };
@@ -72,7 +79,7 @@ export function DirectorNavigation({
     ["work", l.work, icon_clipboard_list, null],
     ["teams", l.teams, icon_users, "/brigades"],
     ["approval", l.approval, null, null],
-    ["warehouse", l.warehouse, icon_warehouse, null],
+    ["warehouses", l.warehouse, icon_warehouse, warehouseEntry(language).href],
     ["reports", l.reports, null, null],
     ["settings", nav.settings, icon_settings, "/access"],
     ["audit", l.audit, icon_history, "/access?view=history"],

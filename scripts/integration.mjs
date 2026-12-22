@@ -178,6 +178,7 @@ async function check(path, code, status) {
 
 let stopApi;
 let stopWeb;
+let scanner;
 let proxy;
 try {
   if (process.env.FOUNDATION_PG_BIN)
@@ -186,6 +187,18 @@ try {
 
   await runPnpm(["db:migrate:deploy"], { env });
   await runPnpm(["db:migrate:deploy"], { env });
+  // The DB fixture uploads files before the browser starts.
+  if (
+    (browserQa || env.ATTACHMENT_REQUIRE_SCAN_TEST === "1") &&
+    process.platform === "win32" &&
+    !env.ATTACHMENT_CLAMD_SOCKET
+  ) {
+    const { startQaScanner } = await import("./qa-scanner.mjs");
+    scanner = await startQaScanner({
+      manual: manualQa && !process.argv.includes("--auth-manual-smoke"),
+    });
+    if (scanner) env.ATTACHMENT_CLAMD_SOCKET = scanner.socket;
+  }
   const testEnv = { ...env };
   delete testEnv.FOUNDATION_TEST_SHARED_PASSWORD_MODE;
   if (sharedPassword !== undefined)
@@ -272,6 +285,8 @@ try {
           health + "/live",
           "apps/api",
         );
+        await check("live", 200, "ok");
+        await check("ready", 200, "ok");
         await browserModule.testAdminHttpsBrowser({
           origin: proxy.origin,
           pin: proxy.pin,
@@ -330,7 +345,11 @@ try {
       try {
         await stopApi?.();
       } finally {
-        await cleanupDatabase?.();
+        try {
+          await scanner?.close();
+        } finally {
+          await cleanupDatabase?.();
+        }
       }
     }
   }
