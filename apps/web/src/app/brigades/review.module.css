@@ -40,3 +40,43 @@
 .review p {
   grid-column: 1/-1;
 }
+.record,
+.request {
+  border: 1px solid var(--bc-border-default);
+  border-radius: 10px;
+  background: var(--bc-surface-card);
+  padding: 12px 16px;
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+}
+.record header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.record[data-critical="true"] {
+  border-inline-start: 5px solid #dc4848;
+}
+.record header span,
+.record p {
+  font-size: 13px;
+  line-height: 20px;
+}
+.request summary {
+  cursor: pointer;
+  color: var(--bc-action-link);
+  font-weight: 600;
+}
+.request form,
+.record form {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.record input,
+.request input {
+  width: 100%;
+  min-width: 0;
+}

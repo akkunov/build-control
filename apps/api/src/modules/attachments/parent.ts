@@ -17,6 +17,42 @@ export const resolveAttachmentParent: ResolveParent = async (
 ) => {
   // Registration, revocation and assignment changes share the tenant lock.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${tenantId}::uuid::text,67812))`;
+  if (parent.kind === "defect") {
+    const [row] = await tx.$queryRaw<
+      { project: string; crew: string; leader: boolean; canUpload: boolean }[]
+    >`
+    SELECT w.project_id AS project,x.brigade_id AS crew,m.user_id=${_identity.actorId}::uuid AS leader,
+    (f.user_id=${_identity.actorId}::uuid AND w.review_id IS NULL AND e.actor_id<>${_identity.actorId}::uuid AND p.status='ACTIVE') AS "canUpload"
+    FROM work_review_queue w JOIN project_assignment x ON x.tenant_id=w.tenant_id AND x.project_id=w.project_id AND x.id=w.assignment_id
+    JOIN project p ON p.id=x.project_id AND p.tenant_id=x.tenant_id
+    JOIN project_assignment_event e ON e.id=w.id
+    JOIN project_brigade b ON b.tenant_id=x.tenant_id AND b.id=x.brigade_id
+    JOIN iam_membership m ON m.tenant_id=b.tenant_id AND m.id=b.leader_id
+    LEFT JOIN project_foreman pf ON pf.tenant_id=p.tenant_id AND pf.project_id=p.id
+    LEFT JOIN iam_membership f ON f.tenant_id=pf.tenant_id AND f.id=pf.membership_id
+    WHERE w.tenant_id=${tenantId}::uuid AND w.id=${parent.id}::uuid`;
+    if (row) {
+      const upload = operation === "upload";
+      if (upload && !row.canUpload) return null;
+      const crew = !upload && row.leader;
+      return {
+        action: upload ? "manageDefects" : "submitWork",
+        intent: upload || crew ? "execute" : "read",
+        facts: {
+          tenantId,
+          scopes: [
+            {
+              tenantId,
+              kind: crew ? "crew" : "project",
+              id: crew ? row.crew : row.project,
+            },
+          ],
+          conditions: new Set(),
+          explicitlyDenied: false,
+        },
+      };
+    }
+  }
   if (parent.kind === "submission") {
     const [row] = await tx.$queryRaw<
       { project: string; crew: string; leader: boolean; active: boolean }[]

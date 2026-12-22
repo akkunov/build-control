@@ -14,6 +14,7 @@ import b from "./brigades.module.css";
 import { Multi } from "./multi";
 import s from "../projects/projects.module.css";
 
+import { Journal, defectLabels, urgent } from "./defects";
 import reviewStyle from "./review.module.css";
 const reviewLabels = {
   ru: {
@@ -538,6 +539,8 @@ function Board({
   scope: Scope;
   l: typeof ru;
 }) {
+  const dl = l === ru ? defectLabels.ru : defectLabels.ky;
+  const [proofs, remember] = useState<Record<string, string>>({});
   const rl = l === ru ? reviewLabels.ru : reviewLabels.ky;
   const [queue, chooseQueue] = useState(""),
     [floor, chooseFloor] = useState(""),
@@ -636,7 +639,8 @@ function Board({
   async function transfer(
     taskId: string,
     target: File | string,
-    kind: "assignment" | "submission" = "assignment",
+    kind: "assignment" | "submission" | "defect" = "assignment",
+    proofKey?: string,
   ) {
     const signal = controller.current?.signal;
     if (!signal || busy) return;
@@ -690,6 +694,11 @@ function Board({
         if (!result.ok) throw Error();
         if (result.data.state === "quarantined") {
           notify(l.quarantine);
+          return;
+        }
+        if (proofKey) {
+          remember((old) => ({ ...old, [proofKey]: result.data.id }));
+          notify(l.saved);
           return;
         }
         set(undefined);
@@ -798,11 +807,17 @@ function Board({
       (!floor || t.floor === floor) &&
       (!zone || t.zoneName === zone) &&
       (!queue ||
-        (queue === "pending"
-          ? t.waitingCount > 0
-          : queue === "returned"
-            ? /[1-9]/.test(t.returned)
-            : /[1-9]/.test(t.accepted))) &&
+        (queue === "journal"
+          ? t.defects.length > 0
+          : queue === "danger"
+            ? urgent(t)
+            : queue === "extra"
+              ? t.extras.length > 0
+              : queue === "pending"
+                ? t.waitingCount > 0
+                : queue === "returned"
+                  ? /[1-9]/.test(t.returned)
+                  : /[1-9]/.test(t.accepted))) &&
       (!state || t.state === state) &&
       [t.segment, t.brigade, t.zone, t.project, work(t)]
         .join(" ")
@@ -1175,10 +1190,46 @@ function Board({
             </details>
           )}
           <h2>{l.tasks}</h2>
+          {data.tasks.some(urgent) && (
+            <section
+              role="alert"
+              className={reviewStyle.record}
+              data-critical="true"
+            >
+              <strong>
+                {dl.critical} · {data.tasks.filter(urgent).length}
+              </strong>
+              <p>{dl.urgent}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  chooseQueue("danger");
+                  selectCrew("");
+                  setState("");
+                  search("");
+                  chooseFloor("");
+                  chooseZone("");
+                  show(undefined);
+                }}
+              >
+                {dl.journal}
+              </button>
+            </section>
+          )}
           <div className={reviewStyle.tabs}>
             {(
               [
                 ["", rl.all, assigned.length],
+                [
+                  "journal",
+                  dl.journal,
+                  assigned.reduce((a, t) => a + t.defects.length, 0),
+                ],
+                [
+                  "extra",
+                  dl.extra,
+                  assigned.reduce((a, t) => a + t.extras.length, 0),
+                ],
                 [
                   "pending",
                   rl.waiting,
@@ -1305,7 +1356,15 @@ function Board({
                     {t.unit}
                   </p>
                 )}
-                {brigadeId && t.state === "IN_PROGRESS" && (
+                <Journal
+                  task={t}
+                  tenantId={tenantId}
+                  l={dl}
+                  role={brigadeId ? "BRG" : canReview ? "ENG" : "DIR"}
+                  save={(c) => void run(c)}
+                  photo={(parent, id) => void transfer(parent, id, "defect")}
+                />
+                {brigadeId && !urgent(t) && t.state === "IN_PROGRESS" && (
                   <Submission
                     owner={owner}
                     task={t}
@@ -1350,7 +1409,7 @@ function Board({
                     {l.reason} · {t.obstacle}
                   </p>
                 )}
-                {projectId && (
+                {projectId && !urgent(t) && (
                   <details>
                     <summary>{l.handover}</summary>
                     {t.transferable ? (
@@ -1486,7 +1545,9 @@ function Board({
                                         started: String(f.get("started")),
                                         finished: String(f.get("finished")),
                                         comment: String(f.get("comment")),
-                                        attachmentId: null,
+                                        attachmentId:
+                                          proofs[e.decision.submissionId] ??
+                                          null,
                                       });
                                     }}
                                   >
@@ -1514,6 +1575,26 @@ function Board({
                                         name="comment"
                                       />
                                     </label>
+                                    <label>
+                                      {dl.proof}
+                                      <input
+                                        type="file"
+                                        accept="image/png,image/jpeg"
+                                        onChange={(ev) => {
+                                          const file = ev.target.files?.[0];
+                                          if (file && e.decision)
+                                            void transfer(
+                                              t.id,
+                                              file,
+                                              "submission",
+                                              e.decision.submissionId,
+                                            );
+                                        }}
+                                      />
+                                    </label>
+                                    {proofs[e.decision.submissionId] && (
+                                      <small>{dl.attached}</small>
+                                    )}
                                     <button className={b.primary}>
                                       {rl.send} · {e.decision.returned} {t.unit}
                                     </button>
@@ -1539,12 +1620,28 @@ function Board({
                                   labels={rl}
                                   quantity={e.submission.quantity}
                                   unit={t.unit}
-                                  onSave={(accepted, segment, reason) =>
+                                  dl={dl}
+                                  priorCritical={t.defects.some(
+                                    (d) =>
+                                      d.id === e.submission?.correctionOf &&
+                                      !!d.action,
+                                  )}
+                                  photo={proofs[e.submission.id] ?? null}
+                                  upload={(file) =>
+                                    void transfer(
+                                      e.submission!.id,
+                                      file,
+                                      "defect",
+                                      e.submission!.id,
+                                    )
+                                  }
+                                  onSave={(accepted, segment, reason, defect) =>
                                     void run({
                                       ...key,
                                       kind: "REVIEW",
                                       commandKey: crypto.randomUUID(),
                                       submissionId: e.submission!.id,
+                                      ...(defect ? { defect } : {}),
                                       accepted,
                                       segment,
                                       reason,
@@ -1906,17 +2003,32 @@ function CrewProfile({
   );
 }
 
+type Defect = NonNullable<Extract<Command, { kind: "REVIEW" }>["defect"]>;
 function ReviewForm({
+  dl,
+  upload,
+  photo,
+  priorCritical,
   labels: l,
   quantity,
   unit,
   onSave,
 }: {
+  dl: typeof defectLabels.ru;
+  upload: (file: File) => void;
+  photo: string | null;
+  priorCritical: boolean;
   labels: typeof reviewLabels.ru;
   quantity: string;
   unit: string;
-  onSave: (accepted: string, segment: string, reason: string) => void;
+  onSave: (
+    accepted: string,
+    segment: string,
+    reason: string,
+    defect: Defect | null,
+  ) => void;
 }) {
+  const [critical, mark] = useState(priorCritical);
   const [mode, change] = useState("full");
   const [amountInput, editAmount] = useState("");
   const partial = amountInput.replace(",", ".");
@@ -1951,6 +2063,13 @@ function ReviewForm({
           amount,
           String(form.get("acceptedSegment") ?? ""),
           String(form.get("reason") ?? ""),
+          mode === "full"
+            ? null
+            : {
+                due: String(form.get("due")),
+                photo,
+                action: critical ? String(form.get("action")) : null,
+              },
         );
       }}
     >
@@ -1996,6 +2115,46 @@ function ReviewForm({
           {l.reason}
           <input name="reason" required maxLength={1000} />
         </label>
+      )}
+      {mode !== "full" && (
+        <>
+          <label>
+            {dl.due}
+            <input required name="due" type="date" />
+          </label>
+          <label>
+            {dl.photo}
+            <input
+              name="defectPhoto"
+              type="file"
+              accept="image/jpeg,image/png"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) upload(f);
+              }}
+            />
+            {photo && <small>{dl.attached}</small>}
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              name="critical"
+              checked={critical}
+              disabled={priorCritical}
+              onChange={(e) => mark(e.target.checked)}
+            />
+            {dl.critical}
+          </label>
+          {critical && (
+            <>
+              <p role="alert">{dl.urgent}</p>
+              <label>
+                {dl.action}
+                <input name="action" maxLength={500} required />
+              </label>
+            </>
+          )}
+        </>
       )}
       <button className={b.primary} disabled={!valid}>
         {mode === "full" ? l.full : mode === "partial" ? l.partial : l.reject}

@@ -1527,6 +1527,7 @@ export async function exerciseAccess(
       accepted: "24",
       segment: "North",
       reason: "Repair edge",
+      defect: { due: "2099-12-31", action: "Work suspended", photo: null },
       expectedVersion: 4,
       commandKey: randomUUID(),
     };
@@ -1563,6 +1564,16 @@ export async function exerciseAccess(
     assert.equal((await reviewSnapshot()).returned, "6");
     assert.equal((await reviewSnapshot()).available, "15");
     assert.equal((await reviewSnapshot()).pending, "0");
+    assert.equal((await reviewSnapshot()).defects[0]?.status, "OPEN");
+    await assert.rejects(
+      writeBrigade(auth, brg, {
+        ...report,
+        quantity: "1",
+        expectedVersion: 5,
+        commandKey: randomUUID(),
+      }),
+      { status: 422 },
+    );
     const repair = {
       ...report,
       quantity: "6",
@@ -1579,8 +1590,11 @@ export async function exerciseAccess(
       { status: 422 },
     );
     const fixed = await writeBrigade(auth, brg, repair);
+    assert.equal((await reviewSnapshot()).defects[0]?.status, "CHECK");
     const finalDecision = {
-      ...review,
+      ...reportBase,
+      kind: "REVIEW",
+      segment: "North",
       submissionId: fixed.id,
       accepted: "6",
       expectedVersion: 6,
@@ -1603,6 +1617,7 @@ export async function exerciseAccess(
       )?.accepted,
       "40",
     );
+    assert.equal((await reviewSnapshot()).defects[0]?.status, "CLOSED");
     const fresh = await writeBrigade(auth, brg, {
       ...report,
       quantity: "15",
@@ -1618,6 +1633,22 @@ export async function exerciseAccess(
       expectedVersion: 8,
       commandKey: randomUUID(),
     };
+    await assert.rejects(
+      writeBrigade(auth, eng, {
+        ...rejectAll,
+        defect: undefined,
+        commandKey: randomUUID(),
+      }),
+      { status: 422 },
+    );
+    await assert.rejects(
+      writeBrigade(auth, eng, {
+        ...rejectAll,
+        defect: { ...review.defect, photo: randomUUID() },
+        commandKey: randomUUID(),
+      }),
+      { status: 422 },
+    );
     await writeBrigade(auth, eng, rejectAll);
     assert.equal((await reviewSnapshot()).accepted, "30");
     assert.equal((await reviewSnapshot()).returned, "15");
@@ -1637,6 +1668,71 @@ export async function exerciseAccess(
         expectedVersion: 9,
       }),
       { status: 422 },
+    );
+    const extraCmd = {
+      ...reportBase,
+      kind: "REQUEST_EXTRA",
+      as: "BRG",
+      quantity: "5",
+      reason: "New section",
+      expectedVersion: 9,
+      commandKey: randomUUID(),
+    };
+    const currentPlan = async () =>
+      (await readPlan(auth, director, scope)).lines.find(
+        (x) => x.id === plan100.id,
+      )!;
+    const beforeExtra = await currentPlan();
+    const extraReceipt = await writeBrigade(auth, brg, extraCmd);
+    assert.equal((await currentPlan()).quantity, beforeExtra.quantity);
+    const extraDecision = {
+      ...reportBase,
+      kind: "DECIDE_EXTRA",
+      requestId: extraReceipt.id,
+      approve: true,
+      reason: "Approved change",
+      expectedVersion: 10,
+      commandKey: randomUUID(),
+    };
+    await assert.rejects(writeBrigade(auth, eng, extraDecision), {
+      status: 403,
+    });
+    await assert.rejects(writeBrigade(auth, brg, extraDecision), {
+      status: 403,
+    });
+    const extraResults = await Promise.allSettled(
+      [extraDecision, { ...extraDecision, commandKey: randomUUID() }].map((x) =>
+        writeBrigade(auth, director, x),
+      ),
+    );
+    assert.equal(
+      extraResults.filter((x) => x.status === "fulfilled").length,
+      1,
+    );
+    const updatedPlan = await currentPlan();
+    assert.equal(updatedPlan.version, beforeExtra.version + 1);
+    assert.equal(
+      BigInt(updatedPlan.quantity),
+      BigInt(beforeExtra.quantity) + BigInt(5),
+    );
+    assert.equal(updatedPlan.accepted, "40");
+    assert.equal((await reviewSnapshot()).quantity, "45");
+    const more = await writeBrigade(auth, eng, {
+      ...extraCmd,
+      as: "ENG",
+      expectedVersion: 11,
+      commandKey: randomUUID(),
+    });
+    await writeBrigade(auth, director, {
+      ...extraDecision,
+      requestId: more.id,
+      approve: false,
+      expectedVersion: 12,
+      commandKey: randomUUID(),
+    });
+    assert.equal((await currentPlan()).version, updatedPlan.version);
+    console.log(
+      "OPS-02/06: critical hold, verified closure and independent plan revision PASS",
     );
     console.log(
       "OPS-05: race, replay, unique segment and linked correction PASS",

@@ -291,6 +291,7 @@ export async function seedDirectorDemo(
           await step("REVIEW", {
             submissionId: correctionOf,
             accepted: "80",
+            defect: { due: day(4), action: null, photo: null },
             segment: "Основной участок",
             reason: "Устранить замечания у входа",
           });
@@ -327,12 +328,26 @@ export async function seedDirectorDemo(
               submissionId: task.id,
               expectedVersion: task.version,
               accepted: "8",
+              defect: {
+                due: day(2 + i),
+                action:
+                  i === 0
+                    ? "Работы приостановлены, ответственный уведомлён"
+                    : null,
+                photo: null,
+              },
               segment: "Первая часть",
               reason: "Исправить замечания по второй части",
             },
             engineer,
           );
         }
+        if (j === 4)
+          await step("REQUEST_EXTRA", {
+            as: "BRG",
+            quantity: "3",
+            reason: "Уточнение объёма после обмера",
+          });
         if (j === 5)
           await step("SUBMIT", {
             quantity: "5",
@@ -354,6 +369,9 @@ export async function seedDirectorDemo(
       }
       const board = await post("projects/brigades/query", scope);
       assert.equal(board.tasks.length, 10);
+      assert.ok(board.tasks.some((t) => t.extras.length === 1));
+      assert.ok(board.tasks.some((t) => t.defects[0]?.status === "CLOSED"));
+      assert.ok(board.tasks.some((t) => t.defects[0]?.status === "OPEN"));
       assert.ok(
         board.tasks.some(
           (t) =>
@@ -383,6 +401,6 @@ export async function seedDirectorDemo(
   assert.equal((await post("projects/query", {})).projects.length, 10);
   assert.equal((await post("projects/brigades/query", {})).crews.length, 10);
   console.log(
-    "Director demo PASS: 10 projects, 10 crews, 10 work types, 100 zones, 100 assignments, 40 submissions, 30 decisions",
+    "Director demo PASS: 10 projects, 10 crews, 10 work types, 100 zones, 100 assignments, 40 submissions, 30 decisions, 20 defects, 10 extra requests",
   );
 }
