@@ -31,6 +31,7 @@ const reviewLabels = {
     full: "Принять полностью",
     partial: "Принять часть",
     reject: "Вернуть на исправление",
+    range: "Укажите объём больше нуля и меньше",
     amount: "Объём к приёмке",
     send: "Сдать исправление",
     comment: "Что исправлено",
@@ -56,6 +57,7 @@ const reviewLabels = {
     full: "Толук кабыл алуу",
     partial: "Жарым-жартылай кабыл алуу",
     reject: "Оңдоого кайтаруу",
+    range: "Нөлдөн чоң жана бул көлөмдөн аз болушу керек",
     amount: "Кабыл алынуучу көлөм",
     send: "Оңдоону тапшыруу",
     comment: "Эмне оңдолду",
@@ -1973,7 +1975,7 @@ function ReviewForm({
             aria-invalid={!!amountInput && !valid}
           />
           <small>
-            0 &lt; {l.amount} &lt; {quantity} {unit}
+            {l.range} {quantity} {unit}
           </small>
           <small>{l.note}</small>
         </label>

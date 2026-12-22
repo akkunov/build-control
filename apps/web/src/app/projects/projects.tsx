@@ -1,4 +1,5 @@
 "use client";
+import { progressLabels } from "./progress-view";
 import { useEffect, useState, useRef } from "react";
 import { Button, Icon } from "@build-control/ui";
 import { icon_building_2 } from "@build-control/ui/icons";
@@ -739,7 +740,7 @@ function CardProgress({
             aria-label={project.name + " · " + approved}
           />
           <small>
-            {ru ? "Принято" : "Кабыл алынды"} · {result.accepted} /{" "}
+            {progressLabels[ru ? "ru" : "ky"].accepted} · {result.accepted} /{" "}
             {result.quantity} {current?.unit}
           </small>
         </>

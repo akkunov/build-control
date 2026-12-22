@@ -314,7 +314,7 @@ export async function seedDirectorDemo(
             quantity: "10",
             started: day(-2),
             finished: day(-1),
-            comment: "Стены и откосы",
+            comment: "Выполнен первый этап",
             attachmentId: null,
           });
           await post(
@@ -327,8 +327,8 @@ export async function seedDirectorDemo(
               submissionId: task.id,
               expectedVersion: task.version,
               accepted: "8",
-              segment: "Стены",
-              reason: "Выровнять откосы",
+              segment: "Первая часть",
+              reason: "Исправить замечания по второй части",
             },
             engineer,
           );
@@ -383,6 +383,6 @@ export async function seedDirectorDemo(
   assert.equal((await post("projects/query", {})).projects.length, 10);
   assert.equal((await post("projects/brigades/query", {})).crews.length, 10);
   console.log(
-    "Director demo PASS: 10 projects, 10 crews, 10 work types, 100 zones, 100 assignments, 10 submissions",
+    "Director demo PASS: 10 projects, 10 crews, 10 work types, 100 zones, 100 assignments, 40 submissions, 30 decisions",
   );
 }
