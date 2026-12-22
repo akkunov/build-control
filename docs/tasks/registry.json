@@ -239,8 +239,8 @@
       "ops": ["OPS-05"],
       "acceptance": ["AT-04", "AT-05", "AT-06"],
       "deliverable": "ENG partial acceptance, segment uniqueness, DIR read-only progress",
-      "gate": "DB concurrent acceptance, no duplicated segments, no finance event; AT-06 end-to-end later",
-      "status": "IN_PROGRESS"
+      "gate": "DB concurrent acceptance, no duplicated segments, no finance event; AT-06 end-to-end later. 4538c4d CI 18 of 18, PR #26, manual review pending",
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-07.3",
