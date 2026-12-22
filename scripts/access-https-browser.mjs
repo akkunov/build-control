@@ -1310,15 +1310,6 @@ export async function testAccessBrowser(browser, origin, password) {
     console.log(
       "AT-41 HTTPS: assignment, start and obstacle leave progress at zero PASS",
     );
-    crewPage.on("response", (response) => {
-      const path = new URL(response.url()).pathname;
-      if (path.includes("/auth/"))
-        console.log(
-          "AT-45 HTTP",
-          path.includes("attachments") ? "attachment" : path.split("/").at(-1),
-          response.status(),
-        );
-    });
     const reportUi = crewPage.locator('[data-submission="' + taskId + '"]');
     await reportUi.locator("summary").click();
     await leader.setOffline(true);
@@ -1408,14 +1399,13 @@ export async function testAccessBrowser(browser, origin, password) {
       .click();
     await crewPage
       .getByText("Отправлено на проверку", { exact: true })
-      .waitFor()
-      .catch(async (err) => {
-        const states = await reportUi
-          .locator("[role=status]")
-          .allTextContents();
-        console.log("AT-45 UI", states.map((x) => x.slice(0, 64)).join(" "));
-        throw err;
-      });
+      .waitFor();
+    assert.equal(
+      await crewPage.evaluate(() =>
+        Object.keys(sessionStorage).some((k) => k.startsWith("bc:submission:")),
+      ),
+      false,
+    );
     const reportPage = await projectRequest(engineer, boardRoute, {
       ...key,
       assignmentId: taskId,
