@@ -579,7 +579,28 @@ const submissionTerms = {
 export const brigadeCommand = z.discriminatedUnion("kind", [
   z.strictObject({
     ...actionKey,
+    kind: z.literal("REQUEST_EXTRA"),
+    as: z.enum(["ENG", "BRG"]),
+    quantity: terms.quantity,
+    reason: z.string().trim().min(1).max(500),
+  }),
+  z.strictObject({
+    ...actionKey,
+    kind: z.literal("DECIDE_EXTRA"),
+    requestId: z.uuid(),
+    approve: z.boolean(),
+    reason: z.string().trim().min(1).max(500),
+  }),
+  z.strictObject({
+    ...actionKey,
     kind: z.literal("REVIEW"),
+    defect: z
+      .strictObject({
+        due: z.iso.date().refine((x) => !x.startsWith("0000")),
+        action: z.string().trim().min(1).max(500).nullable(),
+        photo: z.uuid().nullable(),
+      })
+      .optional(),
     submissionId: z.uuid(),
     accepted: terms.quantity,
     segment: z.string().trim().normalize().max(180),
@@ -687,6 +708,31 @@ export const brigadePage = z.strictObject({
       pending: z.string(),
       accepted: z.string(),
       returned: z.string(),
+      defects: z.array(
+        z.strictObject({
+          id: z.uuid(),
+          reason: z.string(),
+          due: z.string().nullable(),
+          action: z.string().nullable(),
+          photo: z.uuid().nullable(),
+          quantity: z.string(),
+          overdue: z.boolean(),
+          status: z.enum(["OPEN", "CHECK", "CLOSED", "REPLACED"]),
+        }),
+      ),
+      extras: z.array(
+        z.strictObject({
+          id: z.uuid(),
+          quantity: z.string(),
+          reason: z.string(),
+          requester: z.string(),
+          note: z.string().nullable(),
+          revision: z.number().int().nullable(),
+          stale: z.boolean(),
+          plan: z.string(),
+          next: z.string(),
+        }),
+      ),
       waitingCount: z.number().int(),
       floor: z.string(),
       zoneName: z.string(),

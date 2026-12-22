@@ -128,6 +128,8 @@ export async function downloadAttachment(
     >`
       SELECT content,media_type FROM clean_attachment_content WHERE tenant_id=${tenantId}::uuid
       AND id=${id}::uuid AND parent_kind=${parent.kind} AND parent_id=${parent.id}::uuid
+      AND (parent_kind<>'defect' OR NOT EXISTS (SELECT 1 FROM work_submission w WHERE w.tenant_id=${tenantId}::uuid AND w.id=${parent.id}::uuid)
+        OR EXISTS(SELECT 1 FROM work_review r WHERE r.tenant_id=${tenantId}::uuid AND r.submission_id=${parent.id}::uuid AND r.photo_id=${id}::uuid))
       AND (parent_kind<>'submission' OR NOT EXISTS (SELECT 1 FROM project_assignment x WHERE x.tenant_id=${tenantId}::uuid AND x.id=${parent.id}::uuid)
       OR EXISTS(SELECT 1 FROM work_submission w WHERE w.tenant_id=${tenantId}::uuid AND w.assignment_id=${parent.id}::uuid AND w.attachment_id=${id}::uuid))
       `;

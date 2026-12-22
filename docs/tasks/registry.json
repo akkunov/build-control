@@ -239,7 +239,7 @@
       "ops": ["OPS-05"],
       "acceptance": ["AT-04", "AT-05", "AT-06"],
       "deliverable": "ENG partial acceptance, segment uniqueness, DIR read-only progress",
-      "gate": "DB concurrent acceptance, no duplicated segments, no finance event; AT-06 end-to-end later. 4538c4d CI 18 of 18, PR #26, manual review pending",
+      "gate": "DB concurrent acceptance, no duplicated segments, no finance event; AT-06 end-to-end later. 8be1116 CI 18 of 18, PR #26, manual review pending",
       "status": "IN_REVIEW"
     },
     {
@@ -249,8 +249,8 @@
       "ops": ["OPS-02", "OPS-06"],
       "acceptance": ["AT-04", "AT-05"],
       "deliverable": "Defect evidence, rework, resubmit, verified/closed, plan revision",
-      "gate": "80+20=100 not 120, extra approved separately, critical safety escalation",
-      "status": "TODO"
+      "gate": "80+20=100 not 120, extra approved separately, critical safety escalation. fb012e2 CI 18 of 18, PR #27, local owner review pending",
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-08.1",

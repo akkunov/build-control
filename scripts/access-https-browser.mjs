@@ -1444,6 +1444,58 @@ export async function testAccessBrowser(browser, origin, password) {
     });
     assert.equal(reviewed.body.tasks[0].accepted, "3.5");
     assert.equal(reviewed.body.events[0].decision.segment, "North wall");
+    const defectSubmission = await projectRequest(leader, crewRoute, {
+      ...key,
+      assignmentId: taskId,
+      brigadeId,
+      kind: "SUBMIT",
+      expectedVersion: reviewed.body.tasks[0].version,
+      quantity: "2",
+      started: "2026-01-01",
+      finished: "2026-01-01",
+      attachmentId: null,
+      comment: "Defect proof",
+      commandKey: randomUUID(),
+    });
+    assert.equal(defectSubmission.status, 200);
+    await engBoard.goto(origin + "/brigades");
+    await engBoard
+      .getByLabel("Область работы")
+      .selectOption({ label: "HTTPS project" });
+    await taskRow.getByRole("button", { name: "История задания" }).click();
+    const pendingRow = taskRow.locator(
+      '[data-report="' + defectSubmission.body.id + '"]',
+    );
+    await pendingRow.locator("select").selectOption("reject");
+    await pendingRow.locator("[name=reason]").fill("Repair surface");
+    await pendingRow.locator("[name=due]").fill("2099-12-31");
+    const evidenceResponse = engBoard.waitForResponse(
+      (r) => r.url().includes("/defect/") && r.request().method() === "POST",
+    );
+    await pendingRow.locator("[name=defectPhoto]").setInputFiles({
+      name: "defect.png",
+      mimeType: "image/png",
+      buffer: drawing,
+    });
+    assert.equal((await evidenceResponse).status(), 200);
+    await pendingRow.getByText("Фото загружено").waitFor();
+    await pendingRow
+      .getByRole("button", { name: "Вернуть на исправление", exact: true })
+      .click();
+    await taskRow.locator("[data-defect=OPEN]").waitFor();
+    await crewPage.goto(origin + "/brigades");
+    await crewPage
+      .getByLabel("Область работы")
+      .selectOption({ label: "QA Team" });
+    const [defectFile] = await Promise.all([
+      crewPage.waitForEvent("download"),
+      crewPage
+        .locator("[data-defect=OPEN]")
+        .getByRole("button", { name: "Фото замечания" })
+        .click(),
+    ]);
+    assert.ok(drawing.equals(await readFile(await defectFile.path())));
+    console.log("OPS-06: engineer evidence and crew download PASS");
     const revokeCrew = await projectRequest(dir, "access/assignment", {
       ...permission,
       active: false,
