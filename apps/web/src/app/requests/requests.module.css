@@ -1,0 +1,11 @@
+.info {
+  display: grid;
+  gap: 8px;
+  border-block: 1px solid var(--bc-border-default);
+  padding-block: 12px;
+  margin-block: 14px;
+}
+.info ~ div,
+.info ~ a {
+  margin-top: 16px;
+}

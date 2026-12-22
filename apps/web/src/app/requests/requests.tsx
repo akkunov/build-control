@@ -1,0 +1,392 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+import { Button } from "@build-control/ui";
+import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
+import type { DirectorConfig } from "../../widgets/shell/director";
+import { access, readSession } from "../login/auth-request";
+import s from "../catalog/catalog.module.css";
+import styles from "./requests.module.css";
+const ru = {
+  title: "Согласования",
+  queue: "Исключения",
+  history: "Решения",
+  empty: "Нет заявок на рассмотрении",
+  none: "Решений пока нет",
+  org: "Организация",
+  detail: "Заявка",
+  limit: "Сверх лимита",
+  review: "Проверить потребность",
+  question: "Подтвердить заявку?",
+  material: "Дополнительная потребность",
+  planned: "По расчёту",
+  covered: "Уже учтено по заданию",
+  remaining: "Доступно по потребности",
+  quantity: "Запрошено",
+  extra: "Дополнительно",
+  outstanding: "Открытое обязательство",
+  reserved: "Зарезервировано",
+  transit: "В пути",
+  received: "Получено",
+  note: "Согласование разрешает обеспечение заявки. Склад резервирует и выдаёт материал отдельно.",
+  reason: "Основание решения",
+  confirm: "Подтвердить",
+  reject: "Отклонить запрос",
+  revise: "Вернуть на доработку",
+  independent: "Требуется независимый проверяющий",
+  SUBMITTED: "Подана",
+  REVIEW: "На рассмотрении",
+  APPROVED: "Согласована",
+  REJECTED: "Отклонена",
+  NEEDS_REVISION: "На доработке",
+  CANCELED_REMAINDER: "Остаток отменён",
+  busy: "Загрузка…",
+  error: "Не удалось получить ответ. Повторите запрос.",
+  denied: "Проверьте вход и права доступа",
+  stale: "Данные изменились. Проверьте потребность заново.",
+  retry: "Повторить",
+  refresh: "Обновить",
+  saved: "Решение сохранено",
+  warehouse: "Склады",
+  deadline: "Срок",
+  priority: "Приоритет",
+  recipient: "Получатель",
+  invalid: "Укажите основание решения",
+  pending: "Без резерва",
+  full: "Получено полностью",
+  partial: "Обеспечено частично",
+};
+const ky: Record<keyof typeof ru, string> = {
+  title: "Макулдашуулар",
+  queue: "Өзгөчө учурлар",
+  history: "Чечимдер",
+  empty: "Каралуучу өтүнмөлөр жок",
+  none: "Чечимдер азырынча жок",
+  org: "Уюм",
+  detail: "Өтүнмө",
+  limit: "Чектен ашты",
+  review: "Керектөөнү текшерүү",
+  question: "Өтүнмө ырасталсынбы?",
+  material: "Кошумча керектөө",
+  planned: "Эсеп боюнча",
+  covered: "Тапшырма боюнча эске алынган",
+  remaining: "Керектөө боюнча жеткиликтүү",
+  quantity: "Суралган",
+  extra: "Кошумча",
+  outstanding: "Ачык милдеттенме",
+  reserved: "Резервде",
+  transit: "Жолдо",
+  received: "Алынды",
+  note: "Макулдашуу өтүнмөнү камсыздоого уруксат берет. Кампа материалды өзүнчө резервге алат жана берет.",
+  reason: "Чечимдин негиздемеси",
+  confirm: "Ырастоо",
+  reject: "Өтүнмөнү четке кагуу",
+  revise: "Толуктоого кайтаруу",
+  independent: "Көз карандысыз текшерүүчү керек",
+  SUBMITTED: "Берилди",
+  REVIEW: "Каралууда",
+  APPROVED: "Макулдашылды",
+  REJECTED: "Четке кагылды",
+  NEEDS_REVISION: "Толуктоодо",
+  CANCELED_REMAINDER: "Калдык жокко чыгарылды",
+  busy: "Жүктөлүүдө…",
+  error: "Жооп алынган жок. Кайра аракет кылыңыз.",
+  denied: "Кирүү укугун текшериңиз",
+  stale: "Маалымат өзгөрдү. Керектөөнү кайра текшериңиз.",
+  retry: "Кайталоо",
+  refresh: "Жаңылоо",
+  saved: "Чечим сакталды",
+  warehouse: "Кампалар",
+  deadline: "Мөөнөт",
+  priority: "Артыкчылык",
+  recipient: "Алуучу",
+  invalid: "Чечимдин негиздемесин көрсөтүңүз",
+  pending: "Резерв жок",
+  full: "Толук алынды",
+  partial: "Жарым-жартылай камсыздалды",
+};
+type Row = Extract<
+  Awaited<ReturnType<typeof access.queryRequests>>,
+  { ok: true }
+>["data"]["requests"][number];
+type Command = Parameters<typeof access.writeRequests>[0];
+const positive = (s: string) => /[1-9]/.test(s);
+export function Requests({
+  language,
+  nav,
+  shell,
+}: DirectorConfig & {
+  nav: DirectorConfig["nav"] & { forbidden: string };
+  shell: ShellLabels;
+}) {
+  const l = language === "ky" ? ky : ru;
+  const [rows, setRows] = useState<Row[]>([]),
+    [selected, select] = useState(""),
+    [orgs, organizations] = useState<string[]>([]),
+    [tenant, setTenant] = useState(""),
+    [history, archive] = useState(false),
+    [busy, wait] = useState(true),
+    [message, show] = useState<keyof typeof ru>(),
+    [retry, remember] = useState<Command>(),
+    [reason, explain] = useState("");
+  const ref = useRef<AbortController | null>(null);
+  async function load(requested = "", command?: Command) {
+    ref.current?.abort();
+    const controller = new AbortController();
+    ref.current = controller;
+    const { signal } = controller;
+    wait(true);
+    show(undefined);
+    let pending = command;
+    try {
+      const session = await readSession(signal);
+      if (signal.aborted) return;
+      const allowed =
+        session.kind === "authenticated" ? (session.directorTenants ?? []) : [];
+      const tenantId = requested || allowed[0];
+      if (!tenantId || !allowed.includes(tenantId)) {
+        setRows([]);
+        organizations([]);
+        show("denied");
+        return;
+      }
+      organizations(allowed);
+      setTenant(tenantId);
+      let result: keyof typeof ru | undefined;
+      if (command) {
+        const written = await access.writeRequests(command, signal);
+        if (signal.aborted) return;
+        if (!written.ok && written.status >= 500) throw Error();
+        pending = undefined;
+        remember(undefined);
+        result = written.ok
+          ? "saved"
+          : written.status === 409
+            ? "stale"
+            : "denied";
+        if (written.ok) {
+          archive(true);
+          select(written.data.id);
+          explain("");
+        }
+      }
+      const data = await access.queryRequests({ tenantId }, signal);
+      if (signal.aborted) return;
+      if (!data.ok) {
+        if (data.status >= 500) throw Error();
+        setRows([]);
+        show("denied");
+        return;
+      }
+      setRows(data.data.requests);
+      show(result);
+    } catch {
+      if (!signal.aborted) {
+        setRows([]);
+        remember(pending);
+        show("error");
+      }
+    } finally {
+      if (!signal.aborted) wait(false);
+    }
+  }
+  useEffect(() => {
+    void load();
+    return () => ref.current?.abort();
+  }, []);
+  const list = rows.filter((r) => (r.state === "REVIEW") !== history),
+    row = list.find((r) => r.id === selected) ?? list[0];
+  function decide(kind: "CONFIRM" | "RETURN" | "REJECT") {
+    if (!row || busy) return;
+    if (!reason.trim()) {
+      show("invalid");
+      return;
+    }
+    void load(tenant, {
+      tenantId: tenant,
+      commandKey: crypto.randomUUID(),
+      kind,
+      id: row.id,
+      expectedVersion: row.version,
+      reason: reason.trim(),
+    });
+  }
+  return (
+    <ApplicationShell
+      labels={shell}
+      director={orgs.length ? { language, nav } : undefined}
+      active="exceptions"
+      roleLabel={l.title}
+      preferences={nav.DIR}
+      entries={[
+        { key: "projects", label: nav.projects, href: "/projects" },
+        { key: "exceptions", label: l.title, href: "/requests" },
+        { key: "profile", label: nav.account, href: "/login" },
+      ]}
+    >
+      <article className={s.page}>
+        <div className={s.top}>
+          <h1>{l.title}</h1>
+          <button disabled={busy} onClick={() => void load(tenant, retry)}>
+            {message === "error" ? l.retry : l.refresh}
+          </button>
+        </div>
+        <div role="status">{busy ? l.busy : message ? l[message] : ""}</div>
+        {orgs.length > 1 && (
+          <label>
+            {l.org}
+            <select
+              disabled={busy}
+              value={tenant}
+              onChange={(e) => {
+                setRows([]);
+                remember(undefined);
+                explain("");
+                void load(e.target.value);
+              }}
+            >
+              {orgs.map((o) => (
+                <option key={o}>{o}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <fieldset disabled={busy}>
+          <div className={s.actions}>
+            {[false, true].map((h) => (
+              <button
+                key={String(h)}
+                aria-pressed={h === history}
+                onClick={() => {
+                  archive(h);
+                  select("");
+                  explain("");
+                  show(undefined);
+                }}
+              >
+                {h ? l.history : l.queue} (
+                {rows.filter((r) => (r.state === "REVIEW") !== h).length})
+              </button>
+            ))}
+          </div>
+          {!row ? (
+            !busy &&
+            !message && <p className={s.card}>{history ? l.none : l.empty}</p>
+          ) : (
+            <>
+              <label>
+                {l.detail}
+                <select
+                  value={row.id}
+                  onChange={(e) => {
+                    select(e.target.value);
+                    explain("");
+                    show(undefined);
+                  }}
+                >
+                  {list.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.project} · {r.recipient} · {r.id.slice(0, 8)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className={s.grid}>
+                <section className={s.card}>
+                  <h2>
+                    {history
+                      ? l[row.state]
+                      : row.lines.some((x) => positive(x.extra))
+                        ? l.limit
+                        : l.review}
+                  </h2>
+                  <small>
+                    {row.project} · {row.recipient}
+                  </small>
+                  {row.lines.map((x, i) => (
+                    <div key={i}>
+                      <h3>{x.name}</h3>
+                      <dl>
+                        {(
+                          [
+                            "planned",
+                            "covered",
+                            "remaining",
+                            "quantity",
+                            "extra",
+                            "outstanding",
+                            "reserved",
+                            "transit",
+                            "received",
+                          ] as const
+                        ).map((k) => (
+                          <div key={k}>
+                            <dt>{l[k]}</dt>
+                            <dd>
+                              {x[k].replace(".", ",")} {x.unit}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                      {row.state === "APPROVED" && (
+                        <strong>
+                          {!positive(x.outstanding) && !positive(x.transit)
+                            ? l.full
+                            : [x.transit, x.reserved, x.received].some(positive)
+                              ? l.partial
+                              : l.pending}
+                        </strong>
+                      )}
+                    </div>
+                  ))}
+                </section>
+                <section className={s.card}>
+                  <h2>{history ? l.detail : l.question}</h2>
+                  <small>
+                    {row.author} · {row.warehouse}
+                  </small>
+                  <div className={styles.info}>
+                    <p>{row.reason}</p>
+                    <p>{row.decision}</p>
+                    <small>
+                      {l.deadline} · {row.due.split("-").reverse().join(".")} ·{" "}
+                      {l.priority} · {row.priority}
+                    </small>
+                  </div>
+                  <p>{l.note}</p>
+                  {!history &&
+                    (row.canDecide ? (
+                      <div className={s.stack}>
+                        <label>
+                          {l.reason}
+                          <input
+                            required
+                            maxLength={500}
+                            value={reason}
+                            onChange={(e) => explain(e.target.value)}
+                          />
+                        </label>
+                        <Button onClick={() => decide("CONFIRM")}>
+                          {l.confirm}
+                        </Button>
+                        <button onClick={() => decide("REJECT")}>
+                          {l.reject}
+                        </button>
+                        <button onClick={() => decide("RETURN")}>
+                          {l.revise}
+                        </button>
+                      </div>
+                    ) : (
+                      <p>{l.independent}</p>
+                    ))}
+                  <a className={s.reference} href="/storage">
+                    {l.warehouse}
+                  </a>
+                </section>
+              </div>
+            </>
+          )}
+        </fieldset>
+      </article>
+    </ApplicationShell>
+  );
+}

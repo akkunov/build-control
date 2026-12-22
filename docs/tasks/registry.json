@@ -290,7 +290,7 @@
       "acceptance": ["AT-07", "AT-08"],
       "deliverable": "Base/object/work revision; manual need with reason",
       "gate": "Precedence/historical version, no movement from estimate. Evidence: docs/reviews/DEV-09.1.md",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-09.2",
@@ -299,8 +299,8 @@
       "ops": ["OPS-10"],
       "acceptance": ["AT-09", "AT-10", "AT-11"],
       "deliverable": "Requests, approval vs fulfillment, outstanding commitments",
-      "gate": "Concurrent cumulative limit incl open claims, no routine DIR request",
-      "status": "TODO"
+      "gate": "Concurrent cumulative limit incl open claims, no routine DIR request. Evidence: docs/reviews/DEV-09.2.md",
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-09.3",

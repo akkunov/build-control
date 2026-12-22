@@ -104,6 +104,15 @@ export function ApplicationShell({
   const secondary = entries.slice(3);
   if (director && !entries.some((entry) => entry.key === "warehouses"))
     secondary.unshift(warehouseEntry(director.language));
+  if (
+    director &&
+    ![...primary, ...secondary].some((x) => x.key === "exceptions")
+  )
+    secondary.push({
+      key: "exceptions",
+      href: "/requests",
+      label: director.language === "ru" ? "Согласования" : "Макулдашуулар",
+    });
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 48rem)");

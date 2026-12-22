@@ -253,6 +253,7 @@ async function evaluate(
   facts: Omit<AccessFacts, "policyAllows">,
   demand?: Demand,
   replayId?: string,
+  requireDelegation = false,
 ) {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${facts.tenantId}::uuid::text,67812))`;
   await lockActors(tx, [id.actorId]);
@@ -300,6 +301,7 @@ async function evaluate(
           (a) => a.kind === s.kind && a.resourceId === s.id && allowed.get(a),
         ),
       );
+    if (requireDelegation && (role !== "ENG" || !policyAllows)) continue;
     if (
       permits(
         {
@@ -356,6 +358,26 @@ export async function authorize(
   demand?: Demand,
 ) {
   return (await evaluate(tx, id, action, intent, facts, demand)).versions;
+}
+// Ordinary supply decisions require a live quantitative grant even for an ENG.
+export async function commitDemand(
+  tx: Tx,
+  id: Identity,
+  facts: Facts,
+  demand: Demand,
+  operationId: string,
+) {
+  const { versions } = await evaluate(
+    tx,
+    id,
+    "approveDemand",
+    "execute",
+    facts,
+    demand,
+    operationId,
+    true,
+  );
+  await reserveAuthority(tx, id, facts, demand, operationId, versions);
 }
 export async function reserveAuthority(
   tx: Tx,

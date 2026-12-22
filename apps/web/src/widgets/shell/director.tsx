@@ -78,7 +78,7 @@ export function DirectorNavigation({
     ["projects", nav.projects, icon_building_2, "/projects"],
     ["work", l.work, icon_clipboard_list, null],
     ["teams", l.teams, icon_users, "/brigades"],
-    ["approval", l.approval, null, null],
+    ["exceptions", l.approval, null, "/requests"],
     ["warehouses", l.warehouse, icon_warehouse, warehouseEntry(language).href],
     ["reports", l.reports, null, null],
     ["settings", nav.settings, icon_settings, "/access"],
@@ -126,7 +126,7 @@ export function DirectorNavigation({
                     strokeLinejoin="round"
                     aria-hidden="true"
                   >
-                    {key === "approval" ? (
+                    {key === "exceptions" ? (
                       <>
                         <circle cx="12" cy="12" r="10" />
                         <path d="m9 12 2 2 4-4" />

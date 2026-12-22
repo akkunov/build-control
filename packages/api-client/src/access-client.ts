@@ -62,6 +62,42 @@ export function accessClient(
         };
       return { ok: true as const, data: schemas.revision.parse(value) };
     },
+    async queryRequests(
+      body: z.input<typeof schemas.requestsQuery>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/requests/query",
+        signal,
+        schemas.requestsQuery.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.requestsPage.parse(value) };
+    },
+    async writeRequests(
+      body: z.input<typeof schemas.requestsCommand>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/requests/command",
+        signal,
+        schemas.requestsCommand.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.requestsReceipt.parse(value) };
+    },
     async queryNorms(
       body: z.input<typeof schemas.normsQuery>,
       signal: AbortSignal,

@@ -260,6 +260,51 @@ export async function seedDirectorDemo(
           deadline: day(j === 4 ? -2 : 7 + j),
         });
         const assignmentId = task.id;
+        if (duringThirdProject && i === 0 && j === 0) {
+          const m = (await post("catalog/query", {})).materials.find(
+            (m) => m.name === "Цемент М400",
+          );
+          const warehouse = (
+            await post("projects/storage/query", {})
+          ).warehouses.find((w) => w.name === "Я · Тестовый склад");
+          assert.ok(m && warehouse);
+          const need = await post("projects/norms/command", {
+            ...scope,
+            lineId: line.id,
+            materialId: m.id,
+            kind: "MANUAL",
+            quantity: "60",
+            planRevision: 1,
+            reason: "По проекту",
+          });
+          const route = "projects/requests/command";
+          const claim = await post(
+            route,
+            {
+              ...scope,
+              assignmentId,
+              kind: "SUBMIT",
+              recipientId: brigadeId,
+              warehouseId: warehouse.id,
+              lines: [{ needId: need.id, unitId: m.unitId, quantity: "66" }],
+              priority: "Обычный",
+              due: day(7),
+              reason: "Дополнительный объём работ",
+            },
+            engineer,
+          );
+          const decision = await post(
+            route,
+            {
+              kind: "CHECK",
+              id: claim.id,
+              expectedVersion: claim.version,
+              reason: "Дополнительно требуется 6 г",
+            },
+            engineer,
+          );
+          assert.equal(decision.state, "REVIEW");
+        }
         const step = async (kind, extra = {}) => {
           task = await post(
             team,

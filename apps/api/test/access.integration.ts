@@ -1,3 +1,4 @@
+import { exerciseRequests } from "./requests.integration.js";
 import { exerciseNorms } from "./norms.integration.js";
 import { exerciseInventory } from "./inventory.integration.js";
 import { exerciseStorage } from "./storage.integration.js";
@@ -1232,6 +1233,19 @@ export async function exerciseAccess(
     );
     assert.equal(issued.state, "ASSIGNED");
     await verifyNorm(issued.id);
+    await exerciseRequests(
+      owner,
+      auth,
+      director,
+      eng,
+      brg,
+      wh,
+      tenantId,
+      foreign,
+      pid,
+      issued.id,
+      team.id,
+    );
     if (!password)
       await exerciseStorage(
         owner,

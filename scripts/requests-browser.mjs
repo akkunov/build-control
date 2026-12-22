@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+export async function testRequests(page, origin) {
+  const main = page.getByRole("main");
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page
+    .getByRole("link", { name: "Согласования", exact: true })
+    .first()
+    .click();
+  await main.getByRole("heading", { name: "Сверх лимита" }).waitFor();
+  for (const language of ["ky", "ru"])
+    for (const theme of ["dark", "light"]) {
+      const ru = language === "ru";
+      await page.context().addCookies([
+        { name: "bc-language", value: language, url: origin },
+        { name: "bc-theme", value: theme, url: origin },
+      ]);
+      await page.reload();
+      await main
+        .getByRole("heading", { name: ru ? "Сверх лимита" : "Чектен ашты" })
+        .waitFor();
+      for (const v of ["60 г", "66 г", "6 г"])
+        await main.getByText(v, { exact: true }).first().waitFor();
+      await page.addScriptTag({ path: axe });
+      for (const width of [390, 768, 1440]) {
+        const key = [language, theme, width].join("-");
+        await page.setViewportSize({ width, height: 960 });
+        await page.evaluate(() =>
+          document.fonts.ready.then(() => window.scrollTo(0, 0)),
+        );
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          key,
+        );
+        assert.deepEqual(
+          await page.evaluate(async () =>
+            (
+              await window.axe.run({
+                runOnly: {
+                  type: "tag",
+                  values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+                },
+              })
+            ).violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+          ),
+          [],
+          key,
+        );
+        if (process.env.REQUEST_SCREENSHOTS)
+          await page.screenshot({
+            path: join(process.env.REQUEST_SCREENSHOTS, key + ".png"),
+            fullPage: true,
+          });
+        await main
+          .getByRole("button", {
+            name: ru ? "Подтвердить" : "Ырастоо",
+            exact: true,
+          })
+          .click({ trial: true });
+        console.log("OPS-10 exception and axe PASS", key);
+      }
+    }
+  const confirm = main.getByRole("button", {
+    name: "Подтвердить",
+    exact: true,
+  });
+  await confirm.click();
+  await main
+    .getByRole("status")
+    .filter({ hasText: "Укажите основание" })
+    .waitFor();
+  await main.getByLabel("Основание решения").fill("Проверено по проекту");
+  await confirm.click();
+  await main.getByRole("heading", { name: "Согласована" }).waitFor();
+  await main.getByText("Без резерва", { exact: true }).waitFor();
+  await page.reload();
+  await main.getByText("Нет заявок на рассмотрении", { exact: true }).waitFor();
+  await main.getByRole("button", { name: "Решения (1)" }).click();
+  await main.getByText("Проверено по проекту", { exact: true }).waitFor();
+  console.log("OPS-10 director decision, unreserved, history and reload PASS");
+}

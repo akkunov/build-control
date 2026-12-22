@@ -1,0 +1,159 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import type { PrismaClient } from "../src/generated/prisma/client.js";
+import {
+  changeAssignment,
+  type Identity,
+} from "../src/modules/access/service.js";
+import { writeStorage } from "../src/modules/storage/service.js";
+import {
+  readRequests,
+  writeRequests,
+} from "../src/modules/requests/service.js";
+type Member = Identity & { membershipId: string };
+export async function exerciseRequests(
+  owner: PrismaClient,
+  db: PrismaClient,
+  dir: Member,
+  eng: Member,
+  brg: Member,
+  wh: Member,
+  tenantId: string,
+  foreign: string,
+  projectId: string,
+  assignmentId: string,
+  recipientId: string,
+) {
+  const key = () => ({ tenantId, commandKey: randomUUID(), reason: "QA" });
+  const warehouseId = (
+    await writeStorage(db, dir, {
+      tenantId,
+      commandKey: randomUUID(),
+      kind: "WAREHOUSE",
+      name: "QA supply",
+      holderId: wh.membershipId,
+      projectId: null,
+    })
+  ).id;
+  const [line] = await db.$queryRaw<
+    { material: string; needId: string; unitId: string; unit: string }[]
+  >`SELECT n.material_id AS material,n.id AS "needId",m.unit_id AS "unitId",u.symbol AS unit FROM material_need n JOIN assignment_material_norm a ON a.tenant_id=n.tenant_id AND a.norm_id=n.norm_id JOIN catalog_material m ON m.tenant_id=n.tenant_id AND m.id=n.material_id JOIN catalog_measurement_unit u ON u.tenant_id=m.tenant_id AND u.id=m.unit_id WHERE n.tenant_id=${tenantId}::uuid AND a.assignment_id=${assignmentId}::uuid`;
+  assert.ok(line);
+  const [grant] = await db.$queryRaw<
+    { generation: string; version: number }[]
+  >`SELECT generation,version FROM access_assignment WHERE tenant_id=${tenantId}::uuid AND resource_id=${projectId}::uuid AND membership_id=${eng.membershipId}::uuid AND role='ENG'`;
+
+  const from = new Date(Date.now() - 3600000).toISOString(),
+    until = new Date(Date.now() + 3600000).toISOString();
+  await changeAssignment(db, dir, {
+    ...key(),
+    membershipId: eng.membershipId,
+    resourceId: projectId,
+    kind: "project",
+    role: "ENG",
+    active: true,
+    generation: grant?.generation ?? null,
+    expectedVersion: grant?.version ?? 0,
+    policies: [
+      {
+        subject: "material",
+        material: line.material,
+        basis: assignmentId,
+        action: "approveDemand",
+        effect: "allow",
+        unit: line.unit,
+        absolute: "100",
+        percent: "10",
+        crossProject: false,
+        from,
+        until,
+        periodStart: from,
+        periodEnd: until,
+      },
+    ],
+  });
+  const submit = (quantity: string) => ({
+    ...key(),
+    kind: "SUBMIT",
+    projectId,
+    recipientId,
+    assignmentId,
+    warehouseId,
+    priority: "QA",
+    due: "2027-05-01",
+    lines: [{ needId: line.needId, unitId: line.unitId, quantity }],
+  });
+  const command = (id: string, kind = "CHECK", expectedVersion = 1) => ({
+    ...key(),
+    kind,
+    id,
+    expectedVersion,
+  });
+  const view = (actor: Identity) => readRequests(db, actor, { tenantId });
+  await assert.rejects(readRequests(db, dir, { tenantId: foreign }), {
+    status: 403,
+  });
+  await assert.rejects(writeRequests(db, wh, submit("2")), { status: 403 });
+  await assert.rejects(writeRequests(db, eng, submit("1.1")), { status: 422 });
+  const a = await writeRequests(db, brg, submit("60")),
+    b = await writeRequests(db, eng, submit("60"));
+  assert.deepEqual((await view(dir)).requests, []);
+  await assert.rejects(writeRequests(db, brg, command(a.id)), { status: 403 });
+  const cmds = [command(a.id), command(b.id)];
+  const both = await Promise.all(cmds.map((c) => writeRequests(db, eng, c)));
+  assert.deepEqual(both.map((r) => r.state).sort(), ["APPROVED", "REVIEW"]);
+  const ordinary = both.find((r) => r.state === "APPROVED"),
+    exception = both.find((r) => r.state === "REVIEW");
+  assert.ok(ordinary && exception);
+  const replay = cmds.find((c) => c.id === ordinary.id);
+  assert.deepEqual(await writeRequests(db, eng, replay), ordinary);
+  assert.deepEqual(
+    (await view(dir)).requests.map((x) => x.id),
+    [exception.id],
+  );
+  const [approved] = await db.$queryRaw<
+    { id: string }[]
+  >`SELECT id FROM supply_line WHERE tenant_id=${tenantId}::uuid AND request_id=${ordinary.id}::uuid`;
+  assert.ok(approved);
+  await owner.$executeRaw`INSERT INTO supply_progress VALUES(${tenantId}::uuid,${approved.id}::uuid,1,25,10,5,3,2)`;
+  const [detail] = (await view(dir)).requests;
+  assert.equal(detail?.lines[0]?.covered, "60");
+  assert.equal(detail?.lines[0]?.remaining, "138");
+  await assert.rejects(
+    writeRequests(db, eng, command(exception.id, "CONFIRM", 2)),
+    { status: 403 },
+  );
+  const reject = command(exception.id, "REJECT", 2);
+  await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_supply_fail CHECK(false) NOT VALID`;
+  try {
+    await assert.rejects(writeRequests(db, dir, reject));
+  } finally {
+    await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_supply_fail`;
+  }
+  assert.equal((await view(dir)).requests[0]?.state, "REVIEW");
+  await writeRequests(db, dir, reject);
+  const open = async () => {
+    const x = await writeRequests(db, eng, submit("150"));
+    return writeRequests(db, eng, command(x.id));
+  };
+  const first = await open(),
+    second = await open();
+  assert.equal(first.state, "REVIEW");
+  assert.equal(
+    (await view(dir)).requests.find((r) => r.id === first.id)?.lines[0]?.extra,
+    "12",
+  );
+  await writeRequests(db, dir, command(first.id, "CONFIRM", 2));
+  await assert.rejects(
+    writeRequests(db, dir, command(second.id, "CONFIRM", 2)),
+    { status: 409 },
+  );
+  await assert.rejects(db.$executeRaw`DELETE FROM supply_event`, /42501/);
+  assert.deepEqual(
+    await db.$queryRaw`SELECT sum(quantity)::text AS qty FROM access_commitment WHERE tenant_id=${tenantId}::uuid AND basis=${assignmentId}::uuid`,
+    [{ qty: "60.000000" }],
+  );
+  console.log(
+    "OPS-10 AT-09/10/11: scoped approvals, cumulative concurrent limit, open claims, reserve subset, stale exception and rollback PASS",
+  );
+}

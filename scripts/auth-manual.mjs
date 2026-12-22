@@ -1,3 +1,4 @@
+import { testRequests } from "./requests-browser.mjs";
 import { testStorage } from "./storage-browser.mjs";
 import { testCatalog } from "./catalog-browser.mjs";
 import { seedDirectorDemo } from "./director-demo.mjs";
@@ -243,6 +244,7 @@ export async function runManualAuthQa({
     await ready.getByLabel(ru.projects.search, { exact: true }).waitFor();
     await ready.locator("[data-project-card]").first().waitFor();
     if (smoke) {
+      await testRequests(ready, business);
       await testCatalog(ready, business);
       return await testStorage(ready, business);
     }
