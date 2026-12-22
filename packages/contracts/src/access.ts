@@ -420,6 +420,18 @@ export const projectPage = z.strictObject({
       blocks: z.number().int().nonnegative(),
       floors: z.number().int().nonnegative(),
       zones: z.number().int().nonnegative(),
+      progress: z
+        .array(
+          z.strictObject({
+            workTypeId: z.uuid(),
+            label: z.string(),
+            labelKy: z.string().nullable(),
+            unit: z.string(),
+            accepted: z.string().nullable(),
+            quantity: z.string(),
+          }),
+        )
+        .optional(),
       version: z.number().int().positive(),
       foremanId: z.uuid().nullable(),
     }),

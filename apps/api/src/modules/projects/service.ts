@@ -252,6 +252,17 @@ export async function readProjects(
  (SELECT count(*)::int FROM project_block b WHERE b.tenant_id=p.tenant_id AND b.project_id=p.id) AS blocks,
  (SELECT count(*)::int FROM project_floor b WHERE b.tenant_id=p.tenant_id AND b.project_id=p.id) AS floors,
  (SELECT count(*)::int FROM project_zone b WHERE b.tenant_id=p.tenant_id AND b.project_id=p.id) AS zones,
+ CASE WHEN ${viewer.director} THEN COALESCE((SELECT json_agg(to_jsonb(q)-'started' ORDER BY q.started DESC,q.label,q."workTypeId") FROM (
+ SELECT w.id AS "workTypeId",w.label,w.label_ky AS "labelKy",u.symbol AS unit,
+ CASE WHEN count(a.accepted)=count(*) THEN sum(a.accepted)::text END AS accepted,
+ sum(r.quantity)::text AS quantity,coalesce(sum(a.accepted),0)>0 AS started
+ FROM project_plan_line l
+ JOIN project_work_type w ON w.tenant_id=l.tenant_id AND w.id=l.work_type_id
+ JOIN catalog_measurement_unit u ON u.tenant_id=l.tenant_id AND u.id=l.unit_id
+ LEFT JOIN project_plan_acceptance a ON a.tenant_id=l.tenant_id AND a.project_id=l.project_id AND a.line_id=l.id
+ CROSS JOIN LATERAL (SELECT v.quantity FROM project_plan_revision v WHERE v.tenant_id=l.tenant_id AND v.project_id=l.project_id AND v.line_id=l.id ORDER BY v.revision DESC LIMIT 1) r
+ WHERE l.tenant_id=p.tenant_id AND l.project_id=p.id GROUP BY w.id,w.label,w.label_ky,u.symbol
+ ) q),'[]'::json) ELSE '[]'::json END AS progress,
  f.membership_id AS "foremanId"
  FROM project p LEFT JOIN project_foreman f ON f.tenant_id=p.tenant_id AND f.project_id=p.id
  WHERE p.tenant_id=${tenantId}::uuid

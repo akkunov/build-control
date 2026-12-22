@@ -1603,6 +1603,41 @@ export async function exerciseAccess(
       )?.accepted,
       "40",
     );
+    const fresh = await writeBrigade(auth, brg, {
+      ...report,
+      quantity: "15",
+      commandKey: randomUUID(),
+      expectedVersion: 7,
+    });
+    const rejectAll = {
+      ...review,
+      submissionId: fresh.id,
+      accepted: "0",
+      segment: "",
+      reason: "Incorrect surface",
+      expectedVersion: 8,
+      commandKey: randomUUID(),
+    };
+    await writeBrigade(auth, eng, rejectAll);
+    assert.equal((await reviewSnapshot()).accepted, "30");
+    assert.equal((await reviewSnapshot()).returned, "15");
+    assert.equal((await reviewSnapshot()).available, "0");
+    await assert.rejects(
+      writeBrigade(auth, eng, {
+        ...rejectAll,
+        commandKey: randomUUID(),
+        expectedVersion: 9,
+      }),
+      { status: 422 },
+    );
+    await assert.rejects(
+      writeBrigade(auth, brg, {
+        ...repair,
+        commandKey: randomUUID(),
+        expectedVersion: 9,
+      }),
+      { status: 422 },
+    );
     console.log(
       "OPS-05: race, replay, unique segment and linked correction PASS",
     );

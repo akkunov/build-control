@@ -1008,6 +1008,8 @@ function Board({
                 value={crewId}
                 onChange={(e) => {
                   selectCrew(e.target.value);
+                  chooseFloor("");
+                  chooseZone("");
                   setState("");
                   search("");
                   show(undefined);
@@ -1914,11 +1916,28 @@ function ReviewForm({
   onSave: (accepted: string, segment: string, reason: string) => void;
 }) {
   const [mode, change] = useState("full");
+  const [amountInput, editAmount] = useState("");
+  const partial = amountInput.replace(",", ".");
+  const parts = partial.split(".");
+  const digits = Math.max(
+    parts[1]?.length ?? 0,
+    quantity.split(".")[1]?.length ?? 0,
+  );
+  function scaled(v: string) {
+    const [whole, part = ""] = v.split(".");
+    return BigInt(whole + part.padEnd(digits, "0"));
+  }
+  const valid =
+    mode !== "partial" ||
+    (/^(0|[1-9][0-9]*)([.][0-9]+)?$/.test(partial) &&
+      scaled(partial) > BigInt(0) &&
+      scaled(partial) < scaled(quantity));
   return (
     <form
       className={reviewStyle.review}
       onSubmit={(e) => {
         e.preventDefault();
+        if (!valid) return;
         const form = new FormData(e.currentTarget);
         const amount =
           mode === "full"
@@ -1944,7 +1963,18 @@ function ReviewForm({
       {mode === "partial" && (
         <label>
           {l.amount} · {unit}
-          <input required name="amount" inputMode="decimal" maxLength={128} />
+          <input
+            required
+            name="amount"
+            inputMode="decimal"
+            maxLength={128}
+            value={amountInput}
+            onChange={(e) => editAmount(e.target.value)}
+            aria-invalid={!!amountInput && !valid}
+          />
+          <small>
+            0 &lt; {l.amount} &lt; {quantity} {unit}
+          </small>
           <small>{l.note}</small>
         </label>
       )}
@@ -1965,7 +1995,7 @@ function ReviewForm({
           <input name="reason" required maxLength={1000} />
         </label>
       )}
-      <button className={b.primary}>
+      <button className={b.primary} disabled={!valid}>
         {mode === "full" ? l.full : mode === "partial" ? l.partial : l.reject}
       </button>
     </form>

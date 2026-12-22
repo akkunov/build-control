@@ -8,6 +8,7 @@ import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import { access, readSession, AuthInterruption } from "../login/auth-request";
 import { Performers } from "./performers";
 import { Plans, planLabels } from "./plans";
+import { measure } from "./progress";
 import { Matrix } from "./matrix";
 import { History } from "./history";
 import { Create, Detail } from "./forms";
@@ -661,11 +662,12 @@ function Registry({
                 </div>
               </div>
               {badge(p)}
-              <div className={s.progress}>
-                <small>{approved}</small>
-                <span>{unavailable}</span>
-                <div aria-hidden="true" />
-              </div>
+              <CardProgress
+                project={p}
+                ru={ru}
+                approved={approved}
+                unavailable={unavailable}
+              />
               <small className={s.owner}>
                 {l.responsible}: {owner(p)}
               </small>
@@ -691,5 +693,59 @@ function Registry({
         </div>
       )}
     </>
+  );
+}
+
+function CardProgress({
+  project,
+  ru,
+  approved,
+  unavailable,
+}: {
+  project: Project;
+  ru: boolean;
+  approved: string;
+  unavailable: string;
+}) {
+  const [selection, select] = useState("");
+  const items = project.progress ?? [];
+  const current = items.find((x) => x.workTypeId === selection) ?? items[0];
+  const result = current && measure([current]);
+  return (
+    <div className={s.progress}>
+      {current ? (
+        <select
+          aria-label={approved + " · " + project.name}
+          value={current.workTypeId}
+          onChange={(e) => select(e.target.value)}
+        >
+          {items.map((x) => (
+            <option key={x.workTypeId} value={x.workTypeId}>
+              {ru ? x.label : (x.labelKy ?? x.label)}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <small>{approved}</small>
+      )}
+      <span data-percent={result?.percent}>
+        {result?.percent ?? unavailable}
+      </span>
+      {result ? (
+        <>
+          <progress
+            max={100}
+            value={Number(result.percent.slice(0, -1).replace(",", "."))}
+            aria-label={project.name + " · " + approved}
+          />
+          <small>
+            {ru ? "Принято" : "Кабыл алынды"} · {result.accepted} /{" "}
+            {result.quantity} {current?.unit}
+          </small>
+        </>
+      ) : (
+        <div aria-hidden="true" />
+      )}
+    </div>
   );
 }

@@ -242,7 +242,7 @@ export async function seedDirectorDemo(
           kind: "APPROVE",
           workTypeId: types[k],
           zoneId: zone.nodeId,
-          quantity: String(30 + j * 5),
+          quantity: j === 7 ? "100" : String(30 + j * 5),
           deadline: day(60 + j),
           note: null,
         });
@@ -254,31 +254,62 @@ export async function seedDirectorDemo(
           revision: 1,
           brigadeId,
           segment: "Квартира " + (101 + j),
-          quantity: String(10 + j),
+          quantity: j === 7 ? "100" : String(10 + j),
           description: works[k][0] + " по проекту, квартира " + (101 + j),
           materialNeed: works[k][4],
           deadline: day(j === 4 ? -2 : 7 + j),
         });
+        const assignmentId = task.id;
         const step = async (kind, extra = {}) => {
           task = await post(
             team,
             {
               ...scope,
               brigadeId,
-              assignmentId: task.id,
+              assignmentId,
               expectedVersion: task.version,
               kind,
               ...extra,
             },
-            context,
+            kind === "REVIEW" ? engineer : context,
           );
         };
         if (j % 3 !== 0) await step("ACK");
         if (j % 3 === 2) await step("START");
         if (j === 2)
           await step("OBSTACLE", { reason: "Ожидаем поставку материалов" });
+        if (j === 7) {
+          await step("START");
+          const baseReport = {
+            started: day(-3),
+            finished: day(-2),
+            attachmentId: null,
+            comment: works[k][0],
+          };
+          await step("SUBMIT", { ...baseReport, quantity: "100" });
+          const correctionOf = task.id;
+          await step("REVIEW", {
+            submissionId: correctionOf,
+            accepted: "80",
+            segment: "Основной участок",
+            reason: "Устранить замечания у входа",
+          });
+          await step("SUBMIT", {
+            ...baseReport,
+            quantity: "20",
+            correctionOf,
+            started: day(-1),
+            finished: day(-1),
+            comment: "Замечания у входа устранены",
+          });
+          await step("REVIEW", {
+            submissionId: task.id,
+            accepted: "20",
+            segment: "Входная группа",
+            reason: "",
+          });
+        }
         if (j === 8) {
-          const assignmentId = task.id;
           await step("SUBMIT", {
             quantity: "10",
             started: day(-2),
@@ -324,11 +355,25 @@ export async function seedDirectorDemo(
       const board = await post("projects/brigades/query", scope);
       assert.equal(board.tasks.length, 10);
       assert.ok(
+        board.tasks.some(
+          (t) =>
+            t.accepted === "100" &&
+            t.available === "0" &&
+            t.returned === "0" &&
+            t.pending === "0",
+        ),
+      );
+      assert.ok(
         board.tasks.some((t) => t.accepted === "8" && t.returned === "2"),
       );
       assert.equal(board.tasks.filter((t) => t.pending === "5").length, 1);
       assert.equal(new Set(board.tasks.map((t) => t.state)).size, 3);
       assert.ok(board.tasks.some((t) => t.obstacle));
+      const card = (await post("projects/query", scope)).projects[0];
+      assert.ok(
+        card.progress.some((w) => w.accepted === "100" && w.quantity === "100"),
+      );
+      assert.ok(card.progress.some((w) => w.accepted === "8"));
       console.log("Демонстрационные объекты", i + 1, "/ 10");
     }
   } finally {
