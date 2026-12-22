@@ -499,6 +499,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
 
     const authenticated = await http("login", "POST", loginBody);
     assert.equal(authenticated.status, 200);
+    const firstLoginAt = performance.now();
     assert.equal(authenticated.headers.get("cache-control"), "no-store");
     const publicLogin = z.strictObject({ authenticated: z.literal(true) });
     assert.equal(
@@ -1271,7 +1272,10 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       }),
       { code: "DENIED" },
     );
-    await delay(11_000);
+    // Fast machines can reach the activation and role-change pair inside
+    // the first minute of login traffic. Keep the shorter pause as well.
+    const elapsed = performance.now() - firstLoginAt;
+    await delay(Math.max(11_000, Math.ceil(61_000 - elapsed)));
     const businessCookie = await signIn(
       { email: newEmail, password: newPassword },
       "activated user",
@@ -1292,6 +1296,8 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       (await http("session", "GET", undefined, businessCookie)).status,
       401,
     );
+    // Check revocation immediately above, then isolate the next valid login.
+    await delay(11_000);
     const nextCookie = await signIn(
       { email: newEmail, password: newPassword },
       "user after role change",
