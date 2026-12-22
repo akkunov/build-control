@@ -1469,13 +1469,11 @@ export async function testAccessBrowser(browser, origin, password) {
     await pendingRow.locator("select").selectOption("reject");
     await pendingRow.locator("[name=reason]").fill("Repair surface");
     await pendingRow.locator("[name=due]").fill("2099-12-31");
-    await pendingRow
-      .locator("[name=defectPhoto]")
-      .setInputFiles({
-        name: "defect.png",
-        mimeType: "image/png",
-        buffer: drawing,
-      });
+    await pendingRow.locator("[name=defectPhoto]").setInputFiles({
+      name: "defect.png",
+      mimeType: "image/png",
+      buffer: drawing,
+    });
     await pendingRow.getByText("Фото загружено").waitFor();
     await pendingRow
       .getByRole("button", { name: "Вернуть на исправление", exact: true })
