@@ -92,7 +92,11 @@ export async function seedDirectorDemo(
   const tenantId = session.body.principal.memberships[0].tenantId;
   async function post(route, body, actor = director) {
     const data = { tenantId, ...body };
-    if (route.endsWith("/command") || route === "access/assignment")
+    if (
+      (route.endsWith("/command") &&
+        route !== "projects/consumption/command") ||
+      route === "access/assignment"
+    )
       data.commandKey = randomUUID();
     for (let attempt = 0; ; attempt++) {
       const r = await api(actor, route, data);
@@ -445,6 +449,120 @@ export async function seedDirectorDemo(
                     ["12", "6"],
                   );
                   console.log("OPS-13 HTTPS reassign 18 -> 12 + 6 PASS");
+                  return async () => {
+                    const crew = await browser.newContext({ locale: "ru-KG" }),
+                      reviewer = await browser.newContext({ locale: "ru-KG" });
+                    try {
+                      await signIn(crew, "rbac-brg@example.invalid");
+                      const base = { ...scope, assignmentId, brigadeId };
+                      const ack = await post(
+                        team,
+                        { ...base, kind: "ACK", expectedVersion: task.version },
+                        crew,
+                      );
+                      const started = await post(
+                        team,
+                        {
+                          ...base,
+                          kind: "START",
+                          expectedVersion: ack.version,
+                        },
+                        crew,
+                      );
+                      assert.equal(started.state, "IN_PROGRESS");
+                      async function board(context, pattern) {
+                        const page = context.pages()[0];
+                        await page.goto(origin + "/brigades");
+                        const selector = page.getByLabel("Область работы");
+                        const option = selector
+                          .locator("option")
+                          .filter({ hasText: pattern })
+                          .first();
+                        await option.waitFor({ state: "attached" });
+                        await selector.selectOption(
+                          await option.getAttribute("value"),
+                        );
+                        return page;
+                      }
+                      const crewPage = await board(crew, /Бригада №01/);
+                      const report = crewPage.locator(
+                        '[data-submission="' + assignmentId + '"]',
+                      );
+                      await report.locator("summary").click();
+                      await report.locator("[name=submissionQty]").fill("1");
+                      await report
+                        .locator("[name=submissionNote]")
+                        .fill("Проверка расхода");
+                      await report
+                        .getByRole("button", { name: "Добавить расход" })
+                        .click();
+                      await report
+                        .getByRole("button", {
+                          name: /Цемент М400.*Распределено.*12 г/,
+                        })
+                        .click();
+                      await report
+                        .getByLabel("Фактический расход", { exact: true })
+                        .fill("8");
+                      await report
+                        .getByLabel("Причина отклонения или расхода без нормы")
+                        .fill("По замеру");
+                      await report
+                        .getByRole("checkbox", {
+                          name: "Подтверждаю фактическое количество",
+                        })
+                        .check();
+                      const [submitted] = await Promise.all([
+                        crewPage.waitForResponse(
+                          (r) => r.url() === origin + "/api/v1/auth/" + team,
+                        ),
+                        report
+                          .getByRole("button", {
+                            name: "Отправить на проверку",
+                          })
+                          .click(),
+                      ]);
+                      assert.equal(submitted.status(), 200);
+                      await signIn(reviewer, "rbac-eng@example.invalid");
+                      const reviewerPage = await board(reviewer, /Ала-Тоо/);
+                      const panel = reviewerPage
+                        .locator("details")
+                        .filter({
+                          has: reviewerPage
+                            .locator("summary")
+                            .filter({ hasText: "Расход бригады" }),
+                        })
+                        .first();
+                      await panel.locator("summary").first().click();
+                      await panel
+                        .getByLabel("Проверенное количество")
+                        .fill("5");
+                      const [response] = await Promise.all([
+                        reviewerPage.waitForResponse(
+                          (r) =>
+                            r.url() ===
+                            origin +
+                              "/api/v1/auth/projects/consumption/command",
+                        ),
+                        panel
+                          .getByRole("button", {
+                            name: "Подтвердить расход",
+                            exact: true,
+                          })
+                          .click(),
+                      ]);
+                      assert.equal(response.status(), 200);
+                      const reviewed = await response.json();
+                      assert.equal(reviewed.results[0].ok, true);
+                      assert.equal(reviewed.results[0].result.remaining, "3");
+                      console.log(
+                        "OPS-14 HTTPS actual 8, posted 5, pending 3 PASS",
+                      );
+                    } finally {
+                      await crew.close();
+                      await reviewer.close();
+                    }
+                  };
                 } finally {
                   await sender.close();
                   await receiver.close();

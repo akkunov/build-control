@@ -1,4 +1,8 @@
 import {
+  consumptionQuery,
+  consumptionCommand,
+  consumptionPage,
+  consumptionReceipt,
   allocationsQuery,
   allocationsCommand,
   allocationsPage,
@@ -81,6 +85,28 @@ export const AUTH_HTTP = Symbol("AUTH_HTTP");
 export class AuthController {
   constructor(@Inject(AUTH_HTTP) private readonly auth: AuthHttp) {}
 
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(consumptionQuery) })
+  @ApiOkResponse({ schema: projectSchema(consumptionPage) })
+  @Post("projects/consumption/query")
+  consumption(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "consumption");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(consumptionCommand) })
+  @ApiOkResponse({ schema: projectSchema(consumptionReceipt) })
+  @Post("projects/consumption/command")
+  consumptionCommand(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "consumptionCommand");
+  }
   @accessErrors()
   @ApiBody({ schema: projectSchema(allocationsQuery) })
   @ApiOkResponse({ schema: projectSchema(allocationsPage) })

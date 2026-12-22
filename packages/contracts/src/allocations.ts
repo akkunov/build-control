@@ -62,7 +62,10 @@ export const allocationsPage = z.strictObject({
       material: z.string(),
       unit: z.string(),
       segments: z.array(allocationSegment),
-      works: z.array(z.strictObject({ id, name: z.string() })),
+      consumable: z.boolean(),
+      works: z.array(
+        z.strictObject({ id, name: z.string(), rate: z.string().nullable() }),
+      ),
     }),
   ),
 });

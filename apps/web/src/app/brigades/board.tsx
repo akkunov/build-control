@@ -5,6 +5,11 @@ import { attachmentClient } from "@build-control/api-client/attachments";
 import { brigadeCommand } from "@build-control/contracts/access";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import { Button } from "@build-control/ui";
+import {
+  ConsumptionPanel,
+  ExpenseInput,
+  type ExpenseDraft,
+} from "./consumption";
 import { Submission, reportWords } from "./submission";
 import { clearReports, selectReportScope } from "./queue";
 import { Matrix } from "../projects/matrix";
@@ -540,6 +545,7 @@ function Board({
   l: typeof ru;
 }) {
   const dl = l === ru ? defectLabels.ru : defectLabels.ky;
+  const [expenses, editExpenses] = useState<Record<string, ExpenseDraft[]>>({});
   const [proofs, remember] = useState<Record<string, string>>({});
   const rl = l === ru ? reviewLabels.ru : reviewLabels.ky;
   const [queue, chooseQueue] = useState(""),
@@ -1317,6 +1323,19 @@ function Board({
               </select>
             </label>
           </div>
+          <ConsumptionPanel
+            key={[tenantId, projectId, brigadeId, crewId].join(":")}
+            tenantId={tenantId}
+            assignmentIds={tasks.map((t) => t.id)}
+            labels={Object.fromEntries(
+              tasks.map((t) => [
+                t.id,
+                [t.project, t.brigade, work(t)].join(" · "),
+              ]),
+            )}
+            ky={l !== ru}
+            role={brigadeId ? "BRG" : canReview ? "ENG" : "DIR"}
+          />
           {!tasks.length && <p>{l.empty}</p>}
           {tasks.map((t) => {
             const key = {
@@ -1536,9 +1555,34 @@ function Board({
                                       ev.preventDefault();
                                       if (!e.decision) return;
                                       const f = new FormData(ev.currentTarget);
+                                      const extra =
+                                        expenses[e.decision.submissionId] ?? [];
+                                      if (
+                                        extra.some(
+                                          (x) =>
+                                            !x.confirmed || !x.reason.trim(),
+                                        )
+                                      ) {
+                                        notify(words.invalid);
+                                        return;
+                                      }
                                       void run({
                                         ...key,
                                         kind: "SUBMIT",
+                                        ...(extra.length
+                                          ? {
+                                              consumption: extra.map((x) => ({
+                                                materialId: x.materialId,
+                                                locationId: x.locationId,
+                                                sourceId: x.sourceId,
+                                                quantity: x.quantity
+                                                  .trim()
+                                                  .replace(",", "."),
+                                                reason: x.reason.trim(),
+                                                confirmed: true as const,
+                                              })),
+                                            }
+                                          : {}),
                                         commandKey: crypto.randomUUID(),
                                         quantity: e.decision.returned,
                                         correctionOf: e.decision.submissionId,
@@ -1551,6 +1595,23 @@ function Board({
                                       });
                                     }}
                                   >
+                                    <ExpenseInput
+                                      ky={l !== ru}
+                                      tenantId={tenantId}
+                                      assignmentId={t.id}
+                                      volume=""
+                                      rows={
+                                        expenses[e.decision.submissionId] ?? []
+                                      }
+                                      change={(rows) => {
+                                        const id = e.decision?.submissionId;
+                                        if (id)
+                                          editExpenses((prev) => ({
+                                            ...prev,
+                                            [id]: rows,
+                                          }));
+                                      }}
+                                    />
                                     <label>
                                       {rl.from}
                                       <input

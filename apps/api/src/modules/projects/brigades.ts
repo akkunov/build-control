@@ -1,3 +1,4 @@
+import { submitConsumption, checkCustody } from "../consumption/service.js";
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import {
@@ -44,6 +45,8 @@ export async function writeBrigade(
     correlationId,
     parseResult: (value) => brigadeReceipt.parse(value),
     authorize: async (tx) => {
+      if (d.kind === "SUBMIT" && d.consumption?.length)
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${t}::uuid::text,67812))`;
       if (d.kind === "CREATE_BRIGADE") {
         await projectDirector(tx, identity, t, d.leaderId);
         return "DIR";
@@ -108,6 +111,8 @@ export async function writeBrigade(
         if (!foreman) missing();
         return role;
       }
+      if (d.kind === "SUBMIT" && d.consumption?.length)
+        await checkCustody(tx, identity, d);
       const [crew] = await tx.$queryRaw<
         { actor: string }[]
       >`SELECT m.user_id AS actor FROM project_brigade b JOIN iam_membership m ON m.tenant_id=b.tenant_id AND m.id=b.leader_id
@@ -237,6 +242,8 @@ WHERE b.tenant_id=${t}::uuid AND b.id=${d.brigadeId}::uuid AND a.active AND m.is
         SELECT tenant_id,project_id,assignment_id,${factId}::uuid,${identity.actorId}::uuid,version+1,state,obstacle FROM project_assignment_event WHERE tenant_id=${t}::uuid AND project_id=${p}::uuid AND assignment_id=${id}::uuid AND version=${row.version}::int`;
         await tx.$executeRaw`INSERT INTO work_submission(tenant_id,project_id,assignment_id,id,version,quantity,started,finished,comment,attachment_id,correction_of)
         VALUES(${t}::uuid,${p}::uuid,${id}::uuid,${factId}::uuid,${version}::int,${d.quantity}::numeric,${d.started}::date,${d.finished}::date,${d.comment},${d.attachmentId}::uuid,${d.correctionOf ?? null}::uuid)`;
+        if (d.consumption?.length)
+          await submitConsumption(tx, identity, d, factId, correlationId);
         return {
           factId,
           result: { id: factId, version, state: "IN_PROGRESS" as const },

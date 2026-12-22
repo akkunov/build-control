@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./consumption": "./src/consumption.ts",
     "./allocations": "./src/allocations.ts",
     "./reservations": "./src/reservations.ts",
     "./requests": "./src/requests.ts",

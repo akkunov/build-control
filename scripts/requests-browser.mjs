@@ -131,7 +131,7 @@ export async function testRequests(page, origin, reserveDemo) {
         console.log(key, "PASS");
       }
     }
-  await receive();
+  const consume = await receive();
   for (const language of ["ky", "ru"])
     for (const theme of ["dark", "light"]) {
       await page.context().addCookies([
@@ -262,6 +262,67 @@ export async function testRequests(page, origin, reserveDemo) {
           await page.screenshot({
             path: join(process.env.REQUEST_SCREENSHOTS, key + ".png"),
             fullPage: true,
+          });
+        console.log(key, "PASS");
+      }
+    }
+  await consume();
+  for (const language of ["ky", "ru"])
+    for (const theme of ["dark", "light"]) {
+      const ru = language === "ru";
+      await page.context().addCookies([
+        { name: "bc-language", value: language, url: origin },
+        { name: "bc-theme", value: theme, url: origin },
+      ]);
+      await page.goto(origin + "/brigades");
+      const selector = main.getByRole("combobox", {
+        name: ru ? "Область работы" : "Иш чөйрөсү",
+      });
+      const option = selector
+        .locator("option")
+        .filter({ hasText: "Ала-Тоо" })
+        .first();
+      await option.waitFor({ state: "attached" });
+      await selector.selectOption(await option.getAttribute("value"));
+      const panel = main
+        .locator("details")
+        .filter({
+          has: page
+            .locator("summary")
+            .filter({ hasText: ru ? "Расход бригады" : "Бригаданын чыгымы" }),
+        })
+        .first();
+      await panel.locator("summary").first().click();
+      for (const text of ru
+        ? ["Заявлено · 8 г", "Списано · 5 г", "На проверке · 3 г"]
+        : ["Билдирилди · 8 г", "Эсептен чыгарылды · 5 г", "Текшерүүдө · 3 г"])
+        await panel.getByText(text, { exact: true }).waitFor();
+      for (const width of [390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await panel.scrollIntoViewIfNeeded();
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        await page.addScriptTag({ path: axe });
+        assert.deepEqual(
+          await panel.evaluate(async (node) =>
+            (
+              await window.axe.run(node, {
+                runOnly: {
+                  type: "tag",
+                  values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+                },
+              })
+            ).violations.map((v) => v.id),
+          ),
+          [],
+        );
+        const key = ["OPS-14", language, theme, width].join("-");
+        if (process.env.REQUEST_SCREENSHOTS)
+          await page.screenshot({
+            path: join(process.env.REQUEST_SCREENSHOTS, key + ".png"),
           });
         console.log(key, "PASS");
       }

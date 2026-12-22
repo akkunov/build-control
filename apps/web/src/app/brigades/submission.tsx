@@ -1,3 +1,4 @@
+import { ExpenseInput, type ExpenseDraft } from "./consumption";
 import { useState, useRef, useEffect } from "react";
 import { access, readSession, AuthInterruption } from "../login/auth-request";
 import { attachmentClient } from "@build-control/api-client/attachments";
@@ -10,6 +11,7 @@ type Task = Extract<
   { ok: true }
 >["data"]["tasks"][number];
 type Draft = {
+  expenses?: ExpenseDraft[];
   version: number;
   started: string;
   finished: string;
@@ -183,6 +185,10 @@ export function Submission({
   }
   async function submit() {
     if (ac.current || !navigator.onLine || conflict) return;
+    if (draft.expenses?.some((e) => !e.confirmed)) {
+      tell(l.invalid);
+      return;
+    }
     const body = {
       kind: "SUBMIT" as const,
       tenantId,
@@ -191,6 +197,18 @@ export function Submission({
       brigadeId: task.brigadeId,
       expectedVersion: draft.version,
       commandKey: draft.commandKey,
+      ...(draft.expenses?.length
+        ? {
+            consumption: draft.expenses.map((e) => ({
+              materialId: e.materialId,
+              locationId: e.locationId,
+              sourceId: e.sourceId,
+              quantity: e.quantity.trim().replace(",", "."),
+              reason: e.reason.trim() || null,
+              confirmed: true as const,
+            })),
+          }
+        : {}),
       quantity: draft.quantity.trim().replace(",", "."),
       started: draft.started,
       finished: draft.finished,
@@ -359,6 +377,14 @@ export function Submission({
               onChange={(e) => edit({ comment: e.target.value })}
             />
           </label>
+          <ExpenseInput
+            ky={ky}
+            tenantId={tenantId}
+            assignmentId={task.id}
+            volume={draft.quantity}
+            rows={draft.expenses ?? []}
+            change={(expenses) => edit({ expenses })}
+          />
           {!draft.data && (
             <label className={style.pickFile}>
               {l.file}

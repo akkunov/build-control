@@ -330,7 +330,7 @@
       "acceptance": ["AT-18", "AT-19"],
       "deliverable": "Custody read model and allocation per work",
       "gate": "No physical movement from allocation; no double hold; tenant/project scope. Evidence: docs/reviews/DEV-09.5.md",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-09.6",
@@ -347,8 +347,8 @@
         "AT-24"
       ],
       "deliverable": "BRG actuals, ENG verify partial/batch, independent deviation",
-      "gate": "Fact != acceptance; batch conflict isolated; overstock blocks; validated overrun posted",
-      "status": "TODO"
+      "gate": "Fact != acceptance; batch conflict isolated; overstock blocks; validated overrun posted. Evidence: docs/reviews/DEV-09.6.md",
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-09.7",

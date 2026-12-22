@@ -1,6 +1,6 @@
 # DEV-09.5 — запас бригады и распределение по работам
 
-IN_REVIEW · codex/dev-09-5-allocations · база 90d733489c1b8da20f2059d9014c8af21e2711a1. Приёмка [DEV-09.4](DEV-09.4.md) записана в c277175. SHA локального и опубликованного коммитов сохраняются после публикации в .foundation-cache/dev095/checkpoint.txt.
+ACCEPTED · codex/dev-09-5-allocations · база 90d733489c1b8da20f2059d9014c8af21e2711a1. Приёмка [DEV-09.4](DEV-09.4.md) записана в c277175. SHA локального и опубликованного коммитов сохраняются после публикации в .foundation-cache/dev095/checkpoint.txt.
 
 ## Объём OPS-13
 

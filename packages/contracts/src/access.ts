@@ -1,3 +1,5 @@
+import { consumptionLine } from "@build-control/contracts/consumption";
+export * from "@build-control/contracts/consumption";
 export * from "@build-control/contracts/allocations";
 export * from "@build-control/contracts/reservations";
 export * from "@build-control/contracts/requests";
@@ -617,6 +619,7 @@ export const brigadeCommand = z.discriminatedUnion("kind", [
     kind: z.literal("SUBMIT"),
     correctionOf: z.uuid().optional(),
     ...submissionTerms,
+    consumption: z.array(consumptionLine).optional(),
   }),
   z.strictObject({
     ...brigadeKey,

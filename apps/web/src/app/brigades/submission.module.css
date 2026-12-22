@@ -1,3 +1,28 @@
+.report .refreshExpense {
+  justify-self: start;
+}
+.report .expense {
+  padding-block: 12px;
+}
+.expense legend {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.expense small {
+  color: var(--bc-text-secondary);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 8px;
+}
+.metrics span {
+  background: var(--bc-surface-subtle);
+  border-radius: 8px;
+  padding: 12px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
 .report {
   margin: 14px 0;
   padding: 0 14px;

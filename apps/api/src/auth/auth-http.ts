@@ -1,4 +1,8 @@
 import {
+  readConsumption,
+  writeConsumption,
+} from "../modules/consumption/service.js";
+import {
   readAllocations,
   writeAllocations,
 } from "../modules/allocations/service.js";
@@ -273,6 +277,8 @@ export function createAuthHttp(
         | "assignment"
         | "scopes"
         | "catalog"
+        | "consumption"
+        | "consumptionCommand"
         | "allocations"
         | "allocationsCommand"
         | "transfers"
@@ -324,6 +330,14 @@ export function createAuthHttp(
             res,
             200,
             await writePlan(db, id, body, correlationId),
+          );
+        if (operation === "consumption")
+          return respond(res, 200, await readConsumption(db, id, body));
+        if (operation === "consumptionCommand")
+          return respond(
+            res,
+            200,
+            await writeConsumption(db, id, body, correlationId),
           );
         if (operation === "allocations")
           return respond(res, 200, await readAllocations(db, id, body));

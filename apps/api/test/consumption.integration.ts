@@ -1,0 +1,201 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import type { PrismaClient } from "../src/generated/prisma/client.js";
+import type { Identity } from "../src/modules/access/service.js";
+import {
+  readConsumption,
+  writeConsumption,
+} from "../src/modules/consumption/service.js";
+import { writeBrigade } from "../src/modules/projects/brigades.js";
+import { readStorage } from "../src/modules/storage/service.js";
+export async function exerciseConsumption(
+  owner: PrismaClient,
+  db: PrismaClient,
+  dir: Identity,
+  eng: Identity,
+  brg: Identity,
+  tenantId: string,
+  foreign: string,
+  projectId: string,
+  assignmentId: string,
+  brigadeId: string,
+) {
+  const [source] = await db.$queryRaw<
+    { id: string; location: string; material: string; version: number }[]
+  >`SELECT a.id,a.location_id AS location,a.material_id AS material,(SELECT max(version) FROM project_assignment_event WHERE tenant_id=a.tenant_id AND project_id=a.project_id AND assignment_id=a.assignment_id) AS version FROM brigade_segment a WHERE a.tenant_id=${tenantId}::uuid AND a.assignment_id=${assignmentId}::uuid AND a.remaining>=10 AND a.kind='ALLOCATE' LIMIT 1`;
+  assert.ok(source);
+  const norm = randomUUID();
+  await owner.$executeRaw`INSERT INTO material_norm(tenant_id,id,material_id,work_type_id,project_id,line_id,revision,rate,reserve,includes_loss,actor_id)
+ SELECT x.tenant_id,${norm}::uuid,${source.material}::uuid,l.work_type_id,x.project_id,x.line_id,1,20,0,false,${dir.actorId}::uuid FROM project_assignment x JOIN project_plan_line l ON l.tenant_id=x.tenant_id AND l.project_id=x.project_id AND l.id=x.line_id WHERE x.tenant_id=${tenantId}::uuid AND x.id=${assignmentId}::uuid`;
+  await owner.$executeRaw`INSERT INTO assignment_material_norm VALUES(${tenantId}::uuid,${projectId}::uuid,${assignmentId}::uuid,${source.material}::uuid,${norm}::uuid)`;
+  const snapshot = async () => {
+    const b = (await readStorage(db, dir, { tenantId })).balances.find(
+      (x) =>
+        x.locationId === source.location && x.materialId === source.material,
+    );
+    assert.ok(b);
+    return [
+      b.physical,
+      b.held,
+      b.available,
+      b.allocation.allocated,
+      b.allocation.expense,
+      b.totals.consumed,
+    ];
+  };
+  const base = { tenantId, projectId, assignmentId, brigadeId };
+  const line = (quantity: string, sourceId: string | null = null) => ({
+    locationId: source.location,
+    materialId: source.material,
+    quantity,
+    sourceId,
+    reason: "QA",
+    confirmed: true,
+  });
+  const submit = {
+    ...base,
+    kind: "SUBMIT",
+    started: "2026-01-01",
+    finished: "2026-01-02",
+    quantity: "1",
+    comment: "QA",
+    attachmentId: null,
+    expectedVersion: source.version,
+    commandKey: randomUUID(),
+    consumption: [
+      line("10", source.id),
+      line("3"),
+      line("5"),
+      line("20"),
+      line("999"),
+    ],
+  };
+  const initial = await snapshot();
+  await assert.rejects(
+    writeBrigade(db, brg, {
+      ...submit,
+      consumption: [line("3"), { ...line("25"), reason: null }],
+    }),
+    { status: 422 },
+  );
+  assert.deepEqual(await snapshot(), initial);
+  const work = await writeBrigade(db, brg, submit);
+  assert.deepEqual(await writeBrigade(db, brg, submit), work);
+  assert.deepEqual(await snapshot(), ["285", "148", "137", "60", "88", "0"]);
+  const list = async () =>
+    (await readConsumption(db, dir, { tenantId, assignmentId })).reports;
+  const reports = await list();
+  assert.equal(reports.length, 5);
+  const row = (q: string) => {
+    const r = reports.find((r) => r.quantity === q);
+    assert.ok(r);
+    return r;
+  };
+  const verify = (q: string, quantity = q, expectedVersion = 1) => ({
+    kind: "VERIFY",
+    reportId: row(q).id,
+    quantity,
+    expectedVersion,
+    commandKey: randomUUID(),
+  });
+  const send = async (items: object[], actor = eng, t = tenantId) =>
+    (await writeConsumption(db, actor, { tenantId: t, items })).results;
+  const one = async (item: object, actor = eng) =>
+    (await send([item], actor))[0];
+  assert.ok(row("999").disputed);
+  assert.equal((await one(verify("999")))?.ok, false);
+  assert.equal((await one(verify("10"), brg))?.ok, false);
+  assert.equal((await send([verify("10")], eng, foreign))[0]?.ok, false);
+  const partial = verify("10", "5");
+  await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_expense_fail CHECK(false) NOT VALID`;
+  try {
+    await assert.rejects(one(partial));
+  } finally {
+    await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_expense_fail`;
+  }
+  assert.deepEqual(await snapshot(), ["285", "148", "137", "60", "88", "0"]);
+  const first = await one(partial);
+  assert.ok(first?.ok);
+  assert.equal(first.result.remaining, "5");
+  assert.deepEqual(await one(partial), first);
+  assert.deepEqual(await snapshot(), ["280", "143", "137", "60", "83", "5"]);
+  const batch = [verify("3"), verify("10"), verify("999", "-5"), verify("5")];
+  const results = await send(batch);
+  assert.deepEqual(
+    results.map((x) => x.ok),
+    [true, false, false, true],
+  );
+  assert.deepEqual(await send(batch), results);
+  const race = await Promise.all([
+    one(verify("10", "5", 2)),
+    one(verify("10", "5", 2)),
+  ]);
+  assert.equal(race.filter((r) => r?.ok).length, 1);
+  const over = await one(verify("20"));
+  assert.ok(over?.ok);
+  assert.equal(over.result.excess, "18");
+  const resolve = {
+    kind: "RESOLVE",
+    reportId: row("20").id,
+    expectedVersion: 2,
+    commandKey: randomUUID(),
+    reason: "QA",
+  };
+  assert.equal((await one(resolve))?.ok, false);
+  assert.equal((await one(resolve, dir))?.ok, true);
+  const actual = await snapshot();
+  assert.deepEqual(actual, ["247", "110", "137", "60", "50", "38"]);
+  await writeBrigade(db, eng, {
+    ...base,
+    kind: "REVIEW",
+    submissionId: work.id,
+    accepted: "0",
+    segment: "",
+    reason: "QA",
+    defect: { due: "2099-12-31", action: null, photo: null },
+    expectedVersion: work.version,
+    commandKey: randomUUID(),
+  });
+  assert.deepEqual(await snapshot(), actual);
+  const correction = await writeBrigade(db, brg, {
+    ...submit,
+    expectedVersion: work.version + 1,
+    commandKey: randomUUID(),
+    correctionOf: work.id,
+    consumption: [line("2")],
+  });
+  const repeat = (await list()).find((r) => r.submissionId === correction.id);
+  assert.ok(repeat?.repeat);
+  assert.equal(repeat.allowance, "0");
+  assert.equal(
+    (
+      await one({
+        kind: "CLARIFY",
+        commandKey: randomUUID(),
+        reportId: repeat.id,
+        expectedVersion: 1,
+        reason: "QA",
+      })
+    )?.ok,
+    true,
+  );
+  assert.equal(
+    (
+      await one({
+        kind: "PRESENT",
+        commandKey: randomUUID(),
+        reportId: repeat.id,
+        expectedVersion: 2,
+        quantity: "2",
+        confirmed: true,
+        reason: "QA",
+      })
+    )?.ok,
+    true,
+  );
+  assert.deepEqual(await snapshot(), actual);
+  await assert.rejects(db.$executeRaw`DELETE FROM consumption_event`, /42501/);
+  console.log(
+    "OPS-14 AT-06/19/20/21/22/23/24 PASS partial, mixed batch, rollback, overrun, dispute, technical rejection, repeat and physical check",
+  );
+}

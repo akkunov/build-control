@@ -1,3 +1,4 @@
+import { exerciseConsumption } from "./consumption.integration.js";
 import { exerciseRequests } from "./requests.integration.js";
 import { exerciseNorms } from "./norms.integration.js";
 import { exerciseReservations } from "./reservations.integration.js";
@@ -1812,6 +1813,19 @@ export async function exerciseAccess(
     console.log(
       "AT-30: 60 minus 10 accepted and 5 pending, 45 transferred after material clearance PASS",
     );
+    if (!password)
+      await exerciseConsumption(
+        owner,
+        auth,
+        director,
+        eng,
+        brg,
+        tenantId,
+        foreign,
+        pid,
+        issued.id,
+        team.id,
+      );
     await changeAssignment(auth, director, {
       ...crewAccess,
       active: false,

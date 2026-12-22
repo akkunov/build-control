@@ -103,6 +103,18 @@ export function attachmentClient(send:(path:string,options:RequestInit)=>Promise
       "reservationsReceipt",
     ],
     [
+      "consumption/query",
+      "queryConsumption",
+      "consumptionQuery",
+      "consumptionPage",
+    ],
+    [
+      "consumption/command",
+      "writeConsumption",
+      "consumptionCommand",
+      "consumptionReceipt",
+    ],
+    [
       "allocations/query",
       "queryAllocations",
       "allocationsQuery",
