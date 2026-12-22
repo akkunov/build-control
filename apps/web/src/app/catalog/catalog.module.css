@@ -214,3 +214,22 @@
     gap: 6px;
   }
 }
+
+.reference {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bc-action-link);
+  border: 1px solid var(--bc-border-default);
+  padding: 9px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  min-height: 42px;
+}
+.stack {
+  display: grid;
+  gap: 12px;
+}
+.stack button {
+  width: 100%;
+}

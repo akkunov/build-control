@@ -29,6 +29,10 @@ const adminRoutes = new Map(
   ].map((route) => ["/api/v1/admin-auth/" + route, "POST"]),
 );
 const authRoutes = new Map([
+  ["/api/v1/auth/projects/norms/query", "POST"],
+  ["/api/v1/auth/projects/norms/command", "POST"],
+  ["/api/v1/auth/projects/storage/query", "POST"],
+  ["/api/v1/auth/projects/storage/command", "POST"],
   ["/api/v1/auth/catalog/query", "POST"],
   ["/api/v1/auth/catalog/command", "POST"],
   ["/api/v1/auth/projects/query", "POST"],
@@ -118,6 +122,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
             "/access",
             "/access?view=history",
             "/catalog",
+            "/storage",
             "/projects",
             "/brigades",
           ].includes(path)) ||

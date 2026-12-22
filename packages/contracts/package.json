@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./norms": "./src/norms.ts",
+    "./storage": "./src/storage.ts",
     "./catalog": "./src/catalog.ts",
     "./access": "./src/access.ts"
   },

@@ -41,6 +41,7 @@ export type LoginLabels = Record<
   | "signedIn"
   | "scopePending"
   | "projectTitle"
+  | "storageTitle"
   | "brigadesTitle"
   | "accessTitle"
   | "changePassword"
@@ -231,6 +232,9 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
         <strong>{session.displayName}</strong>
         {session.workScopes?.length ? (
           <a href="/brigades">{labels.brigadesTitle}</a>
+        ) : null}
+        {session.storageTenants?.length ? (
+          <a href="/storage">{labels.storageTitle}</a>
         ) : null}
         {session.directorTenants?.length ? (
           <>

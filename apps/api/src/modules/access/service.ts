@@ -28,7 +28,7 @@ export { AccessError };
 export type Identity = { actorId: string; sessionId: string };
 type Tx = Prisma.TransactionClient;
 const policyList = z.array(accessPolicy);
-async function memberships(tx: Tx, id: Identity, tenant: string) {
+export async function memberships(tx: Tx, id: Identity, tenant: string) {
   const result = await tx.$queryRaw<{ id: string; role: Role }[]>`
     SELECT m.id,r.role FROM iam_membership m
     JOIN iam_organization o ON o.id=m.tenant_id AND o.is_active
@@ -40,7 +40,7 @@ async function memberships(tx: Tx, id: Identity, tenant: string) {
   if (!result.length) throw new AccessError(403, "FORBIDDEN");
   return result;
 }
-async function lockActors(tx: Tx, actorIds: string[]) {
+export async function lockActors(tx: Tx, actorIds: string[]) {
   const profiles = await tx.authUser.findMany({
     where: { id: { in: actorIds } },
     select: { email: true },

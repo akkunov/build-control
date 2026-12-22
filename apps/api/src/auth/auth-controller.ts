@@ -1,4 +1,12 @@
 import {
+  normsQuery,
+  normsCommand,
+  normsPage,
+  normsReceipt,
+  storageQuery,
+  storageCommand,
+  storagePage,
+  storageReceipt,
   catalogQuery,
   catalogPage,
   catalogCommand,
@@ -57,6 +65,50 @@ export const AUTH_HTTP = Symbol("AUTH_HTTP");
 export class AuthController {
   constructor(@Inject(AUTH_HTTP) private readonly auth: AuthHttp) {}
 
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(normsQuery) })
+  @ApiOkResponse({ schema: projectSchema(normsPage) })
+  @Post("projects/norms/query")
+  norms(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "norms");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(normsCommand) })
+  @ApiOkResponse({ schema: projectSchema(normsReceipt) })
+  @Post("projects/norms/command")
+  normsCommand(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "normsCommand");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(storageQuery) })
+  @ApiOkResponse({ schema: projectSchema(storagePage) })
+  @Post("projects/storage/query")
+  storage(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "storage");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(storageCommand) })
+  @ApiOkResponse({ schema: projectSchema(storageReceipt) })
+  @Post("projects/storage/command")
+  storageCommand(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "storageCommand");
+  }
   @accessErrors()
   @ApiBody({ schema: projectSchema(catalogQuery) })
   @ApiOkResponse({ schema: projectSchema(catalogPage) })

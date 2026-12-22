@@ -1,3 +1,5 @@
+export * from "@build-control/contracts/norms";
+export * from "@build-control/contracts/storage";
 export * from "@build-control/contracts/catalog";
 import { z } from "zod";
 export const actions = [

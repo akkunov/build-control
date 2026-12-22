@@ -62,6 +62,78 @@ export function accessClient(
         };
       return { ok: true as const, data: schemas.revision.parse(value) };
     },
+    async queryNorms(
+      body: z.input<typeof schemas.normsQuery>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/norms/query",
+        signal,
+        schemas.normsQuery.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.normsPage.parse(value) };
+    },
+    async writeNorms(
+      body: z.input<typeof schemas.normsCommand>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/norms/command",
+        signal,
+        schemas.normsCommand.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.normsReceipt.parse(value) };
+    },
+    async queryStorage(
+      body: z.input<typeof schemas.storageQuery>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/storage/query",
+        signal,
+        schemas.storageQuery.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.storagePage.parse(value) };
+    },
+    async writeStorage(
+      body: z.input<typeof schemas.storageCommand>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/storage/command",
+        signal,
+        schemas.storageCommand.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.storageReceipt.parse(value) };
+    },
     async queryCatalog(
       body: z.input<typeof schemas.catalogQuery>,
       signal: AbortSignal,

@@ -88,6 +88,7 @@ export type Session =
       actor?: string;
       displayName: string;
       workScopes?: { tenantId: string; role: string }[];
+      storageTenants?: string[];
       directorTenants?: string[];
     };
 
@@ -141,6 +142,20 @@ export async function readSession(
                     : [],
                 );
               })
+            : [],
+          storageTenants: Array.isArray(data.principal.memberships)
+            ? data.principal.memberships.flatMap((m: unknown) =>
+                record(m) &&
+                typeof m.tenantId === "string" &&
+                Array.isArray(m.roles) &&
+                m.roles.some(
+                  (r: unknown) =>
+                    record(r) &&
+                    (r.role === "DIR" || r.role === "WH" || r.role === "BRG"),
+                )
+                  ? [m.tenantId]
+                  : [],
+              )
             : [],
           directorTenants: Array.isArray(data.principal.memberships)
             ? data.principal.memberships.flatMap((m: unknown) =>

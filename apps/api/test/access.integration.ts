@@ -1,3 +1,6 @@
+import { exerciseNorms } from "./norms.integration.js";
+import { exerciseInventory } from "./inventory.integration.js";
+import { exerciseStorage } from "./storage.integration.js";
 import { exerciseCatalog } from "./catalog.integration.js";
 import {
   readBrigades,
@@ -1170,6 +1173,17 @@ export async function exerciseAccess(
       quantity: "100",
       commandKey: randomUUID(),
     });
+    const verifyNorm = await exerciseNorms(
+      owner,
+      auth,
+      director,
+      eng,
+      tenantId,
+      foreign,
+      pid,
+      plan100.id,
+      await exerciseCatalog(owner, auth, director, eng, tenantId, foreign),
+    );
     const issue = {
       ...scope,
       kind: "ASSIGN",
@@ -1217,6 +1231,21 @@ export async function exerciseAccess(
       winner,
     );
     assert.equal(issued.state, "ASSIGNED");
+    await verifyNorm(issued.id);
+    if (!password)
+      await exerciseStorage(
+        owner,
+        auth,
+        director,
+        eng,
+        wh,
+        await actor("WH", "-next"),
+        brg,
+        tenantId,
+        foreign,
+        pid,
+        team.id,
+      );
     await assert.rejects(
       writeBrigade(auth, director, {
         ...issue,
@@ -1757,8 +1786,18 @@ export async function exerciseAccess(
       "OPS-03: concurrent 60 + 60 / 100, capacity, lifecycle and revoked replay PASS",
     );
   }
-  if (!password)
-    await exerciseCatalog(owner, auth, director, eng, tenantId, foreign);
+
+  if (!password || process.env.FOUNDATION_TEST_INVENTORY_FIXTURE === "1")
+    await exerciseInventory(
+      owner,
+      auth,
+      director,
+      wh,
+      eng,
+      tenantId,
+      foreign,
+      Boolean(password),
+    );
   if (password) await actor("ENG", "-reserve");
   await assert.rejects(auth.accessEvent.deleteMany({ where: { tenantId } }));
 }

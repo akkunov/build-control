@@ -252,6 +252,10 @@
     overflow-wrap: anywhere;
   }
 
+  .shell[data-director] .bottom > .link {
+    padding-block: var(--bc-space-2);
+  }
+
   .moreTrigger[data-active="true"] {
     background: var(--bc-surface-selected);
     color: var(--bc-action-link);

@@ -1,0 +1,127 @@
+import { z } from "zod";
+const id = z.uuid(),
+  name = z.string().trim().min(1).max(160);
+export const storageQuery = z.strictObject({ tenantId: id });
+const key = { tenantId: id, commandKey: id },
+  change = { ...key, id, expectedVersion: z.int().positive() };
+const type = z.enum([
+  "ZONE",
+  "TEMP",
+  "BRIGADE",
+  "TRANSIT",
+  "QUARANTINE",
+  "SERVICE",
+]);
+const action = z.enum([
+  "WAREHOUSE",
+  "LOCATION",
+  "PROPOSE",
+  "ACCEPT",
+  "CANCEL",
+  "CLOSE",
+]);
+export const storageCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...key,
+    kind: z.literal("WAREHOUSE"),
+    name,
+    projectId: id.nullable(),
+    holderId: id,
+  }),
+  z.strictObject({
+    ...key,
+    kind: z.literal("LOCATION"),
+    warehouseId: id,
+    name,
+    type,
+    brigadeId: id.nullable(),
+    holderId: id,
+  }),
+  z.strictObject({
+    ...change,
+    kind: z.literal("PROPOSE"),
+    holderId: id,
+    document: name,
+    reason: name,
+    reconciled: z.literal(true),
+  }),
+  z.strictObject({ ...change, kind: z.literal("ACCEPT") }),
+  z.strictObject({ ...change, kind: z.literal("CANCEL") }),
+  z.strictObject({ ...change, kind: z.literal("CLOSE") }),
+]);
+export const storageReceipt = z.strictObject({
+  id,
+  version: z.int().positive(),
+});
+const option = z.strictObject({ id, name: z.string() });
+const position = z.strictObject({
+  locationId: id,
+  name: z.string(),
+  symbol: z.string(),
+});
+export const storagePage = z.strictObject({
+  balances: z.array(
+    position.extend({
+      materialId: id,
+      physical: z.string(),
+      held: z.string(),
+      available: z.string(),
+    }),
+  ),
+  movements: z.array(
+    position.extend({
+      id,
+      reference: z.string(),
+      quantity: z.string(),
+      at: z.string(),
+      kind: z.enum([
+        "OPENING",
+        "RECEIPT",
+        "MOVE",
+        "CONSUMPTION",
+        "DISPOSAL",
+        "CORRECTION",
+      ]),
+    }),
+  ),
+  director: z.boolean(),
+  membershipId: id,
+  projects: z.array(option),
+  people: z.array(option.extend({ role: z.enum(["WH", "BRG"]) })),
+  crews: z.array(option.extend({ projectId: id, leaderId: id })),
+  warehouses: z.array(
+    option.extend({
+      projectId: id.nullable(),
+      projectName: z.string().nullable(),
+      manager: z.string(),
+    }),
+  ),
+  locations: z.array(
+    storageReceipt.extend({
+      warehouseId: id,
+      name: z.string(),
+      type,
+      active: z.boolean(),
+      holderId: id,
+      holder: z.string(),
+      successorId: id.nullable(),
+      successor: z.string().nullable(),
+      document: z.string().nullable(),
+      reason: z.string().nullable(),
+      blockers: z.array(z.enum(["STOCK", "HOLD", "TRANSFER", "CUSTODY"])),
+      candidates: z.array(z.uuid()),
+    }),
+  ),
+  history: z.array(
+    z.strictObject({
+      targetId: id,
+      version: z.int(),
+      kind: action,
+      holder: z.string(),
+      successor: z.string().nullable(),
+      document: z.string().nullable(),
+      reason: z.string().nullable(),
+      at: z.string(),
+    }),
+  ),
+});

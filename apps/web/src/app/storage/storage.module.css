@@ -1,0 +1,16 @@
+.verify {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.verify input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--bc-action-link);
+}
+.event {
+  padding-block: 12px;
+  border-top: 1px solid var(--bc-border-default);
+}

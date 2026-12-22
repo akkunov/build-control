@@ -1,3 +1,5 @@
+import { readNorms, writeNorms } from "../modules/norms/service.js";
+import { readStorage, writeStorage } from "../modules/storage/service.js";
 import { readCatalog, writeCatalog } from "../modules/catalog/service.js";
 import { readBrigades, writeBrigade } from "../modules/projects/brigades.js";
 import { readPlan, writePlan } from "../modules/projects/plans.js";
@@ -261,6 +263,10 @@ export function createAuthHttp(
         | "assignment"
         | "scopes"
         | "catalog"
+        | "norms"
+        | "normsCommand"
+        | "storage"
+        | "storageCommand"
         | "catalogCommand"
         | "projects"
         | "projectCommand"
@@ -300,6 +306,22 @@ export function createAuthHttp(
             res,
             200,
             await writePlan(db, id, body, correlationId),
+          );
+        if (operation === "norms")
+          return respond(res, 200, await readNorms(db, id, body));
+        if (operation === "normsCommand")
+          return respond(
+            res,
+            200,
+            await writeNorms(db, id, body, correlationId),
+          );
+        if (operation === "storage")
+          return respond(res, 200, await readStorage(db, id, body));
+        if (operation === "storageCommand")
+          return respond(
+            res,
+            200,
+            await writeStorage(db, id, body, correlationId),
           );
         if (operation === "catalog")
           return respond(res, 200, await readCatalog(db, id, body));

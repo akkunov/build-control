@@ -200,6 +200,9 @@ try {
     if (scanner) env.ATTACHMENT_CLAMD_SOCKET = scanner.socket;
   }
   const testEnv = { ...env };
+  delete testEnv.FOUNDATION_TEST_INVENTORY_FIXTURE;
+  if (process.argv.includes("--auth-manual-smoke"))
+    testEnv.FOUNDATION_TEST_INVENTORY_FIXTURE = "1";
   delete testEnv.FOUNDATION_TEST_SHARED_PASSWORD_MODE;
   if (sharedPassword !== undefined)
     testEnv.FOUNDATION_TEST_SHARED_PASSWORD_MODE = "1";

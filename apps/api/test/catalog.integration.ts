@@ -89,4 +89,5 @@ export async function exerciseCatalog(
   console.log(
     "OPS-08 catalog: scope, replay, race, archive guards, rollback PASS",
   );
+  return item.id;
 }

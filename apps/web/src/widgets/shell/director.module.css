@@ -134,6 +134,14 @@
     margin-top: auto;
     padding-top: 8px;
   }
+  .accountLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .side[data-mini="true"]
     :is(.brand div, .account div, .row span, nav > small) {
     display: none;
@@ -149,6 +157,8 @@
     gap: 12px;
   }
   .header > span {
+    flex: none;
+    white-space: nowrap;
     margin-left: auto;
     color: var(--bc-text-secondary);
   }

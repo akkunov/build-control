@@ -1,0 +1,48 @@
+.panel {
+  border-block: 1px solid var(--bc-border-default);
+  padding-block: 12px;
+}
+.panel summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--bc-action-link);
+}
+.panel[open] summary {
+  margin-bottom: 14px;
+}
+.panel h3 {
+  font-size: inherit;
+  margin: 18px 0 4px;
+}
+.panel dl {
+  margin: 0 0 12px;
+}
+.panel dl div:last-child dd,
+.panel b {
+  color: var(--bc-action-link);
+}
+.panel ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  max-height: 38vh;
+  overflow: auto;
+}
+.panel li {
+  padding: 12px 0;
+  border-top: 1px solid var(--bc-border-default);
+}
+.panel li div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.panel span,
+.panel small {
+  display: block;
+}
+.panel b,
+.panel dd {
+  font-variant-numeric: tabular-nums;
+}

@@ -90,6 +90,10 @@ export function attachmentClient(send:(path:string,options:RequestInit)=>Promise
   }
   assert.equal(methods.length, 3);
   for (const [route, name, input, output] of [
+    ["norms/query", "queryNorms", "normsQuery", "normsPage"],
+    ["norms/command", "writeNorms", "normsCommand", "normsReceipt"],
+    ["storage/query", "queryStorage", "storageQuery", "storagePage"],
+    ["storage/command", "writeStorage", "storageCommand", "storageReceipt"],
     ["catalog/query", "queryCatalog", "catalogQuery", "catalogPage"],
     ["catalog/command", "writeCatalog", "catalogCommand", "catalogReceipt"],
     ["query", "queryProjects", "projectQuery", "projectPage"],

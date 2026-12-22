@@ -1,4 +1,5 @@
 "use client";
+import { Norms } from "./norms";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@build-control/ui";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
@@ -13,6 +14,13 @@ type Page = Extract<
   { ok: true }
 >["data"];
 type Mode = "list" | "create" | "edit" | "category" | "unit" | "archive";
+const emptyDraft = {
+  name: "",
+  categoryId: "",
+  unitId: "",
+  usage: "CONSUMABLE",
+  tracking: "QUANTITY",
+};
 export function Catalog({
   language,
   nav,
@@ -34,6 +42,9 @@ export function Catalog({
     [category, filter] = useState(""),
     [status, scope] = useState("active");
   const [retry, remember] = useState<Command | null>(null);
+
+  const [draft, setDraft] = useState(emptyDraft);
+  const [addingReference, setAddingReference] = useState(false);
   const notice = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (error) notice.current?.scrollIntoView({ block: "nearest" });
@@ -46,6 +57,11 @@ export function Catalog({
     scope("active");
   }
   function open(next: Mode) {
+    if (next === "create" && !addingReference)
+      setDraft({ ...emptyDraft, categoryId: category });
+    setAddingReference(
+      mode === "create" && (next === "category" || next === "unit"),
+    );
     setMode(next);
     fail("");
     done(false);
@@ -75,6 +91,7 @@ export function Catalog({
       setOrgs(allowed);
       setTenant(tenantId);
       let focus = selected;
+      let resumeDraft = false;
       if (cmd) {
         uncertain = true;
         const result = await access.writeCatalog(cmd, signal);
@@ -106,8 +123,19 @@ export function Catalog({
           reset();
           scope(cmd.active ? "active" : "archive");
         }
-        setMode("list");
-        done(true);
+        if (
+          addingReference &&
+          (cmd.kind === "CATEGORY" || cmd.kind === "UNIT")
+        ) {
+          setDraft({
+            ...draft,
+            [cmd.kind === "CATEGORY" ? "categoryId" : "unitId"]: result.data.id,
+          });
+          resumeDraft = true;
+        } else {
+          setMode("list");
+          setDraft(emptyDraft);
+        }
       }
       let after: string | null = null;
       const materials: Page["materials"] = [];
@@ -128,10 +156,17 @@ export function Catalog({
           materials.sort((a, b) => a.name.localeCompare(b.name, language));
           setData({ ...response.data, materials });
           select(focus);
+          if (resumeDraft) open("create");
+          if (cmd) done(true);
         }
       } while (after);
     } catch (e) {
       if (signal.aborted) return;
+      if (!uncertain) {
+        setDraft(emptyDraft);
+        setAddingReference(false);
+        setMode("list");
+      }
       if (
         e instanceof AuthInterruption &&
         (e.state === "denied" || e.state === "expired")
@@ -235,10 +270,10 @@ export function Catalog({
       <article className={s.page}>
         <div className={s.top}>
           <div>
-            <h1>{l.title}</h1>
-            <small>{l.intro}</small>
+            <h1>{mode === "create" ? l.newItem : l.title}</h1>
+            <small>{mode === "create" ? l.title : l.intro}</small>
           </div>
-          {data && (
+          {data && mode === "list" && (
             <div className={s.actions}>
               <button
                 disabled={locked}
@@ -249,6 +284,9 @@ export function Catalog({
               >
                 {l.refresh}
               </button>
+              <a className={s.reference} href="/storage">
+                {l.warehouses}
+              </a>
               <Button disabled={locked} onClick={() => open("create")}>
                 {l.newItem}
               </Button>
@@ -275,7 +313,7 @@ export function Catalog({
         )}
         {data && (
           <fieldset disabled={locked}>
-            {orgs.length > 1 && (
+            {mode === "list" && orgs.length > 1 && (
               <label>
                 {l.org}
                 <select
@@ -293,274 +331,362 @@ export function Catalog({
                 </select>
               </label>
             )}
-            <div className={s.stats}>
-              {[
-                [l.materials, data.materials.length],
-                [l.categories, data.categories.length],
-                [l.units, data.units.length],
-              ].map(([text, n]) => (
-                <div key={text}>
-                  <small>{text}</small>
-                  <strong>{n}</strong>
-                </div>
-              ))}
-            </div>
-            <div className={s.filters}>
-              <label>
-                {l.search}
-                <input
-                  type="search"
-                  maxLength={160}
-                  value={query}
-                  onChange={(e) => {
-                    search(e.target.value);
-                    setMode("list");
-                  }}
-                />
-              </label>
-              <label>
-                {l.category}
-                <select
-                  value={category}
-                  onChange={(e) => {
-                    filter(e.target.value);
-                    setMode("list");
-                  }}
-                >
-                  <option value="">{l.all}</option>
-                  {options}
-                </select>
-              </label>
-              <label>
-                {l.status}
-                <select
-                  value={status}
-                  onChange={(e) => {
-                    scope(e.target.value);
-                    setMode("list");
-                  }}
-                >
-                  <option value="active">{l.active}</option>
-                  <option value="archive">{l.archive}</option>
-                  <option value="all">{l.all}</option>
-                </select>
-              </label>
-            </div>
-            <div className={s.grid}>
-              <section className={s.card}>
-                <div className={s.top}>
-                  <h2>
-                    {l.materials} · {list.length}
-                  </h2>
-                </div>
-                {list.length === 0 ? (
-                  <div className={s.empty}>
-                    {data.materials.length ? (
-                      <>
-                        <p>{l.none}</p>
-                        <button onClick={reset}>{l.clear}</button>
-                      </>
-                    ) : (
-                      <>
-                        <p>{l.empty}</p>
-                        {!ready && <small>{l.start}</small>}
-                      </>
-                    )}
+            {mode === "create" ? (
+              <form className={s.grid} onSubmit={submit}>
+                <section className={s.card} ref={panel} tabIndex={-1}>
+                  <div className={s.stack}>
+                    <h2>{l.parameters}</h2>
+                    <label>
+                      {l.name}
+                      <input
+                        required
+                        maxLength={160}
+                        name="name"
+                        defaultValue={draft.name}
+                      />
+                    </label>
+                    <label>
+                      {l.category}
+                      <select
+                        required
+                        name="categoryId"
+                        defaultValue={draft.categoryId}
+                      >
+                        <option value="">{l.choose}</option>
+                        {options}
+                      </select>
+                    </label>
+                    <label>
+                      {l.unit}
+                      <select
+                        name="unitId"
+                        required
+                        value={draft.unitId}
+                        onChange={(e) =>
+                          setDraft({ ...draft, unitId: e.target.value })
+                        }
+                      >
+                        <option value="">{l.choose}</option>
+                        {data.units.map((u) => (
+                          <option value={u.id} key={u.id}>
+                            {u.symbol}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      {l.usage}
+                      <select name="usage" defaultValue={draft.usage}>
+                        <option value="CONSUMABLE">{l.CONSUMABLE}</option>
+                        <option value="RETURNABLE">{l.RETURNABLE}</option>
+                      </select>
+                    </label>
+                    <label>
+                      {l.tracking}
+                      <select name="tracking" defaultValue={draft.tracking}>
+                        <option value="QUANTITY">{l.QUANTITY}</option>
+                        <option value="INDIVIDUAL">{l.INDIVIDUAL}</option>
+                      </select>
+                    </label>
                   </div>
-                ) : (
-                  <div className={s.rows}>
-                    {list.map((m) => (
+                </section>
+                <section className={s.card}>
+                  <div className={s.stack}>
+                    <h2>{l.checkUnit}</h2>
+                    {draft.unitId && (
+                      <strong>{units.get(draft.unitId)?.symbol}</strong>
+                    )}
+                    <p>{l.fixed}</p>
+                    {!ready && <p>{l.start}</p>}
+                    <Button type="submit" disabled={!ready}>
+                      {l.create}
+                    </Button>
+                    {(["category", "unit"] as const).map((next) => (
                       <button
-                        key={m.id}
-                        aria-pressed={item?.id === m.id}
-                        onClick={() => {
-                          select(m.id);
-                          open("list");
+                        type="button"
+                        key={next}
+                        onClick={(e) => {
+                          const form = e.currentTarget.form;
+                          if (!form) return;
+                          const values = new FormData(form);
+                          setDraft({
+                            name: String(values.get("name")),
+                            categoryId: String(values.get("categoryId")),
+                            unitId: draft.unitId,
+                            usage: String(values.get("usage")),
+                            tracking: String(values.get("tracking")),
+                          });
+                          open(next);
                         }}
                       >
-                        <span>
-                          <b>{m.name}</b>
-                          <small>
-                            {categories.get(m.categoryId)} ·{" "}
-                            {m.active ? l[m.usageType] : l.archive}
-                          </small>
-                        </span>
-                        <b>{units.get(m.unitId)?.symbol}</b>
+                        {next === "category" ? l.newCategory : l.newUnit}
                       </button>
                     ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraft(emptyDraft);
+                        open("list");
+                      }}
+                    >
+                      {l.cancel}
+                    </button>
                   </div>
-                )}
-              </section>
-              <section className={s.card} ref={panel} tabIndex={-1}>
-                {mode === "list" ? (
+                </section>
+              </form>
+            ) : (
+              <>
+                {!addingReference && (
                   <>
-                    {item && unit ? (
-                      <>
-                        <small>
-                          {l.detail} · {l.version} {item.version}
-                        </small>
-                        <h2>{item.name}</h2>
-                        <dl>
-                          {[
-                            [l.category, categories.get(item.categoryId)],
-                            [l.unit, unit.symbol],
-                            [l.usage, l[item.usageType]],
-                            [l.tracking, l[item.trackingMode]],
-                            [
-                              l.scale,
-                              item.trackingMode === "INDIVIDUAL"
-                                ? 0
-                                : unit.scale,
-                            ],
-                          ].map(([k, v]) => (
-                            <div key={k}>
-                              <dt>{k}</dt>
-                              <dd>{v}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                        <div className={s.actions}>
-                          {item.active && (
-                            <Button onClick={() => open("edit")}>
-                              {l.edit}
-                            </Button>
-                          )}
-                          <button onClick={() => open("archive")}>
-                            {item.active ? l.hide : l.restore}
-                          </button>
+                    <div className={s.stats}>
+                      {[
+                        [l.materials, data.materials.length],
+                        [l.categories, data.categories.length],
+                        [l.units, data.units.length],
+                      ].map(([text, n]) => (
+                        <div key={text}>
+                          <small>{text}</small>
+                          <strong>{n}</strong>
                         </div>
-                      </>
-                    ) : (
-                      <h2>{l.detail}</h2>
-                    )}
+                      ))}
+                    </div>
+                    <div className={s.filters}>
+                      <label>
+                        {l.search}
+                        <input
+                          type="search"
+                          maxLength={160}
+                          value={query}
+                          onChange={(e) => {
+                            search(e.target.value);
+                            setMode("list");
+                          }}
+                        />
+                      </label>
+                      <label>
+                        {l.category}
+                        <select
+                          value={category}
+                          onChange={(e) => {
+                            filter(e.target.value);
+                            setMode("list");
+                          }}
+                        >
+                          <option value="">{l.all}</option>
+                          {options}
+                        </select>
+                      </label>
+                      <label>
+                        {l.status}
+                        <select
+                          value={status}
+                          onChange={(e) => {
+                            scope(e.target.value);
+                            setMode("list");
+                          }}
+                        >
+                          <option value="active">{l.active}</option>
+                          <option value="archive">{l.archive}</option>
+                          <option value="all">{l.all}</option>
+                        </select>
+                      </label>
+                    </div>
                   </>
-                ) : (
-                  <form key={mode} onSubmit={submit}>
-                    <h2>
-                      {
-                        {
-                          category: l.newCategory,
-                          unit: l.newUnit,
-                          create: l.newItem,
-                          edit: l.edit,
-                          archive: item?.active ? l.confirm : l.restore,
-                        }[mode]
-                      }
-                    </h2>
-                    {mode === "archive" ? (
-                      <p>{item?.name}</p>
-                    ) : mode === "unit" ? (
-                      <>
-                        <label>
-                          {l.symbol}
-                          <input name="symbol" required maxLength={32} />
-                        </label>
-                        <label>
-                          {l.scale}
-                          <input
-                            name="scale"
-                            type="number"
-                            required
-                            min={0}
-                            max={16383}
-                            step={1}
-                            defaultValue="0"
-                          />
-                        </label>
-                        <small>{l.scaleHelp}</small>
-                      </>
-                    ) : mode === "create" && !ready ? (
-                      <p>{l.start}</p>
-                    ) : (
-                      <>
-                        <label>
-                          {l.name}
-                          <input
-                            name="name"
-                            required
-                            maxLength={mode === "category" ? 100 : 160}
-                            defaultValue={mode === "edit" ? item?.name : ""}
-                          />
-                        </label>
-                        {mode !== "category" && (
-                          <label>
-                            {l.category}
-                            <select
-                              name="categoryId"
-                              required
-                              defaultValue={
-                                mode === "edit" ? item?.categoryId : ""
-                              }
+                )}{" "}
+                <div className={s.grid}>
+                  {!addingReference && (
+                    <section className={s.card}>
+                      <div className={s.top}>
+                        <h2>
+                          {l.materials} · {list.length}
+                        </h2>
+                      </div>
+                      {list.length === 0 ? (
+                        <div className={s.empty}>
+                          {data.materials.length ? (
+                            <>
+                              <p>{l.none}</p>
+                              <button onClick={reset}>{l.clear}</button>
+                            </>
+                          ) : (
+                            <>
+                              <p>{l.empty}</p>
+                              {!ready && <small>{l.start}</small>}
+                            </>
+                          )}
+                        </div>
+                      ) : (
+                        <div className={s.rows}>
+                          {list.map((m) => (
+                            <button
+                              key={m.id}
+                              aria-pressed={item?.id === m.id}
+                              onClick={() => {
+                                select(m.id);
+                                open("list");
+                              }}
                             >
-                              <option value="">{l.choose}</option>
-                              {options}
-                            </select>
-                          </label>
+                              <span>
+                                <b>{m.name}</b>
+                                <small>
+                                  {categories.get(m.categoryId)} ·{" "}
+                                  {m.active ? l[m.usageType] : l.archive}
+                                </small>
+                              </span>
+                              <b>{units.get(m.unitId)?.symbol}</b>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </section>
+                  )}{" "}
+                  <section className={s.card} ref={panel} tabIndex={-1}>
+                    {mode === "list" ? (
+                      <>
+                        {item && unit ? (
+                          <>
+                            <small>
+                              {l.detail} · {l.version} {item.version}
+                            </small>
+                            <h2>{item.name}</h2>
+                            <dl>
+                              {[
+                                [l.category, categories.get(item.categoryId)],
+                                [l.unit, unit.symbol],
+                                [l.usage, l[item.usageType]],
+                                [l.tracking, l[item.trackingMode]],
+                                [
+                                  l.scale,
+                                  item.trackingMode === "INDIVIDUAL"
+                                    ? 0
+                                    : unit.scale,
+                                ],
+                              ].map(([k, v]) => (
+                                <div key={k}>
+                                  <dt>{k}</dt>
+                                  <dd>{v}</dd>
+                                </div>
+                              ))}
+                            </dl>
+                            <Norms
+                              key={tenant + item.id + item.version}
+                              tenantId={tenant}
+                              materialId={item.id}
+                              symbol={unit.symbol}
+                              language={language}
+                              active={item.active}
+                            />
+                            <div className={s.actions}>
+                              {item.active && (
+                                <Button onClick={() => open("edit")}>
+                                  {l.edit}
+                                </Button>
+                              )}
+                              <button onClick={() => open("archive")}>
+                                {item.active ? l.hide : l.restore}
+                              </button>
+                            </div>
+                          </>
+                        ) : (
+                          <h2>{l.detail}</h2>
                         )}
-                        {mode === "create" && (
+                      </>
+                    ) : (
+                      <form key={mode} onSubmit={submit}>
+                        <h2>
+                          {
+                            {
+                              category: l.newCategory,
+                              unit: l.newUnit,
+
+                              edit: l.edit,
+                              archive: item?.active ? l.confirm : l.restore,
+                            }[mode]
+                          }
+                        </h2>
+                        {mode === "archive" ? (
+                          <p>{item?.name}</p>
+                        ) : mode === "unit" ? (
                           <>
                             <label>
-                              {l.unit}
-                              <select name="unitId" required defaultValue="">
-                                <option value="">{l.choose}</option>
-                                {data.units.map((u) => (
-                                  <option value={u.id} key={u.id}>
-                                    {u.symbol}
-                                  </option>
-                                ))}
-                              </select>
+                              {l.symbol}
+                              <input name="symbol" required maxLength={32} />
                             </label>
                             <label>
-                              {l.usage}
-                              <select name="usage">
-                                <option value="CONSUMABLE">
-                                  {l.CONSUMABLE}
-                                </option>
-                                <option value="RETURNABLE">
-                                  {l.RETURNABLE}
-                                </option>
-                              </select>
+                              {l.scale}
+                              <input
+                                name="scale"
+                                type="number"
+                                required
+                                min={0}
+                                max={16383}
+                                step={1}
+                                defaultValue="0"
+                              />
                             </label>
+                            <small>{l.scaleHelp}</small>
+                          </>
+                        ) : (
+                          <>
                             <label>
-                              {l.tracking}
-                              <select name="tracking">
-                                <option value="QUANTITY">{l.QUANTITY}</option>
-                                <option value="INDIVIDUAL">
-                                  {l.INDIVIDUAL}
-                                </option>
-                              </select>
+                              {l.name}
+                              <input
+                                name="name"
+                                required
+                                maxLength={mode === "category" ? 100 : 160}
+                                defaultValue={mode === "edit" ? item?.name : ""}
+                              />
                             </label>
-                            <small>{l.fixed}</small>
+                            {mode !== "category" && (
+                              <label>
+                                {l.category}
+                                <select
+                                  name="categoryId"
+                                  required
+                                  defaultValue={
+                                    mode === "edit" ? item?.categoryId : ""
+                                  }
+                                >
+                                  <option value="">{l.choose}</option>
+                                  {options}
+                                </select>
+                              </label>
+                            )}
                           </>
                         )}
-                      </>
+                        <div className={s.actions}>
+                          <Button type="submit">
+                            {mode === "archive"
+                              ? item?.active
+                                ? l.hide
+                                : l.restore
+                              : l.save}
+                          </Button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              open(addingReference ? "create" : "list")
+                            }
+                          >
+                            {l.cancel}
+                          </button>
+                        </div>
+                      </form>
                     )}
-                    <div className={s.actions}>
-                      {(mode !== "create" || ready) && (
-                        <Button type="submit">
-                          {mode === "archive"
-                            ? item?.active
-                              ? l.hide
-                              : l.restore
-                            : l.save}
-                        </Button>
-                      )}
-                      <button type="button" onClick={() => open("list")}>
-                        {l.cancel}
-                      </button>
-                    </div>
-                  </form>
-                )}
-                {(mode === "list" || (mode === "create" && !ready)) && (
-                  <div className={s.tools}>
-                    <button onClick={() => open("category")}>
-                      {l.newCategory}
-                    </button>
-                    <button onClick={() => open("unit")}>{l.newUnit}</button>
-                  </div>
-                )}
-              </section>
-            </div>
+                    {mode === "list" && (
+                      <div className={s.tools}>
+                        <button onClick={() => open("category")}>
+                          {l.newCategory}
+                        </button>
+                        <button onClick={() => open("unit")}>
+                          {l.newUnit}
+                        </button>
+                      </div>
+                    )}
+                  </section>
+                </div>
+              </>
+            )}{" "}
           </fieldset>
         )}
       </article>

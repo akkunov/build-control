@@ -1,0 +1,291 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import type { PrismaClient } from "../src/generated/prisma/client.js";
+import {
+  changeAssignment,
+  type Identity,
+} from "../src/modules/access/service.js";
+import { writeStorage, readStorage } from "../src/modules/storage/service.js";
+import { writeCatalog } from "../src/modules/catalog/service.js";
+import { postInventory } from "../src/modules/inventory/ledger.js";
+
+export async function exerciseInventory(
+  owner: PrismaClient,
+  db: PrismaClient,
+  dir: Identity,
+  wh: Identity & { membershipId: string },
+  eng: Identity,
+  tenantId: string,
+  foreign: string,
+  browserFixture = false,
+) {
+  const key = () => ({ tenantId, commandKey: randomUUID() });
+  const storage = (data: object) =>
+    writeStorage(db, dir, { ...key(), ...data });
+  const catalog = (data: object) =>
+    writeCatalog(db, dir, { ...key(), ...data });
+  const holderId = wh.membershipId;
+  const warehouse = await storage({
+    kind: "WAREHOUSE",
+    name: "Я · Тестовый склад",
+    projectId: null,
+    holderId,
+  });
+  async function location(type: string) {
+    return (
+      await storage({
+        kind: "LOCATION",
+        name: type === "ZONE" ? "Основная зона" : type,
+        type,
+        warehouseId: warehouse.id,
+        holderId,
+        brigadeId: null,
+      })
+    ).id;
+  }
+  const a = await location("ZONE"),
+    b = await location("TEMP"),
+    transit = await location("TRANSIT");
+  const unitId = (await catalog({ kind: "UNIT", symbol: "г", scale: 6 })).id;
+  const categoryId = (await catalog({ kind: "CATEGORY", name: "Сухие смеси" }))
+    .id;
+  const create = {
+    kind: "CREATE",
+    categoryId,
+    unitId,
+    name: "Цемент М400",
+    usageType: "CONSUMABLE",
+    trackingMode: "QUANTITY",
+  };
+  const materialId = (await catalog(create)).id;
+  const base = {
+    materialId,
+    unitId,
+    assetId: null,
+    from: null,
+    to: a,
+    fromVersion: 0,
+    toVersion: 0,
+  };
+  const line = (values: object) => ({
+    ...base,
+    lineId: randomUUID(),
+    ...values,
+  });
+  const doc = (...lines: object[]) => ({
+    ...key(),
+    sourceId: randomUUID(),
+    reference: "QA-483",
+    effectiveAt: "2026-12-23T04:00:00Z",
+    lines,
+  });
+  const opening = doc(line({ kind: "OPENING", quantity: "1000" }));
+  // Fixture replaces only the source module, not the ledger, scope or transaction.
+  const post = (d: ReturnType<typeof doc>, actor: Identity = wh) =>
+    postInventory(db, actor, d, async () => d);
+  const send = (values: object) => post(doc(line(values)));
+  await assert.rejects(post(opening), { status: 403 });
+  const grant = {
+    ...key(),
+    membershipId: holderId,
+    kind: "warehouse" as const,
+    role: "WH" as const,
+    resourceId: warehouse.id,
+    expectedVersion: 0,
+    generation: null,
+    active: true,
+    reason: "QA",
+    policies: [],
+  };
+  const access = await changeAssignment(db, dir, grant);
+  await assert.rejects(post(opening, eng), { status: 403 });
+  await assert.rejects(post({ ...opening, tenantId: foreign }), {
+    status: 403,
+  });
+  await assert.rejects(
+    postInventory(db, wh, opening, async () => null),
+    { status: 403 },
+  );
+  const first = await post(opening);
+  assert.deepEqual(await post(opening), first);
+  await assert.rejects(post({ ...opening, reference: "other" }), {
+    code: "KEY_CONFLICT",
+  });
+  await assert.rejects(post({ ...opening, commandKey: randomUUID() }), {
+    status: 409,
+  });
+  await assert.rejects(send({ kind: "OPENING", quantity: "1000" }), {
+    status: 409,
+  });
+  const snapshot = () => readStorage(db, dir, { tenantId });
+  async function check(
+    place: string,
+    physical: string,
+    held: string,
+    available: string,
+  ) {
+    const row = (await snapshot()).balances.find(
+      (x) => x.locationId === place && x.materialId === materialId,
+    );
+    assert.deepEqual(
+      [row?.physical, row?.held, row?.available],
+      [physical, held, available],
+    );
+  }
+  await check(a, "1000", "0", "1000");
+  const debit = (kind: string, quantity: string, fromVersion: number) => ({
+    kind,
+    quantity,
+    from: a,
+    to: null,
+    fromVersion,
+  });
+  const hold = await send(debit("HOLD", "300", 1));
+  await check(a, "1000", "300", "700");
+  if (browserFixture) return;
+  assert.equal((await snapshot()).movements.length, 1);
+  await assert.rejects(send(debit("HOLD", "701", 2)), {
+    code: "INVALID_QUANTITY",
+  });
+  await assert.rejects(storage({ kind: "CLOSE", id: a, expectedVersion: 1 }), {
+    code: "NODE_IN_USE",
+  });
+  await assert.rejects(
+    catalog({
+      kind: "SET_ACTIVE",
+      id: materialId,
+      active: false,
+      expectedVersion: 1,
+    }),
+    { code: "NODE_IN_USE" },
+  );
+  const race = await Promise.allSettled([
+    send(debit("CONSUMPTION", "600", 2)),
+    send(debit("CONSUMPTION", "600", 2)),
+  ]);
+  assert.equal(race.filter((x) => x.status === "fulfilled").length, 1);
+  assert.ok(
+    race.some(
+      (x) => x.status === "rejected" && x.reason.code === "VERSION_CONFLICT",
+    ),
+  );
+  await check(a, "400", "300", "100");
+  const [held] = hold.lines;
+  assert.ok(held);
+  await assert.rejects(
+    send({ ...debit("RELEASE", "301", 3), holdId: held.factId }),
+    { status: 409 },
+  );
+  await post(
+    doc(
+      line({ ...debit("RELEASE", "300", 3), holdId: held.factId }),
+      line({ ...debit("MOVE", "300", 4), to: transit }),
+    ),
+  );
+  await check(a, "100", "0", "100");
+  await check(transit, "300", "0", "0");
+  await assert.rejects(send({ ...debit("HOLD", "1", 1), from: transit }), {
+    code: "INVALID_REQUEST",
+  });
+  await send({
+    kind: "MOVE",
+    quantity: "300",
+    from: transit,
+    to: b,
+    fromVersion: 1,
+  });
+  await check(b, "300", "0", "300");
+  await assert.rejects(
+    send({ kind: "RECEIPT", quantity: "0.0000001", toVersion: 5 }),
+    { code: "INVALID_QUANTITY" },
+  );
+  await send({ kind: "RECEIPT", quantity: "0.000001", toVersion: 5 });
+  await check(a, "100.000001", "0", "100.000001");
+  const received = (await snapshot()).movements.find(
+    (x) => x.kind === "RECEIPT",
+  );
+  assert.ok(received);
+  await send({
+    ...debit("CORRECTION", "0.000001", 6),
+    correctionOf: received.id,
+    reason: "QA",
+  });
+  await assert.rejects(
+    send({
+      ...debit("CORRECTION", "0.000001", 7),
+      correctionOf: received.id,
+      reason: "QA",
+    }),
+    { status: 409 },
+  );
+  const tool = (
+    await catalog({
+      ...create,
+      name: "QA Drill",
+      usageType: "RETURNABLE",
+      trackingMode: "INDIVIDUAL",
+    })
+  ).id;
+  const assetId = randomUUID(),
+    asset = { materialId: tool, assetId, kind: "OPENING", quantity: "1" };
+  await send(asset);
+  await assert.rejects(send({ ...asset, to: b }), { status: 409 });
+  await assert.rejects(send({ ...asset, ...debit("CONSUMPTION", "1", 1) }), {
+    status: 422,
+  });
+  await send({ ...asset, from: a, to: b, kind: "MOVE", fromVersion: 1 });
+  await assert.rejects(
+    send({ ...asset, assetId: randomUUID(), quantity: "1.1" }),
+    { code: "INVALID_QUANTITY" },
+  );
+  const before = await snapshot();
+  await assert.rejects(
+    post(
+      doc(
+        line({ kind: "RECEIPT", toVersion: 7, quantity: "100" }),
+        line(debit("CONSUMPTION", "201", 8)),
+      ),
+    ),
+    { code: "INVALID_QUANTITY" },
+  );
+  await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_inventory_fail CHECK(false) NOT VALID`;
+  try {
+    await assert.rejects(
+      send({ kind: "RECEIPT", quantity: "1", toVersion: 7 }),
+    );
+  } finally {
+    await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_inventory_fail`;
+  }
+  assert.deepEqual(await snapshot(), before);
+  await assert.rejects(
+    db.$executeRaw`DELETE FROM inventory_fact WHERE tenant_id=${tenantId}::uuid`,
+    /42501/,
+  );
+  await assert.rejects(
+    db.$executeRaw`UPDATE inventory_document SET reference='edited'`,
+    /42501/,
+  );
+  await assert.rejects(
+    db.$executeRaw`UPDATE inventory_balance SET physical=0`,
+    /42501/,
+  );
+  await assert.rejects(
+    db.$executeRaw`SELECT inventory_rebuild(${tenantId}::uuid)`,
+    /42501/,
+  );
+  await owner.$executeRaw`DELETE FROM inventory_balance WHERE tenant_id=${tenantId}::uuid`;
+  await owner.$executeRaw`SELECT inventory_rebuild(${tenantId}::uuid)`;
+  assert.deepEqual(await snapshot(), before);
+  await changeAssignment(db, dir, {
+    ...grant,
+    commandKey: randomUUID(),
+    active: false,
+    generation: access.generation,
+    expectedVersion: access.version,
+  });
+  await assert.rejects(post(opening), { status: 403 });
+  assert.deepEqual((await readStorage(db, wh, { tenantId })).balances, []);
+  console.log(
+    "Inventory AT-12/22/34/40/44: scope, holds, race, opening, transfer, corrections, asset, rollback and rebuild PASS",
+  );
+}

@@ -1,0 +1,83 @@
+.panel {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.panel summary {
+  border-top: 1px solid var(--bc-border-default);
+  padding: 14px 0;
+  cursor: pointer;
+  color: var(--bc-action-link);
+  font-weight: 600;
+}
+.panel fieldset,
+.panel article {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  border: none;
+  padding: 12px 0;
+  margin: 0;
+}
+.panel form {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.panel article {
+  border-top: 1px solid var(--bc-border-default);
+  gap: 5px;
+}
+.panel .loss {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel .loss input {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--bc-action-link);
+}
+.panel select {
+  max-width: 100%;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.metrics div,
+.priority {
+  border-radius: 10px;
+  border: 1px solid var(--bc-border-default);
+  padding: 10px;
+}
+.metrics small,
+.priority small {
+  display: block;
+}
+.metrics b,
+.priority b {
+  font-variant-numeric: tabular-nums;
+}
+.metrics div:first-child b,
+.priority b {
+  color: var(--bc-action-link);
+}
+.priority h3 {
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+.priority div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--bc-border-default);
+  padding: 12px 8px;
+}
+.priority div[data-current="true"] {
+  background: var(--bc-surface-selected);
+  border-radius: 8px;
+}

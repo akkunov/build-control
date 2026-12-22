@@ -163,12 +163,13 @@ export function DirectorNavigation({
               </span>
             );
           })}
-          <a className={d.account} aria-label={nav.account} href="/login">
+          <a className={d.account} href="/login">
             {avatar}
             <div>
               <strong>{nav.DIR}</strong>
               <small>{labels.brand}</small>
             </div>
+            <span className={d.accountLabel}>{nav.account}</span>
           </a>
         </nav>
         <button className={d.row} {...controls}>

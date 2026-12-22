@@ -251,7 +251,10 @@ export async function testAccessBrowser(browser, origin, password) {
           assert.equal(header?.height, width === 390 ? 82 : 64);
           const menu = director.getByRole("navigation").filter({
             has: director.getByRole("link", {
-              name: labels.account,
+              name:
+                width === 390
+                  ? labels.account
+                  : `${labels.DIR} ${(lang === "ru" ? ru : ky).accessibility.shellBrand} ${labels.account}`,
               exact: true,
             }),
           });
@@ -264,6 +267,7 @@ export async function testAccessBrowser(browser, origin, password) {
           assert.equal(await currentLink.getAttribute("aria-current"), "page");
           if (width === 390) {
             const bounds = await visibleMenu.boundingBox();
+            console.log("DIR-15 mobile navigation", lang, theme, bounds);
             assert.equal(bounds?.y, 830);
             assert.equal(bounds?.height, 70);
           } else {

@@ -1,3 +1,4 @@
+import { testStorage } from "./storage-browser.mjs";
 import { testCatalog } from "./catalog-browser.mjs";
 import { seedDirectorDemo } from "./director-demo.mjs";
 import assert from "node:assert/strict";
@@ -241,7 +242,10 @@ export async function runManualAuthQa({
     await ready.goto(business + "/projects");
     await ready.getByLabel(ru.projects.search, { exact: true }).waitFor();
     await ready.locator("[data-project-card]").first().waitFor();
-    if (smoke) return await testCatalog(ready, business);
+    if (smoke) {
+      await testCatalog(ready, business);
+      return await testStorage(ready, business);
+    }
     await ready.bringToFront();
     console.log(
       "Локальный HTTPS-стенд открыт: три изолированные сессии. У директора открыт реестр объектов.",
