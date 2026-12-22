@@ -44,6 +44,7 @@ export const reportWords = {
       "Проверьте период, точность и доступный объём. Для увеличения плана обратитесь к прорабу.",
     unknown: "Ответ не получен. Повторите тот же запрос.",
     retry: "Повторить отправку",
+    selectFile: "Выбрать файл",
     remove: "Убрать файл",
     sent: "Отправлено на проверку",
     download: "Скачать вложение",
@@ -73,6 +74,7 @@ export const reportWords = {
       "Мезгилди жана көлөмдү текшериңиз. Планды өзгөртүү үчүн прорабга кайрылыңыз.",
     unknown: "Жооп келген жок. Ошол эле суроо-талапты кайталаңыз.",
     retry: "Кайра жөнөтүү",
+    selectFile: "Файлды тандоо",
     remove: "Файлды алып салуу",
     sent: "Текшерүүгө жөнөтүлдү",
     download: "Тиркемени жүктөө",
@@ -357,21 +359,24 @@ export function Submission({
               onChange={(e) => edit({ comment: e.target.value })}
             />
           </label>
-          <label>
-            {l.file}
-            <input
-              name="submissionFile"
-              type="file"
-              accept="image/jpeg,image/png,application/pdf"
-              onChange={(e) => {
-                const f = e.currentTarget.files?.[0];
-                e.currentTarget.value = "";
-                if (f) void attach(f);
-              }}
-            />
-          </label>
+          {!draft.data && (
+            <label className={style.pickFile}>
+              {l.file}
+              <span>{l.selectFile}</span>
+              <input
+                name="submissionFile"
+                type="file"
+                accept="image/jpeg,image/png,application/pdf"
+                onChange={(e) => {
+                  const f = e.currentTarget.files?.[0];
+                  e.currentTarget.value = "";
+                  if (f) void attach(f);
+                }}
+              />
+            </label>
+          )}
           {draft.data && (
-            <div>
+            <div className={style.attached}>
               <span>{draft.name}</span>
               <button
                 type="button"

@@ -6,7 +6,7 @@ import { brigadeCommand } from "@build-control/contracts/access";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import { Button } from "@build-control/ui";
 import { Submission, reportWords } from "./submission";
-import { clearReports } from "./queue";
+import { clearReports, selectReportScope } from "./queue";
 import { Matrix } from "../projects/matrix";
 import type { ProjectLabels } from "@build-control/i18n/messages";
 import type { Query } from "../projects/projects";
@@ -331,6 +331,9 @@ export function Brigades({
     return () => ac.abort();
   }, [epoch, l]);
   const option = options?.[index];
+  useEffect(() => {
+    if (option) selectReportScope(option.owner, option.scope.tenantId);
+  }, [option]);
   const [showMatrix, toggleMatrix] = useState(false);
   const [initial, setInitial] = useState("");
   function navigate(i: number, id = "") {

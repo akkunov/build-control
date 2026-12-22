@@ -229,8 +229,8 @@
       "ops": ["OPS-04"],
       "acceptance": ["AT-45"],
       "deliverable": "BRG submission/photos, versioned local drafts and queue",
-      "gate": "No final command offline, conflict UI, clear cache on logout/tenant switch",
-      "status": "IN_PROGRESS"
+      "gate": "No final command offline, conflict UI, clear cache on logout/tenant switch. cd6f612 CI 18/18, OPS-04 and AT-45, PR #25",
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-07.2",

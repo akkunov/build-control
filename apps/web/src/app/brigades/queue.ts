@@ -13,6 +13,9 @@ export function clearReports(keep?: string) {
     /* Storage may be disabled. Reads and saves fail explicitly in the editor. */
   }
 }
+export function selectReportScope(owner: string, tenant: string) {
+  clearReports(owner + ":" + tenant);
+}
 export function reportKey(
   owner: string,
   tenant: string,
