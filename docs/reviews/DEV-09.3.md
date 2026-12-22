@@ -1,6 +1,6 @@
 # DEV-09.3 — резервирование и истечение срока
 
-IN_REVIEW · codex/dev-09-3-reservations · база 48c396b3d603c459a6de20d9fbff63051f8792b4. Владелец принял [DEV-09.2](DEV-09.2.md), запись cc507f1. Итоговые SHA фиксируются после коммита в .foundation-cache/dev093/checkpoint.txt и в сообщении владельцу.
+ACCEPTED · codex/dev-09-3-reservations · база 48c396b3d603c459a6de20d9fbff63051f8792b4. Владелец принял [DEV-09.2](DEV-09.2.md), запись cc507f1. Итоговые SHA фиксируются после коммита в .foundation-cache/dev093/checkpoint.txt и в сообщении владельцу.
 
 ## Объём
 

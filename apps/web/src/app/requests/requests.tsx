@@ -31,6 +31,19 @@ const ru = {
   until: "до",
   due: "Срок истёк",
   transit: "В пути",
+  damaged: "В карантине",
+  lost: "Подтверждённые потери",
+  pendingLoss: "Требуется решение прораба",
+  disputes: "Зафиксировано расхождений",
+  settled: "Передача завершена с потерями",
+  moving: "Отправлено",
+  expected: "Ожидается поставка",
+  transfers: "Транзит",
+  sender: "Отправитель",
+  carrier: "Перевозчик",
+  need: "Потребность по работе",
+  inFlight:
+    "Уже отправлено получателю. Повторно заказывать этот объём не нужно.",
   received: "Получено",
   note: "Согласование разрешает обеспечение заявки. Склад резервирует и выдаёт материал отдельно.",
   reason: "Основание решения",
@@ -85,6 +98,19 @@ const ky: Record<keyof typeof ru, string> = {
   until: "чейин",
   due: "Мөөнөтү бүттү",
   transit: "Жолдо",
+  damaged: "Карантинде",
+  lost: "Ырасталган жоготуулар",
+  pendingLoss: "Прорабдын чечими керек",
+  disputes: "Катталган айырмачылыктар",
+  settled: "Өткөрүү жоготуу менен аяктады",
+  moving: "Жөнөтүлдү",
+  expected: "Жеткирүү күтүлүүдө",
+  transfers: "Транзит",
+  sender: "Жөнөтүүчү",
+  carrier: "Ташуучу",
+  need: "Иш боюнча керектөө",
+  inFlight:
+    "Алуучуга жөнөтүлдү. Бул көлөмгө кайра буйрутма берүүнүн кереги жок.",
   received: "Алынды",
   note: "Макулдашуу өтүнмөнү камсыздоого уруксат берет. Кампа материалды өзүнчө резервге алат жана берет.",
   reason: "Чечимдин негиздемеси",
@@ -301,7 +327,7 @@ export function Requests({
                 </select>
               </label>
               <div className={s.grid}>
-                <section className={s.card}>
+                <section className={s.card} id="supply-need" tabIndex={-1}>
                   <h2>
                     {history
                       ? l[row.state]
@@ -337,6 +363,22 @@ export function Requests({
                             </dd>
                           </div>
                         ))}
+                        {(["damaged", "lost", "pendingLoss"] as const)
+                          .filter((k) => positive(x[k]))
+                          .map((k) => (
+                            <div key={k}>
+                              <dt>{l[k]}</dt>
+                              <dd>
+                                {x[k].replace(".", ",")} {x.unit}
+                              </dd>
+                            </div>
+                          ))}
+                        {x.disputes > 0 && (
+                          <div>
+                            <dt>{l.disputes}</dt>
+                            <dd>{x.disputes}</dd>
+                          </div>
+                        )}
                       </dl>
                       {x.holds
                         .filter((h) => positive(h.remaining))
@@ -367,21 +409,84 @@ export function Requests({
                       {row.state === "APPROVED" && (
                         <strong>
                           {!positive(x.outstanding) && !positive(x.transit)
-                            ? l.full
-                            : positive(x.reserved)
-                              ? positive(x.shortage)
-                                ? l.partHeld
-                                : l.held
-                              : [x.transit, x.received].some(positive)
+                            ? positive(x.lost)
+                              ? l.settled
+                              : positive(x.damaged)
                                 ? l.partial
-                                : l.pending}
+                                : l.full
+                            : positive(x.transit) && !positive(x.received)
+                              ? l.moving
+                              : positive(x.reserved)
+                                ? positive(x.shortage)
+                                  ? l.partHeld
+                                  : l.held
+                                : [x.transit, x.received].some(positive)
+                                  ? l.partial
+                                  : l.pending}
                         </strong>
                       )}
                     </div>
                   ))}
                 </section>
                 <section className={s.card}>
-                  <h2>{history ? l.detail : l.question}</h2>
+                  <h2>
+                    {history
+                      ? row.lines.some((x) => positive(x.transit))
+                        ? l.expected
+                        : l.detail
+                      : l.question}
+                  </h2>
+                  {history &&
+                    row.lines.some((x) => x.deliveries.length > 0) && (
+                      <div className={s.stack}>
+                        {row.lines
+                          .filter((x) => positive(x.transit))
+                          .map((x, i) => (
+                            <p key={i}>
+                              {x.name} · {x.transit.replace(".", ",")} {x.unit}.{" "}
+                              {l.inFlight}
+                            </p>
+                          ))}
+                        <details className={styles.transfers}>
+                          <summary>{l.transfers}</summary>
+                          {row.lines.map((x) =>
+                            x.deliveries.map((v) => (
+                              <div key={v.id} className={styles.info}>
+                                <strong>
+                                  {v.document} · {x.name}
+                                </strong>
+                                <p>
+                                  {l.sender} · {v.sender}
+                                </p>
+                                <p>
+                                  {l.recipient} · {row.recipient}
+                                </p>
+                                {v.carrier && (
+                                  <p>
+                                    {l.carrier} · {v.carrier}
+                                  </p>
+                                )}
+                                <p>
+                                  {l.moving} · {v.shipped.replace(".", ",")}{" "}
+                                  {x.unit}
+                                </p>
+                                <p>
+                                  {l.received} · {v.received.replace(".", ",")}{" "}
+                                  {x.unit}
+                                </p>
+                                <p>
+                                  {l.transit} · {v.remaining.replace(".", ",")}{" "}
+                                  {x.unit}
+                                </p>
+                              </div>
+                            )),
+                          )}
+                        </details>
+                        <a className={s.reference} href="#supply-need">
+                          {l.need}
+                        </a>
+                      </div>
+                    )}
                   <small>
                     {row.author} · {row.warehouse}
                   </small>

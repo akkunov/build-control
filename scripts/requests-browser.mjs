@@ -82,7 +82,7 @@ export async function testRequests(page, origin, reserveDemo) {
   await main.getByRole("button", { name: "Решения (1)" }).click();
   await main.getByText("Проверено по проекту", { exact: true }).waitFor();
   console.log("OPS-10 director decision, unreserved, history and reload PASS");
-  await reserveDemo();
+  const receive = await reserveDemo();
   for (const language of ["ky", "ru"])
     for (const theme of ["dark", "light"]) {
       const ru = language === "ru";
@@ -128,6 +128,70 @@ export async function testRequests(page, origin, reserveDemo) {
             path: join(process.env.REQUEST_SCREENSHOTS, key + ".png"),
             fullPage: true,
           });
+        console.log(key, "PASS");
+      }
+    }
+  await receive();
+  for (const language of ["ky", "ru"])
+    for (const theme of ["dark", "light"]) {
+      await page.context().addCookies([
+        { name: "bc-language", value: language, url: origin },
+        { name: "bc-theme", value: theme, url: origin },
+      ]);
+      await page.reload();
+      await main
+        .getByRole("button", {
+          name: language === "ru" ? "Решения (1)" : "Чечимдер (1)",
+        })
+        .click();
+      for (const [label, value] of language === "ru"
+        ? [
+            ["В пути", "12 г"],
+            ["Получено", "28 г"],
+            ["Осталось обеспечить", "26 г"],
+          ]
+        : [
+            ["Жолдо", "12 г"],
+            ["Алынды", "28 г"],
+            ["Камсыздоо калды", "26 г"],
+          ]) {
+        const pair = main
+          .locator("dl > div")
+          .filter({ has: page.getByText(label, { exact: true }) });
+        await pair.getByText(value, { exact: true }).waitFor();
+      }
+      await main.locator("summary").filter({ hasText: "Транзит" }).click();
+      await main.getByText("QA-OUT", { exact: false }).waitFor();
+      await page.addScriptTag({ path: axe });
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await main.getByText("28 г", { exact: true }).scrollIntoViewIfNeeded();
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        assert.deepEqual(
+          await page.evaluate(async () =>
+            (
+              await window.axe.run({
+                runOnly: {
+                  type: "tag",
+                  values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+                },
+              })
+            ).violations.map((v) => v.id),
+          ),
+          [],
+        );
+        const key = ["OPS-12", language, theme, width].join("-");
+        if (process.env.REQUEST_SCREENSHOTS)
+          await page.screenshot({
+            path: join(process.env.REQUEST_SCREENSHOTS, key + ".png"),
+            fullPage: true,
+          });
+        await main.locator('a[href="#supply-need"]').click();
+        assert.ok(page.url().endsWith("#supply-need"));
         console.log(key, "PASS");
       }
     }

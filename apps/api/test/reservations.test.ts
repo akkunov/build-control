@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { reservationsCommand } from "@build-control/contracts/access";
+import {
+  reservationsCommand,
+  transfersCommand,
+} from "@build-control/contracts/access";
 test("reservation contracts reject invalid amounts, missing deadlines and public dispatch", () => {
   const command = {
     kind: "RESERVE",
@@ -28,4 +31,63 @@ test("reservation contracts reject invalid amounts, missing deadlines and public
       reservationsCommand.safeParse({ ...command, ...invalid }).success,
       false,
     );
+});
+test("transfer commands separate confirmation, observed condition and loss decisions", () => {
+  const base = {
+    tenantId: randomUUID(),
+    commandKey: randomUUID(),
+    expectedVersion: 0,
+    document: "QA",
+  };
+  const receipt = {
+    ...base,
+    kind: "GOOD",
+    dispatchId: randomUUID(),
+    locationId: randomUUID(),
+    quantity: "0.001",
+  };
+  assert.deepEqual(transfersCommand.parse(receipt), receipt);
+  for (const patch of [
+    { quantity: 0.001 },
+    { quantity: "0" },
+    { kind: "DAMAGED" },
+    { document: " " },
+    { actorId: randomUUID() },
+    { kind: "EXCESS" },
+    { kind: "CANCEL" },
+    { kind: "LOSS", reason: "QA" },
+  ])
+    assert.equal(
+      transfersCommand.safeParse({ ...receipt, ...patch }).success,
+      false,
+    );
+  const issue = {
+    ...base,
+    kind: "DISPATCH",
+    lineId: randomUUID(),
+    holdId: randomUUID(),
+    transitId: randomUUID(),
+    quantity: "300",
+    carrier: null,
+    confirmed: true,
+  };
+  assert.deepEqual(transfersCommand.parse(issue), issue);
+  assert.equal(
+    transfersCommand.safeParse({ ...issue, confirmed: false }).success,
+    false,
+  );
+  assert.equal(reservationsCommand.safeParse(issue).success, false);
+  for (const kind of ["CLOSE", "REORDER"]) {
+    const decision = {
+      ...base,
+      dispatchId: receipt.dispatchId,
+      kind,
+      reason: "QA",
+    };
+    assert.deepEqual(transfersCommand.parse(decision), decision);
+    assert.equal(
+      transfersCommand.safeParse({ ...decision, quantity: "300" }).success,
+      false,
+    );
+  }
 });

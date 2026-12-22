@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
 import {
+  dispatchCommand,
   reservationsQuery,
   reservationsPage,
   reservationsCommand,
@@ -28,9 +29,7 @@ function conflict(): never {
 function insufficient(): never {
   throw new CommandError(422, "INVALID_QUANTITY");
 }
-const dispatch = reservationsCommand.options[1]
-  .omit({ reason: true })
-  .extend({ kind: z.literal("DISPATCH"), transitId: z.uuid() });
+const dispatch = dispatchCommand;
 type Command = z.infer<typeof reservationsCommand> | z.infer<typeof dispatch>;
 const scope = (member: string) =>
   Prisma.sql`EXISTS(SELECT 1 FROM access_assignment a WHERE a.tenant_id=r.tenant_id AND a.resource_id=r.warehouse_id AND a.kind='warehouse' AND a.role='WH' AND a.active AND a.membership_id=${member}::uuid)`;
@@ -102,7 +101,7 @@ export function writeReservations(
     return Promise.reject(new CommandError(422, "INVALID_REQUEST"));
   return apply(db, actor, command.data, correlationId);
 }
-// Internal seam for the confirmed dispatch document in DEV-09.4. Never exposed by the reservation controller.
+// Called by the transfer controller, never by the reservation endpoint.
 export async function dispatchReserved(
   db: PrismaClient,
   actor: Identity,
@@ -262,6 +261,12 @@ async function post(
   if (!fact) invalid();
   const holdId = d.kind === "RESERVE" ? fact : d.holdId;
   await tx.$executeRaw`INSERT INTO supply_reservation_event(tenant_id,id,line_id,version,hold_id,fact_id,move_id,kind,expires_at,recorded_at) VALUES(${t}::uuid,${id}::uuid,${d.lineId}::uuid,${version}::int,${holdId}::uuid,${fact}::uuid,${result.lines[1]?.factId ?? null}::uuid,${d.kind},${expiry},${basis.now})`;
+  if (d.kind === "DISPATCH") {
+    const inserted =
+      await tx.$executeRaw`INSERT INTO supply_dispatch(tenant_id,id,document,sender_id,recipient_id,carrier)
+ SELECT r.tenant_id,${id}::uuid,${d.document},${actor.actorId}::uuid,r.recipient_id,${d.carrier} FROM supply_request r JOIN supply_line l ON l.tenant_id=r.tenant_id AND l.request_id=r.id WHERE r.tenant_id=${t}::uuid AND l.id=${d.lineId}::uuid ON CONFLICT DO NOTHING`;
+    if (!inserted) conflict();
+  }
   return {
     factId: id,
     result: {

@@ -1,3 +1,11 @@
+.transfers {
+  overflow-wrap: anywhere;
+}
+.transfers summary {
+  cursor: pointer;
+  padding-block: 12px;
+  font-weight: 700;
+}
 .info {
   display: grid;
   gap: 8px;

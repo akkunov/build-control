@@ -315,7 +315,7 @@ export async function seedDirectorDemo(
               const loc = (
                 await post("projects/storage/query", {}, wh)
               ).locations.find((l) => l.name === "Основная зона");
-              await post(
+              const held = await post(
                 "projects/reservations/command",
                 {
                   kind: "RESERVE",
@@ -328,6 +328,68 @@ export async function seedDirectorDemo(
                 },
                 wh,
               );
+              return async () => {
+                const sender = await browser.newContext({ locale: "ru-KG" }),
+                  receiver = await browser.newContext({ locale: "ru-KG" });
+                try {
+                  await signIn(sender, "rbac-wh@example.invalid");
+                  const transit = (
+                    await post("projects/storage/query", {}, sender)
+                  ).locations.find(
+                    (l) =>
+                      l.type === "TRANSIT" && l.warehouseId === warehouse.id,
+                  );
+                  const route = "projects/transfers/command";
+                  const sent = await post(
+                    route,
+                    {
+                      kind: "DISPATCH",
+                      document: "QA-OUT",
+                      carrier: null,
+                      confirmed: true,
+                      lineId: line.id,
+                      holdId: held.holdId,
+                      quantity: "40",
+                      transitId: transit.id,
+                      expectedVersion: held.version,
+                    },
+                    sender,
+                  );
+                  const site = await post("projects/storage/command", {
+                    kind: "WAREHOUSE",
+                    name: "QA площадка",
+                    projectId: project.projectId,
+                    holderId: loc.holderId,
+                  });
+                  const place = await post("projects/storage/command", {
+                    kind: "LOCATION",
+                    name: "QA бригада",
+                    warehouseId: site.id,
+                    holderId: leaderId,
+                    type: "BRIGADE",
+                    brigadeId,
+                  });
+                  await signIn(receiver, "rbac-brg@example.invalid");
+                  const shipment = (
+                    await post("projects/transfers/query", {}, receiver)
+                  ).transfers.find((v) => v.id === sent.id);
+                  await post(
+                    route,
+                    {
+                      kind: "GOOD",
+                      document: "QA-IN",
+                      dispatchId: sent.id,
+                      quantity: "28",
+                      locationId: place.id,
+                      expectedVersion: shipment.version,
+                    },
+                    receiver,
+                  );
+                } finally {
+                  await sender.close();
+                  await receiver.close();
+                }
+              };
             } finally {
               await wh.close();
             }

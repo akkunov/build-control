@@ -1,3 +1,7 @@
+import {
+  readTransfers,
+  writeTransfers,
+} from "../src/modules/transfers/service.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
@@ -26,6 +30,7 @@ export async function exerciseReservations(
   dir: Member,
   eng: Member,
   wh: Member,
+  brg: Member,
   tenantId: string,
   foreign: string,
   projectId: string,
@@ -226,6 +231,9 @@ export async function exerciseReservations(
   const send = (holdId: string, expectedVersion: number, quantity: string) => ({
     ...key(),
     kind: "DISPATCH",
+    document: randomUUID(),
+    carrier: null,
+    confirmed: true,
     lineId,
     holdId,
     expectedVersion,
@@ -293,6 +301,177 @@ export async function exerciseReservations(
   await assert.rejects(
     db.$executeRaw`DELETE FROM supply_reservation_event`,
     /42501/,
+  );
+  const transfer = (data: object, actor: Member = brg) =>
+    writeTransfers(db, actor, data);
+  const hold = full?.holds[0];
+  assert.ok(hold && full);
+  const issue = { ...send(hold.holdId, full.version, "300"), lineId: other };
+  await assert.rejects(transfer({ ...issue, confirmed: false }, wh), {
+    status: 422,
+  });
+  const sent = await transfer(issue, wh);
+  assert.deepEqual(await transfer(issue, wh), sent);
+  const dispatchId = sent.id;
+  const inspect = async () => {
+    const row = (await readTransfers(db, brg, { tenantId })).transfers.find(
+      (v) => v.id === dispatchId,
+    );
+    assert.ok(row);
+    return row;
+  };
+  const destination = (await readStorage(db, brg, { tenantId })).locations.find(
+    (l) => l.type === "BRIGADE",
+  );
+  assert.ok(destination);
+  const event = (expectedVersion: number) => ({
+    ...key(),
+    dispatchId,
+    expectedVersion,
+    document: randomUUID(),
+  });
+  const good = (expectedVersion: number, quantity: string) => ({
+    ...event(expectedVersion),
+    kind: "GOOD",
+    quantity,
+    locationId: destination.id,
+  });
+  const receipt = good(0, "280");
+  await assert.rejects(transfer(receipt, wh), { status: 403 });
+  await assert.rejects(transfer({ ...receipt, tenantId: foreign }), {
+    status: 403,
+  });
+  await assert.rejects(transfer({ ...receipt, locationId: bad }), {
+    status: 422,
+  });
+  await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_transfer_fail CHECK(false) NOT VALID`;
+  try {
+    await assert.rejects(transfer(receipt));
+  } finally {
+    await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_transfer_fail`;
+  }
+  assert.equal((await inspect()).remaining, "300");
+  const results = await Promise.all([transfer(receipt), transfer(receipt)]);
+  assert.deepEqual(results[0], results[1]);
+  assert.equal((await inspect()).remaining, "20");
+  await assert.rejects(
+    transfer({
+      ...receipt,
+      commandKey: randomUUID(),
+      expectedVersion: 1,
+      quantity: "1",
+    }),
+    { status: 409 },
+  );
+  const excess = await transfer(good(1, "21"));
+  assert.equal(excess.outcome, "EXCESS");
+  assert.equal((await inspect()).remaining, "20");
+  const cancellation = {
+    ...key(),
+    kind: "CANCEL",
+    id: full.requestId,
+    expectedVersion: 3,
+    reason: "QA",
+  };
+  await assert.rejects(writeRequests(db, eng, cancellation), { status: 409 });
+  assert.ok(view);
+  await writeRequests(db, eng, {
+    ...cancellation,
+    ...key(),
+    id: view.requestId,
+  });
+  assert.equal((await inspect()).remaining, "20");
+  const canceled = (await readRequests(db, dir, { tenantId })).requests.find(
+    (row) => row.id === view.requestId,
+  );
+  assert.equal(canceled?.lines[0]?.transit, "150");
+  assert.equal((await inspect()).remaining, "20");
+  const race2 = await Promise.allSettled([
+    transfer(good(2, "5")),
+    transfer(good(2, "5")),
+  ]);
+  assert.equal(race2.filter((r) => r.status === "fulfilled").length, 1);
+  await transfer({
+    ...event(3),
+    kind: "DAMAGED",
+    quantity: "5",
+    locationId: bad,
+    reason: "QA",
+  });
+  const refused = await transfer({
+    ...event(4),
+    kind: "REFUSE",
+    quantity: "10",
+    reason: "QA",
+  });
+  assert.equal((await inspect()).remaining, "10");
+  const loss = {
+    ...event(5),
+    kind: "LOSS",
+    quantity: "10",
+    reason: "QA",
+    refusalId: refused.id,
+  };
+  await assert.rejects(transfer(loss), { status: 403 });
+  await transfer(loss, dir);
+  const final = await inspect();
+  assert.deepEqual(
+    [
+      final.shipped,
+      final.received,
+      final.damaged,
+      final.remaining,
+      final.lost,
+      final.pending,
+    ],
+    ["300", "290", "5", "0", "10", "10"],
+  );
+  const close = { ...event(6), kind: "CLOSE", reason: "QA" };
+  await transfer(close, eng);
+  assert.equal((await inspect()).pending, "0");
+  const snapshot = await readStorage(db, dir, { tenantId });
+  const balance = (id: string) =>
+    snapshot.balances.find(
+      (x) => x.locationId === id && x.materialId === materialId,
+    )?.physical;
+  assert.deepEqual(
+    [balance(destination.id), balance(bad), balance(transitId)],
+    ["285", "5", "150"],
+  );
+  const extra = await create("TEMP");
+  const incoming = {
+    ...key(),
+    kind: "EXTERNAL",
+    materialId,
+    unitId,
+    assetId: null,
+    locationId: extra,
+    expectedVersion: 0,
+    quantity: "15",
+    confirmed: true,
+    supplier: "QA",
+    document: "EXT-1",
+    reason: "QA",
+  };
+  await assert.rejects(transfer(incoming), { status: 403 });
+  const ext = await transfer(incoming, wh);
+  assert.deepEqual(await transfer(incoming, wh), ext);
+  await assert.rejects(
+    transfer(
+      { ...incoming, ...key(), expectedVersion: 1, document: "ext-1" },
+      wh,
+    ),
+    { status: 409 },
+  );
+  assert.equal(
+    (await readStorage(db, dir, { tenantId })).balances.find(
+      (b) => b.locationId === extra,
+    )?.physical,
+    "15",
+  );
+  await assert.rejects(db.$executeRaw`DELETE FROM supply_delivery`, /42501/);
+  console.log(
+    "OPS-12 AT-14/15/16/17 LC-F01 PASS: 300/280/20, 285+5+10, replay, race, excess, rollback",
   );
   await changeAssignment(db, dir, {
     ...grant,

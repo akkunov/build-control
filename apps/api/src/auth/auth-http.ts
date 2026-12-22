@@ -1,3 +1,4 @@
+import { readTransfers, writeTransfers } from "../modules/transfers/service.js";
 import {
   readReservations,
   writeReservations,
@@ -268,6 +269,8 @@ export function createAuthHttp(
         | "assignment"
         | "scopes"
         | "catalog"
+        | "transfers"
+        | "transfersCommand"
         | "reservations"
         | "reservationsCommand"
         | "requests"
@@ -315,6 +318,14 @@ export function createAuthHttp(
             res,
             200,
             await writePlan(db, id, body, correlationId),
+          );
+        if (operation === "transfers")
+          return respond(res, 200, await readTransfers(db, id, body));
+        if (operation === "transfersCommand")
+          return respond(
+            res,
+            200,
+            await writeTransfers(db, id, body, correlationId),
           );
         if (operation === "reservations")
           return respond(res, 200, await readReservations(db, id, body));

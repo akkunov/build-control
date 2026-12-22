@@ -1,4 +1,8 @@
 import {
+  transfersQuery,
+  transfersCommand,
+  transfersPage,
+  transfersReceipt,
   reservationsQuery,
   reservationsCommand,
   reservationsPage,
@@ -73,6 +77,28 @@ export const AUTH_HTTP = Symbol("AUTH_HTTP");
 export class AuthController {
   constructor(@Inject(AUTH_HTTP) private readonly auth: AuthHttp) {}
 
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(transfersQuery) })
+  @ApiOkResponse({ schema: projectSchema(transfersPage) })
+  @Post("projects/transfers/query")
+  transfers(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "transfers");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(transfersCommand) })
+  @ApiOkResponse({ schema: projectSchema(transfersReceipt) })
+  @Post("projects/transfers/command")
+  transfersCommand(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "transfersCommand");
+  }
   @accessErrors()
   @ApiBody({ schema: projectSchema(reservationsQuery) })
   @ApiOkResponse({ schema: projectSchema(reservationsPage) })

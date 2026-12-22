@@ -44,7 +44,12 @@ type Item = {
   remaining: string;
   extra: string;
   reserved: string;
+  damaged: string;
+  lost: string;
+  pendingLoss: string;
+  disputes: number;
   shortage: string;
+  deliveries: unknown;
   holds: unknown;
   transit: string;
   received: string;
@@ -58,11 +63,12 @@ async function items(tx: Tx, t: string, ids: string[]) {
   return tx.$queryRaw<
     Item[]
   >`SELECT b.id,b.request_id AS "requestId",b.material_id AS material,m.category_id AS category,coalesce(b.assignment_id,b.plan_line) AS basis,u.symbol AS unit,m.name,
- ${holdList},trim_scale(b.shortage)::text AS shortage,b.quantity::text,b.outstanding::text,b.reserved::text,b.transit::text,b.received::text,
+coalesce((SELECT jsonb_agg(jsonb_build_object('id',v.id,'document',v.document,'sender',actor.display_name,'carrier',v.carrier,'remaining',trim_scale(v.remaining)::text,'shipped',trim_scale(v.shipped)::text,'received',trim_scale(v.received)::text) ORDER BY v.document) FROM supply_transfer v JOIN iam_user actor ON actor.id=v.sender_id WHERE v.tenant_id=b.tenant_id AND v.line_id=b.id),'[]') AS deliveries,
+coalesce(xfer.damaged,0)::text AS damaged,coalesce(xfer.lost,0)::text AS lost,coalesce(xfer.pending,0)::text AS "pendingLoss",coalesce(xfer.disputes,0) AS disputes, ${holdList},trim_scale(b.shortage)::text AS shortage,b.quantity::text,b.outstanding::text,b.reserved::text,b.transit::text,b.received::text,
  trim_scale(v.cap)::text AS planned,trim_scale(s.covered)::text AS covered,
  trim_scale(a.remaining)::text AS remaining,trim_scale(greatest(0,b.quantity-a.remaining))::text AS extra,
  (m.active AND n.plan_revision=pr.revision AND n.id=latest.id AND (b.assignment_id IS NULL OR (x.retained>0 AND x.brigade_id=r.recipient_id AND (pinned.norm_id IS NULL OR pinned.norm_id=n.norm_id)))) AS current
- FROM supply_reservable b JOIN supply_request r ON r.tenant_id=b.tenant_id AND r.id=b.request_id
+ FROM supply_reservable b LEFT JOIN supply_losses xfer ON xfer.tenant_id=b.tenant_id AND xfer.line_id=b.id JOIN supply_request r ON r.tenant_id=b.tenant_id AND r.id=b.request_id
  JOIN material_need n ON n.tenant_id=b.tenant_id AND n.id=b.need_id
  JOIN catalog_material m ON m.tenant_id=b.tenant_id AND m.id=b.material_id
  JOIN catalog_measurement_unit u ON u.tenant_id=b.tenant_id AND u.id=b.unit_id
@@ -121,6 +127,11 @@ export async function readRequests(
                 outstanding,
                 reserved,
                 shortage,
+                damaged,
+                lost,
+                pendingLoss,
+                disputes,
+                deliveries,
                 holds,
                 transit,
                 received,
@@ -135,6 +146,11 @@ export async function readRequests(
                 outstanding,
                 reserved,
                 shortage,
+                damaged,
+                lost,
+                pendingLoss,
+                disputes,
+                deliveries: dir ? deliveries : [],
                 holds: dir ? holds : [],
                 transit,
                 received,
@@ -294,6 +310,8 @@ AND EXISTS(SELECT 1 FROM project_assignment_balance x WHERE x.tenant_id=w.tenant
         } else if (d.kind === "CANCEL") {
           if (
             !["SUBMITTED", "APPROVED", "REVIEW"].includes(header.state) ||
+            (header.state === "APPROVED" &&
+              !lines.some((l) => /[1-9]/.test(l.outstanding))) ||
             lines.some((l) => /[1-9]/.test(l.reserved))
           )
             conflict();

@@ -1276,6 +1276,7 @@ export async function exerciseAccess(
         director,
         eng,
         wh,
+        brg,
         tenantId,
         foreign,
         pid,

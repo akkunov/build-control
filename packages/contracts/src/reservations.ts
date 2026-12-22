@@ -29,6 +29,112 @@ export const reservationsCommand = z.discriminatedUnion("kind", [
   }),
   z.strictObject({ ...key, kind: z.literal("EXPIRE"), holdId: id }),
 ]);
+const document = z.string().trim().min(1).max(160),
+  reason = z.string().trim().min(1).max(500);
+export const dispatchCommand = z.strictObject({
+  ...key,
+  kind: z.literal("DISPATCH"),
+  holdId: id,
+  transitId: id,
+  quantity,
+  document,
+  carrier: document.nullable(),
+  confirmed: z.literal(true),
+});
+const event = {
+  tenantId: id,
+  commandKey: id,
+  expectedVersion: key.expectedVersion,
+  dispatchId: id,
+  document,
+};
+export const transfersCommand = z.discriminatedUnion("kind", [
+  dispatchCommand,
+  z.strictObject({
+    kind: z.literal("EXTERNAL"),
+    tenantId: id,
+    commandKey: id,
+    locationId: id,
+    materialId: id,
+    unitId: id,
+    assetId: id.nullable(),
+    expectedVersion: key.expectedVersion,
+    document,
+    supplier: document,
+    reason,
+    confirmed: z.literal(true),
+    quantity,
+  }),
+  z.strictObject({
+    ...event,
+    kind: z.literal("GOOD"),
+    quantity,
+    locationId: id,
+  }),
+  z.strictObject({
+    ...event,
+    kind: z.literal("DAMAGED"),
+    quantity,
+    locationId: id,
+    reason,
+  }),
+  z.strictObject({ ...event, kind: z.literal("REFUSE"), quantity, reason }),
+  z.strictObject({
+    ...event,
+    kind: z.literal("LOSS"),
+    quantity,
+    reason,
+    refusalId: id,
+  }),
+  z.strictObject({ ...event, kind: z.literal("CLOSE"), reason }),
+  z.strictObject({ ...event, kind: z.literal("REORDER"), reason }),
+]);
+export const transfersReceipt = z.strictObject({
+  id,
+  version: z.int().positive(),
+  outcome: z.enum([
+    "DISPATCH",
+    "EXTERNAL",
+    "GOOD",
+    "DAMAGED",
+    "REFUSE",
+    "EXCESS",
+    "LOSS",
+    "CLOSE",
+    "REORDER",
+  ]),
+  quantity,
+});
+export const transfersQuery = z.strictObject({ tenantId: id });
+export const transfersPage = z.strictObject({
+  transfers: z.array(
+    z.strictObject({
+      id,
+      lineId: id,
+      document,
+      senderId: id,
+      recipientId: id,
+      carrier: document.nullable(),
+      transitId: id,
+      version: key.expectedVersion,
+      shipped: quantity,
+      remaining: z.string(),
+      received: z.string(),
+      damaged: z.string(),
+      lost: z.string(),
+      pending: z.string(),
+      events: z.array(
+        z.strictObject({
+          id,
+          kind: transfersReceipt.shape.outcome,
+          quantity,
+          document,
+          reason: reason.nullable(),
+        }),
+      ),
+    }),
+  ),
+});
 export const reservationsReceipt = z.strictObject({
   id,
   holdId: id,
