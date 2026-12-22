@@ -17,6 +17,35 @@ export const resolveAttachmentParent: ResolveParent = async (
 ) => {
   // Registration, revocation and assignment changes share the tenant lock.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${tenantId}::uuid::text,67812))`;
+  if (parent.kind === "submission") {
+    const [row] = await tx.$queryRaw<
+      { project: string; crew: string; leader: boolean; active: boolean }[]
+    >`SELECT x.project_id AS project,x.brigade_id AS crew,m.user_id=${_identity.actorId}::uuid AS leader,
+    p.status='ACTIVE' AND (SELECT e.state FROM project_assignment_event e WHERE e.tenant_id=x.tenant_id AND e.project_id=x.project_id AND e.assignment_id=x.id ORDER BY version DESC LIMIT 1)='IN_PROGRESS' AS active
+    FROM project_assignment x JOIN project p ON p.id=x.project_id AND p.tenant_id=x.tenant_id
+    JOIN project_brigade b ON b.tenant_id=x.tenant_id AND b.id=x.brigade_id
+    JOIN iam_membership m ON m.tenant_id=b.tenant_id AND m.id=b.leader_id
+    WHERE x.tenant_id=${tenantId}::uuid AND x.id=${parent.id}::uuid`;
+    if (row) {
+      if (operation === "upload" && (!row.leader || !row.active)) return null;
+      return {
+        action: "submitWork",
+        intent: row.leader ? "execute" : "read",
+        facts: {
+          tenantId,
+          scopes: [
+            {
+              tenantId,
+              kind: row.leader ? "crew" : "project",
+              id: row.leader ? row.crew : row.project,
+            },
+          ],
+          conditions: new Set(),
+          explicitlyDenied: false,
+        },
+      };
+    }
+  }
   if (parent.kind === "assignment") {
     const [task] = await tx.$queryRaw<
       { project: string; crew: string; leader: boolean }[]

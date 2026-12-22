@@ -5,6 +5,8 @@ import { attachmentClient } from "@build-control/api-client/attachments";
 import { brigadeCommand } from "@build-control/contracts/access";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import { Button } from "@build-control/ui";
+import { Submission, reportWords } from "./submission";
+import { clearReports } from "./queue";
 import { Matrix } from "../projects/matrix";
 import type { ProjectLabels } from "@build-control/i18n/messages";
 import type { Query } from "../projects/projects";
@@ -173,16 +175,19 @@ type Page = Extract<
 >["data"];
 type Command = Parameters<typeof access.writeBrigade>[0];
 type Scope = { tenantId: string; projectId?: string; brigadeId?: string };
-type Option = { scope: Scope; label: string };
+type Option = { owner: string; scope: Scope; label: string };
 type Person = { id: string; label: string };
 async function scopes(signal: AbortSignal, l: typeof ru) {
   const session = await readSession(signal);
-  if (session.kind !== "authenticated") throw Error();
+  if (session.kind !== "authenticated" || !session.actor) throw Error();
+  const owner = session.actor;
+  clearReports(owner);
   const result: Option[] = [];
   const seen = new Set<string>();
   for (const { tenantId, role } of session.workScopes ?? []) {
     if (role === "DIR")
       result.push({
+        owner,
         scope: { tenantId },
         label: l.registry + " · " + tenantId.slice(0, 8),
       });
@@ -198,6 +203,7 @@ async function scopes(signal: AbortSignal, l: typeof ru) {
       if (!r.ok) throw Error();
       for (const item of r.data.resources)
         result.push({
+          owner,
           scope:
             kind === "crew"
               ? { tenantId, brigadeId: item.id }
@@ -328,6 +334,7 @@ export function Brigades({
   const [showMatrix, toggleMatrix] = useState(false);
   const [initial, setInitial] = useState("");
   function navigate(i: number, id = "") {
+    if (option?.scope.tenantId !== options?.[i]?.scope.tenantId) clearReports();
     toggleMatrix(false);
     setInitial(id);
     choose(i);
@@ -443,6 +450,7 @@ export function Brigades({
               />
             ) : (
               <Board
+                owner={option.owner}
                 initial={initial}
                 options={options}
                 navigate={navigate}
@@ -458,18 +466,21 @@ export function Brigades({
   );
 }
 function Board({
+  owner,
   scope,
   l,
   initial,
   options,
   navigate,
 }: {
+  owner: string;
   initial: string;
   options: Option[];
   navigate: (i: number, id: string) => void;
   scope: Scope;
   l: typeof ru;
 }) {
+  const words = l === ru ? reportWords.ru : reportWords.ky;
   const [data, set] = useState<Awaited<ReturnType<typeof load>>>(),
     [busy, wait] = useState(false),
     [message, notify] = useState(""),
@@ -560,7 +571,11 @@ function Board({
       wait(false);
     }
   }
-  async function transfer(taskId: string, target: File | string) {
+  async function transfer(
+    taskId: string,
+    target: File | string,
+    kind: "assignment" | "submission" = "assignment",
+  ) {
     const signal = controller.current?.signal;
     if (!signal || busy) return;
     wait(true);
@@ -575,7 +590,7 @@ function Board({
     );
     const parent = {
       tenantId: scope.tenantId,
-      kind: "assignment" as const,
+      kind,
       parentId: taskId,
     };
     try {
@@ -1128,6 +1143,26 @@ function Board({
                     {l.need} · {t.materialNeed}
                   </p>
                 )}
+                {t.state === "IN_PROGRESS" && (
+                  <p data-pending={t.id}>
+                    {words.waiting} · {t.pending} {t.unit} · {words.available} ·{" "}
+                    {t.available} {t.unit}
+                  </p>
+                )}
+                {brigadeId && t.state === "IN_PROGRESS" && (
+                  <Submission
+                    owner={owner}
+                    task={t}
+                    tenantId={tenantId}
+                    ky={l !== ru}
+                    refresh={(msg) => {
+                      notify(msg);
+                      show(undefined);
+                      set(undefined);
+                      reload((v) => v + 1);
+                    }}
+                  />
+                )}
                 {t.drawings.map((file, i) => (
                   <button key={file} onClick={() => void transfer(t.id, file)}>
                     {l.drawing} {i + 1}
@@ -1260,6 +1295,32 @@ function Board({
                       {history.events.map((e) => (
                         <li key={e.version}>
                           {e.at} · {e.actor} · {l[e.state]} {e.obstacle}
+                          {e.submission && (
+                            <div data-report={e.submission.id}>
+                              <strong>
+                                {words.waiting} · {e.submission.quantity}{" "}
+                                {t.unit}
+                              </strong>
+                              <p>
+                                {e.submission.started} — {e.submission.finished}
+                              </p>
+                              <p>{e.submission.comment}</p>
+                              {e.submission.attachmentId && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void transfer(
+                                      t.id,
+                                      e.submission!.attachmentId!,
+                                      "submission",
+                                    )
+                                  }
+                                >
+                                  {words.download}
+                                </button>
+                              )}
+                            </div>
+                          )}
                           {e.handover && (
                             <p>
                               {l.why} · {e.handover}

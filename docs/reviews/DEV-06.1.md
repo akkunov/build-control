@@ -18,3 +18,7 @@ IN_REVIEW, [PR №24](https://github.com/akkunov/build-control/pull/24). [Main 9
 База 937825b2e01c8941b1d160829bc5ad06a2fae170. [Ветка](https://github.com/akkunov/build-control/actions/runs/50872347255) и [PR](https://github.com/akkunov/build-control/actions/runs/50872361160) по 9/9. На Windows после 22 миграций PostgreSQL тест user after role change получил 429 вместо 200. Конкретный источник ограничения по этому логу не установлен.
 
 В postgres.integration.ts начало серии входов после активации отложено минимум до 61 секунды от первого успешного HTTP-входа, с сохранением минимальной паузы 11 секунд. Недействительность старой сессии после смены ролей проверяется сразу. Новый вход отделён паузой 11 секунд. Автоматического повтора после отказа нет. Лимиты приложения, требования 401, 429 и успешного входа без изменений. Требуется проверка CI и повтор на Windows.
+
+## Приёмка 22.12.2026
+
+ACCEPTED. После исправления тестовых интервалов ce19ca83820bf54f0065d20d823f50c16b12d845 [ветка](https://github.com/akkunov/build-control/actions/runs/50961447185) и [PR](https://github.com/akkunov/build-control/actions/runs/50961457255) по 9/9. Владелец проверил и утвердил. PR №24 слит с сохранением истории, main 71cff694c30bcfbee1cf459c5dd57bca97b37040.

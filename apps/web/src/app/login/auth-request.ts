@@ -1,3 +1,4 @@
+import { clearReports } from "../brigades/queue";
 import { accessClient } from "@build-control/api-client/access";
 type Operation =
   "session" | "login" | "logout" | "revoke-all" | "change-password";
@@ -46,6 +47,7 @@ async function send(path: string, signal: AbortSignal, body?: object) {
   }).catch(() => {
     throw new AuthInterruption(navigator.onLine ? "unreachable" : "offline");
   });
+  if (response.status === 401) clearReports();
   if (response.status === 403) {
     // Finish the response before the boundary unmounts and aborts the form.
     // No server details are passed to the view.
@@ -62,6 +64,13 @@ export function request(
   signal: AbortSignal,
   body?: object,
 ) {
+  if (
+    operation === "logout" ||
+    operation === "revoke-all" ||
+    operation === "login" ||
+    operation === "change-password"
+  )
+    clearReports();
   return send("/api/v1/auth/" + operation, signal, body);
 }
 export function adminRequest(
@@ -76,6 +85,7 @@ export type Session =
   | { kind: "checking" | "insecure" | "unavailable" | "anonymous" }
   | {
       kind: "authenticated";
+      actor?: string;
       displayName: string;
       workScopes?: { tenantId: string; role: string }[];
       directorTenants?: string[];
@@ -112,6 +122,7 @@ export async function readSession(
       )
         return {
           kind: "authenticated",
+          actor: data.principal.id,
           displayName: data.principal.displayName,
           workScopes: Array.isArray(data.principal.memberships)
             ? data.principal.memberships.flatMap((m: unknown) => {

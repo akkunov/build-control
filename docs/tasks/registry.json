@@ -219,8 +219,8 @@
       "ops": ["OPS-02", "OPS-03", "OPS-05"],
       "acceptance": ["AT-41"],
       "deliverable": "DIR-04/05 + ENG project detail; baseline progress projection",
-      "gate": "No 100% for zero plan; weighted only approved weights; updates on acceptance in DEV-07. 937825b CI 18/18, AT-41, DIR-04/05, ENG. PR #24. Windows qa:auth 429 при повторном входе, проверка исправления",
-      "status": "IN_REVIEW"
+      "gate": "No 100% for zero plan; weighted only approved weights; updates on acceptance in DEV-07. ce19ca8 CI 18/18, owner accepted, PR #24 → 71cff69.",
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-07.1",
@@ -230,7 +230,7 @@
       "acceptance": ["AT-45"],
       "deliverable": "BRG submission/photos, versioned local drafts and queue",
       "gate": "No final command offline, conflict UI, clear cache on logout/tenant switch",
-      "status": "TODO"
+      "status": "IN_PROGRESS"
     },
     {
       "id": "DEV-07.2",
