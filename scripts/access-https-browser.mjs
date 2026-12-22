@@ -1310,6 +1310,126 @@ export async function testAccessBrowser(browser, origin, password) {
     console.log(
       "AT-41 HTTPS: assignment, start and obstacle leave progress at zero PASS",
     );
+    const reportUi = crewPage.locator('[data-submission="' + taskId + '"]');
+    await reportUi.locator("summary").click();
+    await leader.setOffline(true);
+    try {
+      await reportUi.getByText(/Нет связи/).waitFor();
+      await reportUi.locator("[name=submissionQty]").fill("3,5");
+      await reportUi.locator("[name=submissionNote]").fill("QA submission");
+      await reportUi.locator("[name=submissionFile]").setInputFiles({
+        name: "proof.png",
+        mimeType: "image/png",
+        buffer: drawing,
+      });
+      await reportUi.getByText("proof.png", { exact: false }).first().waitFor();
+      await reportUi
+        .getByRole("button", { name: "Сохранить черновик" })
+        .click();
+      assert.ok(
+        await reportUi
+          .getByRole("button", { name: "Отправить на проверку" })
+          .isDisabled(),
+      );
+      assert.equal(
+        (
+          await projectRequest(engineer, boardRoute, {
+            ...key,
+            assignmentId: taskId,
+          })
+        ).body.tasks[0].pending,
+        "0",
+      );
+    } finally {
+      await leader.setOffline(false);
+    }
+    await crewPage.reload();
+    await crewPage
+      .getByLabel("Область работы")
+      .selectOption({ label: "QA Team" });
+    await reportUi.locator("summary").click();
+    assert.equal(
+      await reportUi.locator("[name=submissionNote]").inputValue(),
+      "QA submission",
+    );
+    await reportUi.getByText("proof.png", { exact: true }).waitFor();
+    for (const width of [390, 1440]) {
+      await crewPage.setViewportSize({ width, height: 900 });
+      await reportUi.evaluate((el) =>
+        el.scrollIntoView({ block: "center", behavior: "instant" }),
+      );
+      assert.equal(
+        await crewPage.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth,
+        ),
+        false,
+      );
+      if (evidence)
+        await crewPage.screenshot({
+          path: join(evidence, "BRG-submission-" + width + ".png"),
+        });
+    }
+    const changeTask = await projectRequest(leader, crewRoute, {
+      ...key,
+      brigadeId,
+      assignmentId: taskId,
+      kind: "OBSTACLE",
+      expectedVersion: 4,
+      reason: "QA update",
+      commandKey: randomUUID(),
+    });
+    assert.equal(changeTask.status, 200);
+    await reportUi
+      .getByRole("button", { name: "Отправить на проверку" })
+      .click();
+    await crewPage
+      .getByText(/Версия задания изменилась/)
+      .first()
+      .waitFor();
+    await reportUi.locator("summary").click();
+    await reportUi
+      .getByRole("button", { name: "Сверил с текущей версией" })
+      .click();
+    assert.equal(
+      await reportUi.locator("[name=submissionQty]").inputValue(),
+      "3,5",
+    );
+    await reportUi
+      .getByRole("button", { name: "Отправить на проверку" })
+      .click();
+    await crewPage
+      .getByText("Отправлено на проверку", { exact: true })
+      .waitFor();
+    assert.equal(
+      await crewPage.evaluate(() =>
+        Object.keys(sessionStorage).some((k) => k.startsWith("bc:submission:")),
+      ),
+      false,
+    );
+    const reportPage = await projectRequest(engineer, boardRoute, {
+      ...key,
+      assignmentId: taskId,
+    });
+    assert.equal(reportPage.body.tasks[0].pending, "3.5");
+    assert.equal(reportPage.body.tasks[0].available, "31.75");
+    assert.equal(reportPage.body.events[0].submission.comment, "QA submission");
+    assert.ok(reportPage.body.events[0].submission.attachmentId);
+    await engBoard.goto(origin + "/brigades");
+    await engBoard
+      .getByLabel("Область работы")
+      .selectOption({ label: "HTTPS project" });
+    const taskRow = engBoard
+      .locator('[data-pending="' + taskId + '"]')
+      .locator("..");
+    await taskRow.getByRole("button", { name: "История задания" }).click();
+    const [proofDownload] = await Promise.all([
+      engBoard.waitForEvent("download"),
+      taskRow.getByRole("button", { name: "Скачать вложение" }).click(),
+    ]);
+    assert.ok(drawing.equals(await readFile(await proofDownload.path())));
+    console.log(
+      "AT-45: offline draft, conflict, confirmed retry, foreman review and attachment PASS",
+    );
     const revokeCrew = await projectRequest(dir, "access/assignment", {
       ...permission,
       active: false,

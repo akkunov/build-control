@@ -272,6 +272,14 @@ export async function seedDirectorDemo(
         if (j % 3 === 2) await step("START");
         if (j === 2)
           await step("OBSTACLE", { reason: "Ожидаем поставку материалов" });
+        if (j === 5)
+          await step("SUBMIT", {
+            quantity: "5",
+            started: day(-1),
+            finished: day(-1),
+            comment: "Промежуточная сдача участка",
+            attachmentId: null,
+          });
         if (j === 1)
           await post(plan, {
             ...scope,
@@ -285,6 +293,7 @@ export async function seedDirectorDemo(
       }
       const board = await post("projects/brigades/query", scope);
       assert.equal(board.tasks.length, 10);
+      assert.equal(board.tasks.filter((t) => t.pending === "5").length, 1);
       assert.equal(new Set(board.tasks.map((t) => t.state)).size, 3);
       assert.ok(board.tasks.some((t) => t.obstacle));
       console.log("Демонстрационные объекты", i + 1, "/ 10");
@@ -295,6 +304,6 @@ export async function seedDirectorDemo(
   assert.equal((await post("projects/query", {})).projects.length, 10);
   assert.equal((await post("projects/brigades/query", {})).crews.length, 10);
   console.log(
-    "Director demo PASS: 10 projects, 10 crews, 10 work types, 100 zones, 100 assignments",
+    "Director demo PASS: 10 projects, 10 crews, 10 work types, 100 zones, 100 assignments, 10 submissions",
   );
 }

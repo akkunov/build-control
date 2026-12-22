@@ -1435,6 +1435,91 @@ export async function exerciseAccess(
       }),
       { status: 422 },
     );
+    const reportBase = {
+      ...scope,
+      brigadeId: secondTeam.id,
+      assignmentId: moved.id,
+    };
+    const report = {
+      ...reportBase,
+      kind: "SUBMIT",
+      quantity: "30",
+      started: "2026-01-01",
+      finished: "2026-01-02",
+      comment: "First",
+      attachmentId: null,
+      commandKey: randomUUID(),
+      expectedVersion: 1,
+    };
+    await assert.rejects(writeBrigade(auth, brg, report), { status: 422 });
+    for (const [i, kind] of ["ACK", "START"].entries()) {
+      await writeBrigade(auth, brg, {
+        ...reportBase,
+        kind,
+        expectedVersion: i + 1,
+        commandKey: randomUUID(),
+      });
+    }
+    report.expectedVersion = 3;
+    await assert.rejects(writeBrigade(auth, eng, report), { status: 403 });
+    for (const patch of [
+      { quantity: "45.01" },
+      { quantity: "0" },
+      { quantity: "2.001" },
+      { finished: "2025-01-01" },
+      { attachmentId: drawing.id },
+    ]) {
+      await assert.rejects(
+        writeBrigade(auth, brg, {
+          ...report,
+          ...patch,
+          commandKey: randomUUID(),
+        }),
+        { status: 422 },
+      );
+    }
+    const competingReports = [report, { ...report, commandKey: randomUUID() }];
+    const outcomes = await Promise.allSettled(
+      competingReports.map((r) => writeBrigade(auth, brg, r)),
+    );
+    assert.equal(outcomes.filter((x) => x.status === "fulfilled").length, 1);
+    const acceptedIndex = outcomes.findIndex((x) => x.status === "fulfilled");
+    const repeated = await writeBrigade(
+      auth,
+      brg,
+      competingReports[acceptedIndex],
+    );
+    assert.equal(repeated.version, 4);
+    await assert.rejects(
+      writeBrigade(auth, brg, competingReports[1 - acceptedIndex]),
+      { status: 409 },
+    );
+    await assert.rejects(
+      writeBrigade(auth, brg, {
+        ...report,
+        quantity: "15.01",
+        expectedVersion: 4,
+        commandKey: randomUUID(),
+      }),
+      { status: 422 },
+    );
+    const proof = await readBrigades(auth, eng, {
+      ...scope,
+      assignmentId: moved.id,
+    });
+    assert.equal(proof.tasks[0]?.pending, "30");
+    assert.equal(proof.tasks[0]?.available, "15");
+    assert.equal(proof.events[0]?.submission?.id, repeated.id);
+    assert.equal(proof.events.filter((x) => x.submission).length, 1);
+    assert.equal(
+      (await readPlan(auth, director, scope)).lines.find(
+        (x) => x.id === plan100.id,
+      )?.accepted,
+      "10",
+    );
+    console.log(
+      "OPS-04: concurrent submissions, stale version, replay, pending and unchanged acceptance PASS",
+    );
     console.log(
       "AT-30: both crew histories, isolated reads and expired clearance PASS",
     );

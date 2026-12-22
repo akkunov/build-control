@@ -99,13 +99,13 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
         reject(403);
         return;
       }
-      const drawing =
+      const attachmentPath =
         !admin &&
-        /^\/api\/v1\/auth\/attachments\/[0-9a-f-]{36}\/assignment\/[0-9a-f-]{36}(\/[0-9a-f-]{36})?$/.exec(
+        /^\/api\/v1\/auth\/attachments\/[0-9a-f-]{36}\/(?:assignment|submission)\/[0-9a-f-]{36}(\/[0-9a-f-]{36})?$/.exec(
           path,
         );
-      const auth = drawing
-        ? drawing[1]
+      const auth = attachmentPath
+        ? attachmentPath[1]
           ? "GET"
           : "POST"
         : (admin ? adminRoutes : authRoutes).get(path);
@@ -150,7 +150,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
       ]) {
         if (req.headers[name] !== undefined) headers[name] = req.headers[name];
       }
-      if (drawing)
+      if (attachmentPath)
         for (const name of ["idempotency-key", "x-content-sha256"])
           if (req.headers[name] !== undefined)
             headers[name] = req.headers[name];

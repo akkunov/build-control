@@ -557,7 +557,19 @@ const actionKey = {
   brigadeId: z.uuid(),
   expectedVersion: z.number().int().positive(),
 };
+const submissionTerms = {
+  quantity: terms.quantity,
+  started: z.iso.date().refine((v) => !v.startsWith("0000")),
+  finished: z.iso.date().refine((v) => !v.startsWith("0000")),
+  comment: z.string().trim().max(1000),
+  attachmentId: z.uuid().nullable(),
+};
 export const brigadeCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...actionKey,
+    kind: z.literal("SUBMIT"),
+    ...submissionTerms,
+  }),
   z.strictObject({
     ...brigadeKey,
     kind: z.literal("HANDOVER"),
@@ -651,6 +663,8 @@ export const brigadePage = z.strictObject({
       materialNeed: z.string().nullable(),
       drawings: z.array(z.uuid()),
       transferable: z.string().nullable(),
+      pending: z.string(),
+      available: z.string(),
       state: taskState,
       version: z.number().int(),
       obstacle: z.string().nullable(),
@@ -660,6 +674,9 @@ export const brigadePage = z.strictObject({
     z.strictObject({
       version: z.number().int(),
       state: taskState,
+      submission: z
+        .strictObject({ ...submissionTerms, id: z.uuid() })
+        .nullable(),
       handover: z.string().nullable(),
       obstacle: z.string().nullable(),
       actor: z.string(),
