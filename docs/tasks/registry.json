@@ -229,7 +229,7 @@
       "ops": ["OPS-04"],
       "acceptance": ["AT-45"],
       "deliverable": "BRG submission/photos, versioned local drafts and queue",
-      "gate": "No final command offline, conflict UI, clear cache on logout/tenant switch. cd6f612 CI 18/18, OPS-04 and AT-45, PR #25",
+      "gate": "No final command offline, conflict UI, clear cache on logout/tenant switch. 10b7d3c CI 18/18, optional shared password for local manual QA, OPS-04 and AT-45, PR #25",
       "status": "IN_REVIEW"
     },
     {

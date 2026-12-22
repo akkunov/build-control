@@ -730,7 +730,17 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     const adminPassword =
       process.env.FOUNDATION_TEST_ADMIN_PASSWORD ??
       randomBytes(24).toString("hex");
-    assert.match(adminPassword, /^[a-f0-9]{48}$/);
+    const shared = process.env.FOUNDATION_TEST_SHARED_PASSWORD_MODE === "1";
+    assert.ok(
+      shared
+        ? !process.env.CI &&
+            adminPassword.length >= 12 &&
+            adminPassword.length <= 128 &&
+            !/[\r\n]/.test(adminPassword) &&
+            adminPassword === process.env.FOUNDATION_TEST_BROWSER_PASSWORD
+        : /^[a-f0-9]{48}$/.test(adminPassword),
+      "Invalid QA password",
+    );
     const bootstrapInput = {
       email: adminEmail,
       displayName: "System administrator QA",
@@ -1383,6 +1393,12 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
 
   // Optional fixture for the disposable HTTPS browser gate only.
   const browserPassword = process.env.FOUNDATION_TEST_BROWSER_PASSWORD;
+  if (
+    browserPassword !== undefined &&
+    process.env.FOUNDATION_TEST_SHARED_PASSWORD_MODE !== "1"
+  ) {
+    assert.ok(/^[a-f0-9]{48}$/.test(browserPassword), "Invalid QA password");
+  }
   await exerciseAccess(
     owner.prisma,
     authDatabase.prisma,
@@ -1396,7 +1412,6 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     "RBAC tenant, scope, four roles, race, retry, rollback, version and revocation PASS",
   );
   if (browserPassword !== undefined) {
-    assert.ok(/^[a-f0-9]{48}$/.test(browserPassword), "Invalid QA password");
     const passwordHash = await hashPassword(browserPassword);
     await owner.prisma.$transaction(async (tx) => {
       const organization = await tx.organization.create({

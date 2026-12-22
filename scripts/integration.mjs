@@ -19,10 +19,32 @@ const manualQa =
 const accessOnly = process.argv.includes("--access-browser");
 const browserQa =
   process.argv.includes("--auth-browser") || manualQa || accessOnly;
+const sharedPassword =
+  process.argv.includes("--auth-manual") &&
+  !process.argv.includes("--auth-manual-smoke") &&
+  !accessOnly &&
+  !process.env.CI
+    ? process.env.BC_QA_PASSWORD
+    : undefined;
+delete process.env.BC_QA_PASSWORD;
+if (
+  sharedPassword !== undefined &&
+  (sharedPassword.length < 12 ||
+    sharedPassword.length > 128 ||
+    /[\r\n]/.test(sharedPassword))
+) {
+  throw new Error(
+    "Пароль стенда должен содержать от 12 до 128 символов без переноса строки.",
+  );
+}
 if (browserQa) process.env.BC_QA_OPENSSL = await findOpenSSL();
-const browserPassword = browserQa ? randomBytes(24).toString("hex") : undefined;
+const browserPassword = browserQa
+  ? (sharedPassword ?? randomBytes(24).toString("hex"))
+  : undefined;
 const adminPassword =
-  browserQa && !accessOnly ? randomBytes(24).toString("hex") : undefined;
+  browserQa && !accessOnly
+    ? (sharedPassword ?? randomBytes(24).toString("hex"))
+    : undefined;
 const suffix = randomBytes(8).toString("hex");
 const database = `foundation_test_${suffix}`;
 const migrationPassword = randomBytes(24).toString("hex");
@@ -165,6 +187,9 @@ try {
   await runPnpm(["db:migrate:deploy"], { env });
   await runPnpm(["db:migrate:deploy"], { env });
   const testEnv = { ...env };
+  delete testEnv.FOUNDATION_TEST_SHARED_PASSWORD_MODE;
+  if (sharedPassword !== undefined)
+    testEnv.FOUNDATION_TEST_SHARED_PASSWORD_MODE = "1";
   delete testEnv.FOUNDATION_TEST_BROWSER_PASSWORD;
   delete testEnv.FOUNDATION_TEST_ADMIN_PASSWORD;
   if (adminPassword) testEnv.FOUNDATION_TEST_ADMIN_PASSWORD = adminPassword;
