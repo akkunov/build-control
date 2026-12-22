@@ -420,6 +420,18 @@ export const projectPage = z.strictObject({
       blocks: z.number().int().nonnegative(),
       floors: z.number().int().nonnegative(),
       zones: z.number().int().nonnegative(),
+      progress: z
+        .array(
+          z.strictObject({
+            workTypeId: z.uuid(),
+            label: z.string(),
+            labelKy: z.string().nullable(),
+            unit: z.string(),
+            accepted: z.string().nullable(),
+            quantity: z.string(),
+          }),
+        )
+        .optional(),
       version: z.number().int().positive(),
       foremanId: z.uuid().nullable(),
     }),
@@ -567,7 +579,16 @@ const submissionTerms = {
 export const brigadeCommand = z.discriminatedUnion("kind", [
   z.strictObject({
     ...actionKey,
+    kind: z.literal("REVIEW"),
+    submissionId: z.uuid(),
+    accepted: terms.quantity,
+    segment: z.string().trim().normalize().max(180),
+    reason: z.string().trim().max(1000),
+  }),
+  z.strictObject({
+    ...actionKey,
     kind: z.literal("SUBMIT"),
+    correctionOf: z.uuid().optional(),
     ...submissionTerms,
   }),
   z.strictObject({
@@ -664,6 +685,11 @@ export const brigadePage = z.strictObject({
       drawings: z.array(z.uuid()),
       transferable: z.string().nullable(),
       pending: z.string(),
+      accepted: z.string(),
+      returned: z.string(),
+      waitingCount: z.number().int(),
+      floor: z.string(),
+      zoneName: z.string(),
       available: z.string(),
       state: taskState,
       version: z.number().int(),
@@ -674,8 +700,23 @@ export const brigadePage = z.strictObject({
     z.strictObject({
       version: z.number().int(),
       state: taskState,
+      decision: z
+        .strictObject({
+          submissionId: z.uuid(),
+          accepted: z.string(),
+          returned: z.string(),
+          reason: z.string(),
+          segment: z.string(),
+        })
+        .nullable(),
       submission: z
-        .strictObject({ ...submissionTerms, id: z.uuid() })
+        .strictObject({
+          ...submissionTerms,
+          id: z.uuid(),
+          correctionOf: z.uuid().nullable(),
+          reviewed: z.boolean(),
+          corrected: z.boolean(),
+        })
         .nullable(),
       handover: z.string().nullable(),
       obstacle: z.string().nullable(),

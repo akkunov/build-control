@@ -48,11 +48,18 @@ export async function writeBrigade(
         await projectDirector(tx, identity, t, d.leaderId);
         return "DIR";
       }
-      const assigning = d.kind === "ASSIGN" || d.kind === "HANDOVER";
+      const assigning =
+        d.kind === "REVIEW" || d.kind === "ASSIGN" || d.kind === "HANDOVER";
       const role = await authorizeRole(
         tx,
         identity,
-        d.kind === "SUBMIT" ? "submitWork" : "assignCrews",
+        d.kind === "REVIEW"
+          ? "acceptWork"
+          : d.kind === "SUBMIT"
+            ? d.correctionOf
+              ? "resubmitWork"
+              : "submitWork"
+            : "assignCrews",
         assigning || d.kind === "SUBMIT" ? "execute" : "read",
         {
           tenantId: t,
@@ -67,12 +74,22 @@ export async function writeBrigade(
           ],
         },
       );
+      if (d.kind === "REVIEW" && role !== "ENG")
+        throw new CommandError(403, "FORBIDDEN");
       if (!assigning && role !== "BRG")
         throw new CommandError(403, "FORBIDDEN");
       const [project] = await tx.$queryRaw<
         { id: string }[]
       >`SELECT id FROM project WHERE tenant_id=${t}::uuid AND id=${d.projectId}::uuid AND status='ACTIVE' FOR UPDATE`;
       if (!project) missing();
+      if (d.kind === "REVIEW") {
+        const [foreman] = await tx.$queryRaw<
+          { id: string }[]
+        >`SELECT m.id FROM project_foreman f JOIN iam_membership m ON m.tenant_id=f.tenant_id AND m.id=f.membership_id
+        WHERE f.tenant_id=${t}::uuid AND f.project_id=${d.projectId}::uuid AND m.user_id=${identity.actorId}::uuid`;
+        if (!foreman) missing();
+        return role;
+      }
       const [crew] = await tx.$queryRaw<
         { actor: string }[]
       >`SELECT m.user_id AS actor FROM project_brigade b JOIN iam_membership m ON m.tenant_id=b.tenant_id AND m.id=b.leader_id
@@ -99,13 +116,42 @@ WHERE b.tenant_id=${t}::uuid AND b.id=${d.brigadeId}::uuid AND a.active AND m.is
         };
       }
       const p = d.projectId;
+      if (d.kind === "REVIEW") {
+        const [row] = await tx.$queryRaw<
+          { version: number; valid: boolean }[]
+        >`SELECT e.version,
+         e.state='IN_PROGRESS' AND w.review_id IS NULL AND src.actor_id<>${identity.actorId}::uuid
+         AND scale(${d.accepted}::numeric)<=x.unit_scale AND ${d.accepted}::numeric<=w.quantity
+         AND x.accepted+${d.accepted}::numeric<=x.retained
+         AND (${d.accepted}::numeric=w.quantity OR ${d.reason}<>'')
+         AND ((${d.accepted}::numeric=0 AND ${d.segment}='') OR
+          (${d.accepted}::numeric>0 AND ${d.segment}<>'' AND NOT EXISTS(SELECT 1 FROM work_review r WHERE r.tenant_id=x.tenant_id AND r.project_id=x.project_id AND r.assignment_id=x.id AND r.accepted>0 AND work_key(r.segment)=work_key(${d.segment})))) AS valid
+         FROM project_assignment_balance x JOIN project_assignment_event e ON e.tenant_id=x.tenant_id AND e.project_id=x.project_id AND e.assignment_id=x.id
+         JOIN work_review_queue w ON w.tenant_id=x.tenant_id AND w.project_id=x.project_id AND w.assignment_id=x.id
+         JOIN project_assignment_event src ON src.id=w.id
+         WHERE x.tenant_id=${t}::uuid AND x.project_id=${p}::uuid AND x.id=${id}::uuid AND x.brigade_id=${d.brigadeId}::uuid AND w.id=${d.submissionId}::uuid ORDER BY e.version DESC LIMIT 1`;
+        if (!row) return missing();
+        checkVersion(row.version, d.expectedVersion);
+        if (!row.valid) invalid();
+        const factId = randomUUID(),
+          version = row.version + 1;
+        await tx.$executeRaw`INSERT INTO project_assignment_event(tenant_id,project_id,assignment_id,id,actor_id,version,state,obstacle)
+        SELECT tenant_id,project_id,assignment_id,${factId}::uuid,${identity.actorId}::uuid,version+1,state,obstacle FROM project_assignment_event WHERE tenant_id=${t}::uuid AND project_id=${p}::uuid AND assignment_id=${id}::uuid AND version=${row.version}::int`;
+        await tx.$executeRaw`INSERT INTO work_review(tenant_id,project_id,assignment_id,id,submission_id,accepted,returned,segment,reason)
+        SELECT tenant_id,project_id,assignment_id,${factId}::uuid,id,${d.accepted}::numeric,quantity-${d.accepted}::numeric,${d.segment},${d.reason} FROM work_submission WHERE id=${d.submissionId}::uuid AND tenant_id=${t}::uuid AND project_id=${p}::uuid AND assignment_id=${id}::uuid`;
+        return {
+          factId,
+          result: { id: factId, version, state: "IN_PROGRESS" as const },
+        };
+      }
       if (d.kind === "SUBMIT") {
         const [row] = await tx.$queryRaw<
           { version: number; fits: boolean }[]
         >`SELECT e.version,
         e.state='IN_PROGRESS' AND scale(${d.quantity}::numeric)<=x.unit_scale AND ${d.quantity}::numeric>0
-        AND ${d.quantity}::numeric <= x.retained-x.accepted-coalesce((SELECT sum(w.quantity) FROM work_submission w WHERE w.tenant_id=x.tenant_id AND w.project_id=x.project_id AND w.assignment_id=x.id),0)
-        AND ${d.started}::date<=${d.finished}::date AND ${d.finished}::date<=(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Bishkek')::date AS fits
+        AND CASE WHEN ${d.correctionOf ?? null}::uuid IS NOT NULL THEN EXISTS(SELECT 1 FROM work_review_queue r WHERE r.id=${d.correctionOf ?? null}::uuid AND r.tenant_id=x.tenant_id AND r.project_id=x.project_id AND r.assignment_id=x.id AND r.returned=${d.quantity}::numeric AND r.correction_id IS NULL)
+        ELSE ${d.quantity}::numeric <= x.retained-x.accepted-coalesce((SELECT sum(coalesce(w.returned,w.quantity)) FROM work_review_queue w WHERE w.correction_id IS NULL AND w.tenant_id=x.tenant_id AND w.project_id=x.project_id AND w.assignment_id=x.id),0)
+        END AND ${d.started}::date<=${d.finished}::date AND ${d.finished}::date<=(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Bishkek')::date AS fits
         FROM project_assignment_balance x JOIN project_assignment_event e ON e.tenant_id=x.tenant_id AND e.project_id=x.project_id AND e.assignment_id=x.id
         WHERE x.tenant_id=${t}::uuid AND x.project_id=${p}::uuid AND x.id=${id}::uuid AND x.brigade_id=${d.brigadeId}::uuid ORDER BY e.version DESC LIMIT 1`;
         if (!row) return missing();
@@ -121,8 +167,8 @@ WHERE b.tenant_id=${t}::uuid AND b.id=${d.brigadeId}::uuid AND a.active AND m.is
           version = row.version + 1;
         await tx.$executeRaw`INSERT INTO project_assignment_event(tenant_id,project_id,assignment_id,id,actor_id,version,state,obstacle)
         SELECT tenant_id,project_id,assignment_id,${factId}::uuid,${identity.actorId}::uuid,version+1,state,obstacle FROM project_assignment_event WHERE tenant_id=${t}::uuid AND project_id=${p}::uuid AND assignment_id=${id}::uuid AND version=${row.version}::int`;
-        await tx.$executeRaw`INSERT INTO work_submission(tenant_id,project_id,assignment_id,id,version,quantity,started,finished,comment,attachment_id)
-        VALUES(${t}::uuid,${p}::uuid,${id}::uuid,${factId}::uuid,${version}::int,${d.quantity}::numeric,${d.started}::date,${d.finished}::date,${d.comment},${d.attachmentId}::uuid)`;
+        await tx.$executeRaw`INSERT INTO work_submission(tenant_id,project_id,assignment_id,id,version,quantity,started,finished,comment,attachment_id,correction_of)
+        VALUES(${t}::uuid,${p}::uuid,${id}::uuid,${factId}::uuid,${version}::int,${d.quantity}::numeric,${d.started}::date,${d.finished}::date,${d.comment},${d.attachmentId}::uuid,${d.correctionOf ?? null}::uuid)`;
         return {
           factId,
           result: { id: factId, version, state: "IN_PROGRESS" as const },
@@ -135,7 +181,7 @@ WHERE b.tenant_id=${t}::uuid AND b.id=${d.brigadeId}::uuid AND a.active AND m.is
           { version: number; allowed: boolean }[]
         >`SELECT e.version,
 (c.materials_clear AND scale(c.pending)<=x.unit_scale AND scale(${d.quantity}::numeric)<=x.unit_scale
-AND ${d.quantity}::numeric>0 AND c.pending>=coalesce((SELECT sum(w.quantity) FROM work_submission w WHERE w.tenant_id=x.tenant_id AND w.project_id=x.project_id AND w.assignment_id=x.id),0)
+AND ${d.quantity}::numeric>0 AND c.pending>=coalesce((SELECT sum(coalesce(w.returned,w.quantity)) FROM work_review_queue w WHERE w.correction_id IS NULL AND w.tenant_id=x.tenant_id AND w.project_id=x.project_id AND w.assignment_id=x.id),0)
 AND x.retained-x.accepted-c.pending>=${d.quantity}::numeric AND x.brigade_id<>${d.brigadeId}::uuid
 AND NOT EXISTS(SELECT 1 FROM project_assignment y JOIN project_plan_line z ON z.tenant_id=y.tenant_id AND z.project_id=y.project_id AND z.id=y.line_id
 WHERE y.tenant_id=l.tenant_id AND y.project_id=l.project_id AND z.zone_id=l.zone_id AND z.work_type_id=l.work_type_id AND work_key(y.segment)=work_key(${d.segment}))) AS allowed
@@ -264,7 +310,7 @@ export async function readBrigades(
         return brigadePage.parse({ crews, lines: [], tasks: [], events: [] });
       const tasks = await tx.$queryRaw<
         { projectId: string }[]
-      >`SELECT x.id,x.line_id AS "lineId",x.project_id AS "projectId",p.name AS project,concat_ws(' / ',block.label,f.label,z.label) AS zone,w.label AS work,w.label_ky AS "workKy",u.symbol AS unit,x.brigade_id AS "brigadeId",b.label AS brigade,x.segment,x.retained::text AS quantity,q.pending::text AS pending,(x.retained-x.accepted-q.pending)::text AS available,(SELECT (x.retained-x.accepted-c.pending)::text FROM assignment_reconciliation c WHERE c.tenant_id=x.tenant_id AND c.project_id=x.project_id AND c.assignment_id=x.id AND c.version=e.version AND c.materials_clear AND c.pending>=q.pending AND x.retained>x.accepted+c.pending) AS transferable,to_char(x.deadline,'YYYY-MM-DD') AS deadline,x.description,x.material_need AS "materialNeed",ARRAY(SELECT file.id FROM clean_attachment_content file WHERE file.tenant_id=x.tenant_id AND file.parent_kind='assignment' AND file.parent_id=x.id ORDER BY file.id) AS drawings,e.state,e.version,e.obstacle
+      >`SELECT x.id,x.line_id AS "lineId",x.project_id AS "projectId",p.name AS project,concat_ws(' / ',block.label,f.label,z.label) AS zone,w.label AS work,w.label_ky AS "workKy",u.symbol AS unit,x.brigade_id AS "brigadeId",b.label AS brigade,x.segment,x.retained::text AS quantity,x.accepted::text AS accepted,concat_ws(' / ',block.label,f.label) AS floor,z.label AS "zoneName",q.total AS "waitingCount",q.back::text AS returned,q.waiting::text AS pending,(x.retained-x.accepted-q.pending)::text AS available,(SELECT (x.retained-x.accepted-c.pending)::text FROM assignment_reconciliation c WHERE c.tenant_id=x.tenant_id AND c.project_id=x.project_id AND c.assignment_id=x.id AND c.version=e.version AND c.materials_clear AND c.pending>=q.pending AND x.retained>x.accepted+c.pending) AS transferable,to_char(x.deadline,'YYYY-MM-DD') AS deadline,x.description,x.material_need AS "materialNeed",ARRAY(SELECT file.id FROM clean_attachment_content file WHERE file.tenant_id=x.tenant_id AND file.parent_kind='assignment' AND file.parent_id=x.id ORDER BY file.id) AS drawings,e.state,e.version,e.obstacle
  FROM project_assignment_balance x
  JOIN project p ON p.tenant_id=x.tenant_id AND p.id=x.project_id
  JOIN project_brigade b ON b.tenant_id=x.tenant_id AND b.id=x.brigade_id
@@ -274,14 +320,14 @@ export async function readBrigades(
  JOIN project_zone z ON z.tenant_id=x.tenant_id AND z.project_id=x.project_id AND z.id=l.zone_id
  JOIN project_floor f ON f.tenant_id=x.tenant_id AND f.project_id=x.project_id AND f.id=z.floor_id
  JOIN project_block block ON block.tenant_id=x.tenant_id AND block.project_id=x.project_id AND block.id=f.block_id
- CROSS JOIN LATERAL (SELECT coalesce(sum(w.quantity),0) AS pending FROM work_submission w WHERE w.tenant_id=x.tenant_id AND w.project_id=x.project_id AND w.assignment_id=x.id) q
+ CROSS JOIN LATERAL (SELECT coalesce(sum(coalesce(w.returned,w.quantity)),0) AS pending,coalesce(sum(w.quantity) FILTER(WHERE w.review_id IS NULL),0) AS waiting,count(*) FILTER(WHERE w.review_id IS NULL)::int AS total,coalesce(sum(w.returned),0) AS back FROM work_review_queue w WHERE w.correction_id IS NULL AND w.tenant_id=x.tenant_id AND w.project_id=x.project_id AND w.assignment_id=x.id) q
  CROSS JOIN LATERAL (SELECT state,version,obstacle FROM project_assignment_event WHERE tenant_id=x.tenant_id AND project_id=x.project_id AND assignment_id=x.id ORDER BY version DESC LIMIT 1) e
  WHERE x.tenant_id=${t}::uuid AND (${p ?? null}::uuid IS NULL OR x.project_id=${p ?? null}::uuid) AND (${b ?? null}::uuid IS NULL OR x.brigade_id=${b ?? null}::uuid)
  AND (${id ?? null}::uuid IS NULL OR x.id=${id ?? null}::uuid) AND (${after ?? null}::uuid IS NULL OR x.id>${after ?? null}::uuid)
  ORDER BY x.id LIMIT 50`;
       if (id && !tasks.length) missing();
       const events = id
-        ? await tx.$queryRaw`SELECT e.version,e.state,e.obstacle,(SELECT json_build_object('id',w.id,'quantity',w.quantity::text,'started',to_char(w.started,'YYYY-MM-DD'),'finished',to_char(w.finished,'YYYY-MM-DD'),'comment',w.comment,'attachmentId',w.attachment_id) FROM work_submission w WHERE w.tenant_id=e.tenant_id AND w.project_id=e.project_id AND w.assignment_id=e.assignment_id AND w.id=e.id) AS submission,(SELECT h.reason FROM assignment_handover h WHERE h.tenant_id=e.tenant_id AND h.project_id=e.project_id AND ((h.source_id=e.assignment_id AND h.source_version+1=e.version) OR (h.target_id=e.assignment_id AND e.version=1))) AS handover,u.display_name AS actor,to_char(e.occurred_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI') AS at FROM project_assignment_event e JOIN iam_user u ON u.id=e.actor_id WHERE e.tenant_id=${t}::uuid AND e.project_id=${tasks[0]!.projectId}::uuid AND e.assignment_id=${id}::uuid AND (${before ?? null}::int IS NULL OR e.version<${before ?? null}::int) ORDER BY e.version DESC LIMIT 50`
+        ? await tx.$queryRaw`SELECT e.version,e.state,e.obstacle,(SELECT json_build_object('submissionId',r.submission_id,'accepted',r.accepted::text,'returned',r.returned::text,'segment',r.segment,'reason',r.reason) FROM work_review r WHERE r.id=e.id AND r.tenant_id=e.tenant_id AND r.project_id=e.project_id AND r.assignment_id=e.assignment_id) AS decision,(SELECT json_build_object('correctionOf',w.correction_of,'reviewed',w.review_id IS NOT NULL,'corrected',w.correction_id IS NOT NULL,'id',w.id,'quantity',w.quantity::text,'started',to_char(w.started,'YYYY-MM-DD'),'finished',to_char(w.finished,'YYYY-MM-DD'),'comment',w.comment,'attachmentId',w.attachment_id) FROM work_review_queue w WHERE w.tenant_id=e.tenant_id AND w.project_id=e.project_id AND w.assignment_id=e.assignment_id AND w.id=e.id) AS submission,(SELECT h.reason FROM assignment_handover h WHERE h.tenant_id=e.tenant_id AND h.project_id=e.project_id AND ((h.source_id=e.assignment_id AND h.source_version+1=e.version) OR (h.target_id=e.assignment_id AND e.version=1))) AS handover,u.display_name AS actor,to_char(e.occurred_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI') AS at FROM project_assignment_event e JOIN iam_user u ON u.id=e.actor_id WHERE e.tenant_id=${t}::uuid AND e.project_id=${tasks[0]!.projectId}::uuid AND e.assignment_id=${id}::uuid AND (${before ?? null}::int IS NULL OR e.version<${before ?? null}::int) ORDER BY e.version DESC LIMIT 50`
         : [];
       const lines =
         !p || id

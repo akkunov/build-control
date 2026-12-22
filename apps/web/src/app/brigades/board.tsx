@@ -14,6 +14,61 @@ import b from "./brigades.module.css";
 import { Multi } from "./multi";
 import s from "../projects/projects.module.css";
 
+import reviewStyle from "./review.module.css";
+const reviewLabels = {
+  ru: {
+    all: "Все задания",
+    waiting: "На проверке",
+    accepted: "Принято",
+    back: "На исправлении",
+    returned: "Возвращено",
+    done: "Проверено",
+    floor: "Блок / этаж",
+    zone: "Зона",
+    segment: "Принятый участок",
+    example: "Например, стены у окна",
+    reason: "Причина возврата",
+    full: "Принять полностью",
+    partial: "Принять часть",
+    reject: "Вернуть на исправление",
+    range: "Укажите объём больше нуля и меньше",
+    amount: "Объём к приёмке",
+    send: "Сдать исправление",
+    comment: "Что исправлено",
+    again: "Повторная сдача",
+    note: "Остаток вернётся бригаде на исправление.",
+    from: "Начало исправления",
+    to: "Окончание",
+    review: "Решение",
+    open: "Проверить сдачу",
+  },
+  ky: {
+    all: "Бардык тапшырмалар",
+    waiting: "Текшерүүдө",
+    accepted: "Кабыл алынды",
+    back: "Оңдоодо",
+    returned: "Кайтарылды",
+    done: "Текшерилди",
+    floor: "Блок / кабат",
+    zone: "Зона",
+    segment: "Кабыл алынган бөлүк",
+    example: "Мисалы, терезенин жанындагы дубалдар",
+    reason: "Кайтаруунун себеби",
+    full: "Толук кабыл алуу",
+    partial: "Жарым-жартылай кабыл алуу",
+    reject: "Оңдоого кайтаруу",
+    range: "Нөлдөн чоң жана бул көлөмдөн аз болушу керек",
+    amount: "Кабыл алынуучу көлөм",
+    send: "Оңдоону тапшыруу",
+    comment: "Эмне оңдолду",
+    again: "Кайра тапшыруу",
+    note: "Калдык бригадага оңдоого кайтарылат.",
+    from: "Оңдоонун башталышы",
+    to: "Аякташы",
+    review: "Чечим",
+    open: "Тапшырууну текшерүү",
+  },
+};
 const ru = {
   profile: "Карточка бригады",
   returnList: "К списку бригад",
@@ -483,6 +538,10 @@ function Board({
   scope: Scope;
   l: typeof ru;
 }) {
+  const rl = l === ru ? reviewLabels.ru : reviewLabels.ky;
+  const [queue, chooseQueue] = useState(""),
+    [floor, chooseFloor] = useState(""),
+    [zone, chooseZone] = useState("");
   const words = l === ru ? reportWords.ru : reportWords.ky;
   const [data, set] = useState<Awaited<ReturnType<typeof load>>>(),
     [busy, wait] = useState(false),
@@ -726,8 +785,24 @@ function Board({
     );
   const selected = data.crews.find((c) => c.id === crewId);
   const assigned = data.tasks.filter((t) => !crewId || t.brigadeId === crewId);
+  const canReview =
+    projectId &&
+    !options.some(
+      (o) =>
+        o.scope.tenantId === tenantId &&
+        !o.scope.projectId &&
+        !o.scope.brigadeId,
+    );
   const tasks = assigned.filter(
     (t) =>
+      (!floor || t.floor === floor) &&
+      (!zone || t.zoneName === zone) &&
+      (!queue ||
+        (queue === "pending"
+          ? t.waitingCount > 0
+          : queue === "returned"
+            ? /[1-9]/.test(t.returned)
+            : /[1-9]/.test(t.accepted))) &&
       (!state || t.state === state) &&
       [t.segment, t.brigade, t.zone, t.project, work(t)]
         .join(" ")
@@ -935,6 +1010,8 @@ function Board({
                 value={crewId}
                 onChange={(e) => {
                   selectCrew(e.target.value);
+                  chooseFloor("");
+                  chooseZone("");
                   setState("");
                   search("");
                   show(undefined);
@@ -1098,6 +1175,78 @@ function Board({
             </details>
           )}
           <h2>{l.tasks}</h2>
+          <div className={reviewStyle.tabs}>
+            {(
+              [
+                ["", rl.all, assigned.length],
+                [
+                  "pending",
+                  rl.waiting,
+                  assigned.reduce((n, t) => n + t.waitingCount, 0),
+                ],
+                [
+                  "returned",
+                  rl.back,
+                  assigned.filter((t) => /[1-9]/.test(t.returned)).length,
+                ],
+                [
+                  "accepted",
+                  rl.accepted,
+                  assigned.filter((t) => /[1-9]/.test(t.accepted)).length,
+                ],
+              ] as const
+            ).map(([id, title, count]) => (
+              <button
+                type="button"
+                key={id}
+                aria-pressed={queue === id}
+                onClick={() => {
+                  chooseQueue(id);
+                  setState("");
+                  search("");
+                  chooseFloor("");
+                  chooseZone("");
+                  show(undefined);
+                }}
+              >
+                {title} · {count}
+              </button>
+            ))}
+          </div>
+          <div className={b.bar}>
+            <label>
+              {rl.floor}
+              <select
+                value={floor}
+                onChange={(e) => {
+                  chooseFloor(e.target.value);
+                  chooseZone("");
+                }}
+              >
+                <option value="">{l.any}</option>
+                {Array.from(new Set(data.tasks.map((t) => t.floor))).map(
+                  (v) => (
+                    <option key={v}>{v}</option>
+                  ),
+                )}
+              </select>
+            </label>
+            <label>
+              {rl.zone}
+              <select value={zone} onChange={(e) => chooseZone(e.target.value)}>
+                <option value="">{l.any}</option>
+                {Array.from(
+                  new Set(
+                    data.tasks
+                      .filter((t) => !floor || t.floor === floor)
+                      .map((t) => t.zoneName),
+                  ),
+                ).map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </label>
+          </div>
           <div className={b.bar}>
             <label>
               {l.search}
@@ -1148,8 +1297,12 @@ function Board({
                 )}
                 {t.state === "IN_PROGRESS" && (
                   <p data-pending={t.id}>
-                    {words.waiting} · {t.pending} {t.unit} · {words.available} ·{" "}
-                    {t.available} {t.unit}
+                    <strong>
+                      {rl.accepted} · {t.accepted} {t.unit}
+                    </strong>{" "}
+                    · {rl.back} · {t.returned} {t.unit} · {words.waiting} ·{" "}
+                    {t.pending} {t.unit} · {words.available} · {t.available}{" "}
+                    {t.unit}
                   </p>
                 )}
                 {brigadeId && t.state === "IN_PROGRESS" && (
@@ -1298,16 +1451,107 @@ function Board({
                       {history.events.map((e) => (
                         <li key={e.version}>
                           {e.at} · {e.actor} · {l[e.state]} {e.obstacle}
+                          {e.decision && (
+                            <div className={reviewStyle.review}>
+                              <strong>
+                                {rl.review} · {rl.accepted}{" "}
+                                {e.decision.accepted} {t.unit}{" "}
+                                {e.decision.segment}
+                              </strong>
+                              {/[1-9]/.test(e.decision.returned) && (
+                                <p>
+                                  {rl.returned} · {e.decision.returned} {t.unit}{" "}
+                                  · {e.decision.reason}
+                                </p>
+                              )}
+                              {brigadeId &&
+                                /[1-9]/.test(e.decision.returned) &&
+                                history.events.some(
+                                  (x) =>
+                                    x.submission?.id ===
+                                      e.decision?.submissionId &&
+                                    !x.submission?.corrected,
+                                ) && (
+                                  <form
+                                    onSubmit={(ev) => {
+                                      ev.preventDefault();
+                                      if (!e.decision) return;
+                                      const f = new FormData(ev.currentTarget);
+                                      void run({
+                                        ...key,
+                                        kind: "SUBMIT",
+                                        commandKey: crypto.randomUUID(),
+                                        quantity: e.decision.returned,
+                                        correctionOf: e.decision.submissionId,
+                                        started: String(f.get("started")),
+                                        finished: String(f.get("finished")),
+                                        comment: String(f.get("comment")),
+                                        attachmentId: null,
+                                      });
+                                    }}
+                                  >
+                                    <label>
+                                      {rl.from}
+                                      <input
+                                        type="date"
+                                        required
+                                        name="started"
+                                      />
+                                    </label>
+                                    <label>
+                                      {rl.to}
+                                      <input
+                                        type="date"
+                                        required
+                                        name="finished"
+                                      />
+                                    </label>
+                                    <label>
+                                      {rl.comment}
+                                      <input
+                                        required
+                                        maxLength={1000}
+                                        name="comment"
+                                      />
+                                    </label>
+                                    <button className={b.primary}>
+                                      {rl.send} · {e.decision.returned} {t.unit}
+                                    </button>
+                                  </form>
+                                )}
+                            </div>
+                          )}
                           {e.submission && (
                             <div data-report={e.submission.id}>
                               <strong>
-                                {words.waiting} · {e.submission.quantity}{" "}
-                                {t.unit}
+                                {e.submission.correctionOf && rl.again + " · "}
+                                {e.submission.reviewed
+                                  ? rl.done
+                                  : words.waiting}{" "}
+                                · {e.submission.quantity} {t.unit}
                               </strong>
                               <p>
                                 {e.submission.started} — {e.submission.finished}
                               </p>
                               <p>{e.submission.comment}</p>
+                              {canReview && !e.submission.reviewed && (
+                                <ReviewForm
+                                  labels={rl}
+                                  quantity={e.submission.quantity}
+                                  unit={t.unit}
+                                  onSave={(accepted, segment, reason) =>
+                                    void run({
+                                      ...key,
+                                      kind: "REVIEW",
+                                      commandKey: crypto.randomUUID(),
+                                      submissionId: e.submission!.id,
+                                      accepted,
+                                      segment,
+                                      reason,
+                                    })
+                                  }
+                                />
+                              )}
                               {e.submission.attachmentId && (
                                 <button
                                   type="button"
@@ -1334,7 +1578,9 @@ function Board({
                     </ol>
                   </>
                 ) : (
-                  <button onClick={() => void run(t.id)}>{l.history}</button>
+                  <button onClick={() => void run(t.id)}>
+                    {canReview && queue === "pending" ? rl.open : l.history}
+                  </button>
                 )}
               </article>
             );
@@ -1657,5 +1903,103 @@ function CrewProfile({
         </>
       )}
     </div>
+  );
+}
+
+function ReviewForm({
+  labels: l,
+  quantity,
+  unit,
+  onSave,
+}: {
+  labels: typeof reviewLabels.ru;
+  quantity: string;
+  unit: string;
+  onSave: (accepted: string, segment: string, reason: string) => void;
+}) {
+  const [mode, change] = useState("full");
+  const [amountInput, editAmount] = useState("");
+  const partial = amountInput.replace(",", ".");
+  const parts = partial.split(".");
+  const digits = Math.max(
+    parts[1]?.length ?? 0,
+    quantity.split(".")[1]?.length ?? 0,
+  );
+  function scaled(v: string) {
+    const [whole, part = ""] = v.split(".");
+    return BigInt(whole + part.padEnd(digits, "0"));
+  }
+  const valid =
+    mode !== "partial" ||
+    (/^(0|[1-9][0-9]*)([.][0-9]+)?$/.test(partial) &&
+      scaled(partial) > BigInt(0) &&
+      scaled(partial) < scaled(quantity));
+  return (
+    <form
+      className={reviewStyle.review}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!valid) return;
+        const form = new FormData(e.currentTarget);
+        const amount =
+          mode === "full"
+            ? quantity
+            : mode === "partial"
+              ? String(form.get("amount")).replace(",", ".")
+              : "0";
+        onSave(
+          amount,
+          String(form.get("acceptedSegment") ?? ""),
+          String(form.get("reason") ?? ""),
+        );
+      }}
+    >
+      <label>
+        {l.review}
+        <select value={mode} onChange={(e) => change(e.target.value)}>
+          <option value="full">{l.full}</option>
+          <option value="partial">{l.partial}</option>
+          <option value="reject">{l.reject}</option>
+        </select>
+      </label>
+      {mode === "partial" && (
+        <label>
+          {l.amount} · {unit}
+          <input
+            required
+            name="amount"
+            inputMode="decimal"
+            maxLength={128}
+            value={amountInput}
+            onChange={(e) => editAmount(e.target.value)}
+            aria-invalid={!!amountInput && !valid}
+          />
+          <small>
+            {l.range} {quantity} {unit}
+          </small>
+          <small>{l.note}</small>
+        </label>
+      )}
+      {mode !== "reject" && (
+        <label>
+          {l.segment}
+          <input
+            name="acceptedSegment"
+            required
+            maxLength={180}
+            placeholder={l.example}
+          />
+        </label>
+      )}
+      {mode !== "full" && (
+        <label>
+          {l.reason}
+          <input name="reason" required maxLength={1000} />
+        </label>
+      )}
+      <button className={b.primary} disabled={!valid}>
+        {mode === "full" ? l.full : mode === "partial" ? l.partial : l.reject}
+      </button>
+    </form>
   );
 }

@@ -148,31 +148,36 @@ export async function seedDirectorDemo(
     });
   }
   const context = await browser.newContext({ locale: "ru-KG" });
+  const engineer = await browser.newContext({ locale: "ru-KG" });
   try {
-    await context.addCookies([
-      { name: "bc-language", value: "ru", url: origin },
-    ]);
-    const leader = await context.newPage();
-    await leader.goto(origin + "/login");
-    await leader.getByLabel(ru.auth.email).fill("rbac-brg@example.invalid");
-    for (let i = 0; i < 2; i++) {
-      await leader
-        .getByLabel(ru.auth.password)
-        .and(leader.locator("input"))
-        .fill(password);
-      const [login] = await Promise.all([
-        leader.waitForResponse(origin + "/api/v1/auth/login"),
-        leader
-          .getByRole("button", { name: ru.auth.submit, exact: true })
-          .click(),
+    async function signIn(context, email) {
+      await context.addCookies([
+        { name: "bc-language", value: "ru", url: origin },
       ]);
-      if (login.status() !== 429) {
-        assert.equal(login.status(), 200);
-        break;
+      const leader = await context.newPage();
+      await leader.goto(origin + "/login");
+      await leader.getByLabel(ru.auth.email).fill(email);
+      for (let i = 0; i < 2; i++) {
+        await leader
+          .getByLabel(ru.auth.password)
+          .and(leader.locator("input"))
+          .fill(password);
+        const [login] = await Promise.all([
+          leader.waitForResponse(origin + "/api/v1/auth/login"),
+          leader
+            .getByRole("button", { name: ru.auth.submit, exact: true })
+            .click(),
+        ]);
+        if (login.status() !== 429) {
+          assert.equal(login.status(), 200);
+          break;
+        }
+        await delay(11000);
       }
-      await delay(11000);
+      await leader.getByText(ru.auth.signedIn, { exact: true }).waitFor();
     }
-    await leader.getByText(ru.auth.signedIn, { exact: true }).waitFor();
+    await signIn(context, "rbac-brg@example.invalid");
+    await signIn(engineer, "rbac-eng@example.invalid");
     for (const [i, name] of projects.entries()) {
       const project = await post(cmd, {
         kind: "CREATE",
@@ -237,7 +242,7 @@ export async function seedDirectorDemo(
           kind: "APPROVE",
           workTypeId: types[k],
           zoneId: zone.nodeId,
-          quantity: String(30 + j * 5),
+          quantity: j === 7 ? "100" : String(30 + j * 5),
           deadline: day(60 + j),
           note: null,
         });
@@ -249,29 +254,85 @@ export async function seedDirectorDemo(
           revision: 1,
           brigadeId,
           segment: "Квартира " + (101 + j),
-          quantity: String(10 + j),
+          quantity: j === 7 ? "100" : String(10 + j),
           description: works[k][0] + " по проекту, квартира " + (101 + j),
           materialNeed: works[k][4],
           deadline: day(j === 4 ? -2 : 7 + j),
         });
+        const assignmentId = task.id;
         const step = async (kind, extra = {}) => {
           task = await post(
             team,
             {
               ...scope,
               brigadeId,
-              assignmentId: task.id,
+              assignmentId,
               expectedVersion: task.version,
               kind,
               ...extra,
             },
-            context,
+            kind === "REVIEW" ? engineer : context,
           );
         };
         if (j % 3 !== 0) await step("ACK");
         if (j % 3 === 2) await step("START");
         if (j === 2)
           await step("OBSTACLE", { reason: "Ожидаем поставку материалов" });
+        if (j === 7) {
+          await step("START");
+          const baseReport = {
+            started: day(-3),
+            finished: day(-2),
+            attachmentId: null,
+            comment: works[k][0],
+          };
+          await step("SUBMIT", { ...baseReport, quantity: "100" });
+          const correctionOf = task.id;
+          await step("REVIEW", {
+            submissionId: correctionOf,
+            accepted: "80",
+            segment: "Основной участок",
+            reason: "Устранить замечания у входа",
+          });
+          await step("SUBMIT", {
+            ...baseReport,
+            quantity: "20",
+            correctionOf,
+            started: day(-1),
+            finished: day(-1),
+            comment: "Замечания у входа устранены",
+          });
+          await step("REVIEW", {
+            submissionId: task.id,
+            accepted: "20",
+            segment: "Входная группа",
+            reason: "",
+          });
+        }
+        if (j === 8) {
+          await step("SUBMIT", {
+            quantity: "10",
+            started: day(-2),
+            finished: day(-1),
+            comment: "Выполнен первый этап",
+            attachmentId: null,
+          });
+          await post(
+            team,
+            {
+              ...scope,
+              brigadeId,
+              assignmentId,
+              kind: "REVIEW",
+              submissionId: task.id,
+              expectedVersion: task.version,
+              accepted: "8",
+              segment: "Первая часть",
+              reason: "Исправить замечания по второй части",
+            },
+            engineer,
+          );
+        }
         if (j === 5)
           await step("SUBMIT", {
             quantity: "5",
@@ -293,17 +354,35 @@ export async function seedDirectorDemo(
       }
       const board = await post("projects/brigades/query", scope);
       assert.equal(board.tasks.length, 10);
+      assert.ok(
+        board.tasks.some(
+          (t) =>
+            t.accepted === "100" &&
+            t.available === "0" &&
+            t.returned === "0" &&
+            t.pending === "0",
+        ),
+      );
+      assert.ok(
+        board.tasks.some((t) => t.accepted === "8" && t.returned === "2"),
+      );
       assert.equal(board.tasks.filter((t) => t.pending === "5").length, 1);
       assert.equal(new Set(board.tasks.map((t) => t.state)).size, 3);
       assert.ok(board.tasks.some((t) => t.obstacle));
+      const card = (await post("projects/query", scope)).projects[0];
+      assert.ok(
+        card.progress.some((w) => w.accepted === "100" && w.quantity === "100"),
+      );
+      assert.ok(card.progress.some((w) => w.accepted === "8"));
       console.log("Демонстрационные объекты", i + 1, "/ 10");
     }
   } finally {
+    await engineer.close();
     await context.close();
   }
   assert.equal((await post("projects/query", {})).projects.length, 10);
   assert.equal((await post("projects/brigades/query", {})).crews.length, 10);
   console.log(
-    "Director demo PASS: 10 projects, 10 crews, 10 work types, 100 zones, 100 assignments, 10 submissions",
+    "Director demo PASS: 10 projects, 10 crews, 10 work types, 100 zones, 100 assignments, 40 submissions, 30 decisions",
   );
 }

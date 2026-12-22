@@ -1430,6 +1430,20 @@ export async function testAccessBrowser(browser, origin, password) {
     console.log(
       "AT-45: offline draft, conflict, confirmed retry, foreman review and attachment PASS",
     );
+    await taskRow.locator("[name=acceptedSegment]").fill("North wall");
+    await taskRow
+      .getByRole("button", { name: "Принять полностью", exact: true })
+      .click();
+    await taskRow
+      .getByText("Принято · 3.5", { exact: false })
+      .first()
+      .waitFor();
+    const reviewed = await projectRequest(engineer, boardRoute, {
+      ...key,
+      assignmentId: taskId,
+    });
+    assert.equal(reviewed.body.tasks[0].accepted, "3.5");
+    assert.equal(reviewed.body.events[0].decision.segment, "North wall");
     const revokeCrew = await projectRequest(dir, "access/assignment", {
       ...permission,
       active: false,
