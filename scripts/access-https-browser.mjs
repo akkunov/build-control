@@ -1310,6 +1310,15 @@ export async function testAccessBrowser(browser, origin, password) {
     console.log(
       "AT-41 HTTPS: assignment, start and obstacle leave progress at zero PASS",
     );
+    crewPage.on("response", (response) => {
+      const path = new URL(response.url()).pathname;
+      if (path.includes("/auth/"))
+        console.log(
+          "AT-45 HTTP",
+          path.includes("attachments") ? "attachment" : path.split("/").at(-1),
+          response.status(),
+        );
+    });
     const reportUi = crewPage.locator('[data-submission="' + taskId + '"]');
     await reportUi.locator("summary").click();
     await leader.setOffline(true);
@@ -1317,13 +1326,11 @@ export async function testAccessBrowser(browser, origin, password) {
       await reportUi.getByText(/Нет связи/).waitFor();
       await reportUi.locator("[name=submissionQty]").fill("3,5");
       await reportUi.locator("[name=submissionNote]").fill("QA submission");
-      await reportUi
-        .locator("[name=submissionFile]")
-        .setInputFiles({
-          name: "proof.png",
-          mimeType: "image/png",
-          buffer: drawing,
-        });
+      await reportUi.locator("[name=submissionFile]").setInputFiles({
+        name: "proof.png",
+        mimeType: "image/png",
+        buffer: drawing,
+      });
       await reportUi.getByText("proof.png", { exact: false }).first().waitFor();
       await reportUi
         .getByRole("button", { name: "Сохранить черновик" })
@@ -1344,6 +1351,32 @@ export async function testAccessBrowser(browser, origin, password) {
       );
     } finally {
       await leader.setOffline(false);
+    }
+    await crewPage.reload();
+    await crewPage
+      .getByLabel("Область работы")
+      .selectOption({ label: "QA Team" });
+    await reportUi.locator("summary").click();
+    assert.equal(
+      await reportUi.locator("[name=submissionNote]").inputValue(),
+      "QA submission",
+    );
+    await reportUi.getByText("proof.png", { exact: true }).waitFor();
+    for (const width of [390, 1440]) {
+      await crewPage.setViewportSize({ width, height: 900 });
+      await reportUi.evaluate((el) =>
+        el.scrollIntoView({ block: "center", behavior: "instant" }),
+      );
+      assert.equal(
+        await crewPage.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth,
+        ),
+        false,
+      );
+      if (evidence)
+        await crewPage.screenshot({
+          path: join(evidence, "BRG-submission-" + width + ".png"),
+        });
     }
     const changeTask = await projectRequest(leader, crewRoute, {
       ...key,
@@ -1375,7 +1408,14 @@ export async function testAccessBrowser(browser, origin, password) {
       .click();
     await crewPage
       .getByText("Отправлено на проверку", { exact: true })
-      .waitFor();
+      .waitFor()
+      .catch(async (err) => {
+        const states = await reportUi
+          .locator("[role=status]")
+          .allTextContents();
+        console.log("AT-45 UI", states.map((x) => x.slice(0, 64)).join(" "));
+        throw err;
+      });
     const reportPage = await projectRequest(engineer, boardRoute, {
       ...key,
       assignmentId: taskId,

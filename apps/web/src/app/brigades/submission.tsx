@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from "react";
-import { access, readSession } from "../login/auth-request";
+import { access, readSession, AuthInterruption } from "../login/auth-request";
 import { attachmentClient } from "@build-control/api-client/attachments";
 import { brigadeCommand } from "@build-control/contracts/access";
 import { reportKey, clearReports } from "./queue";
+import style from "./submission.module.css";
 import s from "../projects/projects.module.css";
 type Task = Extract<
   Awaited<ReturnType<typeof access.queryBrigades>>,
@@ -217,6 +218,29 @@ export function Submission({
         } else tell(l.unknown);
         return;
       }
+      // A replay must reach the receipt lookup even if its first attempt advanced the version.
+      if (!draft.locked) {
+        const live = await access.queryBrigades(
+          { tenantId, brigadeId: task.brigadeId, assignmentId: task.id },
+          signal,
+        );
+        if (signal.aborted) return;
+        if (!live.ok) {
+          if ([401, 403, 404].includes(live.status)) {
+            clearReports();
+            refresh(l.forbidden);
+            return;
+          }
+          save({ ...draft, locked: false });
+          tell(l.unknown);
+          return;
+        }
+        if (live.data.tasks[0]?.version !== draft.version) {
+          save({ ...draft, locked: false });
+          refresh(l.conflict);
+          return;
+        }
+      }
       let attachmentId: string | null = null;
       if (draft.data) {
         const [meta, encoded] = draft.data.split(",");
@@ -282,15 +306,20 @@ export function Submission({
         return;
       }
       tell(l.unknown);
-    } catch {
-      if (!signal.aborted) tell(l.unknown);
+    } catch (e) {
+      if (!signal.aborted) {
+        if (e instanceof AuthInterruption && e.state === "denied") {
+          clearReports();
+          refresh(l.forbidden);
+        } else tell(l.unknown);
+      }
     } finally {
       ac.current = null;
       wait(false);
     }
   }
   return (
-    <details data-submission={task.id}>
+    <details className={style.report} data-submission={task.id}>
       <summary>
         {l.title}
         {queued && " · " + l.queued}
@@ -343,7 +372,7 @@ export function Submission({
           </label>
           {draft.data && (
             <div>
-              {draft.name}
+              <span>{draft.name}</span>
               <button
                 type="button"
                 onClick={() =>
@@ -399,6 +428,7 @@ export function Submission({
         {offline && <p role="status">{l.offline}</p>}
         <button
           type="button"
+          data-send=""
           disabled={offline || conflict}
           onClick={() => void submit()}
         >
