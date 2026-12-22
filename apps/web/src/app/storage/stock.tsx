@@ -5,6 +5,19 @@ import s from "./stock.module.css";
 
 const ru = {
   title: "Остатки и движения",
+  custody: "Запас бригады",
+  received: "Получено",
+  allocated: "Распределено",
+  expense: "Расход на проверке",
+  consumed: "Подтверждённый расход",
+  returned: "Возвращено на склад",
+  transferred: "Передано",
+  disputes: "Расхождения",
+  works: "Распределение по работам",
+  PENDING: "На проверке у прораба",
+  ALLOCATED: "Распределено",
+  EXPENSE: "Расход на проверке",
+  explanation: "Распределение и расход на проверке уже включены в блокировки.",
   material: "Материал",
   physical: "Остаток",
   held: "Резерв и блокировки",
@@ -23,6 +36,20 @@ const ru = {
 };
 const ky: Record<keyof typeof ru, string> = {
   title: "Калдыктар жана кыймылдар",
+  custody: "Бригаданын запасы",
+  received: "Алынды",
+  allocated: "Бөлүштүрүлдү",
+  expense: "Чыгым текшерүүдө",
+  consumed: "Ырасталган чыгым",
+  returned: "Кампага кайтарылды",
+  transferred: "Өткөрүлдү",
+  disputes: "Айырмачылыктар",
+  works: "Иштер боюнча бөлүштүрүү",
+  PENDING: "Прораб текшерүүдө",
+  ALLOCATED: "Бөлүштүрүлдү",
+  EXPENSE: "Чыгым текшерүүдө",
+  explanation:
+    "Бөлүштүрүлгөн жана текшерилип жаткан көлөм бөгөттөргө киргизилген.",
   material: "Материал",
   physical: "Калдык",
   held: "Резерв жана бөгөттөр",
@@ -100,6 +127,58 @@ export function Stock({
               ? l.restricted
               : l.note}
           </small>
+          {place.type === "BRIGADE" && (
+            <>
+              <h3>{l.custody}</h3>
+              <dl>
+                {(
+                  [
+                    "received",
+                    "allocated",
+                    "expense",
+                    "consumed",
+                    "returned",
+                    "transferred",
+                  ] as const
+                ).map((k) => (
+                  <div key={k}>
+                    <dt>{l[k]}</dt>
+                    <dd>
+                      {quantity(
+                        k === "allocated" || k === "expense"
+                          ? row.allocation[k]
+                          : row.totals[k],
+                      )}{" "}
+                      {row.symbol}
+                    </dd>
+                  </div>
+                ))}
+                <div>
+                  <dt>{l.disputes}</dt>
+                  <dd>{row.disputes}</dd>
+                </div>
+              </dl>
+              <small>{l.explanation}</small>
+              {row.allocation.works.length > 0 && (
+                <>
+                  <h3>{l.works}</h3>
+                  <ul>
+                    {row.allocation.works.map((w) => (
+                      <li key={w.id}>
+                        <div>
+                          {w.work}
+                          <small>{l[w.state]}</small>
+                        </div>
+                        <strong>
+                          {quantity(w.quantity)} {row.symbol}
+                        </strong>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </>
+          )}
           <h3>{l.recent}</h3>
           <small>{l.limit}</small>
           <ul>

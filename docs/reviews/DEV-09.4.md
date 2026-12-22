@@ -1,6 +1,6 @@
 # DEV-09.4 — выдача, транзит и приёмка
 
-IN_REVIEW · codex/dev-09-4-transfers · база 9719a8bba6473923c5c29a79525b43bdf17a9cb9. Приёмка [DEV-09.3](DEV-09.3.md) записана в 328b16b. SHA локального и опубликованного коммитов фиксируются после публикации в .foundation-cache/dev094/checkpoint.txt.
+ACCEPTED · codex/dev-09-4-transfers · база 9719a8bba6473923c5c29a79525b43bdf17a9cb9. Приёмка [DEV-09.3](DEV-09.3.md) записана в 328b16b. SHA локального и опубликованного коммитов фиксируются после публикации в .foundation-cache/dev094/checkpoint.txt.
 
 ## Объём OPS-12
 

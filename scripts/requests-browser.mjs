@@ -195,4 +195,75 @@ export async function testRequests(page, origin, reserveDemo) {
         console.log(key, "PASS");
       }
     }
+  for (const language of ["ky", "ru"])
+    for (const theme of ["dark", "light"]) {
+      const ru = language === "ru";
+      await page.context().addCookies([
+        { name: "bc-language", value: language, url: origin },
+        { name: "bc-theme", value: theme, url: origin },
+      ]);
+      await page.goto(origin + "/storage");
+      await main.getByRole("button", { name: /QA площадка/ }).click();
+      await main
+        .getByRole("button", {
+          name: ru ? "Места хранения" : "Сактоо жайлары",
+          exact: true,
+        })
+        .click();
+      await main
+        .getByText(ru ? "Остатки и движения" : "Калдыктар жана кыймылдар", {
+          exact: true,
+        })
+        .click();
+      const panel = main
+        .locator("details[open]")
+        .filter({ hasText: ru ? "Запас бригады" : "Бригаданын запасы" });
+      for (const [label, value] of ru
+        ? [
+            ["Остаток", "28 г"],
+            ["Распределено", "18 г"],
+            ["Свободно", "10 г"],
+          ]
+        : [
+            ["Калдык", "28 г"],
+            ["Бөлүштүрүлдү", "18 г"],
+            ["Бош калдык", "10 г"],
+          ]) {
+        await panel
+          .locator("dl > div")
+          .filter({ has: page.getByText(label, { exact: true }) })
+          .getByText(value, { exact: true })
+          .waitFor();
+      }
+      await page.addScriptTag({ path: axe });
+      for (const width of [390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await panel.locator("li").first().scrollIntoViewIfNeeded();
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        assert.deepEqual(
+          await page.evaluate(async () =>
+            (
+              await window.axe.run({
+                runOnly: {
+                  type: "tag",
+                  values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+                },
+              })
+            ).violations.map((v) => v.id),
+          ),
+          [],
+        );
+        const key = ["OPS-13", language, theme, width].join("-");
+        if (process.env.REQUEST_SCREENSHOTS)
+          await page.screenshot({
+            path: join(process.env.REQUEST_SCREENSHOTS, key + ".png"),
+            fullPage: true,
+          });
+        console.log(key, "PASS");
+      }
+    }
 }

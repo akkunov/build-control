@@ -101,6 +101,45 @@ export function accessClient(
         data: schemas.reservationsReceipt.parse(value),
       };
     },
+    async queryAllocations(
+      body: z.input<typeof schemas.allocationsQuery>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/allocations/query",
+        signal,
+        schemas.allocationsQuery.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.allocationsPage.parse(value) };
+    },
+    async writeAllocations(
+      body: z.input<typeof schemas.allocationsCommand>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/allocations/command",
+        signal,
+        schemas.allocationsCommand.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return {
+        ok: true as const,
+        data: schemas.allocationsReceipt.parse(value),
+      };
+    },
     async queryTransfers(
       body: z.input<typeof schemas.transfersQuery>,
       signal: AbortSignal,

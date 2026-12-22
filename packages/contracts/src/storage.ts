@@ -63,6 +63,25 @@ export const storagePage = z.strictObject({
   balances: z.array(
     position.extend({
       materialId: id,
+      totals: z.strictObject({
+        received: z.string(),
+        consumed: z.string(),
+        returned: z.string(),
+        transferred: z.string(),
+      }),
+      disputes: z.int().nonnegative(),
+      allocation: z.strictObject({
+        allocated: z.string(),
+        expense: z.string(),
+        works: z.array(
+          z.strictObject({
+            id,
+            work: z.string(),
+            quantity: z.string(),
+            state: z.enum(["ALLOCATED", "PENDING", "EXPENSE"]),
+          }),
+        ),
+      }),
       physical: z.string(),
       held: z.string(),
       available: z.string(),

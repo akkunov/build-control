@@ -1,4 +1,9 @@
 import {
+  readAllocations,
+  writeAllocations,
+  holdForExpense,
+} from "../src/modules/allocations/service.js";
+import {
   readTransfers,
   writeTransfers,
 } from "../src/modules/transfers/service.js";
@@ -437,6 +442,170 @@ export async function exerciseReservations(
   assert.deepEqual(
     [balance(destination.id), balance(bad), balance(transitId)],
     ["285", "5", "150"],
+  );
+  const position = {
+    tenantId,
+    projectId,
+    locationId: destination.id,
+    materialId,
+    assetId: null,
+  };
+  const current = async () => {
+    const pos = (await readAllocations(db, brg, { tenantId })).positions.find(
+      (r) => r.locationId === destination.id && r.materialId === materialId,
+    );
+    assert.ok(pos);
+    return pos;
+  };
+  const before = await current();
+  const allocate = {
+    ...position,
+    ...key(),
+    assignmentId,
+    expectedVersion: before.version,
+    quantity: "120",
+    kind: "ALLOCATE",
+  };
+  const allocateAs = (data: object, actor: Member = brg) =>
+    writeAllocations(db, actor, data);
+  await assert.rejects(allocateAs(allocate, dir), { status: 403 });
+  await assert.rejects(allocateAs({ ...allocate, tenantId: foreign }), {
+    status: 403,
+  });
+  await assert.rejects(allocateAs({ ...allocate, projectId: randomUUID() }), {
+    status: 403,
+  });
+  await assert.rejects(
+    allocateAs({ ...allocate, assignmentId: randomUUID() }),
+    { status: 403 },
+  );
+  await assert.rejects(allocateAs({ ...allocate, quantity: "286" }), {
+    status: 422,
+  });
+  await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_alloc_fail CHECK(false) NOT VALID`;
+  try {
+    await assert.rejects(allocateAs(allocate));
+  } finally {
+    await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_alloc_fail`;
+  }
+  assert.deepEqual(await current(), before);
+  const result = await allocateAs(allocate);
+  assert.equal(result.state, "ALLOCATED");
+  assert.deepEqual(await allocateAs(allocate), result);
+  const verify = async (
+    available: string,
+    held: string,
+    allocated: string,
+    expense: string,
+  ) => {
+    const page = await readStorage(db, dir, { tenantId });
+    const item = page.balances.find(
+      (x) => x.locationId === destination.id && x.materialId === materialId,
+    );
+    assert.deepEqual(
+      [
+        item?.physical,
+        item?.held,
+        item?.available,
+        item?.allocation.allocated,
+        item?.allocation.expense,
+      ],
+      ["285", held, available, allocated, expense],
+    );
+    assert.deepEqual(page.movements, snapshot.movements);
+  };
+  await verify("165", "120", "120", "0");
+  const spend = {
+    ...position,
+    ...key(),
+    sourceId: result.id,
+    expectedVersion: result.version,
+    kind: "EXPENSE",
+    quantity: "50",
+  };
+  await assert.rejects(allocateAs(spend), { status: 422 });
+  const pending = await holdForExpense(db, brg, spend);
+  assert.deepEqual(await holdForExpense(db, brg, spend), pending);
+  await verify("165", "120", "70", "50");
+  const freeAllocation = {
+    ...spend,
+    ...key(),
+    expectedVersion: pending.version,
+    kind: "RELEASE",
+    quantity: "20",
+  };
+  await assert.rejects(
+    allocateAs({ ...freeAllocation, sourceId: pending.id }),
+    { status: 409 },
+  );
+  const outcomes = await Promise.allSettled([
+    allocateAs(freeAllocation),
+    allocateAs({ ...freeAllocation, ...key() }),
+  ]);
+  assert.equal(outcomes.filter((x) => x.status === "fulfilled").length, 1);
+  await verify("185", "100", "50", "50");
+  await writeNorms(db, dir, {
+    ...key(),
+    projectId,
+    lineId: work,
+    planRevision: 1,
+    materialId,
+    kind: "MANUAL",
+    quantity: "110",
+    reason: "QA",
+  });
+  const proposal = await allocateAs({
+    ...allocate,
+    ...key(),
+    expectedVersion: (await current()).version,
+    quantity: "20",
+  });
+  assert.equal(proposal.state, "PENDING");
+  await verify("185", "100", "50", "50");
+  const decision = {
+    ...position,
+    ...key(),
+    kind: "APPROVE",
+    requestId: proposal.id,
+    expectedVersion: proposal.version,
+    reason: "QA",
+  };
+  await assert.rejects(allocateAs(decision), { status: 403 });
+  assert.equal((await allocateAs(decision, eng)).state, "ALLOCATED");
+  await verify("165", "120", "70", "50");
+  const after = await current();
+  await assert.rejects(
+    allocateAs({
+      ...allocate,
+      ...key(),
+      expectedVersion: after.version,
+      quantity: "166",
+    }),
+    { status: 422 },
+  );
+  const secondRequest = await allocateAs({
+    ...allocate,
+    ...key(),
+    expectedVersion: after.version,
+    quantity: "15",
+  });
+  assert.equal(secondRequest.state, "PENDING");
+  const reject = {
+    ...decision,
+    ...key(),
+    expectedVersion: after.version,
+    kind: "REJECT",
+    requestId: secondRequest.id,
+  };
+  assert.equal((await allocateAs(reject, eng)).state, "REJECTED");
+  assert.deepEqual(await current(), after);
+  await assert.rejects(
+    allocateAs({ ...reject, ...key(), kind: "APPROVE" }, eng),
+    { status: 403 },
+  );
+  await assert.rejects(db.$executeRaw`DELETE FROM brigade_allocation`, /42501/);
+  console.log(
+    "OPS-13 AT-18/19 PASS custody 285, 70 allocated, 50 pending expense, 165 free; scope, rollback, excess and release race",
   );
   const extra = await create("TEMP");
   const incoming = {

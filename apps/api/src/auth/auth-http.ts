@@ -1,3 +1,7 @@
+import {
+  readAllocations,
+  writeAllocations,
+} from "../modules/allocations/service.js";
 import { readTransfers, writeTransfers } from "../modules/transfers/service.js";
 import {
   readReservations,
@@ -269,6 +273,8 @@ export function createAuthHttp(
         | "assignment"
         | "scopes"
         | "catalog"
+        | "allocations"
+        | "allocationsCommand"
         | "transfers"
         | "transfersCommand"
         | "reservations"
@@ -318,6 +324,14 @@ export function createAuthHttp(
             res,
             200,
             await writePlan(db, id, body, correlationId),
+          );
+        if (operation === "allocations")
+          return respond(res, 200, await readAllocations(db, id, body));
+        if (operation === "allocationsCommand")
+          return respond(
+            res,
+            200,
+            await writeAllocations(db, id, body, correlationId),
           );
         if (operation === "transfers")
           return respond(res, 200, await readTransfers(db, id, body));

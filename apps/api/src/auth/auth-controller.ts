@@ -1,4 +1,8 @@
 import {
+  allocationsQuery,
+  allocationsCommand,
+  allocationsPage,
+  allocationsReceipt,
   transfersQuery,
   transfersCommand,
   transfersPage,
@@ -77,6 +81,28 @@ export const AUTH_HTTP = Symbol("AUTH_HTTP");
 export class AuthController {
   constructor(@Inject(AUTH_HTTP) private readonly auth: AuthHttp) {}
 
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(allocationsQuery) })
+  @ApiOkResponse({ schema: projectSchema(allocationsPage) })
+  @Post("projects/allocations/query")
+  allocations(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "allocations");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(allocationsCommand) })
+  @ApiOkResponse({ schema: projectSchema(allocationsReceipt) })
+  @Post("projects/allocations/command")
+  allocationsCommand(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "allocationsCommand");
+  }
   @accessErrors()
   @ApiBody({ schema: projectSchema(transfersQuery) })
   @ApiOkResponse({ schema: projectSchema(transfersPage) })

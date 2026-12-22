@@ -7,7 +7,7 @@
     "start": "node --env-file-if-exists=../../.env dist/bootstrap/main.js",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "tsc -p tsconfig.test.json && node --test dist-test/test/health.test.js dist-test/test/access.test.js dist-test/test/projects.test.js dist-test/test/plan.test.js dist-test/test/catalog.test.js dist-test/test/storage.test.js dist-test/test/inventory.test.js dist-test/test/norms.test.js dist-test/test/requests.test.js dist-test/test/reservations.test.js",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/test/health.test.js dist-test/test/access.test.js dist-test/test/projects.test.js dist-test/test/plan.test.js dist-test/test/catalog.test.js dist-test/test/storage.test.js dist-test/test/inventory.test.js dist-test/test/norms.test.js dist-test/test/requests.test.js dist-test/test/reservations.test.js dist-test/test/allocations.test.js",
     "db:generate": "prisma generate --config prisma.config.ts",
     "db:migrate:deploy": "prisma migrate deploy --config prisma.config.ts",
     "test:access:db": "tsc -p tsconfig.test.json && node --test dist-test/test/access.browser-fixture.js",

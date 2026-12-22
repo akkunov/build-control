@@ -262,6 +262,7 @@ export async function seedDirectorDemo(
         });
         const assignmentId = task.id;
         if (duringThirdProject && i === 0 && j === 0) {
+          const allocationPlan = line.id;
           const m = (await post("catalog/query", {})).materials.find(
             (m) => m.name === "Цемент М400",
           );
@@ -385,6 +386,65 @@ export async function seedDirectorDemo(
                     },
                     receiver,
                   );
+                  const stock = (
+                    await post("projects/allocations/query", {}, receiver)
+                  ).positions.find((r) => r.locationId === place.id);
+                  assert.ok(stock.works.some((w) => w.id === assignmentId));
+                  const allocation = await post(
+                    "projects/allocations/command",
+                    {
+                      projectId: stock.projectId,
+                      materialId: stock.materialId,
+                      assetId: null,
+                      locationId: stock.locationId,
+                      kind: "ALLOCATE",
+                      assignmentId,
+                      quantity: "18",
+                      expectedVersion: stock.version,
+                    },
+                    receiver,
+                  );
+                  assert.equal(allocation.state, "ALLOCATED");
+                  const second = await post(team, {
+                    ...scope,
+                    kind: "ASSIGN",
+                    lineId: allocationPlan,
+                    revision: 1,
+                    brigadeId,
+                    segment: "Другой участок",
+                    quantity: "5",
+                    description: "Распределение материалов",
+                    materialNeed: works[k][4],
+                    deadline: day(12),
+                  });
+                  const reassigned = await post(
+                    "projects/allocations/command",
+                    {
+                      projectId: stock.projectId,
+                      materialId: stock.materialId,
+                      assetId: null,
+                      locationId: stock.locationId,
+                      kind: "REASSIGN",
+                      sourceId: allocation.id,
+                      assignmentId: second.id,
+                      quantity: "6",
+                      expectedVersion: allocation.version,
+                    },
+                    receiver,
+                  );
+                  assert.equal(reassigned.state, "ALLOCATED");
+                  const updated = (
+                    await post("projects/allocations/query", {}, receiver)
+                  ).positions.find((r) => r.locationId === place.id);
+                  assert.deepEqual(
+                    [updated.physical, updated.available],
+                    ["28", "10"],
+                  );
+                  assert.deepEqual(
+                    updated.segments.map((x) => x.quantity).sort(),
+                    ["12", "6"],
+                  );
+                  console.log("OPS-13 HTTPS reassign 18 -> 12 + 6 PASS");
                 } finally {
                   await sender.close();
                   await receiver.close();

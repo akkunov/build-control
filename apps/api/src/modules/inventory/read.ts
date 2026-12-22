@@ -8,6 +8,18 @@ export async function inventorySnapshot(
 ) {
   const balances =
     await tx.$queryRaw`SELECT l.id AS "locationId",b.material_id AS "materialId",m.name,u.symbol,
+(SELECT jsonb_build_object(
+ 'received',coalesce(sum(f.quantity) FILTER(WHERE f.to_id=l.id AND f.kind IN ('MOVE','RECEIPT')),0)::text,
+ 'consumed',coalesce(sum(f.quantity) FILTER(WHERE f.kind='CONSUMPTION'),0)::text,
+ 'returned',coalesce(sum(f.quantity) FILTER(WHERE f.from_id=l.id AND f.kind='MOVE' AND dest.kind IN ('ZONE','TEMP')),0)::text,
+ 'transferred',coalesce(sum(f.quantity) FILTER(WHERE f.from_id=l.id AND f.kind='MOVE' AND dest.kind NOT IN ('ZONE','TEMP')),0)::text)
+ FROM inventory_fact f LEFT JOIN stock_location dest ON dest.tenant_id=f.tenant_id AND dest.id=f.to_id
+ WHERE f.tenant_id=l.tenant_id AND f.material_id=b.material_id AND (f.to_id=l.id OR f.from_id=l.id) AND l.kind='BRIGADE') AS totals,
+ (SELECT coalesce(sum(s.disputes),0)::int FROM supply_transfer s JOIN supply_line sl ON sl.tenant_id=s.tenant_id AND sl.id=s.line_id JOIN supply_request r ON r.tenant_id=sl.tenant_id AND r.id=sl.request_id WHERE s.tenant_id=l.tenant_id AND s.recipient_id=l.brigade_id AND r.project_id=l.project_id AND s.material_id=b.material_id) AS disputes,
+ (SELECT jsonb_build_object('allocated',trim_scale(coalesce(sum(a.remaining) FILTER(WHERE a.kind NOT IN ('REQUEST','EXPENSE')),0))::text,
+ 'expense',trim_scale(coalesce(sum(a.remaining) FILTER(WHERE a.kind='EXPENSE'),0))::text,
+ 'works',coalesce(jsonb_agg(jsonb_build_object('id',a.id,'work',a.segment,'quantity',trim_scale(a.remaining)::text,'state',CASE a.kind WHEN 'REQUEST' THEN 'PENDING' WHEN 'EXPENSE' THEN 'EXPENSE' ELSE 'ALLOCATED' END) ORDER BY a.created_at,a.id),'[]'))
+ FROM brigade_segment a WHERE a.tenant_id=l.tenant_id AND a.location_id=l.id AND a.material_id=b.material_id AND a.remaining>0) AS allocation,
 sum(b.physical)::text AS physical,sum(b.held)::text AS held,
 (CASE WHEN l.kind IN ('TRANSIT','SERVICE','QUARANTINE') THEN 0 ELSE sum(b.physical-b.held) END)::text AS available
 FROM inventory_balance b JOIN stock_location l ON l.tenant_id=b.tenant_id AND l.id=b.location_id

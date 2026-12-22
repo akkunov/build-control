@@ -320,7 +320,7 @@
       "acceptance": ["AT-14", "AT-15", "AT-16", "AT-17"],
       "deliverable": "Transfer dispatch/partial receipt/transit, discrepancies, LC-F01",
       "gate": "300 shipped/280 received/20 transit, duplicate/overreceipt blocked, no fake cancel. Evidence: docs/reviews/DEV-09.4.md",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-09.5",
@@ -329,8 +329,8 @@
       "ops": ["OPS-13"],
       "acceptance": ["AT-18", "AT-19"],
       "deliverable": "Custody read model and allocation per work",
-      "gate": "No physical movement from allocation; no double hold; tenant/project scope",
-      "status": "TODO"
+      "gate": "No physical movement from allocation; no double hold; tenant/project scope. Evidence: docs/reviews/DEV-09.5.md",
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-09.6",
