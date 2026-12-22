@@ -1,5 +1,6 @@
 import { exerciseRequests } from "./requests.integration.js";
 import { exerciseNorms } from "./norms.integration.js";
+import { exerciseReservations } from "./reservations.integration.js";
 import { exerciseInventory } from "./inventory.integration.js";
 import { exerciseStorage } from "./storage.integration.js";
 import { exerciseCatalog } from "./catalog.integration.js";
@@ -1246,7 +1247,7 @@ export async function exerciseAccess(
       issued.id,
       team.id,
     );
-    if (!password)
+    if (!password) {
       await exerciseStorage(
         owner,
         auth,
@@ -1260,6 +1261,29 @@ export async function exerciseAccess(
         pid,
         team.id,
       );
+      await exerciseInventory(
+        owner,
+        auth,
+        director,
+        wh,
+        eng,
+        tenantId,
+        foreign,
+      );
+      await exerciseReservations(
+        owner,
+        auth,
+        director,
+        eng,
+        wh,
+        tenantId,
+        foreign,
+        pid,
+        issued.id,
+        team.id,
+        plan100.id,
+      );
+    }
     await assert.rejects(
       writeBrigade(auth, director, {
         ...issue,
@@ -1801,7 +1825,7 @@ export async function exerciseAccess(
     );
   }
 
-  if (!password || process.env.FOUNDATION_TEST_INVENTORY_FIXTURE === "1")
+  if (password && process.env.FOUNDATION_TEST_INVENTORY_FIXTURE === "1")
     await exerciseInventory(
       owner,
       auth,

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./reservations": "./src/reservations.ts",
     "./requests": "./src/requests.ts",
     "./norms": "./src/norms.ts",
     "./storage": "./src/storage.ts",

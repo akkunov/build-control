@@ -62,6 +62,45 @@ export function accessClient(
         };
       return { ok: true as const, data: schemas.revision.parse(value) };
     },
+    async queryReservations(
+      body: z.input<typeof schemas.reservationsQuery>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/reservations/query",
+        signal,
+        schemas.reservationsQuery.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.reservationsPage.parse(value) };
+    },
+    async writeReservations(
+      body: z.input<typeof schemas.reservationsCommand>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/reservations/command",
+        signal,
+        schemas.reservationsCommand.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return {
+        ok: true as const,
+        data: schemas.reservationsReceipt.parse(value),
+      };
+    },
     async queryRequests(
       body: z.input<typeof schemas.requestsQuery>,
       signal: AbortSignal,

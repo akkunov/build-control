@@ -227,7 +227,7 @@ export async function runManualAuthQa({
     console.log(
       "Подготовка 10 объектов. Дождитесь сообщения о готовности стенда.",
     );
-    await seedDirectorDemo(
+    const reserveDemo = await seedDirectorDemo(
       browser,
       director,
       browserPassword,
@@ -244,9 +244,9 @@ export async function runManualAuthQa({
     await ready.getByLabel(ru.projects.search, { exact: true }).waitFor();
     await ready.locator("[data-project-card]").first().waitFor();
     if (smoke) {
-      await testRequests(ready, business);
       await testCatalog(ready, business);
-      return await testStorage(ready, business);
+      await testStorage(ready, business);
+      return await testRequests(ready, business, reserveDemo);
     }
     await ready.bringToFront();
     console.log(

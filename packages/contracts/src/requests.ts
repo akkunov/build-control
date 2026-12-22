@@ -1,3 +1,4 @@
+import { holdDetail } from "@build-control/contracts/reservations";
 import { z } from "zod";
 const id = z.uuid(),
   text = z.string().trim().min(1).max(500),
@@ -64,6 +65,8 @@ export const requestsPage = z.strictObject({
           extra: z.string(),
           outstanding: z.string(),
           reserved: z.string(),
+          shortage: z.string(),
+          holds: z.array(holdDetail),
           transit: z.string(),
           received: z.string(),
         }),

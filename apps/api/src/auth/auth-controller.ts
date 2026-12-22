@@ -1,4 +1,8 @@
 import {
+  reservationsQuery,
+  reservationsCommand,
+  reservationsPage,
+  reservationsReceipt,
   requestsQuery,
   requestsCommand,
   requestsPage,
@@ -69,6 +73,28 @@ export const AUTH_HTTP = Symbol("AUTH_HTTP");
 export class AuthController {
   constructor(@Inject(AUTH_HTTP) private readonly auth: AuthHttp) {}
 
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(reservationsQuery) })
+  @ApiOkResponse({ schema: projectSchema(reservationsPage) })
+  @Post("projects/reservations/query")
+  reservations(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "reservations");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(reservationsCommand) })
+  @ApiOkResponse({ schema: projectSchema(reservationsReceipt) })
+  @Post("projects/reservations/command")
+  reservationsCommand(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "reservationsCommand");
+  }
   @accessErrors()
   @ApiBody({ schema: projectSchema(requestsQuery) })
   @ApiOkResponse({ schema: projectSchema(requestsPage) })

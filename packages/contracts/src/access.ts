@@ -1,3 +1,4 @@
+export * from "@build-control/contracts/reservations";
 export * from "@build-control/contracts/requests";
 export * from "@build-control/contracts/norms";
 export * from "@build-control/contracts/storage";

@@ -124,7 +124,6 @@ export async function postInventory(
         .filter((s): s is string => s !== null),
     ),
   ].sort();
-  const mats = [...new Set(d.lines.map((l) => l.materialId))].sort();
   return executeCommand(db, {
     tenantId: t,
     commandKey: d.commandKey,
@@ -156,50 +155,67 @@ export async function postInventory(
         deny();
       return "WH";
     },
-    apply: async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtextextended(${t}::uuid::text,68300))`;
-      const materials = await tx.$queryRaw<
-        (Basis & { id: string; unitId: string; usage: string })[]
-      >`
+    apply: (tx) => recordInventory(tx, actor, d, correlationId),
+  });
+}
+
+// Trusted domain owners call this only inside an authorized command transaction.
+export async function recordInventory(
+  tx: Tx,
+  actor: Identity,
+  d: Document,
+  correlationId: string,
+) {
+  const t = d.tenantId;
+  const ids = [
+    ...new Set(
+      d.lines
+        .flatMap((l) => [l.from, l.to])
+        .filter((s): s is string => s !== null),
+    ),
+  ].sort();
+  const mats = [...new Set(d.lines.map((l) => l.materialId))].sort();
+
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtextextended(${t}::uuid::text,68300))`;
+  const materials = await tx.$queryRaw<
+    (Basis & { id: string; unitId: string; usage: string })[]
+  >`
  SELECT m.id,m.unit_id AS "unitId",m.usage_type AS usage,m.tracking_mode AS "trackingMode",u.symbol,u.scale
  FROM catalog_material m JOIN catalog_measurement_unit u ON u.tenant_id=m.tenant_id AND u.id=m.unit_id
  WHERE m.tenant_id=${t}::uuid AND m.active AND m.id IN (${Prisma.join(mats.map((v) => Prisma.sql`${v}::uuid`))}) ORDER BY m.id FOR UPDATE OF m`;
-      if (materials.length !== mats.length) invalid();
-      const locations = await tx.$queryRaw<
-        { id: string; kind: string }[]
-      >`SELECT id,kind FROM stock_location WHERE tenant_id=${t}::uuid AND active AND id IN (${Prisma.join(ids.map((v) => Prisma.sql`${v}::uuid`))}) ORDER BY id FOR UPDATE`;
-      if (locations.length !== ids.length) conflict();
-      const factId = randomUUID();
-      const added =
-        await tx.$executeRaw`INSERT INTO inventory_document(tenant_id,id,source_id,reference,actor_id,correlation_id,effective_at) VALUES(${t}::uuid,${factId}::uuid,${d.sourceId}::uuid,${d.reference},${actor.actorId}::uuid,${correlationId},${d.effectiveAt}::timestamptz) ON CONFLICT DO NOTHING`;
-      if (!added) conflict();
-      const lines = [];
-      for (const l of d.lines) {
-        const material = materials.find((m) => m.id === l.materialId);
-        if (!material || material.unitId !== l.unitId) invalid();
-        if (
-          !validQuantity(l.quantity, material) ||
-          (material.trackingMode === "INDIVIDUAL") !== !!l.assetId ||
-          (l.assetId && !/^1(?:\.0+)?$/.test(l.quantity))
-        )
-          quantityError();
-        if (l.kind === "CONSUMPTION" && material.usage === "RETURNABLE")
-          invalid();
-        const from = locations.find((x) => x.id === l.from);
-        if (
-          from &&
-          ["TRANSIT", "QUARANTINE", "SERVICE"].includes(from.kind) &&
-          ["HOLD", "CONSUMPTION"].includes(l.kind)
-        )
-          invalid();
-        lines.push({
-          lineId: l.lineId,
-          factId: await append(tx, t, factId, l),
-        });
-      }
-      return { factId, result: { id: factId, lines, version: 1 as const } };
-    },
-  });
+  if (materials.length !== mats.length) invalid();
+  const locations = await tx.$queryRaw<
+    { id: string; kind: string }[]
+  >`SELECT id,kind FROM stock_location WHERE tenant_id=${t}::uuid AND active AND id IN (${Prisma.join(ids.map((v) => Prisma.sql`${v}::uuid`))}) ORDER BY id FOR UPDATE`;
+  if (locations.length !== ids.length) conflict();
+  const factId = randomUUID();
+  const added =
+    await tx.$executeRaw`INSERT INTO inventory_document(tenant_id,id,source_id,reference,actor_id,correlation_id,effective_at) VALUES(${t}::uuid,${factId}::uuid,${d.sourceId}::uuid,${d.reference},${actor.actorId}::uuid,${correlationId},${d.effectiveAt}::timestamptz) ON CONFLICT DO NOTHING`;
+  if (!added) conflict();
+  const lines = [];
+  for (const l of d.lines) {
+    const material = materials.find((m) => m.id === l.materialId);
+    if (!material || material.unitId !== l.unitId) invalid();
+    if (
+      !validQuantity(l.quantity, material) ||
+      (material.trackingMode === "INDIVIDUAL") !== !!l.assetId ||
+      (l.assetId && !/^1(?:\.0+)?$/.test(l.quantity))
+    )
+      quantityError();
+    if (l.kind === "CONSUMPTION" && material.usage === "RETURNABLE") invalid();
+    const from = locations.find((x) => x.id === l.from);
+    if (
+      from &&
+      ["TRANSIT", "QUARANTINE", "SERVICE"].includes(from.kind) &&
+      ["HOLD", "CONSUMPTION"].includes(l.kind)
+    )
+      invalid();
+    lines.push({
+      lineId: l.lineId,
+      factId: await append(tx, t, factId, l),
+    });
+  }
+  return { factId, result: { id: factId, lines, version: 1 as const } };
 }
 
 async function append(tx: Tx, t: string, doc: string, l: Line) {

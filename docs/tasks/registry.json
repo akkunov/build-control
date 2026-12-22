@@ -300,7 +300,7 @@
       "acceptance": ["AT-09", "AT-10", "AT-11"],
       "deliverable": "Requests, approval vs fulfillment, outstanding commitments",
       "gate": "Concurrent cumulative limit incl open claims, no routine DIR request. Evidence: docs/reviews/DEV-09.2.md",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-09.3",
@@ -309,8 +309,8 @@
       "ops": ["OPS-11"],
       "acceptance": ["AT-12", "AT-13", "AT-14"],
       "deliverable": "Partial reservations, expiry, own holds",
-      "gate": "Reserve not physical movement; expiry/dispatch race with DEV-09.4",
-      "status": "TODO"
+      "gate": "Reserve not physical movement; expiry/dispatch race with DEV-09.4. Evidence: docs/reviews/DEV-09.3.md",
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-09.4",

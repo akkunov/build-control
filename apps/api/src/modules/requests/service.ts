@@ -1,3 +1,4 @@
+import { holdList } from "../reservations/service.js";
 import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
 import {
@@ -43,6 +44,8 @@ type Item = {
   remaining: string;
   extra: string;
   reserved: string;
+  shortage: string;
+  holds: unknown;
   transit: string;
   received: string;
   outstanding: string;
@@ -55,11 +58,11 @@ async function items(tx: Tx, t: string, ids: string[]) {
   return tx.$queryRaw<
     Item[]
   >`SELECT b.id,b.request_id AS "requestId",b.material_id AS material,m.category_id AS category,coalesce(b.assignment_id,b.plan_line) AS basis,u.symbol AS unit,m.name,
- b.quantity::text,b.outstanding::text,b.reserved::text,b.transit::text,b.received::text,
+ ${holdList},trim_scale(b.shortage)::text AS shortage,b.quantity::text,b.outstanding::text,b.reserved::text,b.transit::text,b.received::text,
  trim_scale(v.cap)::text AS planned,trim_scale(s.covered)::text AS covered,
  trim_scale(a.remaining)::text AS remaining,trim_scale(greatest(0,b.quantity-a.remaining))::text AS extra,
  (m.active AND n.plan_revision=pr.revision AND n.id=latest.id AND (b.assignment_id IS NULL OR (x.retained>0 AND x.brigade_id=r.recipient_id AND (pinned.norm_id IS NULL OR pinned.norm_id=n.norm_id)))) AS current
- FROM supply_balance b JOIN supply_request r ON r.tenant_id=b.tenant_id AND r.id=b.request_id
+ FROM supply_reservable b JOIN supply_request r ON r.tenant_id=b.tenant_id AND r.id=b.request_id
  JOIN material_need n ON n.tenant_id=b.tenant_id AND n.id=b.need_id
  JOIN catalog_material m ON m.tenant_id=b.tenant_id AND m.id=b.material_id
  JOIN catalog_measurement_unit u ON u.tenant_id=b.tenant_id AND u.id=b.unit_id
@@ -117,6 +120,8 @@ export async function readRequests(
                 extra,
                 outstanding,
                 reserved,
+                shortage,
+                holds,
                 transit,
                 received,
               }) => ({
@@ -129,6 +134,8 @@ export async function readRequests(
                 extra,
                 outstanding,
                 reserved,
+                shortage,
+                holds: dir ? holds : [],
                 transit,
                 received,
               }),

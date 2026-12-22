@@ -148,6 +148,7 @@ export async function seedDirectorDemo(
     });
   }
   const context = await browser.newContext({ locale: "ru-KG" });
+  let reserveDemo;
   const engineer = await browser.newContext({ locale: "ru-KG" });
   try {
     async function signIn(context, email) {
@@ -304,6 +305,33 @@ export async function seedDirectorDemo(
             engineer,
           );
           assert.equal(decision.state, "REVIEW");
+          reserveDemo = async () => {
+            const wh = await browser.newContext({ locale: "ru-KG" });
+            try {
+              await signIn(wh, "rbac-wh@example.invalid");
+              const line = (
+                await post("projects/reservations/query", {}, wh)
+              ).lines.find((l) => l.requestId === claim.id);
+              const loc = (
+                await post("projects/storage/query", {}, wh)
+              ).locations.find((l) => l.name === "Основная зона");
+              await post(
+                "projects/reservations/command",
+                {
+                  kind: "RESERVE",
+                  lineId: line.id,
+                  locationId: loc.id,
+                  assetId: null,
+                  quantity: "40",
+                  expiresAt: new Date(Date.now() + 86400000).toISOString(),
+                  expectedVersion: line.version,
+                },
+                wh,
+              );
+            } finally {
+              await wh.close();
+            }
+          };
         }
         const step = async (kind, extra = {}) => {
           task = await post(
@@ -448,4 +476,5 @@ export async function seedDirectorDemo(
   console.log(
     "Director demo PASS: 10 projects, 10 crews, 10 work types, 100 zones, 100 assignments, 40 submissions, 30 decisions, 20 defects, 10 extra requests",
   );
+  return reserveDemo;
 }

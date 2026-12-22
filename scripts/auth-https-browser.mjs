@@ -29,6 +29,8 @@ const adminRoutes = new Map(
   ].map((route) => ["/api/v1/admin-auth/" + route, "POST"]),
 );
 const authRoutes = new Map([
+  ["/api/v1/auth/projects/reservations/query", "POST"],
+  ["/api/v1/auth/projects/reservations/command", "POST"],
   ["/api/v1/auth/projects/requests/query", "POST"],
   ["/api/v1/auth/projects/requests/command", "POST"],
   ["/api/v1/auth/projects/norms/query", "POST"],

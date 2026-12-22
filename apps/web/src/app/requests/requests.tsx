@@ -25,6 +25,11 @@ const ru = {
   extra: "Дополнительно",
   outstanding: "Открытое обязательство",
   reserved: "Зарезервировано",
+  shortage: "Осталось обеспечить",
+  held: "Полный резерв",
+  partHeld: "Частичный резерв",
+  until: "до",
+  due: "Срок истёк",
   transit: "В пути",
   received: "Получено",
   note: "Согласование разрешает обеспечение заявки. Склад резервирует и выдаёт материал отдельно.",
@@ -74,6 +79,11 @@ const ky: Record<keyof typeof ru, string> = {
   extra: "Кошумча",
   outstanding: "Ачык милдеттенме",
   reserved: "Резервде",
+  shortage: "Камсыздоо калды",
+  held: "Толук резерв",
+  partHeld: "Жарым-жартылай резерв",
+  until: "чейин",
+  due: "Мөөнөтү бүттү",
   transit: "Жолдо",
   received: "Алынды",
   note: "Макулдашуу өтүнмөнү камсыздоого уруксат берет. Кампа материалды өзүнчө резервге алат жана берет.",
@@ -315,6 +325,7 @@ export function Requests({
                             "extra",
                             "outstanding",
                             "reserved",
+                            "shortage",
                             "transit",
                             "received",
                           ] as const
@@ -327,13 +338,43 @@ export function Requests({
                           </div>
                         ))}
                       </dl>
+                      {x.holds
+                        .filter((h) => positive(h.remaining))
+                        .map((h) => (
+                          <p key={h.holdId}>
+                            {h.location} · {h.remaining.replace(".", ",")}{" "}
+                            {x.unit} ·{" "}
+                            {h.state === "DUE" ? (
+                              l.due
+                            ) : (
+                              <>
+                                {language === "ru" && l.until + " "}
+                                <time dateTime={h.expiresAt}>
+                                  {new Intl.DateTimeFormat(
+                                    language === "ky" ? "ky-KG" : "ru-KG",
+                                    {
+                                      dateStyle: "short",
+                                      timeStyle: "short",
+                                      timeZone: "Asia/Bishkek",
+                                    },
+                                  ).format(new Date(h.expiresAt))}
+                                </time>
+                                {language === "ky" && " " + l.until}
+                              </>
+                            )}
+                          </p>
+                        ))}
                       {row.state === "APPROVED" && (
                         <strong>
                           {!positive(x.outstanding) && !positive(x.transit)
                             ? l.full
-                            : [x.transit, x.reserved, x.received].some(positive)
-                              ? l.partial
-                              : l.pending}
+                            : positive(x.reserved)
+                              ? positive(x.shortage)
+                                ? l.partHeld
+                                : l.held
+                              : [x.transit, x.received].some(positive)
+                                ? l.partial
+                                : l.pending}
                         </strong>
                       )}
                     </div>

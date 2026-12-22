@@ -90,6 +90,18 @@ export function attachmentClient(send:(path:string,options:RequestInit)=>Promise
   }
   assert.equal(methods.length, 3);
   for (const [route, name, input, output] of [
+    [
+      "reservations/query",
+      "queryReservations",
+      "reservationsQuery",
+      "reservationsPage",
+    ],
+    [
+      "reservations/command",
+      "writeReservations",
+      "reservationsCommand",
+      "reservationsReceipt",
+    ],
     ["requests/query", "queryRequests", "requestsQuery", "requestsPage"],
     ["requests/command", "writeRequests", "requestsCommand", "requestsReceipt"],
     ["norms/query", "queryNorms", "normsQuery", "normsPage"],

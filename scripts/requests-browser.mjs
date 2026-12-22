@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-export async function testRequests(page, origin) {
+export async function testRequests(page, origin, reserveDemo) {
   const main = page.getByRole("main");
   await page.setViewportSize({ width: 1440, height: 960 });
   await page
@@ -82,4 +82,53 @@ export async function testRequests(page, origin) {
   await main.getByRole("button", { name: "Решения (1)" }).click();
   await main.getByText("Проверено по проекту", { exact: true }).waitFor();
   console.log("OPS-10 director decision, unreserved, history and reload PASS");
+  await reserveDemo();
+  for (const language of ["ky", "ru"])
+    for (const theme of ["dark", "light"]) {
+      const ru = language === "ru";
+      await page.context().addCookies([
+        { name: "bc-language", value: language, url: origin },
+        { name: "bc-theme", value: theme, url: origin },
+      ]);
+      await page.reload();
+      await main
+        .getByRole("button", { name: ru ? "Решения (1)" : "Чечимдер (1)" })
+        .click();
+      for (const name of [
+        "40 г",
+        "26 г",
+        ru ? "Частичный резерв" : "Жарым-жартылай резерв",
+      ])
+        await main.getByText(name, { exact: true }).waitFor();
+      await main.locator("p").filter({ hasText: "Основная зона" }).waitFor();
+      await page.addScriptTag({ path: axe });
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        assert.deepEqual(
+          await page.evaluate(async () =>
+            (
+              await window.axe.run({
+                runOnly: {
+                  type: "tag",
+                  values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+                },
+              })
+            ).violations.map((v) => v.id),
+          ),
+          [],
+        );
+        const key = ["OPS-11", language, theme, width].join("-");
+        if (process.env.REQUEST_SCREENSHOTS)
+          await page.screenshot({
+            path: join(process.env.REQUEST_SCREENSHOTS, key + ".png"),
+            fullPage: true,
+          });
+        console.log(key, "PASS");
+      }
+    }
 }
