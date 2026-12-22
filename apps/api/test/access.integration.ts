@@ -1104,6 +1104,15 @@ export async function exerciseAccess(
       historyPage.lines.map((item) => item.quantity),
       ["60.01", "100.01"],
     );
+    assert.ok(historyPage.lines.every((line) => line.accepted === null));
+    const balances = await readPlan(auth, director, scope);
+    assert.equal(
+      balances.lines.find((line) => line.id === savedPlan.id)?.accepted,
+      "60.01",
+    );
+    console.log(
+      "AT-41: current accepted quantity isolated from revision history PASS",
+    );
     await assert.rejects(readPlan(auth, eng, scope), { status: 404 });
     const changesB = await readB();
     assert.equal(changesB.projects[0]?.name, "Updated");

@@ -744,6 +744,13 @@ export async function testAccessBrowser(browser, origin, password) {
     await main.locator("[data-floor]").first().waitFor();
     assert.equal(await main.locator("[data-floor]").count(), 14);
     await capture("projects-board", "ru", "light", 390);
+    const mobileOptions = main.getByRole("button", {
+      name: "Фильтры и масштаб",
+      exact: true,
+    });
+    await mobileOptions.click();
+    await main.getByRole("combobox", { name: t.status, exact: true }).waitFor();
+    await mobileOptions.click();
     await director.setViewportSize({ width: 1440, height: 960 });
     await capture("projects-board", "ru", "light", 1440);
     const cell = main.locator("[data-floor]").first();
@@ -1027,6 +1034,18 @@ export async function testAccessBrowser(browser, origin, password) {
     console.log("OPS-03 drawing available", receipt.state === "available");
     assert.equal(receipt.state, "available");
     await engBoard.getByRole("button", { name: "Чертёж 1" }).waitFor();
+    await engBoard.getByRole("button", { name: t.board, exact: true }).click();
+    await engBoard
+      .locator('[data-project-progress] [data-percent="0%"]')
+      .first()
+      .waitFor();
+    await engBoard.locator('[data-floor][data-plan="3"]').first().click();
+    await engBoard.locator("[data-zone-detail] summary").first().waitFor();
+    assert.equal(
+      await engBoard.getByRole("button", { name: "Открыть этаж" }).count(),
+      0,
+    );
+    console.log("ENG read-only project matrix PASS");
     const crewPage = leader.pages()[0];
     assert.equal((await crewPage.goto(origin + "/brigades"))?.status(), 200);
     await crewPage
@@ -1252,6 +1271,44 @@ export async function testAccessBrowser(browser, origin, password) {
     );
     console.log(
       "Multi-floor zones, bulk approval and assignment line identity PASS",
+    );
+    for (const lang of ["ky", "ru"]) {
+      for (const theme of ["dark", "light"]) {
+        await dir.addCookies([
+          { name: "bc-language", value: lang, url: origin },
+          { name: "bc-theme", value: theme, url: origin },
+        ]);
+        await director.goto(projectUrl);
+        await director.addScriptTag({ path: axePath });
+        await main
+          .getByLabel((lang === "ru" ? ru : ky).projects.search, {
+            exact: true,
+          })
+          .fill("HTTPS project");
+        await click(lang === "ru" ? "Открыть шахматку" : "Шахматканы ачуу");
+        await main.locator('[data-floor][data-plan="6"]').first().click();
+        const zone = main.locator(
+          '[data-zone-detail="' + zoneResult.body.nodeId + '"]',
+        );
+        await zone.locator("summary").click();
+        await zone.getByText(/QA blocker/).waitFor();
+        await zone.locator('[data-percent="0%"]').first().waitFor();
+        await zone.getByText("QA Team", { exact: true }).waitFor();
+        for (const width of [390, 1440]) {
+          await director.setViewportSize({ width, height: 900 });
+          await capture("DIR-04-progress", lang, theme, width);
+          await capture(
+            "DIR-05-zone",
+            lang,
+            theme,
+            width,
+            zone.locator("[data-performer]").first(),
+          );
+        }
+      }
+    }
+    console.log(
+      "AT-41 HTTPS: assignment, start and obstacle leave progress at zero PASS",
     );
     const revokeCrew = await projectRequest(dir, "access/assignment", {
       ...permission,

@@ -1,4 +1,8 @@
-import { accessLabels, getTranslator } from "@build-control/i18n/messages";
+import {
+  projectLabels,
+  accessLabels,
+  getTranslator,
+} from "@build-control/i18n/messages";
 import { requestLanguage } from "../locale-request";
 import { Brigades } from "./board";
 export default async function BrigadesPage() {
@@ -7,6 +11,7 @@ export default async function BrigadesPage() {
   const { settings, projects, account, DIR } = await accessLabels(language);
   return (
     <Brigades
+      labels={await projectLabels(language)}
       language={language}
       nav={{ settings, projects, account, DIR }}
       shell={{

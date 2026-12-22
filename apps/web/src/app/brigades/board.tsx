@@ -5,6 +5,9 @@ import { attachmentClient } from "@build-control/api-client/attachments";
 import { brigadeCommand } from "@build-control/contracts/access";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import { Button } from "@build-control/ui";
+import { Matrix } from "../projects/matrix";
+import type { ProjectLabels } from "@build-control/i18n/messages";
+import type { Query } from "../projects/projects";
 import b from "./brigades.module.css";
 import { Multi } from "./multi";
 import s from "../projects/projects.module.css";
@@ -244,11 +247,63 @@ async function load(scope: Scope, signal: AbortSignal) {
     after = end;
   }
 }
+const lBack = (language: "ru" | "ky") =>
+  language === "ru" ? ru.jobs : ky.jobs;
+function EngineerProject({
+  tenantId,
+  projectId,
+  language,
+  labels,
+  back,
+}: {
+  tenantId: string;
+  projectId: string;
+  language: "ru" | "ky";
+  labels: ProjectLabels;
+  back: () => void;
+}) {
+  const [data, set] = useState<Query>(),
+    [failed, fail] = useState(false);
+  useEffect(() => {
+    const c = new AbortController();
+    void access
+      .queryProjects({ tenantId, projectId }, c.signal)
+      .then((r) => {
+        if (c.signal.aborted) return;
+        if (r.ok && r.data.projects[0]?.id === projectId) set(r.data);
+        else fail(true);
+      })
+      .catch(() => {
+        if (!c.signal.aborted) fail(true);
+      });
+    return () => c.abort();
+  }, [tenantId, projectId]);
+  if (!data?.projects[0])
+    return (
+      <div>
+        <p role="status">{failed ? labels.error : labels.wait}</p>
+        <button onClick={back}>{lBack(language)}</button>
+      </div>
+    );
+  return (
+    <Matrix
+      project={data.projects[0]}
+      tenantId={tenantId}
+      nodes={data.nodes ?? []}
+      l={labels}
+      language={language}
+      initial=""
+      back={back}
+    />
+  );
+}
 export function Brigades({
+  labels,
   language,
   shell,
   nav,
 }: {
+  labels: ProjectLabels;
   language: "ru" | "ky";
   shell: ShellLabels;
   nav: { projects: string; settings: string; account: string; DIR: string };
@@ -270,8 +325,10 @@ export function Brigades({
     return () => ac.abort();
   }, [epoch, l]);
   const option = options?.[index];
+  const [showMatrix, toggleMatrix] = useState(false);
   const [initial, setInitial] = useState("");
   function navigate(i: number, id = "") {
+    toggleMatrix(false);
     setInitial(id);
     choose(i);
   }
@@ -372,14 +429,28 @@ export function Brigades({
                 </select>
               </label>
             </div>
-            <Board
-              initial={initial}
-              options={options}
-              navigate={navigate}
-              key={index}
-              scope={option.scope}
-              l={l}
-            />
+            {!director && option.scope.projectId && !showMatrix && (
+              <button onClick={() => toggleMatrix(true)}>{labels.board}</button>
+            )}
+            {!director && option.scope.projectId && showMatrix ? (
+              <EngineerProject
+                key={index}
+                labels={labels}
+                language={language}
+                tenantId={option.scope.tenantId}
+                projectId={option.scope.projectId}
+                back={() => toggleMatrix(false)}
+              />
+            ) : (
+              <Board
+                initial={initial}
+                options={options}
+                navigate={navigate}
+                key={index}
+                scope={option.scope}
+                l={l}
+              />
+            )}
           </>
         )}
       </article>

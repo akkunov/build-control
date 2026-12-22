@@ -252,7 +252,7 @@ export async function seedDirectorDemo(
           quantity: String(10 + j),
           description: works[k][0] + " по проекту, квартира " + (101 + j),
           materialNeed: works[k][4],
-          deadline: day(7 + j),
+          deadline: day(j === 4 ? -2 : 7 + j),
         });
         const step = async (kind, extra = {}) => {
           task = await post(

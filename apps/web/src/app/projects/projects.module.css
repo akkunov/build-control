@@ -923,12 +923,6 @@
   color: #1e4380;
   border-color: #93c5fd;
 }
-.boardPage .matrix button[data-plan="2"],
-.legend i[data-plan="2"] {
-  background: #dcfce7;
-  color: #166534;
-  border-color: #86efac;
-}
 :global([data-theme="dark"]) .boardPage [data-plan="0"] {
   background: #202e40;
   color: #b8c6d8;
@@ -938,11 +932,6 @@
   background: #1c3356;
   color: #93c5fd;
   border-color: #60a5fa;
-}
-:global([data-theme="dark"]) .boardPage [data-plan="2"] {
-  background: #15392c;
-  color: #86efac;
-  border-color: #4ade80;
 }
 .boardPage .matrix button:is(:hover, [aria-pressed="true"]) {
   outline: 2px solid var(--bc-action-link);
@@ -1156,4 +1145,191 @@
 .page [data-plan-executors] {
   border-top: 1px solid var(--bc-border-default);
   padding-top: 12px;
+}
+
+.floorInfo,
+.progressBox,
+.matrixZones {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.progressBox {
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+}
+.progressBox > strong {
+  grid-column: 1/-1;
+}
+.metric {
+  display: grid;
+  gap: 6px;
+}
+.metric > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.metric progress {
+  width: 100%;
+  height: 9px;
+  accent-color: var(--bc-action-link);
+}
+.blockPercent {
+  display: block;
+}
+.matrixZones details {
+  border: 1px solid var(--bc-border-default);
+  border-radius: 10px;
+  padding: 12px;
+}
+.matrixZones summary {
+  cursor: pointer;
+  line-height: 28px;
+}
+.matrixZones summary span {
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+.zoneLine {
+  border-top: 1px solid var(--bc-border-default);
+  padding: 12px 0;
+  margin-top: 8px;
+}
+.boardPage .matrix button[data-plan="2"],
+.legend i[data-plan="2"],
+.matrixZones [data-plan="2"] {
+  background: #e8edf4;
+  color: #35465b;
+  border-color: #8090a5;
+}
+.boardPage .matrix button[data-plan="3"],
+.legend i[data-plan="3"],
+.matrixZones [data-plan="3"] {
+  background: #dbeafe;
+  color: #1e4380;
+  border-color: #93c5fd;
+}
+.boardPage .matrix button[data-plan="4"],
+.legend i[data-plan="4"],
+.matrixZones [data-plan="4"] {
+  background: #fef3c7;
+  color: #854d0e;
+  border-color: #fbbf24;
+}
+.boardPage .matrix button[data-plan="5"],
+.legend i[data-plan="5"],
+.matrixZones [data-plan="5"] {
+  background: #ffedd5;
+  color: #9a3412;
+  border-color: #fb923c;
+}
+.boardPage .matrix button[data-plan="6"],
+.legend i[data-plan="6"],
+.matrixZones [data-plan="6"] {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #f87171;
+}
+.boardPage .matrix button[data-plan="7"],
+.legend i[data-plan="7"],
+.matrixZones [data-plan="7"] {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+:global([data-theme="dark"]) .boardPage .card [data-plan="2"] {
+  background: #273549;
+  color: #e0e6ee;
+  border-color: #8193a9;
+}
+:global([data-theme="dark"]) .boardPage .card [data-plan="3"] {
+  background: #1c3356;
+  color: #93c5fd;
+  border-color: #60a5fa;
+}
+:global([data-theme="dark"]) .boardPage .card [data-plan="4"] {
+  background: #493612;
+  color: #fde68a;
+  border-color: #fbbf24;
+}
+:global([data-theme="dark"]) .boardPage .card [data-plan="5"] {
+  background: #48240e;
+  color: #fed7aa;
+  border-color: #fb923c;
+}
+:global([data-theme="dark"]) .boardPage .card [data-plan="6"] {
+  background: #4a2029;
+  color: #fecaca;
+  border-color: #f87171;
+}
+:global([data-theme="dark"]) .boardPage .card [data-plan="7"] {
+  background: #15392c;
+  color: #86efac;
+  border-color: #4ade80;
+}
+
+.boardPage .legend {
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+}
+.boardPage .matrix tr th:first-child {
+  min-width: 56px;
+  width: 56px;
+  max-width: 86px;
+}
+.boardPage .matrix {
+  scroll-padding-left: 64px;
+}
+.boardPage .matrixOptions {
+  min-height: 40px;
+  color: var(--bc-text-primary);
+  border: 1px solid var(--bc-text-secondary);
+  border-radius: 8px;
+  background: var(--bc-surface-card);
+  font: inherit;
+  display: none;
+}
+.boardPage .matrix button[data-floor] strong {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.boardPage .matrix button[data-floor] strong b {
+  font-size: 14px;
+}
+.matrixZones {
+  grid-template-columns: minmax(0, 1fr);
+}
+.matrixZones details[open] {
+  border-color: var(--bc-action-link);
+}
+.boardPage [data-project-progress] .progressBox {
+  max-height: 230px;
+  overflow: auto;
+}
+@media (max-width: 48rem) {
+  .boardPage {
+    gap: 10px;
+  }
+  .boardPage .matrixOptions {
+    display: block;
+    width: 100%;
+  }
+  .boardPage [data-filters="false"] {
+    display: none;
+  }
+  .boardPage [data-project-progress] {
+    order: 2;
+  }
+  .boardPage .card h2 {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .boardPage .legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .boardPage .matrix {
+    max-height: 45dvh;
+  }
 }

@@ -2,6 +2,9 @@ import { useState, useEffect, useMemo } from "react";
 import { fetchPage } from "./plans";
 import { compare } from "./operations";
 import type { FormProps, Project, NodeRow } from "./projects";
+import { usePerformers } from "./performers";
+import { measure, phase } from "./progress";
+import { Details, Summary, progressLabels } from "./progress-view";
 import s from "./projects.module.css";
 
 const copy = {
@@ -10,11 +13,12 @@ const copy = {
     work: "Вид работы",
     all: "Все виды работ",
     states: "Все статусы",
+    options: "Фильтры и масштаб",
     scale: "Масштаб",
     normal: "Обычный · 100%",
     compact: "Компактный",
     reset: "Сбросить фильтры",
-    note: "Статусы показывают наличие утверждённого плана на этаже.",
+    note: "Прогресс учитывает только принятый объём. Выберите этаж, чтобы увидеть зоны и задания.",
     scroll: "Прокрутите вправо, чтобы увидеть остальные блоки.",
     empty: "Ячейки не найдены",
     change: "Измените или сбросьте фильтры.",
@@ -23,7 +27,16 @@ const copy = {
     open: "Открыть этаж",
     count: "Найдено ячеек",
     cells: "Ячейки",
-    legend: ["Нет зон", "Нет плана по выбранным работам", "План утверждён"],
+    legend: [
+      "Нет зон",
+      "Нет плана по выбранным работам",
+      "План утверждён",
+      "Назначено",
+      "В работе",
+      "Просрочено",
+      "Препятствие",
+      "Принято",
+    ],
     excluded: "Не соответствует фильтру",
     missing: "Этаж отсутствует",
     back: "К объекту",
@@ -34,11 +47,12 @@ const copy = {
     work: "Иштин түрү",
     all: "Бардык иштер",
     states: "Бардык абалдар",
+    options: "Чыпкалар жана масштаб",
     scale: "Масштаб",
     normal: "Кадимки · 100%",
     compact: "Чакан",
     reset: "Чыпкаларды тазалоо",
-    note: "Абалдар кабатта бекитилген план бар экенин көрсөтөт.",
+    note: "Кабыл алынган көлөм гана эсептелет. Аймактарды жана тапшырмаларды көрүү үчүн кабатты тандаңыз.",
     scroll: "Калган блокторду көрүү үчүн оңго жылдырыңыз.",
     empty: "Уячалар табылган жок",
     change: "Чыпкаларды өзгөртүңүз же тазалаңыз.",
@@ -47,7 +61,16 @@ const copy = {
     open: "Кабатты ачуу",
     count: "Табылган уячалар",
     cells: "Уячалар",
-    legend: ["Аймак жок", "Тандалган иштер боюнча план жок", "План бекитилди"],
+    legend: [
+      "Аймак жок",
+      "Тандалган иштер боюнча план жок",
+      "План бекитилди",
+      "Дайындалды",
+      "Иш жүрүүдө",
+      "Мөөнөтү өттү",
+      "Тоскоолдук",
+      "Кабыл алынды",
+    ],
     excluded: "Чыпкага туура келбейт",
     missing: "Кабат жок",
     back: "Объектке кайтуу",
@@ -55,7 +78,13 @@ const copy = {
   },
 };
 type Plan = Awaited<ReturnType<typeof fetchPage>>;
-function index(nodes: NodeRow[], plan: Plan | undefined, work: string) {
+function index(
+  nodes: NodeRow[],
+  plan: Plan | undefined,
+  work: string,
+  jobs: ReturnType<typeof usePerformers>["rows"],
+  today: string,
+) {
   const blocks = nodes.filter((n) => n.level === "BLOCK").sort(compare);
   const floors = nodes.filter((n) => n.level === "FLOOR").sort(compare);
   const rows = [...new Set(floors.map((f) => f.label))].reverse();
@@ -66,23 +95,30 @@ function index(nodes: NodeRow[], plan: Plan | undefined, work: string) {
       a.push(z);
       zones.set(z.parentId, a);
     }
-  const planned = new Set(
-    plan?.lines
-      .filter((line) => !work || line.workTypeId === work)
-      .map((line) => line.zoneId),
-  );
+  const byZone = new Map<string, Plan["lines"]>();
+  const lines = plan?.lines.filter((x) => !work || x.workTypeId === work) ?? [];
+  for (const x of lines) {
+    const group = byZone.get(x.zoneId) ?? [];
+    group.push(x);
+    byZone.set(x.zoneId, group);
+  }
+  const byBlock = new Map<string, Plan["lines"]>();
   const cells = new Map(
     floors.map((f) => {
       const list = zones.get(f.id) ?? [];
-      const state = list.some((z) => planned.has(z.id))
-        ? 2
-        : list.length
-          ? 1
-          : 0;
-      return [f.parentId + "/" + f.label, { floor: f, state, list }];
+      const items = list.flatMap((z) => byZone.get(z.id) ?? []);
+      const block = byBlock.get(f.parentId!) ?? [];
+      block.push(...items);
+      byBlock.set(f.parentId!, block);
+      const state = list.length ? phase(items, jobs, today) : 0;
+      const percent = measure(items)?.percent;
+      return [
+        f.parentId + "/" + f.label,
+        { floor: f, state, list, items, percent },
+      ];
     }),
   );
-  return { blocks, floors, rows, cells };
+  return { blocks, floors, rows, cells, byZone, byBlock, lines };
 }
 export function Matrix({
   l,
@@ -101,14 +137,24 @@ export function Matrix({
   nodes: NodeRow[];
   initial: string;
   back: () => void;
-  reveal: (f: NodeRow) => void;
+  reveal?: (f: NodeRow) => void;
 }) {
   const t = copy[language];
+  const labels = progressLabels[language];
+  const crews = usePerformers(tenantId, project.id, language === "ky");
+  const today = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Bishkek",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+
   const [plan, setPlan] = useState<Plan>(),
     [error, fail] = useState(false),
     [epoch, retry] = useState(0);
   const [work, choose] = useState(""),
     [state, filter] = useState(""),
+    [options, expand] = useState(false),
     [compact, density] = useState(false),
     [selected, select] = useState(initial),
     [search, find] = useState("");
@@ -123,9 +169,9 @@ export function Matrix({
       });
     return () => c.abort();
   }, [tenantId, project.id, epoch]);
-  const { rows, blocks, floors, cells } = useMemo(
-    () => index(nodes, plan, work),
-    [nodes, plan, work],
+  const { rows, blocks, floors, cells, byZone, byBlock, lines } = useMemo(
+    () => index(nodes, plan, work, crews.rows, today),
+    [nodes, plan, work, crews.rows, today],
   );
   const visible = blocks.filter((b) =>
     b.label.toLowerCase().includes(search.trim().toLowerCase()),
@@ -150,14 +196,23 @@ export function Matrix({
         <div>
           <h1>{t.title}</h1>
           <small>
-            {project.name} · {l.blocks} {blocks.length} · {l.floors}{" "}
-            {rows.length}
+            {project.name} · {l.block} · {blocks.length} · {l.floor} ·{" "}
+            {floors.length}
           </small>
         </div>
         <button onClick={back}>← {t.back}</button>
       </div>
       <small>{t.note}</small>
-      <section className={s.card}>
+      <button
+        className={s.matrixOptions}
+        aria-expanded={options}
+        onClick={() => expand(!options)}
+      >
+        {t.options}
+        {(work || state || search) &&
+          " · " + [work, state, search].filter(Boolean).length}
+      </button>
+      <section className={s.card} data-filters={options}>
         <div className={s.pair}>
           <label>
             {t.work}
@@ -200,6 +255,7 @@ export function Matrix({
             {t.compact}
           </button>
           <button onClick={reset}>{t.reset}</button>
+          {crews.refresh}
           <input
             type="search"
             aria-label={l.block}
@@ -209,6 +265,20 @@ export function Matrix({
           />
         </div>
       </section>
+      {plan && lines.length > 0 && (
+        <section className={s.card} data-project-progress="">
+          <Summary
+            ctx={{ plan, language }}
+            lines={lines}
+            title={labels.project}
+          />
+          {!crews.rows && (
+            <small role="status">
+              {crews.failed ? crews.l.error : crews.l.loading}
+            </small>
+          )}
+        </section>
+      )}
       <section className={s.card}>
         {error ? (
           <div className={s.boardState}>
@@ -235,10 +305,9 @@ export function Matrix({
         ) : (
           <>
             <h2>
-              {l.blocks} {blocks.length} × {l.floors} {rows.length} · {t.cells}{" "}
-              {floors.length}
+              {t.cells} · {found.length} / {floors.length}
             </h2>
-            <small>{t.scroll}</small>
+            {visible.length > 3 && <small>{t.scroll}</small>}
             <div
               className={s.matrix}
               role="region"
@@ -253,6 +322,11 @@ export function Matrix({
                     {visible.map((b) => (
                       <th key={b.id} scope="col">
                         {header(b.label)}
+                        {measure(byBlock.get(b.id) ?? [])?.percent && (
+                          <small className={s.blockPercent}>
+                            {measure(byBlock.get(b.id) ?? [])?.percent}
+                          </small>
+                        )}
                       </th>
                     ))}
                   </tr>
@@ -280,6 +354,7 @@ export function Matrix({
                           l.floor,
                           label,
                           t.legend[c.state],
+                          c.percent ?? "",
                           l.zone,
                           c.list.length,
                         ].join(" ");
@@ -291,30 +366,52 @@ export function Matrix({
                               aria-label={description}
                               title={description}
                               aria-pressed={selected === c.floor.id}
-                              onClick={() => select(c.floor.id)}
+                              onClick={() => {
+                                select(c.floor.id);
+                                requestAnimationFrame(() =>
+                                  document
+                                    .getElementById("matrix-floor-info")
+                                    ?.scrollIntoView({ block: "nearest" }),
+                                );
+                              }}
                             >
-                              <svg
-                                width="16"
-                                height="16"
-                                stroke="currentColor"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                              >
-                                {c.state === 2 ? (
-                                  <path d="m4 12 5 5L20 6" />
-                                ) : c.state === 1 ? (
-                                  <path d="M4 6h16M4 12h16M4 18h10" />
-                                ) : (
-                                  <>
-                                    <circle cx="12" cy="12" r="9" />
-                                    <path d="M12 7v5l3 2" />
-                                  </>
-                                )}
-                              </svg>
+                              {c.percent ? (
+                                <strong>
+                                  {!compact && c.state >= 3 && (
+                                    <b aria-hidden="true">
+                                      {
+                                        ["", "", "", "→", "▶", "!", "⚠", "✓"][
+                                          c.state
+                                        ]
+                                      }
+                                    </b>
+                                  )}
+                                  {c.percent}
+                                </strong>
+                              ) : (
+                                <svg
+                                  width="16"
+                                  height="16"
+                                  stroke="currentColor"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  {c.state === 2 ? (
+                                    <path d="m4 12 5 5L20 6" />
+                                  ) : c.state === 1 ? (
+                                    <path d="M4 6h16M4 12h16M4 18h10" />
+                                  ) : (
+                                    <>
+                                      <circle cx="12" cy="12" r="9" />
+                                      <path d="M12 7v5l3 2" />
+                                    </>
+                                  )}
+                                </svg>
+                              )}
                               <span>
                                 {/^\d+$/.test(label)
                                   ? label.padStart(2, "0")
@@ -333,16 +430,52 @@ export function Matrix({
               {t.count} · {found.length} / {floors.length}
             </small>
             {current && (
-              <div className={s.selection}>
-                <strong>
-                  {l.block}{" "}
-                  {blocks.find((b) => b.id === current.floor.parentId)?.label} ·{" "}
-                  {l.floor} {current.floor.label}
-                </strong>
-                <span>
-                  {t.legend[current.state]} · {l.zone} {current.list.length}
-                </span>
-                <button onClick={() => reveal(current.floor)}>{t.open}</button>
+              <div className={s.floorInfo} id="matrix-floor-info">
+                <div className={s.selection}>
+                  <strong>
+                    {l.block}{" "}
+                    {blocks.find((b) => b.id === current.floor.parentId)?.label}{" "}
+                    · {l.floor} {current.floor.label}
+                  </strong>
+                  <span>
+                    {t.legend[current.state]} · {l.zone} {current.list.length}
+                  </span>
+                  {reveal && (
+                    <button onClick={() => reveal(current.floor)}>
+                      {t.open}
+                    </button>
+                  )}
+                </div>
+                {current.items.length > 0 && (
+                  <>
+                    <Summary
+                      ctx={{ plan, language }}
+                      title={
+                        l.block +
+                        " " +
+                        blocks.find((b) => b.id === current.floor.parentId)
+                          ?.label
+                      }
+                      lines={byBlock.get(current.floor.parentId!) ?? []}
+                    />
+                    <Summary
+                      ctx={{ plan, language }}
+                      title={labels.floor}
+                      lines={current.items}
+                    />
+                  </>
+                )}
+                {!!current.list.length && (
+                  <Details
+                    key={current.floor.id}
+                    ctx={{ plan, language }}
+                    zones={current.list}
+                    byZone={byZone}
+                    crews={crews}
+                    today={today}
+                    legend={t.legend}
+                  />
+                )}
               </div>
             )}
             <div className={s.legend}>

@@ -209,8 +209,8 @@
       "ops": ["OPS-03"],
       "acceptance": ["AT-03", "AT-30"],
       "deliverable": "DIR-07/08, ENG work registry, BRG ack/start",
-      "gate": "Concurrent plan allocation, remaining reassignment only. 942584d: PostgreSQL проверил 60 + 60 при плане 100. dee6727: HTTPS OPS-03. 8d56f24: защищённые чертежи. 1dbdd33: передача с тестовой сверкой. a0c406e: HTTPS PNG и 16 конфигураций. 5eca4bb: сводка и поиск. DS-08 24ed3d5. DIR-02/03 3982015. 682e8e3 DIR-04 — структурная сетка, без статусов выполнения. DIR-07/08 REV-04 7ea3914, CI 18/18. DS-08 Director ba79d99, CI 18/18. DIR-02/03 ccb63b6, CI 18/18. DIR-04 7e42afa, CI 18/18. Массовые зоны и назначения d1aa897, CI 18/18. DIR-07/08 dcecf62, CI 18/18. qa:auth d5dffb1, CI 18/18. План по зонам и исполнители ae1c176, CI 18/18. Аудит AT-30 и история обеих бригад в PR №23. AT-30 требует доверенной сверки сдач и материалов.",
-      "status": "IN_PROGRESS"
+      "gate": "Concurrent plan allocation, remaining reassignment only. 942584d: PostgreSQL проверил 60 + 60 при плане 100. dee6727: HTTPS OPS-03. 8d56f24: защищённые чертежи. 1dbdd33: передача с тестовой сверкой. a0c406e: HTTPS PNG и 16 конфигураций. 5eca4bb: сводка и поиск. DS-08 24ed3d5. DIR-02/03 3982015. 682e8e3 DIR-04 — структурная сетка, без статусов выполнения. DIR-07/08 REV-04 7ea3914, CI 18/18. DS-08 Director ba79d99, CI 18/18. DIR-02/03 ccb63b6, CI 18/18. DIR-04 7e42afa, CI 18/18. Массовые зоны и назначения d1aa897, CI 18/18. DIR-07/08 dcecf62, CI 18/18. qa:auth d5dffb1, CI 18/18. План по зонам и исполнители ae1c176, CI 18/18. Аудит AT-30 и история обеих бригад в PR №23. Принято 22.12.2026, 865c560 CI 18/18, PR #23 → a769d03. Полная AT-30 остаётся для DEV-07, DEV-08.2 и DEV-09.7.",
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-06.1",
@@ -219,8 +219,8 @@
       "ops": ["OPS-02", "OPS-03", "OPS-05"],
       "acceptance": ["AT-41"],
       "deliverable": "DIR-04/05 + ENG project detail; baseline progress projection",
-      "gate": "No 100% for zero plan; weighted only approved weights; updates on acceptance in DEV-07",
-      "status": "TODO"
+      "gate": "No 100% for zero plan; weighted only approved weights; updates on acceptance in DEV-07. 937825b CI 18/18, AT-41, DIR-04/05, ENG. PR #24. Windows qa:auth 429 при повторном входе, проверка исправления",
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-07.1",
