@@ -1520,6 +1520,92 @@ export async function exerciseAccess(
     console.log(
       "OPS-04: concurrent submissions, stale version, replay, pending and unchanged acceptance PASS",
     );
+    const review = {
+      ...reportBase,
+      kind: "REVIEW",
+      submissionId: repeated.id,
+      accepted: "24",
+      segment: "North",
+      reason: "Repair edge",
+      expectedVersion: 4,
+      commandKey: randomUUID(),
+    };
+    await assert.rejects(writeBrigade(auth, brg, review), { status: 403 });
+    await assert.rejects(writeBrigade(auth, director, review), { status: 403 });
+    for (const invalidDecision of [
+      { reason: "" },
+      { accepted: "31" },
+      { segment: "" },
+    ]) {
+      await assert.rejects(
+        writeBrigade(auth, eng, {
+          ...review,
+          ...invalidDecision,
+          commandKey: randomUUID(),
+        }),
+        { status: 422 },
+      );
+    }
+    const reviewAttempts = [review, { ...review, commandKey: randomUUID() }];
+    const decisions = await Promise.allSettled(
+      reviewAttempts.map((x) => writeBrigade(auth, eng, x)),
+    );
+    assert.equal(decisions.filter((x) => x.status === "fulfilled").length, 1);
+    const applied = await writeBrigade(
+      auth,
+      eng,
+      reviewAttempts[decisions.findIndex((x) => x.status === "fulfilled")],
+    );
+    assert.equal(applied.version, 5);
+    const reviewSnapshot = async () =>
+      (await readBrigades(auth, eng, { ...scope, assignmentId: moved.id }))
+        .tasks[0]!;
+    assert.equal((await reviewSnapshot()).returned, "6");
+    assert.equal((await reviewSnapshot()).available, "15");
+    assert.equal((await reviewSnapshot()).pending, "0");
+    const repair = {
+      ...report,
+      quantity: "6",
+      expectedVersion: 5,
+      commandKey: randomUUID(),
+      correctionOf: repeated.id,
+    };
+    await assert.rejects(
+      writeBrigade(auth, brg, {
+        ...repair,
+        quantity: "7",
+        commandKey: randomUUID(),
+      }),
+      { status: 422 },
+    );
+    const fixed = await writeBrigade(auth, brg, repair);
+    const finalDecision = {
+      ...review,
+      submissionId: fixed.id,
+      accepted: "6",
+      expectedVersion: 6,
+      commandKey: randomUUID(),
+      reason: "",
+    };
+    await assert.rejects(writeBrigade(auth, eng, finalDecision), {
+      status: 422,
+    });
+    await writeBrigade(auth, eng, {
+      ...finalDecision,
+      segment: "Edge",
+      commandKey: randomUUID(),
+    });
+    assert.equal((await reviewSnapshot()).accepted, "30");
+    assert.equal((await reviewSnapshot()).available, "15");
+    assert.equal(
+      (await readPlan(auth, director, scope)).lines.find(
+        (x) => x.id === plan100.id,
+      )?.accepted,
+      "40",
+    );
+    console.log(
+      "OPS-05: race, replay, unique segment and linked correction PASS",
+    );
     console.log(
       "AT-30: both crew histories, isolated reads and expired clearance PASS",
     );
