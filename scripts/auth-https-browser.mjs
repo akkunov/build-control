@@ -101,7 +101,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
       }
       const attachmentPath =
         !admin &&
-        /^\/api\/v1\/auth\/attachments\/[0-9a-f-]{36}\/(?:assignment|submission)\/[0-9a-f-]{36}(\/[0-9a-f-]{36})?$/.exec(
+        /^\/api\/v1\/auth\/attachments\/[0-9a-f-]{36}\/(?:assignment|submission|defect)\/[0-9a-f-]{36}(\/[0-9a-f-]{36})?$/.exec(
           path,
         );
       const auth = attachmentPath
