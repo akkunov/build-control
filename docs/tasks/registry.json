@@ -407,7 +407,7 @@
       "acceptance": ["AT-34", "AT-35", "AT-36", "AT-37", "AT-38", "AT-39"],
       "deliverable": "Full scope snapshot, lock, count/recount, disputes, opening, periodic schedule",
       "gate": "No uncounted positions, concurrent move blocked/recount, no pending consumption double loss",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-11.2",

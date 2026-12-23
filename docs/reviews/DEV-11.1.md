@@ -34,3 +34,5 @@ Windows, Node 24.24.0, pnpm 12.28.0. Журналы, exit.txt, checkpoint.txt и
 Общие проверки — pnpm build, build:storybook, lint, typecheck, format:check, test, test:smoke, test:integration, run test:auth:manual, run test:auth:e2e, run test:access:e2e, node scripts/generate-access-client.mjs --check. Git — git diff --cached --check, git lfs fsck и Gitleaks по индексу.
 
 Манифесты и lockfile не менялись. Внешний аудит не повторялся после ранее отклонённой автоматической проверки разрешений на передачу метаданных. Исторический отчёт .foundation-cache/dev097/audit.log содержит 5 предупреждений средней и 1 низкой серьёзности. GitHub Actions, публикация, PR, слияние и развёртывание не выполнялись.
+
+Владелец принял DEV-11.1 на 1286283 и разрешил DEV-11.2.
