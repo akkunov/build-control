@@ -132,6 +132,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     { migration_name: "20261223090000_consumption", finished: true },
     { migration_name: "20261223100000_custody_moves", finished: true },
     { migration_name: "20261223110000_stock_cases", finished: true },
+    { migration_name: "20261223120000_equipment", finished: true },
   ]);
 
   await verifyCommandUpgrade(testUrl("MIGRATION_DATABASE_URL"));

@@ -39,6 +39,7 @@ export const dispatchCommand = z.strictObject({
   quantity,
   document,
   carrier: document.nullable(),
+  returnDue: z.iso.date().optional(),
   confirmed: z.literal(true),
 });
 const event = {
@@ -61,6 +62,8 @@ export const custodyCommand = z.discriminatedUnion("kind", [
     ...moveKey,
     kind: z.literal("PREPARE"),
     fromId: id,
+    loanId: id.optional(),
+    returnDue: z.iso.date().optional(),
     targetId: id,
     transitId: id,
     materialId: id,
@@ -119,10 +122,29 @@ export const caseCommand = z.discriminatedUnion("kind", [
 ]);
 export const transfersCommand = z.discriminatedUnion("kind", [
   ...caseCommand.options,
+  z.strictObject({
+    ...moveKey,
+    kind: z.literal("EXTEND_LOAN"),
+    loanId: id,
+    returnDue: z.iso.date(),
+    confirmed: z.literal(true),
+  }),
   ...custodyCommand.options,
   dispatchCommand,
   z.strictObject({
+    kind: z.literal("REGISTER_ASSET"),
+    ...moveKey,
+    assetId: id,
+    locationId: id,
+    materialId: id,
+    inventoryNumber: document,
+    kit: reason,
+    confirmed: z.literal(true),
+  }),
+  z.strictObject({
     kind: z.literal("EXTERNAL"),
+    inventoryNumber: document.optional(),
+    kit: reason.optional(),
     tenantId: id,
     commandKey: id,
     locationId: id,
@@ -176,6 +198,8 @@ export const transfersReceipt = z.strictObject({
     "SHIP",
     "ACCEPT",
     "ISOLATE",
+    "EXTEND_LOAN",
+    "REGISTER_ASSET",
     "EXTERNAL",
     "GOOD",
     "DAMAGED",
@@ -189,6 +213,62 @@ export const transfersReceipt = z.strictObject({
 });
 export const transfersQuery = z.strictObject({ tenantId: id });
 export const transfersPage = z.strictObject({
+  equipment: z.array(
+    z.strictObject({
+      locationId: id,
+      materialId: id,
+      assetId: id.nullable(),
+      number: document.nullable(),
+      kit: reason.nullable(),
+      name: z.string(),
+      unit: z.string(),
+      location: z.string(),
+      holder: z.string(),
+      kind: z.string(),
+      physical: quantity,
+      held: z.string(),
+      version: z.int().positive(),
+      history: z.array(
+        z.strictObject({
+          document: z.string(),
+          at: z.string(),
+          kind: z.string(),
+          from: z.string().nullable(),
+          to: z.string().nullable(),
+          quantity: z.string(),
+        }),
+      ),
+    }),
+  ),
+  loans: z.array(
+    z.strictObject({
+      id,
+      document,
+      materialId: id,
+      assetId: id.nullable(),
+      locationId: id,
+      number: document.nullable(),
+      name: z.string(),
+      unit: z.string(),
+      location: z.string(),
+      holder: z.string(),
+      quantity,
+      remaining: z.string(),
+      returning: z.string(),
+      due: z.iso.date(),
+      overdue: z.boolean(),
+      version: z.int().positive(),
+      originalDue: z.iso.date(),
+      extensions: z.array(
+        z.strictObject({
+          due: z.iso.date(),
+          reason,
+          document,
+          actor: z.string(),
+        }),
+      ),
+    }),
+  ),
   cases: z.array(
     z.strictObject({
       id,

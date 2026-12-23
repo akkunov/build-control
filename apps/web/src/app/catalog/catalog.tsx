@@ -1,4 +1,5 @@
 "use client";
+import { Equipment } from "./equipment";
 import { Norms } from "./norms";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@build-control/ui";
@@ -293,6 +294,9 @@ export function Catalog({
             </div>
           )}
         </div>
+        {data && mode === "list" && (
+          <Equipment key={tenant} tenantId={tenant} language={language} />
+        )}
         {busy && <p role="status">{l.busy}</p>}
         {saved && <p role="status">{l.saved}</p>}
         {error && (

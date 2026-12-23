@@ -145,3 +145,54 @@ test("stock discrepancies require evidence, server identity and independent post
       false,
     );
 });
+
+test("OPS-18 requires confirmed registration and a dated loan extension, no client-supplied custodian", () => {
+  const base = {
+    tenantId: randomUUID(),
+    commandKey: randomUUID(),
+    expectedVersion: 1,
+    document: "QA",
+    reason: "QA",
+    confirmed: true,
+  };
+  const registration = {
+    ...base,
+    kind: "REGISTER_ASSET",
+    assetId: randomUUID(),
+    locationId: randomUUID(),
+    materialId: randomUUID(),
+    inventoryNumber: "INS-101",
+    kit: "Case",
+  };
+  assert.deepEqual(transfersCommand.parse(registration), registration);
+  for (const patch of [
+    { kit: " " },
+    { inventoryNumber: " " },
+    { assetId: null },
+    { quantity: "2" },
+    { holderId: randomUUID() },
+    { confirmed: false },
+  ])
+    assert.equal(
+      transfersCommand.safeParse({ ...registration, ...patch }).success,
+      false,
+    );
+  const extension = {
+    ...base,
+    kind: "EXTEND_LOAN",
+    loanId: randomUUID(),
+    returnDue: "2028-02-29",
+  };
+  assert.deepEqual(transfersCommand.parse(extension), extension);
+  for (const patch of [
+    { returnDue: "2027-02-29" },
+    { returnDue: "" },
+    { expectedVersion: -1 },
+    { actorId: randomUUID() },
+    { confirmed: false },
+  ])
+    assert.equal(
+      transfersCommand.safeParse({ ...extension, ...patch }).success,
+      false,
+    );
+});

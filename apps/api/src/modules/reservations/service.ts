@@ -155,10 +155,11 @@ async function post(
       materialId: string;
       unitId: string;
       warehouse: string;
+      returnable: boolean;
       version: number;
       shortage: string;
     })[]
-  >`SELECT b.material_id AS "materialId",b.unit_id AS "unitId",r.warehouse_id AS warehouse,b.version,b.shortage::text,u.symbol,u.scale,m.tracking_mode AS "trackingMode"
+  >`SELECT (m.usage_type='RETURNABLE') AS returnable,b.material_id AS "materialId",b.unit_id AS "unitId",r.warehouse_id AS warehouse,b.version,b.shortage::text,u.symbol,u.scale,m.tracking_mode AS "trackingMode"
  FROM supply_reservable b JOIN supply_request r ON r.tenant_id=b.tenant_id AND r.id=b.request_id
  JOIN catalog_material m ON m.tenant_id=b.tenant_id AND m.id=b.material_id JOIN catalog_measurement_unit u ON u.tenant_id=m.tenant_id AND u.id=m.unit_id
  JOIN project p ON p.tenant_id=r.tenant_id AND p.id=r.project_id
@@ -179,6 +180,17 @@ async function post(
   if (d.kind !== "RESERVE" && !own) conflict();
   const from = d.kind === "RESERVE" ? d.locationId : own?.location;
   const asset = d.kind === "RESERVE" ? d.assetId : (own?.asset ?? null);
+  if (
+    line.returnable &&
+    asset &&
+    (d.kind === "RESERVE" || d.kind === "DISPATCH")
+  ) {
+    const [registered] = await tx.$queryRaw<
+      unknown[]
+    >`SELECT 1 FROM equipment_asset WHERE tenant_id=${t}::uuid AND material_id=${line.materialId}::uuid AND asset_id=${asset}::uuid`;
+    if (!registered) invalid();
+  }
+  if (d.kind === "DISPATCH" && !!d.returnDue !== line.returnable) invalid();
   const expiry = d.kind === "RESERVE" ? new Date(d.expiresAt) : own?.expiresAt;
   const target = d.kind === "DISPATCH" ? d.transitId : null;
   const requested = d.kind === "EXPIRE" ? own?.remaining : d.quantity;
@@ -252,7 +264,7 @@ async function post(
     tenantId: t,
     commandKey: d.commandKey,
     sourceId: id,
-    reference: d.lineId,
+    reference: d.kind === "DISPATCH" ? d.document : d.lineId,
     effectiveAt: basis.now.toISOString(),
     lines,
   });
@@ -266,6 +278,11 @@ async function post(
       await tx.$executeRaw`INSERT INTO supply_dispatch(tenant_id,id,document,sender_id,recipient_id,carrier)
  SELECT r.tenant_id,${id}::uuid,${d.document},${actor.actorId}::uuid,r.recipient_id,${d.carrier} FROM supply_request r JOIN supply_line l ON l.tenant_id=r.tenant_id AND l.request_id=r.id WHERE r.tenant_id=${t}::uuid AND l.id=${d.lineId}::uuid ON CONFLICT DO NOTHING`;
     if (!inserted) conflict();
+    if (
+      d.returnDue &&
+      !(await tx.$executeRaw`INSERT INTO equipment_term(tenant_id,dispatch_id,due) SELECT ${t}::uuid,${id}::uuid,${d.returnDue}::date WHERE ${d.returnDue}::date>=(clock_timestamp() AT TIME ZONE 'Asia/Bishkek')::date`)
+    )
+      invalid();
   }
   return {
     factId: id,

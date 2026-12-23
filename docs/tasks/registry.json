@@ -387,7 +387,7 @@
       "acceptance": ["AT-31", "AT-32"],
       "deliverable": "Grouped vs individual returnables, unique inventory numbers, loan/due",
       "gate": "One asset one location; no consumption; return through transfer",
-      "status": "TODO"
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-10.2",

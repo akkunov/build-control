@@ -1,0 +1,143 @@
+import { randomUUID } from "node:crypto";
+import type { z } from "zod";
+import {
+  type transfersCommand,
+  transfersReceipt,
+} from "@build-control/contracts/access";
+import { executeCommand } from "../../common/command.js";
+import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
+import { checkVersion, CommandError } from "../../common/command.js";
+import { memberships, lockActors, type Identity } from "../access/service.js";
+import { scope } from "./custody.js";
+type Tx = Prisma.TransactionClient;
+type Member = Awaited<ReturnType<typeof memberships>>[number];
+function invalid(): never {
+  throw new CommandError(422, "INVALID_REQUEST");
+}
+function conflict(): never {
+  throw new CommandError(409, "VERSION_CONFLICT");
+}
+
+export async function registerAsset(
+  tx: Tx,
+  actor: string,
+  d: {
+    kind: "REGISTER_ASSET" | "EXTERNAL";
+    tenantId: string;
+    materialId: string;
+    locationId: string;
+    assetId: string | null;
+    expectedVersion: number;
+    inventoryNumber?: string | undefined;
+    kit?: string | undefined;
+    document: string;
+    reason: string;
+  },
+) {
+  const t = d.tenantId;
+  const [position] = await tx.$queryRaw<
+    { individual: boolean; version: number }[]
+  >`SELECT (c.usage_type='RETURNABLE' AND c.tracking_mode='INDIVIDUAL') AS individual,b.version FROM catalog_material c JOIN inventory_balance b ON b.tenant_id=c.tenant_id AND b.material_id=c.id WHERE c.tenant_id=${t}::uuid AND c.id=${d.materialId}::uuid AND b.location_id=${d.locationId}::uuid AND b.asset_id IS NOT DISTINCT FROM ${d.assetId}::uuid AND b.physical>0 FOR UPDATE OF c`;
+  if (!position) conflict();
+  if (!position.individual) {
+    if (d.kind === "REGISTER_ASSET" || d.inventoryNumber || d.kit) invalid();
+    return;
+  }
+  if (!d.assetId || !d.inventoryNumber || !d.kit) invalid();
+  if (d.kind === "REGISTER_ASSET")
+    checkVersion(position.version, d.expectedVersion);
+  const number = d.inventoryNumber
+    .normalize("NFKC")
+    .trim()
+    .replace(/\s+/gu, " ")
+    .toUpperCase();
+  if (!number || number.length > 160) invalid();
+  if (
+    !(await tx.$executeRaw`INSERT INTO equipment_asset(tenant_id,asset_id,material_id,inventory_number,kit,document,reason,actor_id) VALUES(${t}::uuid,${d.assetId}::uuid,${d.materialId}::uuid,${number},${d.kit},${d.document},${d.reason},${actor}::uuid) ON CONFLICT DO NOTHING`)
+  )
+    conflict();
+}
+
+export function extendLoan(
+  db: PrismaClient,
+  actor: Identity,
+  d: Extract<z.infer<typeof transfersCommand>, { kind: "EXTEND_LOAN" }>,
+  correlationId: string,
+) {
+  const t = d.tenantId;
+  return executeCommand(db, {
+    tenantId: t,
+    actorId: actor.actorId,
+    commandKey: d.commandKey,
+    operation: "equipment.EXTEND_LOAN",
+    scopeId: d.loanId,
+    payload: d,
+    correlationId,
+    parseResult: (v) => transfersReceipt.parse(v),
+    authorize: async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${t}::uuid::text,67812))`;
+      await lockActors(tx, [actor.actorId]);
+      const eng = (await memberships(tx, actor, t)).find(
+        (m) => m.role === "ENG",
+      );
+      if (!eng) throw new CommandError(403, "FORBIDDEN");
+      const [valid] = await tx.$queryRaw<
+        unknown[]
+      >`SELECT 1 FROM equipment_loan l JOIN stock_location a ON a.tenant_id=l.tenant_id AND a.id=l.location_id
+ JOIN project p ON p.tenant_id=a.tenant_id AND p.id=a.project_id WHERE l.tenant_id=${t}::uuid AND l.id=${d.loanId}::uuid AND a.active AND p.status='ACTIVE' AND ${scope(eng, "a")} FOR SHARE OF p`;
+      if (!valid) throw new CommandError(403, "FORBIDDEN");
+      return eng.role;
+    },
+    apply: async (tx) => {
+      const [loan] = await tx.$queryRaw<
+        { version: number; quantity: string; later: boolean }[]
+      >`SELECT l.version,l.remaining::text AS quantity,${d.returnDue}::date>l.due AND ${d.returnDue}::date>=(clock_timestamp() AT TIME ZONE 'Asia/Bishkek')::date AS later FROM equipment_loan l WHERE l.tenant_id=${t}::uuid AND l.id=${d.loanId}::uuid AND l.remaining>0 AND l.returning=0`;
+      if (!loan) conflict();
+      checkVersion(loan.version, d.expectedVersion);
+      if (!loan.later) invalid();
+      const factId = randomUUID(),
+        version = loan.version + 1;
+      await tx.$executeRaw`INSERT INTO equipment_extension(tenant_id,loan_id,id,version,due,document,reason,actor_id) VALUES(${t}::uuid,${d.loanId}::uuid,${factId}::uuid,${version}::integer,${d.returnDue}::date,${d.document},${d.reason},${actor.actorId}::uuid)`;
+      return {
+        factId,
+        result: transfersReceipt.parse({
+          id: d.loanId,
+          version,
+          outcome: d.kind,
+          quantity: loan.quantity,
+        }),
+      };
+    },
+  });
+}
+export async function readEquipment(tx: Tx, t: string, roles: Member[]) {
+  const allowed = Prisma.join(
+    roles.map((m) => scope(m, "a")),
+    " OR ",
+  );
+  const joins = Prisma.sql`JOIN catalog_material c ON c.tenant_id=b.tenant_id AND c.id=b.material_id AND c.usage_type='RETURNABLE'
+ JOIN catalog_measurement_unit u ON u.tenant_id=c.tenant_id AND u.id=c.unit_id
+ JOIN stock_location a ON a.tenant_id=b.tenant_id AND a.id=b.location_id
+ JOIN storage_warehouse w ON w.tenant_id=a.tenant_id AND w.id=a.warehouse_id
+ LEFT JOIN project p ON p.tenant_id=a.tenant_id AND p.id=a.project_id
+ JOIN iam_membership m ON m.tenant_id=a.tenant_id AND m.id=a.holder_id JOIN iam_user h ON h.id=m.user_id
+ LEFT JOIN equipment_asset e ON e.tenant_id=b.tenant_id AND e.asset_id=b.asset_id AND e.material_id=b.material_id`;
+  const fields = Prisma.sql`b.material_id AS "materialId",b.asset_id AS "assetId",b.location_id AS "locationId",c.name,u.symbol AS unit,e.inventory_number AS number,h.display_name AS holder,concat_ws(' · ',p.name,w.name,a.name) AS location`;
+  const equipment =
+    await tx.$queryRaw`SELECT ${fields},a.kind,b.version,e.kit,b.physical::text,b.held::text,
+ coalesce((SELECT jsonb_agg(jsonb_build_object('document',coalesce(dispatch.document,d.reference),'at',to_char(d.posted_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI'),'from',src.name,'to',dst.name,'kind',f.kind,'quantity',f.quantity::text) ORDER BY d.posted_at DESC,f.id)
+ FROM inventory_fact f JOIN inventory_document d ON d.tenant_id=f.tenant_id AND d.id=f.document_id
+ LEFT JOIN supply_dispatch dispatch ON dispatch.tenant_id=d.tenant_id AND dispatch.id=d.source_id
+ LEFT JOIN stock_location src ON src.tenant_id=f.tenant_id AND src.id=f.from_id AND (${roles.some((m) => m.role === "DIR")} OR src.id=a.id)
+ LEFT JOIN stock_location dst ON dst.tenant_id=f.tenant_id AND dst.id=f.to_id AND (${roles.some((m) => m.role === "DIR")} OR dst.id=a.id)
+ WHERE f.tenant_id=b.tenant_id AND f.material_id=b.material_id AND f.asset_id IS NOT DISTINCT FROM b.asset_id AND f.kind NOT IN ('HOLD','RELEASE')
+ AND (${roles.some((m) => m.role === "DIR")} AND b.asset_id IS NOT NULL OR a.id IN(f.from_id,f.to_id))),'[]') AS history
+ FROM inventory_balance b ${joins} WHERE b.tenant_id=${t}::uuid AND b.physical>0 AND (${allowed}) ORDER BY c.name,e.inventory_number,a.name,a.id`;
+  const loans =
+    await tx.$queryRaw`SELECT ${fields},b.id,b.document,b.quantity::text,b.remaining::text,b.returning::text,b.due::text,b.original_due::text AS "originalDue",b.version,
+ coalesce((SELECT jsonb_agg(jsonb_build_object('due',e.due::text,'document',e.document,'reason',e.reason,'actor',u.display_name) ORDER BY e.version)
+ FROM equipment_extension e JOIN iam_user u ON u.id=e.actor_id WHERE e.tenant_id=b.tenant_id AND e.loan_id=b.id),'[]') AS extensions,
+ (b.remaining>0 AND b.due<(clock_timestamp() AT TIME ZONE 'Asia/Bishkek')::date) AS overdue
+ FROM equipment_loan b ${joins} WHERE b.tenant_id=${t}::uuid AND (${allowed}) ORDER BY (b.remaining>0) DESC,b.due,b.id`;
+  return { equipment, loans };
+}

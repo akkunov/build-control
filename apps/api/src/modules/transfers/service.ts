@@ -1,3 +1,4 @@
+import { extendLoan, readEquipment, registerAsset } from "./equipment.js";
 import { readCases, writeCase } from "./cases.js";
 import { readMoves, writeMove } from "./custody.js";
 import { randomUUID } from "node:crypto";
@@ -64,6 +65,7 @@ ${source} WHERE s.tenant_id=${t}::uuid AND (${Prisma.join(
         )}) ORDER BY s.id`;
       return transfersPage.parse({
         transfers,
+        ...(await readEquipment(tx, t, roles)),
         cases: await readCases(tx, t, roles, actor.actorId),
         movements: await readMoves(tx, t, roles),
       });
@@ -80,18 +82,19 @@ export async function writeTransfers(
   const parsed = transfersCommand.safeParse(input);
   if (!parsed.success) invalid();
   const d = parsed.data;
+  if (d.kind === "EXTEND_LOAN") return extendLoan(db, actor, d, correlationId);
   if ("caseId" in d || d.kind === "REPORT_CASE")
     return writeCase(db, actor, d, correlationId);
   if ("moveId" in d || d.kind === "PREPARE")
     return writeMove(db, actor, d, correlationId);
-  if (d.kind === "EXTERNAL") {
+  if (d.kind === "EXTERNAL" || d.kind === "REGISTER_ASSET") {
     const t = d.tenantId;
     return executeCommand(db, {
       tenantId: t,
       actorId: actor.actorId,
       scopeId: d.locationId,
       commandKey: d.commandKey,
-      operation: "transfer.EXTERNAL",
+      operation: "transfer." + d.kind,
       correlationId,
       payload: d,
       parseResult: (v) => transfersReceipt.parse(v),
@@ -109,6 +112,18 @@ export async function writeTransfers(
       },
       apply: async (tx) => {
         const id = randomUUID();
+        if (d.kind === "REGISTER_ASSET") {
+          await registerAsset(tx, actor.actorId, d);
+          return {
+            factId: d.assetId,
+            result: transfersReceipt.parse({
+              id: d.assetId,
+              version: 1,
+              quantity: "1",
+              outcome: d.kind,
+            }),
+          };
+        }
         const doc = inventoryDocument.parse({
           tenantId: t,
           commandKey: d.commandKey,
@@ -134,6 +149,7 @@ export async function writeTransfers(
         const fact = (await recordInventory(tx, actor, doc, correlationId))
           .result.lines[0]?.factId;
         if (!fact) invalid();
+        await registerAsset(tx, actor.actorId, d);
         if (
           !(await tx.$executeRaw`INSERT INTO supply_external(tenant_id,id,supplier,document,reason,fact_id) VALUES(${t}::uuid,${id}::uuid,${d.supplier},${d.document},${d.reason},${fact}::uuid) ON CONFLICT DO NOTHING`)
         )

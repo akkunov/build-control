@@ -681,6 +681,253 @@ export async function seedDirectorDemo(
                           },
                           warehouseUser,
                         );
+                        const inventory = await post("catalog/query", {});
+                        const pieces =
+                          inventory.units.find((u) => u.symbol === "шт.") ??
+                          (await post("catalog/command", {
+                            kind: "UNIT",
+                            symbol: "шт.",
+                            scale: 0,
+                          }));
+                        const equipmentCategory = await post(
+                          "catalog/command",
+                          {
+                            kind: "CATEGORY",
+                            name: "Возвратный инструмент QA",
+                          },
+                        );
+                        const assetId = randomUUID();
+                        const drill = await post("catalog/command", {
+                          kind: "CREATE",
+                          name: "Перфоратор",
+                          usageType: "RETURNABLE",
+                          trackingMode: "INDIVIDUAL",
+                          unitId: pieces.id,
+                          categoryId: equipmentCategory.id,
+                        });
+                        const props = await post("catalog/command", {
+                          kind: "CREATE",
+                          name: "Стойки опалубки",
+                          usageType: "RETURNABLE",
+                          trackingMode: "QUANTITY",
+                          unitId: pieces.id,
+                          categoryId: equipmentCategory.id,
+                        });
+                        const delivery = {
+                          kind: "EXTERNAL",
+                          locationId: loc.id,
+                          unitId: pieces.id,
+                          supplier: "QA",
+                          confirmed: true,
+                          expectedVersion: 0,
+                          reason: "Комплект для объекта",
+                        };
+                        await post(
+                          route,
+                          {
+                            ...delivery,
+                            materialId: props.id,
+                            assetId: null,
+                            document: "QA-PROP-101",
+                            quantity: "6",
+                          },
+                          warehouseUser,
+                        );
+                        await post(
+                          route,
+                          {
+                            ...delivery,
+                            materialId: drill.id,
+                            assetId,
+                            inventoryNumber: "INS-0101",
+                            kit: "Кейс, бур и кабель",
+                            document: "QA-TOOL-101",
+                            quantity: "1",
+                          },
+                          warehouseUser,
+                        );
+                        const needTool = await post("projects/norms/command", {
+                          ...scope,
+                          lineId: allocationPlan,
+                          materialId: drill.id,
+                          kind: "MANUAL",
+                          quantity: "1",
+                          planRevision: 1,
+                          reason: "Монтаж",
+                        });
+                        const demandRoute = "projects/requests/command";
+                        const request = await post(
+                          demandRoute,
+                          {
+                            ...scope,
+                            assignmentId: second.id,
+                            kind: "SUBMIT",
+                            recipientId: brigadeId,
+                            warehouseId: warehouse.id,
+                            lines: [
+                              {
+                                needId: needTool.id,
+                                unitId: pieces.id,
+                                quantity: "1",
+                              },
+                            ],
+                            priority: "Обычный",
+                            due: day(7),
+                            reason: "Для монтажа",
+                          },
+                          reviewer,
+                        );
+                        const checked = await post(
+                          demandRoute,
+                          {
+                            kind: "CHECK",
+                            id: request.id,
+                            expectedVersion: request.version,
+                            reason: "По объёму работ",
+                          },
+                          reviewer,
+                        );
+                        if (checked.state === "REVIEW")
+                          await post(demandRoute, {
+                            kind: "CONFIRM",
+                            id: request.id,
+                            expectedVersion: checked.version,
+                            reason: "Для монтажа",
+                          });
+                        const toolLine = (
+                          await post(
+                            "projects/reservations/query",
+                            {},
+                            warehouseUser,
+                          )
+                        ).lines.find((x) => x.requestId === request.id);
+                        assert.ok(toolLine);
+                        const reserved = await post(
+                          "projects/reservations/command",
+                          {
+                            kind: "RESERVE",
+                            assetId,
+                            quantity: "1",
+                            locationId: loc.id,
+                            lineId: toolLine.id,
+                            expectedVersion: toolLine.version,
+                            expiresAt: new Date(
+                              Date.now() + 86400000,
+                            ).toISOString(),
+                          },
+                          warehouseUser,
+                        );
+                        const issued = await post(
+                          route,
+                          {
+                            kind: "DISPATCH",
+                            document: "QA-OUT-101",
+                            carrier: null,
+                            confirmed: true,
+                            lineId: toolLine.id,
+                            holdId: reserved.holdId,
+                            quantity: "1",
+                            transitId: transit.id,
+                            returnDue: day(10),
+                            expectedVersion: reserved.version,
+                          },
+                          warehouseUser,
+                        );
+                        await post(
+                          route,
+                          {
+                            kind: "GOOD",
+                            document: "QA-IN-101",
+                            dispatchId: issued.id,
+                            quantity: "1",
+                            locationId: place.id,
+                            expectedVersion: 0,
+                          },
+                          crew,
+                        );
+                        const taskKey = {
+                          ...scope,
+                          brigadeId,
+                          assignmentId: second.id,
+                        };
+                        const acceptedTask = await post(
+                          team,
+                          {
+                            ...taskKey,
+                            kind: "ACK",
+                            expectedVersion: second.version,
+                          },
+                          crew,
+                        );
+                        const activeTask = await post(
+                          team,
+                          {
+                            ...taskKey,
+                            kind: "START",
+                            expectedVersion: acceptedTask.version,
+                          },
+                          crew,
+                        );
+                        const doneTask = await post(
+                          team,
+                          {
+                            ...taskKey,
+                            kind: "SUBMIT",
+                            expectedVersion: activeTask.version,
+                            quantity: "5",
+                            started: day(-1),
+                            finished: day(0),
+                            comment: "Монтаж выполнен",
+                            attachmentId: null,
+                          },
+                          crew,
+                        );
+                        await post(
+                          team,
+                          {
+                            ...taskKey,
+                            kind: "REVIEW",
+                            submissionId: doneTask.id,
+                            expectedVersion: doneTask.version,
+                            accepted: "5",
+                            segment: "Другой участок",
+                            reason: "",
+                          },
+                          reviewer,
+                        );
+                        const afterWork = await post(
+                          "projects/transfers/query",
+                          {},
+                        );
+                        assert.equal(
+                          afterWork.loans.find((r) => r.assetId === assetId)
+                            ?.remaining,
+                          "1",
+                        );
+                        assert.equal(
+                          afterWork.equipment.find((r) => r.assetId === assetId)
+                            ?.locationId,
+                          place.id,
+                        );
+                        const assignedTool = afterWork.loans.find(
+                          (r) => r.assetId === assetId,
+                        );
+                        await post(
+                          route,
+                          {
+                            kind: "EXTEND_LOAN",
+                            loanId: assignedTool.id,
+                            expectedVersion: assignedTool.version,
+                            confirmed: true,
+                            returnDue: day(15),
+                            reason: "Продолжение монтажа",
+                            document: "QA-EXTEND-101",
+                          },
+                          reviewer,
+                        );
+                        console.log(
+                          "OPS-18 AT-32 HTTPS full acceptance 5/5, tool remains with borrower PASS",
+                        );
                       } finally {
                         await warehouseUser.close();
                       }

@@ -385,6 +385,74 @@ export async function testRequests(page, origin, reserveDemo) {
           "OPS-17 director approval, separate posting and closure HTTPS PASS",
         );
       }
+      await page.goto(origin + "/catalog");
+      const equip = main.locator("details").filter({
+        has: page.locator("summary").filter({
+          hasText: ru
+            ? "Оборудование и инструменты"
+            : "Жабдуулар жана шаймандар",
+        }),
+      });
+      await equip.locator("summary").first().click();
+      await equip.getByText("№ INS-0101", { exact: true }).waitFor();
+      await equip.getByText("Стойки опалубки", { exact: true }).waitFor();
+      await equip.getByRole("searchbox").fill("INS-0101");
+      assert.equal(
+        await equip.getByText("Стойки опалубки", { exact: true }).count(),
+        0,
+      );
+      await equip
+        .getByText(ru ? "История движения" : "Кыймыл таржымалы", {
+          exact: true,
+        })
+        .click();
+      await equip.getByText(/QA-IN-101/).waitFor();
+      await equip.getByText(/QA-OUT-101/).waitFor();
+      await page.addScriptTag({ path: axe });
+      for (const width of [390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await equip.scrollIntoViewIfNeeded();
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        assert.deepEqual(
+          await equip.evaluate(async (n) =>
+            (
+              await window.axe.run(n, {
+                runOnly: {
+                  type: "tag",
+                  values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+                },
+              })
+            ).violations.map((v) => v.id),
+          ),
+          [],
+        );
+        const key = ["OPS-18", language, theme, width].join("-");
+        if (process.env.REQUEST_SCREENSHOTS)
+          await page.screenshot({
+            path: join(process.env.REQUEST_SCREENSHOTS, key + ".png"),
+          });
+        console.log(key, "PASS");
+      }
+      await equip
+        .getByRole("button", { name: ru ? /Выдачи/ : /Берилгендер/ })
+        .click();
+      await equip
+        .getByText(ru ? /Осталось вернуть/ : /Кайтарыла турганы/)
+        .waitFor();
+      await equip
+        .getByText(ru ? "Продления срока" : "Мөөнөттү узартуу", { exact: true })
+        .click();
+      await equip.getByText(/QA-EXTEND-101/).waitFor();
+      await equip.getByRole("checkbox").check();
+      await equip
+        .getByText(ru ? "Нет подходящих записей" : "Дал келген жазуу жок", {
+          exact: true,
+        })
+        .waitFor();
       await page.goto(origin + "/brigades");
       const selector = main.getByRole("combobox", {
         name: ru ? "Область работы" : "Иш чөйрөсү",

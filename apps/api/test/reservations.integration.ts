@@ -93,7 +93,7 @@ export async function exerciseReservations(
       reason: "QA",
     })
   ).id;
-  const submit = async (quantity: string) => {
+  const submit = async (quantity: string, requestedNeed = needId) => {
     const { id } = await writeRequests(db, eng, {
       ...key(),
       kind: "SUBMIT",
@@ -104,7 +104,7 @@ export async function exerciseReservations(
       priority: "QA",
       due: "2027-05-01",
       reason: "QA",
-      lines: [{ needId, unitId, quantity }],
+      lines: [{ needId: requestedNeed, unitId, quantity }],
     });
     await writeRequests(db, eng, {
       ...key(),
@@ -1179,6 +1179,292 @@ export async function exerciseReservations(
   await assert.rejects(db.$executeRaw`DELETE FROM stock_case_event`, /42501/);
   console.log(
     "OPS-17 AT-26/29/38/39 quarantine, linked correction, race, rollback, relocation, confirmed surplus and loss PASS",
+  );
+  for (const individual of [true, false]) {
+    const equipmentId = (
+      await catalog({
+        kind: "CREATE",
+        unitId,
+        categoryId,
+        name: individual ? "QA Hammer" : "QA props",
+        usageType: "RETURNABLE",
+        trackingMode: individual ? "INDIVIDUAL" : "QUANTITY",
+      })
+    ).id;
+    const assetId = individual ? randomUUID() : null;
+    const quantity = individual ? "1" : "6";
+    const intake = {
+      ...incoming,
+      ...key(),
+      locationId,
+      materialId: equipmentId,
+      quantity,
+      assetId,
+      expectedVersion: 0,
+      document: randomUUID(),
+      ...(individual
+        ? { inventoryNumber: "Drill-101", kit: "Case and cable" }
+        : {}),
+    };
+    await assert.rejects(transfer(intake, dir), { status: 403 });
+    if (individual)
+      await assert.rejects(
+        transfer({ ...intake, inventoryNumber: undefined }, wh),
+        { status: 422 },
+      );
+    else
+      await assert.rejects(transfer({ ...intake, inventoryNumber: "QA" }, wh), {
+        status: 422,
+      });
+    const receivedTool = await transfer(intake, wh);
+    assert.deepEqual(await transfer(intake, wh), receivedTool);
+    if (individual) {
+      await assert.rejects(
+        transfer(
+          {
+            ...intake,
+            ...key(),
+            assetId: randomUUID(),
+            document: randomUUID(),
+            inventoryNumber: " DRILL-101 ",
+          },
+          wh,
+        ),
+        { status: 409 },
+      );
+    }
+    const needTool = (
+      await writeNorms(db, dir, {
+        ...key(),
+        projectId,
+        lineId: work,
+        planRevision: 1,
+        materialId: equipmentId,
+        kind: "MANUAL",
+        quantity,
+        reason: "QA",
+      })
+    ).id;
+    const supplyId = await submit(quantity, needTool);
+    const toolReservation = await post({
+      ...reserve(0, quantity),
+      lineId: supplyId,
+      assetId,
+    });
+    const outbound = {
+      ...send(toolReservation.holdId, toolReservation.version, quantity),
+      lineId: supplyId,
+    };
+    await assert.rejects(transfer(outbound, wh), { status: 422 });
+    await assert.rejects(
+      transfer({ ...outbound, returnDue: "2000-01-01" }, wh),
+      { status: 422 },
+    );
+    const dispatchTool = { ...outbound, returnDue: "2099-12-31" };
+    const results = await Promise.allSettled([
+      transfer(dispatchTool, wh),
+      transfer({ ...dispatchTool, ...key() }, wh),
+    ]);
+    const fulfilledTools = results.filter((r) => r.status === "fulfilled");
+    assert.equal(fulfilledTools.length, 1);
+    const shippedTool = fulfilledTools[0]?.value;
+    assert.ok(shippedTool);
+    const registry = async () => await readTransfers(db, dir, { tenantId });
+    const positions = async () =>
+      (await registry()).equipment.filter((x) => x.materialId === equipmentId);
+    assert.deepEqual(
+      (await positions()).map((x) => x.kind),
+      ["TRANSIT"],
+    );
+    const take = { ...good(0, quantity), dispatchId: shippedTool.id };
+    await transfer(take);
+    const loan = async () => {
+      const value = (await registry()).loans.find(
+        (x) => x.materialId === equipmentId,
+      );
+      assert.ok(value);
+      return value;
+    };
+    const issuedTool = await loan();
+    assert.equal(issuedTool.remaining, quantity);
+    assert.equal(issuedTool.due, "2099-12-31");
+    assert.equal(issuedTool.number, individual ? "DRILL-101" : null);
+    assert.equal(issuedTool.overdue, false);
+    const extend = {
+      ...key(),
+      kind: "EXTEND_LOAN",
+      loanId: issuedTool.id,
+      returnDue: "2100-01-15",
+      confirmed: true,
+      reason: "QA",
+      document: randomUUID(),
+      expectedVersion: issuedTool.version,
+    };
+    await assert.rejects(transfer(extend), { status: 403 });
+    await assert.rejects(transfer(extend, dir), { status: 403 });
+    await assert.rejects(
+      transfer({ ...extend, returnDue: issuedTool.due }, eng),
+      { status: 422 },
+    );
+    const extended = await transfer(extend, eng);
+    assert.deepEqual(await transfer(extend, eng), extended);
+    await assert.rejects(transfer({ ...extend, ...key() }, eng), {
+      status: 409,
+    });
+    const changed = await loan();
+    assert.equal(changed.due, extend.returnDue);
+    assert.equal(changed.originalDue, issuedTool.due);
+    assert.equal(changed.extensions.length, 1);
+    assert.equal((await positions()).length, 1);
+    const [issuedPosition] = await positions();
+    assert.ok(issuedPosition);
+    assert.equal(issuedPosition.locationId, destination.id);
+    await assert.rejects(
+      db.$transaction((tx) =>
+        recordInventory(
+          tx,
+          brg,
+          inventoryDocument.parse({
+            ...stockDoc,
+            ...key(),
+            sourceId: randomUUID(),
+            lines: [
+              {
+                kind: "CONSUMPTION",
+                materialId: equipmentId,
+                assetId,
+                unitId,
+                quantity,
+                from: destination.id,
+                to: null,
+                fromVersion: issuedPosition.version,
+                toVersion: 0,
+                lineId: randomUUID(),
+              },
+            ],
+          }),
+          randomUUID(),
+        ),
+      ),
+      { status: 422 },
+    );
+    const backTool = {
+      ...prepare,
+      ...key(),
+      materialId: equipmentId,
+      assetId,
+      quantity,
+      document: randomUUID(),
+      expectedVersion: issuedPosition.version,
+    };
+    await assert.rejects(transfer(backTool), { status: 422 });
+    await assert.rejects(transfer({ ...backTool, loanId: randomUUID() }), {
+      status: 409,
+    });
+    const draftReturn = await transfer({
+      ...backTool,
+      ...key(),
+      loanId: issuedTool.id,
+      document: randomUUID(),
+    });
+    assert.equal((await loan()).returning, quantity);
+    await transfer(step(draftReturn.id, "VOID", 1));
+    assert.equal((await loan()).returning, "0");
+    assert.equal((await loan()).remaining, quantity);
+    const returning = await transfer({
+      ...backTool,
+      expectedVersion: (await positions())[0]?.version,
+      loanId: issuedTool.id,
+    });
+    assert.equal((await loan()).returning, quantity);
+    await assert.rejects(
+      transfer(
+        {
+          ...extend,
+          ...key(),
+          returnDue: "2100-01-25",
+          expectedVersion: extended.version,
+        },
+        eng,
+      ),
+      { status: 409 },
+    );
+    await transfer(step(returning.id, "SHIP", 1));
+    assert.equal((await loan()).remaining, quantity);
+    if (!individual) {
+      await transfer({ ...step(returning.id, "ACCEPT", 2), quantity: "4" }, wh);
+      assert.equal((await loan()).remaining, "2");
+    }
+    const acceptedBack = {
+      ...step(returning.id, "ACCEPT", individual ? 2 : 3),
+      quantity: individual ? "1" : "2",
+    };
+    await transfer(acceptedBack, wh);
+    await transfer(acceptedBack, wh);
+    assert.equal((await loan()).remaining, "0");
+    assert.equal((await loan()).returning, "0");
+    assert.deepEqual(
+      (await positions()).map((x) => [x.locationId, x.physical]),
+      [[extra, quantity]],
+    );
+    assert.equal(
+      (await readTransfers(db, otherLeader, { tenantId })).equipment.some(
+        (x) => x.materialId === equipmentId,
+      ),
+      false,
+    );
+    if (individual) {
+      const historicalAsset = randomUUID();
+      const seed = inventoryDocument.parse({
+        ...opening,
+        ...key(),
+        sourceId: randomUUID(),
+        lines: [
+          {
+            ...opening.lines[0],
+            lineId: randomUUID(),
+            materialId: equipmentId,
+            assetId: historicalAsset,
+            quantity: "1",
+            to: extra,
+          },
+        ],
+      });
+      await postInventory(db, wh, seed, async () => seed);
+      const registration = {
+        ...key(),
+        kind: "REGISTER_ASSET",
+        assetId: historicalAsset,
+        materialId: equipmentId,
+        inventoryNumber: "LEGACY-101",
+        kit: "Case",
+        document: "QA opening",
+        reason: "QA",
+        confirmed: true,
+        locationId: extra,
+        expectedVersion: 1,
+      };
+      await assert.rejects(transfer(registration, dir), { status: 403 });
+      await assert.rejects(
+        transfer({ ...registration, expectedVersion: 2 }, wh),
+        { status: 409 },
+      );
+      const registered = await transfer(registration, wh);
+      assert.deepEqual(await transfer(registration, wh), registered);
+      const restored = (await positions()).find(
+        (x) => x.assetId === historicalAsset,
+      );
+      assert.equal(restored?.number, "LEGACY-101");
+      assert.equal(restored?.physical, "1");
+      assert.equal(restored?.history.length, 1);
+      console.log(
+        "OPS-18 registered opening stock without duplicate receipt and voided draft return PASS",
+      );
+    }
+  }
+  await assert.rejects(db.$executeRaw`DELETE FROM equipment_asset`, /42501/);
+  console.log(
+    "OPS-18 AT-31 scoped extension, asset number, single dispatch, no consumption, group partial receipt, return only through transfer PASS",
   );
   await changeAssignment(db, dir, {
     ...grant,

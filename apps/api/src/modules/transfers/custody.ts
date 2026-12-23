@@ -189,9 +189,36 @@ export function writeMove(
       if (m && new Prisma.Decimal(q).gt(m.remaining)) invalid();
       await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtextextended(${t}::uuid::text,68300))`;
       const [mat] = await tx.$queryRaw<
-        { unit: string }[]
-      >`SELECT unit_id AS unit FROM catalog_material WHERE tenant_id=${t}::uuid AND id=${route.materialId}::uuid FOR UPDATE`;
+        { unit: string; returnable: boolean }[]
+      >`SELECT unit_id AS unit,usage_type='RETURNABLE' AS returnable FROM catalog_material WHERE tenant_id=${t}::uuid AND id=${route.materialId}::uuid FOR UPDATE`;
       if (!mat) invalid();
+      let due: string | undefined;
+      if (d.kind === "PREPARE") {
+        if (!!d.loanId !== (mat.returnable && !!from.brigade)) invalid();
+        // A peer transfer carries the original deadline. Only a new issue sets a date.
+        if (!!d.returnDue !== (mat.returnable && !from.brigade && !!to.brigade))
+          invalid();
+        if (d.loanId) {
+          const [loan] = await tx.$queryRaw<
+            { due: string }[]
+          >`SELECT due::text FROM equipment_loan WHERE tenant_id=${t}::uuid AND id=${d.loanId}::uuid AND material_id=${d.materialId}::uuid AND asset_id IS NOT DISTINCT FROM ${d.assetId}::uuid AND location_id=${from.id}::uuid AND remaining-"returning">=${d.quantity}::numeric`;
+          if (!loan) conflict();
+          if (to.brigade) due = loan.due;
+        }
+        if (d.returnDue) {
+          const [valid] = await tx.$queryRaw<
+            unknown[]
+          >`SELECT 1 WHERE ${d.returnDue}::date>=(clock_timestamp() AT TIME ZONE 'Asia/Bishkek')::date`;
+          if (!valid) invalid();
+          due = d.returnDue;
+        }
+        if (mat.returnable && d.assetId && to.brigade) {
+          const [known] = await tx.$queryRaw<
+            unknown[]
+          >`SELECT 1 FROM equipment_asset WHERE tenant_id=${t}::uuid AND asset_id=${d.assetId}::uuid AND material_id=${d.materialId}::uuid`;
+          if (!known) invalid();
+        }
+      }
       const quarantine = d.kind === "ISOLATE" ? d.quarantineId : null;
       const locked = await tx.$queryRaw<
         {
@@ -316,6 +343,10 @@ export function writeMove(
           !(await tx.$executeRaw`INSERT INTO custody_move(tenant_id,id,hold_id,target_id,transit_id,line_id,sender_id,recipient_id,document,reason,approval) VALUES(${t}::uuid,${id}::uuid,${hold}::uuid,${to.id}::uuid,${route.transitId}::uuid,${route.lineId}::uuid,${from.holder}::uuid,${to.holder}::uuid,${d.document},${d.reason},${approval}) ON CONFLICT DO NOTHING`)
         )
           conflict();
+        if (d.loanId)
+          await tx.$executeRaw`INSERT INTO equipment_return(tenant_id,move_id,loan_id) VALUES(${t}::uuid,${id}::uuid,${d.loanId}::uuid)`;
+        if (due)
+          await tx.$executeRaw`INSERT INTO equipment_term(tenant_id,move_id,due) VALUES(${t}::uuid,${id}::uuid,${due}::date)`;
       } else {
         const release =
           d.kind === "SHIP" || d.kind === "VOID" ? facts[0]?.factId : null;

@@ -233,3 +233,52 @@
 .stack button {
   width: 100%;
 }
+
+.equipment {
+  margin-top: 16px;
+  padding: 0 16px;
+  border: 1px solid var(--bc-border-default);
+  border-radius: 12px;
+  background: var(--bc-surface-card);
+}
+.equipment summary {
+  font-weight: 600;
+  cursor: pointer;
+  padding-block: 14px;
+}
+.equipment[open] {
+  padding-bottom: 16px;
+}
+.equipment label {
+  display: block;
+  margin-top: 14px;
+}
+.equipment input[type="checkbox"] {
+  display: inline-block;
+  width: 18px;
+  min-height: 18px;
+  margin: 0 8px 0 0;
+  vertical-align: middle;
+}
+.equipment button[aria-pressed="true"] {
+  font-weight: 600;
+  border-color: var(--bc-action-link);
+  color: var(--bc-action-link);
+}
+.inventory {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+}
+.inventory p,
+.inventory li {
+  margin-top: 8px;
+}
+.inventory ol {
+  padding-left: 20px;
+  margin: 0;
+}
+.inventory summary {
+  padding-bottom: 0;
+}
