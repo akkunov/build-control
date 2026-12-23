@@ -46,3 +46,38 @@
 .panel dd {
   font-variant-numeric: tabular-nums;
 }
+
+.materialHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 12px;
+}
+.panel .materialHeading h3 {
+  margin: 4px 0;
+}
+.materialHeading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--bc-action-link);
+}
+.panel dl:first-of-type {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.panel dl:first-of-type div {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 8px;
+  border: 1px solid var(--bc-border-default);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.panel dl:first-of-type dd {
+  margin: 0;
+}

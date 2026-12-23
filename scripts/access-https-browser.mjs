@@ -241,6 +241,23 @@ export async function testAccessBrowser(browser, origin, password) {
       .first()
       .waitFor();
     await captureDirector(director, "audit");
+    if (process.env.DIRECTOR_CAPTURES) {
+      const denied = await director.context().newPage();
+      try {
+        await denied.setViewportSize({ width: 1440, height: 960 });
+        await denied.goto(
+          origin + "/access?view=history#member-" + randomUUID(),
+        );
+        const msg = denied.getByRole("heading", {
+          name: "Доступ ограничен",
+          exact: true,
+        });
+        await msg.waitFor();
+        await captureDirector(denied, "limited", msg);
+      } finally {
+        await denied.close();
+      }
+    }
     await director
       .getByRole("button", { name: ru.access.rights, exact: true })
       .click();

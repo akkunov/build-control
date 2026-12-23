@@ -227,6 +227,21 @@ export async function testCatalog(page, origin) {
   await captureDirector(page, "norms", panel.locator('[name="rate"]'));
   await saveNorm("Утвердить норму");
   await saveNorm("Рассчитать потребность");
+  {
+    await panel
+      .getByRole("button", { name: "Развернуть", exact: true })
+      .click();
+    await captureDirector(
+      page,
+      "priority",
+      panel
+        .getByRole("heading", { name: "Приоритет нормы", exact: true })
+        .first(),
+    );
+    await panel
+      .getByRole("button", { name: "Свернуть карточку", exact: true })
+      .click();
+  }
   await captureDirector(page, "need", panel.first());
   for (const language of ["ru", "ky"])
     for (const theme of ["light", "dark"]) {

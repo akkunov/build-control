@@ -138,3 +138,17 @@
     overflow: hidden;
   }
 }
+
+button.exceptionFilter {
+  margin-inline-start: 12px;
+  min-height: 44px;
+  border: 1px solid var(--bc-border-default);
+  border-radius: 8px;
+  background: var(--bc-surface-card);
+  color: var(--bc-text-primary);
+  padding: 8px 14px;
+}
+button.exceptionFilter[aria-pressed="true"] {
+  background: var(--bc-surface-selected);
+  color: var(--bc-action-link);
+}

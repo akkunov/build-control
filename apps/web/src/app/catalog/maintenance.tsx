@@ -8,6 +8,8 @@ const ru = {
   FAULT: "Неисправность",
   QUARANTINE: "Карантин",
   SERVICE: "В сервисе",
+  repair: "Ремонт оборудования",
+  pendingService: "Ожидается заключение",
   AWAITING: "Ожидает проверки",
   FIT: "Годен",
   FAILED: "Не годен",
@@ -38,6 +40,8 @@ const ky: typeof ru = {
   FAULT: "Бузулуу",
   QUARANTINE: "Карантин",
   SERVICE: "Тейлөөдө",
+  repair: "Жабдууну оңдоо",
+  pendingService: "Корутунду күтүлүүдө",
   AWAITING: "Текшерүүнү күтөт",
   FIT: "Жарактуу",
   FAILED: "Жараксыз",
@@ -138,6 +142,22 @@ export function Maintenance({
           </strong>{" "}
           · {r.inspector}
         </p>
+      )}
+      {r.condition === "SERVICE" && (
+        <section>
+          <h3>{l.repair}</h3>
+          <strong>{l.pendingService}</strong>
+          {r.serviceHistory
+            .filter((e) => e.kind === "SEND_SERVICE")
+            .slice(-1)
+            .map((e) => (
+              <p key={e.document}>
+                {e.document} · {e.at} · {e.location}
+                <br />
+                {e.reason}
+              </p>
+            ))}
+        </section>
       )}
       <History events={r.serviceHistory} language={language} />
       <label>

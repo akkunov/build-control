@@ -298,3 +298,11 @@
 .card > .actions:first-child {
   margin-bottom: 16px;
 }
+
+.grid:has(details[open][data-wide="true"])
+  > .card:first-child:not(:last-child) {
+  display: none;
+}
+.grid > .card:has(details[open][data-wide="true"]) {
+  grid-column: 1/-1;
+}

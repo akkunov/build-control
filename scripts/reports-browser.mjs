@@ -161,6 +161,21 @@ export async function testReports(page, origin) {
         if (dir) await page.screenshot({ path: join(dir, key + ".png") });
         console.log(key, "PASS");
       }
+      if (
+        process.env.DIRECTOR_CAPTURES &&
+        language === "ru" &&
+        theme === "light"
+      ) {
+        const toggle = main.getByRole("button", {
+          name: "Исключения",
+          exact: true,
+        });
+        await toggle.click();
+        const h = main.getByRole("heading", { name: "Очередь исключений" });
+        await h.waitFor();
+        await captureDirector(page, "exceptions", h);
+        await toggle.click();
+      }
       await page.goto(origin + "/home");
       const home = main.locator('[data-overview="DIR"]');
       const project = home.locator('a[href*="&project="]').first();

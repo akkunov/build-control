@@ -76,6 +76,10 @@ export async function exerciseStorage(
     [site, other].map((w) => write({ ...pair, warehouseId: w.id })),
   );
   assert.equal(race.filter((r) => r.status === "fulfilled").length, 1);
+  await assert.rejects(
+    write({ ...pair, warehouseId: site.id, name: "Duplicate crew storage" }),
+    { status: 409 },
+  );
   assert.equal((await read(brg)).locations.length, 1);
   assert.equal((await read(wh)).locations.length, 0);
   assert.equal((await read(dir)).locations.length, 6);

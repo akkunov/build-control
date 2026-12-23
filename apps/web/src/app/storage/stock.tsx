@@ -4,7 +4,11 @@ import type { access } from "../login/auth-request";
 import s from "./stock.module.css";
 
 const ru = {
+  expand: "Развернуть",
+  collapse: "Свернуть карточку",
   title: "Остатки и движения",
+  card: "Карточка материала",
+  catalog: "Каталог материалов",
   custody: "Запас бригады",
   received: "Получено",
   allocated: "Распределено",
@@ -35,7 +39,11 @@ const ru = {
   limit: "Показаны последние 30 движений места. Время Бишкека.",
 };
 const ky: Record<keyof typeof ru, string> = {
+  expand: "Кеңейтүү",
+  collapse: "Карточканы жыйноо",
   title: "Калдыктар жана кыймылдар",
+  card: "Материалдын карточкасы",
+  catalog: "Материалдардын каталогу",
   custody: "Бригаданын запасы",
   received: "Алынды",
   allocated: "Бөлүштүрүлдү",
@@ -88,13 +96,25 @@ export function Stock({
   language: "ru" | "ky";
 }) {
   const l = language === "ky" ? ky : ru;
+  const [wide, setWide] = useState(false);
   const rows = data.balances.filter((b) => b.locationId === place.id);
   const [selected, select] = useState("");
   const row = rows.find((b) => b.materialId === selected) ?? rows[0];
   const moves = data.movements.filter((m) => m.locationId === place.id);
   return (
-    <details className={s.panel}>
+    <details className={s.panel} data-wide={wide}>
       <summary>{l.title}</summary>
+      <button
+        type="button"
+        aria-pressed={wide}
+        onClick={(e) => {
+          const el = e.currentTarget;
+          setWide(!wide);
+          requestAnimationFrame(() => el.scrollIntoView({ block: "center" }));
+        }}
+      >
+        {wide ? l.collapse : l.expand}
+      </button>
       {!row ? (
         <p>{l.none}</p>
       ) : (
@@ -112,6 +132,17 @@ export function Stock({
               ))}
             </select>
           </label>
+          {data.director && (
+            <header className={s.materialHeading}>
+              <div>
+                <small>{l.card}</small>
+                <h3>
+                  {row.name} · {row.symbol}
+                </h3>
+              </div>
+              <a href="/catalog">{l.catalog}</a>
+            </header>
+          )}
           <dl>
             {(["physical", "held", "available"] as const).map((key) => (
               <div key={key}>

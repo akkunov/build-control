@@ -7,11 +7,23 @@ const dir = resolve(process.argv[2]) + "/";
 const { rows } = JSON.parse(fs.readFileSync(dir + "Director98.json", "utf8")),
   images = new Map(JSON.parse(fs.readFileSync(dir + "Visual98.json", "utf8")));
 process.chdir(process.argv[3]);
-// Zero-based order in Director98. A related screen only provides context.
+// Zero-based order in Director98. Fixture images show simulated read-only states.
 const request = "REQUEST_SCREENSHOTS/",
   auth = "BC_AUTH_EVIDENCE/",
   norms = "NORMS_SCREENSHOTS/";
 const screens = {
+  33: "exceptions",
+  34: "fixture-conflict",
+  36: "material-card",
+  49: "priority",
+  57: "limited",
+  65: "fixture-pending",
+  71: "duplicate",
+  89: "fixture-route",
+  90: "fixture-allowed",
+  92: "reviewer",
+  93: "fixture-investigation",
+  94: "fixture-repair",
   0: request,
   1: "request-detail",
   2: "confirmation",
@@ -99,23 +111,8 @@ const screens = {
   96: "dispatch",
   97: "More",
 };
-const related = {
-  33: 17,
-  34: 91,
-  36: "stock-item",
-
-  49: "norms",
-  57: 51,
-  65: 58,
-  71: 63,
-  89: 37,
-  90: 37,
-  92: 91,
-  93: 91,
-  94: "maintenance",
-};
 function lookup(n, mode, width) {
-  const tag = screens[n] ?? screens[related[n]] ?? related[n];
+  const tag = screens[n];
   if (!tag) return null;
   const suffix = mode + "-" + width + ".png";
   return (
@@ -127,6 +124,20 @@ function lookup(n, mode, width) {
       .find((p) => fs.existsSync(p)) ?? null
   );
 }
+const review = {
+  33: "Очередь отбирает незакрытые события на стенде. Набор причин и быстрых переходов отличается от макета.",
+  34: "Смоделирован запрет согласования. Отдельной команды смены проверяющего в контракте нет.",
+  36: "Развёрнутая карточка в местах хранения. Отличаются фильтры и расположение движений и документа.",
+  49: "Развёрнутый приоритет в редакторе норм. Предложение рассчитывается по данным стенда.",
+  57: "Отсутствующий идентификатор в доступной истории. Это проверка интерфейса, без ответа 403 от сервера.",
+  65: "Тестовый получатель и акт. Ожидание показано в карточке места, подтверждение не отправлялось.",
+  71: "Реальный конфликт при создании. Переход ведёт в список мест, API не возвращает идентификатор дубликата.",
+  89: "Тестовый запрос до отправки. Право одобрения не выдавалось, действие не выполнялось.",
+  90: "Тестовый статус после разрешения. Отгрузка не выполнялась.",
+  92: "В деле доступен просмотр проверяющего. Форма выбора и команда назначения отсутствуют.",
+  93: "Смоделирована стадия проверки. Назначение проверяющего на сервере не подтверждено.",
+  94: "Смоделирован сервисный акт в карточке оборудования. Срок возврата в ответе не задан.",
+};
 const ref = "exports";
 fs.mkdirSync(ref, { recursive: true });
 const data = rows.map((r, i) => {
@@ -140,14 +151,15 @@ const data = rows.map((r, i) => {
   return {
     name,
     id: r.id,
+    note: review[i % 98],
     w: r.w,
     mode,
     app,
     status: !app
       ? "Нет снимка"
-      : screens[i % 98]
-        ? "Снимок сценария"
-        : "Смежный экран",
+      : screens[i % 98].startsWith("fixture-")
+        ? "Тестовые данные"
+        : "Снимок сценария",
     targets: [
       ...new Set(r.links.map((l) => rows.findIndex((t) => t.id === l[1]))),
     ],
@@ -213,18 +225,21 @@ console.log(
     ]),
   ),
 );
-const markup = `<!doctype html><html lang="ru"><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><title>Сверка кабинета директора</title><style>body{font:16px/1.45 system-ui;margin:24px;background:#101827;color:#eef3fa}button,select{padding:10px;max-width:100%;font:inherit;background:#1b283b;color:inherit;border:1px solid #496184;border-radius:8px;margin:3px}button{cursor:pointer}button:hover{border-color:white}main{display:flex;flex-wrap:wrap;gap:20px}section{flex:1;min-width:min(420px,100%);text-align:center}img{max-width:100%;height:auto}p{color:#abbcd3}h1{font-size:22px}</style><h1>Кабинет директора · локальная сверка</h1><select id="scenario" aria-label="Сценарий"></select><select id="mode" aria-label="Вариант"></select><p id="status"></p><main><section><h3>Экспорт Figma</h3><img id="ref" alt="Макет"></section><section><h3>Приложение</h3><img id="app" alt=""><p id="message"></p></section></main><h3>Переходы макета</h3><div id="links"></div><script>
+const markup = `<!doctype html><html lang="ru"><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><title>Сверка кабинета директора</title><style>body{font:16px/1.45 system-ui;margin:24px;background:#101827;color:#eef3fa}button,select{padding:10px;max-width:100%;font:inherit;background:#1b283b;color:inherit;border:1px solid #496184;border-radius:8px;margin:3px}button{cursor:pointer}button:hover{border-color:white}main{display:flex;flex-wrap:wrap;gap:20px}section{flex:1;min-width:min(420px,100%);text-align:center}img{max-width:100%;height:auto}p{color:#abbcd3}h1{font-size:22px}main.full{flex-wrap:nowrap;overflow-x:auto;align-items:flex-start}main.full section{flex:none}main.full img{max-width:none}#note{color:#f3cf89}</style><h1>Кабинет директора · локальная сверка</h1><select id="scenario" aria-label="Сценарий"></select><select id="mode" aria-label="Вариант"></select><button id="next">Далее по 12 сценариям</button><button id="scale" aria-pressed="false">100% ширины</button><p id="note"></p><p id="status"></p><main><section><h3>Экспорт Figma</h3><img id="ref" alt="Макет"></section><section><h3>Приложение</h3><img id="app" alt=""><p id="message"></p></section></main><h3>Переходы макета</h3><div id="links"></div><script>
 const data=${JSON.stringify(data).replaceAll("<", "\\u003c")};
 const q=id=>document.getElementById(id);
 for(let i=0;i<98;i++)q("scenario").add(new Option((i+1)+" · "+data[i].name+(data[i].status==="Снимок сценария"?"":" · "+data[i].status),i));
 ['Компьютер · тёмная','Компьютер · светлая','Телефон · светлая','Телефон · тёмная'].forEach((name,i)=>q("mode").add(new Option(name,i)));
 function show(i){
- const r=data[i];q('scenario').value=i%98;q('mode').value=Math.floor(i/98);q('status').textContent=r.id+" · "+r.w+" px · "+r.status+(r.app?" · Среднее отклонение RGB (0–255) "+r.delta+" · "+r.app:"")+". Совпадение не подтверждено. Данные стенда отличаются.";
+ const r=data[i];q('note').textContent=r.note||'';q('scenario').value=i%98;q('mode').value=Math.floor(i/98);q('status').textContent=r.id+" · "+r.w+" px · "+r.status+(r.app?" · Среднее отклонение RGB (0–255) "+r.delta+" · "+r.app:"")+". Совпадение не подтверждено. Данные стенда отличаются.";
  q('ref').src='exports/'+i+'.jpg';q('ref').width=r.w;q('app').hidden=!r.app;if(r.app){q('app').src=r.app;q('app').width=r.w;}
  q('message').textContent=r.app?'':'Парный снимок не приложен. Совпадение не проверено.';
  q("links").replaceChildren(...r.targets.map(t=>{const b=document.createElement("button");b.textContent=data[t].name;b.onclick=()=>{show(t);window.scrollTo(0,0)};return b}));
 }
-q('scenario').onchange=q('mode').onchange=()=>show(Number(q('scenario').value)+98*Number(q('mode').value));show(97);
+q('scenario').onchange=q('mode').onchange=()=>show(Number(q('scenario').value)+98*Number(q('mode').value));const batch=data.slice(0,98).map((r,i)=>r.note?i:-1).filter(i=>i>=0);
+q("next").onclick=()=>show(batch[(batch.indexOf(Number(q("scenario").value))+1)%batch.length]+98*Number(q("mode").value));
+q("scale").onclick=()=>{const full=document.querySelector("main").classList.toggle("full");q("scale").setAttribute("aria-pressed",String(full));q("scale").textContent=full?"Вписать в окно":"100% ширины"};
+show(batch[0]);
 </script></html>`;
 fs.writeFileSync("compare.html", markup);
 console.log(data.filter((x) => x.app).length);

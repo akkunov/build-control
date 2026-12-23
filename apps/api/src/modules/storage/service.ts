@@ -224,8 +224,18 @@ export async function writeStorage(
         if (
           (await tx.$executeRaw`INSERT INTO stock_location(tenant_id,id,warehouse_id,project_id,name,kind,brigade_id,holder_id) VALUES(${t}::uuid,${id}::uuid,${c.warehouseId}::uuid,${w.project_id}::uuid,${c.name},${c.type},${c.brigadeId}::uuid,${holder}::uuid) ON CONFLICT DO NOTHING`) ===
           0
-        )
+        ) {
+          if (
+            c.brigadeId &&
+            (
+              await tx.$queryRaw<
+                { id: string }[]
+              >`SELECT id FROM stock_location WHERE tenant_id=${t}::uuid AND project_id=${w.project_id}::uuid AND brigade_id=${c.brigadeId}::uuid`
+            ).length
+          )
+            blocked();
           invalid();
+        }
       } else {
         const [l] = await tx.$queryRaw<
           Location[]
