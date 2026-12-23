@@ -14,6 +14,15 @@ const groups = [
 ] as const;
 export const closureLabels = {
   ru: {
+    review: "Проверка перед закрытием",
+    obstacles: "Препятствия",
+    transit: "В пути",
+    transfer: "Транзит",
+    inventory: "Инвентаризация",
+    counts: "Сверки",
+    warning:
+      "Устраните оставшиеся препятствия и повторите проверку. Проведённые операции сохранятся.",
+    checkWork: "Проверить работы и дефекты",
     matrix: "Открыть шахматку",
     title: "Закрытие объекта",
     closed: "Объект закрыт",
@@ -39,6 +48,15 @@ export const closureLabels = {
     COUNT: "Итоговая инвентаризация",
   },
   ky: {
+    review: "Жабуу алдындагы текшерүү",
+    obstacles: "Тоскоолдуктар",
+    transit: "Жолдо",
+    transfer: "Транзит",
+    inventory: "Инвентаризация",
+    counts: "Салыштыруулар",
+    warning:
+      "Калган тоскоолдуктарды жоюп, кайра текшериңиз. Аткарылган операциялар сакталат.",
+    checkWork: "Иштерди жана кемчиликтерди текшерүү",
     matrix: "Шахматканы ачуу",
     title: "Объектти жабуу",
     closed: "Объект жабылды",
@@ -82,85 +100,142 @@ export function Closure({
   const [confirm, setConfirm] = useState(false);
   const l = closureLabels[language],
     ready = closure.state === "READY_TO_CLOSE";
+  const warehouse = closure.blockers.find(
+    (b) => b.category === "COUNT" && b.label,
+  )?.source;
   const clear = groups.filter(
     (k) => !closure.blockers.some((b) => b.category === k),
   ).length;
   return (
-    <section className={s.card} data-closure="">
-      <div className={s.heading}>
-        <div>
-          <h2>{ready ? l.ready : l.blocked}</h2>
-          <small>
-            {l.ok} · {clear} / {groups.length}
-          </small>
-        </div>
-        <button onClick={refresh}>{l.refresh}</button>
-      </div>
-      {groups.map((k) => {
-        const rows = closure.blockers.filter((b) => b.category === k);
-        if (!rows.length)
-          return (
-            <div key={k} className={s.checkRow}>
-              <span>{l[k]}</span>
-              <small>✓ {l.ok}</small>
-            </div>
-          );
-        return (
-          <details key={k} open className={s.stopRow}>
+    <section className={s.closure} data-closure="" aria-label={l.title}>
+      <header>
+        <h2>{l.title}</h2>
+        <small>{l.review}</small>
+      </header>
+      <dl className={s.closureStats}>
+        {(
+          [
+            ["WORK", l.WORK],
+            ["TRANSIT", l.transit],
+            ["COUNT", l.counts],
+          ] as const
+        ).map(([key, label]) => (
+          <div className={s.card} key={key}>
+            <dt>{label}</dt>
+            <dd>{closure.blockers.filter((b) => b.category === key).length}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className={s.closureBody}>
+        <div className={s.card}>
+          <h3>{l.obstacles}</h3>
+          {groups.map((k) => {
+            const rows = closure.blockers.filter((b) => b.category === k);
+            if (!rows.length) return null;
+            return (
+              <details key={k} open={rows.length <= 3} className={s.stopRow}>
+                <summary>
+                  {l[k]} · {rows.length}
+                </summary>
+                {k === "COUNT" && <p>{l.count}</p>}
+                {rows.map((r, i) => (
+                  <div key={k + i} className={s.checkRow}>
+                    <span>{r.label || l.missing}</span>
+                    <a
+                      href={
+                        k === "WORK"
+                          ? "/brigades"
+                          : (k === "COUNT" || k === "STOCK" || k === "ASSET"
+                              ? "/storage"
+                              : "/requests") +
+                            "?tenant=" +
+                            tenant +
+                            "&source=" +
+                            r.source +
+                            "&group=" +
+                            k
+                      }
+                    >
+                      {l.open}
+                    </a>
+                  </div>
+                ))}
+              </details>
+            );
+          })}
+          <details className={s.completed}>
             <summary>
-              {l[k]} · {rows.length}
+              {l.ok} · {clear} / {groups.length}
             </summary>
-            {k === "COUNT" && <p>{l.count}</p>}
-            {rows.map((r, i) => (
-              <div key={k + i} className={s.checkRow}>
-                <span>{r.label || l.missing}</span>
-                <a
-                  href={
-                    k === "WORK"
-                      ? "/brigades"
-                      : (k === "COUNT" || k === "STOCK" || k === "ASSET"
-                          ? "/storage"
-                          : "/requests") +
-                        "?tenant=" +
-                        tenant +
-                        "&source=" +
-                        r.source +
-                        "&group=" +
-                        k
-                  }
-                >
-                  {l.open}
-                </a>
-              </div>
-            ))}
+            {groups
+              .filter((k) => !closure.blockers.some((b) => b.category === k))
+              .map((k) => (
+                <div key={k} className={s.checkRow}>
+                  <span>{l[k]}</span>
+                  <small>✓ {l.ok}</small>
+                </div>
+              ))}
           </details>
-        );
-      })}
-      {ready && (
-        <div className={s.row}>
-          <label>
-            <input
-              type="checkbox"
-              checked={confirm}
-              onChange={(e) => setConfirm(e.target.checked)}
-            />{" "}
-            {l.confirm}
-          </label>
-          <Button
-            disabled={!confirm}
-            onClick={() =>
-              send({
-                kind: "CLOSE_PROJECT",
-                projectId: project.id,
-                expectedVersion: project.version,
-                confirmed: true,
-              })
-            }
-          >
-            {l.close}
-          </Button>
+          <nav aria-label={l.title} className={s.closureLinks}>
+            <a
+              className={s.workLink}
+              href={`/requests?tenant=${tenant}&group=TRANSIT`}
+            >
+              {l.transfer}
+            </a>
+            <a
+              className={s.workLink}
+              href={`/storage?tenant=${tenant}&group=COUNT${warehouse ? "&source=" + warehouse : ""}`}
+            >
+              {l.inventory}
+            </a>
+          </nav>
         </div>
-      )}
+        <div className={s.card}>
+          <h3>{ready ? l.ready : l.blocked}</h3>
+          <small>{project.name}</small>
+          {!ready && <p className={s.closureWarning}>{l.warning}</p>}
+          {closure.blockers.some((b) => b.category === "WORK") && (
+            <a className={s.workLink} href="/brigades">
+              {l.checkWork}
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setConfirm(false);
+              refresh();
+            }}
+          >
+            {l.refresh}
+          </button>
+          {ready && (
+            <div className={s.row}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={confirm}
+                  onChange={(e) => setConfirm(e.target.checked)}
+                />{" "}
+                {l.confirm}
+              </label>
+              <Button
+                disabled={!confirm}
+                onClick={() =>
+                  send({
+                    kind: "CLOSE_PROJECT",
+                    projectId: project.id,
+                    expectedVersion: project.version,
+                    confirmed: true,
+                  })
+                }
+              >
+                {l.close}
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

@@ -1369,11 +1369,103 @@
   color: var(--bc-action-link);
   text-underline-offset: 3px;
 }
-.stopRow {
-  padding: 12px 14px;
-  margin-block: 8px;
-  background: var(--bc-feedback-warning-bg);
+.closure {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.closure h2,
+.closure h3 {
+  margin: 0 0 8px;
+}
+.closure small,
+.closureStats dt {
+  color: var(--bc-text-secondary);
+}
+.closureStats,
+.closureBody {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+.closureStats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  margin: 16px 0;
+}
+.closureStats .card {
+  padding: 12px;
+  font-size: 13px;
+}
+.closureStats .card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.closureStats dd {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.closureStats div:first-child dd {
+  color: var(--bc-action-link);
+}
+.closureBody {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container (min-width: 720px) {
+  .closureBody {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+@container (max-width: 380px) {
+  .closureStats {
+    gap: 6px;
+  }
+  .closureStats .card {
+    padding: 8px;
+    font-size: 12px;
+  }
+}
+.closureWarning {
+  padding: 12px;
   border-radius: 8px;
+  background: var(--bc-feedback-warning-bg);
+  color: var(--bc-feedback-warning-text);
+}
+.closureLinks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  gap: 8px;
+}
+.closureLinks .workLink {
+  margin-top: 4px;
+}
+.closureBody button,
+.workLink {
+  width: 100%;
+  margin-top: 12px;
+}
+.workLink {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--bc-text-secondary);
+  color: var(--bc-text-primary);
+  min-height: 44px;
+  border-radius: 8px;
+  text-align: center;
+}
+.stopRow,
+.completed {
+  padding: 12px 8px;
+  border-top: 1px solid var(--bc-border-default);
+}
+.stopRow:first-of-type {
+  background: var(--bc-surface-selected);
+  border-radius: 8px;
+  border: 0;
+}
+.completed summary {
+  cursor: pointer;
 }
 .stopRow summary {
   font-weight: 600;

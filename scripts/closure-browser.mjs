@@ -17,7 +17,30 @@ export async function testClosure(page, origin) {
       await main.locator("[data-closure-tab]").click();
       const panel = main.locator("[data-closure]");
       await panel.waitFor();
-      await panel.locator("details").first().waitFor();
+      const first = panel.locator("details").first();
+      await first.waitFor();
+      const expanded = await first.evaluate((node) => node.open);
+      await first.locator("summary").click();
+      assert.equal(await first.evaluate((node) => node.open), !expanded);
+      await first.locator("summary").click();
+      assert.equal(await panel.locator("dl dd").count(), 3);
+      assert.equal(
+        await panel.locator('nav a[href*="group=TRANSIT"]').count(),
+        1,
+      );
+      assert.equal(
+        await panel.locator('nav a[href*="group=COUNT"]').count(),
+        1,
+      );
+      const completed = panel.locator("details").last();
+      await completed.locator("summary").click();
+      assert.equal(
+        (await panel.locator("details > summary").count()) -
+          1 +
+          (await completed.locator(":scope > div").count()),
+        8,
+      );
+      await completed.locator("summary").click();
       assert.equal(await panel.locator("input[type=checkbox]").count(), 0);
       await panel.getByRole("button").first().click();
       await panel.locator("details").first().waitFor();

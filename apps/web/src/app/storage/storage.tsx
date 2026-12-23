@@ -151,7 +151,7 @@ export function Storage({
         if (w) {
           setHouse(w.id);
           setLocation(place?.id ?? "");
-          open("places");
+          open(params.get("group") === "COUNT" ? "list" : "places");
         }
       }
       if (cmd) {
