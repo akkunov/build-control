@@ -397,7 +397,7 @@
       "acceptance": ["AT-33"],
       "deliverable": "Inspection, fault, quarantine, repair, return/retire",
       "gate": "Unsafe/overdue critical inspection blocks use; independent write-off",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-11.1",
