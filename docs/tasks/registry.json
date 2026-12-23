@@ -348,7 +348,7 @@
       ],
       "deliverable": "BRG actuals, ENG verify partial/batch, independent deviation",
       "gate": "Fact != acceptance; batch conflict isolated; overstock blocks; validated overrun posted. Evidence: docs/reviews/DEV-09.6.md",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-09.7",
