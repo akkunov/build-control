@@ -533,8 +533,8 @@
         "AT-48"
       ],
       "deliverable": "Traceability, release candidate, operational runbook, owner acceptance",
-      "gate": "All required AT have evidence; no critical unresolved, deployment separately authorized",
-      "status": "TODO"
+      "gate": "All required AT have evidence; no critical unresolved, deployment separately authorized. Evidence: docs/reviews/DEV-12.4.md",
+      "status": "BLOCKED"
     }
   ]
 }
