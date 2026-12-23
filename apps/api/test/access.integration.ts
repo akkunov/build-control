@@ -54,7 +54,12 @@ export async function exerciseAccess(
   async function actor(role: Role, suffix = "") {
     const user = await owner.user.create({
       data: {
-        displayName: suffix === "-reserve" ? "QA Reserve" : "QA " + role,
+        displayName:
+          suffix === "-central"
+            ? "QA Central"
+            : suffix === "-reserve"
+              ? "QA Reserve"
+              : "QA " + role,
         isActive: true,
       },
     });
@@ -1867,6 +1872,7 @@ export async function exerciseAccess(
       foreign,
       Boolean(password),
     );
+  if (process.env.FOUNDATION_LIFECYCLE === "1") await actor("WH", "-central");
   if (password) await actor("ENG", "-reserve");
   await assert.rejects(auth.accessEvent.deleteMany({ where: { tenantId } }));
 }

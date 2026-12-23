@@ -181,10 +181,10 @@ export function writeCase(
         !a ||
         a.holder !== holder ||
         (!["BRIGADE", "ZONE", "TEMP"].includes(a.kind) &&
-          !(a.kind === "QUARANTINE" && assetId && category === "DAMAGE"))
+          !(a.kind === "QUARANTINE" && category === "DAMAGE"))
       )
         conflict();
-      if (a.kind === "QUARANTINE") {
+      if (a.kind === "QUARANTINE" && assetId) {
         const [registered] = await tx.$queryRaw<
           unknown[]
         >`SELECT 1 FROM equipment_asset WHERE tenant_id=${t}::uuid AND asset_id=${assetId}::uuid AND material_id=${materialId}::uuid`;
@@ -278,7 +278,9 @@ export function writeCase(
             SURPLUS: ["DISMISS", "ADJUST"],
             DAMAGE:
               a.kind === "QUARANTINE"
-                ? ["WRITE_OFF", "DISMISS"]
+                ? assetId
+                  ? ["WRITE_OFF", "DISMISS"]
+                  : ["RELOCATE", "DISMISS"]
                 : ["QUARANTINE", "DISMISS"],
             DOCUMENT: ["REVERSE", "DISMISS"],
           };
