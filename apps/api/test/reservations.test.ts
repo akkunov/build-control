@@ -196,3 +196,34 @@ test("OPS-18 requires confirmed registration and a dated loan extension, no clie
       false,
     );
 });
+
+test("OPS-18 maintenance requires a named inspector, evidence and explicit confirmation", () => {
+  const command = {
+    kind: "SCHEDULE_INSPECTION",
+    tenantId: randomUUID(),
+    commandKey: randomUUID(),
+    assetId: randomUUID(),
+    locationId: randomUUID(),
+    expectedVersion: 0,
+    confirmed: true,
+    reason: "QA",
+    document: "18",
+    due: "2028-02-29",
+    qualification: "Certificate",
+    inspectorId: randomUUID(),
+  };
+  assert.deepEqual(transfersCommand.parse(command), command);
+  for (const change of [
+    { inspectorId: null },
+    { qualification: " " },
+    { confirmed: false },
+    { due: "2027-02-29" },
+    { passed: true },
+    { actorId: randomUUID() },
+    { expectedVersion: -1 },
+  ])
+    assert.equal(
+      transfersCommand.safeParse({ ...command, ...change }).success,
+      false,
+    );
+});

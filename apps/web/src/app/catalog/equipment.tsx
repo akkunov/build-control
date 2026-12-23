@@ -1,8 +1,13 @@
+import { Maintenance, History } from "./maintenance";
 import { useState } from "react";
 import { useTransferJournal } from "../requests/use-transfer-journal";
 import s from "./catalog.module.css";
 
 const ru = {
+  retry: "Повторить отправку",
+  saved: "Запись сохранена",
+  stale: "Не удалось сохранить. Проверьте данные и права доступа.",
+  archive: "Списано",
   extensions: "Продления срока",
   title: "Оборудование и инструменты",
   positions: "На учёте",
@@ -34,6 +39,10 @@ const ru = {
   SERVICE: "В сервисе",
 };
 const ky: typeof ru = {
+  retry: "Кайра жөнөтүү",
+  saved: "Сакталды",
+  stale: "Сакталган жок. Маалыматты текшериңиз.",
+  archive: "Эсептен чыгарылды",
   extensions: "Мөөнөттү узартуу",
   title: "Жабдуулар жана шаймандар",
   positions: "Эсепте",
@@ -73,7 +82,7 @@ export function Equipment({
   language: string;
 }) {
   const l = language === "ky" ? ky : ru;
-  const { rows, load, busy, notice } = useTransferJournal(tenantId);
+  const { rows, load, busy, notice, retry } = useTransferJournal(tenantId);
   const [view, setView] = useState<"positions" | "loans">("positions");
   const [text, setText] = useState("");
   const [late, setLate] = useState(false);
@@ -81,12 +90,13 @@ export function Equipment({
     name: string;
     number: string | null;
     location: string;
-    holder: string;
+    holder?: string;
   }) =>
     [r.name, r.number, r.location, r.holder]
       .join(" ")
       .toLowerCase()
       .includes(text.trim().toLowerCase());
+  const archive = rows?.retiredEquipment.filter(matches) ?? [];
   const equipment = rows?.equipment.filter(matches) ?? [];
   const loans =
     rows?.loans.filter((r) => matches(r) && (!late || r.overdue)) ?? [];
@@ -112,8 +122,8 @@ export function Equipment({
             {l[v]} · {v === "positions" ? equipment.length : loans.length}
           </button>
         ))}
-        <button type="button" disabled={busy} onClick={() => void load()}>
-          {l.refresh}
+        <button type="button" disabled={busy} onClick={() => void load(retry)}>
+          {retry ? l.retry : l.refresh}
         </button>
       </div>
       <label>
@@ -139,9 +149,15 @@ export function Equipment({
           ? l.busy
           : notice === "error"
             ? l.failed
-            : !(view === "positions" ? equipment : loans).length
-              ? l.empty
-              : null}
+            : notice === "saved"
+              ? l.saved
+              : notice === "stale"
+                ? l.stale
+                : !(view === "positions"
+                      ? equipment.length + archive.length
+                      : loans.length)
+                  ? l.empty
+                  : null}
       </div>
       <div className={s.inventory}>
         {view === "positions"
@@ -187,6 +203,14 @@ export function Equipment({
                       · {qty(x.remaining, x.unit)}
                     </p>
                   ))}
+                <Maintenance
+                  key={r.technicalVersion}
+                  r={r}
+                  load={load}
+                  busy={busy}
+                  tenantId={tenantId}
+                  language={language}
+                />
                 <details>
                   <summary>{l.history}</summary>
                   <ol>
@@ -256,6 +280,25 @@ export function Equipment({
               </section>
             ))}
       </div>
+      {view === "positions" && archive.length > 0 && (
+        <details>
+          <summary>
+            {l.archive} · {archive.length}
+          </summary>
+          {archive.map((r) => (
+            <section className={s.card} key={r.assetId}>
+              <h2>
+                {r.name} · № {r.number}
+              </h2>
+              <p>
+                {r.at} · {r.document} · {r.location}
+              </p>
+              <p>{r.reason}</p>
+              <History events={r.serviceHistory} language={language} />
+            </section>
+          ))}
+        </details>
+      )}
     </details>
   );
 }

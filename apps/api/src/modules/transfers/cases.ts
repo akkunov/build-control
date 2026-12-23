@@ -180,9 +180,16 @@ export function writeCase(
       if (
         !a ||
         a.holder !== holder ||
-        !["BRIGADE", "ZONE", "TEMP"].includes(a.kind)
+        (!["BRIGADE", "ZONE", "TEMP"].includes(a.kind) &&
+          !(a.kind === "QUARANTINE" && assetId && category === "DAMAGE"))
       )
         conflict();
+      if (a.kind === "QUARANTINE") {
+        const [registered] = await tx.$queryRaw<
+          unknown[]
+        >`SELECT 1 FROM equipment_asset WHERE tenant_id=${t}::uuid AND asset_id=${assetId}::uuid AND material_id=${materialId}::uuid`;
+        if (!registered) invalid();
+      }
       if (a.project) {
         const [active] = await tx.$queryRaw<
           unknown[]
@@ -222,6 +229,7 @@ export function writeCase(
               lines,
             }),
             correlationId,
+            "CASE",
           )
         ).result.lines;
       if (d.kind === "REPORT_CASE") {
@@ -262,7 +270,10 @@ export function writeCase(
           const allowed: Record<string, string[]> = {
             SHORTAGE: ["FOUND", "RELOCATE", "WRITE_OFF"],
             SURPLUS: ["DISMISS", "ADJUST"],
-            DAMAGE: ["QUARANTINE", "DISMISS"],
+            DAMAGE:
+              a.kind === "QUARANTINE"
+                ? ["WRITE_OFF", "DISMISS"]
+                : ["QUARANTINE", "DISMISS"],
             DOCUMENT: ["REVERSE", "DISMISS"],
           };
           if (

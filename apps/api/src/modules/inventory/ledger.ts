@@ -165,6 +165,7 @@ export async function recordInventory(
   actor: Identity,
   d: Document,
   correlationId: string,
+  purpose: "NORMAL" | "MAINTENANCE" | "CASE" | "RETURN" = "NORMAL",
 ) {
   const t = d.tenantId;
   const ids = [
@@ -204,8 +205,45 @@ export async function recordInventory(
       quantityError();
     if (l.kind === "CONSUMPTION" && material.usage === "RETURNABLE") invalid();
     const from = locations.find((x) => x.id === l.from);
+    const target = locations.find((x) => x.id === l.to);
+    if (l.assetId && material.usage === "RETURNABLE") {
+      // Holds and physical moves share the material lock with service commands.
+      // A fault must not prevent releasing a reservation or returning into quarantine.
+      const [technical] = await tx.$queryRaw<
+        { blocked: boolean }[]
+      >`SELECT blocked FROM equipment_condition WHERE tenant_id=${t}::uuid AND asset_id=${l.assetId}::uuid`;
+      if (
+        technical &&
+        purpose !== "CASE" &&
+        ["DISPOSAL", "CORRECTION"].includes(l.kind)
+      )
+        invalid();
+      if (
+        l.kind === "MOVE" &&
+        purpose !== "MAINTENANCE" &&
+        from &&
+        ["QUARANTINE", "SERVICE"].includes(from.kind)
+      )
+        invalid();
+      if (technical?.blocked && purpose !== "MAINTENANCE") {
+        if (l.kind === "HOLD" && purpose !== "CASE" && purpose !== "RETURN")
+          conflict();
+        if (
+          l.kind === "MOVE" &&
+          target?.kind !== "QUARANTINE" &&
+          !(purpose === "RETURN" && target?.kind === "TRANSIT")
+        )
+          conflict();
+      }
+    }
     if (
       from &&
+      !(
+        purpose === "CASE" &&
+        l.assetId &&
+        from.kind === "QUARANTINE" &&
+        l.kind === "HOLD"
+      ) &&
       ["TRANSIT", "QUARANTINE", "SERVICE"].includes(from.kind) &&
       ["HOLD", "CONSUMPTION"].includes(l.kind)
     )

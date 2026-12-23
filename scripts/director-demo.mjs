@@ -928,6 +928,35 @@ export async function seedDirectorDemo(
                         console.log(
                           "OPS-18 AT-32 HTTPS full acceptance 5/5, tool remains with borrower PASS",
                         );
+                        const checkTool = {
+                          assetId,
+                          locationId: place.id,
+                          confirmed: true,
+                        };
+                        await post(route, {
+                          ...checkTool,
+                          kind: "SCHEDULE_INSPECTION",
+                          expectedVersion: 0,
+                          inspectorId: foremanId,
+                          due: day(-1),
+                          qualification: "Удостоверение № 18",
+                          reason: "Регламентная проверка",
+                          document: "QA-CHECK-101",
+                        });
+                        await post(
+                          route,
+                          {
+                            ...checkTool,
+                            kind: "REPORT_FAULT",
+                            expectedVersion: 1,
+                            reason: "Повреждён кабель",
+                            document: "QA-FAULT-101",
+                          },
+                          crew,
+                        );
+                        console.log(
+                          "OPS-18 AT-33 HTTPS inspection and fault PASS",
+                        );
                       } finally {
                         await warehouseUser.close();
                       }

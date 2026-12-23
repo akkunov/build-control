@@ -1261,6 +1261,44 @@ export async function exerciseReservations(
       { status: 422 },
     );
     const dispatchTool = { ...outbound, returnDue: "2099-12-31" };
+    if (individual) {
+      const check = {
+        locationId,
+        assetId,
+        document: randomUUID(),
+        reason: "QA",
+        confirmed: true,
+      };
+      await transfer(
+        {
+          ...check,
+          ...key(),
+          kind: "SCHEDULE_INSPECTION",
+          expectedVersion: 0,
+          due: "2000-01-01",
+          inspectorId: wh.membershipId,
+          qualification: "QA certificate",
+        },
+        dir,
+      );
+      await assert.rejects(transfer({ ...dispatchTool, ...key() }, wh), {
+        status: 409,
+      });
+      await transfer(
+        {
+          ...check,
+          ...key(),
+          kind: "INSPECT_ASSET",
+          expectedVersion: 1,
+          passed: true,
+          nextDue: "2099-12-31",
+        },
+        wh,
+      );
+      console.log(
+        "OPS-18 AT-33 overdue blocks dispatch after reservation PASS",
+      );
+    }
     const results = await Promise.allSettled([
       transfer(dispatchTool, wh),
       transfer({ ...dispatchTool, ...key() }, wh),
@@ -1414,6 +1452,149 @@ export async function exerciseReservations(
       false,
     );
     if (individual) {
+      const servicePlace = await create("SERVICE");
+      const tech = (kind: string, expectedVersion: number, place = extra) => ({
+        ...key(),
+        assetId,
+        locationId: place,
+        kind,
+        expectedVersion: expectedVersion + 2,
+        document: randomUUID(),
+        reason: "QA",
+        confirmed: true,
+      });
+      const schedule = {
+        ...tech("SCHEDULE_INSPECTION", 0),
+        inspectorId: wh.membershipId,
+        qualification: "QA certificate",
+        due: "2000-01-01",
+      };
+      await assert.rejects(transfer(schedule, wh), { status: 403 });
+      await assert.rejects(
+        transfer({ ...schedule, inspectorId: dir.membershipId }, dir),
+        { status: 403 },
+      );
+      await transfer(schedule, dir);
+      const position = async () => {
+        const p = (await positions()).find((x) => x.assetId === assetId);
+        assert.ok(p);
+        return p;
+      };
+      assert.equal((await position()).inspectionOverdue, true);
+      const attemptHold = async () => {
+        const p = await position();
+        return db.$transaction((tx) =>
+          recordInventory(
+            tx,
+            wh,
+            inventoryDocument.parse({
+              ...stockDoc,
+              ...key(),
+              sourceId: randomUUID(),
+              lines: [
+                {
+                  kind: "HOLD",
+                  materialId: equipmentId,
+                  assetId,
+                  unitId,
+                  quantity,
+                  from: extra,
+                  to: null,
+                  fromVersion: p.version,
+                  toVersion: 0,
+                  lineId: randomUUID(),
+                },
+              ],
+            }),
+            randomUUID(),
+          ),
+        );
+      };
+      await assert.rejects(attemptHold(), { status: 409 });
+      await assert.rejects(
+        transfer(
+          { ...schedule, ...key(), expectedVersion: 3, due: "2099-12-31" },
+          dir,
+        ),
+        { status: 422 },
+      );
+      const inspect = (v: number, place: string, passed = true) => ({
+        ...tech("INSPECT_ASSET", v, place),
+        passed,
+        nextDue: passed ? "2099-12-31" : null,
+      });
+      await transfer(inspect(1, extra), wh);
+      assert.equal((await position()).blocked, false);
+      const fault = tech("REPORT_FAULT", 2);
+      const savedFault = await transfer(fault, wh);
+      assert.deepEqual(await transfer(fault, wh), savedFault);
+      await assert.rejects(transfer({ ...fault, ...key() }, wh), {
+        status: 409,
+      });
+      await assert.rejects(attemptHold(), { status: 409 });
+      await assert.rejects(transfer(inspect(3, extra), wh), { status: 409 });
+      const quarantine = { ...tech("QUARANTINE_ASSET", 3), targetId: bad };
+      await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_maint_fail CHECK(false) NOT VALID`;
+      try {
+        await assert.rejects(transfer(quarantine, wh));
+      } finally {
+        await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_maint_fail`;
+      }
+      assert.equal((await position()).locationId, extra);
+      await transfer(quarantine, wh);
+      await transfer(
+        { ...tech("SEND_SERVICE", 4, bad), targetId: servicePlace },
+        wh,
+      );
+      assert.equal((await position()).kind, "SERVICE");
+      await assert.rejects(transfer(inspect(5, servicePlace), wh), {
+        status: 409,
+      });
+      await transfer(
+        { ...tech("RETURN_SERVICE", 5, servicePlace), targetId: bad },
+        wh,
+      );
+      const restore = (v: number) => ({
+        ...tech("RESTORE_ASSET", v, bad),
+        targetId: extra,
+      });
+      await assert.rejects(transfer(restore(6), wh), { status: 409 });
+      await assert.rejects(transfer(inspect(6, bad), dir), { status: 403 });
+      await transfer(inspect(6, bad, false), wh);
+      await assert.rejects(transfer(restore(7), wh), { status: 409 });
+      await transfer(inspect(7, bad), wh);
+      await transfer(restore(8), wh);
+      assert.equal((await position()).blocked, false);
+      assert.equal((await position()).serviceHistory.length, 11);
+      await transfer({ ...tech("QUARANTINE_ASSET", 9), targetId: bad }, wh);
+      await assert.rejects(transfer(restore(10), wh), { status: 409 });
+      const retired = await transfer(
+        {
+          ...(await reportCase("DAMAGE")),
+          locationId: bad,
+          materialId: equipmentId,
+          assetId,
+          quantity,
+          expectedVersion: (await position()).version,
+        },
+        wh,
+      );
+      await transfer(investigate(retired.id, "WRITE_OFF"), wh);
+      await assert.rejects(transfer(decisionCase(retired.id), wh), {
+        status: 403,
+      });
+      await transfer(decisionCase(retired.id), dir);
+      await transfer(caseStep(retired.id, "POST_CASE", 3), wh);
+      await transfer(caseStep(retired.id, "CLOSE_CASE", 4), wh);
+      assert.equal(
+        (await registry()).retiredEquipment.find((x) => x.assetId === assetId)
+          ?.serviceHistory.length,
+        12,
+      );
+      assert.equal((await positions()).length, 0);
+      console.log(
+        "OPS-18 AT-33 overdue, fault, quarantine, repair, inspection, rollback, restoration and independent write-off PASS",
+      );
       const historicalAsset = randomUUID();
       const seed = inventoryDocument.parse({
         ...opening,

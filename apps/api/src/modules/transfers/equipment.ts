@@ -123,8 +123,32 @@ export async function readEquipment(tx: Tx, t: string, roles: Member[]) {
  JOIN iam_membership m ON m.tenant_id=a.tenant_id AND m.id=a.holder_id JOIN iam_user h ON h.id=m.user_id
  LEFT JOIN equipment_asset e ON e.tenant_id=b.tenant_id AND e.asset_id=b.asset_id AND e.material_id=b.material_id`;
   const fields = Prisma.sql`b.material_id AS "materialId",b.asset_id AS "assetId",b.location_id AS "locationId",c.name,u.symbol AS unit,e.inventory_number AS number,h.display_name AS holder,concat_ws(' · ',p.name,w.name,a.name) AS location`;
-  const equipment =
-    await tx.$queryRaw`SELECT ${fields},a.kind,b.version,e.kit,b.physical::text,b.held::text,
+  const history = Prisma.sql`coalesce((SELECT jsonb_agg(jsonb_build_object('kind',ev.kind,'document',ev.document,'reason',ev.reason,'actor',au.display_name,'location',loc.name,'passed',ev.passed,'due',ev.due::text,'at',to_char(ev.created_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI'),'qualification',ev.qualification,'inspector',iu.display_name) ORDER BY ev.version DESC)
+ FROM equipment_service_event ev JOIN iam_user au ON au.id=ev.actor_id JOIN stock_location loc ON loc.tenant_id=ev.tenant_id AND loc.id=ev.location_id
+ LEFT JOIN iam_membership im ON im.tenant_id=ev.tenant_id AND im.id=ev.inspector_id LEFT JOIN iam_user iu ON iu.id=im.user_id
+ WHERE ev.tenant_id=e.tenant_id AND ev.asset_id=e.asset_id AND (${roles.some((m) => m.role === "DIR")} OR ev.location_id=a.id)),'[]') AS "serviceHistory"`;
+  const retiredEquipment =
+    await tx.$queryRaw`SELECT e.asset_id AS "assetId",c.name,e.inventory_number AS number,decision.document,decision.reason,a.name AS location,to_char(post.created_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI') AS at,${history}
+ FROM stock_case_state s JOIN stock_case_event post ON post.tenant_id=s.tenant_id AND post.case_id=s.id AND post.action='POST_CASE'
+ JOIN stock_case_event decision ON decision.tenant_id=s.tenant_id AND decision.case_id=s.id AND decision.version=post.version-1 AND decision.action='APPROVE'
+ JOIN stock_location a ON a.tenant_id=s.tenant_id AND a.id=s.location_id JOIN equipment_asset e ON e.tenant_id=s.tenant_id AND e.asset_id=s.asset_id JOIN catalog_material c ON c.tenant_id=e.tenant_id AND c.id=e.material_id
+ WHERE s.tenant_id=${t}::uuid AND s.resolution='WRITE_OFF' AND (${allowed}) ORDER BY post.created_at DESC`;
+  const director = roles.find((m) => m.role === "DIR");
+  const candidate = Prisma.sql`candidate.id`;
+  const eligible = Prisma.join(
+    (["DIR", "ENG", "WH"] as const).map(
+      (role) =>
+        Prisma.sql`(r.role=${role} AND ${scope({ role, id: candidate }, "a")})`,
+    ),
+    " OR ",
+  );
+  const equipment = await tx.$queryRaw`SELECT ${fields},a.kind,b.version,e.kit,
+ coalesce((SELECT jsonb_agg(jsonb_build_object('id',candidate.id,'name',person.display_name) ORDER BY person.display_name,candidate.id)
+ FROM iam_membership candidate JOIN iam_user person ON person.id=candidate.user_id AND person.is_active
+ WHERE candidate.tenant_id=a.tenant_id AND candidate.is_active AND candidate.id<>${director?.id ?? null}::uuid AND e.asset_id IS NOT NULL
+ AND EXISTS(SELECT 1 FROM iam_membership_role r WHERE r.tenant_id=candidate.tenant_id AND r.membership_id=candidate.id AND (${eligible}))), '[]') AS inspectors,
+ coalesce(tech.inspector_id=${roles[0]!.id}::uuid AND a.kind NOT IN ('TRANSIT','SERVICE'),false) AS "canInspect",
+ coalesce(tech.version,0) AS "technicalVersion",tech.condition,tech.due::text AS "inspectionDue",coalesce(tech.overdue,false) AS "inspectionOverdue",(a.kind IN ('SERVICE','QUARANTINE','TRANSIT') OR coalesce(tech.blocked,false)) AS blocked,inspector.display_name AS inspector,${history},b.physical::text,b.held::text,
  coalesce((SELECT jsonb_agg(jsonb_build_object('document',coalesce(dispatch.document,d.reference),'at',to_char(d.posted_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI'),'from',src.name,'to',dst.name,'kind',f.kind,'quantity',f.quantity::text) ORDER BY d.posted_at DESC,f.id)
  FROM inventory_fact f JOIN inventory_document d ON d.tenant_id=f.tenant_id AND d.id=f.document_id
  LEFT JOIN supply_dispatch dispatch ON dispatch.tenant_id=d.tenant_id AND dispatch.id=d.source_id
@@ -132,12 +156,14 @@ export async function readEquipment(tx: Tx, t: string, roles: Member[]) {
  LEFT JOIN stock_location dst ON dst.tenant_id=f.tenant_id AND dst.id=f.to_id AND (${roles.some((m) => m.role === "DIR")} OR dst.id=a.id)
  WHERE f.tenant_id=b.tenant_id AND f.material_id=b.material_id AND f.asset_id IS NOT DISTINCT FROM b.asset_id AND f.kind NOT IN ('HOLD','RELEASE')
  AND (${roles.some((m) => m.role === "DIR")} AND b.asset_id IS NOT NULL OR a.id IN(f.from_id,f.to_id))),'[]') AS history
- FROM inventory_balance b ${joins} WHERE b.tenant_id=${t}::uuid AND b.physical>0 AND (${allowed}) ORDER BY c.name,e.inventory_number,a.name,a.id`;
+ FROM inventory_balance b ${joins}
+ LEFT JOIN equipment_condition tech ON tech.tenant_id=e.tenant_id AND tech.asset_id=e.asset_id
+ LEFT JOIN iam_membership insp ON insp.tenant_id=tech.tenant_id AND insp.id=tech.inspector_id LEFT JOIN iam_user inspector ON inspector.id=insp.user_id WHERE b.tenant_id=${t}::uuid AND b.physical>0 AND (${allowed}) ORDER BY c.name,e.inventory_number,a.name,a.id`;
   const loans =
     await tx.$queryRaw`SELECT ${fields},b.id,b.document,b.quantity::text,b.remaining::text,b.returning::text,b.due::text,b.original_due::text AS "originalDue",b.version,
  coalesce((SELECT jsonb_agg(jsonb_build_object('due',e.due::text,'document',e.document,'reason',e.reason,'actor',u.display_name) ORDER BY e.version)
  FROM equipment_extension e JOIN iam_user u ON u.id=e.actor_id WHERE e.tenant_id=b.tenant_id AND e.loan_id=b.id),'[]') AS extensions,
  (b.remaining>0 AND b.due<(clock_timestamp() AT TIME ZONE 'Asia/Bishkek')::date) AS overdue
  FROM equipment_loan b ${joins} WHERE b.tenant_id=${t}::uuid AND (${allowed}) ORDER BY (b.remaining>0) DESC,b.due,b.id`;
-  return { equipment, loans };
+  return { equipment, loans, retiredEquipment };
 }

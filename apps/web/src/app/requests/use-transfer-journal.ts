@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { access } from "../login/auth-request";
 type Action = Extract<
   Parameters<typeof access.writeTransfers>[0],
-  { kind: "AUTHORIZE" | "DECIDE_CASE" | "POST_CASE" | "CLOSE_CASE" }
+  {
+    kind:
+      | "AUTHORIZE"
+      | "DECIDE_CASE"
+      | "POST_CASE"
+      | "CLOSE_CASE"
+      | "REPORT_FAULT"
+      | "SCHEDULE_INSPECTION"
+      | "INSPECT_ASSET";
+  }
 >;
 type Rows = Extract<
   Awaited<ReturnType<typeof access.queryTransfers>>,

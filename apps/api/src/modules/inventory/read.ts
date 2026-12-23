@@ -21,8 +21,8 @@ export async function inventorySnapshot(
  'works',coalesce(jsonb_agg(jsonb_build_object('id',a.id,'work',a.segment,'quantity',trim_scale(a.remaining)::text,'state',CASE a.kind WHEN 'REQUEST' THEN 'PENDING' WHEN 'EXPENSE' THEN 'EXPENSE' ELSE 'ALLOCATED' END) ORDER BY a.created_at,a.id),'[]'))
  FROM brigade_segment a WHERE a.tenant_id=l.tenant_id AND a.location_id=l.id AND a.material_id=b.material_id AND a.remaining>0) AS allocation,
 sum(b.physical)::text AS physical,sum(b.held)::text AS held,
-(CASE WHEN l.kind IN ('TRANSIT','SERVICE','QUARANTINE') THEN 0 ELSE sum(b.physical-b.held) END)::text AS available
-FROM inventory_balance b JOIN stock_location l ON l.tenant_id=b.tenant_id AND l.id=b.location_id
+(CASE WHEN l.kind IN ('TRANSIT','SERVICE','QUARANTINE') THEN 0 ELSE sum(CASE WHEN tech.blocked THEN 0 ELSE b.physical-b.held END) END)::text AS available
+FROM inventory_balance b LEFT JOIN equipment_condition tech ON tech.tenant_id=b.tenant_id AND tech.asset_id=b.asset_id JOIN stock_location l ON l.tenant_id=b.tenant_id AND l.id=b.location_id
 JOIN catalog_material m ON m.tenant_id=b.tenant_id AND m.id=b.material_id
 JOIN catalog_measurement_unit u ON u.tenant_id=m.tenant_id AND u.id=m.unit_id
 WHERE l.tenant_id=${t}::uuid AND ${allowed} GROUP BY l.tenant_id,l.id,b.material_id,m.name,u.symbol

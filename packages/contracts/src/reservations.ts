@@ -120,7 +120,50 @@ export const caseCommand = z.discriminatedUnion("kind", [
   z.strictObject({ ...caseStep, kind: z.literal("POST_CASE") }),
   z.strictObject({ ...caseStep, kind: z.literal("CLOSE_CASE") }),
 ]);
+const technical = {
+  ...moveKey,
+  assetId: id,
+  locationId: id,
+  confirmed: z.literal(true),
+};
+const changePlace = { ...technical, targetId: id };
+const inspectionDate = z.iso.date().refine((x) => !x.startsWith("0000"));
+export const maintenanceCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...technical,
+    kind: z.literal("SCHEDULE_INSPECTION"),
+    inspectorId: id,
+    qualification: reason,
+    due: inspectionDate,
+  }),
+  z.strictObject({ ...technical, kind: z.literal("REPORT_FAULT") }),
+  z.strictObject({
+    ...technical,
+    kind: z.literal("INSPECT_ASSET"),
+    passed: z.boolean(),
+    nextDue: inspectionDate.nullable(),
+  }),
+  z.strictObject({ ...changePlace, kind: z.literal("QUARANTINE_ASSET") }),
+  z.strictObject({ ...changePlace, kind: z.literal("SEND_SERVICE") }),
+  z.strictObject({ ...changePlace, kind: z.literal("RETURN_SERVICE") }),
+  z.strictObject({ ...changePlace, kind: z.literal("RESTORE_ASSET") }),
+]);
+const serviceHistory = z.array(
+  z.strictObject({
+    kind: z.string(),
+    document,
+    reason,
+    actor: z.string(),
+    location: z.string(),
+    passed: z.boolean().nullable(),
+    due: z.string().nullable(),
+    at: z.string(),
+    qualification: reason.nullable(),
+    inspector: z.string().nullable(),
+  }),
+);
 export const transfersCommand = z.discriminatedUnion("kind", [
+  ...maintenanceCommand.options,
   ...caseCommand.options,
   z.strictObject({
     ...moveKey,
@@ -198,6 +241,13 @@ export const transfersReceipt = z.strictObject({
     "SHIP",
     "ACCEPT",
     "ISOLATE",
+    "SCHEDULE_INSPECTION",
+    "REPORT_FAULT",
+    "INSPECT_ASSET",
+    "QUARANTINE_ASSET",
+    "SEND_SERVICE",
+    "RETURN_SERVICE",
+    "RESTORE_ASSET",
     "EXTEND_LOAN",
     "REGISTER_ASSET",
     "EXTERNAL",
@@ -213,6 +263,18 @@ export const transfersReceipt = z.strictObject({
 });
 export const transfersQuery = z.strictObject({ tenantId: id });
 export const transfersPage = z.strictObject({
+  retiredEquipment: z.array(
+    z.strictObject({
+      assetId: id,
+      name: z.string(),
+      number: document,
+      document,
+      reason,
+      location: z.string(),
+      at: z.string(),
+      serviceHistory,
+    }),
+  ),
   equipment: z.array(
     z.strictObject({
       locationId: id,
@@ -220,6 +282,25 @@ export const transfersPage = z.strictObject({
       assetId: id.nullable(),
       number: document.nullable(),
       kit: reason.nullable(),
+      inspectors: z.array(z.strictObject({ id, name: z.string() })),
+      canInspect: z.boolean(),
+      technicalVersion: z.int().nonnegative(),
+      condition: z
+        .enum([
+          "UNASSESSED",
+          "FAULT",
+          "QUARANTINE",
+          "SERVICE",
+          "AWAITING",
+          "FIT",
+          "FAILED",
+        ])
+        .nullable(),
+      inspectionDue: z.string().nullable(),
+      inspectionOverdue: z.boolean(),
+      blocked: z.boolean(),
+      inspector: z.string().nullable(),
+      serviceHistory,
       name: z.string(),
       unit: z.string(),
       location: z.string(),

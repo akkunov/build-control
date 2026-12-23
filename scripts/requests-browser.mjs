@@ -407,6 +407,24 @@ export async function testRequests(page, origin, reserveDemo) {
         })
         .click();
       await equip.getByText(/QA-IN-101/).waitFor();
+      await equip
+        .getByText(ru ? /Эксплуатация запрещена/ : /Колдонууга тыюу салынат/)
+        .waitFor();
+      await equip
+        .getByText(ru ? /Проверка просрочена/ : /Текшерүү мөөнөтү өттү/)
+        .waitFor();
+      const maintenance = equip.getByText(
+        ru ? "История обслуживания" : "Тейлөө таржымалы",
+        { exact: true },
+      );
+      await maintenance.click();
+      await equip.getByText(/QA-FAULT-101/).waitFor();
+      await equip.getByText(/QA-CHECK-101/).waitFor();
+      await maintenance.click();
+      const chooseAction = equip.getByRole("combobox").first();
+      await chooseAction.selectOption("schedule");
+      await equip.locator("select[name=person]").waitFor();
+      await chooseAction.selectOption("");
       await equip.getByText(/QA-OUT-101/).waitFor();
       await page.addScriptTag({ path: axe });
       for (const width of [390, 768, 1440]) {

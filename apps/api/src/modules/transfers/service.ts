@@ -1,3 +1,4 @@
+import { writeMaintenance } from "./maintenance.js";
 import { extendLoan, readEquipment, registerAsset } from "./equipment.js";
 import { readCases, writeCase } from "./cases.js";
 import { readMoves, writeMove } from "./custody.js";
@@ -82,6 +83,16 @@ export async function writeTransfers(
   const parsed = transfersCommand.safeParse(input);
   if (!parsed.success) invalid();
   const d = parsed.data;
+  if (
+    d.kind === "REPORT_FAULT" ||
+    d.kind === "SCHEDULE_INSPECTION" ||
+    d.kind === "INSPECT_ASSET" ||
+    d.kind === "QUARANTINE_ASSET" ||
+    d.kind === "SEND_SERVICE" ||
+    d.kind === "RETURN_SERVICE" ||
+    d.kind === "RESTORE_ASSET"
+  )
+    return writeMaintenance(db, actor, d, correlationId);
   if (d.kind === "EXTEND_LOAN") return extendLoan(db, actor, d, correlationId);
   if ("caseId" in d || d.kind === "REPORT_CASE")
     return writeCase(db, actor, d, correlationId);
@@ -276,8 +287,15 @@ ${source} JOIN catalog_material m ON m.tenant_id=s.tenant_id AND m.id=s.material
           ],
         });
         fact =
-          (await recordInventory(tx, actor, doc, correlationId)).result.lines[0]
-            ?.factId ?? null;
+          (
+            await recordInventory(
+              tx,
+              actor,
+              doc,
+              correlationId,
+              outcome === "LOSS" ? "CASE" : "NORMAL",
+            )
+          ).result.lines[0]?.factId ?? null;
         if (!fact) invalid();
       }
       const inserted =
