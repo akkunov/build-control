@@ -57,7 +57,16 @@ export function Projects({
   >;
 }) {
   const [data, setData] = useState<Data | null>(null);
-  const [target, setTarget] = useState({ tenant: "", id: "", saved: false });
+  const [target, setTarget] = useState(() => {
+    const params = new URLSearchParams(
+      typeof window === "undefined" ? "" : window.location.search,
+    );
+    return {
+      tenant: params.get("tenant") ?? "",
+      id: params.get("project") ?? "",
+      saved: false,
+    };
+  });
   const [showHistory, toggleHistory] = useState<boolean | "plans" | "closure">(
     false,
   );

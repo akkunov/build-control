@@ -37,6 +37,7 @@ export default async function LoginPage() {
     retry: await auth("retry"),
     signedIn: await auth("signedIn"),
     scopePending: await auth("scopePending"),
+    homeTitle: language === "ky" ? "Башкы бет" : "Главная",
     inboxTitle: language === "ky" ? "Билдирмелер" : "Уведомления",
     reportsTitle: language === "ky" ? "Отчёттор" : "Отчёты",
     storageTitle: language === "ky" ? "Кампалар" : "Склады",

@@ -1,3 +1,4 @@
+import { DateField, displayDate } from "../date-field";
 import { planCommand } from "@build-control/contracts/access";
 import { useEffect, useState, useRef } from "react";
 import { access } from "../login/auth-request";
@@ -527,7 +528,8 @@ export function Plans({
             <p>{location(row.zoneId)}</p>
             <p>
               {l.version} {row.version} · {row.quantity}{" "}
-              {unit(work(row.workTypeId)?.unitId ?? "")} · {row.deadline}
+              {unit(work(row.workTypeId)?.unitId ?? "")} ·{" "}
+              {displayDate(row.deadline)}
             </p>
             <p>{row.note}</p>
             {!mode && (
@@ -716,8 +718,8 @@ export function Plans({
                   {selected && (
                     <p>
                       {label(selected.workTypeId)} · {location(selected.zoneId)}{" "}
-                      · {l.old} {selected.quantity} · {selected.deadline} ·{" "}
-                      {selected.note}
+                      · {l.old} {selected.quantity} ·{" "}
+                      {displayDate(selected.deadline)} · {selected.note}
                     </p>
                   )}
                   <label>
@@ -733,9 +735,9 @@ export function Plans({
                   </label>
                   <label>
                     {l.date}
-                    <input
+                    <DateField
                       name="date"
-                      type="date"
+
                       required
                       defaultValue={selected?.deadline}
                     />
@@ -759,7 +761,8 @@ export function Plans({
             </fieldset>
             {preview && "quantity" in preview && (
               <p>
-                {l.new} {preview.quantity} · {preview.deadline} · {preview.note}
+                {l.new} {preview.quantity} · {displayDate(preview.deadline)} ·{" "}
+                {preview.note}
               </p>
             )}
             <div className={s.row}>

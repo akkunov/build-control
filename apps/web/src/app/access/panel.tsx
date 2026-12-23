@@ -1,4 +1,6 @@
 "use client";
+import { displayDate } from "../date-field";
+
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Button, Input } from "@build-control/ui";
 import {
@@ -514,7 +516,7 @@ export function DirectoryPanel({
                                     {p.absolute} {p.unit} · {p.percent}%
                                   </>
                                 )}{" "}
-                                · {p.from} — {p.until}
+                                · {displayDate(p.from)} — {displayDate(p.until)}
                               </p>
                             ))}
                           </details>

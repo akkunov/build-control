@@ -1,0 +1,107 @@
+.overview {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  color: var(--bc-text-primary);
+}
+.overview dl,
+.columns,
+.overview nav {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 16px 0;
+}
+.overview dl div,
+.columns section {
+  border: 1px solid var(--bc-border-default);
+  border-radius: 12px;
+  background: var(--bc-surface-card);
+  padding: 16px;
+  min-width: 0;
+}
+.overview[data-overview] dl div {
+  margin: 0;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: nowrap;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.overview dt,
+.overview small {
+  font-size: 13px;
+  color: var(--bc-text-secondary);
+}
+.overview dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.overview dl div:first-child dd {
+  color: var(--bc-action-link);
+}
+.columns {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+}
+.columns h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+.overview a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  min-height: 44px;
+  color: var(--bc-action-link);
+  text-decoration: none;
+  border-top: 1px solid var(--bc-border-default);
+}
+.columns strong {
+  color: var(--bc-text-primary);
+}
+.columns a:first-of-type,
+.overview a:hover {
+  border-radius: 8px;
+  background: var(--bc-surface-selected);
+}
+.overview nav a,
+.columns .action {
+  justify-content: center;
+  text-align: center;
+  border: 1px solid var(--bc-text-secondary);
+  border-radius: 8px;
+}
+.columns p {
+  margin-block: 8px 14px;
+}
+.columns [data-critical="true"] {
+  background: var(--bc-feedback-error-bg);
+  color: var(--bc-feedback-error-text);
+  border-radius: 8px;
+  padding: 12px;
+}
+.overview input {
+  max-width: 100%;
+  margin-bottom: 8px;
+}
+@container (max-width:700px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .overview nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .overview dl {
+    gap: 6px;
+  }
+  .overview dl div {
+    padding: 8px;
+  }
+  .overview dt {
+    font-size: 12px;
+  }
+}

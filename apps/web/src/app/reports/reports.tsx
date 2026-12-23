@@ -1,4 +1,6 @@
 "use client";
+import { DateField, displayDate } from "../date-field";
+
 import { useEffect, useRef, useState } from "react";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import type { DirectorConfig } from "../../widgets/shell/director";
@@ -144,7 +146,10 @@ export function Reports({
           ...(session.workScopes ?? []).map((x) => x.tenantId),
         ]),
       ];
-      const tenantId = query.tenantId || ids[0];
+      const tenantId =
+        query.tenantId ||
+        new URLSearchParams(window.location.search).get("tenant") ||
+        ids[0];
       if (!tenantId || !ids.includes(tenantId))
         throw new AuthInterruption("denied");
       setTenant(tenantId);
@@ -220,7 +225,13 @@ export function Reports({
                 label: nav.projects,
               },
             ]
-          : []),
+          : [
+              {
+                key: "home" as const,
+                href: "/home",
+                label: language === "ru" ? "Главная" : "Башкы бет",
+              },
+            ]),
         { key: "reports", href: "/reports", label: l.title },
         { key: "profile", href: "/login", label: nav.account },
       ]}
@@ -291,12 +302,12 @@ export function Reports({
                 {["R03", "R04", "R05"].includes(code) && (
                   <label>
                     {l.from}
-                    <input name="from" type="date" />
+                    <DateField name="from" />
                   </label>
                 )}
                 <label>
                   {l.through}
-                  <input name="through" type="date" />
+                  <DateField name="through" />
                 </label>
                 {code === "R03" && (
                   <label>
@@ -370,7 +381,8 @@ export function Reports({
                   {r.description && <p>{label(r.description)}</p>}
                   {r.date && (
                     <p>
-                      {data.report === "R06" ? l.due : l.date} · {r.date}
+                      {data.report === "R06" ? l.due : l.date} ·{" "}
+                      {displayDate(r.date)}
                     </p>
                   )}
                 </div>

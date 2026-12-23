@@ -75,9 +75,9 @@ export function DirectorNavigation({
   const { language, nav } = config,
     l = copy[language];
   const rows = [
-    ["home", l.home, icon_layout_dashboard, null],
+    ["home", l.home, icon_layout_dashboard, "/home"],
     ["projects", nav.projects, icon_building_2, "/projects"],
-    ["work", l.work, icon_clipboard_list, null],
+    ["work", l.work, icon_clipboard_list, "/brigades"],
     ["teams", l.teams, icon_users, "/brigades"],
     ["exceptions", l.approval, null, "/requests"],
     ["warehouses", l.warehouse, icon_warehouse, warehouseEntry(language).href],

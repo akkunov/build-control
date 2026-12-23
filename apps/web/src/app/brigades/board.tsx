@@ -1,4 +1,6 @@
 "use client";
+import { DateField, displayDate } from "../date-field";
+
 import { useState, useEffect, useRef } from "react";
 import { access, readSession } from "../login/auth-request";
 import { attachmentClient } from "@build-control/api-client/attachments";
@@ -384,7 +386,20 @@ export function Brigades({
     const ac = new AbortController();
     void scopes(ac.signal, l)
       .then((r) => {
-        if (!ac.signal.aborted) setOptions(r);
+        if (!ac.signal.aborted) {
+          const tenant = new URLSearchParams(window.location.search).get(
+            "tenant",
+          );
+          if (tenant && !epoch) {
+            const initial = r.findIndex((o) => o.scope.tenantId === tenant);
+            if (initial < 0) {
+              fail(true);
+              return;
+            }
+            choose(initial);
+          }
+          setOptions(r);
+        }
       })
       .catch(() => {
         if (!ac.signal.aborted) fail(true);
@@ -450,7 +465,15 @@ export function Brigades({
               { key: "settings", label: nav.settings, href: "/access" },
               account,
             ]
-          : [teams, account]
+          : [
+              {
+                key: "home" as const,
+                href: "/home",
+                label: language === "ru" ? "Главная" : "Башкы бет",
+              },
+              teams,
+              account,
+            ]
       }
     >
       <article className={[s.page, b.page].join(" ")}>
@@ -1165,7 +1188,7 @@ function Board({
                       {data.lines.map((r) => (
                         <option key={r.id} value={r.id}>
                           {r.zone} · {work(r)} · {r.remaining} {r.unit} ·{" "}
-                          {r.deadline}
+                          {displayDate(r.deadline)}
                         </option>
                       ))}
                     </select>
@@ -1180,7 +1203,7 @@ function Board({
                   </label>
                   <label>
                     {l.deadline}
-                    <input type="date" name="date" required />
+                    <DateField name="date" required />
                   </label>
                   <label>
                     {l.description}
@@ -1357,7 +1380,7 @@ function Board({
                   {t.brigade} · {l[t.state]}
                 </strong>
                 <p>
-                  {l.deadline} · {t.deadline}
+                  {l.deadline} · {displayDate(t.deadline)}
                 </p>
                 <p>{t.description}</p>
                 {t.materialNeed && (
@@ -1614,19 +1637,11 @@ function Board({
                                     />
                                     <label>
                                       {rl.from}
-                                      <input
-                                        type="date"
-                                        required
-                                        name="started"
-                                      />
+                                      <DateField required name="started" />
                                     </label>
                                     <label>
                                       {rl.to}
-                                      <input
-                                        type="date"
-                                        required
-                                        name="finished"
-                                      />
+                                      <DateField required name="finished" />
                                     </label>
                                     <label>
                                       {rl.comment}
@@ -1673,7 +1688,8 @@ function Board({
                                 · {e.submission.quantity} {t.unit}
                               </strong>
                               <p>
-                                {e.submission.started} — {e.submission.finished}
+                                {displayDate(e.submission.started)} —{" "}
+                                {displayDate(e.submission.finished)}
                               </p>
                               <p>{e.submission.comment}</p>
                               {canReview && !e.submission.reviewed && (
@@ -2014,7 +2030,8 @@ function CrewProfile({
                     {detail === t.id && (
                       <div className={b.expanded}>
                         <p>
-                          {t.description} · {l.deadline} {t.deadline}
+                          {t.description} · {l.deadline}{" "}
+                          {displayDate(t.deadline)}
                         </p>
                         {t.obstacle && (
                           <p>
@@ -2181,7 +2198,7 @@ function ReviewForm({
         <>
           <label>
             {dl.due}
-            <input required name="due" type="date" />
+            <DateField required name="due" />
           </label>
           <label>
             {dl.photo}

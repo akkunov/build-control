@@ -102,6 +102,12 @@ export function ApplicationShell({
   const summary = useRef<HTMLElement>(null);
   const primary = entries.slice(0, 3);
   const secondary = entries.slice(3);
+  if (director && !entries.some((e) => e.key === "home"))
+    secondary.push({
+      key: "home",
+      href: "/home",
+      label: director.language === "ru" ? "Главная" : "Башкы бет",
+    });
   if (director && !entries.some((e) => e.key === "notifications"))
     secondary.push({
       key: "notifications",

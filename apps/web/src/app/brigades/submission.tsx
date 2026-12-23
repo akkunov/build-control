@@ -1,3 +1,4 @@
+import { DateField } from "../date-field";
 import { ExpenseInput, type ExpenseDraft } from "./consumption";
 import { useState, useRef, useEffect } from "react";
 import { access, readSession, AuthInterruption } from "../login/auth-request";
@@ -350,10 +351,9 @@ export function Submission({
             {(["started", "finished"] as const).map((k) => (
               <label key={k}>
                 {k === "started" ? l.from : l.to}
-                <input
-                  type="date"
+                <DateField
                   value={draft[k]}
-                  onChange={(e) => edit({ [k]: e.target.value })}
+                  onValue={(iso) => edit({ [k]: iso })}
                 />
               </label>
             ))}

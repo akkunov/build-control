@@ -290,7 +290,15 @@ export function Storage({
               { key: "warehouses", href: "/storage", label: catalog.warehouse },
               { key: "profile", href: "/login", label: nav.account },
             ]
-          : [{ key: "profile", href: "/login", label: nav.account }]
+          : [
+              {
+                key: "home" as const,
+                href: "/home",
+                label: language === "ru" ? "Главная" : "Башкы бет",
+              },
+              { key: "warehouses", href: "/storage", label: catalog.warehouse },
+              { key: "profile", href: "/login", label: nav.account },
+            ]
       }
     >
       <article className={s.page}>

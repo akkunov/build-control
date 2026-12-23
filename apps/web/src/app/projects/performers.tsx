@@ -1,3 +1,4 @@
+import { displayDate } from "../date-field";
 import { useEffect, useState } from "react";
 import { access } from "../login/auth-request";
 import s from "./projects.module.css";
@@ -116,7 +117,7 @@ export function usePerformers(
               )}
             </div>
             <div>
-              {t.segment} · {t.quantity} {t.unit} · {t.deadline}
+              {t.segment} · {t.quantity} {t.unit} · {displayDate(t.deadline)}
             </div>
             <span className={s.badge}>{l[t.state]}</span>
             {t.obstacle && (

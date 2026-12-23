@@ -106,6 +106,7 @@ export async function testAccessBrowser(browser, origin, password) {
       await page
         .getByText(ru.auth.signedIn, { exact: true })
         .waitFor({ timeout: 12000 });
+      await testHome(page, origin, role);
       await page.goto(origin + "/access");
       if (role !== "DIR")
         await page.getByText(ru.access.forbidden, { exact: true }).waitFor();
@@ -141,10 +142,16 @@ export async function testAccessBrowser(browser, origin, password) {
     await director
       .getByRole("button", { name: ru.access.scopePolicy, exact: true })
       .click();
+    const localizedTime = (iso) =>
+      iso.slice(0, 10).split("-").reverse().join(".") + " " + iso.slice(11);
     const start = new Date(Date.now() - 60000).toISOString().slice(0, 19),
       end = new Date(Date.now() + 3600000).toISOString().slice(0, 19);
-    await director.getByLabel(ru.access.from, { exact: true }).fill(start);
-    await director.getByLabel(ru.access.until, { exact: true }).fill(end);
+    await director
+      .getByLabel(ru.access.from, { exact: true })
+      .fill(localizedTime(start));
+    await director
+      .getByLabel(ru.access.until, { exact: true })
+      .fill(localizedTime(end));
     await director.getByLabel(ru.access.reason).fill("QA grant");
     await director
       .getByRole("button", { name: ru.access.grant, exact: true })
@@ -862,7 +869,7 @@ export async function testAccessBrowser(browser, origin, password) {
       .first()
       .check();
     await main.locator('input[name="qty"]').fill("100,01");
-    await main.locator('input[name="date"]').fill("2027-05-01");
+    await main.locator('input[data-date="date"]').fill("01.05.2027");
     await click("Проверить");
     await click("Утвердить план");
     await click("Изменить");
@@ -1247,7 +1254,7 @@ export async function testAccessBrowser(browser, origin, password) {
     await click("Выбрать все найденные (2)");
     assert.equal(await approval.locator("input:checked").count(), 2);
     await approval.locator("input[name=qty]").fill("12");
-    await approval.locator("input[name=date]").fill("2027-08-01");
+    await approval.locator("input[data-date=date]").fill("01.08.2027");
     await click("Проверить");
     await approval.getByText(/2 × 12 = 24/).waitFor();
     await capture("plan-batch-review", "ru", "light", 1440);
@@ -1276,7 +1283,7 @@ export async function testAccessBrowser(browser, origin, password) {
     );
     await multi.locator("input[inputmode=decimal]").first().fill("7,5");
     await multi.locator("input[name=segment]").fill("QA multiple");
-    await multi.locator("input[name=date]").fill("2027-07-01");
+    await multi.locator("input[data-date=date]").fill("01.07.2027");
     await multi.locator("input[name=description]").fill("QA walls");
     await click("Проверить назначения");
     await director.setViewportSize({ width: 390, height: 900 });
@@ -1524,7 +1531,7 @@ export async function testAccessBrowser(browser, origin, password) {
     );
     await pendingRow.locator("select").selectOption("reject");
     await pendingRow.locator("[name=reason]").fill("Repair surface");
-    await pendingRow.locator("[name=due]").fill("2099-12-31");
+    await pendingRow.locator("[data-date=due]").fill("31.12.2099");
     const evidenceResponse = engBoard.waitForResponse(
       (r) => r.url().includes("/defect/") && r.request().method() === "POST",
     );
@@ -1592,4 +1599,98 @@ export async function testAccessBrowser(browser, origin, password) {
   } finally {
     for (const context of sessions) await context.close();
   }
+}
+
+async function testHome(page, origin, role) {
+  const url = new URL(origin);
+  const size = page.viewportSize();
+  const dir = process.env.HOME_SHOTS;
+  for (const language of ["ky", "ru"])
+    for (const theme of ["dark", "light"]) {
+      await page.context().addCookies([
+        { name: "bc-language", value: language, url: url.origin },
+        { name: "bc-theme", value: theme, url: url.origin },
+      ]);
+      assert.equal((await page.goto(origin + "/home")).status(), 200);
+      const panel = page.locator('[data-overview="' + role + '"]');
+      await panel.waitFor({ timeout: 15000 });
+      assert.equal(await panel.locator("dd").count(), 3);
+      assert.doesNotMatch(
+        await panel.locator(":scope > small").innerText(),
+        /[a-z]/i,
+      );
+      assert.equal(
+        await page.locator("html").getAttribute("lang"),
+        language + "-KG",
+      );
+      assert.equal(
+        await page.locator("html").getAttribute("data-theme"),
+        theme,
+      );
+      if (role === "DIR")
+        await panel
+          .locator("dd")
+          .first()
+          .filter({ hasText: /^\d+$/ })
+          .waitFor();
+      const paths = await panel
+        .locator("a")
+        .evaluateAll((links) => links.map((link) => link.pathname));
+      for (const path of [
+        "/reports",
+        "/inbox",
+        role === "DIR" ? "/projects" : role === "WH" ? "/storage" : "/brigades",
+      ])
+        assert.ok(paths.includes(path));
+      if (role !== "DIR")
+        assert.ok(
+          !paths.some((p) =>
+            ["/projects", "/requests", "/access", "/catalog"].includes(p),
+          ),
+        );
+      await page.addScriptTag({ path: axePath });
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({
+          width,
+          height: width === 390 ? 900 : 960,
+        });
+        await page.evaluate(() =>
+          document.fonts.ready.then(() => window.scrollTo(0, 0)),
+        );
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        assert.deepEqual(
+          await page.evaluate(async () =>
+            (
+              await window.axe.run(document, {
+                runOnly: {
+                  type: "tag",
+                  values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+                },
+              })
+            ).violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+          ),
+          [],
+        );
+        const key = ["AT-48", role, language, theme, width].join("-");
+        if (dir) await page.screenshot({ path: join(dir, key + ".png") });
+        console.log(key, "PASS");
+      }
+    }
+  const inbox = page.locator('[data-overview] a[href^="/inbox?"]').first();
+  const loaded = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/projects/delivery") && r.request().method() === "POST",
+  );
+  await inbox.click();
+  await page.waitForURL(/\/inbox\?tenant=/);
+  assert.equal((await loaded).status(), 200);
+  await page
+    .getByRole("main")
+    .getByRole("heading", { name: "Уведомления", exact: true })
+    .waitFor();
+  if (size) await page.setViewportSize(size);
 }

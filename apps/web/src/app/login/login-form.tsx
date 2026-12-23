@@ -41,6 +41,7 @@ export type LoginLabels = Record<
   | "signedIn"
   | "scopePending"
   | "projectTitle"
+  | "homeTitle"
   | "inboxTitle"
   | "reportsTitle"
   | "storageTitle"
@@ -240,6 +241,7 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
         ) : null}
         {session.storageTenants?.length || session.workScopes?.length ? (
           <>
+            <a href="/home">{labels.homeTitle}</a>
             <a href="/inbox">{labels.inboxTitle}</a>
             <a href="/reports">{labels.reportsTitle}</a>
           </>

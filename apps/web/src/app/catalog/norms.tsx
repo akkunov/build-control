@@ -1,4 +1,6 @@
 "use client";
+import { displayDate } from "../date-field";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { access } from "../login/auth-request";
 import { Button } from "@build-control/ui";
@@ -423,7 +425,7 @@ export function Norms({
                 <article key={n.id}>
                   {n.label}
                   <small>
-                    {n.date} · {describe(n)}
+                    {displayDate(n.date)} · {describe(n)}
                   </small>
                 </article>
               ))}
