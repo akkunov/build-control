@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 23.12.2026 · Владелец принял DEV-12.3 на f79cb2f, запись 6ffa3a8. [DEV-12.4](reviews/DEV-12.4.md) · RC-1 в codex/dev-12-4-pilot подготовлен для локальной приёмки. Допуск к пилоту BLOCKED. [48 AT](acceptance/TRACEABILITY.md), [регламент](acceptance/DEV-12.4-RUNBOOK.md), контрольные суммы и Git SHA в .foundation-cache/dev124. GitHub Actions NOT_RUN. Нужны рабочий вход, решения об инфраструктуре, резервировании и политиках, приёмка владельца и отдельное разрешение на развёртывание. Следующего пакета в реестре нет.
+
 > 23.12.2026 · Владелец принял DEV-12.2 на b215080, запись 5564507. [DEV-12.3](reviews/DEV-12.3.md) — IN_REVIEW на codex/dev-12-3-assurance. OPS-01/19/22, AT-02/14/22/36/44/45/47. pnpm run test:assurance восстановил 86 таблиц и 805 строк, сверил 1 806 прав. HTTPS p95 чтения 104 мс, создания 298 мс. Локальные доказательства и SHA в .foundation-cache/dev123. GitHub Actions NOT_RUN. До пилота нужны решения по хостингу, RPO/RTO и политикам. DEV-12.4 после приёмки и отдельной команды.
 
 > 23.12.2026 · Владелец принял DEV-12.1 на 5124ea0, запись cfd8f03. [DEV-12.2](reviews/DEV-12.2.md) — IN_REVIEW на codex/dev-12-2-lifecycle. LC-01–15, AT-43/46, 8 срезов, 770 + 220 + 10 = 1000, 100 м², инструмент возвращён, объект закрыт. Команда pnpm run test:lifecycle. Локальные доказательства и SHA в .foundation-cache/dev122. Проверки только локально. DEV-12.3 после приёмки и отдельной команды.
