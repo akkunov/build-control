@@ -219,6 +219,14 @@ export async function writeStorage(
         successor = l.successor_id;
         document = l.document;
         reason = l.reason;
+        if (
+          (
+            await tx.$queryRaw<
+              unknown[]
+            >`SELECT 1 FROM storage_blocker WHERE tenant_id=${t}::uuid AND location_id=${id}::uuid AND kind='TRANSFER'`
+          ).length
+        )
+          blocked();
         if (c.kind === "PROPOSE") {
           if (successor || holder === c.holderId) invalid();
           await member(c.holderId, l.brigade_id ? "BRG" : "WH");

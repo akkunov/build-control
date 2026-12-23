@@ -17,7 +17,11 @@ import {
 } from "../src/modules/access/service.js";
 import { writeCatalog } from "../src/modules/catalog/service.js";
 import { readStorage, writeStorage } from "../src/modules/storage/service.js";
-import { postInventory } from "../src/modules/inventory/ledger.js";
+import {
+  recordInventory,
+  inventoryDocument,
+  postInventory,
+} from "../src/modules/inventory/ledger.js";
 import { writeNorms } from "../src/modules/norms/service.js";
 import {
   writeRequests,
@@ -42,6 +46,7 @@ export async function exerciseReservations(
   assignmentId: string,
   recipientId: string,
   work: string,
+  otherLeader: Member,
 ) {
   const key = () => ({ tenantId, commandKey: randomUUID() });
   const storage = (data: object) =>
@@ -491,6 +496,18 @@ export async function exerciseReservations(
   assert.deepEqual(await current(), before);
   const result = await allocateAs(allocate);
   assert.equal(result.state, "ALLOCATED");
+  const finish = {
+    ...position,
+    ...key(),
+    expectedVersion: result.version,
+    sourceId: result.id,
+    kind: "FINISH",
+    quantity: "10",
+    nextAssignmentId: null,
+    reason: "Completion",
+  };
+  await assert.rejects(allocateAs(finish), { status: 403 });
+  await assert.rejects(allocateAs(finish, eng), { status: 409 });
   assert.deepEqual(await allocateAs(allocate), result);
   const verify = async (
     available: string,
@@ -515,11 +532,41 @@ export async function exerciseReservations(
     assert.deepEqual(page.movements, snapshot.movements);
   };
   await verify("165", "120", "120", "0");
+  // Seed the technical completion projection in this isolated test database.
+  // Restore it for the independent work review tests that reuse the assignment.
+  const tail = await allocateAs({
+    ...allocate,
+    ...key(),
+    quantity: "10",
+    expectedVersion: result.version,
+  });
+  const [initialWork] = await owner.$queryRaw<
+    { accepted: string }[]
+  >`SELECT accepted::text FROM project_assignment WHERE tenant_id=${tenantId}::uuid AND id=${assignmentId}::uuid`;
+  assert.ok(initialWork);
+  await owner.$executeRaw`UPDATE project_assignment SET accepted=quantity WHERE tenant_id=${tenantId}::uuid AND id=${assignmentId}::uuid`;
+  try {
+    const close = {
+      ...finish,
+      ...key(),
+      expectedVersion: tail.version,
+      sourceId: tail.id,
+    };
+    const released = await allocateAs(close, eng);
+    assert.equal(released.state, "RELEASED");
+    assert.deepEqual(await allocateAs(close, eng), released);
+    await verify("165", "120", "120", "0");
+    console.log(
+      "OPS-16 completed assignment: release to crew, unchanged physical and movement history PASS",
+    );
+  } finally {
+    await owner.$executeRaw`UPDATE project_assignment SET accepted=${initialWork.accepted}::numeric WHERE tenant_id=${tenantId}::uuid AND id=${assignmentId}::uuid`;
+  }
   const spend = {
     ...position,
     ...key(),
     sourceId: result.id,
-    expectedVersion: result.version,
+    expectedVersion: (await current()).version,
     kind: "EXPENSE",
     quantity: "50",
   };
@@ -544,6 +591,7 @@ export async function exerciseReservations(
   ]);
   assert.equal(outcomes.filter((x) => x.status === "fulfilled").length, 1);
   await verify("185", "100", "50", "50");
+  const crossLine = await submit("1");
   await writeNorms(db, dir, {
     ...key(),
     projectId,
@@ -642,6 +690,305 @@ export async function exerciseReservations(
   console.log(
     "OPS-12 AT-14/15/16/17 LC-F01 PASS: 300/280/20, 285+5+10, replay, race, excess, rollback",
   );
+
+  const returnedMaterial = (
+    await catalog({
+      kind: "CREATE",
+      name: "QA return",
+      categoryId,
+      unitId,
+      usageType: "CONSUMABLE",
+      trackingMode: "QUANTITY",
+    })
+  ).id;
+  const stockDoc = inventoryDocument.parse({
+    ...opening,
+    ...key(),
+    sourceId: randomUUID(),
+    lines: [
+      {
+        ...opening.lines[0],
+        lineId: randomUUID(),
+        materialId: returnedMaterial,
+        to: destination.id,
+        quantity: "35",
+      },
+    ],
+  });
+  await db.$transaction((tx) =>
+    recordInventory(tx, wh, stockDoc, randomUUID()),
+  );
+  const prepare = {
+    ...key(),
+    kind: "PREPARE",
+    fromId: destination.id,
+    targetId: extra,
+    transitId,
+    materialId: returnedMaterial,
+    assetId: null,
+    lineId: null,
+    quantity: "30",
+    expectedVersion: 1,
+    document: "RETURN-302",
+    reason: "Work completed",
+  };
+  await assert.rejects(transfer(prepare, dir), { status: 403 });
+  await assert.rejects(transfer({ ...prepare, tenantId: foreign }), {
+    status: 403,
+  });
+  await assert.rejects(transfer({ ...prepare, quantity: "36" }), {
+    status: 422,
+  });
+  await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_custody_fail CHECK(false) NOT VALID`;
+  try {
+    await assert.rejects(transfer(prepare));
+  } finally {
+    await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_custody_fail`;
+  }
+  const prepared = await transfer(prepare);
+  await assert.rejects(
+    writeStorage(db, dir, {
+      ...key(),
+      kind: "CLOSE",
+      id: transitId,
+      expectedVersion: 1,
+    }),
+    { status: 409, code: "NODE_IN_USE" },
+  );
+  assert.deepEqual(await transfer(prepare), prepared);
+  const action = (kind: string, expectedVersion: number) => ({
+    ...key(),
+    moveId: prepared.id,
+    kind,
+    expectedVersion,
+    confirmed: true,
+    reason: "QA",
+    document: randomUUID(),
+  });
+  const journal = async () => {
+    const x = (await readTransfers(db, dir, { tenantId })).movements.find(
+      (m) => m.id === prepared.id,
+    );
+    assert.ok(x);
+    return x;
+  };
+  const amounts = async () => {
+    const list = (await readStorage(db, dir, { tenantId })).balances.filter(
+      (b) => b.materialId === returnedMaterial,
+    );
+    return [destination.id, transitId, extra, bad].map((id) => {
+      const b = list.find((x) => x.locationId === id);
+      return [b?.physical ?? "0", b?.held ?? "0"];
+    });
+  };
+  assert.deepEqual((await amounts())[0], ["35", "30"]);
+  assert.equal((await journal()).approval, "NONE");
+  await assert.rejects(transfer(action("SHIP", 1), wh), { status: 403 });
+  const ship = action("SHIP", 1);
+  const shipped = await transfer(ship);
+  assert.deepEqual(await transfer(ship), shipped);
+  await assert.rejects(transfer(action("VOID", 2)), { status: 409 });
+  const accept = { ...action("ACCEPT", 2), quantity: "25" };
+  await assert.rejects(transfer(accept), { status: 403 });
+  const acceptRace = await Promise.allSettled([
+    transfer(accept, wh),
+    transfer({ ...accept, ...key() }, wh),
+  ]);
+  assert.equal(acceptRace.filter((x) => x.status === "fulfilled").length, 1);
+  assert.equal((await journal()).remaining, "5");
+  await assert.rejects(
+    transfer(
+      { ...action("ISOLATE", 3), quantity: "5", quarantineId: extra },
+      wh,
+    ),
+    { status: 422 },
+  );
+  const isolate = { ...action("ISOLATE", 3), quantity: "5", quarantineId: bad };
+  await transfer(isolate, wh);
+  assert.deepEqual(await amounts(), [
+    ["5", "0"],
+    ["0", "0"],
+    ["25", "0"],
+    ["5", "0"],
+  ]);
+  assert.equal((await journal()).remaining, "0");
+  assert.equal((await journal()).damaged, "5");
+  assert.equal((await journal()).events.length, 3);
+  await assert.rejects(db.$executeRaw`DELETE FROM custody_step`, /42501/);
+  console.log(
+    "OPS-15 AT-25/26/30: return 30 = 25 accepted + 5 quarantined, race and journal PASS",
+  );
+  // Snapshot of a second crew's custody, with a separate authenticated leader.
+  const crew2 = randomUUID(),
+    place2 = randomUUID();
+  await owner.$executeRaw`INSERT INTO project_brigade(tenant_id,id,label,leader_id) VALUES(${tenantId}::uuid,${crew2}::uuid,'Direct QA',${otherLeader.membershipId}::uuid)`;
+  await changeAssignment(db, dir, {
+    ...grant,
+    ...key(),
+    kind: "crew",
+    role: "BRG",
+    resourceId: crew2,
+    membershipId: otherLeader.membershipId,
+  });
+  await owner.$executeRaw`INSERT INTO stock_location(tenant_id,id,warehouse_id,project_id,brigade_id,name,kind,holder_id) VALUES(${tenantId}::uuid,${place2}::uuid,${destination.warehouseId}::uuid,${projectId}::uuid,${crew2}::uuid,'Direct QA','BRIGADE',${otherLeader.membershipId}::uuid)`;
+  const siteTransit = (
+    await storage({
+      kind: "LOCATION",
+      type: "TRANSIT",
+      warehouseId: destination.warehouseId,
+      name: "Direct QA transit",
+      brigadeId: null,
+    })
+  ).id;
+  const direct = {
+    ...prepare,
+    ...key(),
+    targetId: place2,
+    transitId: siteTransit,
+    quantity: "4",
+    expectedVersion: 4,
+    document: "DIRECT-303",
+  };
+  const directId = (await transfer(direct)).id;
+  const step = (moveId: string, kind: string, version: number) => ({
+    ...action(kind, version),
+    moveId,
+  });
+  await assert.rejects(transfer(step(directId, "SHIP", 1)), { status: 403 });
+  await assert.rejects(transfer(step(directId, "AUTHORIZE", 1), dir), {
+    status: 403,
+  });
+  await transfer(step(directId, "AUTHORIZE", 1), eng);
+  await transfer(step(directId, "SHIP", 2));
+  await transfer(
+    { ...step(directId, "ACCEPT", 3), quantity: "4" },
+    otherLeader,
+  );
+  assert.deepEqual(
+    (await amounts()).map((x) => x[0]),
+    ["1", "0", "25", "5"],
+  );
+  const secondBalance = (
+    await readStorage(db, dir, { tenantId })
+  ).balances.find(
+    (x) => x.locationId === place2 && x.materialId === returnedMaterial,
+  );
+  assert.equal(secondBalance?.physical, "4");
+  const reverse = await transfer(
+    {
+      ...direct,
+      ...key(),
+      fromId: place2,
+      targetId: destination.id,
+      document: "DIRECT-304",
+      expectedVersion: 1,
+    },
+    otherLeader,
+  );
+  await transfer(step(reverse.id, "VOID", 1), otherLeader);
+  assert.equal(
+    (await readStorage(db, dir, { tenantId })).balances.find(
+      (x) => x.locationId === place2 && x.materialId === returnedMaterial,
+    )?.available,
+    "4",
+  );
+  console.log(
+    "AT-25 direct transfer via transit, ENG decision, different sender and receiver, cancellation before shipment PASS",
+  );
+
+  const origin = randomUUID();
+  await owner.$executeRaw`INSERT INTO project(tenant_id,id,name,status,version) VALUES(${tenantId}::uuid,${origin}::uuid,'Supply origin','ACTIVE',1)`;
+  const senderWarehouse = (
+    await storage({
+      kind: "WAREHOUSE",
+      name: "Supply origin",
+      projectId: origin,
+    })
+  ).id;
+  const sourcePlace = async (type: string) =>
+    (
+      await storage({
+        kind: "LOCATION",
+        type,
+        warehouseId: senderWarehouse,
+        name: type,
+        brigadeId: null,
+      })
+    ).id;
+  const zone = await sourcePlace("ZONE"),
+    road = await sourcePlace("TRANSIT");
+  await changeAssignment(db, dir, {
+    ...grant,
+    ...key(),
+    resourceId: senderWarehouse,
+  });
+  const initialCross = {
+    ...opening,
+    ...key(),
+    sourceId: randomUUID(),
+    lines: [
+      { ...opening.lines[0], lineId: randomUUID(), quantity: "2", to: zone },
+    ],
+  };
+  await postInventory(db, wh, initialCross, async () => initialCross);
+  const cross = {
+    ...prepare,
+    ...key(),
+    fromId: zone,
+    targetId: destination.id,
+    transitId: road,
+    materialId,
+    quantity: "1",
+    document: "CROSS-305",
+    lineId: crossLine,
+  };
+  await assert.rejects(transfer({ ...cross, lineId: null }, wh), {
+    status: 422,
+  });
+  await assert.rejects(transfer({ ...cross, lineId: other }, wh), {
+    status: 409,
+  });
+  await assert.rejects(transfer({ ...cross, lineId }, wh), { status: 409 });
+  const crossId = (await transfer(cross, wh)).id;
+  assert.equal(
+    (await readTransfers(db, dir, { tenantId })).movements.find(
+      (x) => x.id === crossId,
+    )?.shortage,
+    "1",
+  );
+  assert.equal(
+    (await readTransfers(db, dir, { tenantId })).movements.find(
+      (x) => x.id === crossId,
+    )?.canApprove,
+    true,
+  );
+  await assert.rejects(transfer(step(crossId, "AUTHORIZE", 1), eng), {
+    status: 403,
+  });
+  await transfer(step(crossId, "AUTHORIZE", 1), dir);
+  await transfer(step(crossId, "SHIP", 2), wh);
+  await transfer({ ...step(crossId, "ACCEPT", 3), quantity: "1" });
+  assert.equal((await current()).physical, "286");
+  const [fulfilled] = await db.$queryRaw<
+    { received: string }[]
+  >`SELECT received::text FROM supply_balance WHERE tenant_id=${tenantId}::uuid AND id=${crossLine}::uuid`;
+  assert.equal(fulfilled?.received, "1");
+  const back = (
+    await transfer({
+      ...prepare,
+      ...key(),
+      materialId,
+      quantity: "1",
+      document: "RETURN-306",
+      expectedVersion: (await current()).version,
+    })
+  ).id;
+  await transfer(step(back, "SHIP", 1));
+  await transfer({ ...step(back, "ACCEPT", 2), quantity: "1" }, wh);
+  assert.equal((await current()).physical, "285");
+  console.log(
+    "OPS-15 cross-project approved demand, director approval, supply progress and return without reopening demand PASS",
+  );
   await changeAssignment(db, dir, {
     ...grant,
     commandKey: randomUUID(),
@@ -649,6 +996,7 @@ export async function exerciseReservations(
     generation: grantResult.generation,
     expectedVersion: grantResult.version,
   });
+  await assert.rejects(transfer(isolate, wh), { status: 403 });
   await assert.rejects(post(initial), { status: 403 });
   console.log(
     "OPS-11 AT-12/13/14: physical, partial, own holds, expiry/dispatch, rollback and revoked replay PASS",

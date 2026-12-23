@@ -43,6 +43,14 @@ export const allocationsCommand = z.discriminatedUnion("kind", [
     requestId: id,
     reason: z.string().trim().min(1).max(500),
   }),
+  z.strictObject({
+    ...key,
+    kind: z.literal("FINISH"),
+    sourceId: id,
+    quantity: qty,
+    nextAssignmentId: id.nullable(),
+    reason: z.string().trim().min(1).max(500),
+  }),
 ]);
 export const allocationsQuery = z.strictObject({ tenantId: id });
 export const allocationSegment = z.strictObject({

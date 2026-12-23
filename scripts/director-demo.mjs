@@ -558,6 +558,89 @@ export async function seedDirectorDemo(
                       console.log(
                         "OPS-14 HTTPS actual 8, posted 5, pending 3 PASS",
                       );
+
+                      const warehouseUser = await browser.newContext({
+                        locale: "ru-KG",
+                      });
+                      try {
+                        await signIn(warehouseUser, "rbac-wh@example.invalid");
+                        const available = (
+                          await post("projects/allocations/query", {}, crew)
+                        ).positions.find(
+                          (p) =>
+                            p.locationId === place.id &&
+                            p.materialId === stock.materialId,
+                        );
+                        const move = await post(
+                          route,
+                          {
+                            kind: "PREPARE",
+                            fromId: place.id,
+                            targetId: loc.id,
+                            transitId: transit.id,
+                            lineId: null,
+                            expectedVersion: available.version,
+                            materialId: stock.materialId,
+                            assetId: null,
+                            quantity: "2",
+                            document: "QA-RETURN-302",
+                            reason: "Остаток по работе",
+                          },
+                          crew,
+                        );
+                        const next = {
+                          moveId: move.id,
+                          confirmed: true,
+                          reason: "Сверка по документу",
+                        };
+                        const shipped = await post(
+                          route,
+                          {
+                            ...next,
+                            kind: "SHIP",
+                            document: "QA-SHIP-302",
+                            expectedVersion: move.version,
+                          },
+                          crew,
+                        );
+                        const accepted = await post(
+                          route,
+                          {
+                            ...next,
+                            kind: "ACCEPT",
+                            quantity: "1",
+                            document: "QA-ACCEPT-302",
+                            expectedVersion: shipped.version,
+                          },
+                          warehouseUser,
+                        );
+                        const quarantine = await post(
+                          "projects/storage/command",
+                          {
+                            kind: "LOCATION",
+                            warehouseId: warehouse.id,
+                            holderId: loc.holderId,
+                            name: "QA карантин возврата",
+                            type: "QUARANTINE",
+                            brigadeId: null,
+                          },
+                        );
+                        await post(
+                          route,
+                          {
+                            ...next,
+                            kind: "ISOLATE",
+                            quarantineId: quarantine.id,
+                            document: "QA-ISOLATE-302",
+                            quantity: "1",
+                            reason: "Повреждена упаковка",
+                            expectedVersion: accepted.version,
+                          },
+                          warehouseUser,
+                        );
+                      } finally {
+                        await warehouseUser.close();
+                      }
                     } finally {
                       await crew.close();
                       await reviewer.close();

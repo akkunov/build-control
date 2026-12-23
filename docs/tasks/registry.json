@@ -358,7 +358,7 @@
       "acceptance": ["AT-25", "AT-26", "AT-30"],
       "deliverable": "Return/direct brigade transfer/cross-object, remaining stock disposition",
       "gate": "Two confirmations, no fake warehouse, damaged part quarantine, closure handover",
-      "status": "TODO"
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-09.8",

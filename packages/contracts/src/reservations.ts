@@ -48,7 +48,39 @@ const event = {
   dispatchId: id,
   document,
 };
+const moveKey = {
+  tenantId: id,
+  commandKey: id,
+  expectedVersion: key.expectedVersion,
+  document,
+  reason,
+};
+const step = { ...moveKey, moveId: id, confirmed: z.literal(true) };
+export const custodyCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...moveKey,
+    kind: z.literal("PREPARE"),
+    fromId: id,
+    targetId: id,
+    transitId: id,
+    materialId: id,
+    assetId: id.nullable(),
+    quantity,
+    lineId: id.nullable(),
+  }),
+  z.strictObject({ ...step, kind: z.literal("AUTHORIZE") }),
+  z.strictObject({ ...step, kind: z.literal("VOID") }),
+  z.strictObject({ ...step, kind: z.literal("SHIP") }),
+  z.strictObject({ ...step, kind: z.literal("ACCEPT"), quantity }),
+  z.strictObject({
+    ...step,
+    kind: z.literal("ISOLATE"),
+    quantity,
+    quarantineId: id,
+  }),
+]);
 export const transfersCommand = z.discriminatedUnion("kind", [
+  ...custodyCommand.options,
   dispatchCommand,
   z.strictObject({
     kind: z.literal("EXTERNAL"),
@@ -94,6 +126,12 @@ export const transfersReceipt = z.strictObject({
   version: z.int().positive(),
   outcome: z.enum([
     "DISPATCH",
+    "PREPARE",
+    "AUTHORIZE",
+    "VOID",
+    "SHIP",
+    "ACCEPT",
+    "ISOLATE",
     "EXTERNAL",
     "GOOD",
     "DAMAGED",
@@ -107,6 +145,37 @@ export const transfersReceipt = z.strictObject({
 });
 export const transfersQuery = z.strictObject({ tenantId: id });
 export const transfersPage = z.strictObject({
+  movements: z.array(
+    z.strictObject({
+      id,
+      document,
+      reason,
+      version: key.expectedVersion,
+      from: z.string(),
+      to: z.string(),
+      material: z.string(),
+      unit: z.string(),
+      quantity,
+      received: z.string(),
+      damaged: z.string(),
+      remaining: z.string(),
+      approval: z.enum(["NONE", "ENG", "DIR"]),
+      approved: z.boolean(),
+      shipped: z.boolean(),
+      canceled: z.boolean(),
+      requestId: z.string().nullable(),
+      shortage: z.string().nullable(),
+      canApprove: z.boolean(),
+      events: z.array(
+        z.strictObject({
+          kind: z.enum(["AUTHORIZE", "VOID", "SHIP", "ACCEPT", "ISOLATE"]),
+          document,
+          reason,
+          quantity: quantity.nullable(),
+        }),
+      ),
+    }),
+  ),
   transfers: z.array(
     z.strictObject({
       id,

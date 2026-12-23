@@ -17,3 +17,27 @@
 .info ~ a {
   margin-top: 16px;
 }
+
+.quantities {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.quantities span {
+  background: var(--bc-surface-card);
+  border: 1px solid var(--bc-border-default);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.transfers .decision {
+  display: grid;
+  gap: 12px;
+  max-width: 540px;
+}
+.decision label input[type="checkbox"] {
+  display: inline-block;
+  width: 20px;
+  min-height: 20px;
+  margin: 0 8px 0 0;
+  vertical-align: middle;
+}

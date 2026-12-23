@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { Movements } from "./movements";
 import { Button } from "@build-control/ui";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import type { DirectorConfig } from "../../widgets/shell/director";
@@ -286,6 +287,13 @@ export function Requests({
             </select>
           </label>
         )}
+        {tenant &&
+          orgs.includes(tenant) &&
+          !busy &&
+          message !== "denied" &&
+          message !== "error" && (
+            <Movements key={tenant} tenantId={tenant} language={language} />
+          )}
         <fieldset disabled={busy}>
           <div className={s.actions}>
             {[false, true].map((h) => (

@@ -103,7 +103,7 @@ async function apply(
     assetId: asset,
   } = d;
   const review = "requestId" in d,
-    role = review ? "ENG" : "BRG";
+    role = review || d.kind === "FINISH" ? "ENG" : "BRG";
   return executeCommand(db, {
     tenantId: t,
     actorId: actor.actorId,
@@ -165,10 +165,26 @@ async function apply(
         >`SELECT 1 FROM inventory_balance WHERE tenant_id=${t}::uuid AND location_id=${l}::uuid AND material_id=${m}::uuid AND asset_id IS NOT DISTINCT FROM ${asset}::uuid AND physical-held>=${qty}::numeric`;
         if (!free) insufficient();
       }
+      if (d.kind === "FINISH") {
+        if (!prior) conflict();
+        const [completed] = await tx.$queryRaw<
+          unknown[]
+        >`SELECT 1 FROM project_assignment_balance x WHERE x.tenant_id=${t}::uuid AND x.project_id=${p}::uuid AND x.brigade_id=${basis.brigade}::uuid AND x.id=${prior.work}::uuid AND x.retained=x.accepted AND NOT EXISTS (SELECT 1 FROM brigade_segment pending WHERE pending.tenant_id=x.tenant_id AND pending.assignment_id=x.id AND pending.kind IN ('EXPENSE','REQUEST') AND pending.remaining>0)`;
+        if (!completed) conflict();
+      }
       const work =
-        "assignmentId" in d ? d.assignmentId : (request?.work ?? prior?.work);
+        d.kind === "FINISH"
+          ? (d.nextAssignmentId ?? prior?.work)
+          : "assignmentId" in d
+            ? d.assignmentId
+            : (request?.work ?? prior?.work);
       if (!work) deny();
-      let kind: Command["kind"] | "REQUEST" = d.kind;
+      let kind: Command["kind"] | "REQUEST" =
+        d.kind === "FINISH"
+          ? d.nextAssignmentId
+            ? "REASSIGN"
+            : "RELEASE"
+          : d.kind;
       if (["ALLOCATE", "REASSIGN", "APPROVE"].includes(kind)) {
         if (prior?.work === work) invalid();
         const [limit] = await tx.$queryRaw<
@@ -180,6 +196,7 @@ async function apply(
  CROSS JOIN LATERAL(SELECT coalesce(sum(remaining-CASE WHEN id=${source}::uuid THEN ${qty}::numeric ELSE 0 END),0) AS used,coalesce(sum(remaining) FILTER(WHERE assignment_id=x.id),0) AS own FROM brigade_segment WHERE tenant_id=x.tenant_id AND project_id=x.project_id AND material_id=${m}::uuid AND line_id=x.line_id AND kind<>'REQUEST')tot
  WHERE x.tenant_id=${t}::uuid AND x.project_id=${p}::uuid AND x.id=${work}::uuid AND x.brigade_id=${basis.brigade}::uuid AND x.retained>x.accepted`;
         if (!limit) deny();
+        if (!limit.within && d.kind === "FINISH") invalid();
         if (!limit.within && !review) kind = "REQUEST";
       }
       const id = randomUUID(),
@@ -227,7 +244,7 @@ async function apply(
         if (prior) release = facts[0]?.factId ?? null;
         if (kind !== "RELEASE") hold = facts.at(-1)?.factId ?? null;
       }
-      await tx.$executeRaw`INSERT INTO brigade_allocation(tenant_id,id,project_id,location_id,material_id,asset_id,assignment_id,kind,quantity,actor_id,source_id,request_id,reason,hold_id,release_id,version) VALUES(${t}::uuid,${id}::uuid,${p}::uuid,${l}::uuid,${m}::uuid,${asset}::uuid,${work}::uuid,${kind},${qty}::numeric,${actor.actorId}::uuid,${source}::uuid,${review ? d.requestId : null}::uuid,${review ? d.reason : null},${hold}::uuid,${release}::uuid,${version}::int)`;
+      await tx.$executeRaw`INSERT INTO brigade_allocation(tenant_id,id,project_id,location_id,material_id,asset_id,assignment_id,kind,quantity,actor_id,source_id,request_id,reason,hold_id,release_id,version) VALUES(${t}::uuid,${id}::uuid,${p}::uuid,${l}::uuid,${m}::uuid,${asset}::uuid,${work}::uuid,${kind},${qty}::numeric,${actor.actorId}::uuid,${source}::uuid,${review ? d.requestId : null}::uuid,${"reason" in d ? d.reason : null},${hold}::uuid,${release}::uuid,${version}::int)`;
       const state =
         kind === "REQUEST"
           ? "PENDING"

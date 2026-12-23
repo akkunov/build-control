@@ -274,6 +274,56 @@ export async function testRequests(page, origin, reserveDemo) {
         { name: "bc-language", value: language, url: origin },
         { name: "bc-theme", value: theme, url: origin },
       ]);
+      await page.goto(origin + "/requests");
+      const journal = main.locator("details").filter({
+        has: page.locator("summary").filter({
+          hasText: ru
+            ? "Возвраты и прямые передачи"
+            : "Кайтаруулар жана түз өткөрүүлөр",
+        }),
+      });
+      await journal.locator("summary").first().click();
+      await journal.getByRole("heading", { name: /QA-RETURN-302/ }).waitFor();
+      await journal
+        .getByText(ru ? "В карантине · 1 г" : "Карантинде · 1 г", {
+          exact: true,
+        })
+        .waitFor();
+      await journal
+        .getByText(ru ? "История документа" : "Документтин таржымалы", {
+          exact: true,
+        })
+        .click();
+      await journal.getByText("Повреждена упаковка", { exact: true }).waitFor();
+      await page.addScriptTag({ path: axe });
+      for (const width of [390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await journal.scrollIntoViewIfNeeded();
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        assert.deepEqual(
+          await journal.evaluate(async (node) =>
+            (
+              await window.axe.run(node, {
+                runOnly: {
+                  type: "tag",
+                  values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+                },
+              })
+            ).violations.map((v) => v.id),
+          ),
+          [],
+        );
+        const key = ["OPS-15", language, theme, width].join("-");
+        if (process.env.REQUEST_SCREENSHOTS)
+          await page.screenshot({
+            path: join(process.env.REQUEST_SCREENSHOTS, key + ".png"),
+          });
+        console.log(key, "PASS");
+      }
       await page.goto(origin + "/brigades");
       const selector = main.getByRole("combobox", {
         name: ru ? "Область работы" : "Иш чөйрөсү",

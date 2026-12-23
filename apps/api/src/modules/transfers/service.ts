@@ -1,3 +1,4 @@
+import { readMoves, writeMove } from "./custody.js";
 import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
 import {
@@ -60,7 +61,10 @@ ${source} WHERE s.tenant_id=${t}::uuid AND (${Prisma.join(
           roles.map((m) => scope(m.role, m.id)),
           " OR ",
         )}) ORDER BY s.id`;
-      return transfersPage.parse({ transfers });
+      return transfersPage.parse({
+        transfers,
+        movements: await readMoves(tx, t, roles),
+      });
     },
     { isolationLevel: "RepeatableRead" },
   );
@@ -74,6 +78,8 @@ export async function writeTransfers(
   const parsed = transfersCommand.safeParse(input);
   if (!parsed.success) invalid();
   const d = parsed.data;
+  if ("moveId" in d || d.kind === "PREPARE")
+    return writeMove(db, actor, d, correlationId);
   if (d.kind === "EXTERNAL") {
     const t = d.tenantId;
     return executeCommand(db, {

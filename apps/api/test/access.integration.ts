@@ -1284,6 +1284,7 @@ export async function exerciseAccess(
         issued.id,
         team.id,
         plan100.id,
+        await actor("BRG", "-direct"),
       );
     }
     await assert.rejects(
