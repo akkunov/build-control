@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { access } from "../login/auth-request";
+import { useTransferJournal } from "./use-transfer-journal";
 import s from "./requests.module.css";
 
 const ru = {
@@ -74,14 +73,6 @@ const ky: typeof ru = {
   ordinary: "Макулдашуусуз",
   confirm: "Керектөөнү жана негизди текшергенимди ырастайм",
 };
-type Action = Extract<
-  Parameters<typeof access.writeTransfers>[0],
-  { kind: "AUTHORIZE" }
->;
-type Rows = Extract<
-  Awaited<ReturnType<typeof access.queryTransfers>>,
-  { ok: true }
->["data"]["movements"];
 export function Movements({
   tenantId,
   language,
@@ -90,43 +81,14 @@ export function Movements({
   language: string;
 }) {
   const l = language === "ky" ? ky : ru;
-  const [rows, setRows] = useState<Rows>([]);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<"stale" | "saved" | "error">();
-  const [retry, setRetry] = useState<Action>();
-  const ref = useRef<AbortController | null>(null);
-  useEffect(() => () => ref.current?.abort(), []);
-  async function load(command?: Action) {
-    if (busy) return;
-    ref.current?.abort();
-    const controller = new AbortController();
-    ref.current = controller;
-    const { signal } = controller;
-    setBusy(true);
-    setNotice(undefined);
-    try {
-      if (command) {
-        setRetry(command);
-        const res = await access.writeTransfers(command, signal);
-        if (signal.aborted) return;
-        if (!res.ok && res.status >= 500) throw Error();
-        setRetry(undefined);
-        setNotice(res.ok ? "saved" : "stale");
-      }
-      const res = await access.queryTransfers({ tenantId }, signal);
-      if (signal.aborted) return;
-      if (!res.ok) throw Error();
-      setRows(res.data.movements);
-      setRetry(undefined);
-    } catch {
-      if (!signal.aborted) {
-        setRows([]);
-        setNotice("error");
-      }
-    } finally {
-      if (!signal.aborted) setBusy(false);
-    }
-  }
+  const {
+    rows: data,
+    busy,
+    notice,
+    retry,
+    load,
+  } = useTransferJournal(tenantId);
+  const rows = data?.movements ?? [];
   return (
     <details
       className={s.transfers}

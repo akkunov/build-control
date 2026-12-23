@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { Cases } from "./cases";
 import { Movements } from "./movements";
 import { Button } from "@build-control/ui";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
@@ -292,7 +293,14 @@ export function Requests({
           !busy &&
           message !== "denied" &&
           message !== "error" && (
-            <Movements key={tenant} tenantId={tenant} language={language} />
+            <>
+              <Movements key={tenant} tenantId={tenant} language={language} />
+              <Cases
+                key={"cases" + tenant}
+                tenantId={tenant}
+                language={language}
+              />
+            </>
           )}
         <fieldset disabled={busy}>
           <div className={s.actions}>

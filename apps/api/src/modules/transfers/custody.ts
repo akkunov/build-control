@@ -25,7 +25,7 @@ function conflict(): never {
   throw new CommandError(409, "VERSION_CONFLICT");
 }
 
-function scope(m: Member, alias: "a" | "b") {
+export function scope(m: Member, alias: "a" | "b") {
   const l = Prisma.raw(alias);
   switch (m.role) {
     case "DIR":

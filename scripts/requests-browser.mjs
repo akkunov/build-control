@@ -324,6 +324,67 @@ export async function testRequests(page, origin, reserveDemo) {
           });
         console.log(key, "PASS");
       }
+      const registry = main.locator("details").filter({
+        has: page.locator("summary").filter({
+          hasText: ru
+            ? "Расхождения по материалам"
+            : "Материалдар боюнча айырмачылыктар",
+        }),
+      });
+      await registry.locator("summary").first().click();
+      await registry.getByRole("heading", { name: /QA-CASE-401/ }).waitFor();
+      await registry
+        .getByText("Документы поставки сверены", { exact: false })
+        .first()
+        .waitFor();
+      for (const width of [390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await registry.scrollIntoViewIfNeeded();
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        assert.deepEqual(
+          await registry.evaluate(async (node) =>
+            (
+              await window.axe.run(node, {
+                runOnly: {
+                  type: "tag",
+                  values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+                },
+              })
+            ).violations.map((v) => v.id),
+          ),
+          [],
+        );
+        const key = ["OPS-17", language, theme, width].join("-");
+        if (process.env.REQUEST_SCREENSHOTS)
+          await page.screenshot({
+            path: join(process.env.REQUEST_SCREENSHOTS, key + ".png"),
+          });
+        console.log(key, "PASS");
+      }
+      if (ru && theme === "light") {
+        for (const [action, state] of [
+          ["Согласовать", "Согласовано, ожидает проведения"],
+          ["Провести по учёту", "Урегулировано"],
+          ["Закрыть дело", "Остальные дела · 1"],
+        ]) {
+          await registry.getByLabel("Номер акта").fill("QA " + action);
+          await registry
+            .getByLabel("Обоснование")
+            .fill("Проверено по ведомости");
+          await registry.getByRole("checkbox").check();
+          await registry
+            .getByRole("button", { name: action, exact: true })
+            .click();
+          await registry.getByText(state, { exact: true }).waitFor();
+        }
+        console.log(
+          "OPS-17 director approval, separate posting and closure HTTPS PASS",
+        );
+      }
       await page.goto(origin + "/brigades");
       const selector = main.getByRole("combobox", {
         name: ru ? "Область работы" : "Иш чөйрөсү",

@@ -91,3 +91,57 @@ test("transfer commands separate confirmation, observed condition and loss decis
     );
   }
 });
+
+test("stock discrepancies require evidence, server identity and independent posting", () => {
+  const base = {
+    tenantId: randomUUID(),
+    commandKey: randomUUID(),
+    document: "QA",
+    reason: "Count",
+    expectedVersion: 1,
+  };
+  const report = {
+    ...base,
+    kind: "REPORT_CASE",
+    category: "SHORTAGE",
+    quantity: "0.125",
+    materialId: randomUUID(),
+    locationId: randomUUID(),
+    assetId: null,
+    evidence: "Sheet 1",
+  };
+  assert.deepEqual(transfersCommand.parse(report), report);
+  for (const patch of [
+    { quantity: 1 },
+    { quantity: "0" },
+    { quantity: "1e2" },
+    { evidence: " " },
+    { reporterId: randomUUID() },
+    { holderId: randomUUID() },
+    { category: "OVERSPEND" },
+  ])
+    assert.equal(
+      transfersCommand.safeParse({ ...report, ...patch }).success,
+      false,
+    );
+  const decision = {
+    ...base,
+    kind: "DECIDE_CASE",
+    caseId: randomUUID(),
+    approve: true,
+    confirmed: true,
+  };
+  assert.deepEqual(transfersCommand.parse(decision), decision);
+  for (const patch of [
+    { confirmed: false },
+    { actorId: randomUUID() },
+    { resolution: "WRITE_OFF" },
+    { quantity: "1" },
+    { kind: "POST_CASE" },
+    { kind: "CLOSE_CASE" },
+  ])
+    assert.equal(
+      transfersCommand.safeParse({ ...decision, ...patch }).success,
+      false,
+    );
+});

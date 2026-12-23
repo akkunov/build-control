@@ -439,6 +439,25 @@ export async function exerciseReservations(
   const close = { ...event(6), kind: "CLOSE", reason: "QA" };
   await transfer(close, eng);
   assert.equal((await inspect()).pending, "0");
+  const settledLine = (await readRequests(db, dir, { tenantId })).requests.find(
+    (r) => r.id === full.requestId,
+  )?.lines[0];
+  assert.ok(settledLine);
+  assert.deepEqual(
+    [
+      settledLine.quantity,
+      settledLine.received,
+      settledLine.damaged,
+      settledLine.lost,
+      settledLine.pendingLoss,
+      settledLine.transit,
+    ],
+    ["300", "290", "5", "10", "0", "0"],
+  );
+  await assert.rejects(
+    transfer({ ...close, ...key(), expectedVersion: 7, kind: "REORDER" }, eng),
+    { status: 422 },
+  );
   const snapshot = await readStorage(db, dir, { tenantId });
   const balance = (id: string) =>
     snapshot.balances.find(
@@ -989,6 +1008,178 @@ export async function exerciseReservations(
   console.log(
     "OPS-15 cross-project approved demand, director approval, supply progress and return without reopening demand PASS",
   );
+  const positionAt = async (location: string) => {
+    const [row] = await db.$queryRaw<
+      { physical: string; held: string; version: number }[]
+    >`SELECT physical::text,held::text,version FROM inventory_balance WHERE tenant_id=${tenantId}::uuid AND location_id=${location}::uuid AND material_id=${materialId}::uuid`;
+    assert.ok(row);
+    return row;
+  };
+  const reportCase = async (category: string) => ({
+    ...key(),
+    kind: "REPORT_CASE",
+    category,
+    locationId: extra,
+    materialId,
+    quantity: "2",
+    assetId: null,
+    expectedVersion: (await positionAt(extra)).version,
+    reason: "QA",
+    document: randomUUID(),
+    evidence: "Count sheet",
+  });
+  const caseStep = (caseId: string, kind: string, expectedVersion: number) => ({
+    ...key(),
+    kind,
+    caseId,
+    expectedVersion,
+    document: randomUUID(),
+    reason: "QA",
+    confirmed: true,
+  });
+  const investigate = (
+    caseId: string,
+    resolution: string,
+    targetId: string | null = null,
+    originalId: string | null = null,
+  ) => ({
+    ...caseStep(caseId, "INVESTIGATE", 1),
+    resolution,
+    evidence: "QA inspection",
+    targetId,
+    originalId,
+  });
+  const decisionCase = (caseId: string) => ({
+    ...caseStep(caseId, "DECIDE_CASE", 2),
+    approve: true,
+  });
+  const caseView = async (id: string) =>
+    (await readTransfers(db, dir, { tenantId })).cases.find((x) => x.id === id);
+  const checkStock = async (physical: string, held: string) => {
+    const p = await positionAt(extra);
+    assert.deepEqual([p.physical, p.held], [physical, held]);
+  };
+  await checkStock("16", "0");
+  const report = await reportCase("SHORTAGE");
+  await assert.rejects(transfer(report, brg), { status: 403 });
+  await assert.rejects(transfer({ ...report, tenantId: foreign }, wh), {
+    status: 403,
+  });
+  const opened = await transfer(report, wh);
+  assert.deepEqual(await transfer(report, wh), opened);
+  await checkStock("16", "2");
+  await transfer(investigate(opened.id, "WRITE_OFF"), wh);
+  assert.equal((await caseView(opened.id))?.stage, "ESCALATED");
+  await assert.rejects(transfer(decisionCase(opened.id), wh), { status: 403 });
+  await assert.rejects(transfer(caseStep(opened.id, "POST_CASE", 2), wh), {
+    status: 409,
+  });
+  await transfer({ ...decisionCase(opened.id), approve: false }, dir);
+  await transfer(
+    { ...investigate(opened.id, "FOUND"), expectedVersion: 3 },
+    wh,
+  );
+  await transfer({ ...decisionCase(opened.id), expectedVersion: 4 }, dir);
+  await checkStock("16", "2");
+  const replayCase = caseStep(opened.id, "POST_CASE", 5);
+  await transfer(replayCase, wh);
+  await checkStock("16", "0");
+  assert.equal((await caseView(opened.id))?.history.at(-1)?.factId, null);
+  await transfer(caseStep(opened.id, "CLOSE_CASE", 6), wh);
+  assert.equal((await caseView(opened.id))?.stage, "CLOSED");
+  console.log(
+    "OPS-17 AT-27/28 rejected own shortage, return for investigation, found without receipt PASS",
+  );
+  const settle = async (
+    category: string,
+    resolution: string,
+    target: string | null = null,
+    original: string | null = null,
+  ) => {
+    const { id } = await transfer(await reportCase(category), wh);
+    await transfer(investigate(id, resolution, target, original), wh);
+    const before = await positionAt(extra);
+    assert.ok((await caseView(id))?.canApprove);
+    await transfer(decisionCase(id), dir);
+    assert.deepEqual(await positionAt(extra), before);
+    const cmd = caseStep(id, "POST_CASE", 3);
+    if (resolution === "REVERSE") {
+      await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_stock_case_fail CHECK(false) NOT VALID`;
+      try {
+        await assert.rejects(transfer(cmd, wh));
+      } finally {
+        await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_stock_case_fail`;
+      }
+      assert.deepEqual(await positionAt(extra), before);
+    }
+    const race = await Promise.allSettled([
+      transfer(cmd, wh),
+      transfer({ ...cmd, ...key() }, wh),
+    ]);
+    assert.equal(race.filter((x) => x.status === "fulfilled").length, 1);
+    if (race[0]?.status === "fulfilled")
+      assert.deepEqual(await transfer(cmd, wh), race[0].value);
+    assert.equal((await caseView(id))?.stage, "RESOLVED");
+    await transfer(caseStep(id, "CLOSE_CASE", 4), wh);
+  };
+  const zoneFound = locationId;
+  const zoneBefore = (await positionAt(zoneFound)).physical;
+  await settle("SHORTAGE", "RELOCATE", zoneFound);
+  await checkStock("14", "0");
+  assert.equal(
+    BigInt((await positionAt(zoneFound)).physical),
+    BigInt(zoneBefore) + 2n,
+  );
+  await settle("SURPLUS", "ADJUST");
+  await checkStock("16", "0");
+  const [original] = await db.$queryRaw<
+    { id: string }[]
+  >`SELECT fact_id AS id FROM supply_external WHERE tenant_id=${tenantId}::uuid AND id=${ext.id}::uuid`;
+  assert.ok(original);
+  await settle("DOCUMENT", "REVERSE", null, original.id);
+  await checkStock("14", "0");
+  await settle("SHORTAGE", "WRITE_OFF");
+  await checkStock("12", "0");
+  await settle("DAMAGE", "QUARANTINE", bad);
+  await checkStock("10", "0");
+  const recount = await transfer(await reportCase("SURPLUS"), wh);
+  await assert.rejects(transfer(await reportCase("SURPLUS"), wh), {
+    status: 409,
+  });
+  await transfer(investigate(recount.id, "ADJUST"), wh);
+  await transfer(decisionCase(recount.id), dir);
+  await transfer(
+    {
+      ...incoming,
+      ...key(),
+      quantity: "1",
+      expectedVersion: (await positionAt(extra)).version,
+      document: "EXT-recount",
+    },
+    wh,
+  );
+  await assert.rejects(transfer(caseStep(recount.id, "POST_CASE", 3), wh), {
+    status: 409,
+  });
+  await transfer(
+    { ...decisionCase(recount.id), approve: false, expectedVersion: 3 },
+    dir,
+  );
+  await transfer(
+    { ...investigate(recount.id, "DISMISS"), expectedVersion: 4 },
+    wh,
+  );
+  await transfer({ ...decisionCase(recount.id), expectedVersion: 5 }, dir);
+  await transfer(caseStep(recount.id, "POST_CASE", 6), wh);
+  await transfer(caseStep(recount.id, "CLOSE_CASE", 7), wh);
+  await checkStock("11", "0");
+  console.log(
+    "OPS-17 duplicate surplus blocked, changed stock invalidates count, returned and reconciled without duplicate receipt PASS",
+  );
+  await assert.rejects(db.$executeRaw`DELETE FROM stock_case_event`, /42501/);
+  console.log(
+    "OPS-17 AT-26/29/38/39 quarantine, linked correction, race, rollback, relocation, confirmed surplus and loss PASS",
+  );
   await changeAssignment(db, dir, {
     ...grant,
     commandKey: randomUUID(),
@@ -996,6 +1187,7 @@ export async function exerciseReservations(
     generation: grantResult.generation,
     expectedVersion: grantResult.version,
   });
+  await assert.rejects(transfer(replayCase, wh), { status: 403 });
   await assert.rejects(transfer(isolate, wh), { status: 403 });
   await assert.rejects(post(initial), { status: 403 });
   console.log(

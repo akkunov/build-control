@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 23.12.2026 · [DEV-09.8](reviews/DEV-09.8.md) — IN_REVIEW на codex/dev-09-8-investigations. Миграция 36. Директор открывает /requests → «Расхождения по материалам». Логи и SHA в .foundation-cache/dev098. Следующий шаг — приёмка владельцем.
+
 > 23.12.2026. DEV-09.7 принят на 8011fdc. Владелец разрешил DEV-09.8.
 
 > 23.12.2026 · [DEV-09.7](reviews/DEV-09.7.md) — IN_REVIEW на codex/dev-09-7-returns. Миграция 35. Директор открывает /requests → «Возвраты и прямые передачи». Проверки и SHA в .foundation-cache/dev097. Следующий шаг — приёмка владельцем.

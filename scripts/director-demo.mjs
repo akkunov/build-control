@@ -638,6 +638,49 @@ export async function seedDirectorDemo(
                           },
                           warehouseUser,
                         );
+                        const countZone = await post(
+                          "projects/storage/command",
+                          {
+                            kind: "LOCATION",
+                            warehouseId: warehouse.id,
+                            holderId: loc.holderId,
+                            name: "QA сверка",
+                            type: "TEMP",
+                            brigadeId: null,
+                          },
+                        );
+                        const discrepancy = await post(
+                          route,
+                          {
+                            kind: "REPORT_CASE",
+                            category: "SURPLUS",
+                            locationId: countZone.id,
+                            materialId: stock.materialId,
+                            assetId: null,
+                            quantity: "3",
+                            document: "QA-CASE-401",
+                            expectedVersion: 0,
+                            reason: "Расхождение при пересчёте",
+                            evidence: "Ведомость 401",
+                          },
+                          warehouseUser,
+                        );
+                        await post(
+                          route,
+                          {
+                            kind: "INVESTIGATE",
+                            caseId: discrepancy.id,
+                            expectedVersion: discrepancy.version,
+                            document: "QA-CHECK-401",
+                            reason: "Документы поставки сверены",
+                            evidence: "Повторный пересчёт 401",
+                            resolution: "ADJUST",
+                            targetId: null,
+                            originalId: null,
+                            confirmed: true,
+                          },
+                          warehouseUser,
+                        );
                       } finally {
                         await warehouseUser.close();
                       }

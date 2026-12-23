@@ -79,7 +79,46 @@ export const custodyCommand = z.discriminatedUnion("kind", [
     quarantineId: id,
   }),
 ]);
+const caseType = z.enum(["SHORTAGE", "SURPLUS", "DAMAGE", "DOCUMENT"]);
+const resolution = z.enum([
+  "FOUND",
+  "RELOCATE",
+  "WRITE_OFF",
+  "ADJUST",
+  "REVERSE",
+  "QUARANTINE",
+  "DISMISS",
+]);
+const caseStep = { ...moveKey, caseId: id, confirmed: z.literal(true) };
+export const caseCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...moveKey,
+    kind: z.literal("REPORT_CASE"),
+    category: caseType,
+    locationId: id,
+    materialId: id,
+    assetId: id.nullable(),
+    quantity,
+    evidence: reason,
+  }),
+  z.strictObject({
+    ...caseStep,
+    kind: z.literal("INVESTIGATE"),
+    resolution,
+    targetId: id.nullable(),
+    originalId: id.nullable(),
+    evidence: reason,
+  }),
+  z.strictObject({
+    ...caseStep,
+    kind: z.literal("DECIDE_CASE"),
+    approve: z.boolean(),
+  }),
+  z.strictObject({ ...caseStep, kind: z.literal("POST_CASE") }),
+  z.strictObject({ ...caseStep, kind: z.literal("CLOSE_CASE") }),
+]);
 export const transfersCommand = z.discriminatedUnion("kind", [
+  ...caseCommand.options,
   ...custodyCommand.options,
   dispatchCommand,
   z.strictObject({
@@ -125,6 +164,11 @@ export const transfersReceipt = z.strictObject({
   id,
   version: z.int().positive(),
   outcome: z.enum([
+    "REPORT_CASE",
+    "INVESTIGATE",
+    "DECIDE_CASE",
+    "POST_CASE",
+    "CLOSE_CASE",
     "DISPATCH",
     "PREPARE",
     "AUTHORIZE",
@@ -145,6 +189,55 @@ export const transfersReceipt = z.strictObject({
 });
 export const transfersQuery = z.strictObject({ tenantId: id });
 export const transfersPage = z.strictObject({
+  cases: z.array(
+    z.strictObject({
+      id,
+      category: caseType,
+      document,
+      reason,
+      evidence: reason,
+      location: z.string(),
+      material: z.string(),
+      unit: z.string(),
+      quantity,
+      reporter: z.string(),
+      holder: z.string(),
+      investigator: z.string().nullable(),
+      version: z.int().positive(),
+      stage: z.enum([
+        "OPEN",
+        "INVESTIGATING",
+        "ESCALATED",
+        "RESOLUTION_APPROVED",
+        "RESOLVED",
+        "CLOSED",
+      ]),
+      resolution: resolution.nullable(),
+      target: z.string().nullable(),
+      originalId: id.nullable(),
+      canApprove: z.boolean(),
+      canPost: z.boolean(),
+      canReturn: z.boolean(),
+      history: z.array(
+        z.strictObject({
+          actor: z.string(),
+          action: z.enum([
+            "INVESTIGATE",
+            "APPROVE",
+            "RETURN",
+            "POST_CASE",
+            "CLOSE_CASE",
+          ]),
+          document,
+          reason,
+          evidence: reason.nullable(),
+          resolution: resolution.nullable(),
+          at: z.string(),
+          factId: id.nullable(),
+        }),
+      ),
+    }),
+  ),
   movements: z.array(
     z.strictObject({
       id,

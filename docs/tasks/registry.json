@@ -377,7 +377,7 @@
       ],
       "deliverable": "Case registry, holds, resolution, independent approval, corrections, LC-F01 disposition",
       "gate": "No own shortage approval, found not fictitious receipt, no automatic write-off, request not falsely fulfilled",
-      "status": "TODO"
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-10.1",

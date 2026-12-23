@@ -1,3 +1,4 @@
+import { readCases, writeCase } from "./cases.js";
 import { readMoves, writeMove } from "./custody.js";
 import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
@@ -63,6 +64,7 @@ ${source} WHERE s.tenant_id=${t}::uuid AND (${Prisma.join(
         )}) ORDER BY s.id`;
       return transfersPage.parse({
         transfers,
+        cases: await readCases(tx, t, roles, actor.actorId),
         movements: await readMoves(tx, t, roles),
       });
     },
@@ -78,6 +80,8 @@ export async function writeTransfers(
   const parsed = transfersCommand.safeParse(input);
   if (!parsed.success) invalid();
   const d = parsed.data;
+  if ("caseId" in d || d.kind === "REPORT_CASE")
+    return writeCase(db, actor, d, correlationId);
   if ("moveId" in d || d.kind === "PREPARE")
     return writeMove(db, actor, d, correlationId);
   if (d.kind === "EXTERNAL") {

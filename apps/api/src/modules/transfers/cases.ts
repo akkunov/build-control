@@ -1,0 +1,357 @@
+import { randomUUID } from "node:crypto";
+import type { z } from "zod";
+import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
+import {
+  type caseCommand,
+  transfersReceipt,
+} from "@build-control/contracts/access";
+import {
+  checkVersion,
+  CommandError,
+  executeCommand,
+} from "../../common/command.js";
+import { lockActors, memberships, type Identity } from "../access/service.js";
+import { inventoryDocument, recordInventory } from "../inventory/ledger.js";
+import { validQuantity, type Basis } from "../catalog/quantity.js";
+import { scope } from "./custody.js";
+
+type Tx = Prisma.TransactionClient;
+type Member = Awaited<ReturnType<typeof memberships>>[number];
+type Input = z.infer<typeof caseCommand>;
+type Case = {
+  locationId: string;
+  materialId: string;
+  assetId: string | null;
+  quantity: string;
+  category: string;
+  version: number;
+  stage: string;
+  resolution: string | null;
+  originalId: string | null;
+  targetId: string | null;
+  holdId: string | null;
+  reporter: string;
+  holder: string;
+  investigator: string | null;
+  stockVersion: number | null;
+};
+function deny(): never {
+  throw new CommandError(403, "FORBIDDEN");
+}
+function invalid(): never {
+  throw new CommandError(422, "INVALID_REQUEST");
+}
+function conflict(): never {
+  throw new CommandError(409, "VERSION_CONFLICT");
+}
+
+export async function readCases(
+  tx: Tx,
+  t: string,
+  roles: Member[],
+  actor: string,
+) {
+  const allowed = Prisma.join(
+    roles.map((m) => scope(m, "a")),
+    " OR ",
+  );
+  const local = roles.filter((m) => m.role === "ENG" || m.role === "WH");
+  const reviewer = local.length
+    ? Prisma.join(
+        local.map((m) => scope(m, "a")),
+        " OR ",
+      )
+    : Prisma.sql`false`;
+  const dir = roles.some((m) => m.role === "DIR");
+  return tx.$queryRaw`SELECT s.id,s.category,s.document,s.reason,s.evidence,s.quantity::text,s.stage,s.version,s.resolution,s.original_id AS "originalId",
+ concat_ws(' · ',p.name,a.name) AS location,b.name AS target,c.name AS material,u.symbol AS unit,
+ rep.display_name AS reporter,h.display_name AS holder,i.display_name AS investigator,
+ ((s.stage='ESCALATED' AND ${dir} OR s.stage='INVESTIGATING' AND (${dir} OR (${reviewer}))) AND ${actor}::uuid NOT IN(s.holder_id,s.reporter_id,s.investigator,current_holder.user_id)) IS TRUE AS "canApprove",
+ (s.stage='RESOLUTION_APPROVED' AND ${dir} AND ${actor}::uuid NOT IN(s.holder_id,s.reporter_id,s.investigator,current_holder.user_id)) IS TRUE AS "canReturn",
+ (s.stage='RESOLUTION_APPROVED' AND (${dir} OR (${reviewer}))) AS "canPost",
+ coalesce((SELECT jsonb_agg(jsonb_build_object('actor',v.display_name,'action',e.action,'reason',e.reason,'resolution',e.resolution,'document',e.document,'evidence',e.evidence,'factId',e.fact_id,'at',to_char(e.created_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI')) ORDER BY e.version)
+ FROM stock_case_event e JOIN iam_user v ON v.id=e.actor_id WHERE e.tenant_id=s.tenant_id AND e.case_id=s.id),'[]') AS history
+ FROM stock_case_state s JOIN stock_location a ON a.tenant_id=s.tenant_id AND a.id=s.location_id
+ JOIN iam_membership current_holder ON current_holder.tenant_id=a.tenant_id AND current_holder.id=a.holder_id
+ LEFT JOIN project p ON p.tenant_id=a.tenant_id AND p.id=a.project_id
+ LEFT JOIN stock_location b ON b.tenant_id=s.tenant_id AND b.id=s.target_id
+ JOIN catalog_material c ON c.tenant_id=s.tenant_id AND c.id=s.material_id
+ JOIN catalog_measurement_unit u ON u.tenant_id=s.tenant_id AND u.id=s.unit_id
+ JOIN iam_user rep ON rep.id=s.reporter_id JOIN iam_user h ON h.id=s.holder_id LEFT JOIN iam_user i ON i.id=s.investigator
+ WHERE s.tenant_id=${t}::uuid AND (${allowed})
+ ORDER BY (s.stage='ESCALATED') DESC,(s.stage='CLOSED'),s.created_at DESC,s.id`;
+}
+
+export function writeCase(
+  db: PrismaClient,
+  actor: Identity,
+  d: Input,
+  correlationId: string,
+) {
+  const t = d.tenantId,
+    user = actor.actorId,
+    id = d.kind === "REPORT_CASE" ? randomUUID() : d.caseId;
+  let prior: Case | undefined, holder: string;
+  return executeCommand(db, {
+    tenantId: t,
+    actorId: user,
+    commandKey: d.commandKey,
+    scopeId: d.kind === "REPORT_CASE" ? d.locationId : id,
+    operation: "stock." + d.kind,
+    payload: d,
+    correlationId,
+    parseResult: (v) => transfersReceipt.parse(v),
+    authorize: async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${t}::uuid::text,67812))`;
+      await lockActors(tx, [user]);
+      const roles = await memberships(tx, actor, t);
+      if (d.kind !== "REPORT_CASE") {
+        [prior] = await tx.$queryRaw<
+          Case[]
+        >`SELECT location_id AS "locationId",material_id AS "materialId",asset_id AS "assetId",quantity::text,category,version,stage,resolution,original_id AS "originalId",target_id AS "targetId",hold_id AS "holdId",reporter_id AS reporter,holder_id AS holder,investigator,stock_version AS "stockVersion" FROM stock_case_state WHERE tenant_id=${t}::uuid AND id=${id}::uuid`;
+        if (!prior) deny();
+      }
+      const location =
+        d.kind === "REPORT_CASE" ? d.locationId : prior?.locationId;
+      if (!location) deny();
+      for (const member of roles) {
+        if (
+          d.kind !== "REPORT_CASE" &&
+          !["ENG", "WH", "DIR"].includes(member.role)
+        )
+          continue;
+        const [a] = await tx.$queryRaw<
+          { holder: string }[]
+        >`SELECT m.user_id AS holder FROM stock_location a JOIN iam_membership m ON m.tenant_id=a.tenant_id AND m.id=a.holder_id
+ WHERE a.tenant_id=${t}::uuid AND a.id=${location}::uuid AND (${scope(member, "a")})`;
+        if (!a) continue;
+        holder = a.holder;
+        if (d.kind === "DECIDE_CASE" && prior) {
+          if (
+            [prior.reporter, prior.holder, prior.investigator, holder].includes(
+              user,
+            )
+          )
+            deny();
+          if (
+            ["ADJUST", "WRITE_OFF", "REVERSE"].includes(
+              prior.resolution ?? "",
+            ) &&
+            member.role !== "DIR"
+          )
+            continue;
+        }
+        return member.role;
+      }
+      return deny();
+    },
+    apply: async (tx) => {
+      const s = prior;
+      const basis = d.kind === "REPORT_CASE" ? d : s;
+      if (!basis) deny();
+      const { quantity, materialId, assetId, locationId, category } = basis;
+      const version = (s?.version ?? 0) + 1,
+        eventId = randomUUID();
+      if (s) checkVersion(s.version, d.expectedVersion);
+      const [material] = await tx.$queryRaw<
+        (Basis & { unitId: string })[]
+      >`SELECT c.unit_id AS "unitId",c.tracking_mode AS "trackingMode",u.scale,u.symbol FROM catalog_material c JOIN catalog_measurement_unit u ON u.tenant_id=c.tenant_id AND u.id=c.unit_id WHERE c.tenant_id=${t}::uuid AND c.id=${materialId}::uuid FOR UPDATE OF c`;
+      if (
+        !material ||
+        !validQuantity(quantity, material) ||
+        (material.trackingMode === "INDIVIDUAL") !== !!assetId ||
+        (assetId && !/^1(?:\.0+)?$/.test(quantity))
+      )
+        invalid();
+      const unitId = material.unitId;
+      const target =
+        d.kind === "INVESTIGATE" ? d.targetId : (s?.targetId ?? null);
+      const locations = await tx.$queryRaw<
+        {
+          id: string;
+          kind: string;
+          warehouse: string;
+          project: string | null;
+          holder: string;
+        }[]
+      >`SELECT a.id,a.kind,a.warehouse_id AS warehouse,a.project_id AS project,m.user_id AS holder FROM stock_location a JOIN iam_membership m ON m.tenant_id=a.tenant_id AND m.id=a.holder_id WHERE a.tenant_id=${t}::uuid AND a.active AND a.id IN (${locationId}::uuid,${target}::uuid) ORDER BY a.id FOR UPDATE OF a`;
+      const a = locations.find((l) => l.id === locationId),
+        b = locations.find((l) => l.id === target);
+      if (
+        !a ||
+        a.holder !== holder ||
+        !["BRIGADE", "ZONE", "TEMP"].includes(a.kind)
+      )
+        conflict();
+      if (a.project) {
+        const [active] = await tx.$queryRaw<
+          unknown[]
+        >`SELECT id FROM project WHERE tenant_id=${t}::uuid AND id=${a.project}::uuid AND status='ACTIVE' FOR SHARE`;
+        if (!active) conflict();
+      }
+      const balance = async (location: string) => {
+        const [row] = await tx.$queryRaw<
+          { version: number }[]
+        >`SELECT version FROM inventory_balance WHERE tenant_id=${t}::uuid AND location_id=${location}::uuid AND material_id=${materialId}::uuid AND asset_id IS NOT DISTINCT FROM ${assetId}::uuid`;
+        return row?.version ?? 0;
+      };
+      const start = await balance(locationId);
+      const line = {
+        lineId: randomUUID(),
+        materialId,
+        assetId,
+        unitId,
+        quantity,
+        reason: d.reason,
+        from: locationId,
+        to: null,
+        fromVersion: start,
+        toVersion: 0,
+      };
+      const post = async (lines: unknown[]) =>
+        (
+          await recordInventory(
+            tx,
+            actor,
+            inventoryDocument.parse({
+              tenantId: t,
+              commandKey: d.commandKey,
+              sourceId: eventId,
+              reference: d.document,
+              effectiveAt: new Date().toISOString(),
+              lines,
+            }),
+            correlationId,
+          )
+        ).result.lines;
+      if (d.kind === "REPORT_CASE") {
+        checkVersion(start, d.expectedVersion);
+        if (category === "SURPLUS") {
+          const [open] = await tx.$queryRaw<
+            unknown[]
+          >`SELECT 1 FROM stock_case_state WHERE tenant_id=${t}::uuid AND location_id=${locationId}::uuid AND material_id=${materialId}::uuid AND asset_id IS NOT DISTINCT FROM ${assetId}::uuid AND category='SURPLUS' AND stage NOT IN ('RESOLVED','CLOSED')`;
+          if (open) conflict();
+        }
+        const hold =
+          category === "SURPLUS"
+            ? null
+            : ((await post([{ ...line, kind: "HOLD" }]))[0]?.factId ?? null);
+        if (
+          !(await tx.$executeRaw`INSERT INTO stock_case(tenant_id,id,location_id,material_id,unit_id,asset_id,category,quantity,reporter_id,holder_id,document,reason,evidence,hold_id) VALUES(${t}::uuid,${id}::uuid,${locationId}::uuid,${materialId}::uuid,${unitId}::uuid,${assetId}::uuid,${category},${quantity}::numeric,${user}::uuid,${holder}::uuid,${d.document},${d.reason},${d.evidence},${hold}::uuid) ON CONFLICT DO NOTHING`)
+        )
+          conflict();
+      } else {
+        if (!s) deny();
+        const action =
+          d.kind === "DECIDE_CASE"
+            ? d.approve
+              ? "APPROVE"
+              : "RETURN"
+            : d.kind;
+        const proposal = d.kind === "INVESTIGATE" ? d : null;
+        const choice = proposal ? proposal.resolution : s.resolution;
+        // A new count must explain intervening movements before a surplus is booked.
+        if (
+          choice === "ADJUST" &&
+          (d.kind === "POST_CASE" || (d.kind === "DECIDE_CASE" && d.approve)) &&
+          start !== s.stockVersion
+        )
+          conflict();
+        if (d.kind === "INVESTIGATE") {
+          if (s.stage !== "OPEN") conflict();
+          const allowed: Record<string, string[]> = {
+            SHORTAGE: ["FOUND", "RELOCATE", "WRITE_OFF"],
+            SURPLUS: ["DISMISS", "ADJUST"],
+            DAMAGE: ["QUARANTINE", "DISMISS"],
+            DOCUMENT: ["REVERSE", "DISMISS"],
+          };
+          if (
+            !allowed[category]?.includes(d.resolution) ||
+            ["RELOCATE", "QUARANTINE"].includes(d.resolution) !== !!target ||
+            (d.resolution === "REVERSE") !== !!d.originalId
+          )
+            invalid();
+          if (d.originalId) {
+            const [origin] = await tx.$queryRaw<
+              unknown[]
+            >`SELECT 1 FROM inventory_fact f JOIN supply_external x ON x.tenant_id=f.tenant_id AND x.fact_id=f.id WHERE f.tenant_id=${t}::uuid AND f.id=${d.originalId}::uuid AND f.kind='RECEIPT' AND f.to_id=${locationId}::uuid AND f.material_id=${materialId}::uuid AND f.asset_id IS NOT DISTINCT FROM ${assetId}::uuid AND f.quantity>=${quantity}::numeric+coalesce((SELECT sum(quantity) FROM inventory_fact WHERE tenant_id=f.tenant_id AND correction_of=f.id),0)`;
+            if (!origin) invalid();
+          }
+        } else if (d.kind === "DECIDE_CASE") {
+          if (
+            !["INVESTIGATING", "ESCALATED"].includes(s.stage) &&
+            (d.approve || s.stage !== "RESOLUTION_APPROVED")
+          )
+            conflict();
+        } else if (
+          d.kind === "POST_CASE"
+            ? s.stage !== "RESOLUTION_APPROVED"
+            : s.stage !== "RESOLVED"
+        )
+          conflict();
+        if (
+          target &&
+          (proposal || d.kind === "POST_CASE") &&
+          (!b ||
+            a.id === b.id ||
+            a.warehouse !== b.warehouse ||
+            (choice === "QUARANTINE"
+              ? b.kind !== "QUARANTINE"
+              : a.kind === "BRIGADE" ||
+                b.holder !== a.holder ||
+                a.project !== b.project ||
+                !["ZONE", "TEMP"].includes(b.kind)))
+        )
+          invalid();
+        let release: string | null = null,
+          fact: string | null = null;
+        if (d.kind === "POST_CASE") {
+          const lines = [];
+          if (s.holdId)
+            lines.push({ ...line, kind: "RELEASE", holdId: s.holdId });
+          const next = {
+            ...line,
+            lineId: randomUUID(),
+            fromVersion: start + lines.length,
+          };
+          if (choice === "WRITE_OFF") lines.push({ ...next, kind: "DISPOSAL" });
+          if (choice === "ADJUST")
+            lines.push({
+              ...next,
+              kind: "RECEIPT",
+              from: null,
+              fromVersion: 0,
+              to: locationId,
+              toVersion: start,
+            });
+          if (choice === "REVERSE")
+            lines.push({
+              ...next,
+              kind: "CORRECTION",
+              correctionOf: s.originalId,
+            });
+          if (target)
+            lines.push({
+              ...next,
+              kind: "MOVE",
+              to: target,
+              toVersion: await balance(target),
+            });
+          const facts = lines.length ? await post(lines) : [];
+          if (s.holdId) release = facts[0]?.factId ?? null;
+          fact = facts[s.holdId ? 1 : 0]?.factId ?? null;
+        }
+        await tx.$executeRaw`INSERT INTO stock_case_event(tenant_id,case_id,id,version,action,actor_id,document,reason,evidence,stock_version,resolution,original_id,target_id,release_id,fact_id) VALUES(${t}::uuid,${id}::uuid,${eventId}::uuid,${version},${action},${user}::uuid,${d.document},${d.reason},${proposal?.evidence ?? null},${proposal ? start : null}::integer,${proposal?.resolution ?? null},${proposal?.originalId ?? null}::uuid,${proposal?.targetId ?? null}::uuid,${release}::uuid,${fact}::uuid)`;
+      }
+      return {
+        factId: s ? eventId : id,
+        result: transfersReceipt.parse({
+          id,
+          version,
+          outcome: d.kind,
+          quantity,
+        }),
+      };
+    },
+  });
+}
