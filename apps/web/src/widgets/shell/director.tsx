@@ -1,6 +1,7 @@
 import { Icon } from "@build-control/ui";
 import {
   icon_bell,
+  icon_search,
   icon_chart_column,
   icon_building_2,
   icon_panel_left,
@@ -20,6 +21,14 @@ const copy = {
     section: "РАБОЧЕЕ ПРОСТРАНСТВО",
     home: "Главная",
     work: "Работы",
+    decisions: "Решения",
+    sections: "Разделы",
+    subtitleMore: "Кабинет директора",
+    plan: "План и приёмка",
+    assignments: "Назначения",
+    inventory: "Материалы и учёт",
+    permissions: "Нормы и доступ",
+    history: "История операций",
     teams: "Бригады",
     approval: "Согласования",
     warehouse: "Склад",
@@ -35,6 +44,14 @@ const copy = {
     section: "ИШ МЕЙКИНДИГИ",
     home: "Башкы бет",
     work: "Иштер",
+    decisions: "Чечимдер",
+    sections: "Бөлүмдөр",
+    subtitleMore: "Директордун кабинети",
+    plan: "План жана кабыл алуу",
+    assignments: "Тапшырмалар",
+    inventory: "Материалдар жана эсеп",
+    permissions: "Ченемдер жана жеткиликтүүлүк",
+    history: "Операциялардын тарыхы",
     teams: "Бригадалар",
     approval: "Макулдашуулар",
     warehouse: "Кампа",
@@ -46,6 +63,9 @@ const copy = {
     pending: "Бөлүм азырынча жеткиликсиз",
   },
 };
+export function directorLabels(language: keyof typeof copy) {
+  return copy[language];
+}
 export function warehouseEntry(language: keyof typeof copy) {
   return {
     key: "warehouses",
@@ -54,9 +74,79 @@ export function warehouseEntry(language: keyof typeof copy) {
   } as const;
 }
 export type DirectorConfig = {
+  tenant?: string;
+  projectFilter?: { value: string; change: (value: string) => void };
   language: keyof typeof copy;
   nav: { DIR: string; projects: string; settings: string; account: string };
 };
+function ProjectSearch({ config }: { config: DirectorConfig }) {
+  const l = copy[config.language];
+  return (
+    <form role="search" action="/projects" className={d.search}>
+      <Icon icon={icon_search} size={20} decorative />
+      {config.tenant && (
+        <input type="hidden" name="tenant" value={config.tenant} />
+      )}
+      <input
+        type="search"
+        required
+        name="q"
+        maxLength={160}
+        aria-label={l.search}
+        placeholder={l.search}
+        {...(config.projectFilter && {
+          value: config.projectFilter.value,
+          onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+            config.projectFilter?.change(event.target.value),
+        })}
+      />
+    </form>
+  );
+}
+
+export function DirectorMobileTools({ config }: { config: DirectorConfig }) {
+  const l = copy[config.language];
+  return (
+    <div className={d.mobileTools} data-director-tools="">
+      <details
+        onToggle={(event) => {
+          if (event.currentTarget.open)
+            event.currentTarget
+              .querySelector<HTMLInputElement>("input[type=search]")
+              ?.focus();
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget))
+            event.currentTarget.open = false;
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.currentTarget.open = false;
+            event.currentTarget.querySelector("summary")?.focus();
+          }
+        }}
+      >
+        <summary aria-label={l.search}>
+          <Icon icon={icon_search} size={20} decorative />
+        </summary>
+        <ProjectSearch config={config} />
+      </details>
+      <a
+        href={
+          config.tenant
+            ? "/inbox?tenant=" + encodeURIComponent(config.tenant)
+            : "/inbox"
+        }
+        aria-label={l.bell}
+      >
+        <Icon icon={icon_bell} size={20} decorative />
+      </a>
+      <a href="/login" aria-label={config.nav.account}>
+        <span aria-hidden="true">{config.nav.DIR.slice(0, 1)}</span>
+      </a>
+    </div>
+  );
+}
 export function DirectorNavigation({
   config,
   active,
@@ -182,31 +272,17 @@ export function DirectorNavigation({
         <button className={d.control} {...controls}>
           <Icon icon={icon_panel_left} size={20} decorative />
         </button>
-        <form role="search" action="/projects" className={d.search}>
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="2"
-            fill="none"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.35-4.35" />
-          </svg>
-          <input
-            type="search"
-            required
-            name="q"
-            maxLength={160}
-            aria-label={l.search}
-            placeholder={l.search}
-          />
-        </form>
+        <ProjectSearch config={config} />
         <span>{nav.DIR}</span>
-        <a href="/inbox" className={d.control} aria-label={l.bell}>
+        <a
+          href={
+            config.tenant
+              ? "/inbox?tenant=" + encodeURIComponent(config.tenant)
+              : "/inbox"
+          }
+          className={d.control}
+          aria-label={l.bell}
+        >
           <Icon icon={icon_bell} size={20} decorative />
         </a>
         <a href="/login" aria-label={nav.account}>

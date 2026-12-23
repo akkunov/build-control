@@ -13,6 +13,11 @@ export type InboxPage = Extract<
 const copy = {
   ru: {
     title: "Уведомления",
+    events: "События",
+    newEvents: "Новые события",
+    risks: "Риски",
+    summaries: "Сводки",
+    decisions: "Решения",
     urgent: "Эксплуатация запрещена",
     decision: "Требуют внимания",
     summary: "Решено на месте",
@@ -37,6 +42,11 @@ const copy = {
   },
   ky: {
     title: "Билдирмелер",
+    events: "Окуялар",
+    newEvents: "Жаңы окуялар",
+    risks: "Тобокелдиктер",
+    summaries: "Жыйынтыктар",
+    decisions: "Чечимдер",
     urgent: "Колдонууга тыюу салынат",
     decision: "Көңүл бурууну талап кылат",
     summary: "Жеринде чечилди",
@@ -69,6 +79,7 @@ export function Inbox({
   const [roles, setRoles] = useState<Role[]>([]);
   const [selected, setSelected] = useState<Role>();
   const h = homeLabels[language];
+  const [query, setQuery] = useState("");
   const role = selected && roles.includes(selected) ? selected : roles[0];
   const l = copy[language],
     [page, setPage] = useState<InboxPage>(),
@@ -180,16 +191,36 @@ export function Inbox({
       window.removeEventListener("focus", poll);
     };
   }, [tenant]);
+  useEffect(() => {
+    if (!home && page && location.hash.startsWith("#notice-"))
+      document
+        .getElementById(location.hash.slice(1))
+        ?.scrollIntoView({ block: "center" });
+  }, [home, !!page]);
   return (
     <ApplicationShell
+      extraMenu={
+        home && role === "DIR" ? (
+          <button disabled={busy} onClick={() => void refresh(tenant)}>
+            {l.refresh}
+          </button>
+        ) : null
+      }
       labels={shell}
       director={
         page?.director && (!home || role === "DIR")
-          ? { language, nav }
+          ? {
+              language,
+              nav,
+              tenant,
+              ...(home
+                ? { projectFilter: { value: query, change: setQuery } }
+                : {}),
+            }
           : undefined
       }
-      active={home ? "home" : "notifications"}
-      roleLabel={home ? h.home : l.title}
+      active={home || page?.director ? "home" : "notifications"}
+      roleLabel={home || page?.director ? h.home : l.title}
       preferences={page?.director ? nav.DIR : undefined}
       entries={[
         { key: "home", label: h.home, href: "/home" },
@@ -202,16 +233,37 @@ export function Inbox({
               },
               {
                 key: "exceptions" as const,
-                label: h.requests,
+                label: l.decisions,
                 href: "/requests?tenant=" + tenant,
+              },
+              {
+                key: "materials" as const,
+                label: h.catalog,
+                href: "/catalog?tenant=" + tenant,
+              },
+              {
+                key: "work" as const,
+                label: h.work,
+                href: "/brigades?tenant=" + tenant,
               },
             ]
           : []),
-        { key: "notifications", label: l.title, href: "/inbox" },
+        {
+          key: "notifications",
+          label: l.title,
+          href: tenant ? "/inbox?tenant=" + tenant : "/inbox",
+        },
         { key: "profile", href: "/login", label: nav.account },
       ]}
     >
-      <article className={s.page}>
+      <article
+        className={[
+          s.page,
+          page?.director && (!home || role === "DIR")
+            ? styles.directorPage
+            : "",
+        ].join(" ")}
+      >
         <div className={s.top}>
           <h1>{home && role ? h[role] : l.title}</h1>
           {home && roles.length > 1 && (
@@ -239,6 +291,7 @@ export function Inbox({
                   disabled={busy}
                   value={tenant}
                   onChange={(e) => {
+                    setQuery("");
                     setPage(undefined);
                     void refresh(e.target.value);
                   }}
@@ -251,9 +304,11 @@ export function Inbox({
                 </select>
               </label>
             )}
-            <button disabled={busy} onClick={() => void refresh(tenant)}>
-              {l.refresh}
-            </button>
+            {!(home && role === "DIR" && page && !failed) && (
+              <button disabled={busy} onClick={() => void refresh(tenant)}>
+                {l.refresh}
+              </button>
+            )}
           </div>
         </div>
         <div role="status">
@@ -267,6 +322,15 @@ export function Inbox({
         </div>
         {home && page && role && (
           <Overview
+            clear={() => setQuery("")}
+            refresh={
+              <button disabled={busy} onClick={() => void refresh(tenant)}>
+                {l.refresh}
+              </button>
+            }
+            query={query}
+            more={shell.more}
+            notificationLabels={l}
             language={language}
             role={role}
             key={tenant + role}
@@ -274,8 +338,19 @@ export function Inbox({
             page={page}
           />
         )}
+        {!home && page?.director && (
+          <DirectorInbox
+            key={tenant}
+            items={page.items}
+            language={language}
+            busy={busy}
+            tenant={tenant}
+            mark={(n) => void refresh(tenant, n)}
+          />
+        )}
         {!home &&
           page &&
+          !page.director &&
           (["urgent", "decision", "summary"] as const).map((group) => {
             const rows = page.items.filter(
               (n) =>
@@ -296,6 +371,7 @@ export function Inbox({
                 </h2>
                 {rows.map((n) => (
                   <div
+                    id={"notice-" + n.kind + n.caseId}
                     key={n.kind + n.caseId}
                     className={[s.top, styles.item].join(" ")}
                   >
@@ -340,5 +416,102 @@ export function Inbox({
           })}
       </article>
     </ApplicationShell>
+  );
+}
+
+type Notice = InboxPage["items"][number];
+const noticeId = (n: Notice) => "notice-" + n.kind + n.caseId;
+function DirectorInbox({
+  items,
+  language,
+  busy,
+  tenant,
+  mark,
+}: {
+  items: Notice[];
+  language: keyof typeof copy;
+  busy: boolean;
+  tenant: string;
+  mark: (n: Notice) => void;
+}) {
+  const l = copy[language];
+  const [selection, select] = useState(() => location.hash.slice(1));
+  const current =
+    items.find((n) => noticeId(n) === selection) ??
+    items.find((n) => n.urgent) ??
+    items[0];
+  const counts = [
+    [homeLabels[language].unread, items.filter((n) => !n.read).length],
+    [l.risks, items.filter((n) => n.urgent).length],
+    [l.summaries, items.filter((n) => n.kind === "RESOLVED").length],
+  ] as const;
+  if (!current) return null;
+  const path =
+    current.kind === "EXPENSE"
+      ? "brigades"
+      : current.kind === "COUNT"
+        ? "storage"
+        : current.urgent
+          ? "catalog"
+          : "requests";
+  return (
+    <section className={styles.events}>
+      <small>{l.newEvents}</small>
+      <dl>
+        {counts.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className={styles.grid}>
+        <section>
+          <h2>{l.events}</h2>
+          {items.map((n) => (
+            <button
+              type="button"
+              key={noticeId(n)}
+              className={styles.event}
+              aria-pressed={current === n}
+              onClick={() => {
+                select(noticeId(n));
+                history.replaceState(history.state, "", "#" + noticeId(n));
+                if (matchMedia("(max-width: 767px)").matches)
+                  document.getElementById("notice-detail")?.focus();
+              }}
+            >
+              <strong>
+                {l[n.kind]}
+                {n.overdue ? " · " + l.due : ""}
+              </strong>
+              <small>{n.subject}</small>
+            </button>
+          ))}
+        </section>
+        <section id="notice-detail" tabIndex={-1} aria-live="polite">
+          <div id={noticeId(current)}>
+            <h2>{current.urgent ? l.urgent : l[current.kind]}</h2>
+            <div>
+              <small>
+                {current.urgent ? l[current.kind] : l.events}
+                {current.overdue ? " · " + l.due : ""}
+              </small>
+              <p data-urgent={current.urgent}>{current.subject}</p>
+            </div>
+            {current.read ? (
+              <small>{l.read}</small>
+            ) : (
+              <button disabled={busy} onClick={() => mark(current)}>
+                {l.mark}
+              </button>
+            )}
+            <a href={"/" + path + "?tenant=" + encodeURIComponent(tenant)}>
+              {l.open}
+            </a>
+          </div>
+        </section>
+      </div>
+    </section>
   );
 }
