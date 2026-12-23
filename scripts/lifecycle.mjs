@@ -13,6 +13,7 @@ export async function testLifecycle(
   { origin, cert, pin },
   password,
   connectionString,
+  assurance,
 ) {
   const url = new URL(connectionString);
   assert.equal(url.hostname, "127.0.0.1");
@@ -160,7 +161,7 @@ export async function testLifecycle(
     const read = async (sql, params = []) =>
       (await db.query(sql, [tenant, ...params])).rows;
     const { exercise } = await import("./lifecycle-flow.mjs");
-    await exercise(
+    const projectId = await exercise(
       send,
       read,
       randomUUID,
@@ -168,6 +169,14 @@ export async function testLifecycle(
       origin,
       tenant,
     );
+    if (assurance) {
+      const { benchmark } = await import("./assurance.mjs");
+      await benchmark(
+        (route, data) =>
+          api(roles.dir, "projects/" + route, { tenantId: tenant, ...data }),
+        projectId,
+      );
+    }
   } finally {
     await browser.close();
     await db.end();
