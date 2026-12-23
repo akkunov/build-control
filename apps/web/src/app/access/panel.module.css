@@ -333,3 +333,27 @@
     display: inline;
   }
 }
+
+.auditGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  column-gap: 16px;
+}
+.auditGrid [role="status"] {
+  background: var(--bc-feedback-warning-bg);
+  padding: 12px;
+  border-radius: 8px;
+}
+.auditGrid a {
+  display: block;
+  text-align: center;
+  border: 1px solid var(--bc-border-default);
+  padding: 12px;
+  border-radius: 8px;
+  color: inherit;
+}
+@media (max-width: 760px) {
+  .auditGrid {
+    grid-template-columns: 1fr;
+  }
+}

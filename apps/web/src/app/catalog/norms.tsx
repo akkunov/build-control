@@ -6,6 +6,8 @@ import { access } from "../login/auth-request";
 import { Button } from "@build-control/ui";
 import s from "./norms.module.css";
 const ru = {
+  expand: "Развернуть",
+  collapse: "Свернуть карточку",
   title: "Нормы и потребность",
   work: "Работа по плану",
   empty: "Нет утверждённых работ с положительным объёмом",
@@ -43,6 +45,8 @@ const ru = {
   revision: "Версия плана",
 };
 const ky: Record<keyof typeof ru, string> = {
+  expand: "Кеңейтүү",
+  collapse: "Карточканы жыйноо",
   title: "Ченемдер жана керектөө",
   work: "Пландагы иш",
   empty: "Көлөмү нөлдөн жогору бекитилген иш жок",
@@ -100,6 +104,7 @@ export function Norms({
   active: boolean;
 }) {
   const l = language === "ky" ? ky : ru;
+  const [wide, setWide] = useState(false);
   const [page, set] = useState<Data>(),
     [selection, choose] = useState(""),
     [level, scope] = useState<(typeof levels)[number]>("BASE"),
@@ -230,11 +235,23 @@ export function Norms({
   return (
     <details
       className={s.panel}
+      data-wide={wide}
       onToggle={(e) => {
         if (e.currentTarget.open && !page && !busy && !retry) void load();
       }}
     >
       <summary>{l.title}</summary>
+      <button
+        type="button"
+        aria-pressed={wide}
+        onClick={(e) => {
+          const el = e.currentTarget;
+          setWide(!wide);
+          requestAnimationFrame(() => el.scrollIntoView({ block: "center" }));
+        }}
+      >
+        {wide ? l.collapse : l.expand}
+      </button>
       <div role="status">{busy ? l.busy : message ? l[message] : ""}</div>
       {message === "error" && (
         <button disabled={busy} onClick={() => void load(retry)}>

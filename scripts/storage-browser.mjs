@@ -164,6 +164,19 @@ export async function testStorage(page, origin) {
           await main.getByText(value, { exact: true }).waitFor();
         assert.equal(await main.locator("details[open] li").count(), 1);
         await check("stock");
+        if (ru && theme === "light" && width === 1440) {
+          await main
+            .getByRole("button", { name: "Развернуть", exact: true })
+            .click();
+          await captureDirector(
+            page,
+            "material-card",
+            main.getByText("Карточка материала", { exact: true }).first(),
+          );
+          await main
+            .getByRole("button", { name: "Свернуть карточку", exact: true })
+            .click();
+        }
         if (ru && theme === "light" && width === 1440)
           await captureDirector(
             page,

@@ -53,6 +53,7 @@ export function Storage({
   const places =
     data?.locations.filter((x) => x.warehouseId === house?.id) ?? [];
   const place = places.find((x) => x.id === locationId) ?? places[0];
+  const [duplicateCrew, setDuplicateCrew] = useState("");
   const crews =
     data?.crews.filter((c) => c.projectId === house?.projectId) ?? [];
   const staff =
@@ -71,6 +72,7 @@ export function Storage({
     place.type !== "BRIGADE";
   function open(next: Mode) {
     setMode(next);
+    setDuplicateCrew("");
     setError("");
     setNotice("");
     setProject(false);
@@ -121,6 +123,17 @@ export function Storage({
         if (!result.ok) {
           if (result.status === 401 || result.status === 403)
             throw new AuthInterruption("denied");
+          if (
+            result.error.error === "NODE_IN_USE" &&
+            cmd.kind === "LOCATION" &&
+            cmd.type === "BRIGADE"
+          ) {
+            setDuplicateCrew(
+              crews.find((c) => c.id === cmd.brigadeId)?.name ?? l.crew,
+            );
+            requestAnimationFrame(() => heading.current?.focus());
+            return;
+          }
           setError(
             result.error.error === "VERSION_CONFLICT"
               ? l.stale
@@ -248,6 +261,7 @@ export function Storage({
         commandKey: crypto.randomUUID(),
       });
   }
+  const duplicate = mode === "place" && !!duplicateCrew;
   const titles = {
     list: l.title,
     places: l.locations,
@@ -305,7 +319,7 @@ export function Storage({
         <div className={s.top}>
           <div>
             <h1 tabIndex={-1} ref={heading}>
-              {titles[mode]}
+              {duplicate ? l.duplicate : titles[mode]}
             </h1>
             <small>
               {mode === "list"
@@ -329,7 +343,7 @@ export function Storage({
         </div>
         {busy && <p role="status">{l.loading}</p>}
         {notice && <p role="status">{notice}</p>}
-        {error && (
+        {error && !duplicate && (
           <div role="alert">
             {error}{" "}
             {error === l.denied ? (
@@ -365,7 +379,27 @@ export function Storage({
                 </select>
               </label>
             )}
-            {edit && director ? (
+            {duplicate && director ? (
+              <div className={s.grid}>
+                <section className={s.card}>
+                  <h2>{l.crew}</h2>
+                  <p>{duplicateCrew}</p>
+                  <small>{house?.projectName}</small>
+                </section>
+                <section className={s.card}>
+                  <div className={s.stack}>
+                    <h2>{l.repeat}</h2>
+                    <div role="alert">{l.duplicateHint}</div>
+                    <Button onClick={() => open("places")}>
+                      {l.locations}
+                    </Button>
+                    <button type="button" onClick={() => open("place")}>
+                      {l.cancel}
+                    </button>
+                  </div>
+                </section>
+              </div>
+            ) : edit && director ? (
               <form key={mode} onSubmit={submit} className={s.grid}>
                 <section className={s.card}>
                   <div className={s.stack}>

@@ -33,6 +33,9 @@ const ru = {
   reporter: "Заявитель",
   holder: "Ответственный",
   investigator: "Проверил",
+  reviewer: "Проверяющий",
+  independent: "Независимая проверка",
+  unavailable: "Согласование недоступно. Требуется независимый проверяющий.",
   proposal: "Предложение",
   history: "История проверки",
   reason: "Обоснование",
@@ -83,6 +86,9 @@ const ky: typeof ru = {
   reporter: "Билдирген",
   holder: "Жооптуу",
   investigator: "Текшерген",
+  reviewer: "Текшерүүчү",
+  independent: "Көз карандысыз текшерүү",
+  unavailable: "Макулдашуу жеткиликсиз. Көз карандысыз текшерүүчү керек.",
   proposal: "Сунуш",
   history: "Текшерүү таржымалы",
   reason: "Негиздеме",
@@ -152,14 +158,34 @@ export function Cases({
           <br />
           {l.holder} · {r.holder}
         </p>
+        {r.stage === "ESCALATED" && !r.canApprove && (
+          <div className={s.review} role="status">
+            <h3>{l.independent}</h3>
+            <p>{l.unavailable}</p>
+          </div>
+        )}
         {r.resolution && (
           <>
             <strong>
               {l.proposal} · {l[r.resolution]}
             </strong>
-            <p>
-              {l.investigator} · {r.investigator}
-            </p>
+            {r.investigator && (
+              <details className={s.review}>
+                <summary>
+                  {l.reviewer} · {r.investigator}
+                </summary>
+                <h3>{l.independent}</h3>
+                <p>
+                  {l.holder} · {r.holder}
+                </p>
+                <p>
+                  {l.investigator} · {r.investigator}
+                </p>
+                <p>
+                  {l.document} · {r.document}
+                </p>
+              </details>
+            )}
             {r.originalId && <p>№ {r.originalId}</p>}
             {current && (
               <p>

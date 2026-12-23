@@ -1,3 +1,4 @@
+import { captureVariants } from "./director-variants.mjs";
 import { captureDirector } from "./director-capture.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -396,6 +397,20 @@ export async function testRequests(page, origin, reserveDemo) {
       .waitFor();
     await captureDirector(page, "crew-change");
     await action("Отмена");
+    await action("Новое место");
+    await main.locator('form [name="name"]').fill("Дубль");
+    await main
+      .getByRole("combobox", { name: "Тип места" })
+      .selectOption("BRIGADE");
+    const crew = main.locator("select[name=brigadeId]");
+    const opt = crew.locator("option").filter({ hasText: /№01/ }).first();
+    await opt.waitFor({ state: "attached" });
+    await crew.selectOption(await opt.getAttribute("value"));
+    await action("Создать место");
+    await main.getByText("Место уже есть", { exact: true }).waitFor();
+    await captureDirector(page, "duplicate");
+    await action("Места хранения");
+    await main.getByRole("button", { name: "Новое место" }).waitFor();
   }
   await consume();
   for (const language of ["ky", "ru"])
@@ -470,6 +485,16 @@ export async function testRequests(page, origin, reserveDemo) {
       });
       await registry.locator("summary").first().click();
       await registry.getByRole("heading", { name: /QA-CASE-401/ }).waitFor();
+      if (process.env.DIRECTOR_CAPTURES && ru && theme === "light") {
+        await captureVariants(page, origin);
+        const reviewer = registry
+          .locator("summary")
+          .filter({ hasText: "Проверяющий" })
+          .first();
+        await reviewer.click();
+        await captureDirector(page, "reviewer", reviewer);
+        await reviewer.click();
+      }
       await registry
         .getByText("Документы поставки сверены", { exact: false })
         .first()

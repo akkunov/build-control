@@ -14,9 +14,12 @@ const copy = {
   ru: {
     title: "Уведомления",
     events: "События",
+    queue: "Очередь исключений",
+    noneActive: "Нет открытых исключений",
     newEvents: "Новые события",
     risks: "Риски",
     summaries: "Сводки",
+    approval: "Согласования",
     decisions: "Решения",
     urgent: "Эксплуатация запрещена",
     decision: "Требуют внимания",
@@ -43,9 +46,12 @@ const copy = {
   ky: {
     title: "Билдирмелер",
     events: "Окуялар",
+    queue: "Өзгөчө учурлардын кезеги",
+    noneActive: "Ачык өзгөчө учурлар жок",
     newEvents: "Жаңы окуялар",
     risks: "Тобокелдиктер",
     summaries: "Жыйынтыктар",
+    approval: "Макулдашуулар",
     decisions: "Чечимдер",
     urgent: "Колдонууга тыюу салынат",
     decision: "Көңүл бурууну талап кылат",
@@ -79,6 +85,8 @@ export function Inbox({
   const [roles, setRoles] = useState<Role[]>([]);
   const [selected, setSelected] = useState<Role>();
   const h = homeLabels[language];
+  const [exceptions, toggle] = useState(false);
+
   const [query, setQuery] = useState("");
   const role = selected && roles.includes(selected) ? selected : roles[0];
   const l = copy[language],
@@ -87,6 +95,7 @@ export function Inbox({
     [tenant, setTenant] = useState(""),
     [failed, setFailed] = useState(false),
     [busy, setBusy] = useState(false);
+  const queue = !home && page?.director && exceptions;
   const actor = useRef(""),
     active = useRef<AbortController | null>(null);
   async function refresh(
@@ -219,8 +228,10 @@ export function Inbox({
             }
           : undefined
       }
-      active={home || page?.director ? "home" : "notifications"}
-      roleLabel={home || page?.director ? h.home : l.title}
+      active={
+        queue ? "exceptions" : home || page?.director ? "home" : "notifications"
+      }
+      roleLabel={queue ? l.approval : home || page?.director ? h.home : l.title}
       preferences={page?.director ? nav.DIR : undefined}
       entries={[
         { key: "home", label: h.home, href: "/home" },
@@ -265,7 +276,7 @@ export function Inbox({
         ].join(" ")}
       >
         <div className={s.top}>
-          <h1>{home && role ? h[role] : l.title}</h1>
+          <h1>{queue ? h.exceptions : home && role ? h[role] : l.title}</h1>
           {home && roles.length > 1 && (
             <label>
               {h.role}
@@ -340,6 +351,8 @@ export function Inbox({
         )}
         {!home && page?.director && (
           <DirectorInbox
+            exceptions={exceptions}
+            toggle={toggle}
             key={tenant}
             items={page.items}
             language={language}
@@ -422,6 +435,8 @@ export function Inbox({
 type Notice = InboxPage["items"][number];
 const noticeId = (n: Notice) => "notice-" + n.kind + n.caseId;
 function DirectorInbox({
+  exceptions,
+  toggle,
   items,
   language,
   busy,
@@ -429,6 +444,8 @@ function DirectorInbox({
   mark,
 }: {
   items: Notice[];
+  exceptions: boolean;
+  toggle: (value: boolean) => void;
   language: keyof typeof copy;
   busy: boolean;
   tenant: string;
@@ -436,16 +453,35 @@ function DirectorInbox({
 }) {
   const l = copy[language];
   const [selection, select] = useState(() => location.hash.slice(1));
+
+  const visible = exceptions
+    ? items.filter((n) => n.kind !== "RESOLVED")
+    : items;
   const current =
-    items.find((n) => noticeId(n) === selection) ??
-    items.find((n) => n.urgent) ??
-    items[0];
+    visible.find((n) => noticeId(n) === selection) ??
+    visible.find((n) => n.urgent) ??
+    visible[0];
+  const filter = (
+    <button
+      className={styles.exceptionFilter}
+      aria-pressed={exceptions}
+      onClick={() => toggle(!exceptions)}
+    >
+      {homeLabels[language].exceptions}
+    </button>
+  );
   const counts = [
     [homeLabels[language].unread, items.filter((n) => !n.read).length],
     [l.risks, items.filter((n) => n.urgent).length],
     [l.summaries, items.filter((n) => n.kind === "RESOLVED").length],
   ] as const;
-  if (!current) return null;
+  if (!current)
+    return exceptions ? (
+      <section>
+        {filter}
+        <p role="status">{l.noneActive}</p>
+      </section>
+    ) : null;
   const path =
     current.kind === "EXPENSE"
       ? "brigades"
@@ -456,7 +492,7 @@ function DirectorInbox({
           : "requests";
   return (
     <section className={styles.events}>
-      <small>{l.newEvents}</small>
+      <small>{l.newEvents}</small> {filter}
       <dl>
         {counts.map(([label, value]) => (
           <div key={label}>
@@ -467,8 +503,8 @@ function DirectorInbox({
       </dl>
       <div className={styles.grid}>
         <section>
-          <h2>{l.events}</h2>
-          {items.map((n) => (
+          <h2>{exceptions ? l.queue : l.events}</h2>
+          {visible.map((n) => (
             <button
               type="button"
               key={noticeId(n)}

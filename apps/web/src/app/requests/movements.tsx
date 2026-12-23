@@ -15,6 +15,8 @@ const ru = {
   done: "Получено полностью",
   canceled: "Отменено до отправки",
   review: "Ожидает согласования",
+  route: "Передача между объектами",
+  allowed: "Передача разрешена",
   ready: "Ожидает отправки",
   received: "Принято",
   damaged: "В карантине",
@@ -51,6 +53,8 @@ const ky: typeof ru = {
   done: "Толук алынды",
   canceled: "Жөнөтүүгө чейин жокко чыгарылды",
   review: "Макулдашууну күтөт",
+  route: "Объекттер ортосунда өткөрүү",
+  allowed: "Өткөрүүгө уруксат берилди",
   ready: "Жөнөтүүнү күтөт",
   received: "Кабыл алынды",
   damaged: "Карантинде",
@@ -142,12 +146,25 @@ export function Movements({
               }
             }}
           >
+            {r.approval === "DIR" && !r.shipped && !r.canceled && (
+              <div className={s.review}>
+                <h3>{r.approved ? l.allowed : l.route}</h3>
+                <strong>
+                  {r.from} → {r.to}
+                </strong>
+                <p>
+                  {l.total} · {qty(r.quantity)}
+                </p>
+              </div>
+            )}
             <h2>
               {r.document} · {r.material}
             </h2>
-            <p>
-              {r.from} → {r.to}
-            </p>
+            {(r.approval !== "DIR" || r.shipped || r.canceled) && (
+              <p>
+                {r.from} → {r.to}
+              </p>
+            )}
             <strong>
               {state} ·{" "}
               {r.approval === "DIR"
