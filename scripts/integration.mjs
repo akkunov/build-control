@@ -16,7 +16,8 @@ import { findOpenSSL } from "./qa-openssl.mjs";
 const manualQa =
   process.argv.includes("--auth-manual") ||
   process.argv.includes("--auth-manual-smoke");
-const accessOnly = process.argv.includes("--access-browser");
+const lifecycle = process.argv.includes("--lifecycle");
+const accessOnly = lifecycle || process.argv.includes("--access-browser");
 const browserQa =
   process.argv.includes("--auth-browser") || manualQa || accessOnly;
 const sharedPassword =
@@ -199,7 +200,7 @@ try {
     });
     if (scanner) env.ATTACHMENT_CLAMD_SOCKET = scanner.socket;
   }
-  const testEnv = { ...env };
+  const testEnv = { ...env, FOUNDATION_LIFECYCLE: lifecycle ? "1" : "0" };
   delete testEnv.FOUNDATION_TEST_INVENTORY_FIXTURE;
   if (process.argv.includes("--auth-manual-smoke"))
     testEnv.FOUNDATION_TEST_INVENTORY_FIXTURE = "1";
@@ -325,7 +326,10 @@ try {
     });
     assert.equal(enabled.status, 401);
     console.log("Auth runtime: disabled 404, local opt-in 401");
-    if (browserModule && proxy && browserPassword) {
+    if (lifecycle && proxy && browserPassword) {
+      const { testLifecycle } = await import("./lifecycle.mjs");
+      await testLifecycle(proxy, browserPassword, env.MIGRATION_DATABASE_URL);
+    } else if (browserModule && proxy && browserPassword) {
       await browserModule.testAuthHttpsBrowser({
         origin: proxy.origin,
         pin: proxy.pin,
