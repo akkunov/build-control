@@ -5,6 +5,7 @@ type Action = Extract<
   {
     kind:
       | "AUTHORIZE"
+      | "ASSIGN_REVIEWER"
       | "DECIDE_CASE"
       | "POST_CASE"
       | "CLOSE_CASE"

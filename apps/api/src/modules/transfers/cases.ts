@@ -34,6 +34,7 @@ type Case = {
   holder: string;
   investigator: string | null;
   stockVersion: number | null;
+  reviewerId: string | null;
 };
 function deny(): never {
   throw new CommandError(403, "FORBIDDEN");
@@ -45,6 +46,16 @@ function conflict(): never {
   throw new CommandError(409, "VERSION_CONFLICT");
 }
 
+// Keep the candidate list and command authorization on the same location scope.
+function eligible(actor: string) {
+  const id = Prisma.sql`candidate.id`;
+  return Prisma.sql`SELECT candidate.id,candidate.user_id,u.display_name AS name FROM iam_membership candidate
+ JOIN iam_user u ON u.id=candidate.user_id AND u.is_active
+ JOIN ba_user login ON login.id=u.id AND login.email_verified
+ WHERE candidate.tenant_id=s.tenant_id AND candidate.is_active AND candidate.user_id NOT IN (${actor}::uuid,s.reporter_id,s.holder_id,current_holder.user_id)
+ AND EXISTS (SELECT 1 FROM iam_membership_role mr WHERE mr.tenant_id=candidate.tenant_id AND mr.membership_id=candidate.id
+ AND ((mr.role='ENG' AND (${scope({ role: "ENG", id }, "a")})) OR (mr.role='WH' AND (${scope({ role: "WH", id }, "a")}))))`;
+}
 export async function readCases(
   tx: Tx,
   t: string,
@@ -65,7 +76,8 @@ export async function readCases(
   const dir = roles.some((m) => m.role === "DIR");
   return tx.$queryRaw`SELECT s.id,s.category,s.document,s.reason,s.evidence,s.quantity::text,s.stage,s.version,s.resolution,s.original_id AS "originalId",
  concat_ws(' · ',p.name,a.name) AS location,b.name AS target,c.name AS material,u.symbol AS unit,
- rep.display_name AS reporter,h.display_name AS holder,i.display_name AS investigator,
+ rep.display_name AS reporter,h.display_name AS holder,i.display_name AS investigator,assigned.display_name AS "assignedReviewer",
+ CASE WHEN ${dir} AND s.stage='OPEN' THEN coalesce((SELECT jsonb_agg(jsonb_build_object('id',c.id,'name',c.name) ORDER BY c.name,c.id) FROM (${eligible(actor)}) c WHERE c.id IS DISTINCT FROM s.reviewer_id),'[]') ELSE '[]'::jsonb END AS reviewers,
  ((s.stage='ESCALATED' AND ${dir} OR s.stage='INVESTIGATING' AND (${dir} OR (${reviewer}))) AND ${actor}::uuid NOT IN(s.holder_id,s.reporter_id,s.investigator,current_holder.user_id)) IS TRUE AS "canApprove",
  (s.stage='RESOLUTION_APPROVED' AND ${dir} AND ${actor}::uuid NOT IN(s.holder_id,s.reporter_id,s.investigator,current_holder.user_id)) IS TRUE AS "canReturn",
  (s.stage='RESOLUTION_APPROVED' AND (${dir} OR (${reviewer}))) AS "canPost",
@@ -73,7 +85,7 @@ export async function readCases(
  FROM stock_case_event e JOIN iam_user v ON v.id=e.actor_id WHERE e.tenant_id=s.tenant_id AND e.case_id=s.id),'[]') AS history
  FROM stock_case_state s JOIN stock_location a ON a.tenant_id=s.tenant_id AND a.id=s.location_id
  JOIN iam_membership current_holder ON current_holder.tenant_id=a.tenant_id AND current_holder.id=a.holder_id
- LEFT JOIN project p ON p.tenant_id=a.tenant_id AND p.id=a.project_id
+ LEFT JOIN iam_membership designated ON designated.tenant_id=s.tenant_id AND designated.id=s.reviewer_id LEFT JOIN iam_user assigned ON assigned.id=designated.user_id LEFT JOIN project p ON p.tenant_id=a.tenant_id AND p.id=a.project_id
  LEFT JOIN stock_location b ON b.tenant_id=s.tenant_id AND b.id=s.target_id
  JOIN catalog_material c ON c.tenant_id=s.tenant_id AND c.id=s.material_id
  JOIN catalog_measurement_unit u ON u.tenant_id=s.tenant_id AND u.id=s.unit_id
@@ -108,13 +120,36 @@ export function writeCase(
       if (d.kind !== "REPORT_CASE") {
         [prior] = await tx.$queryRaw<
           Case[]
-        >`SELECT location_id AS "locationId",material_id AS "materialId",asset_id AS "assetId",quantity::text,category,version,stage,resolution,original_id AS "originalId",target_id AS "targetId",hold_id AS "holdId",reporter_id AS reporter,holder_id AS holder,investigator,stock_version AS "stockVersion" FROM stock_case_state WHERE tenant_id=${t}::uuid AND id=${id}::uuid`;
+        >`SELECT reviewer_id AS "reviewerId",location_id AS "locationId",material_id AS "materialId",asset_id AS "assetId",quantity::text,category,version,stage,resolution,original_id AS "originalId",target_id AS "targetId",hold_id AS "holdId",reporter_id AS reporter,holder_id AS holder,investigator,stock_version AS "stockVersion" FROM stock_case_state WHERE tenant_id=${t}::uuid AND id=${id}::uuid`;
         if (!prior) deny();
       }
       const location =
         d.kind === "REPORT_CASE" ? d.locationId : prior?.locationId;
       if (!location) deny();
+      if (d.kind === "ASSIGN_REVIEWER") {
+        if (!roles.some((m) => m.role === "DIR")) deny();
+        const [profile] = await tx.$queryRaw<
+          { user_id: string }[]
+        >`SELECT user_id FROM iam_membership WHERE tenant_id=${t}::uuid AND id=${d.reviewerId}::uuid`;
+        if (!profile) deny();
+        await lockActors(tx, [profile.user_id]);
+        const [candidate] = await tx.$queryRaw<
+          { user_id: string }[]
+        >`SELECT c.user_id FROM stock_case_state s
+ JOIN stock_location a ON a.tenant_id=s.tenant_id AND a.id=s.location_id
+ JOIN iam_membership current_holder ON current_holder.tenant_id=a.tenant_id AND current_holder.id=a.holder_id
+ CROSS JOIN LATERAL (${eligible(user)}) c WHERE s.tenant_id=${t}::uuid AND s.id=${id}::uuid AND c.id=${d.reviewerId}::uuid FOR SHARE OF a`;
+        if (!candidate || candidate.user_id !== profile.user_id) deny();
+      }
       for (const member of roles) {
+        if (d.kind === "ASSIGN_REVIEWER" && member.role !== "DIR") continue;
+        if (
+          d.kind === "INVESTIGATE" &&
+          prior?.reviewerId &&
+          (member.id !== prior.reviewerId ||
+            !["ENG", "WH"].includes(member.role))
+        )
+          continue;
         if (
           d.kind !== "REPORT_CASE" &&
           !["ENG", "WH", "DIR"].includes(member.role)
@@ -126,6 +161,8 @@ export function writeCase(
  WHERE a.tenant_id=${t}::uuid AND a.id=${location}::uuid AND (${scope(member, "a")})`;
         if (!a) continue;
         holder = a.holder;
+        if (d.kind === "INVESTIGATE" && prior?.reviewerId && holder === user)
+          deny();
         if (d.kind === "DECIDE_CASE" && prior) {
           if (
             [prior.reporter, prior.holder, prior.investigator, holder].includes(
@@ -271,7 +308,9 @@ export function writeCase(
           start !== s.stockVersion
         )
           conflict();
-        if (d.kind === "INVESTIGATE") {
+        if (d.kind === "ASSIGN_REVIEWER") {
+          if (s.stage !== "OPEN" || s.reviewerId === d.reviewerId) conflict();
+        } else if (d.kind === "INVESTIGATE") {
           if (s.stage !== "OPEN") conflict();
           const allowed: Record<string, string[]> = {
             SHORTAGE: ["FOUND", "RELOCATE", "WRITE_OFF"],
@@ -360,7 +399,7 @@ export function writeCase(
           if (s.holdId) release = facts[0]?.factId ?? null;
           fact = facts[s.holdId ? 1 : 0]?.factId ?? null;
         }
-        await tx.$executeRaw`INSERT INTO stock_case_event(tenant_id,case_id,id,version,action,actor_id,document,reason,evidence,stock_version,resolution,original_id,target_id,release_id,fact_id) VALUES(${t}::uuid,${id}::uuid,${eventId}::uuid,${version},${action},${user}::uuid,${d.document},${d.reason},${proposal?.evidence ?? null},${proposal ? start : null}::integer,${proposal?.resolution ?? null},${proposal?.originalId ?? null}::uuid,${proposal?.targetId ?? null}::uuid,${release}::uuid,${fact}::uuid)`;
+        await tx.$executeRaw`INSERT INTO stock_case_event(tenant_id,case_id,id,version,action,actor_id,document,reason,evidence,stock_version,resolution,original_id,target_id,release_id,fact_id,reviewer_id) VALUES(${t}::uuid,${id}::uuid,${eventId}::uuid,${version},${action},${user}::uuid,${d.document},${d.reason},${proposal?.evidence ?? null},${proposal ? start : null}::integer,${proposal?.resolution ?? null},${proposal?.originalId ?? null}::uuid,${proposal?.targetId ?? null}::uuid,${release}::uuid,${fact}::uuid,${d.kind === "ASSIGN_REVIEWER" ? d.reviewerId : null}::uuid)`;
       }
       return {
         factId: s ? eventId : id,

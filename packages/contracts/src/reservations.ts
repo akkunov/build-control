@@ -95,6 +95,11 @@ const resolution = z.enum([
 const caseStep = { ...moveKey, caseId: id, confirmed: z.literal(true) };
 export const caseCommand = z.discriminatedUnion("kind", [
   z.strictObject({
+    ...caseStep,
+    kind: z.literal("ASSIGN_REVIEWER"),
+    reviewerId: id,
+  }),
+  z.strictObject({
     ...moveKey,
     kind: z.literal("REPORT_CASE"),
     category: caseType,
@@ -230,6 +235,7 @@ export const transfersReceipt = z.strictObject({
   version: z.int().positive(),
   outcome: z.enum([
     "REPORT_CASE",
+    "ASSIGN_REVIEWER",
     "INVESTIGATE",
     "DECIDE_CASE",
     "POST_CASE",
@@ -364,6 +370,8 @@ export const transfersPage = z.strictObject({
       reporter: z.string(),
       holder: z.string(),
       investigator: z.string().nullable(),
+      assignedReviewer: z.string().nullable(),
+      reviewers: z.array(z.strictObject({ id, name: z.string() })),
       version: z.int().positive(),
       stage: z.enum([
         "OPEN",
@@ -383,6 +391,7 @@ export const transfersPage = z.strictObject({
         z.strictObject({
           actor: z.string(),
           action: z.enum([
+            "ASSIGN_REVIEWER",
             "INVESTIGATE",
             "APPROVE",
             "RETURN",

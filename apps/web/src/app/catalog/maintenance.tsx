@@ -1,9 +1,13 @@
+import { DirectorDetail } from "../director-detail";
 import { DateField } from "../date-field";
 import { useState } from "react";
 import type { useTransferJournal } from "../requests/use-transfer-journal";
 type Journal = ReturnType<typeof useTransferJournal>;
 type Row = NonNullable<Journal["rows"]>["equipment"][number];
 const ru = {
+  act: "Сервисный акт",
+  equipment: "Оборудование",
+  places: "Места хранения",
   UNASSESSED: "Нет заключения",
   FAULT: "Неисправность",
   QUARANTINE: "Карантин",
@@ -36,6 +40,9 @@ const ru = {
   next: "Следующая проверка",
 };
 const ky: typeof ru = {
+  act: "Тейлөө актысы",
+  equipment: "Жабдуулар",
+  places: "Сактоо жайлары",
   UNASSESSED: "Корутунду жок",
   FAULT: "Бузулуу",
   QUARANTINE: "Карантин",
@@ -144,20 +151,36 @@ export function Maintenance({
         </p>
       )}
       {r.condition === "SERVICE" && (
-        <section>
-          <h3>{l.repair}</h3>
-          <strong>{l.pendingService}</strong>
-          {r.serviceHistory
-            .filter((e) => e.kind === "SEND_SERVICE")
-            .slice(-1)
-            .map((e) => (
-              <p key={e.document}>
-                {e.document} · {e.at} · {e.location}
-                <br />
-                {e.reason}
-              </p>
-            ))}
-        </section>
+        <DirectorDetail
+          language={language}
+          title={l.repair}
+          subtitle={[r.name, r.number].join(" · ")}
+          left={
+            <>
+              <h2>{l.act}</h2>
+              {r.serviceHistory
+                .filter((e) => e.kind === "SEND_SERVICE")
+                .slice(-1)
+                .map((e) => (
+                  <div key={e.document}>
+                    <p>{e.document}</p>
+                    <p>
+                      <small>{l.SEND_SERVICE}</small>
+                      {e.at}
+                    </p>
+                    <p>{e.location}</p>
+                    <p>{e.reason}</p>
+                  </div>
+                ))}
+              <p>{l.SERVICE}</p>
+            </>
+          }
+        >
+          <h2>{l.pendingService}</h2>
+          <p>{l.block}</p>
+          <a href="/catalog">{l.equipment}</a>
+          <a href="/storage">{l.places}</a>
+        </DirectorDetail>
       )}
       <History events={r.serviceHistory} language={language} />
       <label>

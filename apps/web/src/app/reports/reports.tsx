@@ -412,6 +412,7 @@ export function Reports({
                     >
                       <strong>
                         {r.material} · {r.unit}
+                        {r.asset && " · № " + r.asset}
                       </strong>
                       <small>
                         {places.get(r.locationId)} · {r.holder}

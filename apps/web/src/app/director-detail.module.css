@@ -1,0 +1,133 @@
+main:has(> .detail) > :not(.detail) {
+  display: none;
+}
+.detail {
+  font:
+    14px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+  color: var(--bc-text-primary);
+}
+.detail * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.detail h1 {
+  font-size: 22px;
+  line-height: 1.3;
+  margin: 0 0 4px;
+}
+.detail h2,
+.detail h3 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+.detail small {
+  display: block;
+  color: var(--bc-text-secondary);
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  margin-top: 20px;
+}
+.columns section {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--bc-border-default);
+  background: var(--bc-surface-card);
+}
+.columns p {
+  padding: 12px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--bc-border-default);
+}
+.columns p:last-child {
+  border-bottom: 0;
+}
+.columns fieldset {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.columns label {
+  display: grid;
+  gap: 6px;
+}
+.columns label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.columns button,
+.columns a,
+.columns select,
+.columns input:not([type="checkbox"]) {
+  display: block;
+  font: inherit;
+  padding: 10px 12px;
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--bc-border-default);
+  border-radius: 8px;
+  background: var(--bc-surface-card);
+  color: inherit;
+}
+.columns button,
+.columns a {
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  margin-top: 10px;
+  font-weight: 600;
+}
+.columns button[type="submit"],
+.columns a:first-of-type {
+  background: var(--bc-action-primary);
+  color: var(--bc-text-on-action);
+  border-color: transparent;
+}
+.columns [role="alert"] {
+  background: var(--bc-feedback-warning-bg);
+  border-radius: 8px;
+  padding: 12px;
+}
+@media (max-width: 767px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .columns section {
+    padding: 14px;
+  }
+  .columns button,
+  .columns a {
+    min-height: 48px;
+  }
+  .detail {
+    padding-bottom: 32px;
+  }
+}
+
+.columns [data-confirm-transfer] > summary {
+  cursor: pointer;
+  list-style: none;
+  text-align: center;
+  padding: 12px;
+  min-height: 48px;
+  margin-block: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  color: var(--bc-text-on-action);
+  background: var(--bc-action-primary);
+}
+.columns [data-confirm-transfer][open] > summary {
+  color: var(--bc-action-link);
+  background: var(--bc-surface-selected);
+}

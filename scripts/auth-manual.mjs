@@ -250,7 +250,36 @@ export async function runManualAuthQa({
       await testStorage(ready, business);
       await testRequests(ready, business, reserveDemo);
       await testReports(ready, business);
-      return await testClosure(ready, business);
+      await testClosure(ready, business);
+      if (!process.argv.includes("--director-review")) return;
+      // Keep credentials only in memory. Share just the director's disposable business session.
+      const state = await director.storageState();
+      await browser.close();
+      browser = await chromium.launch({
+        headless: false,
+        args: ["--ignore-certificate-errors-spki-list=" + proxies[0].pin],
+      });
+      const review = await browser.newContext({
+        locale: "ru-KG",
+        viewport: null,
+        storageState: state,
+      });
+      await review.addCookies([
+        { name: "bc-language", value: "ru", url: business },
+        { name: "bc-theme", value: "light", url: business },
+      ]);
+      const start = await review.newPage();
+      await start.goto(business + "/home");
+      await start.locator('[data-overview="DIR"]').waitFor();
+      console.log("Кабинет директора готов к проверке", business + "/home");
+      await new Promise((resolve) => {
+        onSignal = resolve;
+        process.once("SIGINT", resolve);
+        process.once("SIGTERM", resolve);
+        browser.once("disconnected", resolve);
+        start.once("close", () => resolve());
+      });
+      return;
     }
     await ready.bringToFront();
     console.log(

@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 23.12.2026 · [DIRECTOR-VISUAL-01](reviews/DIRECTOR-VISUAL-01.md) · IN_PROGRESS, codex/director-visual-05 от a29415e9, база GitHub e3fd6cbf. Добавлены команда назначения независимого проверяющего и локальный режим pnpm qa:director. Шесть оставшихся сценариев переведены на HTTPS с PostgreSQL, без подмены ответов. 392 пары, 48/48 AT локально. Следующий шаг — визуальная проверка владельцем и разбор замечаний по тому же пакету. Артефакты .foundation-cache/director05. Actions NOT_RUN, пилот BLOCKED.
+
 > 23.12.2026 · [DIRECTOR-VISUAL-01](reviews/DIRECTOR-VISUAL-01.md) · IN_PROGRESS, codex/director-visual-04 от b665b5a7, база GitHub 77eaab07. Сверены оставшиеся 12 сценариев в четырёх вариантах. В галерее 368 снимков с данными стенда и 24 с моделированием чтения. Остаются отличия в компоновке и составе действий, назначение проверяющего не предусмотрено текущей командой API. Локально 48/48 AT. Материалы в .foundation-cache/director04. Actions NOT_RUN, пилот BLOCKED.
 
 > 23.12.2026 · [DIRECTOR-VISUAL-01](reviews/DIRECTOR-VISUAL-01.md) · IN_PROGRESS, codex/director-visual-03 от a4dd9d0, база GitHub 61003b9. «Ещё», согласования, единицы и проверка 47 сценариев. Из 392 вариантов для 344 есть снимок нужного состояния, 48 смежных. Предстоит воспроизвести 12 сценариев и устранить оставшиеся визуальные отличия в этом же пакете. 48/48 AT локально. Материалы в .foundation-cache/director03. Actions NOT_RUN, пилот BLOCKED.

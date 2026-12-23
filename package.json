@@ -56,6 +56,7 @@
     "test:access:e2e": "node scripts/integration.mjs --access-browser",
     "test:integration": "node scripts/integration.mjs",
     "test:smoke": "node scripts/smoke.mjs",
+    "qa:director": "pnpm db:generate && pnpm build && node scripts/integration.mjs --auth-manual-smoke --director-review",
     "qa:auth": "pnpm db:generate && pnpm --filter @build-control/api build && pnpm --filter @build-control/web build && node scripts/integration.mjs --auth-manual",
     "test:auth:manual": "node scripts/integration.mjs --auth-manual-smoke"
   },

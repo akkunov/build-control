@@ -1352,6 +1352,70 @@ export async function exerciseReservations(
   });
   const caseView = async (id: string) =>
     (await readTransfers(db, dir, { tenantId })).cases.find((x) => x.id === id);
+  {
+    const spot = await storage({
+      kind: "LOCATION",
+      warehouseId: destination.warehouseId,
+      type: "TEMP",
+      name: "Review QA",
+      brigadeId: null,
+    });
+    const incident = await transfer(
+      {
+        ...(await reportCase("SURPLUS")),
+        locationId: spot.id,
+        expectedVersion: 0,
+      },
+      dir,
+    );
+    const data = await caseView(incident.id);
+    assert.ok(data?.reviewers.some((x) => x.id === eng.membershipId));
+    const assign = {
+      ...caseStep(incident.id, "ASSIGN_REVIEWER", 1),
+      reviewerId: eng.membershipId,
+    };
+    await assert.rejects(
+      transfer({ ...assign, reviewerId: wh.membershipId }, dir),
+      { status: 403 },
+    );
+    await assert.rejects(transfer(assign, eng), { status: 403 });
+    await assert.rejects(
+      transfer({ ...assign, reviewerId: randomUUID() }, dir),
+      { status: 403 },
+    );
+    await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_assignment_fail CHECK(false) NOT VALID`;
+    try {
+      await assert.rejects(transfer(assign, dir));
+    } finally {
+      await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_assignment_fail`;
+    }
+    assert.equal((await caseView(incident.id))?.version, 1);
+    const [receipt, replay] = await Promise.all([
+      transfer(assign, dir),
+      transfer(assign, dir),
+    ]);
+    assert.deepEqual(receipt, replay);
+    await assert.rejects(
+      transfer({ ...assign, reason: "Conflicting assignment" }, dir),
+      { status: 409 },
+    );
+    assert.deepEqual(await transfer(assign, dir), receipt);
+    assert.equal(receipt.version, 2);
+    await assert.rejects(transfer({ ...assign, ...key() }, dir), {
+      status: 409,
+    });
+    const investigateAssigned = {
+      ...investigate(incident.id, "ADJUST"),
+      expectedVersion: 2,
+    };
+    await assert.rejects(transfer(investigateAssigned, dir), { status: 403 });
+    await transfer(investigateAssigned, eng);
+    await assert.rejects(
+      transfer({ ...decisionCase(incident.id), expectedVersion: 3 }, dir),
+      { status: 403 },
+    );
+    console.log("OPS-17 reviewer scope, replay, version and independence PASS");
+  }
   const checkStock = async (physical: string, held: string) => {
     const p = await positionAt(extra);
     assert.deepEqual([p.physical, p.held], [physical, held]);
