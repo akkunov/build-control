@@ -9,7 +9,7 @@ import s from "./projects.module.css";
 
 const copy = {
   ru: {
-    title: "Строительная шахматка",
+    title: "Шахматка этажей",
     work: "Вид работы",
     all: "Все виды работ",
     states: "Все статусы",

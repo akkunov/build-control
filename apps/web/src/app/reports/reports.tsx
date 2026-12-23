@@ -39,6 +39,8 @@ export function Reports({
   const [orgs, setOrgs] = useState<string[]>([]),
     [tenant, setTenant] = useState(""),
     [director, setDirector] = useState(false);
+  const [selectedRow, selectRow] = useState(0);
+  const [filterRevision, resetFilters] = useState(0);
   const [data, setData] = useState<Page>(),
     [applied, setApplied] = useState<Query>(),
     [code, setCode] = useState<Query["report"]>("R01");
@@ -174,6 +176,7 @@ export function Reports({
         await exportFile(query.export, response.data, signal);
         return;
       }
+      selectRow(0);
       setData(response.data);
       setApplied({ ...query, tenantId });
       setDirty(false);
@@ -212,7 +215,7 @@ export function Reports({
   return (
     <ApplicationShell
       labels={shell}
-      director={director ? { language, nav } : undefined}
+      director={director ? { language, nav, tenant } : undefined}
       active="reports"
       roleLabel={l.title}
       preferences={director ? nav.DIR : undefined}
@@ -237,7 +240,32 @@ export function Reports({
       ]}
     >
       <article className={s.page}>
-        <h1>{l.title}</h1>
+        <h1>{director && data && !dirty ? header[0] : l.title}</h1>
+        {director && data && applied && !dirty && (
+          <div className={styles.snapshot}>
+            <small>{header.slice(1).join(" · ")}</small>
+            <dl>
+              {[
+                [
+                  l.project,
+                  (applied.projectId && projects.get(applied.projectId)) ||
+                    l.all,
+                ],
+                [
+                  l.material,
+                  (applied.materialId && materials.get(applied.materialId)) ||
+                    l.all,
+                ],
+                [l.rows, data.rows.length],
+              ].map(([title, value]) => (
+                <div key={title}>
+                  <dt>{title}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
         <section className={s.card + " " + styles.panel}>
           <fieldset disabled={busy}>
             {orgs.length > 1 && (
@@ -258,7 +286,7 @@ export function Reports({
               </label>
             )}
             <form
-              key={tenant}
+              key={tenant + filterRevision}
               onChange={() => setDirty(true)}
               onSubmit={(e) => {
                 e.preventDefault();
@@ -337,7 +365,7 @@ export function Reports({
           <div className={styles.result}>
             <div className={s.top}>
               <div>
-                <h2>{header[0]}</h2>
+                <h2>{director ? l[data.report] : header[0]}</h2>
                 <small>
                   {header.slice(1).join(" · ")} · {l.rows} · {data.rows.length}
                 </small>
@@ -363,63 +391,118 @@ export function Reports({
                 </div>
               )}
             </div>
-            {data.rows.map((r, i) => (
-              <section
-                key={data.asOf + i}
-                className={s.card + " " + styles.row}
-              >
-                <div>
-                  <h2>
-                    {r.material} · {r.unit}
-                  </h2>
-                  <small>{places.get(r.locationId)}</small>
-                  <small>
-                    {l.holder} · {r.holder}
-                  </small>
-                  {r.asset && <p>№ {r.asset}</p>}
-                  <b>{label(r.status)}</b>
-                  {r.description && <p>{label(r.description)}</p>}
-                  {r.date && (
-                    <p>
-                      {data.report === "R06" ? l.due : l.date} ·{" "}
-                      {displayDate(r.date)}
-                    </p>
-                  )}
-                </div>
-                <dl>
-                  {r.measures.map((m) => (
-                    <div key={m.key}>
-                      <dt>{l[m.key]}</dt>
-                      <dd>{m.value?.replace(".", ",") ?? l.missing}</dd>
-                    </div>
+            <div
+              className={
+                director && data.rows.length ? styles.split : styles.result
+              }
+            >
+              {director && data.rows.length > 0 && (
+                <section className={s.card + " " + styles.list}>
+                  <h2>{l.material}</h2>
+                  {data.rows.map((r, i) => (
+                    <button
+                      key={i}
+                      className={styles.choice}
+                      aria-pressed={selectedRow === i}
+                      onClick={() => {
+                        selectRow(i);
+                        if (matchMedia("(max-width: 767px)").matches)
+                          document.getElementById("report-detail")?.focus();
+                      }}
+                    >
+                      <strong>
+                        {r.material} · {r.unit}
+                      </strong>
+                      <small>
+                        {places.get(r.locationId)} · {r.holder}
+                      </small>
+                      <span>{label(r.status)}</span>
+                    </button>
                   ))}
-                </dl>
-                <details className={styles.docs}>
-                  <summary>
-                    {l.docs} · {r.documents.length}
-                  </summary>
-                  <ol>
-                    {r.documents.map((item, j) => (
-                      <li key={j}>
-                        <strong>{item.ref}</strong> · {label(item.kind)}
-                        {item.quantity !== null &&
-                          " · " +
-                            item.quantity.replace(".", ",") +
-                            " " +
-                            r.unit}
+                </section>
+              )}
+              <div id="report-detail" tabIndex={-1} className={styles.detail}>
+                {data.rows.map((r, i) => (
+                  <section
+                    data-hidden={director && i !== selectedRow}
+                    key={data.asOf + i}
+                    className={s.card + " " + styles.row}
+                  >
+                    <div>
+                      <h2>
+                        {r.material} · {r.unit}
+                      </h2>
+                      <small>{places.get(r.locationId)}</small>
+                      <small>
+                        {l.holder} · {r.holder}
+                      </small>
+                      {r.asset && <p>№ {r.asset}</p>}
+                      <b>{label(r.status)}</b>
+                      {r.description && <p>{label(r.description)}</p>}
+                      {r.date && (
                         <p>
-                          {item.at} · {item.note}
+                          {data.report === "R06" ? l.due : l.date} ·{" "}
+                          {displayDate(r.date)}
                         </p>
-                        <small>
-                          {l.id} · {item.id}
-                        </small>
-                      </li>
-                    ))}
-                  </ol>
-                </details>
-              </section>
-            ))}
+                      )}
+                    </div>
+                    <dl>
+                      {r.measures.map((m) => (
+                        <div key={m.key}>
+                          <dt>{l[m.key]}</dt>
+                          <dd>{m.value?.replace(".", ",") ?? l.missing}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <details className={styles.docs}>
+                      <summary>
+                        {l.docs} · {r.documents.length}
+                      </summary>
+                      <ol>
+                        {r.documents.map((item, j) => (
+                          <li key={j}>
+                            <strong>{item.ref}</strong> · {label(item.kind)}
+                            {item.quantity !== null &&
+                              " · " +
+                                item.quantity.replace(".", ",") +
+                                " " +
+                                r.unit}
+                            <p>
+                              {item.at} · {item.note}
+                            </p>
+                            <small>
+                              {l.id} · {item.id}
+                            </small>
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  </section>
+                ))}
+              </div>
+            </div>
           </div>
+        )}
+        {director && (
+          <nav className={styles.shortcuts} aria-label={l.select}>
+            {codes
+              .filter((c) => c !== code)
+              .map((c) => (
+                <button
+                  type="button"
+                  disabled={busy}
+                  key={c}
+                  onClick={() => {
+                    setCode(c);
+                    setDirty(true);
+                    resetFilters((x) => x + 1);
+                    void run({ tenantId: tenant, report: c });
+                  }}
+                >
+                  {c} · {l[c]}
+                </button>
+              ))}
+          </nav>
         )}
       </article>
     </ApplicationShell>

@@ -90,3 +90,117 @@
     position: static !important;
   }
 }
+
+.snapshot dl,
+.shortcuts,
+.split {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.snapshot dl div {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  background: var(--bc-surface-card);
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--bc-border-default);
+}
+.snapshot dl dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 17px;
+}
+.split {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+.split .list,
+.split .row {
+  margin: 0;
+}
+.split .row {
+  grid-template-columns: minmax(0, 1fr);
+}
+.list {
+  max-height: 60dvh;
+  overflow: auto;
+}
+.choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: left;
+  gap: 6px;
+  min-height: 68px;
+  padding: 12px;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--bc-border-default);
+  overflow-wrap: anywhere;
+}
+.choice small {
+  grid-column: 1;
+}
+.choice span {
+  grid-column: 2;
+  grid-row: 1/3;
+  max-width: 12ch;
+  color: var(--bc-action-link);
+  text-align: right;
+}
+.choice[aria-pressed="true"],
+.choice:hover {
+  background: var(--bc-surface-selected);
+  border-radius: 8px;
+}
+.shortcuts {
+  margin-block: 16px;
+}
+.shortcuts button {
+  min-height: 44px;
+}
+@media screen {
+  .row[data-hidden="true"] {
+    display: none;
+  }
+}
+@media (max-width: 64rem) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 48rem) {
+  .snapshot dl {
+    gap: 6px;
+  }
+  .snapshot dl div {
+    padding: 8px;
+  }
+  .snapshot dl dd {
+    font-size: 14px;
+  }
+  .shortcuts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .choice span {
+    max-width: 9ch;
+  }
+}
+@media print {
+  .list,
+  .shortcuts {
+    display: none;
+  }
+  .split {
+    display: block;
+  }
+}

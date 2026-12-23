@@ -1,3 +1,4 @@
+import { captureDirector } from "./director-capture.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -88,6 +89,7 @@ export async function testReports(page, origin) {
             await download.saveAs(join(dir, "R01." + format.toLowerCase()));
           console.log("OPS-20", format, bytes.length, "PASS");
         }
+        await captureDirector(page, "R01");
         for (const report of ["R02", "R03", "R04", "R05", "R06"]) {
           await main.locator("select[name=report]").selectOption(report);
           const [response] = await Promise.all([
@@ -100,14 +102,17 @@ export async function testReports(page, origin) {
           await main
             .getByRole("heading", { name: new RegExp("^" + report) })
             .waitFor();
+          await captureDirector(page, report);
         }
         await main
           .getByText(/INS-0101/)
           .first()
           .waitFor();
+        await main.getByRole("button", { name: /^R01 ·/ }).click();
+        await main.getByRole("heading", { name: /^R01/ }).waitFor();
         console.log("OPS-20 HTTPS R01-R06, source documents, XLSX, PDF PASS");
       }
-      const bell = page.locator('header a[href="/inbox"]:visible');
+      const bell = page.locator('header a[href^="/inbox"]:visible');
       assert.equal(await bell.count(), 1);
       await bell.click();
       await main

@@ -1,3 +1,4 @@
+import { captureDirector } from "./director-capture.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -64,6 +65,25 @@ export async function testRequests(page, origin, reserveDemo) {
         console.log("OPS-10 exception and axe PASS", key);
       }
     }
+  if (process.env.DIRECTOR_CAPTURES) {
+    await captureDirector(page, "request-detail", main.locator("#supply-need"));
+    const endpoint = "**/api/v1/auth/projects/requests/query";
+    const pending = Promise.withResolvers();
+    await page.route(endpoint, (route) => pending.resolve(route), { times: 1 });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    const route = await pending.promise;
+    try {
+      await main.getByRole("status").filter({ hasText: "Загрузка" }).waitFor();
+      await captureDirector(page, "request-loading");
+    } finally {
+      await route.abort("failed");
+    }
+    const retry = main.getByRole("button", { name: "Повторить", exact: true });
+    await retry.waitFor();
+    await captureDirector(page, "request-network");
+    await retry.click();
+    await main.getByRole("heading", { name: "Сверх лимита" }).waitFor();
+  }
   const confirm = main.getByRole("button", {
     name: "Подтвердить",
     exact: true,
@@ -73,15 +93,64 @@ export async function testRequests(page, origin, reserveDemo) {
     .getByRole("status")
     .filter({ hasText: "Укажите основание" })
     .waitFor();
+  await captureDirector(
+    page,
+    "reason-required",
+    main.getByLabel("Основание решения"),
+  );
   await main.getByLabel("Основание решения").fill("Проверено по проекту");
+  await captureDirector(page, "confirmation");
   await confirm.click();
   await main.getByRole("heading", { name: "Согласована" }).waitFor();
+  await captureDirector(page, "approved");
   await main.getByText("Без резерва", { exact: true }).waitFor();
   await page.reload();
   await main.getByText("Нет заявок на рассмотрении", { exact: true }).waitFor();
-  await main.getByRole("button", { name: "Решения (1)" }).click();
+  await captureDirector(page, "no-requests");
+  await main.getByRole("button", { name: "История (1)" }).click();
   await main.getByText("Проверено по проекту", { exact: true }).waitFor();
+  await captureDirector(page, "history");
   console.log("OPS-10 director decision, unreserved, history and reload PASS");
+  await main.getByRole("link", { name: "Дефекты", exact: true }).click();
+  const journalHeading = main.getByRole("heading", {
+    name: "Журнал дефектов",
+    exact: true,
+  });
+  await journalHeading.waitFor().catch(async (error) => {
+    console.error(
+      "Journal navigation",
+      new URL(page.url()).pathname,
+      new URL(page.url()).searchParams.get("view"),
+      await main.locator("h1,h2,[role=status],[role=alert]").allTextContents(),
+    );
+    throw error;
+  });
+  assert.equal(
+    await main
+      .getByRole("button", { name: /^Журнал дефектов ·/ })
+      .getAttribute("aria-pressed"),
+    "true",
+  );
+  if (process.env.DIRECTOR_CAPTURES) {
+    const scope = main.getByRole("combobox", { name: "Область работы" });
+    const project = scope
+      .locator("option")
+      .filter({ hasText: "Ала-Тоо" })
+      .first();
+    await project.waitFor({ state: "attached" });
+    await scope.selectOption(await project.getAttribute("value"));
+    const critical = main
+      .locator('[data-defect="OPEN"][data-critical="true"]')
+      .first();
+    const closed = main.locator('[data-defect="CLOSED"]').first();
+    await critical.waitFor();
+    await closed.waitFor();
+    await captureDirector(page, "journal", journalHeading);
+    await captureDirector(page, "critical", critical);
+    await captureDirector(page, "closed", closed);
+  }
+  await page.goto(origin + "/requests");
+  await main.getByRole("button", { name: "История (1)" }).waitFor();
   const receive = await reserveDemo();
   for (const language of ["ky", "ru"])
     for (const theme of ["dark", "light"]) {
@@ -92,7 +161,7 @@ export async function testRequests(page, origin, reserveDemo) {
       ]);
       await page.reload();
       await main
-        .getByRole("button", { name: ru ? "Решения (1)" : "Чечимдер (1)" })
+        .getByRole("button", { name: ru ? "История (1)" : "Таржымал (1)" })
         .click();
       for (const name of [
         "40 г",
@@ -141,7 +210,7 @@ export async function testRequests(page, origin, reserveDemo) {
       await page.reload();
       await main
         .getByRole("button", {
-          name: language === "ru" ? "Решения (1)" : "Чечимдер (1)",
+          name: language === "ru" ? "История (1)" : "Таржымал (1)",
         })
         .click();
       for (const [label, value] of language === "ru"

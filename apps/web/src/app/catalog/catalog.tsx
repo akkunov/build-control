@@ -257,7 +257,7 @@ export function Catalog({
   return (
     <ApplicationShell
       labels={shell}
-      director={data ? { language, nav } : undefined}
+      director={data ? { language, nav, tenant } : undefined}
       active="warehouses"
       roleLabel={l.warehouse}
       preferences={data && nav.DIR}
@@ -277,29 +277,7 @@ export function Catalog({
             <h1>{mode === "create" ? l.newItem : l.title}</h1>
             <small>{mode === "create" ? l.title : l.intro}</small>
           </div>
-          {data && mode === "list" && (
-            <div className={s.actions}>
-              <button
-                disabled={locked}
-                onClick={() => {
-                  setMode("list");
-                  void load(tenant);
-                }}
-              >
-                {l.refresh}
-              </button>
-              <a className={s.reference} href="/storage">
-                {l.warehouses}
-              </a>
-              <Button disabled={locked} onClick={() => open("create")}>
-                {l.newItem}
-              </Button>
-            </div>
-          )}
         </div>
-        {data && mode === "list" && (
-          <Equipment key={tenant} tenantId={tenant} language={language} />
-        )}
         {busy && <p role="status">{l.busy}</p>}
         {saved && <p role="status">{l.saved}</p>}
         {error && (
@@ -443,63 +421,6 @@ export function Catalog({
               </form>
             ) : (
               <>
-                {!addingReference && (
-                  <>
-                    <div className={s.stats}>
-                      {[
-                        [l.materials, data.materials.length],
-                        [l.categories, data.categories.length],
-                        [l.units, data.units.length],
-                      ].map(([text, n]) => (
-                        <div key={text}>
-                          <small>{text}</small>
-                          <strong>{n}</strong>
-                        </div>
-                      ))}
-                    </div>
-                    <div className={s.filters}>
-                      <label>
-                        {l.search}
-                        <input
-                          type="search"
-                          maxLength={160}
-                          value={query}
-                          onChange={(e) => {
-                            search(e.target.value);
-                            setMode("list");
-                          }}
-                        />
-                      </label>
-                      <label>
-                        {l.category}
-                        <select
-                          value={category}
-                          onChange={(e) => {
-                            filter(e.target.value);
-                            setMode("list");
-                          }}
-                        >
-                          <option value="">{l.all}</option>
-                          {options}
-                        </select>
-                      </label>
-                      <label>
-                        {l.status}
-                        <select
-                          value={status}
-                          onChange={(e) => {
-                            scope(e.target.value);
-                            setMode("list");
-                          }}
-                        >
-                          <option value="active">{l.active}</option>
-                          <option value="archive">{l.archive}</option>
-                          <option value="all">{l.all}</option>
-                        </select>
-                      </label>
-                    </div>
-                  </>
-                )}{" "}
                 <div className={s.grid}>
                   {!addingReference && (
                     <section className={s.card}>
@@ -507,6 +428,48 @@ export function Catalog({
                         <h2>
                           {l.materials} · {list.length}
                         </h2>
+                      </div>
+                      <div className={s.catalogFilters}>
+                        {" "}
+                        <label>
+                          {l.category}
+                          <select
+                            value={category}
+                            onChange={(e) => {
+                              filter(e.target.value);
+                              setMode("list");
+                            }}
+                          >
+                            <option value="">{l.all}</option>
+                            {options}
+                          </select>
+                        </label>
+                        <label>
+                          {l.search}
+                          <input
+                            type="search"
+                            maxLength={160}
+                            value={query}
+                            onChange={(e) => {
+                              search(e.target.value);
+                              setMode("list");
+                            }}
+                          />
+                        </label>
+                        <label>
+                          {l.status}
+                          <select
+                            value={status}
+                            onChange={(e) => {
+                              scope(e.target.value);
+                              setMode("list");
+                            }}
+                          >
+                            <option value="active">{l.active}</option>
+                            <option value="archive">{l.archive}</option>
+                            <option value="all">{l.all}</option>
+                          </select>
+                        </label>
                       </div>
                       {list.length === 0 ? (
                         <div className={s.empty}>
@@ -550,6 +513,28 @@ export function Catalog({
                   <section className={s.card} ref={panel} tabIndex={-1}>
                     {mode === "list" ? (
                       <>
+                        {data && mode === "list" && (
+                          <div className={s.actions}>
+                            <button
+                              disabled={locked}
+                              onClick={() => {
+                                setMode("list");
+                                void load(tenant);
+                              }}
+                            >
+                              {l.refresh}
+                            </button>
+                            <a className={s.reference} href="/storage">
+                              {l.warehouses}
+                            </a>
+                            <Button
+                              disabled={locked}
+                              onClick={() => open("create")}
+                            >
+                              {l.newItem}
+                            </Button>
+                          </div>
+                        )}
                         {item && unit ? (
                           <>
                             <small>
@@ -695,6 +680,23 @@ export function Catalog({
               </>
             )}{" "}
           </fieldset>
+        )}
+        {data && mode === "list" && (
+          <div className={s.stats}>
+            {[
+              [l.materials, data.materials.length],
+              [l.categories, data.categories.length],
+              [l.units, data.units.length],
+            ].map(([text, n]) => (
+              <div key={text}>
+                <small>{text}</small>
+                <strong>{n}</strong>
+              </div>
+            ))}
+          </div>
+        )}{" "}
+        {data && mode === "list" && (
+          <Equipment key={tenant} tenantId={tenant} language={language} />
         )}
       </article>
     </ApplicationShell>
