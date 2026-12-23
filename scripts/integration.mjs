@@ -16,7 +16,10 @@ import { findOpenSSL } from "./qa-openssl.mjs";
 const manualQa =
   process.argv.includes("--auth-manual") ||
   process.argv.includes("--auth-manual-smoke");
-const lifecycle = process.argv.includes("--lifecycle");
+const assurance = process.argv.includes("--assurance");
+if (assurance && process.env.FOUNDATION_PG_BIN)
+  throw Error("Restore drill requires disposable Docker PostgreSQL");
+const lifecycle = assurance || process.argv.includes("--lifecycle");
 const accessOnly = lifecycle || process.argv.includes("--access-browser");
 const browserQa =
   process.argv.includes("--auth-browser") || manualQa || accessOnly;
@@ -84,10 +87,17 @@ const env = {
 
 let cleanupDatabase;
 let stopDatabase;
+let drill;
 async function startDocker() {
   const project = `foundation-test-${suffix}`;
   const compose = (args) =>
     run("docker", ["compose", "--project-name", project, ...args], { env });
+  drill = async () => {
+    const { restore } = await import("./assurance.mjs");
+    await restore(env.MIGRATION_DATABASE_URL, (...args) =>
+      compose(["exec", "-T", "postgres", ...args]),
+    );
+  };
   await compose(["config", "--quiet"]);
   cleanupDatabase = () => compose(["down", "--volumes"]);
   await compose(["up", "-d", "--wait"]);
@@ -328,7 +338,13 @@ try {
     console.log("Auth runtime: disabled 404, local opt-in 401");
     if (lifecycle && proxy && browserPassword) {
       const { testLifecycle } = await import("./lifecycle.mjs");
-      await testLifecycle(proxy, browserPassword, env.MIGRATION_DATABASE_URL);
+      await testLifecycle(
+        proxy,
+        browserPassword,
+        env.MIGRATION_DATABASE_URL,
+        assurance,
+      );
+      if (assurance) await drill();
     } else if (browserModule && proxy && browserPassword) {
       await browserModule.testAuthHttpsBrowser({
         origin: proxy.origin,

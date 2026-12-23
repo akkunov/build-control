@@ -642,4 +642,5 @@ export async function exercise(send, read, uuid, page, origin, tenant) {
   for (const row of schema)
     assert.doesNotMatch(row.table_name + "." + row.column_name, forbidden);
   console.log("LC-15 AT-43 AT-46 PASS", audit.length, "audit/outbox pairs");
+  return projectId;
 }
