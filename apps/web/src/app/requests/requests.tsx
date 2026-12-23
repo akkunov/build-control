@@ -60,6 +60,10 @@ const ru = {
   confirm: "Подтвердить",
   withdraw: "Отменить возвращённую заявку",
   reject: "Отклонить запрос",
+  search: "Поиск заявки",
+  confirmReject: "Подтвердить отказ",
+  cancelReject: "Отмена",
+  refusal: "Причина отказа",
   revise: "Вернуть на доработку",
   independent: "Требуется независимый проверяющий",
   SUBMITTED: "Подана",
@@ -136,6 +140,10 @@ const ky: Record<keyof typeof ru, string> = {
   confirm: "Ырастоо",
   withdraw: "Кайтарылган өтүнмөнү жокко чыгаруу",
   reject: "Өтүнмөнү четке кагуу",
+  search: "Өтүнмөнү издөө",
+  confirmReject: "Баш тартууну ырастоо",
+  cancelReject: "Жокко чыгаруу",
+  refusal: "Баш тартуунун себеби",
   revise: "Толуктоого кайтаруу",
   independent: "Көз карандысыз текшерүүчү керек",
   SUBMITTED: "Берилди",
@@ -186,7 +194,11 @@ export function Requests({
     [reason, explain] = useState("");
   const [project, setProject] = useState(""),
     [state, setState] = useState("");
+  const [search, setSearch] = useState(""),
+    [rejecting, setRejecting] = useState(false);
   function resetFilters() {
+    setSearch("");
+    setRejecting(false);
     setProject("");
     setState("");
   }
@@ -231,6 +243,7 @@ export function Requests({
           archive(true);
           select(written.data.id);
           explain("");
+          setRejecting(false);
         }
       }
       const data = await access.queryRequests({ tenantId }, signal);
@@ -269,7 +282,11 @@ export function Requests({
   const tabRows = rows.filter((r) => (r.state === "REVIEW") !== history),
     list = tabRows.filter(
       (r) =>
-        (!project || r.project === project) && (!state || r.state === state),
+        [r.project, r.recipient, r.id].some((value) =>
+          value.toLowerCase().includes(search.trim().toLowerCase()),
+        ) &&
+        (!project || r.project === project) &&
+        (!state || r.state === state),
     ),
     row = list.find((r) => r.id === selected) ?? list[0];
   function decide(kind: "CONFIRM" | "RETURN" | "REJECT" | "CANCEL") {
@@ -319,6 +336,7 @@ export function Requests({
                 setRows([]);
                 remember(undefined);
                 explain("");
+                setRejecting(false);
                 void load(e.target.value);
               }}
             >
@@ -353,6 +371,7 @@ export function Requests({
                     archive(h);
                     select("");
                     explain("");
+                    setRejecting(false);
                     show(undefined);
                   }}
                 >
@@ -382,6 +401,20 @@ export function Requests({
               {tabRows.length > 0 && (
                 <div className={styles.filters}>
                   <label>
+                    {l.search}
+                    <input
+                      type="search"
+                      value={search}
+                      onChange={(e) => {
+                        setSearch(e.target.value);
+                        select("");
+                        explain("");
+                        setRejecting(false);
+                        show(undefined);
+                      }}
+                    />
+                  </label>
+                  <label>
                     {l.projectFilter}
                     <select
                       value={project}
@@ -389,6 +422,7 @@ export function Requests({
                         setProject(e.target.value);
                         select("");
                         explain("");
+                        setRejecting(false);
                         show(undefined);
                       }}
                     >
@@ -410,6 +444,7 @@ export function Requests({
                         setState(e.target.value);
                         select("");
                         explain("");
+                        setRejecting(false);
                         show(undefined);
                       }}
                     >
@@ -435,6 +470,7 @@ export function Requests({
                   resetFilters();
                   select("");
                   explain("");
+                  setRejecting(false);
                 }}
               >
                 {l.reset}
@@ -452,6 +488,7 @@ export function Requests({
                   onChange={(e) => {
                     select(e.target.value);
                     explain("");
+                    setRejecting(false);
                     show(undefined);
                   }}
                 >
@@ -639,7 +676,7 @@ export function Requests({
                     (row.canDecide || row.state === "NEEDS_REVISION" ? (
                       <div className={s.stack}>
                         <label>
-                          {l.reason}
+                          {rejecting ? l.refusal : l.reason}
                           <input
                             required
                             maxLength={500}
@@ -647,7 +684,22 @@ export function Requests({
                             onChange={(e) => explain(e.target.value)}
                           />
                         </label>
-                        {row.state === "NEEDS_REVISION" ? (
+                        {rejecting ? (
+                          <>
+                            <Button onClick={() => decide("REJECT")}>
+                              {l.confirmReject}
+                            </Button>
+                            <button
+                              onClick={() => {
+                                explain("");
+                                setRejecting(false);
+                                show(undefined);
+                              }}
+                            >
+                              {l.cancelReject}
+                            </button>
+                          </>
+                        ) : row.state === "NEEDS_REVISION" ? (
                           <button onClick={() => decide("CANCEL")}>
                             {l.withdraw}
                           </button>
@@ -656,7 +708,13 @@ export function Requests({
                             <Button onClick={() => decide("CONFIRM")}>
                               {l.confirm}
                             </Button>
-                            <button onClick={() => decide("REJECT")}>
+                            <button
+                              onClick={() => {
+                                explain("");
+                                setRejecting(true);
+                                show(undefined);
+                              }}
+                            >
                               {l.reject}
                             </button>
                             <button onClick={() => decide("RETURN")}>

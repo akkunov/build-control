@@ -151,6 +151,7 @@ export function ApplicationShell({
   const [collapsed, setCollapsed] = useState(false);
   const navigationId = useId();
   const more = useRef<HTMLDetailsElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const summary = useRef<HTMLElement>(null);
   const { primary, secondary } = director
     ? directorMenu(director, entries)
@@ -289,7 +290,7 @@ export function ApplicationShell({
         {director ? (
           <>
             <div className={styles.mobileTitle}>
-              <strong>{roleLabel}</strong>
+              <strong>{menuOpen ? labels.more : roleLabel}</strong>
               <small>{director.nav.DIR}</small>
             </div>
             <DirectorMobileTools config={director} />
@@ -313,6 +314,7 @@ export function ApplicationShell({
         {secondary.length > 0 && (
           <details
             ref={more}
+            onToggle={(e) => setMenuOpen(e.currentTarget.open)}
             className={styles.more}
             onBlur={(event) => {
               if (

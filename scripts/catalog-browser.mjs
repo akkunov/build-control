@@ -170,6 +170,10 @@ export async function testCatalog(page, origin) {
   const heading = (name) => main.getByRole("heading", { name, exact: true });
   await heading("Дрель").waitFor();
   await captureDirector(page, "catalog", undefined);
+  await click("Единицы");
+  await button("Новая единица").waitFor();
+  await captureDirector(page, "units");
+  await click("Каталог материалов");
   const category = main.getByRole("combobox", {
     name: "Категория",
     exact: true,
@@ -192,6 +196,7 @@ export async function testCatalog(page, origin) {
   await click("Сбросить фильтры");
   await click("В архив");
   await submit("В архив");
+  await captureDirector(page, "archive");
   await click("Восстановить");
   await captureDirector(page, "restore-material", main.locator("form").first());
   await submit("Восстановить");
@@ -219,8 +224,10 @@ export async function testCatalog(page, origin) {
   await panel.getByText("Новая версия", { exact: true }).click();
   await panel.locator('[name="rate"]').fill("0,5");
   await panel.locator('[name="reserve"]').fill("10");
+  await captureDirector(page, "norms", panel.locator('[name="rate"]'));
   await saveNorm("Утвердить норму");
   await saveNorm("Рассчитать потребность");
+  await captureDirector(page, "need", panel.first());
   for (const language of ["ru", "ky"])
     for (const theme of ["light", "dark"]) {
       await page.context().addCookies([
@@ -287,6 +294,60 @@ export async function testCatalog(page, origin) {
     }
   await page.evaluate(() => window.scrollTo(0, 0));
   await checkCatalogViews(page, origin);
+  if (process.env.DIRECTOR_CAPTURES) {
+    await page
+      .context()
+      .addCookies([{ name: "bc-language", value: "ru", url: origin }]);
+    await page.goto(origin + "/catalog");
+    await click("Новый материал");
+    await input("name").fill("Гипс Г-5");
+    if (
+      await input("categoryId")
+        .getByRole("option", { name: "Сухие смеси", exact: true })
+        .count()
+    )
+      await input("categoryId").selectOption({ label: "Сухие смеси" });
+    else {
+      await click("Новая категория");
+      await input("name").fill("Сухие смеси");
+      await submit();
+    }
+    await input("unitId").waitFor();
+    if (
+      await input("unitId")
+        .getByRole("option", { name: "кг", exact: true })
+        .count()
+    )
+      await input("unitId").selectOption({ label: "кг" });
+    else {
+      await click("Новая единица");
+      await input("symbol").fill("кг");
+      await submit();
+    }
+    await submit("Создать материал");
+    await heading("Гипс Г-5").waitFor();
+    await captureDirector(page, "gypsum", heading("Гипс Г-5"));
+    await main
+      .getByRole("button", { name: /Цемент М400/ })
+      .first()
+      .click();
+    await heading("Цемент М400").waitFor();
+    await click("В архив");
+    const [blocked] = await Promise.all([
+      page.waitForResponse(
+        (r) => r.url() === origin + "/api/v1/auth/catalog/command",
+      ),
+      click("В архив"),
+    ]);
+    assert.equal(blocked.status(), 409);
+    await main
+      .getByText("Материал используется. Архивирование недоступно.", {
+        exact: true,
+      })
+      .waitFor();
+    await captureDirector(page, "archive-blocked");
+    await click("Отмена");
+  }
   console.log(
     "OPS-08 catalog HTTPS: create, edit, reload, mobile search, archive and restore PASS",
   );

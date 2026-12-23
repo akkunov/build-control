@@ -233,7 +233,18 @@ export async function testReports(page, origin) {
           await more.press("Escape");
         } else {
           await actions.locator("summary").click();
-          await actions.locator('a[href^="/reports"]:visible').waitFor();
+          await actions
+            .locator('a[href^="/reports"]:visible')
+            .first()
+            .waitFor();
+          assert.equal(await actions.locator("details article").count(), 2);
+          if (dir)
+            await page.screenshot({
+              path: join(
+                dir,
+                ["More", language, theme, width].join("-") + ".png",
+              ),
+            });
           await actions.locator("summary").press("Escape");
         }
         await page.evaluate(() => {

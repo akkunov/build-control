@@ -1,3 +1,4 @@
+import { captureDirector } from "./director-capture.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -34,17 +35,22 @@ export async function testStorage(page, origin) {
   await field("name").fill("Центральный склад");
   await field("holderId").selectOption({ index: 1 });
   await command("Создать склад", "Склад создан");
+  await captureDirector(page, "warehouse-created");
   await click("Новое место");
+  await captureDirector(page, "place-new");
   await field("name").fill("Зона приёмки");
   await main.getByRole("combobox", { name: "Тип места" }).selectOption("TEMP");
   await field("holderId").selectOption({ index: 1 });
   await command("Создать место", "Место создано");
   await heading("Зона приёмки");
+  await captureDirector(page, "place-receiving");
   await click("Назначить ответственного");
   await heading("Передача ответственности");
+  await captureDirector(page, "holder");
   await click("Отмена");
   await click("Проверить закрытие");
   await heading("Закрыть место?");
+  await captureDirector(page, "place-close");
   await click("Отмена");
   await click("Все склады");
   await main.getByText("Полная инвентаризация", { exact: true }).click();
@@ -158,7 +164,24 @@ export async function testStorage(page, origin) {
           await main.getByText(value, { exact: true }).waitFor();
         assert.equal(await main.locator("details[open] li").count(), 1);
         await check("stock");
+        if (ru && theme === "light" && width === 1440)
+          await captureDirector(
+            page,
+            "stock-item",
+            main.locator("details[open] li").first(),
+          );
         await title.click();
+        if (
+          process.env.DIRECTOR_CAPTURES &&
+          ru &&
+          theme === "light" &&
+          width === 1440
+        ) {
+          await click("Проверить закрытие");
+          await heading("Закрытие недоступно");
+          await captureDirector(page, "place-blocked");
+          await click("Отмена");
+        }
         await click(ru ? "Все склады" : "Бардык кампалар");
         await main.getByRole("button", { name: /Центральный склад/ }).click();
         console.log("Storage layout and axe PASS", language, theme, width);
@@ -173,6 +196,7 @@ export async function testStorage(page, origin) {
   await page.reload();
   await click("Места хранения");
   await main.getByText("Закрыто", { exact: true }).waitFor();
+  await captureDirector(page, "place-closed");
   assert.equal(await button("Проверить закрытие").count(), 0);
   await main.getByText("История ответственности", { exact: true }).click();
   await main.getByText("Место закрыто", { exact: true }).waitFor();

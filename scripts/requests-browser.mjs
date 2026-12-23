@@ -5,6 +5,9 @@ import { join } from "node:path";
 const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 export async function testRequests(page, origin, reserveDemo) {
   const main = page.getByRole("main");
+  const decisions = process.env.DIRECTOR_CAPTURES ? 2 : 1;
+  const historyRu = "История (" + decisions + ")",
+    historyKy = "Таржымал (" + decisions + ")";
   await page.setViewportSize({ width: 1440, height: 960 });
   await page
     .getByRole("link", { name: "Согласования", exact: true })
@@ -67,6 +70,20 @@ export async function testRequests(page, origin, reserveDemo) {
     }
   if (process.env.DIRECTOR_CAPTURES) {
     await captureDirector(page, "request-detail", main.locator("#supply-need"));
+    const find = main.getByRole("searchbox", { name: "Поиск заявки" });
+    await find.fill("QA-no-such-request");
+    await main.getByText("По этим фильтрам заявок нет").waitFor();
+    await captureDirector(page, "no-results");
+    await main.getByRole("button", { name: "Сбросить фильтры" }).click();
+    await main
+      .getByRole("button", { name: "Отклонить запрос", exact: true })
+      .click();
+    const refusal = main.getByLabel("Причина отказа", { exact: true });
+    await captureDirector(page, "refusal", refusal);
+    await refusal.fill("Нужна проверка объёма");
+    await captureDirector(page, "reject-review", refusal);
+    await main.getByRole("button", { name: "Отмена", exact: true }).click();
+    assert.equal(await main.getByLabel("Основание решения").inputValue(), "");
     const endpoint = "**/api/v1/auth/projects/requests/query";
     const pending = Promise.withResolvers();
     await page.route(endpoint, (route) => pending.resolve(route), { times: 1 });
@@ -107,7 +124,7 @@ export async function testRequests(page, origin, reserveDemo) {
   await page.reload();
   await main.getByText("Нет заявок на рассмотрении", { exact: true }).waitFor();
   await captureDirector(page, "no-requests");
-  await main.getByRole("button", { name: "История (1)" }).click();
+  await main.getByRole("button", { name: historyRu }).click();
   await main.getByText("Проверено по проекту", { exact: true }).waitFor();
   await captureDirector(page, "history");
   console.log("OPS-10 director decision, unreserved, history and reload PASS");
@@ -148,9 +165,32 @@ export async function testRequests(page, origin, reserveDemo) {
     await captureDirector(page, "journal", journalHeading);
     await captureDirector(page, "critical", critical);
     await captureDirector(page, "closed", closed);
+    await main.getByRole("button", { name: /^Дополнительный объём ·/ }).click();
+    const extra = main.locator('[data-extra="pending"]').first();
+    await extra.locator('input[name="reason"]').fill("Объём уже учтён в плане");
+    await captureDirector(page, "extra-review", extra);
+    await extra.locator('button[value="no"]').click();
+    const decided = main
+      .locator('[data-extra="decided"]')
+      .filter({ hasText: "Объём уже учтён в плане" })
+      .first();
+    await decided.waitFor();
+    await captureDirector(page, "extra-rejected", decided);
+    const revised = scope
+      .locator("option")
+      .filter({ hasText: "Асман" })
+      .first();
+    await revised.waitFor({ state: "attached" });
+    await scope.selectOption(await revised.getAttribute("value"));
+    await main
+      .getByRole("button", { name: /^Дополнительный объём · 1$/ })
+      .click();
+    await extra.getByText(/План изменён/).waitFor();
+    assert.equal(await extra.locator('button[value="yes"]').isDisabled(), true);
+    await captureDirector(page, "plan-changed", extra);
   }
   await page.goto(origin + "/requests");
-  await main.getByRole("button", { name: "История (1)" }).waitFor();
+  await main.getByRole("button", { name: historyRu }).waitFor();
   const receive = await reserveDemo();
   for (const language of ["ky", "ru"])
     for (const theme of ["dark", "light"]) {
@@ -161,7 +201,7 @@ export async function testRequests(page, origin, reserveDemo) {
       ]);
       await page.reload();
       await main
-        .getByRole("button", { name: ru ? "История (1)" : "Таржымал (1)" })
+        .getByRole("button", { name: ru ? historyRu : historyKy })
         .click();
       for (const name of [
         "40 г",
@@ -210,7 +250,7 @@ export async function testRequests(page, origin, reserveDemo) {
       await page.reload();
       await main
         .getByRole("button", {
-          name: language === "ru" ? "История (1)" : "Таржымал (1)",
+          name: language === "ru" ? historyRu : historyKy,
         })
         .click();
       for (const [label, value] of language === "ru"
@@ -253,6 +293,18 @@ export async function testRequests(page, origin, reserveDemo) {
           ),
           [],
         );
+        if (language === "ru" && theme === "light" && width === 1440) {
+          await captureDirector(
+            page,
+            "transit-request",
+            main.locator("#supply-need"),
+          );
+          await captureDirector(
+            page,
+            "dispatch",
+            main.getByText("QA-OUT", { exact: false }).first(),
+          );
+        }
         const key = ["OPS-12", language, theme, width].join("-");
         if (process.env.REQUEST_SCREENSHOTS)
           await page.screenshot({
@@ -335,6 +387,16 @@ export async function testRequests(page, origin, reserveDemo) {
         console.log(key, "PASS");
       }
     }
+  if (process.env.DIRECTOR_CAPTURES) {
+    const action = (name) =>
+      main.getByRole("button", { name, exact: true }).click();
+    await action("Назначить ответственного");
+    await main
+      .getByRole("heading", { name: "Передача ответственности", exact: true })
+      .waitFor();
+    await captureDirector(page, "crew-change");
+    await action("Отмена");
+  }
   await consume();
   for (const language of ["ky", "ru"])
     for (const theme of ["dark", "light"]) {
@@ -364,6 +426,12 @@ export async function testRequests(page, origin, reserveDemo) {
         })
         .click();
       await journal.getByText("Повреждена упаковка", { exact: true }).waitFor();
+      if (ru && theme === "light")
+        await captureDirector(
+          page,
+          "quarantine",
+          journal.getByText("Повреждена упаковка", { exact: true }),
+        );
       await page.addScriptTag({ path: axe });
       for (const width of [390, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });
@@ -450,6 +518,21 @@ export async function testRequests(page, origin, reserveDemo) {
             .click();
           await registry.getByText(state, { exact: true }).waitFor();
         }
+        if (process.env.DIRECTOR_CAPTURES) {
+          const chain = registry
+            .locator("details")
+            .filter({
+              has: page
+                .locator("summary")
+                .filter({ hasText: "История проверки" }),
+            })
+            .first();
+          if (await chain.count()) {
+            if (!(await chain.evaluate((el) => el.open)))
+              await chain.locator("summary").first().click();
+            await captureDirector(page, "correction", chain);
+          }
+        }
         console.log(
           "OPS-17 director approval, separate posting and closure HTTPS PASS",
         );
@@ -489,12 +572,24 @@ export async function testRequests(page, origin, reserveDemo) {
       await maintenance.click();
       await equip.getByText(/QA-FAULT-101/).waitFor();
       await equip.getByText(/QA-CHECK-101/).waitFor();
+      if (ru && theme === "light")
+        await captureDirector(
+          page,
+          "maintenance",
+          equip.getByText(/QA-FAULT-101/).first(),
+        );
       await maintenance.click();
       const chooseAction = equip.getByRole("combobox").first();
       await chooseAction.selectOption("schedule");
       await equip.locator("select[name=person]").waitFor();
       await chooseAction.selectOption("");
       await equip.getByText(/QA-OUT-101/).waitFor();
+      if (ru && theme === "light")
+        await captureDirector(
+          page,
+          "issue",
+          equip.getByText(/QA-OUT-101/).first(),
+        );
       await page.addScriptTag({ path: axe });
       for (const width of [390, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });

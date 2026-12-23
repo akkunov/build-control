@@ -3,11 +3,18 @@ import { useEffect, useState } from "react";
 import type { InboxPage } from "./inbox";
 import type { Project } from "../projects/projects";
 import { access } from "../login/auth-request";
+import { directorLabels } from "../../widgets/shell/director";
 import s from "./overview.module.css";
 export type Role = "DIR" | "ENG" | "BRG" | "WH";
 export const homeLabels = {
   ru: {
     home: "Главная",
+    quick: "Быстрый переход",
+    choose: "Откройте нужный раздел",
+    settings: "Настройки",
+    people: "Сотрудники и роли",
+    plan: "План по зонам",
+    types: "Виды работ",
     role: "Роль",
     DIR: "Обзор директора",
     ENG: "Обзор прораба",
@@ -42,6 +49,12 @@ export const homeLabels = {
     today: "Сегодня",
   },
   ky: {
+    quick: "Тез өтүү",
+    choose: "Керектүү бөлүмдү ачыңыз",
+    settings: "Жөндөөлөр",
+    people: "Кызматкерлер жана ролдор",
+    plan: "Аймактар боюнча план",
+    types: "Иштин түрлөрү",
     home: "Башкы бет",
     role: "Роль",
     DIR: "Директордун сереби",
@@ -159,6 +172,19 @@ export function Overview({
   };
   const url = (path: string) =>
     "/" + path + "?tenant=" + encodeURIComponent(tenant);
+  const menu = directorLabels(language);
+  const project = matches?.[0];
+  const planUrl = project
+    ? url("projects") + "&project=" + encodeURIComponent(project.id) + "#plans"
+    : url("projects");
+  const destinations = [
+    [menu.work, menu.plan, l.plan, planUrl],
+    [menu.teams, menu.assignments, menu.teams, url("brigades")],
+    [menu.warehouse, menu.inventory, l.materials, url("storage")],
+    [menu.reports, "R01–R06", menu.reports, url("reports")],
+    [l.settings, menu.permissions, l.people, "/access"],
+    [menu.audit, menu.history, menu.history, "/access?view=history"],
+  ] as const;
   const stats = [
     [
       director ? l.active : l.unread,
@@ -278,6 +304,7 @@ export function Overview({
             </a>
           ))}
           <details
+            data-directory=""
             onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget))
                 event.currentTarget.open = false;
@@ -290,14 +317,33 @@ export function Overview({
             }}
           >
             <summary>{more}</summary>
-            <div>
-              {links[role].slice(3).map(([path, text]) => (
-                <a key={path} href={url(path)}>
-                  {text}
-                </a>
-              ))}
-              {refresh}
-            </div>
+            <section className={s.directory}>
+              <small>{menu.subtitleMore}</small>
+              <article>
+                <h2>{menu.sections}</h2>
+                {destinations.map(([title, desc, , href]) => (
+                  <a key={href} href={href}>
+                    <strong>{title}</strong>
+                    <small>{desc}</small>
+                  </a>
+                ))}
+              </article>
+              <article>
+                <h2>{l.quick}</h2>
+                <p>{l.choose}</p>
+                {destinations.map(([, , text, href]) => (
+                  <a key={href} href={href}>
+                    {text}
+                  </a>
+                ))}
+              </article>
+              <footer>
+                <a href={planUrl}>{l.types}</a>
+                <a href={url("catalog")}>{l.catalog}</a>
+                <a href={url("inbox")}>{l.notice}</a>
+                {refresh}
+              </footer>
+            </section>
           </details>
         </nav>
       )}

@@ -68,7 +68,12 @@ export function Projects({
     };
   });
   const [showHistory, toggleHistory] = useState<boolean | "plans" | "closure">(
-    false,
+    () =>
+      target.id &&
+      typeof window !== "undefined" &&
+      window.location.hash === "#plans"
+        ? "plans"
+        : false,
   );
   const [created, setCreated] = useState("");
   const [matrix, setMatrix] = useState(false);

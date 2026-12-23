@@ -552,7 +552,7 @@
         "AT-48"
       ],
       "deliverable": "Director desktop and mobile parity with the Figma export in both themes",
-      "gate": "98 scenarios across four variants. Separate direct screenshots from related views and missing states. See docs/reviews/DIRECTOR-VISUAL-01.md",
+      "gate": "98 scenarios across four variants. Follow-up on 47 scenarios and More in codex/director-visual-03. Visual acceptance pending. See docs/reviews/DIRECTOR-VISUAL-01.md",
       "status": "IN_PROGRESS"
     }
   ]

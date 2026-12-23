@@ -135,19 +135,6 @@
 .overview nav details {
   position: relative;
 }
-.overview nav details div {
-  display: grid;
-  gap: 4px;
-  position: absolute;
-  bottom: calc(100% + 6px);
-  width: 100%;
-  min-width: 200px;
-  right: 0;
-  padding: 8px;
-  border: 1px solid var(--bc-border-default);
-  border-radius: 12px;
-  background: var(--bc-surface-card);
-}
 .columns .heading {
   padding: 0;
   color: inherit;
@@ -249,5 +236,71 @@
 @container (max-width:700px) {
   .overview[data-overview="DIR"] .columns .project {
     min-height: 84px;
+  }
+}
+
+@media (min-width: 48rem) {
+  .overview:has(details[open]) > :not(nav),
+  .overview nav:has(details[open]) > a {
+    display: none;
+  }
+  .overview nav details[open] {
+    grid-column: 1/-1;
+  }
+  .overview nav details[open] summary {
+    height: auto;
+    width: fit-content;
+  }
+  .directory {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+  }
+  .directory > small,
+  .directory footer {
+    grid-column: 1/-1;
+  }
+  .directory article {
+    padding: 16px;
+    background: var(--bc-surface-card);
+    border: 1px solid var(--bc-border-default);
+    border-radius: 12px;
+  }
+  .directory article,
+  .directory footer {
+    display: grid;
+    gap: 10px;
+  }
+  .directory footer {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .overview nav .directory article:first-of-type a {
+    display: grid;
+    justify-content: start;
+    text-align: left;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--bc-border-default);
+  }
+  .directory small {
+    color: var(--bc-text-secondary);
+  }
+  .overview nav .directory article:last-of-type a:first-of-type {
+    background: var(--bc-action-primary);
+    color: var(--bc-text-on-action);
+  }
+}
+
+@media (min-width: 48rem) {
+  .overview nav details[open] summary {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .directory footer {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
