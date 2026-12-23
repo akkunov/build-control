@@ -15,6 +15,34 @@ export async function testReports(page, origin) {
       await page.goto(origin + "/reports");
       await main.getByRole("heading", { name: /^R01/ }).waitFor();
       await page.addScriptTag({ path: axe });
+      const date = main.locator('[data-date="through"]');
+      assert.equal(
+        await date.getAttribute("placeholder"),
+        language === "ru" ? "ДД.ММ.ГГГГ" : "КК.АА.ЖЖЖЖ",
+      );
+      await date.fill("29.02.2025");
+      await main.getByRole("alert").first().waitFor();
+      assert.equal(await date.evaluate((n) => n.checkValidity()), false);
+      await date.fill("29.02.2024");
+      assert.equal(await date.inputValue(), "29.02.2024");
+      assert.equal(
+        await main.locator('input[name="through"]').inputValue(),
+        "2024-02-29",
+      );
+      assert.equal(await date.evaluate((n) => n.checkValidity()), true);
+      const submit = main.locator('form button[type="submit"]').first();
+      const applied = page.waitForResponse(
+        (r) =>
+          r.url().endsWith("/projects/reports/query") &&
+          r.request().method() === "POST",
+      );
+      await submit.click();
+      const response = await applied;
+      assert.ok(response.ok());
+      assert.equal(response.request().postDataJSON().through, "2024-02-29");
+      await date.fill("");
+      await submit.click();
+      console.log("AT-48 production report date", language, theme, "PASS");
       const detail = main.locator("summary").first();
       await detail.click();
       await main.locator("details[open] li").first().waitFor();
@@ -126,5 +154,28 @@ export async function testReports(page, origin) {
         if (dir) await page.screenshot({ path: join(dir, key + ".png") });
         console.log(key, "PASS");
       }
+      await page.goto(origin + "/home");
+      const home = main.locator('[data-overview="DIR"]');
+      const project = home.locator('a[href*="&project="]').first();
+      await project.waitFor();
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({
+          width,
+          height: width === 390 ? 900 : 960,
+        });
+        await page.evaluate(() =>
+          document.fonts.ready.then(() => window.scrollTo(0, 0)),
+        );
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        const key = ["OPS-01", language, theme, width].join("-");
+        if (dir) await page.screenshot({ path: join(dir, key + ".png") });
+        console.log(key, "PASS");
+      }
+      await project.click();
+      await main.locator("[data-closure-tab]").waitFor();
     }
 }

@@ -1,3 +1,4 @@
+import { DateField } from "../date-field";
 import { useState } from "react";
 import type { access } from "../login/auth-request";
 import s from "../catalog/catalog.module.css";
@@ -289,12 +290,7 @@ export function Counts({
             <>
               <label>
                 {l.date}
-                <input
-                  type="date"
-                  name="due"
-                  required
-                  defaultValue={c.due ?? ""}
-                />
+                <DateField name="due" required defaultValue={c.due ?? ""} />
               </label>
               <label>
                 {l.cycle}

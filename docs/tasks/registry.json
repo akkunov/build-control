@@ -437,7 +437,7 @@
       "acceptance": ["AT-42", "AT-43"],
       "deliverable": "Eight blocking groups, DIR close, LC-F02 fresh count, all real scopes",
       "gate": "Atomic against concurrent command, no stale count, no post-close movement",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-12.1",
@@ -446,8 +446,8 @@
       "ops": ["OPS-01", "OPS-21"],
       "acceptance": ["AT-48"],
       "deliverable": "4 roles, DIR/ENG adaptation, BRG/WH missing screens, visual baseline",
-      "gate": "Native preflight where Figma changed; UI acceptance RU/KY Light/Dark Desktop/Mobile; mandatory production localized date display/input verification RU/KY (fixture MM/DD/YYYY not accepted as production evidence); no finance",
-      "status": "TODO"
+      "gate": "Native preflight where Figma changed; UI acceptance RU/KY Light/Dark Desktop/Mobile; mandatory production localized date display/input verification RU/KY (fixture MM/DD/YYYY not accepted as production evidence); no finance. Evidence: docs/reviews/DEV-12.1.md",
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-12.2",

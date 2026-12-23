@@ -1,3 +1,4 @@
+import { DateField } from "../date-field";
 import { useEffect, useRef, useState } from "react";
 import { planCommand } from "@build-control/contracts/access";
 import { access } from "../login/auth-request";
@@ -281,7 +282,7 @@ export function Approve({
           </label>
           <label>
             {l.date}
-            <input name="date" type="date" required />
+            <DateField name="date" required />
           </label>
         </div>
         <label>

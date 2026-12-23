@@ -133,7 +133,14 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
           path,
         );
       const web =
-        (!admin && closureLink) ||
+        (!admin &&
+          (closureLink ||
+            /^\/(?:reports|inbox|catalog|storage|brigades|requests|projects)\?tenant=[0-9a-f-]{36}$/.test(
+              path,
+            ) ||
+            /^\/projects\?tenant=[0-9a-f-]{36}&project=[0-9a-f-]{36}$/.test(
+              path,
+            ))) ||
         path === (admin ? "/admin" : "/login") ||
         (!admin &&
           [
@@ -142,6 +149,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
             "/requests",
             "/catalog",
             "/storage",
+            "/home",
             "/inbox",
             "/reports",
             "/projects",

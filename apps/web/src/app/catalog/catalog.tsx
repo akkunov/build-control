@@ -86,7 +86,10 @@ export function Catalog({
       if (session.kind === "unavailable") throw new Error();
       const allowed =
         session.kind === "authenticated" ? (session.directorTenants ?? []) : [];
-      const tenantId = requested || allowed[0];
+      const tenantId =
+        requested ||
+        new URLSearchParams(window.location.search).get("tenant") ||
+        allowed[0];
       if (!tenantId || !allowed.includes(tenantId))
         throw new AuthInterruption("denied");
       setOrgs(allowed);

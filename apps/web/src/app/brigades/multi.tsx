@@ -1,3 +1,4 @@
+import { DateField, displayDate } from "../date-field";
 import { useEffect, useState, useRef } from "react";
 import { brigadeCommand } from "@build-control/contracts/access";
 import { access } from "../login/auth-request";
@@ -364,7 +365,8 @@ export function Multi({
                 <span>
                   {r.path}
                   <small>
-                    {t.available} · {r.remaining} {r.unit} · {r.deadline}
+                    {t.available} · {r.remaining} {r.unit} ·{" "}
+                    {displayDate(r.deadline)}
                   </small>
                 </span>
               </label>
@@ -402,8 +404,7 @@ export function Multi({
           </label>
           <label>
             {l.deadline}
-            <input
-              type="date"
+            <DateField
               name="date"
               required
               max={picked.map((r) => r.deadline).sort()[0]}

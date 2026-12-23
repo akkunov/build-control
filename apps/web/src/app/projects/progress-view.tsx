@@ -1,3 +1,4 @@
+import { displayDate } from "../date-field";
 import type { fetchPage } from "./plans";
 import type { usePerformers } from "./performers";
 import type { NodeRow } from "./projects";
@@ -114,7 +115,7 @@ export function Details({
                 <Summary
                   ctx={ctx}
                   lines={[line]}
-                  title={l.due + " · " + line.deadline}
+                  title={l.due + " · " + displayDate(line.deadline)}
                 />
                 {crews.render(line.id)}
               </div>

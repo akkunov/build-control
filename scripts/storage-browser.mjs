@@ -51,7 +51,7 @@ export async function testStorage(page, origin) {
   await main
     .getByRole("combobox", { name: "Действие", exact: true })
     .selectOption("PLAN_COUNT");
-  await field("due").fill("2027-01-15");
+  await main.locator("[data-date=due]").fill("15.01.2027");
   await field("interval").fill("30");
   await field("doc").fill("QA-COUNT-19");
   await field("reason").fill("Периодическая проверка");

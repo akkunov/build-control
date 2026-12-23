@@ -1,3 +1,4 @@
+import { DateField } from "../date-field";
 import { useState, useRef, useEffect } from "react";
 import { floorNumber, eventKind } from "@build-control/contracts/access";
 import { Button } from "@build-control/ui";
@@ -125,11 +126,11 @@ export function History({
           </label>
           <label>
             {l.from}
-            <input type="date" name="from" />
+            <DateField name="from" />
           </label>
           <label>
             {l.to}
-            <input type="date" name="to" />
+            <DateField name="to" />
           </label>
         </div>
         <label>

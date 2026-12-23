@@ -1,3 +1,4 @@
+import { DateField } from "../date-field";
 import { useState } from "react";
 import type { useTransferJournal } from "../requests/use-transfer-journal";
 type Journal = ReturnType<typeof useTransferJournal>;
@@ -225,8 +226,7 @@ export function Maintenance({
           {(action === "schedule" || action === "pass") && (
             <label>
               {action === "pass" ? l.next : l.due}
-              <input
-                type="date"
+              <DateField
                 name="due"
                 required
                 max={

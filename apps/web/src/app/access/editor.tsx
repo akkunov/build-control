@@ -1,4 +1,6 @@
 "use client";
+import { DateField } from "../date-field";
+
 import { useState, useRef, type FormEvent } from "react";
 import { Button } from "@build-control/ui";
 import {
@@ -195,16 +197,14 @@ export function Editor({
                   {(["from", "until"] as const).map((k) => (
                     <label key={k}>
                       {l[k]}
-                      <input
-                        type="datetime-local"
-                        step="1"
+                      <DateField
+                        time
+
                         required
                         value={p[k].replace(/Z$/, "")}
-                        onChange={(e) =>
+                        onValue={(iso) =>
                           change({
-                            [k]: e.target.value
-                              ? new Date(e.target.value + "Z").toISOString()
-                              : "",
+                            [k]: iso ? new Date(iso + "Z").toISOString() : "",
                           })
                         }
                       />
@@ -312,16 +312,14 @@ export function Editor({
                 {dates.map((k) => (
                   <label key={k}>
                     {l[k]}
-                    <input
+                    <DateField
                       required
-                      type="datetime-local"
-                      step="1"
+                      time
+
                       value={p[k].replace(/Z$/, "")}
-                      onChange={(e) =>
+                      onValue={(iso) =>
                         edit(i, {
-                          [k]: e.target.value
-                            ? new Date(e.target.value + "Z").toISOString()
-                            : "",
+                          [k]: iso ? new Date(iso + "Z").toISOString() : "",
                         })
                       }
                     />

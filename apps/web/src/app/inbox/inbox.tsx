@@ -5,7 +5,8 @@ import type { DirectorConfig } from "../../widgets/shell/director";
 import { access, readSession } from "../login/auth-request";
 import styles from "./inbox.module.css";
 import s from "../catalog/catalog.module.css";
-type InboxPage = Extract<
+import { Overview, type Role, homeLabels } from "./overview";
+export type InboxPage = Extract<
   Extract<Awaited<ReturnType<typeof access.delivery>>, { ok: true }>["data"],
   { action: "INBOX" }
 >;
@@ -60,10 +61,15 @@ const copy = {
   },
 };
 export function Inbox({
+  home = false,
   language,
   nav,
   shell,
-}: DirectorConfig & { shell: ShellLabels }) {
+}: DirectorConfig & { shell: ShellLabels; home?: boolean }) {
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [selected, setSelected] = useState<Role>();
+  const h = homeLabels[language];
+  const role = selected && roles.includes(selected) ? selected : roles[0];
   const l = copy[language],
     [page, setPage] = useState<InboxPage>(),
     [orgs, setOrgs] = useState<string[]>([]),
@@ -82,7 +88,14 @@ export function Inbox({
     const controller = new AbortController();
     active.current = controller;
     const signal = controller.signal;
-    if (!silent) setBusy(true);
+    if (!silent) {
+      setBusy(true);
+      if (org !== tenant) {
+        setPage(undefined);
+        setRoles([]);
+        setSelected(undefined);
+      }
+    }
     try {
       const session = await readSession(signal);
       signal.throwIfAborted();
@@ -100,8 +113,22 @@ export function Inbox({
           ...(session.workScopes ?? []).map((x) => x.tenantId),
         ]),
       ];
-      const tenantId = org || ids[0];
+      const tenantId =
+        org ||
+        new URLSearchParams(window.location.search).get("tenant") ||
+        ids[0];
       if (!tenantId || !ids.includes(tenantId)) throw Error();
+      const permitted: Role[] = [];
+      if (session.directorTenants?.includes(tenantId)) permitted.push("DIR");
+      for (const key of ["ENG", "BRG"] as const)
+        if (
+          session.workScopes?.some(
+            (x) => x.role === key && x.tenantId === tenantId,
+          )
+        )
+          permitted.push(key);
+      if (session.warehouseTenants?.includes(tenantId)) permitted.push("WH");
+      if (!permitted.length) throw Error();
       setOrgs(ids);
       setTenant(tenantId);
       if (item) {
@@ -123,6 +150,7 @@ export function Inbox({
       const r = await access.delivery({ action: "INBOX", tenantId }, signal);
       signal.throwIfAborted();
       if (!r.ok || r.data.action !== "INBOX") throw Error();
+      setRoles(permitted);
       setPage(r.data);
       setFailed(false);
     } catch {
@@ -155,18 +183,54 @@ export function Inbox({
   return (
     <ApplicationShell
       labels={shell}
-      director={page?.director ? { language, nav } : undefined}
-      active="notifications"
-      roleLabel={l.title}
+      director={
+        page?.director && (!home || role === "DIR")
+          ? { language, nav }
+          : undefined
+      }
+      active={home ? "home" : "notifications"}
+      roleLabel={home ? h.home : l.title}
       preferences={page?.director ? nav.DIR : undefined}
       entries={[
+        { key: "home", label: h.home, href: "/home" },
+        ...(home && role === "DIR"
+          ? [
+              {
+                key: "projects" as const,
+                label: h.projects,
+                href: "/projects?tenant=" + tenant,
+              },
+              {
+                key: "exceptions" as const,
+                label: h.requests,
+                href: "/requests?tenant=" + tenant,
+              },
+            ]
+          : []),
         { key: "notifications", label: l.title, href: "/inbox" },
         { key: "profile", href: "/login", label: nav.account },
       ]}
     >
       <article className={s.page}>
         <div className={s.top}>
-          <h1>{l.title}</h1>
+          <h1>{home && role ? h[role] : l.title}</h1>
+          {home && roles.length > 1 && (
+            <label>
+              {h.role}
+              <select
+                value={role}
+                onChange={(e) =>
+                  setSelected(roles.find((x) => x === e.target.value))
+                }
+              >
+                {roles.map((r) => (
+                  <option key={r} value={r}>
+                    {h[r]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className={s.actions}>
             {orgs.length > 1 && (
               <label>
@@ -197,11 +261,21 @@ export function Inbox({
             ? l.fail
             : !page
               ? l.loading
-              : !page.items.length
+              : !home && !page.items.length
                 ? l.empty
                 : null}
         </div>
-        {page &&
+        {home && page && role && (
+          <Overview
+            language={language}
+            role={role}
+            key={tenant + role}
+            tenant={tenant}
+            page={page}
+          />
+        )}
+        {!home &&
+          page &&
           (["urgent", "decision", "summary"] as const).map((group) => {
             const rows = page.items.filter(
               (n) =>

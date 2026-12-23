@@ -1,3 +1,4 @@
+import { DateLanguage } from "./date-field";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
@@ -42,7 +43,9 @@ export default async function RootLayout({
           <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
         )}
       </head>
-      <body>{children}</body>
+      <body>
+        <DateLanguage value={await requestLanguage()}>{children}</DateLanguage>
+      </body>
     </html>
   );
 }
