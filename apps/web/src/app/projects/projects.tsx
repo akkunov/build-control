@@ -565,6 +565,8 @@ function Registry({
     )
     .sort((a, b) => a.name.localeCompare(b.name) * (reverse ? -1 : 1));
   const shown = found.slice(page * 9, page * 9 + 9);
+  const [picked, pick] = useState("");
+  const current = shown.find((p) => p.id === picked) ?? shown[0];
   const owner = (p: Project) =>
     p.foremanId
       ? (people.find((m) => m.id === p.foremanId)?.label ?? l.unknown)
@@ -700,9 +702,61 @@ function Registry({
           </table>
         </div>
       )}
-      <div className={table ? s.mobile : s.grid}>
-        {shown.map((p) => (
-          <div key={p.id} className={s.projectTile}>
+      <div
+        className={[table ? s.mobile : s.registry, s.registryLayout].join(" ")}
+      >
+        {current && (
+          <section className={s.card}>
+            <h2>
+              {l.total} · {found.length}
+            </h2>
+            {shown.map((p) => {
+              const progress =
+                p.progress?.length === 1
+                  ? measure(p.progress)?.percent
+                  : undefined;
+              return (
+                <button
+                  type="button"
+                  className={s.projectChoice}
+                  key={p.id}
+                  aria-pressed={p.id === current.id}
+                  onClick={() => {
+                    pick(p.id);
+                    if (matchMedia("(max-width:767px)").matches)
+                      document.getElementById("selected-project")?.focus();
+                  }}
+                >
+                  <strong>{p.name}</strong>
+                  <small>
+                    {[
+                      p.address,
+                      p.blocks + " " + blockUnit,
+                      p.floors + " " + floorUnit,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </small>
+                  <span>
+                    {progress ??
+                      (p.status === "DRAFT"
+                        ? l.single
+                        : p.status === "CLOSED"
+                          ? closureLabels[language].closed
+                          : l.active)}
+                  </span>
+                </button>
+              );
+            })}
+          </section>
+        )}
+        {(current ? [current] : []).map((p) => (
+          <div
+            id="selected-project"
+            tabIndex={-1}
+            key={p.id}
+            className={s.projectTile}
+          >
             <div className={s.card} data-project-card="">
               <div className={s.building}>
                 <Icon icon={icon_building_2} size={24} decorative />

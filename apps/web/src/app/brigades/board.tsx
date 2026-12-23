@@ -396,7 +396,14 @@ export function Brigades({
               fail(true);
               return;
             }
-            choose(initial);
+            const target =
+              new URLSearchParams(window.location.search).get("view") ===
+              "journal"
+                ? r.findIndex(
+                    (o) => o.scope.tenantId === tenant && !!o.scope.projectId,
+                  )
+                : -1;
+            choose(target < 0 ? initial : target);
           }
           setOptions(r);
         }
@@ -571,7 +578,12 @@ function Board({
   const [expenses, editExpenses] = useState<Record<string, ExpenseDraft[]>>({});
   const [proofs, remember] = useState<Record<string, string>>({});
   const rl = l === ru ? reviewLabels.ru : reviewLabels.ky;
-  const [queue, chooseQueue] = useState(""),
+  const [queue, chooseQueue] = useState(() =>
+      scope.projectId &&
+      new URLSearchParams(window.location.search).get("view") === "journal"
+        ? "journal"
+        : "",
+    ),
     [floor, chooseFloor] = useState(""),
     [zone, chooseZone] = useState("");
   const words = l === ru ? reportWords.ru : reportWords.ky;
@@ -591,6 +603,15 @@ function Board({
     [creating, setCreating] = useState(false),
     [filter, search] = useState(""),
     [history, show] = useState<{ id: string; events: Page["events"] }>();
+  const journalHeading = useRef<HTMLHeadingElement>(null);
+  const enterJournal = useRef(queue === "journal");
+  useEffect(() => {
+    if (enterJournal.current && data && journalHeading.current) {
+      enterJournal.current = false;
+      journalHeading.current.focus({ preventScroll: true });
+      journalHeading.current.scrollIntoView({ block: "center" });
+    }
+  }, [data]);
   const controller = useRef<AbortController | null>(null),
     retry = useRef<{ payload: string; key: string } | null>(null);
   useEffect(() => {
@@ -1218,7 +1239,9 @@ function Board({
               )}
             </details>
           )}
-          <h2>{l.tasks}</h2>
+          <h2 ref={journalHeading} tabIndex={-1}>
+            {queue === "journal" ? dl.journal : l.tasks}
+          </h2>
           {data.tasks.some(urgent) && (
             <section
               role="alert"

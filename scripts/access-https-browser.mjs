@@ -1,3 +1,4 @@
+import { captureDirector } from "./director-capture.mjs";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { join } from "node:path";
@@ -416,6 +417,22 @@ export async function testAccessBrowser(browser, origin, password) {
           path: join(evidence, [screen, lang, theme, width].join("-") + ".png"),
           fullPage: false,
         });
+      if (
+        lang === "ru" &&
+        theme === "light" &&
+        width === 1440 &&
+        [
+          "multi-floor-review",
+          "projects-zone-dialog",
+          "projects-renumber",
+          "projects-history",
+          "projects-board",
+          "projects-plans",
+          "DIR-04-selected",
+          "DIR-04-approved",
+        ].includes(screen)
+      )
+        await captureDirector(director, screen, focus);
       const violations = await director.evaluate(async () =>
         (
           await window.axe.run(document, {
@@ -683,7 +700,7 @@ export async function testAccessBrowser(browser, origin, password) {
             await click("Открыть шахматку");
             await main
               .getByRole("heading", {
-                name: "Строительная шахматка",
+                name: "Шахматка этажей",
                 exact: true,
               })
               .waitFor();
@@ -777,6 +794,7 @@ export async function testAccessBrowser(browser, origin, password) {
     await click(t.copyBlock);
     await main.getByLabel(t.chooseBlock).selectOption({ index: 1 });
     await main.getByLabel(t.list).fill("A\nB");
+    await captureDirector(director, "copy-block", main.getByLabel(t.list));
     await click(t.review);
     await click(t.accept);
     await main.locator("[data-block]").nth(3).waitFor();
@@ -1203,6 +1221,8 @@ export async function testAccessBrowser(browser, origin, password) {
             .getByRole("button", { name: "Открыть задания", exact: true })
             .waitFor();
           await capture("DIR-08-profile", lang, theme, 390);
+          if (lang === "ru" && theme === "light")
+            await captureDirector(director, "crew-profile");
           await click("История");
           await click("История задания");
           await main.locator("ol li").nth(3).waitFor();

@@ -135,6 +135,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
       const web =
         (!admin &&
           (closureLink ||
+            /^\/brigades\?tenant=[0-9a-f-]{36}&view=journal$/.test(path) ||
             /^\/(?:reports|inbox|catalog|storage|brigades|requests|projects)\?tenant=[0-9a-f-]{36}$/.test(
               path,
             ) ||

@@ -10,8 +10,16 @@ import s from "../catalog/catalog.module.css";
 import styles from "./requests.module.css";
 const ru = {
   title: "Согласования",
-  queue: "Исключения",
-  history: "Решения",
+  queue: "Запросы",
+  defects: "Дефекты",
+  projectFilter: "Объект",
+  statusFilter: "Статус",
+  all: "Все",
+  objects: "Объектов",
+  newRequests: "На рассмотрении",
+  noMatch: "По этим фильтрам заявок нет",
+  reset: "Сбросить фильтры",
+  history: "История",
   empty: "Нет заявок на рассмотрении",
   none: "Решений пока нет",
   org: "Организация",
@@ -78,8 +86,16 @@ const ru = {
 };
 const ky: Record<keyof typeof ru, string> = {
   title: "Макулдашуулар",
-  queue: "Өзгөчө учурлар",
-  history: "Чечимдер",
+  queue: "Сурамдар",
+  defects: "Кемчиликтер",
+  projectFilter: "Объект",
+  statusFilter: "Абал",
+  all: "Баары",
+  objects: "Объекттер",
+  newRequests: "Кароодо",
+  noMatch: "Бул чыпкалар боюнча өтүнмө жок",
+  reset: "Чыпкаларды тазалоо",
+  history: "Таржымал",
   empty: "Каралуучу өтүнмөлөр жок",
   none: "Чечимдер азырынча жок",
   org: "Уюм",
@@ -168,6 +184,12 @@ export function Requests({
     [message, show] = useState<keyof typeof ru>(),
     [retry, remember] = useState<Command>(),
     [reason, explain] = useState("");
+  const [project, setProject] = useState(""),
+    [state, setState] = useState("");
+  function resetFilters() {
+    setProject("");
+    setState("");
+  }
   const ref = useRef<AbortController | null>(null);
   async function load(requested = "", command?: Command) {
     ref.current?.abort();
@@ -205,6 +227,7 @@ export function Requests({
             ? "stale"
             : "denied";
         if (written.ok) {
+          resetFilters();
           archive(true);
           select(written.data.id);
           explain("");
@@ -243,7 +266,11 @@ export function Requests({
     void load();
     return () => ref.current?.abort();
   }, []);
-  const list = rows.filter((r) => (r.state === "REVIEW") !== history),
+  const tabRows = rows.filter((r) => (r.state === "REVIEW") !== history),
+    list = tabRows.filter(
+      (r) =>
+        (!project || r.project === project) && (!state || r.state === state),
+    ),
     row = list.find((r) => r.id === selected) ?? list[0];
   function decide(kind: "CONFIRM" | "RETURN" | "REJECT" | "CANCEL") {
     if (!row || busy) return;
@@ -263,7 +290,7 @@ export function Requests({
   return (
     <ApplicationShell
       labels={shell}
-      director={orgs.length ? { language, nav } : undefined}
+      director={orgs.length ? { language, nav, tenant } : undefined}
       active="exceptions"
       roleLabel={l.title}
       preferences={nav.DIR}
@@ -288,6 +315,7 @@ export function Requests({
               disabled={busy}
               value={tenant}
               onChange={(e) => {
+                resetFilters();
                 setRows([]);
                 remember(undefined);
                 explain("");
@@ -300,39 +328,119 @@ export function Requests({
             </select>
           </label>
         )}
-        {tenant &&
-          orgs.includes(tenant) &&
-          !busy &&
-          message !== "denied" &&
-          message !== "error" && (
+        <fieldset disabled={busy}>
+          <div className={styles.tabs}>
+            {([false, "journal", true] as const).map((h) =>
+              h === "journal" ? (
+                tenant && orgs.includes(tenant) && !busy ? (
+                  <a
+                    key="journal"
+                    href={`/brigades?tenant=${encodeURIComponent(tenant)}&view=journal`}
+                  >
+                    {l.defects}
+                  </a>
+                ) : (
+                  <button key="journal" disabled>
+                    {l.defects}
+                  </button>
+                )
+              ) : (
+                <button
+                  key={String(h)}
+                  aria-pressed={h === history}
+                  onClick={() => {
+                    resetFilters();
+                    archive(h);
+                    select("");
+                    explain("");
+                    show(undefined);
+                  }}
+                >
+                  {h ? l.history : l.queue} (
+                  {rows.filter((r) => (r.state === "REVIEW") !== h).length})
+                </button>
+              ),
+            )}
+          </div>
+          {rows.length > 0 && (
             <>
-              <Movements key={tenant} tenantId={tenant} language={language} />
-              <Cases
-                key={"cases" + tenant}
-                tenantId={tenant}
-                language={language}
-              />
+              <div className={styles.stats}>
+                {[
+                  [
+                    l.newRequests,
+                    rows.filter((r) => r.state === "REVIEW").length,
+                  ],
+                  [l.objects, new Set(rows.map((r) => r.project)).size],
+                  [l.history, rows.filter((r) => r.state !== "REVIEW").length],
+                ].map(([label, count]) => (
+                  <div key={label}>
+                    <small>{label}</small>
+                    <strong>{count}</strong>
+                  </div>
+                ))}
+              </div>
+              {tabRows.length > 0 && (
+                <div className={styles.filters}>
+                  <label>
+                    {l.projectFilter}
+                    <select
+                      value={project}
+                      onChange={(e) => {
+                        setProject(e.target.value);
+                        select("");
+                        explain("");
+                        show(undefined);
+                      }}
+                    >
+                      <option value="">{l.all}</option>
+                      {Array.from(new Set(tabRows.map((r) => r.project))).map(
+                        (name) => (
+                          <option key={name} value={name}>
+                            {name}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                  <label>
+                    {l.statusFilter}
+                    <select
+                      value={state}
+                      onChange={(e) => {
+                        setState(e.target.value);
+                        select("");
+                        explain("");
+                        show(undefined);
+                      }}
+                    >
+                      <option value="">{l.all}</option>
+                      {Array.from(new Set(tabRows.map((r) => r.state))).map(
+                        (key) => (
+                          <option key={key} value={key}>
+                            {l[key]}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                </div>
+              )}
             </>
           )}
-        <fieldset disabled={busy}>
-          <div className={s.actions}>
-            {[false, true].map((h) => (
+          {!row && tabRows.length > 0 ? (
+            <div className={s.card}>
+              <p>{l.noMatch}</p>
               <button
-                key={String(h)}
-                aria-pressed={h === history}
                 onClick={() => {
-                  archive(h);
+                  resetFilters();
                   select("");
                   explain("");
-                  show(undefined);
                 }}
               >
-                {h ? l.history : l.queue} (
-                {rows.filter((r) => (r.state === "REVIEW") !== h).length})
+                {l.reset}
               </button>
-            ))}
-          </div>
-          {!row ? (
+            </div>
+          ) : !row ? (
             !busy &&
             !message && <p className={s.card}>{history ? l.none : l.empty}</p>
           ) : (
@@ -568,6 +676,20 @@ export function Requests({
             </>
           )}
         </fieldset>
+        {tenant &&
+          orgs.includes(tenant) &&
+          !busy &&
+          message !== "denied" &&
+          message !== "error" && (
+            <>
+              <Movements key={tenant} tenantId={tenant} language={language} />
+              <Cases
+                key={"cases" + tenant}
+                tenantId={tenant}
+                language={language}
+              />
+            </>
+          )}
       </article>
     </ApplicationShell>
   );

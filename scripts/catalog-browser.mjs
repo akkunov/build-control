@@ -1,3 +1,4 @@
+import { captureDirector } from "./director-capture.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -130,9 +131,11 @@ export async function testCatalog(page, origin) {
   await page.setViewportSize({ width: 1440, height: 960 });
   await click("Новая категория");
   await input("name").fill("Оснастка");
+  await captureDirector(page, "category", main.locator("form").first());
   await submit();
   await click("Новая единица");
   await input("symbol").fill("шт.");
+  await captureDirector(page, "unit", main.locator("form").first());
   await submit();
   await click("Новый материал");
   await input("name").fill("Дрель");
@@ -140,6 +143,7 @@ export async function testCatalog(page, origin) {
   await input("unitId").selectOption({ label: "шт." });
   await input("usage").selectOption("RETURNABLE");
   await input("tracking").selectOption("INDIVIDUAL");
+  await captureDirector(page, "new-material", main.locator("form").first());
   await page.setViewportSize({ width: 390, height: 844 });
   await click("Новая единица");
   await click("Отмена");
@@ -165,6 +169,7 @@ export async function testCatalog(page, origin) {
   await submit("Создать материал");
   const heading = (name) => main.getByRole("heading", { name, exact: true });
   await heading("Дрель").waitFor();
+  await captureDirector(page, "catalog", undefined);
   const category = main.getByRole("combobox", {
     name: "Категория",
     exact: true,
@@ -177,6 +182,7 @@ export async function testCatalog(page, origin) {
   await click("Изменить");
   assert.equal(await input("unitId").count(), 0);
   await input("name").fill("Дрель 18 В");
+  await captureDirector(page, "edit-material", main.locator("form").first());
   await submit();
   await page.reload();
   await heading("Дрель 18 В").waitFor();
@@ -187,6 +193,7 @@ export async function testCatalog(page, origin) {
   await click("В архив");
   await submit("В архив");
   await click("Восстановить");
+  await captureDirector(page, "restore-material", main.locator("form").first());
   await submit("Восстановить");
   await heading("Дрель 18 В").waitFor();
   assert.ok(

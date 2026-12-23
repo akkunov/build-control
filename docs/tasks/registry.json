@@ -544,13 +544,15 @@
       ],
       "ops": [
         "OPS-01",
+        "OPS-10",
+        "OPS-20",
         "OPS-21"
       ],
       "acceptance": [
         "AT-48"
       ],
       "deliverable": "Director desktop and mobile parity with the Figma export in both themes",
-      "gate": "Export, visual, responsive and navigation evidence. See docs/reviews/DIRECTOR-VISUAL-01.md",
+      "gate": "98 scenarios across four variants. Separate direct screenshots from related views and missing states. See docs/reviews/DIRECTOR-VISUAL-01.md",
       "status": "IN_PROGRESS"
     }
   ]
