@@ -1,3 +1,4 @@
+import { captureDirector } from "./director-capture.mjs";
 import { request } from "node:https";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -284,6 +285,55 @@ export async function seedDirectorDemo(
             reason: "По проекту",
           });
           const route = "projects/requests/command";
+          if (process.env.DIRECTOR_CAPTURES) {
+            const declined = await post(
+              route,
+              {
+                ...scope,
+                assignmentId,
+                kind: "SUBMIT",
+                recipientId: brigadeId,
+                warehouseId: warehouse.id,
+                lines: [{ needId: need.id, unitId: m.unitId, quantity: "62" }],
+                priority: "Обычный",
+                due: day(6),
+                reason: "Проверка основания",
+              },
+              engineer,
+            );
+            const checked = await post(
+              route,
+              {
+                kind: "CHECK",
+                id: declined.id,
+                expectedVersion: declined.version,
+                reason: "Дополнительный объём",
+              },
+              engineer,
+            );
+            assert.equal(checked.state, "REVIEW");
+            const rejection = await director.newPage();
+            try {
+              await rejection.setViewportSize({ width: 1440, height: 960 });
+              await rejection.goto(origin + "/requests");
+              const main = rejection.getByRole("main");
+              await main
+                .getByRole("button", { name: "Отклонить запрос", exact: true })
+                .click();
+              await main
+                .getByLabel("Причина отказа", { exact: true })
+                .fill("Объём включён в план");
+              await main
+                .getByRole("button", { name: "Подтвердить отказ", exact: true })
+                .click();
+              await main
+                .getByRole("heading", { name: "Отклонена", exact: true })
+                .waitFor();
+              await captureDirector(rejection, "refused");
+            } finally {
+              await rejection.close();
+            }
+          }
           const claim = await post(
             route,
             {
@@ -1018,6 +1068,44 @@ export async function seedDirectorDemo(
             finished: day(-1),
             comment: "Замечания у входа устранены",
           });
+          if (i === 0 && process.env.DIRECTOR_CAPTURES) {
+            const inspection = await director.newPage();
+            await inspection.setViewportSize({ width: 1440, height: 960 });
+            try {
+              await inspection.goto(
+                origin + "/brigades?tenant=" + tenantId + "&view=journal",
+              );
+              const selector = inspection.getByRole("combobox", {
+                name: "Область работы",
+              });
+              const option = selector
+                .locator("option")
+                .filter({ hasText: "Ала-Тоо" })
+                .first();
+              await option.waitFor({ state: "attached" });
+              await selector.selectOption(await option.getAttribute("value"));
+              const check = inspection.locator('[data-defect="CHECK"]').first();
+              await check.waitFor();
+              await captureDirector(inspection, "recheck", check);
+              const card = check.locator("..");
+              await captureDirector(
+                inspection,
+                "acceptance",
+                card.locator("[data-pending]").first(),
+              );
+              await card
+                .getByRole("button", { name: "История задания", exact: true })
+                .click();
+              await card.locator("ol li").first().waitFor();
+              await captureDirector(
+                inspection,
+                "work-card",
+                card.locator("ol").first(),
+              );
+            } finally {
+              await inspection.close();
+            }
+          }
           await step("REVIEW", {
             submissionId: task.id,
             accepted: "20",
@@ -1063,6 +1151,22 @@ export async function seedDirectorDemo(
             quantity: "3",
             reason: "Уточнение объёма после обмера",
           });
+        if (
+          duringThirdProject &&
+          process.env.DIRECTOR_CAPTURES &&
+          i === 1 &&
+          j === 4
+        ) {
+          await post(plan, {
+            ...scope,
+            kind: "REVISE",
+            lineId: line.id,
+            expectedVersion: 1,
+            quantity: "58",
+            deadline: day(64),
+            note: "Уточнение объёма после обмера",
+          });
+        }
         if (j === 5)
           await step("SUBMIT", {
             quantity: "5",

@@ -140,6 +140,24 @@ export async function testAccessBrowser(browser, origin, password) {
         .selectOption({ label: ru.access.project + " · QA project" });
     }
     await edit();
+    if (process.env.DIRECTOR_CAPTURES) {
+      await director
+        .getByRole("button", { name: ru.access.add, exact: true })
+        .click();
+      const policy = director
+        .locator("fieldset")
+        .filter({
+          has: director
+            .locator("legend")
+            .filter({ hasText: ru.access.policyTitle }),
+        })
+        .last();
+      await policy.waitFor();
+      await captureDirector(director, "delegation", policy);
+      await policy
+        .getByRole("button", { name: ru.access.remove, exact: true })
+        .click();
+    }
     await director
       .getByRole("button", { name: ru.access.scopePolicy, exact: true })
       .click();
@@ -154,6 +172,7 @@ export async function testAccessBrowser(browser, origin, password) {
       .getByLabel(ru.access.until, { exact: true })
       .fill(localizedTime(end));
     await director.getByLabel(ru.access.reason).fill("QA grant");
+    await captureDirector(director, "grant");
     await director
       .getByRole("button", { name: ru.access.grant, exact: true })
       .click();
@@ -203,9 +222,11 @@ export async function testAccessBrowser(browser, origin, password) {
     assert.equal(failure.error, "VERSION_CONFLICT");
     assert.match(failure.correlationId, /^[a-f0-9-]{36}$/);
     await director.getByText(ru.access.conflict, { exact: true }).waitFor();
+    await captureDirector(director, "access-conflict");
     await director.getByRole("button", { name: ru.access.retry }).click();
     await edit();
     await director.getByLabel(ru.access.reason).fill("QA revoke");
+    await captureDirector(director, "revoke");
     await director
       .getByRole("button", { name: ru.access.revoke, exact: true })
       .click();
@@ -219,6 +240,7 @@ export async function testAccessBrowser(browser, origin, password) {
       .getByText(/QA revoke/)
       .first()
       .waitFor();
+    await captureDirector(director, "audit");
     await director
       .getByRole("button", { name: ru.access.rights, exact: true })
       .click();
@@ -1008,6 +1030,30 @@ export async function testAccessBrowser(browser, origin, password) {
       "DIR-14 HTTPS: 55 work types, 5 pages, search, filters, RU/KY light/dark PASS",
     );
     await director.setViewportSize({ width: 1440, height: 960 });
+    if (process.env.DIRECTOR_CAPTURES) {
+      await click("Вид работ");
+      const workForm = main
+        .locator("form")
+        .filter({ has: director.locator('input[name="code"]') });
+      const unit = workForm.locator('select[name="unit"]');
+      await unit.waitFor();
+      assert.equal(await unit.isEnabled(), true);
+      await captureDirector(director, "work-new", workForm);
+      await workForm
+        .getByRole("button", { name: "Назад", exact: true })
+        .click();
+      await main
+        .locator("[data-work]")
+        .first()
+        .getByRole("button", { name: "Редактировать", exact: true })
+        .click();
+      await unit.waitFor();
+      assert.equal(await unit.isDisabled(), true);
+      await captureDirector(director, "work-locked", unit);
+      await workForm
+        .getByRole("button", { name: "Назад", exact: true })
+        .click();
+    }
     const crewRoute = "projects/brigades/command",
       boardRoute = "projects/brigades/query";
     const crewLead = directory.body.members.find(

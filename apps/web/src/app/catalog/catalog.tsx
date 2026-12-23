@@ -14,7 +14,8 @@ type Page = Extract<
   Awaited<ReturnType<typeof access.queryCatalog>>,
   { ok: true }
 >["data"];
-type Mode = "list" | "create" | "edit" | "category" | "unit" | "archive";
+type Mode =
+  "units" | "list" | "create" | "edit" | "category" | "unit" | "archive";
 const emptyDraft = {
   name: "",
   categoryId: "",
@@ -274,7 +275,13 @@ export function Catalog({
       <article className={s.page}>
         <div className={s.top}>
           <div>
-            <h1>{mode === "create" ? l.newItem : l.title}</h1>
+            <h1>
+              {mode === "units"
+                ? l.units
+                : mode === "create"
+                  ? l.newItem
+                  : l.title}
+            </h1>
             <small>{mode === "create" ? l.title : l.intro}</small>
           </div>
         </div>
@@ -316,7 +323,30 @@ export function Catalog({
                 </select>
               </label>
             )}
-            {mode === "create" ? (
+            {mode === "units" ? (
+              <div className={s.grid}>
+                <section className={s.card} ref={panel} tabIndex={-1}>
+                  <h2>{l.units}</h2>
+                  <dl>
+                    {data.units.map((u) => (
+                      <div key={u.id}>
+                        <dt>{u.symbol}</dt>
+                        <dd>
+                          {l.scale} · {u.scale}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+                <section className={s.card}>
+                  <div className={s.stack}>
+                    <h2>{l.newUnit}</h2>
+                    <Button onClick={() => open("unit")}>{l.newUnit}</Button>
+                    <button onClick={() => open("list")}>{l.title}</button>
+                  </div>
+                </section>
+              </div>
+            ) : mode === "create" ? (
               <form className={s.grid} onSubmit={submit}>
                 <section className={s.card} ref={panel} tabIndex={-1}>
                   <div className={s.stack}>
@@ -527,6 +557,9 @@ export function Catalog({
                             <a className={s.reference} href="/storage">
                               {l.warehouses}
                             </a>
+                            <button onClick={() => open("units")}>
+                              {l.units}
+                            </button>
                             <Button
                               disabled={locked}
                               onClick={() => open("create")}
