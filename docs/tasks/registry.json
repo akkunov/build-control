@@ -417,7 +417,7 @@
       "acceptance": ["AT-02", "AT-40", "AT-41"],
       "deliverable": "R01–R06 scoped read models, as-of, drilldown",
       "gate": "Consistent snapshot, rebuild matches, no mixed units, no BI",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "DEV-11.3",

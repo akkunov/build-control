@@ -37,3 +37,5 @@ Windows, Node 24.24.0, pnpm 12.28.0. Локальные журналы и кон
 Общие проверки — pnpm build, build:storybook, lint, typecheck, format:check, test, test:smoke, test:integration, run test:auth:manual, run test:auth:e2e, run test:access:e2e, node scripts/generate-access-client.mjs --check, git diff --cached --check, git lfs fsck и Gitleaks по индексу.
 
 Схема БД не изменена. В packages/contracts/package.json добавлен путь экспорта, зависимости и lockfile не менялись. Storybook предупредил о крупных чанках. Внешний аудит не повторялся после прежнего отказа автоматической проверки разрешений на передачу метаданных. Исторический отчёт .foundation-cache/dev097/audit.log содержит 5 предупреждений средней и 1 низкой серьёзности. GitHub Actions, публикация, PR, слияние и развёртывание не выполнялись.
+
+Владелец принял DEV-11.2 на 00647cb и разрешил DEV-11.3.
