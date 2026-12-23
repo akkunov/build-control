@@ -13,6 +13,7 @@ import {
   icon_clipboard_check,
   icon_clipboard_list,
   icon_ellipsis,
+  icon_menu,
   icon_file_text,
   icon_hammer,
   icon_history,
@@ -24,6 +25,7 @@ import {
   icon_panel_left,
   icon_settings,
   icon_triangle_alert,
+  icon_circle_check,
   icon_user_round,
   icon_users,
   icon_warehouse,
@@ -31,8 +33,9 @@ import {
 } from "@build-control/ui/icons";
 import type { Section } from "./navigation";
 import {
-  warehouseEntry,
+  directorLabels,
   DirectorNavigation,
+  DirectorMobileTools,
   type DirectorConfig,
 } from "./director";
 import styles from "./shell.module.css";
@@ -67,7 +70,12 @@ const icons = {
   inventory: icon_clipboard_check,
 } satisfies Record<Section, Parameters<typeof Icon>[0]["icon"]>;
 
-type Entry = { key: Section; href: string; label: string };
+type Entry = {
+  description?: string | undefined;
+  key: Section;
+  href: string;
+  label: string;
+};
 export type ShellLabels = {
   brand: string;
   navigation: string;
@@ -77,8 +85,51 @@ export type ShellLabels = {
   skip: string;
 };
 
+function directorMenu(config: DirectorConfig, entries: readonly Entry[]) {
+  const l = directorLabels(config.language);
+  const tenant = config.tenant ? encodeURIComponent(config.tenant) : "";
+  const entry = (
+    key: Section,
+    label: string,
+    path: string,
+    description?: string,
+  ): Entry => {
+    const existing = entries.find((e) => e.key === key);
+    const href = existing?.href ?? path;
+    return {
+      key,
+      label,
+      description,
+      href:
+        tenant && !href.includes("tenant=") && href !== "/login"
+          ? href + (href.includes("?") ? "&" : "?") + "tenant=" + tenant
+          : href,
+    };
+  };
+  const primary = [
+    entry("home", l.home, "/home"),
+    entry("projects", config.nav.projects, "/projects"),
+    entry("exceptions", l.decisions, "/requests"),
+  ];
+  const secondary = [
+    entry("work", l.work, "/brigades", l.plan),
+    entry("teams", l.teams, "/brigades", l.assignments),
+    entry("warehouses", l.warehouse, "/catalog", l.inventory),
+    entry("reports", l.reports, "/reports", "R01–R06"),
+    entry("settings", config.nav.settings, "/access", l.permissions),
+    entry("audit", l.audit, "/access?view=history", l.history),
+    entry("notifications", l.bell, "/inbox"),
+    entry("profile", config.nav.account, "/login"),
+  ];
+  const used = new Set([...primary, ...secondary].map((e) => e.key));
+  return {
+    primary,
+    secondary: [...secondary, ...entries.filter((e) => !used.has(e.key))],
+  };
+}
 export function ApplicationShell({
   director,
+  extraMenu,
   workspace,
   entries,
   active,
@@ -87,6 +138,7 @@ export function ApplicationShell({
   preferences,
   children,
 }: {
+  extraMenu?: ReactNode;
   director?: DirectorConfig | undefined;
   workspace?: { search: string; empty: string; account: string };
   entries: readonly Entry[];
@@ -100,37 +152,10 @@ export function ApplicationShell({
   const navigationId = useId();
   const more = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
-  const primary = entries.slice(0, 3);
-  const secondary = entries.slice(3);
-  if (director && !entries.some((e) => e.key === "home"))
-    secondary.push({
-      key: "home",
-      href: "/home",
-      label: director.language === "ru" ? "Главная" : "Башкы бет",
-    });
-  if (director && !entries.some((e) => e.key === "notifications"))
-    secondary.push({
-      key: "notifications",
-      href: "/inbox",
-      label: director.language === "ky" ? "Билдирмелер" : "Уведомления",
-    });
-  if (director && !entries.some((e) => e.key === "reports"))
-    secondary.push({
-      key: "reports",
-      href: "/reports",
-      label: director.language === "ru" ? "Отчёты" : "Отчёттор",
-    });
-  if (director && !entries.some((entry) => entry.key === "warehouses"))
-    secondary.unshift(warehouseEntry(director.language));
-  if (
-    director &&
-    ![...primary, ...secondary].some((x) => x.key === "exceptions")
-  )
-    secondary.push({
-      key: "exceptions",
-      href: "/requests",
-      label: director.language === "ru" ? "Согласования" : "Макулдашуулар",
-    });
+  const { primary, secondary } = director
+    ? directorMenu(director, entries)
+    : { primary: entries.slice(0, 3), secondary: entries.slice(3) };
+  const menuLabels = director && directorLabels(director.language);
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 48rem)");
@@ -162,10 +187,20 @@ export function ApplicationShell({
         href={entry.href}
         className={styles.link}
         aria-current={entry.key === active ? "page" : undefined}
+        aria-label={entry.description ? entry.label : undefined}
         title={entry.label}
       >
-        <Icon icon={icons[entry.key]} size={20} decorative />
+        <Icon
+          icon={
+            director && entry.key === "exceptions"
+              ? icon_circle_check
+              : icons[entry.key]
+          }
+          size={20}
+          decorative
+        />
         <span>{entry.label}</span>
+        {entry.description && <small>{entry.description}</small>}
       </a>
     );
   }
@@ -251,8 +286,20 @@ export function ApplicationShell({
             />
           </div>
         )}
-        <strong>{roleLabel}</strong>
-        <div className={styles.preferences}>{preferences}</div>
+        {director ? (
+          <>
+            <div className={styles.mobileTitle}>
+              <strong>{roleLabel}</strong>
+              <small>{director.nav.DIR}</small>
+            </div>
+            <DirectorMobileTools config={director} />
+          </>
+        ) : (
+          <>
+            <strong>{roleLabel}</strong>
+            <div className={styles.preferences}>{preferences}</div>
+          </>
+        )}
       </header>
       <main
         id="shell-content"
@@ -288,10 +335,26 @@ export function ApplicationShell({
               className={styles.moreTrigger}
               data-active={secondary.some((entry) => entry.key === active)}
             >
-              <Icon icon={icon_ellipsis} size={20} decorative />
+              <Icon
+                icon={director ? icon_menu : icon_ellipsis}
+                size={20}
+                decorative
+              />
               <span>{labels.more}</span>
             </summary>
-            <div className={styles.morePanel}>{secondary.map(item)}</div>
+            <div className={styles.morePanel}>
+              {menuLabels && (
+                <div className={styles.menuTitle}>
+                  <strong>{labels.more}</strong>
+                  <small>{menuLabels.subtitleMore}</small>
+                </div>
+              )}
+              <div className={styles.menuLinks}>
+                {menuLabels && <strong>{menuLabels.sections}</strong>}
+                {secondary.map(item)}
+              </div>
+              {extraMenu}
+            </div>
           </details>
         )}
       </nav>

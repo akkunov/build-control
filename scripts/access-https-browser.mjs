@@ -256,6 +256,13 @@ export async function testAccessBrowser(browser, origin, password) {
           );
           const header = await director.getByRole("banner").boundingBox();
           assert.equal(header?.height, width === 390 ? 82 : 64);
+          const more = director.locator("main + nav summary");
+          if (width === 390) {
+            await more.click();
+            await director
+              .locator('main + nav a[href="/access"]:visible')
+              .waitFor();
+          }
           const menu = director.getByRole("navigation").filter({
             has: director.getByRole("link", {
               name:
@@ -273,7 +280,8 @@ export async function testAccessBrowser(browser, origin, password) {
           });
           assert.equal(await currentLink.getAttribute("aria-current"), "page");
           if (width === 390) {
-            const bounds = await visibleMenu.boundingBox();
+            await more.press("Escape");
+            const bounds = await director.locator("main + nav").boundingBox();
             console.log("DIR-15 mobile navigation", lang, theme, bounds);
             assert.equal(bounds?.y, 830);
             assert.equal(bounds?.height, 70);
@@ -367,12 +375,15 @@ export async function testAccessBrowser(browser, origin, password) {
       console.log("Checking", screen, lang, theme, width);
       if (screen.startsWith("DIR-07") || screen.startsWith("DIR-08")) {
         assert.equal(await main.getAttribute("id"), "shell-content");
+        const more = director.locator("main + nav summary");
+        if (width === 390) await more.click();
         assert.equal(
           await director
             .locator('nav a[href="/brigades"][aria-current="page"]:visible')
             .count(),
           1,
         );
+        if (width === 390) await more.press("Escape");
         const last = main.locator("button:visible").last();
         await last.focus();
         await last.scrollIntoViewIfNeeded();

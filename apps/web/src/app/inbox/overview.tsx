@@ -34,6 +34,9 @@ export const homeLabels = {
     unread: "Новые",
     overdue: "Просрочено",
     actions: "Рабочие разделы",
+    exceptions: "Исключения",
+    clear: "Сбросить поиск",
+    noResults: "Объекты не найдены",
     open: "Открыть уведомления",
     all: "Все объекты",
     today: "Сегодня",
@@ -66,17 +69,30 @@ export const homeLabels = {
     unread: "Жаңы",
     overdue: "Мөөнөтү өттү",
     actions: "Иш бөлүмдөрү",
+    exceptions: "Өзгөчө учурлар",
+    clear: "Издөөнү тазалоо",
+    noResults: "Объекттер табылган жок",
     open: "Билдирмелерди ачуу",
     all: "Бардык объекттер",
     today: "Бүгүн",
   },
 };
 export function Overview({
+  clear,
+  query,
+  more,
+  notificationLabels,
+  refresh,
   role,
   tenant,
   page,
   language,
 }: {
+  clear: () => void;
+  query: string;
+  more: string;
+  notificationLabels: Record<InboxPage["items"][number]["kind"], string>;
+  refresh: React.ReactNode;
   role: Role;
   tenant: string;
   page: InboxPage;
@@ -84,8 +100,10 @@ export function Overview({
 }) {
   const l = homeLabels[language],
     director = role === "DIR";
-  const [projects, setProjects] = useState<Project[] | null>(),
-    [query, setQuery] = useState("");
+  const [projects, setProjects] = useState<Project[] | null>();
+  const matches = projects
+    ?.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase()))
+    .slice(0, 4);
   useEffect(() => {
     if (!director) return;
     const c = new AbortController();
@@ -116,7 +134,7 @@ export function Overview({
   const links: Record<Role, [string, string][]> = {
     DIR: [
       ["inbox", l.notice],
-      ["requests", l.requests],
+      ["requests", l.exceptions],
       ["storage", l.storage],
       ["catalog", l.catalog],
       ["brigades", l.work],
@@ -179,7 +197,19 @@ export function Overview({
       </dl>
       <div className={s.columns}>
         <section>
-          <h2>{director ? l.projects : l.actions}</h2>
+          <h2>
+            {director ? (
+              <a
+                className={s.heading}
+                aria-label={l.all}
+                href={url("projects")}
+              >
+                {l.projects}
+              </a>
+            ) : (
+              l.actions
+            )}
+          </h2>
           {director ? (
             <>
               {projects === null ? (
@@ -190,31 +220,27 @@ export function Overview({
                 <p>{l.empty}</p>
               ) : (
                 <>
-                  {projects.length > 4 && (
-                    <input
-                      type="search"
-                      aria-label={l.projects}
-                      placeholder={l.projects}
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                    />
+                  {query && (
+                    <button onClick={clear}>
+                      {l.clear} · {query}
+                    </button>
                   )}
-                  {projects
-                    .filter((p) =>
-                      p.name.toLowerCase().includes(query.trim().toLowerCase()),
-                    )
-                    .slice(0, 4)
-                    .map((p) => (
-                      <a key={p.id} href={url("projects") + "&project=" + p.id}>
-                        <strong>{p.name}</strong>
-                        <small>
-                          {l.floor} · {p.floors}
-                        </small>
-                      </a>
-                    ))}
+                  {matches?.length === 0 && <p role="status">{l.noResults}</p>}
+                  {matches?.map((p, index) => (
+                    <a
+                      className={s.project}
+                      data-first={index === 0}
+                      key={p.id}
+                      href={url("projects") + "&project=" + p.id}
+                    >
+                      <strong>{p.name}</strong>
+                      <small>
+                        {l.floor} · {p.floors}
+                      </small>
+                    </a>
+                  ))}
                 </>
               )}
-              <a href={url("projects")}>{l.all}</a>
             </>
           ) : (
             links[role].map(([path, text]) => (
@@ -225,20 +251,54 @@ export function Overview({
           )}
         </section>
         <section>
-          <h2>{top?.urgent ? l.critical : l.notice}</h2>
+          <h2>
+            {director && top?.urgent
+              ? notificationLabels[top.kind]
+              : top?.urgent
+                ? l.critical
+                : l.notice}
+          </h2>
           <p data-critical={!!top?.urgent}>{top?.subject ?? l.none}</p>
-          <a className={s.action} href={url("inbox")}>
+          <a
+            className={s.action}
+            href={
+              url("inbox") +
+              (director && top ? "#notice-" + top.kind + top.caseId : "")
+            }
+          >
             {l.open}
           </a>
         </section>
       </div>
       {director && (
         <nav aria-label={l.actions}>
-          {links[role].map(([path, text]) => (
+          {links[role].slice(0, 3).map(([path, text]) => (
             <a key={path} href={url(path)}>
               {text}
             </a>
           ))}
+          <details
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget))
+                event.currentTarget.open = false;
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }
+            }}
+          >
+            <summary>{more}</summary>
+            <div>
+              {links[role].slice(3).map(([path, text]) => (
+                <a key={path} href={url(path)}>
+                  {text}
+                </a>
+              ))}
+              {refresh}
+            </div>
+          </details>
         </nav>
       )}
     </section>

@@ -534,7 +534,24 @@
       ],
       "deliverable": "Traceability, release candidate, operational runbook, owner acceptance",
       "gate": "All required AT have evidence; no critical unresolved, deployment separately authorized. Evidence: docs/reviews/DEV-12.4.md",
-      "status": "BLOCKED"
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "DIRECTOR-VISUAL-01",
+      "title": "Director interface alignment after DEV-12.4",
+      "depends_on": [
+        "DEV-12.4"
+      ],
+      "ops": [
+        "OPS-01",
+        "OPS-21"
+      ],
+      "acceptance": [
+        "AT-48"
+      ],
+      "deliverable": "Director desktop and mobile parity with the Figma export in both themes",
+      "gate": "Export, visual, responsive and navigation evidence. See docs/reviews/DIRECTOR-VISUAL-01.md",
+      "status": "IN_PROGRESS"
     }
   ]
 }

@@ -23,3 +23,108 @@
   color: var(--bc-action-link);
   text-underline-offset: 3px;
 }
+
+.item:target {
+  background: var(--bc-surface-selected);
+  outline: 2px solid var(--bc-action-link);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.events {
+  container-type: inline-size;
+}
+.events dl,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.events dl div,
+.grid section {
+  background: var(--bc-surface-card);
+  border: 1px solid var(--bc-border-default);
+  border-radius: 12px;
+  padding: 16px;
+}
+.events dl div {
+  display: grid;
+  gap: 6px;
+}
+.events dd {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 600;
+  margin: 0;
+}
+.events dl div:first-child dd {
+  color: var(--bc-action-link);
+}
+.grid {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+}
+.grid h2 {
+  margin-bottom: 12px;
+  font-size: 20px;
+}
+.event {
+  display: grid;
+  text-align: left;
+  width: 100%;
+  padding: 12px;
+  min-height: 72px;
+  gap: 4px;
+  background: transparent;
+  color: inherit;
+  border: none;
+  border-bottom: 1px solid var(--bc-border-default);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.event[aria-pressed="true"],
+.event:hover {
+  background: var(--bc-surface-selected);
+  border-radius: 8px;
+}
+.grid p {
+  margin: 12px 0;
+  padding: 12px;
+  background: var(--bc-surface-selected);
+  border-radius: 8px;
+}
+.grid p[data-urgent="true"] {
+  background: var(--bc-feedback-error-bg);
+  color: var(--bc-feedback-error-text);
+}
+.grid a {
+  margin-top: 12px;
+  background: var(--bc-action-primary);
+  color: var(--bc-text-on-action);
+  border-radius: 8px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  font-weight: 600;
+}
+.grid a:hover {
+  text-decoration: underline;
+}
+@container (max-width:700px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .events dl {
+    gap: 8px;
+  }
+  .events dl div {
+    padding: 8px;
+    gap: 2px;
+  }
+}
+
+.directorPage h1 {
+  margin-bottom: 0;
+}

@@ -367,3 +367,108 @@
     display: none;
   }
 }
+
+@media (max-width: 47.999rem) {
+  .shell[data-director] .header {
+    position: relative;
+    flex-wrap: nowrap;
+    z-index: 5;
+  }
+  .mobileTitle {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+    overflow-wrap: anywhere;
+  }
+  .mobileTitle strong {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .mobileTitle small {
+    font-size: 12px;
+    color: var(--bc-text-secondary);
+  }
+}
+
+.morePanel button {
+  background: var(--bc-surface-card);
+  color: var(--bc-action-link);
+  font: inherit;
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--bc-border-default);
+  border-radius: 8px;
+}
+
+@media (max-width: 47.999rem) {
+  .shell[data-director] .bottom {
+    padding-inline: 8px;
+  }
+  .shell[data-director] .moreTrigger {
+    padding-inline: 0;
+  }
+  .shell[data-director] .more[open] .moreTrigger {
+    background: var(--bc-surface-selected);
+    color: var(--bc-action-link);
+    border-radius: 8px;
+  }
+  .shell[data-director] .morePanel {
+    inset: auto 0 100%;
+    box-sizing: border-box;
+    height: calc(
+      100dvh - var(--bc-layout-header-mobile) - var(--bc-layout-bottom-nav) -
+        env(safe-area-inset-bottom)
+    );
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    padding: 16px;
+    background: var(--bc-surface-canvas);
+    overscroll-behavior: contain;
+  }
+  .menuTitle {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 16px;
+    font-size: 20px;
+  }
+  .menuTitle small,
+  .menuLinks small {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--bc-text-secondary);
+  }
+  .shell[data-director] .menuLinks {
+    display: grid;
+    padding: 16px;
+    border: 1px solid var(--bc-border-default);
+    background: var(--bc-surface-card);
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .menuLinks strong {
+    font-size: 20px;
+  }
+  .shell[data-director] .menuLinks .link {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 6px;
+    padding: 12px 0;
+    min-height: 64px;
+    border-radius: 0;
+    border-bottom: 1px solid var(--bc-border-default);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .shell[data-director] .menuLinks .link:has(small) {
+    min-height: 84px;
+  }
+  .menuLinks .link svg {
+    display: none;
+  }
+  .shell[data-director]:has(.more[open]) .header {
+    position: sticky;
+    top: 0;
+  }
+}

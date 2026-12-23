@@ -107,7 +107,9 @@ export async function testReports(page, origin) {
           .waitFor();
         console.log("OPS-20 HTTPS R01-R06, source documents, XLSX, PDF PASS");
       }
-      await page.locator('header a[href="/inbox"]').click();
+      const bell = page.locator('header a[href="/inbox"]:visible');
+      assert.equal(await bell.count(), 1);
+      await bell.click();
       await main
         .getByText(/INS-0101/)
         .first()
@@ -171,10 +173,90 @@ export async function testReports(page, origin) {
             () => document.documentElement.scrollWidth <= innerWidth,
           ),
         );
+        const tools = page.locator("[data-director-tools]");
+        const actions = home.locator("nav");
+        const mobile = width === 390;
+        assert.equal(await tools.isVisible(), mobile);
+        const quick = actions.locator(":scope > a");
+        assert.equal(await quick.count(), 3);
+        const positions = await quick.evaluateAll((nodes) =>
+          nodes.map((n) => n.getBoundingClientRect().top),
+        );
+        assert.equal(new Set(positions).size, mobile ? 3 : 1);
+        assert.equal(await actions.locator("summary").isVisible(), !mobile);
+        if (mobile) {
+          assert.equal(await tools.locator("a").count(), 2);
+          await tools.locator("summary").click();
+        }
+        const search = page.locator('header input[type="search"]:visible');
+        await search.fill("QA-no-project-xyz");
+        assert.equal(await home.locator('a[href*="&project="]').count(), 0);
+        await home.getByRole("status").waitFor();
+        await search.fill("");
+        await project.waitFor();
+        await search.press("Escape");
+        if (mobile) {
+          await tools
+            .locator("input[type=search]")
+            .waitFor({ state: "hidden" });
+          const more = page.locator("main + nav summary");
+          await more.click();
+          await page
+            .locator('main + nav a[href^="/brigades"]:visible')
+            .first()
+            .waitFor();
+          const mobileNav = page.locator("main + nav");
+          assert.deepEqual(
+            await mobileNav
+              .locator(":scope > a")
+              .evaluateAll((links) => links.map((a) => a.pathname)),
+            ["/home", "/projects", "/requests"],
+          );
+          for (const path of ["/reports", "/access", "/catalog", "/login"])
+            assert.ok(
+              (await mobileNav
+                .locator('a[href^="' + path + '"]:visible')
+                .count()) > 0,
+            );
+          if (dir)
+            await page.screenshot({
+              path: join(
+                dir,
+                ["More", language, theme, width].join("-") + ".png",
+              ),
+            });
+          await more.press("Escape");
+        } else {
+          await actions.locator("summary").click();
+          await actions.locator('a[href^="/reports"]:visible').waitFor();
+          await actions.locator("summary").press("Escape");
+        }
+        await page.evaluate(() => {
+          document.activeElement?.blur();
+          window.scrollTo(0, 0);
+        });
+        await page.mouse.move(0, 0);
         const key = ["OPS-01", language, theme, width].join("-");
         if (dir) await page.screenshot({ path: join(dir, key + ".png") });
         console.log(key, "PASS");
       }
+      const notice = home.locator('a[href*="#notice-"]').first();
+      const target = new URL(await notice.getAttribute("href"), origin);
+      assert.match(target.hash, /^#notice-[A-Z_]+[a-f0-9-]+$/i);
+      await notice.click();
+      await page.waitForURL(target.href);
+      const selectedNotice = main.locator("#notice-detail > div");
+      await selectedNotice.waitFor();
+      assert.equal(
+        await selectedNotice.getAttribute("id"),
+        target.hash.slice(1),
+      );
+      assert.ok(await selectedNotice.locator("p").innerText());
+      assert.equal(
+        await main.locator('button[aria-pressed="true"]').count(),
+        1,
+      );
+      await page.goBack();
       await project.click();
       await main.locator("[data-closure-tab]").waitFor();
     }
