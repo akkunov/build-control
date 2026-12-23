@@ -234,6 +234,12 @@ export function writeCase(
         ).result.lines;
       if (d.kind === "REPORT_CASE") {
         checkVersion(start, d.expectedVersion);
+        if (category === "SHORTAGE") {
+          const [pending] = await tx.$queryRaw<
+            unknown[]
+          >`SELECT 1 FROM brigade_segment WHERE tenant_id=${t}::uuid AND location_id=${locationId}::uuid AND material_id=${materialId}::uuid AND asset_id IS NOT DISTINCT FROM ${assetId}::uuid AND kind='EXPENSE' AND remaining>0 LIMIT 1`;
+          if (pending) conflict();
+        }
         if (category === "SURPLUS") {
           const [open] = await tx.$queryRaw<
             unknown[]

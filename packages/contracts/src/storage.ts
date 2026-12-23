@@ -20,7 +20,48 @@ const action = z.enum([
   "CANCEL",
   "CLOSE",
 ]);
+const countKey = {
+  ...key,
+  warehouseId: id,
+  expectedVersion: z.int().nonnegative(),
+  document: name,
+  reason: name,
+  confirmed: z.literal(true),
+};
+const zoneKey = { ...countKey, locationId: id };
+export const countCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...countKey,
+    kind: z.literal("PLAN_COUNT"),
+    firstDue: z.iso.date().refine((v) => !v.startsWith("0000")),
+    intervalDays: z.int().min(1).max(36500),
+  }),
+  z.strictObject({
+    ...countKey,
+    kind: z.literal("START_COUNT"),
+    mode: z.enum(["OPENING", "PERIODIC", "HANDOVER", "CLOSURE", "DISPUTE"]),
+  }),
+  z.strictObject({ ...zoneKey, kind: z.literal("LOCK_ZONE") }),
+  z.strictObject({
+    ...zoneKey,
+    kind: z.literal("COUNT_ZONE"),
+    lines: z.array(
+      z.strictObject({
+        materialId: id,
+        assetId: id.nullable(),
+        actual: z
+          .string()
+          .max(128)
+          .regex(/^(0|[1-9]\d*)(\.\d+)?$/),
+      }),
+    ),
+  }),
+  z.strictObject({ ...zoneKey, kind: z.literal("INTERRUPT_ZONE") }),
+  z.strictObject({ ...countKey, kind: z.literal("ABORT_COUNT") }),
+  z.strictObject({ ...countKey, kind: z.literal("CONFIRM_COUNT") }),
+]);
 export const storageCommand = z.discriminatedUnion("kind", [
+  ...countCommand.options,
   z.strictObject({
     ...key,
     kind: z.literal("WAREHOUSE"),
@@ -60,6 +101,56 @@ const position = z.strictObject({
   symbol: z.string(),
 });
 export const storagePage = z.strictObject({
+  counts: z.array(
+    z.strictObject({
+      warehouseId: id,
+      version: z.int(),
+      sessionId: id.nullable(),
+      mode: z.string().nullable(),
+      document: z.string().nullable(),
+      due: z.string().nullable(),
+      intervalDays: z.int().nullable(),
+      canCount: z.boolean(),
+      canConfirm: z.boolean(),
+      zones: z.array(
+        z.strictObject({
+          locationId: id,
+          name: z.string(),
+          stage: z.string(),
+          lines: z.array(
+            z.strictObject({
+              materialId: id,
+              assetId: id.nullable(),
+              name: z.string(),
+              unit: z.string(),
+              expected: z.string().nullable(),
+              actual: z.string().nullable(),
+              pending: z.string().nullable(),
+              difference: z.string().nullable(),
+            }),
+          ),
+        }),
+      ),
+      history: z.array(
+        z.strictObject({
+          kind: z.string(),
+          document: z.string(),
+          actor: z.string(),
+          location: z.string().nullable(),
+          reason: z.string(),
+          at: z.string(),
+        }),
+      ),
+    }),
+  ),
+  countMaterials: z.array(
+    z.strictObject({
+      id,
+      name: z.string(),
+      unit: z.string(),
+      individual: z.boolean(),
+    }),
+  ),
   balances: z.array(
     position.extend({
       materialId: id,

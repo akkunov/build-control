@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 23.12.2026 · [DEV-11.1](reviews/DEV-11.1.md) — IN_REVIEW на codex/dev-11-1-full-count. Миграция 39. Склады → Полная инвентаризация. AT-34–39 проверены на PostgreSQL. Логи и SHA в .foundation-cache/dev111. Следующий шаг — приёмка владельцем.
+
 > 23.12.2026. Владелец принял DEV-10.2 на a32bd93 и разрешил DEV-11.1 — начальные остатки и полная инвентаризация.
 
 > 23.12.2026 · [DEV-10.2](reviews/DEV-10.2.md) — IN_REVIEW на codex/dev-10-2-maintenance. Миграция 38. В /catalog добавлены состояние, проверки и история обслуживания. AT-33 проверен на PostgreSQL. Журналы и SHA в .foundation-cache/dev102. Следующий шаг — приёмка владельцем.

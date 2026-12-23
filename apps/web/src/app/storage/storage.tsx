@@ -5,6 +5,7 @@ import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import type { DirectorConfig } from "../../widgets/shell/director";
 import { access, readSession, AuthInterruption } from "../login/auth-request";
 import { labels } from "../catalog/labels";
+import { Counts, countCopy } from "./counts";
 import { Stock } from "./stock";
 import { copy } from "./labels";
 import s from "../catalog/catalog.module.css";
@@ -141,6 +142,10 @@ export function Storage({
       }
       setData(response.data);
       if (cmd) {
+        if ("confirmed" in cmd) {
+          setNotice(countCopy[language].saved);
+          return;
+        }
         if (cmd.kind === "WAREHOUSE") {
           setHouse(resultId);
           setLocation("");
@@ -574,6 +579,20 @@ export function Storage({
                               {house.manager} · {house.projectName ?? l.central}
                             </small>
                             <p>{l.summary}</p>
+                            <Counts
+                              key={[
+                                tenant,
+                                house.id,
+                                data.counts.find(
+                                  (c) => c.warehouseId === house.id,
+                                )?.version,
+                              ].join(":")}
+                              language={language}
+                              tenantId={tenant}
+                              warehouseId={house.id}
+                              data={data}
+                              send={(cmd) => void load(tenant, cmd)}
+                            />
                           </>
                         )}
                         {director && (

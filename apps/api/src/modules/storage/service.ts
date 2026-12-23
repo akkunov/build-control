@@ -1,3 +1,4 @@
+import { readCounts, writeCount } from "./counts.js";
 import { inventorySnapshot } from "../inventory/read.js";
 import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
@@ -83,6 +84,14 @@ JOIN iam_membership m ON m.tenant_id=e.tenant_id AND m.id=e.holder_id JOIN iam_u
 LEFT JOIN iam_membership n ON n.tenant_id=e.tenant_id AND n.id=e.successor_id LEFT JOIN iam_user s ON s.id=n.user_id
 WHERE e.tenant_id=${t}::uuid AND ${allowed} ORDER BY e.version DESC`;
       return storagePage.parse({
+        ...(await readCounts(
+          tx,
+          t,
+          identity.actorId,
+          membershipId,
+          director,
+          roles.some((m) => m.role === "WH"),
+        )),
         ...(await inventorySnapshot(tx, t, allowed)),
         director,
         membershipId,
@@ -116,8 +125,18 @@ export async function writeStorage(
 ) {
   const parsed = storageCommand.safeParse(input);
   if (!parsed.success) invalid();
-  const c = parsed.data,
-    t = c.tenantId,
+  const c = parsed.data;
+  if (
+    c.kind === "PLAN_COUNT" ||
+    c.kind === "START_COUNT" ||
+    c.kind === "LOCK_ZONE" ||
+    c.kind === "COUNT_ZONE" ||
+    c.kind === "INTERRUPT_ZONE" ||
+    c.kind === "ABORT_COUNT" ||
+    c.kind === "CONFIRM_COUNT"
+  )
+    return writeCount(db, identity, c, correlationId);
+  const t = c.tenantId,
     id = "id" in c ? c.id : randomUUID();
   let receiver = "";
   return executeCommand(db, {
@@ -215,6 +234,10 @@ export async function writeStorage(
         checkVersion(l.version, c.expectedVersion);
         version = l.version + 1;
         if (!l.active) invalid();
+        const [count] = await tx.$queryRaw<
+          unknown[]
+        >`SELECT 1 FROM count_zone WHERE tenant_id=${t}::uuid AND location_id=${id}::uuid AND (step='LOCK_ZONE' OR ${c.kind === "CLOSE"})`;
+        if (count) blocked();
         holder = l.holder_id;
         successor = l.successor_id;
         document = l.document;

@@ -162,6 +162,160 @@ export async function exerciseReservations(
     status: 403,
   });
   await assert.rejects(writeReservations(db, dir, initial), { status: 403 });
+  const count = (
+    warehouseId: string,
+    kind: string,
+    expectedVersion: number,
+    options: object = {},
+  ) => ({
+    ...key(),
+    warehouseId,
+    kind,
+    expectedVersion,
+    confirmed: true,
+    document: randomUUID(),
+    reason: "QA",
+    ...options,
+  });
+  const countAs = (cmd: object, actor = wh) => writeStorage(db, actor, cmd);
+  const session = async (id: string) => {
+    const s = (await readStorage(db, dir, { tenantId })).counts.find(
+      (x) => x.warehouseId === id,
+    );
+    assert.ok(s);
+    return s;
+  };
+  const measured = (actual: string) => [{ materialId, assetId: null, actual }];
+  {
+    const w = (
+      await storage({ kind: "WAREHOUSE", name: "Count QA", projectId: null })
+    ).id;
+    const makeZone = async (type: string) =>
+      (
+        await storage({
+          kind: "LOCATION",
+          warehouseId: w,
+          name: type,
+          type,
+          brigadeId: null,
+        })
+      ).id;
+    const a = await makeZone("ZONE"),
+      b = await makeZone("QUARANTINE");
+    const run = (kind: string, v: number, o: object = {}) =>
+      count(w, kind, v, o);
+    const lock = (v: number, locationId: string) =>
+      run("LOCK_ZONE", v, { locationId });
+    const submitCount = (
+      v: number,
+      locationId: string,
+      lines: ReturnType<typeof measured>,
+    ) => run("COUNT_ZONE", v, { locationId, lines });
+    const start = run("START_COUNT", 1, { mode: "OPENING" });
+    await assert.rejects(countAs(start), { status: 403 });
+    await changeAssignment(db, dir, { ...grant, ...key(), resourceId: w });
+    const plan = run("PLAN_COUNT", 0, {
+      firstDue: "2026-12-01",
+      intervalDays: 30,
+    });
+    await assert.rejects(countAs(plan), { status: 403 });
+    await countAs(plan, dir);
+    await countAs(start);
+    await countAs(lock(2, a));
+    await assert.rejects(countAs(submitCount(3, a, measured("1.0001"))), {
+      status: 422,
+    });
+    await assert.rejects(
+      countAs(submitCount(3, a, [...measured("1"), ...measured("2")])),
+      { status: 409 },
+    );
+    await countAs(submitCount(3, a, measured("8.5")));
+    await assert.rejects(countAs(run("CONFIRM_COUNT", 4), dir), {
+      status: 409,
+    });
+    await countAs(lock(4, b));
+    await countAs(submitCount(5, b, []));
+    const approve = run("CONFIRM_COUNT", 6);
+    await assert.rejects(countAs(approve), { status: 403 });
+    await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_count_fail CHECK(false) NOT VALID`;
+    try {
+      await assert.rejects(countAs(approve, dir));
+    } finally {
+      await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_count_fail`;
+    }
+    assert.equal((await session(w)).version, 6);
+    const opened = await countAs(approve, dir);
+    assert.deepEqual(await countAs(approve, dir), opened);
+    await assert.rejects(countAs(run("START_COUNT", 7, { mode: "OPENING" })), {
+      status: 409,
+    });
+    await countAs(run("START_COUNT", 7, { mode: "PERIODIC" }));
+    const race = await Promise.allSettled([
+      countAs(lock(8, a)),
+      countAs(lock(8, b)),
+    ]);
+    assert.equal(race.filter((r) => r.status === "fulfilled").length, 1);
+    const active = (await session(w)).zones.find((x) => x.stage === "COUNTING");
+    assert.ok(active);
+    await countAs(run("INTERRUPT_ZONE", 9, { locationId: active.locationId }));
+    await countAs(lock(10, a));
+    const receive = (to: string, toVersion: number) =>
+      db.$transaction((tx) =>
+        recordInventory(
+          tx,
+          wh,
+          inventoryDocument.parse({
+            ...key(),
+            sourceId: randomUUID(),
+            reference: "QA",
+            effectiveAt: new Date().toISOString(),
+            lines: [
+              {
+                lineId: randomUUID(),
+                materialId,
+                unitId,
+                assetId: null,
+                from: null,
+                fromVersion: 0,
+                to,
+                toVersion,
+                kind: "RECEIPT",
+                quantity: "1",
+              },
+            ],
+          }),
+          randomUUID(),
+        ),
+      );
+    await assert.rejects(receive(a, 1), { status: 409 });
+    await receive(b, 0);
+    await assert.rejects(countAs(submitCount(11, a, [])), { status: 409 });
+    await countAs(submitCount(11, a, measured("8.5")));
+    await receive(a, 1);
+    assert.equal(
+      (await session(w)).zones.find((x) => x.locationId === a)?.stage,
+      "RECOUNT",
+    );
+    await countAs(lock(12, b));
+    await countAs(submitCount(13, b, measured("2")));
+    assert.equal(
+      (await session(w)).zones.find((x) => x.locationId === b)?.stage,
+      "RECONCILING",
+    );
+    await assert.rejects(countAs(run("CONFIRM_COUNT", 14), dir), {
+      status: 409,
+    });
+    await countAs(lock(14, b));
+    await countAs(submitCount(15, b, measured("1")));
+    await countAs(lock(16, a));
+    await countAs(submitCount(17, a, measured("9.5")));
+    await countAs(run("CONFIRM_COUNT", 18), dir);
+    assert.notEqual((await session(w)).due, "2026-12-01");
+    assert.equal((await session(w)).sessionId, null);
+    console.log(
+      "OPS-19 AT-34/35/36/38/39 opening, rollback, race, blind zones, separate attempts, intervening movement, surplus and recurring schedule PASS",
+    );
+  }
   const opening = {
     ...key(),
     sourceId: randomUUID(),
@@ -593,6 +747,57 @@ export async function exerciseReservations(
   const pending = await holdForExpense(db, brg, spend);
   assert.deepEqual(await holdForExpense(db, brg, spend), pending);
   await verify("165", "120", "70", "50");
+  {
+    const w = destination.warehouseId;
+    if (
+      !(await readStorage(db, wh, { tenantId })).counts.some(
+        (s) => s.warehouseId === w && s.canCount,
+      )
+    )
+      await changeAssignment(db, dir, { ...grant, ...key(), resourceId: w });
+    const area = { locationId: destination.id };
+    await countAs(count(w, "START_COUNT", 0, { mode: "DISPUTE" }));
+    await countAs(count(w, "LOCK_ZONE", 1, area));
+    assert.equal(
+      (await session(w)).zones.find((z) => z.locationId === destination.id)
+        ?.lines[0]?.expected,
+      null,
+    );
+    await countAs(
+      count(w, "COUNT_ZONE", 2, { ...area, lines: measured("235") }),
+    );
+    const line = (await session(w)).zones
+      .find((z) => z.locationId === destination.id)
+      ?.lines.find((l) => l.materialId === materialId);
+    assert.deepEqual(
+      [line?.expected, line?.actual, line?.pending, line?.difference],
+      ["285", "235", "50", "-50"],
+    );
+    await assert.rejects(countAs(count(w, "CONFIRM_COUNT", 3), dir), {
+      status: 409,
+    });
+    await assert.rejects(
+      transfer({
+        ...key(),
+        kind: "REPORT_CASE",
+        locationId: destination.id,
+        materialId,
+        assetId: null,
+        category: "SHORTAGE",
+        quantity: "50",
+        reason: "QA",
+        document: randomUUID(),
+        evidence: "QA",
+        expectedVersion: (await current()).version,
+      }),
+      { status: 409 },
+    );
+    await countAs(count(w, "ABORT_COUNT", 3));
+    await verify("165", "120", "70", "50");
+    console.log(
+      "OPS-19 AT-37 pending expense explains variance only after review, no second shortage PASS",
+    );
+  }
   const freeAllocation = {
     ...spend,
     ...key(),

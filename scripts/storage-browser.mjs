@@ -47,6 +47,17 @@ export async function testStorage(page, origin) {
   await heading("Закрыть место?");
   await click("Отмена");
   await click("Все склады");
+  await main.getByText("Полная инвентаризация", { exact: true }).click();
+  await main
+    .getByRole("combobox", { name: "Действие", exact: true })
+    .selectOption("PLAN_COUNT");
+  await field("due").fill("2027-01-15");
+  await field("interval").fill("30");
+  await field("doc").fill("QA-COUNT-19");
+  await field("reason").fill("Периодическая проверка");
+  await main.locator('form input[type="checkbox"]').check();
+  await command("Сохранить", "Инвентаризация обновлена");
+  console.log("OPS-19 HTTPS schedule PASS");
   for (const language of ["ru", "ky"]) {
     const ru = language === "ru";
     for (const theme of ["light", "dark"]) {
@@ -88,7 +99,7 @@ export async function testStorage(page, origin) {
           );
           assert.deepEqual(issues, [], key);
           if (process.env.STORAGE_SCREENSHOTS) {
-            if (stage === "stock")
+            if (stage === "stock" || stage === "OPS-19")
               await main
                 .locator("details[open]")
                 .first()
@@ -100,6 +111,20 @@ export async function testStorage(page, origin) {
           }
         }
         await check("list");
+        const countTitle = main.getByText(
+          ru ? "Полная инвентаризация" : "Толук инвентаризация",
+          { exact: true },
+        );
+        await countTitle.click();
+        await main.getByText(/15\.01\.2027/).waitFor();
+        await main
+          .getByText(ru ? "Журнал проверок" : "Текшерүү журналы", {
+            exact: true,
+          })
+          .click();
+        await main.getByText(/QA-COUNT-19/).waitFor();
+        await check("OPS-19");
+        await countTitle.click();
         await click(ru ? "Создать склад" : "Кампа түзүү");
         await main
           .getByRole("combobox", { name: ru ? "Тип склада" : "Кампанын түрү" })

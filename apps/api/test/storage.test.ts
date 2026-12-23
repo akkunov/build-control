@@ -77,3 +77,47 @@ test("AT-30: handover requires a version, reconciliation, document and reason", 
     false,
   );
 });
+
+test("OPS-19: count reports accept zero, reject fabricated snapshots and require confirmation", () => {
+  const base = {
+    tenantId: randomUUID(),
+    warehouseId: randomUUID(),
+    commandKey: randomUUID(),
+    expectedVersion: 3,
+    document: "QA",
+    reason: "QA",
+    confirmed: true,
+  };
+  const line = { materialId: randomUUID(), assetId: null, actual: "0" };
+  const report = {
+    ...base,
+    kind: "COUNT_ZONE",
+    locationId: randomUUID(),
+    lines: [line],
+  };
+  assert.deepEqual(storageCommand.parse(report), report);
+  for (const change of [
+    { confirmed: false },
+    { expectedVersion: -1 },
+    { actorId: randomUUID() },
+    { lines: [{ ...line, expected: "9" }] },
+    ...["-1", "01", "1e2", 0].map((actual) => ({
+      lines: [{ ...line, actual }],
+    })),
+  ])
+    assert.equal(
+      storageCommand.safeParse({ ...report, ...change }).success,
+      false,
+    );
+  const plan = {
+    ...base,
+    kind: "PLAN_COUNT",
+    firstDue: "2027-01-05",
+    intervalDays: 30,
+  };
+  assert.deepEqual(storageCommand.parse(plan), plan);
+  assert.equal(
+    storageCommand.safeParse({ ...plan, intervalDays: 0 }).success,
+    false,
+  );
+});

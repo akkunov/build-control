@@ -189,6 +189,21 @@ export async function recordInventory(
     { id: string; kind: string }[]
   >`SELECT id,kind FROM stock_location WHERE tenant_id=${t}::uuid AND active AND id IN (${Prisma.join(ids.map((v) => Prisma.sql`${v}::uuid`))}) ORDER BY id FOR UPDATE`;
   if (locations.length !== ids.length) conflict();
+  // Re-read after the row locks. A movement racing a zone snapshot must see its lock.
+  const physical = [
+    ...new Set(
+      d.lines
+        .filter((l) => l.kind !== "HOLD" && l.kind !== "RELEASE")
+        .flatMap((l) => [l.from, l.to])
+        .filter((v): v is string => !!v),
+    ),
+  ];
+  if (physical.length) {
+    const [locked] = await tx.$queryRaw<
+      unknown[]
+    >`SELECT 1 FROM count_zone WHERE tenant_id=${t}::uuid AND location_id IN (${Prisma.join(physical.map((v) => Prisma.sql`${v}::uuid`))}) AND step='LOCK_ZONE' LIMIT 1`;
+    if (locked) conflict();
+  }
   const factId = randomUUID();
   const added =
     await tx.$executeRaw`INSERT INTO inventory_document(tenant_id,id,source_id,reference,actor_id,correlation_id,effective_at) VALUES(${t}::uuid,${factId}::uuid,${d.sourceId}::uuid,${d.reference},${actor.actorId}::uuid,${correlationId},${d.effectiveAt}::timestamptz) ON CONFLICT DO NOTHING`;
