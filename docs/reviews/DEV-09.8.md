@@ -1,6 +1,6 @@
 # DEV-09.8 — Расхождения по материалам
 
-IN_REVIEW · 23.12.2026 · codex/dev-09-8-investigations. База 8011fdce690e47c96c57bbca8490434a8bc69fbd. Владелец принял [DEV-09.7](DEV-09.7.md), запись 36c04e4. [DEV-04.5](DEV-04.5.md) и [DEV-07.3](DEV-07.3.md) приняты в реестре. Итоговый SHA указан в локальном checkpoint.txt и в чате.
+ACCEPTED · a98945f · 23.12.2026 · codex/dev-09-8-investigations. База 8011fdce690e47c96c57bbca8490434a8bc69fbd. Владелец принял [DEV-09.7](DEV-09.7.md), запись 36c04e4. [DEV-04.5](DEV-04.5.md) и [DEV-07.3](DEV-07.3.md) приняты в реестре. Итоговый SHA указан в локальном checkpoint.txt и в чате.
 
 ## Что проверить директору
 
@@ -30,4 +30,4 @@ Windows, Node 24.24.0, pnpm 12.28.0. Lockfile без изменений. Лок�
 
 Локально пройдены build, build:storybook, lint, typecheck, test, test:smoke, test:integration, test:auth:manual, test:access:e2e, test:auth:e2e, format:check, git diff --cached --check, git lfs fsck, Gitleaks по индексу и node scripts/generate-access-client.mjs --check. Повторный pnpm audit --audit-level high не выполнен. Автоматическая проверка разрешений запретила передачу метаданных зависимостей во внешний реестр. Сравнение с 8011fdc подтвердило отсутствие изменений pnpm-lock.yaml, pnpm-workspace.yaml и package.json во всём проекте. Предыдущая проверка в .foundation-cache/dev097/audit.log показала 5 предупреждений средней и 1 низкой серьёзности. Это исторические данные.
 
-Следующий шаг — приёмка владельцем.
+Владелец принял DEV-09.8 и разрешил DEV-10.1.
