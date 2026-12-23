@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { storageCommand, storageQuery } from "@build-control/contracts/access";
+import {
+  reportsQuery,
+  storageCommand,
+  storageQuery,
+} from "@build-control/contracts/access";
 
 test("OPS-07: administrative warehouse and location commands cannot edit stock or scope", () => {
   const tenantId = randomUUID();
@@ -120,4 +124,28 @@ test("OPS-19: count reports accept zero, reject fabricated snapshots and require
     storageCommand.safeParse({ ...plan, intervalDays: 0 }).success,
     false,
   );
+});
+
+test("OPS-20 restricts report, filter and export contracts to scoped inputs", () => {
+  const query = {
+    tenantId: randomUUID(),
+    report: "R03",
+    movement: "RECEIPT",
+    through: "2028-02-29",
+    asOf: "2028-02-29T10:05:00.123456Z",
+    export: "EXCEL",
+  };
+  assert.deepEqual(reportsQuery.parse(query), query);
+  for (const patch of [
+    { role: "DIR" },
+    { actorId: randomUUID() },
+    { report: "R07" },
+    { movement: "UNKNOWN" },
+    { through: "2027-02-29" },
+    { asOf: "0000-01-01T00:00:00Z" },
+    { export: "CSV" },
+    { tenantId: null },
+    { locationId: "*" },
+  ])
+    assert.equal(reportsQuery.safeParse({ ...query, ...patch }).success, false);
 });

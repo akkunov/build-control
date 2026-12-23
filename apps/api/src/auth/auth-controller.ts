@@ -23,6 +23,8 @@ import {
   normsCommand,
   normsPage,
   normsReceipt,
+  reportsQuery,
+  reportsPage,
   storageQuery,
   storageCommand,
   storagePage,
@@ -216,6 +218,17 @@ export class AuthController {
     @Body() body: unknown,
   ) {
     return this.auth.access(req, res, body, "normsCommand");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(reportsQuery) })
+  @ApiOkResponse({ schema: projectSchema(reportsPage) })
+  @Post("projects/reports/query")
+  reports(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "reports");
   }
   @accessErrors()
   @ApiBody({ schema: projectSchema(storageQuery) })

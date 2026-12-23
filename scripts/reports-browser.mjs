@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { readFile } from "node:fs/promises";
+const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+export async function testReports(page, origin) {
+  const main = page.getByRole("main");
+  const dir = process.env.STORAGE_SCREENSHOTS;
+  for (const language of ["ru", "ky"])
+    for (const theme of ["light", "dark"]) {
+      await page.context().addCookies([
+        { name: "bc-language", value: language, url: origin },
+        { name: "bc-theme", value: theme, url: origin },
+      ]);
+      await page.goto(origin + "/reports");
+      await main.getByRole("heading", { name: /^R01/ }).waitFor();
+      await page.addScriptTag({ path: axe });
+      const detail = main.locator("summary").first();
+      await detail.click();
+      await main.locator("details[open] li").first().waitFor();
+      for (const width of [390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 960 });
+        await page.evaluate(() =>
+          document.fonts.ready.then(() => window.scrollTo(0, 0)),
+        );
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        assert.deepEqual(
+          await main.evaluate(async (node) =>
+            (
+              await window.axe.run(node, {
+                runOnly: {
+                  type: "tag",
+                  values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+                },
+              })
+            ).violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+          ),
+          [],
+        );
+        const key = ["OPS-20", language, theme, width].join("-");
+        if (dir) await page.screenshot({ path: join(dir, key + ".png") });
+        console.log(key, "PASS");
+      }
+      if (language === "ru" && theme === "light") {
+        const [download] = await Promise.all([
+          page.waitForEvent("download"),
+          main.getByRole("button", { name: "Excel XML" }).click(),
+        ]);
+        const xml = await readFile(await download.path(), "utf8");
+        assert.ok(
+          xml.includes("urn:schemas-microsoft-com:office:spreadsheet") &&
+            xml.includes("QA-483"),
+        );
+        if (dir) await download.saveAs(join(dir, "R01.xml"));
+        await page.evaluate(() => {
+          window.print = () => {
+            document.body.dataset.printRequested = "true";
+          };
+        });
+        await main.getByRole("button", { name: /PDF/ }).click();
+        await page.locator('body[data-print-requested="true"]').waitFor();
+        if (dir) await page.pdf({ path: join(dir, "R01.pdf"), format: "A4" });
+        for (const report of ["R02", "R03", "R04", "R05", "R06"]) {
+          await main.locator("select[name=report]").selectOption(report);
+          const [response] = await Promise.all([
+            page.waitForResponse((r) =>
+              r.url().endsWith("/projects/reports/query"),
+            ),
+            main.getByRole("button", { name: "Сформировать" }).click(),
+          ]);
+          assert.equal(response.status(), 200);
+          await main
+            .getByRole("heading", { name: new RegExp("^" + report) })
+            .waitFor();
+        }
+        await main
+          .getByText(/INS-0101/)
+          .first()
+          .waitFor();
+        console.log(
+          "OPS-20 HTTPS R01-R06, source documents, Excel XML, print request PASS",
+        );
+      }
+    }
+}

@@ -1,6 +1,7 @@
 import { Icon } from "@build-control/ui";
 import {
   icon_bell,
+  icon_chart_column,
   icon_building_2,
   icon_panel_left,
   icon_layout_dashboard,
@@ -80,7 +81,7 @@ export function DirectorNavigation({
     ["teams", l.teams, icon_users, "/brigades"],
     ["exceptions", l.approval, null, "/requests"],
     ["warehouses", l.warehouse, icon_warehouse, warehouseEntry(language).href],
-    ["reports", l.reports, null, null],
+    ["reports", l.reports, icon_chart_column, "/reports"],
     ["settings", nav.settings, icon_settings, "/access"],
     ["audit", l.audit, icon_history, "/access?view=history"],
   ] as const;

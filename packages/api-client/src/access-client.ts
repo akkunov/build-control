@@ -287,6 +287,24 @@ export function accessClient(
         };
       return { ok: true as const, data: schemas.normsReceipt.parse(value) };
     },
+    async queryReports(
+      body: z.input<typeof schemas.reportsQuery>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/reports/query",
+        signal,
+        schemas.reportsQuery.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.reportsPage.parse(value) };
+    },
     async queryStorage(
       body: z.input<typeof schemas.storageQuery>,
       signal: AbortSignal,

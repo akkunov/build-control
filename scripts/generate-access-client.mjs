@@ -137,6 +137,7 @@ export function attachmentClient(send:(path:string,options:RequestInit)=>Promise
     ["requests/command", "writeRequests", "requestsCommand", "requestsReceipt"],
     ["norms/query", "queryNorms", "normsQuery", "normsPage"],
     ["norms/command", "writeNorms", "normsCommand", "normsReceipt"],
+    ["reports/query", "queryReports", "reportsQuery", "reportsPage"],
     ["storage/query", "queryStorage", "storageQuery", "storagePage"],
     ["storage/command", "writeStorage", "storageCommand", "storageReceipt"],
     ["catalog/query", "queryCatalog", "catalogQuery", "catalogPage"],

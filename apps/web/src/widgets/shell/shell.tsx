@@ -102,6 +102,12 @@ export function ApplicationShell({
   const summary = useRef<HTMLElement>(null);
   const primary = entries.slice(0, 3);
   const secondary = entries.slice(3);
+  if (director && !entries.some((e) => e.key === "reports"))
+    secondary.push({
+      key: "reports",
+      href: "/reports",
+      label: director.language === "ru" ? "Отчёты" : "Отчёттор",
+    });
   if (director && !entries.some((entry) => entry.key === "warehouses"))
     secondary.unshift(warehouseEntry(director.language));
   if (

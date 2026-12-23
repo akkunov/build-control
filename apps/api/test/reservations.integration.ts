@@ -7,6 +7,7 @@ import {
   readTransfers,
   writeTransfers,
 } from "../src/modules/transfers/service.js";
+import { readReports } from "../src/modules/reports/service.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
@@ -310,6 +311,19 @@ export async function exerciseReservations(
     await countAs(lock(16, a));
     await countAs(submitCount(17, a, measured("9.5")));
     await countAs(run("CONFIRM_COUNT", 18), dir);
+    const checks = await readReports(db, dir, {
+      tenantId,
+      report: "R05",
+      warehouseId: w,
+    });
+    assert.ok(
+      checks.rows.some(
+        (x) =>
+          x.status === "CONFIRMED" &&
+          x.documents.some((y) => y.quantity === "2") &&
+          x.measures.some((y) => y.key === "actual" && y.value === "1"),
+      ),
+    );
     assert.notEqual((await session(w)).due, "2026-12-01");
     assert.equal((await session(w)).sessionId, null);
     console.log(
@@ -459,6 +473,35 @@ export async function exerciseReservations(
   assert.equal(full?.shortage, "0");
   assert.equal(full?.reserved, "300");
   assert.deepEqual(await stock(), ["850", "300", "550", 3]);
+  const filters = { tenantId, report: "R01", locationId, materialId };
+  const currentStock = await readReports(db, wh, filters);
+  assert.deepEqual(
+    currentStock.rows[0]?.measures.map((m) => m.value),
+    ["850", "850", "300", "550", "300"],
+  );
+  assert.equal(
+    (
+      await readReports(db, dir, {
+        tenantId,
+        report: "R03",
+        materialId,
+        through: "2000-01-01",
+      })
+    ).rows.length,
+    0,
+  );
+  await assert.rejects(
+    readReports(db, brg, {
+      ...filters,
+      export: "EXCEL",
+      asOf: currentStock.asOf,
+    }),
+    { status: 403 },
+  );
+  await assert.rejects(
+    readReports(db, dir, { ...filters, tenantId: foreign }),
+    { status: 403 },
+  );
   await assert.rejects(post({ ...reserve(1, "1"), lineId: other }), {
     status: 422,
   });
@@ -620,6 +663,32 @@ export async function exerciseReservations(
   assert.deepEqual(
     [balance(destination.id), balance(bad), balance(transitId)],
     ["285", "5", "150"],
+  );
+  const crewStock = await readReports(db, brg, {
+    tenantId,
+    report: "R02",
+    locationId: destination.id,
+    materialId,
+  });
+  assert.equal(crewStock.rows[0]?.measures[0]?.value, "285");
+  const movements = await readReports(db, brg, {
+    tenantId,
+    report: "R03",
+    movement: "ISSUE",
+    materialId,
+  });
+  assert.ok(
+    movements.rows.length > 0 &&
+      movements.rows.every(
+        (x) => x.locationId === destination.id && x.documents.length === 1,
+      ),
+  );
+  assert.deepEqual(
+    await readReports(db, wh, { ...filters, asOf: currentStock.asOf }),
+    currentStock,
+  );
+  console.log(
+    "OPS-20 R01/R02/R03 as-of, scoped export, movement and exact holds PASS",
   );
   const position = {
     tenantId,
@@ -1558,6 +1627,17 @@ export async function exerciseReservations(
     assert.equal(changed.due, extend.returnDue);
     assert.equal(changed.originalDue, issuedTool.due);
     assert.equal(changed.extensions.length, 1);
+    const registryReport = await readReports(db, dir, {
+      tenantId,
+      report: "R06",
+      materialId: equipmentId,
+    });
+    assert.equal(registryReport.rows[0]?.date, extend.returnDue);
+    assert.equal(
+      registryReport.rows[0]?.measures.find((m) => m.key === "loan")?.value,
+      quantity,
+    );
+    console.log("OPS-20 R05/R06 reconciled counts and loan term PASS");
     assert.equal((await positions()).length, 1);
     const [issuedPosition] = await positions();
     assert.ok(issuedPosition);

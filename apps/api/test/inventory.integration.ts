@@ -1,3 +1,4 @@
+import { readReports } from "../src/modules/reports/service.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "../src/generated/prisma/client.js";
@@ -238,6 +239,18 @@ export async function exerciseInventory(
     send({ ...asset, assetId: randomUUID(), quantity: "1.1" }),
     { code: "INVALID_QUANTITY" },
   );
+  const otherUnit = (
+    await catalog({ kind: "UNIT", symbol: "QA-RPT", scale: 2 })
+  ).id;
+  const otherMaterial = (
+    await catalog({ ...create, unitId: otherUnit, name: "QA report unit" })
+  ).id;
+  await send({
+    materialId: otherMaterial,
+    unitId: otherUnit,
+    kind: "RECEIPT",
+    quantity: "3.75",
+  });
   const before = await snapshot();
   await assert.rejects(
     post(
@@ -273,7 +286,24 @@ export async function exerciseInventory(
     db.$executeRaw`SELECT inventory_rebuild(${tenantId}::uuid)`,
     /42501/,
   );
+  const report = await readReports(db, dir, { tenantId, report: "R01" });
+  const byUnit = report.rows.filter(
+    (row) =>
+      row.locationId === a &&
+      [materialId, otherMaterial].includes(row.materialId),
+  );
+  assert.equal(byUnit.length, 2);
+  assert.equal(
+    byUnit.find((row) => row.unit === "QA-RPT")?.measures[0]?.value,
+    "3.75",
+  );
+  assert.equal(byUnit.find((row) => row.unit === "г")?.materialId, materialId);
+  console.log("OPS-20 AT-41 totals separated by material and unit PASS");
+  const frozen = { tenantId, report: "R01", asOf: report.asOf };
+  const scoped = await readReports(db, wh, frozen);
+  assert.ok(scoped.rows.length > 0);
   await owner.$executeRaw`DELETE FROM inventory_balance WHERE tenant_id=${tenantId}::uuid`;
+  assert.deepEqual(await readReports(db, dir, frozen), report);
   await owner.$executeRaw`SELECT inventory_rebuild(${tenantId}::uuid)`;
   assert.deepEqual(await snapshot(), before);
   await changeAssignment(db, dir, {
@@ -283,6 +313,21 @@ export async function exerciseInventory(
     generation: access.generation,
     expectedVersion: access.version,
   });
+  assert.deepEqual(
+    await readReports(db, dir, { ...frozen, export: "EXCEL" }),
+    report,
+  );
+  await assert.rejects(
+    readReports(db, wh, {
+      ...frozen,
+      locationId: scoped.rows[0]?.locationId,
+      export: "PDF",
+    }),
+    { status: 403 },
+  );
+  console.log(
+    "OPS-20 AT-02/40 R01 stable before, during and after rebuild; revoked export denied PASS",
+  );
   await assert.rejects(post(opening), { status: 403 });
   assert.deepEqual((await readStorage(db, wh, { tenantId })).balances, []);
   console.log(

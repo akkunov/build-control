@@ -1,0 +1,443 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
+import type { DirectorConfig } from "../../widgets/shell/director";
+import { access, readSession, AuthInterruption } from "../login/auth-request";
+import s from "../catalog/catalog.module.css";
+import styles from "./reports.module.css";
+import { copy } from "./labels";
+import { downloadSheet } from "./excel";
+type Query = Parameters<typeof access.queryReports>[0];
+type Page = Extract<
+  Awaited<ReturnType<typeof access.queryReports>>,
+  { ok: true }
+>["data"];
+const codes = ["R01", "R02", "R03", "R04", "R05", "R06"] as const;
+const movements = [
+  "OPENING",
+  "RECEIPT",
+  "ISSUE",
+  "RETURN",
+  "TRANSFER",
+  "TRANSIT",
+  "CONSUMPTION",
+  "DISPOSAL",
+  "CORRECTION",
+  "HOLD",
+  "RELEASE",
+] as const;
+export function Reports({
+  language,
+  nav,
+  shell,
+}: DirectorConfig & { shell: ShellLabels }) {
+  const l = copy[language],
+    label = (key: string) =>
+      Object.hasOwn(l, key) ? l[key as keyof typeof l] : key;
+  const [orgs, setOrgs] = useState<string[]>([]),
+    [tenant, setTenant] = useState(""),
+    [director, setDirector] = useState(false);
+  const [data, setData] = useState<Page>(),
+    [applied, setApplied] = useState<Query>(),
+    [code, setCode] = useState<Query["report"]>("R01");
+  const [busy, setBusy] = useState(true),
+    [error, setError] = useState(""),
+    [dirty, setDirty] = useState(false);
+  const active = useRef<AbortController | null>(null),
+    actor = useRef(""),
+    result = useRef<HTMLDivElement>(null);
+  const locations = data?.locations ?? [];
+  const places = new Map(
+    locations.map((x) => [
+      x.id,
+      [x.project, x.warehouse, x.name].filter(Boolean).join(" · "),
+    ]),
+  );
+  const warehouses = new Map(
+    locations.map((x) => [x.warehouseId, x.warehouse]),
+  );
+  const projects = new Map(
+    locations.flatMap((x) =>
+      x.projectId && x.project ? [[x.projectId, x.project] as const] : [],
+    ),
+  );
+  const materials = new Map(data?.materials.map((x) => [x.id, x.name]));
+  const header =
+    applied && data
+      ? [
+          data.report + " · " + l[data.report],
+          l.asOf + " " + data.localTime + " · " + l.time,
+          ...[
+            applied.projectId && projects.get(applied.projectId),
+            applied.warehouseId && warehouses.get(applied.warehouseId),
+            applied.locationId && places.get(applied.locationId),
+            applied.materialId && materials.get(applied.materialId),
+            applied.from && l.from + " " + applied.from,
+            applied.through && l.through + " " + applied.through,
+            applied.movement && l[applied.movement],
+          ].filter((x): x is string => !!x),
+        ]
+      : [];
+  function exportFile(format: "EXCEL" | "PDF", page: Page) {
+    if (format === "PDF") {
+      const hidden = Array.from(
+        result.current?.querySelectorAll<HTMLDetailsElement>(
+          "details:not([open])",
+        ) ?? [],
+      );
+      hidden.forEach((x) => (x.open = true));
+      try {
+        window.print();
+      } finally {
+        hidden.forEach((x) => (x.open = false));
+      }
+      return;
+    }
+    const table = [
+      header,
+      [
+        l.material,
+        l.unit,
+        l.location,
+        l.holder,
+        l.number,
+        l.status,
+        l.description,
+        page.report === "R06" ? l.due : l.date,
+        ...(page.rows[0]?.measures.map((m) => l[m.key]) ?? []),
+      ],
+    ];
+    for (const r of page.rows)
+      table.push([
+        r.material,
+        r.unit,
+        places.get(r.locationId) ?? "",
+        r.holder,
+        r.asset ?? "",
+        label(r.status),
+        r.description ? label(r.description) : "",
+        r.date ?? "",
+        ...r.measures.map((m) => m.value ?? l.missing),
+      ]);
+    table.push(
+      [],
+      [
+        l.material,
+        l.location,
+        l.source,
+        l.id,
+        l.action,
+        l.date,
+        l.quantity,
+        l.unit,
+        l.note,
+      ],
+    );
+    for (const r of page.rows)
+      for (const item of r.documents)
+        table.push([
+          r.material,
+          places.get(r.locationId) ?? "",
+          item.ref,
+          item.id,
+          label(item.kind),
+          item.at,
+          item.quantity ?? "",
+          r.unit,
+          item.note ?? "",
+        ]);
+    downloadSheet(page.report, table);
+  }
+  async function run(query: Query) {
+    active.current?.abort();
+    const controller = new AbortController();
+    active.current = controller;
+    const { signal } = controller;
+    setBusy(true);
+    setError("");
+    try {
+      const session = await readSession(signal);
+      if (signal.aborted) return;
+      if (session.kind === "unavailable") throw Error();
+      if (
+        session.kind !== "authenticated" ||
+        !session.actor ||
+        (actor.current && session.actor !== actor.current)
+      )
+        throw new AuthInterruption("denied");
+      actor.current = session.actor;
+      const ids = [
+        ...new Set([
+          ...(session.storageTenants ?? []),
+          ...(session.workScopes ?? []).map((x) => x.tenantId),
+        ]),
+      ];
+      const tenantId = query.tenantId || ids[0];
+      if (!tenantId || !ids.includes(tenantId))
+        throw new AuthInterruption("denied");
+      setTenant(tenantId);
+      setOrgs(ids);
+      setDirector(session.directorTenants?.includes(tenantId) ?? false);
+      const response = await access.queryReports(
+        { ...query, tenantId },
+        signal,
+      );
+      if (signal.aborted) return;
+      if (!response.ok) {
+        if ([401, 403].includes(response.status))
+          throw new AuthInterruption("denied");
+        throw Error();
+      }
+      if (query.export) {
+        if (JSON.stringify(data) !== JSON.stringify(response.data)) {
+          setDirty(true);
+          setError(l.changed);
+          return;
+        }
+        exportFile(query.export, response.data);
+        return;
+      }
+      setData(response.data);
+      setApplied({ ...query, tenantId });
+      setDirty(false);
+    } catch (e) {
+      if (signal.aborted) return;
+      setDirty(true);
+      if (
+        e instanceof AuthInterruption &&
+        ["denied", "expired"].includes(e.state)
+      ) {
+        setData(undefined);
+        setDirector(false);
+        setError(l.denied);
+      } else setError(l.error);
+    } finally {
+      if (!signal.aborted) setBusy(false);
+    }
+  }
+  useEffect(() => {
+    void run({ report: "R01", tenantId: "" });
+    return () => active.current?.abort();
+  }, []);
+  const filter = (name: string, title: string, items: Map<string, string>) => (
+    <label>
+      {title}
+      <select name={name}>
+        <option value="">{l.all}</option>
+        {Array.from(items, ([id, name]) => (
+          <option key={id} value={id}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  return (
+    <ApplicationShell
+      labels={shell}
+      director={director ? { language, nav } : undefined}
+      active="reports"
+      roleLabel={l.title}
+      preferences={director ? nav.DIR : undefined}
+      entries={[
+        ...(director
+          ? [
+              {
+                key: "projects" as const,
+                href: "/projects",
+                label: nav.projects,
+              },
+            ]
+          : []),
+        { key: "reports", href: "/reports", label: l.title },
+        { key: "profile", href: "/login", label: nav.account },
+      ]}
+    >
+      <article className={s.page}>
+        <h1>{l.title}</h1>
+        <section className={s.card + " " + styles.panel}>
+          <fieldset disabled={busy}>
+            {orgs.length > 1 && (
+              <label>
+                {l.company}
+                <select
+                  value={tenant}
+                  onChange={(e) => {
+                    setData(undefined);
+                    setTenant(e.target.value);
+                    void run({ tenantId: e.target.value, report: code });
+                  }}
+                >
+                  {orgs.map((o) => (
+                    <option key={o}>{o}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <form
+              key={tenant}
+              onChange={() => setDirty(true)}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                const value = (k: string) =>
+                  String(f.get(k) ?? "") || undefined;
+                void run({
+                  tenantId: tenant,
+                  report: code,
+                  warehouseId: value("warehouse"),
+                  locationId: value("location"),
+                  projectId: value("project"),
+                  materialId: value("material"),
+                  from: value("from"),
+                  through: value("through"),
+                  movement: movements.find((x) => x === value("movement")),
+                });
+              }}
+            >
+              <div className={styles.filters}>
+                <label>
+                  {l.select}
+                  <select
+                    name="report"
+                    value={code}
+                    onChange={(e) =>
+                      setCode(codes.find((x) => x === e.target.value) ?? "R01")
+                    }
+                  >
+                    {codes.map((c) => (
+                      <option key={c} value={c}>
+                        {c} · {l[c]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {filter("project", l.project, projects)}
+                {filter("warehouse", l.warehouse, warehouses)}
+                {filter("location", l.location, places)}
+                {filter("material", l.material, materials)}
+                {["R03", "R04", "R05"].includes(code) && (
+                  <label>
+                    {l.from}
+                    <input name="from" type="date" />
+                  </label>
+                )}
+                <label>
+                  {l.through}
+                  <input name="through" type="date" />
+                </label>
+                {code === "R03" && (
+                  <label>
+                    {l.movement}
+                    <select name="movement">
+                      <option value="">{l.all}</option>
+                      {movements.map((m) => (
+                        <option value={m} key={m}>
+                          {l[m]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <button type="submit">{l.run}</button>
+              </div>
+            </form>
+          </fieldset>
+        </section>
+        <div role="status">
+          {busy
+            ? l.loading
+            : error || (!dirty && data?.rows.length === 0 ? l.empty : null)}
+        </div>
+        {error === l.denied && <a href="/login">{l.account}</a>}
+        {data && applied && !dirty && (
+          <div ref={result} className={styles.result}>
+            <div className={s.top}>
+              <div>
+                <h2>{header[0]}</h2>
+                <small>
+                  {header.slice(1).join(" · ")} · {l.rows} · {data.rows.length}
+                </small>
+              </div>
+              {data.rows.length > 0 && (
+                <div className={s.actions}>
+                  {(["EXCEL", "PDF"] as const).map((format) => (
+                    <button
+                      key={format}
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        void run({
+                          ...applied,
+                          asOf: data.asOf,
+                          export: format,
+                        })
+                      }
+                    >
+                      {format === "PDF" ? l.print : l.excel}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            {data.rows.map((r, i) => (
+              <section
+                key={data.asOf + i}
+                className={s.card + " " + styles.row}
+              >
+                <div>
+                  <h2>
+                    {r.material} · {r.unit}
+                  </h2>
+                  <small>{places.get(r.locationId)}</small>
+                  <small>
+                    {l.holder} · {r.holder}
+                  </small>
+                  {r.asset && <p>№ {r.asset}</p>}
+                  <b>{label(r.status)}</b>
+                  {r.description && <p>{label(r.description)}</p>}
+                  {r.date && (
+                    <p>
+                      {data.report === "R06" ? l.due : l.date} · {r.date}
+                    </p>
+                  )}
+                </div>
+                <dl>
+                  {r.measures.map((m) => (
+                    <div key={m.key}>
+                      <dt>{l[m.key]}</dt>
+                      <dd>{m.value?.replace(".", ",") ?? l.missing}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <details className={styles.docs}>
+                  <summary>
+                    {l.docs} · {r.documents.length}
+                  </summary>
+                  <ol>
+                    {r.documents.map((item, j) => (
+                      <li key={j}>
+                        <strong>{item.ref}</strong> · {label(item.kind)}
+                        {item.quantity !== null &&
+                          " · " +
+                            item.quantity.replace(".", ",") +
+                            " " +
+                            r.unit}
+                        <p>
+                          {item.at} · {item.note}
+                        </p>
+                        <small>
+                          {l.id} · {item.id}
+                        </small>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              </section>
+            ))}
+          </div>
+        )}
+      </article>
+    </ApplicationShell>
+  );
+}

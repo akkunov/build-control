@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 23.12.2026 · [DEV-11.2](reviews/DEV-11.2.md) — IN_REVIEW на codex/dev-11-2-reports. В /reports доступны R01–R06, документы, печать и Excel XML. AT-02/40/41 проверены локально. Доказательства и SHA в .foundation-cache/dev112. Следующий шаг — приёмка владельцем.
+
 > 23.12.2026. Владелец принял DEV-11.1 на 1286283 и разрешил DEV-11.2 — шесть операционных отчётов.
 
 > 23.12.2026 · [DEV-11.1](reviews/DEV-11.1.md) — IN_REVIEW на codex/dev-11-1-full-count. Миграция 39. Склады → Полная инвентаризация. AT-34–39 проверены на PostgreSQL. Логи и SHA в .foundation-cache/dev111. Следующий шаг — приёмка владельцем.

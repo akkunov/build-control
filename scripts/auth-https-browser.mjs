@@ -41,6 +41,7 @@ const authRoutes = new Map([
   ["/api/v1/auth/projects/requests/command", "POST"],
   ["/api/v1/auth/projects/norms/query", "POST"],
   ["/api/v1/auth/projects/norms/command", "POST"],
+  ["/api/v1/auth/projects/reports/query", "POST"],
   ["/api/v1/auth/projects/storage/query", "POST"],
   ["/api/v1/auth/projects/storage/command", "POST"],
   ["/api/v1/auth/catalog/query", "POST"],
@@ -134,6 +135,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
             "/requests",
             "/catalog",
             "/storage",
+            "/reports",
             "/projects",
             "/brigades",
           ].includes(path)) ||

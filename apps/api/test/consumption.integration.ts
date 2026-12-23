@@ -1,3 +1,4 @@
+import { readReports } from "../src/modules/reports/service.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "../src/generated/prisma/client.js";
@@ -194,6 +195,27 @@ export async function exerciseConsumption(
     true,
   );
   assert.deepEqual(await snapshot(), actual);
+  const summary = await readReports(db, eng, {
+    tenantId,
+    report: "R04",
+    projectId,
+    materialId: source.material,
+  });
+  const returned = summary.rows.find((r) =>
+    r.documents.some((doc) => doc.id === repeat.id),
+  );
+  assert.equal(returned?.status, "RETURNED");
+  assert.equal(returned.measures.find((m) => m.key === "posted")?.value, "0");
+  assert.equal(
+    returned.measures.find((m) => m.key === "allowance")?.value,
+    "0",
+  );
+  assert.ok(
+    summary.rows.some((r) => r.documents.some((doc) => doc.kind === "VERIFY")),
+  );
+  console.log(
+    "OPS-20 R04 verified and unposted quantities, zero allowance PASS",
+  );
   await assert.rejects(db.$executeRaw`DELETE FROM consumption_event`, /42501/);
   console.log(
     "OPS-14 AT-06/19/20/21/22/23/24 PASS partial, mixed batch, rollback, overrun, dispute, technical rejection, repeat and physical check",

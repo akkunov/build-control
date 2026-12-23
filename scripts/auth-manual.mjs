@@ -1,4 +1,5 @@
 import { testRequests } from "./requests-browser.mjs";
+import { testReports } from "./reports-browser.mjs";
 import { testStorage } from "./storage-browser.mjs";
 import { testCatalog } from "./catalog-browser.mjs";
 import { seedDirectorDemo } from "./director-demo.mjs";
@@ -246,7 +247,8 @@ export async function runManualAuthQa({
     if (smoke) {
       await testCatalog(ready, business);
       await testStorage(ready, business);
-      return await testRequests(ready, business, reserveDemo);
+      await testRequests(ready, business, reserveDemo);
+      return await testReports(ready, business);
     }
     await ready.bringToFront();
     console.log(

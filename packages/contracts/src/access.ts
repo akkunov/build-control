@@ -5,6 +5,7 @@ export * from "@build-control/contracts/reservations";
 export * from "@build-control/contracts/requests";
 export * from "@build-control/contracts/norms";
 export * from "@build-control/contracts/storage";
+export * from "@build-control/contracts/reports";
 export * from "@build-control/contracts/catalog";
 import { z } from "zod";
 export const actions = [
