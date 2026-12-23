@@ -13,6 +13,7 @@ import {
 } from "../modules/reservations/service.js";
 import { readRequests, writeRequests } from "../modules/requests/service.js";
 import { readNorms, writeNorms } from "../modules/norms/service.js";
+import { delivery } from "../modules/delivery/service.js";
 import { readReports } from "../modules/reports/service.js";
 import { readStorage, writeStorage } from "../modules/storage/service.js";
 import { readCatalog, writeCatalog } from "../modules/catalog/service.js";
@@ -290,6 +291,7 @@ export function createAuthHttp(
         | "requestsCommand"
         | "norms"
         | "normsCommand"
+        | "delivery"
         | "reports"
         | "storage"
         | "storageCommand"
@@ -381,6 +383,8 @@ export function createAuthHttp(
             200,
             await writeNorms(db, id, body, correlationId),
           );
+        if (operation === "delivery")
+          return respond(res, 200, await delivery(db, id, body, correlationId));
         if (operation === "reports")
           return respond(res, 200, await readReports(db, id, body));
         if (operation === "storage")

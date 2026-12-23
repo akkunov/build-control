@@ -1,0 +1,70 @@
+import { Prisma } from "../../generated/prisma/client.js";
+import { deliveryResponse } from "@build-control/contracts/access";
+import { memberships, type Identity } from "../access/service.js";
+import { scope } from "../transfers/custody.js";
+type Tx = Prisma.TransactionClient;
+export async function inbox(tx: Tx, actor: Identity, t: string) {
+  const roles = await memberships(tx, actor, t),
+    director = roles.some((m) => m.role === "DIR");
+  const allowed = Prisma.join(
+    roles.map((m) => scope(m, "a")),
+    " OR ",
+  );
+  const local = roles.filter((m) => m.role === "WH" || m.role === "ENG");
+  const reviewer = local.length
+    ? Prisma.join(
+        local.map((m) => scope(m, "a")),
+        " OR ",
+      )
+    : Prisma.sql`false`;
+  const items =
+    await tx.$queryRaw`WITH places AS (SELECT a.*,(${reviewer}) reviewer FROM stock_location a WHERE a.tenant_id=${t}::uuid AND a.active AND (${allowed})),
+ signals AS (SELECT * FROM notice_signal WHERE tenant_id=${t}::uuid),
+ notices(case_id,kind,version,overdue,urgent,subject) AS (
+ SELECT r.id,'DEMAND',e.version,r.due<(now() AT TIME ZONE 'Asia/Bishkek')::date,false,p.name
+ FROM supply_request r JOIN supply_current e ON e.tenant_id=r.tenant_id AND e.request_id=r.id JOIN project p ON p.tenant_id=r.tenant_id AND p.id=r.project_id
+ JOIN signals n ON n.case_id=r.id AND n.kind='DEMAND' AND n.version=e.version
+ WHERE ${director} AND r.tenant_id=${t}::uuid AND e.state='REVIEW' AND r.author_id<>${actor.actorId}::uuid AND e.actor_id<>${actor.actorId}::uuid
+ UNION ALL
+ SELECT s.id,'TRANSFER',s.version,false,false,concat_ws(' · ',a.name,s.document)
+ FROM custody_state s JOIN places a ON a.tenant_id=s.tenant_id AND a.id=s.from_id JOIN signals n ON n.case_id=s.id AND n.kind='TRANSFER'
+ LEFT JOIN supply_reservable x ON x.tenant_id=s.tenant_id AND x.id=s.line_id
+ WHERE ${roles[0]!.id}::uuid NOT IN(s.sender_id,s.recipient_id) AND (s.line_id IS NULL OR (x.state='APPROVED' AND x.shortage>=s.quantity)) AND s.approval='DIR' AND ${director} AND NOT (s.canceled OR s.approved OR s.shipped)
+ UNION ALL
+ SELECT c.id,n.kind,c.version,false,false,concat_ws(' · ',a.name,c.document)
+ FROM stock_case_state c JOIN places a ON a.tenant_id=c.tenant_id AND a.id=c.location_id JOIN signals n ON n.case_id=c.id AND n.version=c.version
+ WHERE (n.kind='CASE' AND c.stage='ESCALATED' AND a.holder_id<>${roles[0]!.id}::uuid AND ${director} AND ${actor.actorId}::uuid NOT IN (c.holder_id,c.reporter_id,c.investigator))
+ OR (n.kind='RESOLVED' AND c.stage='CLOSED' AND ${director} AND c.resolution IN ('FOUND','RELOCATE','QUARANTINE'))
+ UNION ALL
+ SELECT c.id,'CASE',c.version,false,false,concat_ws(' · ',a.name,c.document) FROM stock_case_state c JOIN places a ON a.tenant_id=c.tenant_id AND a.id=c.location_id
+ WHERE a.reviewer AND c.stage IN ('OPEN','INVESTIGATING','RESOLUTION_APPROVED')
+ UNION ALL
+ -- Safety is evaluated on every read, even if delivery has not yet run.
+ SELECT b.asset_id,CASE WHEN tech.condition IN ('FAULT','FAILED') THEN 'SAFETY' ELSE 'INSPECTION' END,tech.version,tech.overdue,true,concat_ws(' · ',a.name,m.name,e.inventory_number)
+ FROM inventory_balance b JOIN places a ON a.tenant_id=b.tenant_id AND a.id=b.location_id
+ JOIN equipment_condition tech ON tech.tenant_id=b.tenant_id AND tech.asset_id=b.asset_id
+ JOIN equipment_asset e ON e.tenant_id=b.tenant_id AND e.asset_id=b.asset_id
+ JOIN catalog_material m ON m.tenant_id=b.tenant_id AND m.id=b.material_id
+ WHERE b.physical>0 AND (tech.condition IN ('FAULT','FAILED') OR tech.overdue)
+ UNION ALL
+ SELECT l.id,'LATE_RETURN',l.version,true,false,concat_ws(' · ',a.name,m.name,l.document)
+ FROM equipment_loan l JOIN places a ON a.tenant_id=l.tenant_id AND a.id=l.location_id JOIN catalog_material m ON m.tenant_id=l.tenant_id AND m.id=l.material_id
+ WHERE (a.reviewer OR a.holder_id=${roles[0]!.id}::uuid) AND l.remaining>0 AND l.due<(now() AT TIME ZONE 'Asia/Bishkek')::date
+ UNION ALL
+ SELECT c.warehouse_id,'COUNT',c.version,c.due<(now() AT TIME ZONE 'Asia/Bishkek')::date,false,w.name FROM count_state c JOIN storage_warehouse w ON w.tenant_id=c.tenant_id AND w.id=c.warehouse_id
+ WHERE c.tenant_id=${t}::uuid AND c.session_id IS NULL AND c.due<=(now() AT TIME ZONE 'Asia/Bishkek')::date
+ AND EXISTS(SELECT 1 FROM places a WHERE a.warehouse_id=c.warehouse_id AND a.reviewer)
+ UNION ALL
+ SELECT r.id,'EXPENSE',r.version,false,false,concat_ws(' · ',a.name,m.name)
+ FROM consumption_balance r JOIN places a ON a.tenant_id=r.tenant_id AND a.id=r.location_id JOIN catalog_material m ON m.tenant_id=r.tenant_id AND m.id=r.material_id
+ WHERE ${director} AND r.remaining=0 AND r.excess>0 AND NOT r.resolved AND r.author_id<>${actor.actorId}::uuid AND NOT EXISTS(SELECT 1 FROM consumption_event e WHERE e.tenant_id=r.tenant_id AND e.report_id=r.id AND e.actor_id=${actor.actorId}::uuid)
+ )
+ SELECT n.case_id AS "caseId",n.kind,n.version,n.overdue,n.urgent,n.subject,r.id IS NOT NULL AS read
+ FROM notices n LEFT JOIN notice_read r ON r.tenant_id=${t}::uuid AND r.actor_id=${actor.actorId}::uuid AND r.kind=n.kind AND r.case_id=n.case_id AND r.version=n.version AND r.overdue=n.overdue
+ ORDER BY n.urgent DESC,n.overdue DESC,r.id IS NOT NULL,n.kind,n.case_id`;
+  return deliveryResponse.options[0].parse({
+    action: "INBOX",
+    director,
+    items,
+  });
+}

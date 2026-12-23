@@ -1247,6 +1247,7 @@ export async function exerciseAccess(
       pid,
       issued.id,
       team.id,
+      password ? undefined : worker,
     );
     if (!password) {
       await exerciseStorage(
@@ -1270,6 +1271,8 @@ export async function exerciseAccess(
         eng,
         tenantId,
         foreign,
+        false,
+        worker,
       );
       await exerciseReservations(
         owner,

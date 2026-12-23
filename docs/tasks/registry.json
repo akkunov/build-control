@@ -427,7 +427,7 @@
       "acceptance": ["AT-02", "AT-09", "AT-47"],
       "deliverable": "PDF/XLSX if approved, worker retries, critical exception inbox, dedupe",
       "gate": "No raw sensitive export, ACL recheck at download, failure after commit no data rollback",
-      "status": "TODO"
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-11.4",

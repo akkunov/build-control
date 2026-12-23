@@ -1,0 +1,25 @@
+.group {
+  margin-block: 16px;
+}
+.group[data-urgent="true"] {
+  border-inline-start: 5px solid var(--bc-feedback-error-text);
+}
+.group[data-urgent="true"] h2 {
+  color: var(--bc-feedback-error-text);
+}
+.item {
+  margin-top: 14px;
+  border-top: 1px solid var(--bc-border-default);
+  padding-top: 14px;
+}
+.item p {
+  color: var(--bc-text-secondary);
+  margin-top: 4px;
+}
+.item a {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  color: var(--bc-action-link);
+  text-underline-offset: 3px;
+}

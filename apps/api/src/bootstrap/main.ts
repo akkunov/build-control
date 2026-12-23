@@ -1,3 +1,4 @@
+import { startDelivery } from "../modules/delivery/worker.js";
 import { readAttachmentPolicy } from "../modules/attachments/parent.js";
 import { createApplication } from "./application.js";
 import { createAuthHttp } from "../auth/auth-http.js";
@@ -11,9 +12,11 @@ async function main() {
   const localAuth = readLocalAuthEnvironment(process.env, environment);
   const database = createDatabase(environment.DATABASE_URL);
   let authDatabase: ReturnType<typeof createDatabase> | undefined;
+  let stopDelivery: (() => Promise<void>) | undefined;
   let closing: Promise<void> | undefined;
   function close() {
     closing ??= (async () => {
+      await stopDelivery?.();
       await Promise.all([database.close(), authDatabase?.close()]);
     })();
     return closing;
@@ -39,6 +42,8 @@ async function main() {
     );
     app.enableShutdownHooks();
     await app.listen(environment.API_PORT, environment.API_HOST);
+    if (authDatabase)
+      stopDelivery = startDelivery(database.prisma, authDatabase.prisma);
   } catch {
     await close();
     throw new Error("API startup failed");

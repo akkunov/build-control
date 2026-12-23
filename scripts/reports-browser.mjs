@@ -46,24 +46,20 @@ export async function testReports(page, origin) {
         console.log(key, "PASS");
       }
       if (language === "ru" && theme === "light") {
-        const [download] = await Promise.all([
-          page.waitForEvent("download"),
-          main.getByRole("button", { name: "Excel XML" }).click(),
-        ]);
-        const xml = await readFile(await download.path(), "utf8");
-        assert.ok(
-          xml.includes("urn:schemas-microsoft-com:office:spreadsheet") &&
-            xml.includes("QA-483"),
-        );
-        if (dir) await download.saveAs(join(dir, "R01.xml"));
-        await page.evaluate(() => {
-          window.print = () => {
-            document.body.dataset.printRequested = "true";
-          };
-        });
-        await main.getByRole("button", { name: /PDF/ }).click();
-        await page.locator('body[data-print-requested="true"]').waitFor();
-        if (dir) await page.pdf({ path: join(dir, "R01.pdf"), format: "A4" });
+        for (const format of ["XLSX", "PDF"]) {
+          const [download] = await Promise.all([
+            page.waitForEvent("download", { timeout: 95000 }),
+            main.getByRole("button", { name: format, exact: true }).click(),
+          ]);
+          const bytes = await readFile(await download.path());
+          assert.equal(
+            bytes.subarray(0, 2).toString(),
+            format === "XLSX" ? "PK" : "%P",
+          );
+          if (dir)
+            await download.saveAs(join(dir, "R01." + format.toLowerCase()));
+          console.log("OPS-20", format, bytes.length, "PASS");
+        }
         for (const report of ["R02", "R03", "R04", "R05", "R06"]) {
           await main.locator("select[name=report]").selectOption(report);
           const [response] = await Promise.all([
@@ -81,9 +77,54 @@ export async function testReports(page, origin) {
           .getByText(/INS-0101/)
           .first()
           .waitFor();
-        console.log(
-          "OPS-20 HTTPS R01-R06, source documents, Excel XML, print request PASS",
+        console.log("OPS-20 HTTPS R01-R06, source documents, XLSX, PDF PASS");
+      }
+      await page.locator('header a[href="/inbox"]').click();
+      await main
+        .getByText(/INS-0101/)
+        .first()
+        .waitFor();
+      if (language === "ru" && theme === "light") {
+        const row = main
+          .locator("p")
+          .filter({ hasText: "INS-0101" })
+          .first()
+          .locator("../..");
+        await row.getByRole("button", { name: "Отметить прочитанным" }).click();
+        await row.getByText("Прочитано", { exact: true }).waitFor();
+        await page.reload();
+        await row.getByText("Прочитано", { exact: true }).waitFor();
+        await main
+          .getByRole("heading", { name: /Эксплуатация запрещена/ })
+          .waitFor();
+      }
+      await page.addScriptTag({ path: axe });
+      for (const width of [390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 960 });
+        await page.evaluate(() =>
+          document.fonts.ready.then(() => window.scrollTo(0, 0)),
         );
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        assert.deepEqual(
+          await main.evaluate(async (node) =>
+            (
+              await window.axe.run(node, {
+                runOnly: {
+                  type: "tag",
+                  values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+                },
+              })
+            ).violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+          ),
+          [],
+        );
+        const key = ["OPS-21", language, theme, width].join("-");
+        if (dir) await page.screenshot({ path: join(dir, key + ".png") });
+        console.log(key, "PASS");
       }
     }
 }

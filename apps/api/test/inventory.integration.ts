@@ -1,4 +1,6 @@
 import { readReports } from "../src/modules/reports/service.js";
+import { delivery } from "../src/modules/delivery/service.js";
+import { dispatch } from "../src/modules/delivery/worker.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "../src/generated/prisma/client.js";
@@ -19,6 +21,7 @@ export async function exerciseInventory(
   tenantId: string,
   foreign: string,
   browserFixture = false,
+  worker?: PrismaClient,
 ) {
   const key = () => ({ tenantId, commandKey: randomUUID() });
   const storage = (data: object) =>
@@ -302,6 +305,78 @@ export async function exerciseInventory(
   const frozen = { tenantId, report: "R01", asOf: report.asOf };
   const scoped = await readReports(db, wh, frozen);
   assert.ok(scoped.rows.length > 0);
+  let download: object | undefined;
+  if (worker) {
+    const cmd = {
+      tenantId,
+      action: "EXPORT",
+      query: frozen,
+      commandKey: randomUUID(),
+      format: "XLSX",
+      language: "ru",
+    };
+    const queued = await delivery(db, wh, cmd);
+    assert.equal(queued.action, "EXPORT");
+    assert.deepEqual(await delivery(db, wh, cmd), queued);
+    download = { tenantId, action: "DOWNLOAD", jobId: queued.id };
+    await assert.rejects(delivery(db, dir, download), { status: 403 });
+    await assert.rejects(delivery(db, wh, { ...download, tenantId: foreign }), {
+      status: 403,
+    });
+    await assert.rejects(
+      dispatch(worker, db, "delivery.EXPORT", async () => {
+        throw Error("QA");
+      }),
+    );
+    const retry = await delivery(db, wh, download);
+    assert.equal(retry.action, "DOWNLOAD");
+    assert.equal(retry.state, "RETRY");
+    await owner.$executeRaw`UPDATE command_outbox o SET available_at=clock_timestamp() FROM command_audit a WHERE a.id=o.event_id AND a.fact_id=${queued.id}::uuid`;
+    assert.deepEqual(
+      (
+        await Promise.all([
+          dispatch(worker, db, "delivery.EXPORT"),
+          dispatch(worker, db, "delivery.EXPORT"),
+        ])
+      ).sort(),
+      ["delivered", "empty"],
+    );
+    const ready = await delivery(db, wh, download);
+    assert.equal(ready.action, "DOWNLOAD");
+    assert.equal(ready.state, "READY");
+    assert.ok(ready.content?.startsWith("UEs"));
+    assert.deepEqual(await delivery(db, wh, download), ready);
+    const other = await delivery(db, wh, {
+      ...cmd,
+      commandKey: randomUUID(),
+      format: "PDF",
+    });
+    assert.equal(other.action, "EXPORT");
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const fail = dispatch(worker, db, "delivery.EXPORT", async () => {
+        throw Error("QA");
+      });
+      if (attempt < 3) await assert.rejects(fail);
+      else assert.equal(await fail, "delivered");
+      await owner.$executeRaw`UPDATE command_outbox o SET available_at=clock_timestamp() FROM command_audit a WHERE a.id=o.event_id AND a.fact_id=${other.id}::uuid`;
+    }
+    const poll = () =>
+      delivery(db, wh, { tenantId, action: "DOWNLOAD", jobId: other.id });
+    const failed = await poll();
+    assert.ok(
+      failed.action === "DOWNLOAD" &&
+        failed.state === "FAILED" &&
+        !failed.content,
+    );
+    await owner.$executeRaw`UPDATE report_job SET expires_at=clock_timestamp() WHERE id=${other.id}::uuid`;
+    const expired = await poll();
+    assert.ok(
+      expired.action === "DOWNLOAD" &&
+        expired.state === "EXPIRED" &&
+        !expired.content,
+    );
+    console.log("OPS-20 three failures and expiry PASS");
+  }
   await owner.$executeRaw`DELETE FROM inventory_balance WHERE tenant_id=${tenantId}::uuid`;
   assert.deepEqual(await readReports(db, dir, frozen), report);
   await owner.$executeRaw`SELECT inventory_rebuild(${tenantId}::uuid)`;
@@ -328,6 +403,12 @@ export async function exerciseInventory(
   console.log(
     "OPS-20 AT-02/40 R01 stable before, during and after rebuild; revoked export denied PASS",
   );
+  if (download) {
+    await assert.rejects(delivery(db, wh, download), { status: 403 });
+    console.log(
+      "OPS-20 AT-02/47 export retry, owner isolation, concurrent workers and revoked download PASS",
+    );
+  }
   await assert.rejects(post(opening), { status: 403 });
   assert.deepEqual((await readStorage(db, wh, { tenantId })).balances, []);
   console.log(

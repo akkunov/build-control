@@ -1,7 +1,10 @@
+import { inflateRawSync } from "node:zlib";
+import { projectSheet, workbook } from "../src/modules/delivery/render.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import {
+  deliveryRequest,
   reportsQuery,
   storageCommand,
   storageQuery,
@@ -148,4 +151,82 @@ test("OPS-20 restricts report, filter and export contracts to scoped inputs", ()
     { locationId: "*" },
   ])
     assert.equal(reportsQuery.safeParse({ ...query, ...patch }).success, false);
+});
+
+test("OPS-20 private export uses text cells and omits actor, UUIDs and notes across R01-R06", () => {
+  const tenantId = randomUUID(),
+    asOf = new Date().toISOString();
+  for (const report of ["R01", "R02", "R03", "R04", "R05", "R06"] as const) {
+    const query = { tenantId, report, asOf };
+    const input = {
+      action: "EXPORT",
+      query,
+      tenantId,
+      language: "ru",
+      format: "XLSX",
+      commandKey: randomUUID(),
+    };
+    assert.ok(deliveryRequest.safeParse(input).success);
+    for (const extra of [
+      { format: "CSV" },
+      { actorId: tenantId },
+      { snapshot: [] },
+    ]) {
+      assert.equal(
+        deliveryRequest.safeParse({ ...input, ...extra }).success,
+        false,
+      );
+    }
+    const result = projectSheet(
+      {
+        report,
+        asOf,
+        localTime: "12:00",
+        director: true,
+        locations: [],
+        materials: [],
+        rows: [
+          {
+            material: "=1+2 <tag> qa@example.test",
+            unit: "шт",
+            locationId: tenantId,
+            materialId: tenantId,
+            asset: tenantId,
+            holder: "PRIVATE",
+            status: "POSTED",
+            description: null,
+            date: null,
+            measures: [],
+            documents: [
+              {
+                id: tenantId,
+                kind: "OPENING",
+                at: asOf,
+                quantity: "1",
+                note: "PRIVATE",
+                ref: "QA-483",
+              },
+            ],
+          },
+        ],
+      },
+      query,
+      "ru",
+    );
+    const bytes = workbook(result);
+    let offset = 0,
+      xml = "";
+    while (bytes.readUInt32LE(offset) === 0x04034b50) {
+      const start = offset + 30 + bytes.readUInt16LE(offset + 26);
+      offset = start + bytes.readUInt32LE(offset + 18);
+      xml += inflateRawSync(bytes.subarray(start, offset)).toString();
+    }
+    assert.ok(
+      xml.includes("QA-483") &&
+        xml.includes('t="inlineStr"') &&
+        xml.includes("=1+2 &lt;tag&gt;"),
+    );
+    assert.ok(!xml.includes(tenantId));
+    assert.doesNotMatch(xml, /PRIVATE|example.test|<f>/);
+  }
 });

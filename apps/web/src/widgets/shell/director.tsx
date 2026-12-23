@@ -206,14 +206,9 @@ export function DirectorNavigation({
           />
         </form>
         <span>{nav.DIR}</span>
-        <button
-          className={d.control}
-          disabled
-          title={l.pending}
-          aria-label={l.bell + " · " + l.pending}
-        >
+        <a href="/inbox" className={d.control} aria-label={l.bell}>
           <Icon icon={icon_bell} size={20} decorative />
-        </button>
+        </a>
         <a href="/login" aria-label={nav.account}>
           {avatar}
         </a>

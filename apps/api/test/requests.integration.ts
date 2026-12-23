@@ -1,3 +1,5 @@
+import { delivery } from "../src/modules/delivery/service.js";
+import { dispatch } from "../src/modules/delivery/worker.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "../src/generated/prisma/client.js";
@@ -23,6 +25,7 @@ export async function exerciseRequests(
   projectId: string,
   assignmentId: string,
   recipientId: string,
+  worker?: PrismaClient,
 ) {
   const key = () => ({ tenantId, commandKey: randomUUID(), reason: "QA" });
   const warehouseId = (
@@ -105,6 +108,46 @@ export async function exerciseRequests(
   const ordinary = both.find((r) => r.state === "APPROVED"),
     exception = both.find((r) => r.state === "REVIEW");
   assert.ok(ordinary && exception);
+  if (worker) {
+    const get = async () => {
+      const page = await delivery(db, dir, { tenantId, action: "INBOX" });
+      assert.equal(page.action, "INBOX");
+      return page.items;
+    };
+    await owner.$executeRaw`ALTER TABLE notice_signal ADD CONSTRAINT qa_notice CHECK(false) NOT VALID`;
+    try {
+      await assert.rejects(async () => {
+        for (let i = 0; i < 3; i++) await dispatch(worker, db, "supply.CHECK");
+      });
+    } finally {
+      await owner.$executeRaw`ALTER TABLE notice_signal DROP CONSTRAINT qa_notice`;
+    }
+    assert.equal((await view(dir)).requests[0]?.state, "REVIEW");
+    for (let i = 0; i < 2; i++) {
+      await owner.$executeRaw`UPDATE command_outbox o SET delivered_at=NULL,available_at=clock_timestamp() FROM command_audit a WHERE a.id=o.event_id AND a.operation='supply.CHECK' AND a.tenant_id=${tenantId}::uuid`;
+      while ((await dispatch(worker, db, "supply.CHECK")) === "delivered") {}
+      const items = (await get()).filter((n) => n.kind === "DEMAND");
+      assert.deepEqual(
+        items.map((x) => x.caseId),
+        [exception.id],
+      );
+      assert.equal(items[0]?.read, i === 1);
+      const read = {
+        tenantId,
+        action: "READ",
+        commandKey: randomUUID(),
+        kind: "DEMAND",
+        caseId: exception.id,
+        version: exception.version,
+        overdue: items[0]?.overdue,
+      };
+      await assert.rejects(delivery(db, brg, read), { status: 403 });
+      await delivery(db, dir, read);
+    }
+    console.log(
+      "OPS-21 AT-09/47 ordinary suppressed, failure after commit, replay and per-user read PASS",
+    );
+  }
   const replay = cmds.find((c) => c.id === ordinary.id);
   assert.deepEqual(await writeRequests(db, eng, replay), ordinary);
   assert.deepEqual(

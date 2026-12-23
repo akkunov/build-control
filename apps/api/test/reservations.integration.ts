@@ -1,3 +1,4 @@
+import { delivery } from "../src/modules/delivery/service.js";
 import {
   readAllocations,
   writeAllocations,
@@ -1812,6 +1813,30 @@ export async function exerciseReservations(
       assert.equal((await position()).blocked, false);
       const fault = tech("REPORT_FAULT", 2);
       const savedFault = await transfer(fault, wh);
+      const safety = async (actor: Member) => {
+        const data = await delivery(db, actor, { tenantId, action: "INBOX" });
+        assert.equal(data.action, "INBOX");
+        return data.items.filter(
+          (x) => x.caseId === assetId && x.kind === "SAFETY",
+        );
+      };
+      const [notice] = await safety(wh);
+      assert.ok(notice?.urgent && !notice.read);
+      await delivery(db, wh, {
+        ...key(),
+        action: "READ",
+        kind: notice.kind,
+        version: notice.version,
+        overdue: notice.overdue,
+        caseId: assetId,
+      });
+      assert.deepEqual(await safety(wh), [{ ...notice, read: true }]);
+      assert.equal((await safety(dir))[0]?.read, false);
+      assert.ok((await position()).blocked);
+      console.log(
+        "OPS-21 live safety, independent read and continued block PASS",
+      );
+
       assert.deepEqual(await transfer(fault, wh), savedFault);
       await assert.rejects(transfer({ ...fault, ...key() }, wh), {
         status: 409,

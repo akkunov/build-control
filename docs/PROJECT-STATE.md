@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 23.12.2026 · [DEV-11.3](reviews/DEV-11.3.md) — IN_REVIEW на codex/dev-11-3-delivery. Миграция 40. В /reports доступны PDF и XLSX для R01–R06, в /inbox — уведомления. AT-02/09/47 проверены локально. Логи, примеры и SHA в .foundation-cache/dev113. Следующий шаг — приёмка владельцем.
+
 > 23.12.2026. Владелец принял DEV-11.2 на 00647cb и разрешил DEV-11.3. Подтверждены оба формата экспорта R01–R06 — PDF и XLSX.
 
 > 23.12.2026 · [DEV-11.2](reviews/DEV-11.2.md) — IN_REVIEW на codex/dev-11-2-reports. В /reports доступны R01–R06, документы, печать и Excel XML. AT-02/40/41 проверены локально. Доказательства и SHA в .foundation-cache/dev112. Следующий шаг — приёмка владельцем.

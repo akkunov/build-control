@@ -45,7 +45,7 @@ export function Reports({
     [dirty, setDirty] = useState(false);
   const active = useRef<AbortController | null>(null),
     actor = useRef(""),
-    result = useRef<HTMLDivElement>(null);
+    [progress, setProgress] = useState("");
   const locations = data?.locations ?? [];
   const places = new Map(
     locations.map((x) => [
@@ -78,75 +78,46 @@ export function Reports({
           ].filter((x): x is string => !!x),
         ]
       : [];
-  function exportFile(format: "EXCEL" | "PDF", page: Page) {
-    if (format === "PDF") {
-      const hidden = Array.from(
-        result.current?.querySelectorAll<HTMLDetailsElement>(
-          "details:not([open])",
-        ) ?? [],
-      );
-      hidden.forEach((x) => (x.open = true));
-      try {
-        window.print();
-      } finally {
-        hidden.forEach((x) => (x.open = false));
-      }
-      return;
-    }
-    const table = [
-      header,
-      [
-        l.material,
-        l.unit,
-        l.location,
-        l.holder,
-        l.number,
-        l.status,
-        l.description,
-        page.report === "R06" ? l.due : l.date,
-        ...(page.rows[0]?.measures.map((m) => l[m.key]) ?? []),
-      ],
-    ];
-    for (const r of page.rows)
-      table.push([
-        r.material,
-        r.unit,
-        places.get(r.locationId) ?? "",
-        r.holder,
-        r.asset ?? "",
-        label(r.status),
-        r.description ? label(r.description) : "",
-        r.date ?? "",
-        ...r.measures.map((m) => m.value ?? l.missing),
-      ]);
-    table.push(
-      [],
-      [
-        l.material,
-        l.location,
-        l.source,
-        l.id,
-        l.action,
-        l.date,
-        l.quantity,
-        l.unit,
-        l.note,
-      ],
+  async function exportFile(
+    kind: "EXCEL" | "PDF",
+    page: Page,
+    signal: AbortSignal,
+  ) {
+    if (!applied) throw Error();
+    const tenantId = applied.tenantId;
+    setProgress(l.queued);
+    const job = await access.delivery(
+      {
+        action: "EXPORT",
+        commandKey: crypto.randomUUID(),
+        language,
+        tenantId,
+        query: { ...applied, asOf: page.asOf },
+        format: kind === "PDF" ? "PDF" : "XLSX",
+      },
+      signal,
     );
-    for (const r of page.rows)
-      for (const item of r.documents)
-        table.push([
-          r.material,
-          places.get(r.locationId) ?? "",
-          item.ref,
-          item.id,
-          label(item.kind),
-          item.at,
-          item.quantity ?? "",
-          r.unit,
-          item.note ?? "",
-        ]);
-    downloadSheet(page.report, table);
+    if (!job.ok || job.data.action !== "EXPORT") throw Error();
+    for (let i = 0; i < 60; i++) {
+      await new Promise((resolve) => setTimeout(resolve, i < 3 ? 600 : 1500));
+      signal.throwIfAborted();
+      const res = await access.delivery(
+        { action: "DOWNLOAD", tenantId, jobId: job.data.id },
+        signal,
+      );
+      signal.throwIfAborted();
+      if (!res.ok && [401, 403].includes(res.status))
+        throw new AuthInterruption("denied");
+      if (!res.ok || res.data.action !== "DOWNLOAD") throw Error();
+      const { state, content, format } = res.data;
+      if (state === "READY" && content) {
+        downloadSheet(page.report, format, content);
+        return;
+      }
+      if (state !== "WAITING" && state !== "RETRY") throw Error();
+      setProgress(state === "RETRY" ? l.retrying : l.queued);
+    }
+    throw Error();
   }
   async function run(query: Query) {
     active.current?.abort();
@@ -154,6 +125,7 @@ export function Reports({
     active.current = controller;
     const { signal } = controller;
     setBusy(true);
+    setProgress("");
     setError("");
     try {
       const session = await readSession(signal);
@@ -194,7 +166,7 @@ export function Reports({
           setError(l.changed);
           return;
         }
-        exportFile(query.export, response.data);
+        await exportFile(query.export, response.data, signal);
         return;
       }
       setData(response.data);
@@ -202,7 +174,7 @@ export function Reports({
       setDirty(false);
     } catch (e) {
       if (signal.aborted) return;
-      setDirty(true);
+      if (!query.export) setDirty(true);
       if (
         e instanceof AuthInterruption &&
         ["denied", "expired"].includes(e.state)
@@ -346,12 +318,12 @@ export function Reports({
         </section>
         <div role="status">
           {busy
-            ? l.loading
+            ? progress || l.loading
             : error || (!dirty && data?.rows.length === 0 ? l.empty : null)}
         </div>
         {error === l.denied && <a href="/login">{l.account}</a>}
         {data && applied && !dirty && (
-          <div ref={result} className={styles.result}>
+          <div className={styles.result}>
             <div className={s.top}>
               <div>
                 <h2>{header[0]}</h2>
