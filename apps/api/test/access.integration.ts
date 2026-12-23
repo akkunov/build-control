@@ -1872,7 +1872,11 @@ export async function exerciseAccess(
       foreign,
       Boolean(password),
     );
-  if (process.env.FOUNDATION_LIFECYCLE === "1") await actor("WH", "-central");
+  if (
+    process.env.FOUNDATION_LIFECYCLE === "1" ||
+    (password && process.env.FOUNDATION_TEST_INVENTORY_FIXTURE === "1")
+  )
+    await actor("WH", "-central");
   if (password) await actor("ENG", "-reserve");
   await assert.rejects(auth.accessEvent.deleteMany({ where: { tenantId } }));
 }

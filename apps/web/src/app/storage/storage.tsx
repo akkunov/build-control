@@ -1,4 +1,5 @@
 "use client";
+import { DirectorDetail } from "../director-detail";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@build-control/ui";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
@@ -683,6 +684,33 @@ export function Storage({
                                   {place.reason} · {place.document}
                                 </p>
                                 <small>{l.until}</small>
+                                <DirectorDetail
+                                  language={language}
+                                  title={l.pending}
+                                  subtitle={[house?.name, place.name].join(
+                                    " · ",
+                                  )}
+                                  left={
+                                    <>
+                                      <h2>{place.document}</h2>
+                                      <p>
+                                        <small>{l.manager}</small>
+                                        {place.holder}
+                                      </p>
+                                      <p>
+                                        <small>{l.holder}</small>
+                                        {place.successor}
+                                      </p>
+                                      <p>{place.reason}</p>
+                                    </>
+                                  }
+                                >
+                                  <h2>{l.waiting}</h2>
+                                  <p>{l.until}</p>
+                                  {director && (
+                                    <a href="/access">{l.editScope}</a>
+                                  )}
+                                </DirectorDetail>
                                 {place.successorId === data.membershipId && (
                                   <Button onClick={() => change("ACCEPT")}>
                                     {l.receive}

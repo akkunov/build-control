@@ -412,7 +412,7 @@ export async function testRequests(page, origin, reserveDemo) {
     await action("Места хранения");
     await main.getByRole("button", { name: "Новое место" }).waitFor();
   }
-  await consume();
+  const seedVariants = await consume();
   for (const language of ["ky", "ru"])
     for (const theme of ["dark", "light"]) {
       const ru = language === "ru";
@@ -486,7 +486,6 @@ export async function testRequests(page, origin, reserveDemo) {
       await registry.locator("summary").first().click();
       await registry.getByRole("heading", { name: /QA-CASE-401/ }).waitFor();
       if (process.env.DIRECTOR_CAPTURES && ru && theme === "light") {
-        await captureVariants(page, origin);
         const reviewer = registry
           .locator("summary")
           .filter({ hasText: "Проверяющий" })
@@ -713,4 +712,8 @@ export async function testRequests(page, origin, reserveDemo) {
         console.log(key, "PASS");
       }
     }
+  if (process.env.DIRECTOR_CAPTURES)
+    await seedVariants((investigate) =>
+      captureVariants(page, origin, investigate),
+    );
 }

@@ -105,6 +105,11 @@ export async function testReports(page, origin) {
           await captureDirector(page, report);
         }
         await main
+          .getByRole("button", { name: /INS-0101/ })
+          .first()
+          .click();
+        await main
+          .locator("#report-detail")
           .getByText(/INS-0101/)
           .first()
           .waitFor();
@@ -115,6 +120,10 @@ export async function testReports(page, origin) {
       const bell = page.locator('header a[href^="/inbox"]:visible');
       assert.equal(await bell.count(), 1);
       await bell.click();
+      await main
+        .getByRole("button", { name: /INS-0101/ })
+        .first()
+        .click();
       await main
         .getByText(/INS-0101/)
         .first()

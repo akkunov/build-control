@@ -1,3 +1,4 @@
+import { DirectorDetail } from "../director-detail";
 import { useTransferJournal } from "./use-transfer-journal";
 import s from "./requests.module.css";
 
@@ -48,6 +49,15 @@ const ru = {
   warning:
     "Согласование не меняет остаток. Для изменения нужна отдельная проводка.",
   posting: "Проверьте количество и решение перед проведением.",
+  another: "Нужен другой проверяющий",
+  blocked: "Блокировка действует",
+  inventory: "Инвентаризация",
+  audit: "Журнал аудита",
+  ASSIGN_REVIEWER: "Проверка назначена",
+  assign: "Назначить",
+  choose: "Выбрать проверяющего",
+  conflict: "Конфликт полномочий",
+  locked: "До решения по акту блокировка спорного количества сохраняется.",
   INVESTIGATE: "Проверка",
   APPROVE: "Согласовано",
   RETURN: "Возвращено",
@@ -100,6 +110,15 @@ const ky: typeof ru = {
   close: "Ишти жабуу",
   warning: "Макулдашуу калдыкты өзгөртпөйт. Өзүнчө эсепке алуу керек.",
   posting: "Эсепке алуудан мурун санын жана чечимди текшериңиз.",
+  another: "Башка текшерүүчү керек",
+  blocked: "Бөгөт күчүндө",
+  inventory: "Инвентаризация",
+  audit: "Аудит журналы",
+  ASSIGN_REVIEWER: "Текшерүү дайындалды",
+  assign: "Дайындоо",
+  choose: "Текшерүүчүнү тандоо",
+  conflict: "Ыйгарым укуктардын кагылышы",
+  locked: "Акт боюнча чечим чыкканга чейин талаштуу сан бөгөттө калат.",
   INVESTIGATE: "Текшерүү",
   APPROVE: "Макулдашылды",
   RETURN: "Кайтарылды",
@@ -118,13 +137,62 @@ export function Cases({
   const cases = rows?.cases ?? [];
   const actionable = cases.filter(
     (r) =>
-      r.resolution &&
-      ["ADJUST", "REVERSE", "WRITE_OFF"].includes(r.resolution) &&
-      (r.canApprove || r.canPost || r.stage === "RESOLVED"),
+      r.assignedReviewer ||
+      r.reviewers.length > 0 ||
+      (r.resolution &&
+        ["ADJUST", "REVERSE", "WRITE_OFF"].includes(r.resolution) &&
+        (r.canApprove || r.canPost || r.stage === "RESOLVED")),
   );
   const rest = cases.filter((r) => !actionable.includes(r));
   function entry(r: (typeof cases)[number]) {
     const current = r.history.at(-1);
+    const assignment = (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (busy) return;
+          const fields = new FormData(e.currentTarget);
+          const value = (key: string) => String(fields.get(key) ?? "").trim();
+          void load({
+            kind: "ASSIGN_REVIEWER",
+            tenantId,
+            caseId: r.id,
+            expectedVersion: r.version,
+            reviewerId: value("reviewerId"),
+            reason: value("reason"),
+            document: r.document,
+            confirmed: true,
+            commandKey: crypto.randomUUID(),
+          });
+        }}
+      >
+        <fieldset className={s.decision} disabled={busy}>
+          <h3>{l.independent}</h3>
+          <label>
+            {l.reviewer}
+            <select required name="reviewerId" defaultValue="">
+              <option disabled value="">
+                {l.choose}
+              </option>
+              {r.reviewers.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {l.reason}
+            <input required pattern=".*\S.*" maxLength={500} name="reason" />
+          </label>
+          <label>
+            <input type="checkbox" required />
+            {l.confirm}
+          </label>
+          <button type="submit">{l.assign}</button>
+        </fieldset>
+      </form>
+    );
     return (
       <section
         className={s.info}
@@ -149,7 +217,7 @@ export function Cases({
         <p>
           {r.location} {r.target && " → " + r.target}
         </p>
-        <p>{l[r.stage]}</p>
+        <p>{r.assignedReviewer ? l.INVESTIGATING : l[r.stage]}</p>
         <p>
           {r.reason} · {r.evidence}
         </p>
@@ -158,11 +226,78 @@ export function Cases({
           <br />
           {l.holder} · {r.holder}
         </p>
-        {r.stage === "ESCALATED" && !r.canApprove && (
-          <div className={s.review} role="status">
-            <h3>{l.independent}</h3>
-            <p>{l.unavailable}</p>
-          </div>
+        {(r.assignedReviewer ||
+          r.reviewers.length > 0 ||
+          (r.stage === "ESCALATED" && !r.canApprove)) && (
+          <DirectorDetail
+            language={language}
+            title={
+              r.assignedReviewer
+                ? l.ASSIGN_REVIEWER
+                : r.stage === "ESCALATED"
+                  ? l.conflict
+                  : l.reviewer
+            }
+            label={
+              r.assignedReviewer
+                ? l.ASSIGN_REVIEWER
+                : r.stage === "ESCALATED"
+                  ? l.conflict
+                  : l.choose
+            }
+            subtitle={r.document + " · " + r.location}
+            notice={busy ? l.busy : notice ? l[notice] : ""}
+            left={
+              <>
+                <h2>{l.independent}</h2>
+                <p>
+                  <small>{l[r.category]}</small>
+                  {r.material} · {r.quantity.replace(".", ",")} {r.unit}
+                </p>
+                <p>
+                  <small>{l.holder}</small>
+                  {r.holder}
+                </p>
+                {(r.assignedReviewer || r.investigator) && (
+                  <p>
+                    <small>{l.reviewer}</small>
+                    {r.assignedReviewer ?? r.investigator}
+                  </p>
+                )}
+                <p>{r.assignedReviewer ? l.INVESTIGATING : l[r.stage]}</p>
+              </>
+            }
+          >
+            {r.stage === "ESCALATED" ? (
+              <>
+                <h2>{l.another}</h2>
+                <p role="alert">{l.unavailable}</p>
+                <a href="/access?view=history">{l.audit}</a>
+              </>
+            ) : (
+              <>
+                {r.assignedReviewer && (
+                  <>
+                    <h2>
+                      {r.category === "SURPLUS" ? l.ASSIGN_REVIEWER : l.blocked}
+                    </h2>
+                    {r.category !== "SURPLUS" && <p>{l.locked}</p>}
+                    <a href="/storage">{l.inventory}</a>
+                    <a href="/access?view=history">{l.audit}</a>
+                  </>
+                )}
+                {r.reviewers.length > 0 &&
+                  (r.assignedReviewer ? (
+                    <details>
+                      <summary>{l.choose}</summary>
+                      {assignment}
+                    </details>
+                  ) : (
+                    assignment
+                  ))}
+              </>
+            )}
+          </DirectorDetail>
         )}
         {r.resolution && (
           <>

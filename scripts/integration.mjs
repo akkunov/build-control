@@ -13,6 +13,17 @@ import { freeLoopbackPort, run, runPnpm, startServer } from "./process.mjs";
 
 import { findOpenSSL } from "./qa-openssl.mjs";
 
+if (process.argv.includes("--director-review")) {
+  assert.ok(
+    process.argv.includes("--auth-manual-smoke") && !process.env.CI,
+    "Director review requires a local QA session",
+  );
+  if (!process.env.DIRECTOR_CAPTURES) {
+    const root = resolve(".foundation-cache/director-review");
+    await mkdir(root, { recursive: true });
+    process.env.DIRECTOR_CAPTURES = await mkdtemp(join(root, "captures-"));
+  }
+}
 const manualQa =
   process.argv.includes("--auth-manual") ||
   process.argv.includes("--auth-manual-smoke");

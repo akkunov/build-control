@@ -119,6 +119,7 @@ export async function seedDirectorDemo(
       return r.body;
     }
   }
+  let sourceProject;
   const directory = await post("access/directory", {});
   const leaderId = directory.members.find((m) => m.label === "QA BRG").id;
   const foremanId = directory.members.find((m) => m.label === "QA ENG").id;
@@ -196,6 +197,7 @@ export async function seedDirectorDemo(
           numbering: { start: i % 2 ? -1 : 1, skipZero: true },
         },
       });
+      if (i === 1) sourceProject = project.projectId;
       const scope = { projectId: project.projectId };
       let version = project.version;
       async function change(data) {
@@ -1007,6 +1009,215 @@ export async function seedDirectorDemo(
                         console.log(
                           "OPS-18 AT-33 HTTPS inspection and fault PASS",
                         );
+                        if (process.env.DIRECTOR_CAPTURES)
+                          return async (run) => {
+                            const keeper = await browser.newContext({
+                                locale: "ru-KG",
+                              }),
+                              engineerLogin = await browser.newContext({
+                                locale: "ru-KG",
+                              });
+                            try {
+                              await signIn(keeper, "rbac-wh@example.invalid");
+                              await signIn(
+                                engineerLogin,
+                                "rbac-eng@example.invalid",
+                              );
+                              const store = (data) =>
+                                post("projects/storage/command", data);
+                              const who = directory.members.find(
+                                (x) =>
+                                  x.label === "QA Central" && x.role === "WH",
+                              );
+                              assert.ok(who && sourceProject);
+                              const warehouse = await store({
+                                kind: "WAREHOUSE",
+                                projectId: sourceProject,
+                                name: "QA Межобъектный",
+                                holderId: loc.holderId,
+                              });
+                              for (const membershipId of [loc.holderId, who.id])
+                                await post("access/assignment", {
+                                  membershipId,
+                                  role: "WH",
+                                  kind: "warehouse",
+                                  resourceId: warehouse.id,
+                                  active: true,
+                                  reason: "Учебная смена",
+                                  policies: [],
+                                  expectedVersion: 0,
+                                  generation: null,
+                                });
+                              const spot = (type, name) =>
+                                store({
+                                  kind: "LOCATION",
+                                  type,
+                                  name,
+                                  warehouseId: warehouse.id,
+                                  holderId: loc.holderId,
+                                  brigadeId: null,
+                                });
+                              const pending = await spot(
+                                "TEMP",
+                                "Смена ответственного",
+                              );
+                              await store({
+                                kind: "PROPOSE",
+                                id: pending.id,
+                                expectedVersion: pending.version,
+                                holderId: who.id,
+                                document: "QA-46",
+                                reason: "Плановая передача",
+                                reconciled: true,
+                              });
+                              const zone = await spot("ZONE", "Отгрузка"),
+                                road = await spot("TRANSIT", "В пути"),
+                                count = await spot("TEMP", "Сверка");
+                              const receive = (locationId, document) =>
+                                post(
+                                  route,
+                                  {
+                                    ...delivery,
+                                    locationId,
+                                    materialId: m.id,
+                                    unitId: m.unitId,
+                                    assetId: null,
+                                    quantity: "48",
+                                    document,
+                                  },
+                                  keeper,
+                                );
+                              async function seedPair(
+                                departure,
+                                audit,
+                                transferNo,
+                                caseNo,
+                              ) {
+                                await receive(departure.id, transferNo + "-IN");
+                                await receive(audit.id, caseNo + "-IN");
+                                const incident = await post(route, {
+                                  kind: "REPORT_CASE",
+                                  category: "SHORTAGE",
+                                  locationId: audit.id,
+                                  materialId: m.id,
+                                  assetId: null,
+                                  quantity: "3",
+                                  document: caseNo,
+                                  expectedVersion: 1,
+                                  reason: "Недостача при пересчёте",
+                                  evidence: "Ведомость 118",
+                                });
+                                await post(
+                                  route,
+                                  {
+                                    kind: "PREPARE",
+                                    fromId: departure.id,
+                                    targetId: place.id,
+                                    transitId: road.id,
+                                    lineId: line.id,
+                                    expectedVersion: 1,
+                                    materialId: m.id,
+                                    assetId: null,
+                                    quantity: "1",
+                                    document: transferNo,
+                                    reason: "Пополнение по заявке",
+                                  },
+                                  keeper,
+                                );
+                                return incident;
+                              }
+                              const incident = await seedPair(
+                                zone,
+                                count,
+                                "QA-32",
+                                "QA-118",
+                              );
+                              const service = await spot("SERVICE", "Сервис"),
+                                isolated = await spot("QUARANTINE", "Контроль");
+                              const tool = randomUUID();
+                              await post(
+                                route,
+                                {
+                                  ...delivery,
+                                  locationId: isolated.id,
+                                  materialId: drill.id,
+                                  assetId: tool,
+                                  inventoryNumber: "INS-0027",
+                                  kit: "Кейс и кабель",
+                                  document: "QA-27-IN",
+                                  quantity: "1",
+                                },
+                                keeper,
+                              );
+                              await post(
+                                route,
+                                {
+                                  kind: "SEND_SERVICE",
+                                  locationId: isolated.id,
+                                  targetId: service.id,
+                                  assetId: tool,
+                                  document: "QA-27",
+                                  reason: "Ремонт кабеля",
+                                  confirmed: true,
+                                  expectedVersion: 0,
+                                },
+                                keeper,
+                              );
+                              console.log(
+                                "OPS-07/15/17/18 HTTPS seeded pending, route, shortage and repair",
+                              );
+                              await run(async () => {
+                                await post(
+                                  route,
+                                  {
+                                    kind: "INVESTIGATE",
+                                    caseId: incident.id,
+                                    expectedVersion: 2,
+                                    document: "QA-CHECK-118",
+                                    reason: "Недостача подтверждена",
+                                    evidence: "Ведомость 118",
+                                    resolution: "WRITE_OFF",
+                                    targetId: null,
+                                    originalId: null,
+                                    confirmed: true,
+                                  },
+                                  engineerLogin,
+                                );
+                                const latest = await post(
+                                  "projects/transfers/query",
+                                  {},
+                                );
+                                const report = latest.cases.find(
+                                  (x) => x.id === incident.id,
+                                );
+                                assert.equal(report.stage, "ESCALATED");
+                                assert.equal(report.canApprove, false);
+                                assert.equal(
+                                  report.history[0].action,
+                                  "ASSIGN_REVIEWER",
+                                );
+                                assert.ok(
+                                  latest.movements.some(
+                                    (x) =>
+                                      x.document === "QA-32" &&
+                                      x.approved &&
+                                      !x.shipped,
+                                  ),
+                                );
+                              });
+                              if (process.argv.includes("--director-review")) {
+                                await seedPair(
+                                  await spot("ZONE", "Рабочий запас"),
+                                  await spot("TEMP", "Проверка остатков"),
+                                  "QA-33",
+                                  "QA-119",
+                                );
+                              }
+                            } finally {
+                              await keeper.close();
+                              await engineerLogin.close();
+                            }
+                          };
                       } finally {
                         await warehouseUser.close();
                       }

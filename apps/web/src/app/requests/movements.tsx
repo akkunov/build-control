@@ -1,7 +1,15 @@
+import { DirectorDetail } from "../director-detail";
 import { useTransferJournal } from "./use-transfer-journal";
 import s from "./requests.module.css";
 
 const ru = {
+  permit: "Разрешить",
+  incoming: "Запрос на перемещение",
+  path: "Маршрут",
+  from: "Откуда",
+  to: "Куда",
+  stock: "Склад и материалы",
+  audit: "Журнал аудита",
   title: "Возвраты и прямые передачи",
   empty: "Документов пока нет",
   refresh: "Обновить передачи",
@@ -40,6 +48,13 @@ const ru = {
   confirm: "Подтверждаю проверку потребности и основания",
 };
 const ky: typeof ru = {
+  permit: "Уруксат берүү",
+  incoming: "Которуу өтүнмөсү",
+  path: "Багыт",
+  from: "Кайдан",
+  to: "Кайда",
+  stock: "Кампа жана материалдар",
+  audit: "Аудит журналы",
   title: "Кайтаруулар жана түз өткөрүүлөр",
   empty: "Документтер азырынча жок",
   refresh: "Өткөрүүлөрдү жаңылоо",
@@ -147,15 +162,104 @@ export function Movements({
             }}
           >
             {r.approval === "DIR" && !r.shipped && !r.canceled && (
-              <div className={s.review}>
-                <h3>{r.approved ? l.allowed : l.route}</h3>
-                <strong>
-                  {r.from} → {r.to}
-                </strong>
-                <p>
-                  {l.total} · {qty(r.quantity)}
-                </p>
-              </div>
+              <DirectorDetail
+                language={language}
+                title={r.approved ? l.allowed : l.route}
+                subtitle={r.document + " · " + r.material}
+                notice={busy ? l.busy : notice ? l[notice] : ""}
+                left={
+                  <>
+                    <h2>{l.path}</h2>
+                    <p>
+                      <small>{l.from}</small>
+                      {r.from}
+                    </p>
+                    <p>
+                      <small>{l.to}</small>
+                      {r.to}
+                    </p>
+                    <p>
+                      <small>{l.total}</small>
+                      {qty(r.quantity)}
+                    </p>
+                    {r.approved && (
+                      <>
+                        <p>
+                          {l.sent} · {qty("0")}
+                        </p>
+                        <p>
+                          {l.received} · {qty(r.received)}
+                        </p>
+                      </>
+                    )}
+                  </>
+                }
+              >
+                <h2>{r.approved ? l.ready : l.incoming}</h2>
+                {r.canApprove ? (
+                  <>
+                    {" "}
+                    <p>{l.warning}</p>
+                    <details data-confirm-transfer="">
+                      <summary>{l.permit}</summary>
+                      <form
+                        key={r.version}
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const data = new FormData(e.currentTarget);
+                          const document = String(
+                              data.get("document") ?? "",
+                            ).trim(),
+                            reason = String(data.get("reason") ?? "").trim();
+                          if (!document || !reason || busy) return;
+                          void load({
+                            kind: "AUTHORIZE",
+                            tenantId,
+                            moveId: r.id,
+                            commandKey: crypto.randomUUID(),
+                            expectedVersion: r.version,
+                            confirmed: true,
+                            document,
+                            reason,
+                          });
+                        }}
+                      >
+                        <fieldset disabled={busy} className={s.decision}>
+                          <label>
+                            {l.document}
+                            <input
+                              name="document"
+                              required
+                              pattern=".*\S.*"
+                              maxLength={160}
+                            />
+                          </label>
+                          <label>
+                            {l.reason}
+                            <input
+                              name="reason"
+                              required
+                              pattern=".*\S.*"
+                              maxLength={500}
+                            />
+                          </label>
+                          <label>
+                            <input type="checkbox" required />
+                            {l.confirm}
+                          </label>
+                          <button type="submit">{l.approve}</button>
+                        </fieldset>
+                      </form>
+                    </details>
+                  </>
+                ) : (
+                  <>
+                    <p>{r.reason}</p>
+                    <a href="/storage">{l.stock}</a>
+                    <a href="/access?view=history">{l.audit}</a>
+                  </>
+                )}
+              </DirectorDetail>
             )}
             <h2>
               {r.document} · {r.material}
@@ -208,55 +312,6 @@ export function Movements({
                   ))}
                 </ol>
               </details>
-            )}
-            {r.canApprove && r.approval === "DIR" && (
-              <form
-                key={r.version}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const data = new FormData(e.currentTarget);
-                  const document = String(data.get("document") ?? "").trim(),
-                    reason = String(data.get("reason") ?? "").trim();
-                  if (!document || !reason || busy) return;
-                  void load({
-                    kind: "AUTHORIZE",
-                    tenantId,
-                    moveId: r.id,
-                    commandKey: crypto.randomUUID(),
-                    expectedVersion: r.version,
-                    confirmed: true,
-                    document,
-                    reason,
-                  });
-                }}
-              >
-                <fieldset disabled={busy} className={s.decision}>
-                  <p>{l.warning}</p>
-                  <label>
-                    {l.document}
-                    <input
-                      name="document"
-                      required
-                      pattern=".*\S.*"
-                      maxLength={160}
-                    />
-                  </label>
-                  <label>
-                    {l.reason}
-                    <input
-                      name="reason"
-                      required
-                      pattern=".*\S.*"
-                      maxLength={500}
-                    />
-                  </label>
-                  <label>
-                    <input type="checkbox" required />
-                    {l.confirm}
-                  </label>
-                  <button>{l.approve}</button>
-                </fieldset>
-              </form>
             )}
           </section>
         );
