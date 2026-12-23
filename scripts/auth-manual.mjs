@@ -1,3 +1,4 @@
+import { testClosure } from "./closure-browser.mjs";
 import { testRequests } from "./requests-browser.mjs";
 import { testReports } from "./reports-browser.mjs";
 import { testStorage } from "./storage-browser.mjs";
@@ -248,7 +249,8 @@ export async function runManualAuthQa({
       await testCatalog(ready, business);
       await testStorage(ready, business);
       await testRequests(ready, business, reserveDemo);
-      return await testReports(ready, business);
+      await testReports(ready, business);
+      return await testClosure(ready, business);
     }
     await ready.bringToFront();
     console.log(

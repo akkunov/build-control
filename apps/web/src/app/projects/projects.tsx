@@ -11,6 +11,7 @@ import { Performers } from "./performers";
 import { Plans, planLabels } from "./plans";
 import { measure } from "./progress";
 import { Matrix } from "./matrix";
+import { Closure, closureLabels } from "./closure";
 import { History } from "./history";
 import { Create, Detail } from "./forms";
 import s from "./projects.module.css";
@@ -57,7 +58,9 @@ export function Projects({
 }) {
   const [data, setData] = useState<Data | null>(null);
   const [target, setTarget] = useState({ tenant: "", id: "", saved: false });
-  const [showHistory, toggleHistory] = useState<boolean | "plans">(false);
+  const [showHistory, toggleHistory] = useState<boolean | "plans" | "closure">(
+    false,
+  );
   const [created, setCreated] = useState("");
   const [matrix, setMatrix] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -400,14 +403,40 @@ export function Projects({
                   >
                     {l.history}
                   </button>
-                  <button
-                    aria-pressed={showHistory === "plans"}
-                    onClick={() => toggleHistory("plans")}
-                  >
-                    {planLabels[language].title}
-                  </button>
+                  {data.rows[0]?.status !== "CLOSED" && (
+                    <button
+                      aria-pressed={showHistory === "plans"}
+                      onClick={() => toggleHistory("plans")}
+                    >
+                      {planLabels[language].title}
+                    </button>
+                  )}
+                  {data.detail.closure && (
+                    <button
+                      data-closure-tab=""
+                      aria-pressed={showHistory === "closure"}
+                      onClick={() => toggleHistory("closure")}
+                    >
+                      {closureLabels[language].title}
+                    </button>
+                  )}
                 </div>
-                {showHistory === "plans" ? (
+                {showHistory === "closure" && data.detail.closure ? (
+                  <>
+                    <button onClick={props.back}>{l.back}</button>
+                    <Closure
+                      tenant={data.tenant}
+                      language={language}
+                      project={data.rows[0]!}
+                      closure={data.detail.closure}
+                      send={props.send}
+                      refresh={() => {
+                        go(data.tenant, target.id);
+                        toggleHistory("closure");
+                      }}
+                    />
+                  </>
+                ) : showHistory === "plans" ? (
                   <Plans
                     lock={setBusy}
                     key={data.tenant + target.id}
@@ -418,6 +447,7 @@ export function Projects({
                   />
                 ) : showHistory ? (
                   <History
+                    language={language}
                     l={l}
                     director={nav.DIR}
                     tenantId={data.tenant}
@@ -429,6 +459,21 @@ export function Projects({
                       setMessage(nav.forbidden);
                     }}
                   />
+                ) : data.rows[0]?.status === "CLOSED" ? (
+                  <section className={s.card}>
+                    <h2>{closureLabels[language].closed}</h2>
+                    <p>{closureLabels[language].info}</p>
+                    <button onClick={props.back}>{l.back}</button>
+                    <button onClick={() => setMatrix(true)}>
+                      {closureLabels[language].matrix}
+                    </button>
+                    {data.rows[0].progress?.map((r) => (
+                      <p key={r.workTypeId}>
+                        {language === "ky" ? r.labelKy : r.label} · {r.accepted}{" "}
+                        / {r.quantity} {r.unit}
+                      </p>
+                    ))}
+                  </section>
                 ) : (
                   <>
                     <Detail
@@ -532,7 +577,11 @@ function Registry({
           <path d="M3 12a9 9 0 0 1 15-6.7L21 8m0-5v5h-5M21 12a9 9 0 0 1-15 6.7L3 16m0 5v-5h5" />
         </svg>
       )}
-      {p.status === "ACTIVE" ? l.active : l.single}
+      {p.status === "CLOSED"
+        ? closureLabels[language].closed
+        : p.status === "ACTIVE"
+          ? l.active
+          : l.single}
     </span>
   );
   return (
@@ -570,6 +619,7 @@ function Registry({
             >
               <option value="">{l.all}</option>
               <option value="ACTIVE">{l.active}</option>
+              <option value="CLOSED">{closureLabels[language].closed}</option>
               <option value="DRAFT">{l.single}</option>
             </select>
           </label>

@@ -91,6 +91,12 @@ export function Movements({
   const rows = data?.movements ?? [];
   return (
     <details
+      open={
+        (typeof window !== "undefined" &&
+          new URLSearchParams(window.location.search).get("group") ===
+            "TRANSIT") ||
+        undefined
+      }
       className={s.transfers}
       onToggle={(e) => {
         if (e.currentTarget.open && !retry) void load();
@@ -121,7 +127,21 @@ export function Movements({
                 ? l.ready
                 : l.review;
         return (
-          <section key={r.id} className={s.info}>
+          <section
+            key={r.id}
+            className={s.info}
+            ref={(node) => {
+              if (
+                node &&
+                !node.dataset.revealed &&
+                r.id ===
+                  new URLSearchParams(window.location.search).get("source")
+              ) {
+                node.dataset.revealed = "1";
+                node.scrollIntoView({ block: "center" });
+              }
+            }}
+          >
             <h2>
               {r.document} · {r.material}
             </h2>

@@ -1,3 +1,4 @@
+import { exerciseClosure } from "./closure.integration.js";
 import { exerciseConsumption } from "./consumption.integration.js";
 import { exerciseRequests } from "./requests.integration.js";
 import { exerciseNorms } from "./norms.integration.js";
@@ -1273,6 +1274,17 @@ export async function exerciseAccess(
         foreign,
         false,
         worker,
+      );
+      await exerciseClosure(
+        owner,
+        auth,
+        director,
+        eng,
+        wh,
+        brg,
+        tenantId,
+        foreign,
+        team.id,
       );
       await exerciseReservations(
         owner,

@@ -1,3 +1,4 @@
+import { readProjects, writeProject } from "../src/modules/projects/service.js";
 import { delivery } from "../src/modules/delivery/service.js";
 import {
   readAllocations,
@@ -519,6 +520,26 @@ export async function exerciseReservations(
     status: 422,
   });
   const sent = await transfer(issue, wh);
+  const blocked = async (category: string) => {
+    const page = await readProjects(db, dir, { tenantId, projectId });
+    assert.ok(
+      page.closure?.blockers.some((x) => x.category === category),
+      category,
+    );
+    await assert.rejects(
+      writeProject(db, dir, {
+        ...key(),
+        kind: "CLOSE_PROJECT",
+        projectId,
+        confirmed: true,
+        expectedVersion: page.projects[0]?.version,
+      }),
+      { status: 409 },
+    );
+    console.log("OPS-22 AT-42", category, "PASS");
+  };
+  await blocked("TRANSIT");
+  await blocked("REQUEST");
   assert.deepEqual(await transfer(issue, wh), sent);
   const dispatchId = sent.id;
   const inspect = async () => {
@@ -622,6 +643,7 @@ export async function exerciseReservations(
   };
   await assert.rejects(transfer(loss), { status: 403 });
   await transfer(loss, dir);
+  await blocked("EXCEPTION");
   const final = await inspect();
   assert.deepEqual(
     [

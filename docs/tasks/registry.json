@@ -437,7 +437,7 @@
       "acceptance": ["AT-42", "AT-43"],
       "deliverable": "Eight blocking groups, DIR close, LC-F02 fresh count, all real scopes",
       "gate": "Atomic against concurrent command, no stale count, no post-close movement",
-      "status": "TODO"
+      "status": "IN_REVIEW"
     },
     {
       "id": "DEV-12.1",

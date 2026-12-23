@@ -1355,3 +1355,34 @@
 .progress progress + small {
   grid-column: 1/-1;
 }
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--bc-border-default);
+}
+.checkRow a {
+  color: var(--bc-action-link);
+  text-underline-offset: 3px;
+}
+.stopRow {
+  padding: 12px 14px;
+  margin-block: 8px;
+  background: var(--bc-feedback-warning-bg);
+  border-radius: 8px;
+}
+.stopRow summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.stopRow p {
+  margin-block: 10px;
+}
+.stopRow .checkRow {
+  border: none;
+  padding-bottom: 0;
+}

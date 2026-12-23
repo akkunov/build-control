@@ -97,7 +97,8 @@ export function Storage({
           session.kind === "authenticated"
             ? (session.storageTenants ?? [])
             : [],
-        t = org || tenants[0];
+        params = new URLSearchParams(window.location.search),
+        t = org || params.get("tenant") || tenants[0];
       if (
         session.kind !== "authenticated" ||
         !session.actor ||
@@ -141,6 +142,18 @@ export function Storage({
         throw new Error();
       }
       setData(response.data);
+      if (!org && !cmd && params.has("source")) {
+        const source = params.get("source");
+        const place = response.data.locations.find((x) => x.id === source);
+        const w = response.data.warehouses.find(
+          (x) => x.id === (place?.warehouseId ?? source),
+        );
+        if (w) {
+          setHouse(w.id);
+          setLocation(place?.id ?? "");
+          open("places");
+        }
+      }
       if (cmd) {
         if ("confirmed" in cmd) {
           setNotice(countCopy[language].saved);

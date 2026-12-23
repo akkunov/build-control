@@ -23,6 +23,7 @@ import {
 import {
   floorChanges,
   initialCellLimit,
+  closureBlocker,
   projectCommand,
   projectPage,
   projectQuery,
@@ -30,6 +31,17 @@ import {
 } from "@build-control/contracts/access";
 export { projectCommand, projectPage, projectQuery, receipt };
 import { editNode, listNodes } from "./nodes.js";
+async function readiness(tx: Prisma.TransactionClient, t: string, p: string) {
+  const blockers = z
+    .array(closureBlocker)
+    .parse(
+      await tx.$queryRaw`SELECT category,source,label FROM project_blockers(${t}::uuid,${p}::uuid) ORDER BY category,label,source`,
+    );
+  return {
+    blockers,
+    state: blockers.length ? ("ACTIVE" as const) : ("READY_TO_CLOSE" as const),
+  };
+}
 async function engineer(
   tx: Prisma.TransactionClient,
   tenantId: string,
@@ -71,7 +83,7 @@ export async function writeProject(
     commandKey,
     actorId: identity.actorId,
     scopeId: projectId,
-    operation: "projects.write",
+    operation: kind === "CLOSE_PROJECT" ? "projects.close" : "projects.write",
     payload: data,
     correlationId,
     parseResult: (value) => receipt.parse(value),
@@ -129,7 +141,25 @@ export async function writeProject(
           if (!current) throw new CommandError(404, "TARGET_UNAVAILABLE");
           checkVersion(current.version, data.expectedVersion);
           previous = current.foremanId;
-          if (data.kind === "EDIT_PROJECT") {
+          if (current.status === "CLOSED")
+            throw new CommandError(409, "VERSION_CONFLICT");
+          if (data.kind === "CLOSE_PROJECT") {
+            if (
+              current.status !== "ACTIVE" ||
+              (await readiness(tx, tenantId, projectId)).state !==
+                "READY_TO_CLOSE"
+            )
+              throw new CommandError(409, "VERSION_CONFLICT");
+            project = {
+              ...current,
+              status: "CLOSED",
+              version: current.version + 1,
+            };
+            detail = {
+              counts:
+                await tx.$queryRaw`SELECT DISTINCT ON (w.id) w.id AS warehouse,e.id AS confirmation,e.document FROM storage_warehouse w JOIN count_event e ON e.tenant_id=w.tenant_id AND e.warehouse_id=w.id WHERE w.tenant_id=${tenantId}::uuid AND w.project_id=${projectId}::uuid AND e.kind='CONFIRM_COUNT' ORDER BY w.id,e.version DESC`,
+            };
+          } else if (data.kind === "EDIT_PROJECT") {
             const address = data.address || null;
             detail = {
               oldName: current.name,
@@ -300,6 +330,13 @@ export async function readProjects(
       ORDER BY e.version DESC LIMIT 51`
           : undefined;
       return projectPage.parse({
+        ...(viewer.director &&
+        projectId &&
+        rows[0]?.status === "ACTIVE" &&
+        !historyBefore &&
+        !filter
+          ? { closure: await readiness(tx, tenantId, projectId) }
+          : {}),
         ...(history
           ? { history: history.slice(0, 50), historyMore: history.length > 50 }
           : {}),

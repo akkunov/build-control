@@ -309,7 +309,9 @@ AND EXISTS(SELECT 1 FROM project_assignment_balance x WHERE x.tenant_id=w.tenant
           }
         } else if (d.kind === "CANCEL") {
           if (
-            !["SUBMITTED", "APPROVED", "REVIEW"].includes(header.state) ||
+            !["SUBMITTED", "APPROVED", "REVIEW", "NEEDS_REVISION"].includes(
+              header.state,
+            ) ||
             (header.state === "APPROVED" &&
               !lines.some((l) => /[1-9]/.test(l.outstanding))) ||
             lines.some((l) => /[1-9]/.test(l.reserved))

@@ -127,7 +127,13 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
           ? "GET"
           : "POST"
         : (admin ? adminRoutes : authRoutes).get(path);
+      // Only two business pages accept the scoped closure links. API routes stay exact.
+      const closureLink =
+        /^\/(?:storage|requests)\?tenant=[0-9a-f-]{36}&source=[0-9a-f-]{36}&group=(?:COUNT|STOCK|ASSET|HOLD|REQUEST|TRANSIT|EXCEPTION)$/.test(
+          path,
+        );
       const web =
+        (!admin && closureLink) ||
         path === (admin ? "/admin" : "/login") ||
         (!admin &&
           [

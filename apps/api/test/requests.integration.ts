@@ -191,6 +191,15 @@ export async function exerciseRequests(
     writeRequests(db, dir, command(second.id, "CONFIRM", 2)),
     { status: 409 },
   );
+  const back = await writeRequests(db, dir, command(second.id, "RETURN", 2));
+  assert.equal(back.state, "NEEDS_REVISION");
+  const withdrawn = await writeRequests(
+    db,
+    eng,
+    command(second.id, "CANCEL", back.version),
+  );
+  assert.equal(withdrawn.state, "CANCELED_REMAINDER");
+  console.log("OPS-22 documented cancellation of returned demand PASS");
   await assert.rejects(db.$executeRaw`DELETE FROM supply_event`, /42501/);
   assert.deepEqual(
     await db.$queryRaw`SELECT sum(quantity)::text AS qty FROM access_commitment WHERE tenant_id=${tenantId}::uuid AND basis=${assignmentId}::uuid`,

@@ -36,6 +36,11 @@ export function executeCommand<T extends { version: number }>(
 ) {
   return db.$transaction(
     async (tx) => {
+      // Freeze only this tenant's writers while evaluating project closure.
+      if (command.operation === "projects.close")
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${command.tenantId}::uuid::text,67814))`;
+      else
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtextextended(${command.tenantId}::uuid::text,67814))`;
       const role = await command.authorize(tx);
       const { tenantId, actorId, operation, commandKey } = command;
       const identity = JSON.stringify([
@@ -55,7 +60,18 @@ export function executeCommand<T extends { version: number }>(
         if (!previous.same) throw new CommandError(409, "KEY_CONFLICT");
         return command.parseResult(previous.result);
       }
-      const { factId, result } = await command.apply(tx);
+      const { factId, result } = await command
+        .apply(tx)
+        .catch((error: unknown) => {
+          if (
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            error.code === "P2010" &&
+            (error.message.includes("PROJECT_CLOSED") ||
+              JSON.stringify(error.meta ?? {}).includes("PROJECT_CLOSED"))
+          )
+            throw new CommandError(409, "VERSION_CONFLICT");
+          throw error;
+        });
       const validated = command.parseResult(result);
       await tx.$executeRaw`
       WITH audit AS (

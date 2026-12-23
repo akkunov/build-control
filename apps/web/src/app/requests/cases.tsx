@@ -120,7 +120,20 @@ export function Cases({
   function entry(r: (typeof cases)[number]) {
     const current = r.history.at(-1);
     return (
-      <section className={s.info} key={r.id}>
+      <section
+        className={s.info}
+        key={r.id}
+        ref={(node) => {
+          if (
+            node &&
+            !node.dataset.revealed &&
+            r.id === new URLSearchParams(window.location.search).get("source")
+          ) {
+            node.dataset.revealed = "1";
+            node.scrollIntoView({ block: "center" });
+          }
+        }}
+      >
         <h2>
           {l[r.category]} · {r.document}
         </h2>
@@ -251,6 +264,12 @@ export function Cases({
   }
   return (
     <details
+      open={
+        (typeof window !== "undefined" &&
+          new URLSearchParams(window.location.search).get("group") ===
+            "EXCEPTION") ||
+        undefined
+      }
       className={s.transfers}
       onToggle={(e) => {
         if (e.currentTarget.open && !retry) void load();

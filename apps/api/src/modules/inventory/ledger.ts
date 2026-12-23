@@ -187,7 +187,7 @@ export async function recordInventory(
   if (materials.length !== mats.length) invalid();
   const locations = await tx.$queryRaw<
     { id: string; kind: string }[]
-  >`SELECT id,kind FROM stock_location WHERE tenant_id=${t}::uuid AND active AND id IN (${Prisma.join(ids.map((v) => Prisma.sql`${v}::uuid`))}) ORDER BY id FOR UPDATE`;
+  >`SELECT id,kind FROM stock_location l WHERE NOT EXISTS(SELECT 1 FROM project p WHERE p.tenant_id=l.tenant_id AND p.id=l.project_id AND p.status='CLOSED') AND tenant_id=${t}::uuid AND active AND id IN (${Prisma.join(ids.map((v) => Prisma.sql`${v}::uuid`))}) ORDER BY id FOR UPDATE`;
   if (locations.length !== ids.length) conflict();
   // Re-read after the row locks. A movement racing a zone snapshot must see its lock.
   const physical = [

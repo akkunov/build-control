@@ -50,6 +50,7 @@ const ru = {
   note: "Согласование разрешает обеспечение заявки. Склад резервирует и выдаёт материал отдельно.",
   reason: "Основание решения",
   confirm: "Подтвердить",
+  withdraw: "Отменить возвращённую заявку",
   reject: "Отклонить запрос",
   revise: "Вернуть на доработку",
   independent: "Требуется независимый проверяющий",
@@ -117,6 +118,7 @@ const ky: Record<keyof typeof ru, string> = {
   note: "Макулдашуу өтүнмөнү камсыздоого уруксат берет. Кампа материалды өзүнчө резервге алат жана берет.",
   reason: "Чечимдин негиздемеси",
   confirm: "Ырастоо",
+  withdraw: "Кайтарылган өтүнмөнү жокко чыгаруу",
   reject: "Өтүнмөнү четке кагуу",
   revise: "Толуктоого кайтаруу",
   independent: "Көз карандысыз текшерүүчү керек",
@@ -180,7 +182,8 @@ export function Requests({
       if (signal.aborted) return;
       const allowed =
         session.kind === "authenticated" ? (session.directorTenants ?? []) : [];
-      const tenantId = requested || allowed[0];
+      const params = new URLSearchParams(window.location.search);
+      const tenantId = requested || params.get("tenant") || allowed[0];
       if (!tenantId || !allowed.includes(tenantId)) {
         setRows([]);
         organizations([]);
@@ -216,6 +219,15 @@ export function Requests({
         return;
       }
       setRows(data.data.requests);
+      if (!requested && !command) {
+        const match = data.data.requests.find(
+          (r) => r.id === params.get("source"),
+        );
+        if (match) {
+          select(match.id);
+          archive(match.state !== "REVIEW");
+        }
+      }
       show(result);
     } catch {
       if (!signal.aborted) {
@@ -233,7 +245,7 @@ export function Requests({
   }, []);
   const list = rows.filter((r) => (r.state === "REVIEW") !== history),
     row = list.find((r) => r.id === selected) ?? list[0];
-  function decide(kind: "CONFIRM" | "RETURN" | "REJECT") {
+  function decide(kind: "CONFIRM" | "RETURN" | "REJECT" | "CANCEL") {
     if (!row || busy) return;
     if (!reason.trim()) {
       show("invalid");
@@ -515,8 +527,8 @@ export function Requests({
                     </small>
                   </div>
                   <p>{l.note}</p>
-                  {!history &&
-                    (row.canDecide ? (
+                  {(!history || row.state === "NEEDS_REVISION") &&
+                    (row.canDecide || row.state === "NEEDS_REVISION" ? (
                       <div className={s.stack}>
                         <label>
                           {l.reason}
@@ -527,15 +539,23 @@ export function Requests({
                             onChange={(e) => explain(e.target.value)}
                           />
                         </label>
-                        <Button onClick={() => decide("CONFIRM")}>
-                          {l.confirm}
-                        </Button>
-                        <button onClick={() => decide("REJECT")}>
-                          {l.reject}
-                        </button>
-                        <button onClick={() => decide("RETURN")}>
-                          {l.revise}
-                        </button>
+                        {row.state === "NEEDS_REVISION" ? (
+                          <button onClick={() => decide("CANCEL")}>
+                            {l.withdraw}
+                          </button>
+                        ) : (
+                          <>
+                            <Button onClick={() => decide("CONFIRM")}>
+                              {l.confirm}
+                            </Button>
+                            <button onClick={() => decide("REJECT")}>
+                              {l.reject}
+                            </button>
+                            <button onClick={() => decide("RETURN")}>
+                              {l.revise}
+                            </button>
+                          </>
+                        )}
                       </div>
                     ) : (
                       <p>{l.independent}</p>

@@ -270,6 +270,11 @@ const batchLabels = z
 export const projectCommand = z.discriminatedUnion("kind", [
   z.strictObject({
     ...existing,
+    kind: z.literal("CLOSE_PROJECT"),
+    confirmed: z.literal(true),
+  }),
+  z.strictObject({
+    ...existing,
     kind: z.literal("EDIT_PROJECT"),
     name: z.string().trim().min(1),
     address: z.string().trim().nullable(),
@@ -340,6 +345,7 @@ export const projectReceipt = z.strictObject({
   version: z.number().int().positive(),
 });
 export const eventKind = z.enum([
+  "CLOSE_PROJECT",
   "CREATE",
   "ACTIVATE",
   "ASSIGN_FOREMAN",
@@ -416,7 +422,27 @@ export const projectHistory = z.strictObject({
     })
     .nullable(),
 });
+export const closureBlocker = z.strictObject({
+  category: z.enum([
+    "WORK",
+    "REQUEST",
+    "HOLD",
+    "TRANSIT",
+    "STOCK",
+    "ASSET",
+    "EXCEPTION",
+    "COUNT",
+  ]),
+  source: z.uuid(),
+  label: z.string(),
+});
 export const projectPage = z.strictObject({
+  closure: z
+    .strictObject({
+      state: z.enum(["ACTIVE", "READY_TO_CLOSE"]),
+      blockers: z.array(closureBlocker),
+    })
+    .optional(),
   historyMore: z.boolean().optional(),
   history: z.array(projectHistory).optional(),
   nodes: z.array(projectNode).optional(),
@@ -425,7 +451,7 @@ export const projectPage = z.strictObject({
       id: z.uuid(),
       name: z.string(),
       address: z.string().nullable(),
-      status: z.enum(["DRAFT", "ACTIVE"]),
+      status: z.enum(["DRAFT", "ACTIVE", "CLOSED"]),
       blocks: z.number().int().nonnegative(),
       floors: z.number().int().nonnegative(),
       zones: z.number().int().nonnegative(),

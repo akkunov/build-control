@@ -16,6 +16,7 @@ const date = new Intl.DateTimeFormat("ru-KG", {
   hourCycle: "h23",
 });
 export function History({
+  language,
   l,
   director,
   tenantId,
@@ -26,6 +27,7 @@ export function History({
 }: Pick<FormProps, "l" | "director"> & {
   tenantId: string;
   projectId: string;
+  language: "ru" | "ky";
   initial: Entries;
   hasMore: boolean;
   onDenied: () => void;
@@ -42,6 +44,7 @@ export function History({
   const kinds = {
     CREATE: l.created,
     ACTIVATE: l.activated,
+    CLOSE_PROJECT: language === "ru" ? "Объект закрыт" : "Объект жабылды",
     ASSIGN_FOREMAN: l.assignChange,
     ADD_NODE: l.added,
     REMOVE_NODE: l.deleted,
