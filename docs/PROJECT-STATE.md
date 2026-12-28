@@ -1,5 +1,23 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 28.12.2026 · [DESIGN-SYNC-02](reviews/DESIGN-SYNC-02.md) · IN_REVIEW. [Продолжение дома](design/README.md) · [Запрос для Codex](design/CODEX-START.txt) · [Заявки и резерв](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357567) · [Карта сценариев](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357671). В истории Figma сохранена версия WH 2437984499583573295. Выбор следующего раздела за владельцем.
+
+> 28.12.2026 · [WAREHOUSE-REQUESTS-01](reviews/WAREHOUSE-REQUESTS-01.md) · IN_REVIEW. [Кладовщик · Заявки и резерв](design/warehouse/README.md) в WH. Журнал 001, карточка З-041 на 011, карта 096. Полное и частичное резервирование, дефицит, срок и отправка. Сохранены переходы главной, остатков, каталога и поступлений.
+
+> 28.12.2026 · [WAREHOUSE-RECEIPTS-01](reviews/WAREHOUSE-RECEIPTS-01.md) · IN_REVIEW. [Кладовщик · Поступления](design/warehouse/README.md) в WH. Журнал 001, новая накладная 041, карта 096. Приёмка, расхождения, довоз, инструмент, исправления и связь. Переходы главной, остатков и каталога сохранены.
+
+> 28.12.2026 · [WAREHOUSE-CATALOG-01](reviews/WAREHOUSE-CATALOG-01.md) · IN_REVIEW. [Кладовщик · Каталог](design/warehouse/README.md) в WH. Поиск, единицы, сверка, права, создание, правки и архив. Реестр 001, ведение 031, карта 086. Переходы главной и остатков сохранены.
+
+> 28.12.2026 · [WAREHOUSE-BALANCES-01](reviews/WAREHOUSE-BALANCES-01.md) · IN_REVIEW. [Кладовщик · Остатки](design/warehouse/README.md) в WH. Материалы, места, передачи, расчёт доступности, пополнение, первичный ввод и проверка расхождений. Сохранены главная и существующие переходы. Старт 001, карта 076.
+
+> 28.12.2026 · [WAREHOUSE-HOME-01](reviews/WAREHOUSE-HOME-01.md) · IN_REVIEW. [Кладовщик · Главная](design/warehouse/README.md) в отдельном WH. Очередь смены, резерв и выдача З-041, контроль Д-036, возврат, блокировки и сверка. Старт 001, карта 111. Остальные рабочие файлы не менялись.
+
+> 28.12.2026 · [BRIGADIER-PROFILE-01](reviews/BRIGADIER-PROFILE-01.md) · IN_REVIEW. [Профиль бригадира](reviews/BRIGADIER-PROFILE-01-map.md) в BRG. Добавлены вкладки профиля, работы и настроек, проверка доступа, смена пароля, выход с черновиком и восстановление связи. Сохранён вход 135. Проверка владельцем начинается с 001 и 061.
+
+> 28.12.2026 · [BRIGADIER-NOTIFICATIONS-01](reviews/BRIGADIER-NOTIFICATIONS-01.md) · IN_REVIEW. [Уведомления бригадира](reviews/BRIGADIER-NOTIFICATIONS-01-map.md) в BRG. Добавлены лента, фильтры, прочтение, переходы к документам, запреты по инструменту и состояния доступа. Сохранены прежние входы. Проверка владельцем начинается с 001 и 080.
+
+> 28.12.2026 · [BRIGADIER-RESULTS-01-REV-01](reviews/BRIGADIER-RESULTS-01-REV-01.md) · IN_REVIEW. Бригадир, «Мои результаты». В [сводке](design/brigadier/README.md) показаны принятый объём и задания, на экране 119 можно сравнить три исхода повторного осмотра. Обновлены 180 из 512 макетов. [Версия BRG](design/VERSIONS.md) сохранена в Figma. Следующий шаг — проверка владельцем.
+
 > 28.12.2026 · [DESIGN-SYNC-01](reviews/DESIGN-SYNC-01.md) · IN_REVIEW. [Точка продолжения дизайна](design/README.md) · [Новый чат](design/CODEX-START.txt) · [Версии](design/VERSIONS.md). BRG, последняя задача — [Мои результаты](reviews/BRIGADIER-RESULTS-01.md). В ветке `design/director-figma` опубликованы материалы дизайна по состоянию на эту дату. Инженерные записи ниже относятся к базе ветки. Задачи приложения и их статусы не менялись.
 
 > 23.12.2026 · [DEV-11.4](reviews/DEV-11.4.md) — IN_REVIEW на codex/dev-11-4-closure. Миграция 41. Объекты → карточка → Закрытие объекта. Восемь групп, строгая повторная сверка LC-F02, закрытие директором. Доказательства в .foundation-cache/dev114. Следующий шаг — приёмка владельцем.

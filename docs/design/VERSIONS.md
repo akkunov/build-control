@@ -1,6 +1,46 @@
 # Контрольные версии Figma · 28 декабря 2026
 
-[К началу](README.md) · [Данные для Codex](figma.json) · [Отчёт о передаче](../reviews/DESIGN-SYNC-01.md)
+[К началу](README.md) · [Данные для Codex](figma.json) · [Продолжение дома](../reviews/DESIGN-SYNC-02.md) · [Предыдущая передача](../reviews/DESIGN-SYNC-01.md)
+
+## Актуальная версия WH
+
+[Заявки и резерв](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357567) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357831) · [Карта сценариев](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357671)
+
+Для продолжения дома в истории WH сохранена версия `2437984499583573295` «BUILD CONTROL · Для продолжения дома · WH · Заявки и резерв · 28.12.2026». Откройте текущий документ под той же учётной записью. На странице «01 · Desktop» доступны обе ширины. Восстановление версии заменяет текущее состояние файла и для перехода на другой компьютер не требуется.
+
+### Заявки и резерв WH
+
+[Заявки и резерв кладовщика](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357567) · 2437979606555045625 · «Кладовщик · Заявки и резерв · 28.12.2026 · Обеспечение, сроки и выдача». [Проверка](../reviews/WAREHOUSE-REQUESTS-01.md) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357671&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2016%3A357671&page-id=1%3A160&hide-ui=1).
+
+### Поступления WH
+
+[Поступления кладовщика](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2012-275014) · 2437971112167715161 · «Кладовщик · Поступления · 28.12.2026 · Приёмка, расхождения и корректировки». [Проверка](../reviews/WAREHOUSE-RECEIPTS-01.md) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2012-275118&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2012%3A275118&page-id=1%3A160&hide-ui=1).
+
+### Каталог WH
+
+[Каталог кладовщика](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2009-198892) · 2437966184767758475 · «Кладовщик · Каталог · 28.12.2026 · Позиции, сверка и ведение справочника». [Проверка](../reviews/WAREHOUSE-CATALOG-01.md) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2009-198985&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2009%3A198985&page-id=1%3A160&hide-ui=1).
+
+### Остатки WH
+
+[Остатки кладовщика](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2006-134473) · 2437956187165711836 · «Кладовщик · Остатки · 28.12.2026 · Материалы и места хранения». [Проверка](../reviews/WAREHOUSE-BALANCES-01.md) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2006-134555&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2006%3A134555&page-id=1%3A160&hide-ui=1).
+
+### Главная WH
+
+[Главная кладовщика](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42792) · 2437942932892020781 · «Кладовщик · Главная · 28.12.2026 · Центральный склад». Файл создан на базе общего документа с дизайн-системой и авторизацией. [Проверка](../reviews/WAREHOUSE-HOME-01.md) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42913&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42913&page-id=1%3A160&hide-ui=1).
+
+## Актуальная версия BRG
+
+[Профиль](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2027-249277) · 2437937194339256272 · «Бригадир · Профиль · 28.12.2026 · Работа, настройки и безопасность». Сохранены входы из меню и аватара. [Проверка раздела](../reviews/BRIGADIER-PROFILE-01.md) · [Карта сценариев](https://www.figma.com/proto/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2027-250760&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2027%3A250760&page-id=1%3A160&hide-ui=1). В figma.json указаны версия BRG и контрольная сумма выгрузки.
+
+## Предыдущая версия BRG
+
+[Уведомления](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2023-169713) · 2437924880077263296 · «Бригадир · Уведомления · 28.12.2026 · Лента и действия». Сохранены прежние входы из меню и колокольчика. [Проверка раздела](../reviews/BRIGADIER-NOTIFICATIONS-01.md) · [Карта сценариев](https://www.figma.com/proto/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2023-183308&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2023%3A183308&page-id=1%3A160&hide-ui=1). В figma.json обновлены версия BRG и контрольная сумма выгрузки.
+
+## Более ранняя версия BRG
+
+[Мои результаты](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2012-401169) · 2437886582391349240 · «Бригадир · Мои результаты · 28.12.2026 · Сводка и повторная приёмка». В этой версии доработаны сводка, выбор периода и сравнение решений прораба. [Проверка изменений](../reviews/BRIGADIER-RESULTS-01-REV-01.md) · [Три исхода повторного осмотра](https://www.figma.com/proto/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2012-401299&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2012%3A401299&page-id=1%3A160&hide-ui=1).
+
+## Передача проекта до доработки BRG
 
 В истории четырёх рабочих документов Figma сохранены версии с датой 28.12.2026 и пометкой «Для продолжения работы». По ссылкам открывается актуальная версия каждого файла. Для сравнения с этим этапом найдите указанную запись в истории версий.
 
@@ -17,7 +57,7 @@
 - **GitHub** хранит инструкции, ссылки, сценарии и протоколы. Чтение репозитория не даёт доступ к закрытым файлам Figma. Права, команды и публикации библиотек не изменены.
 - **Исходный компьютер** хранит локальные выгрузки, снимки, временные плагины и проверки. В старых отчётах упоминаются пути в `.foundation-cache`. Для просмотра и продолжения в облачных файлах они не нужны.
 
-В `figma.json` приведены контрольные суммы локальных выгрузок, по которым проверены ссылки. Это идентификаторы локальных копий. Новая выгрузка из Figma может иметь другую контрольную сумму. Порядок значений `first` совпадает с `order` в начале файла.
+В `figma.json` приведены контрольные суммы локальных выгрузок, по которым проверены ссылки. Это идентификаторы локальных копий. Новая выгрузка из Figma может иметь другую контрольную сумму. Порядок значений `first` совпадает с `order` в начале файла. В `continueAt.url` хранится прямая ссылка на место продолжения. Поле `files[].fileId` соответствует идентификатору в адресе Figma. Поле `version` содержит последнюю сохранённую контрольную версию, а `exportVersion` указывает, к какой версии относится выгрузка, если её сделали раньше.
 
 ## Если открылся другой экран
 

@@ -10,16 +10,16 @@
     "390 / Тёмная"
   ],
   "continueAt": {
-    "fileKey": "2AYMLYUWltjuA8o3b94FWs",
-    "section": "Мои результаты",
-    "desktop": "2012:401169",
-    "phone": "2012:401451",
-    "guide": "2012:401295"
+    "url": "https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357567",
+    "section": "Заявки и резерв",
+    "desktop": "2016:357567",
+    "phone": "2016:357831",
+    "guide": "2016:357671"
   },
   "files": [
     {
       "file": "BUILD CONTROL — Modern Enterprise UI/UX v1.0",
-      "key": "8nFkMjwsxsNKbEZ0WgTU5j",
+      "fileId": "8nFkMjwsxsNKbEZ0WgTU5j",
       "version": "2437860624139150694",
       "url": "https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=12-79",
       "exportSha256": "461a2433debd549bcb2bfc885efac7e1f829f8230ceebf3c4c4a600ca3f49cb8",
@@ -122,7 +122,7 @@
     },
     {
       "file": "BUILD CONTROL — Modern Enterprise UI/UX v1.0 DIR",
-      "key": "kD3Gfl1narqxE67yn0EIYg",
+      "fileId": "kD3Gfl1narqxE67yn0EIYg",
       "version": "2437573668317632768",
       "url": "https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=208-225924",
       "exportSha256": "a6d16f3a9eb39a89a4d6611d74565122a5dae9063abd4394567b48f01269a52d",
@@ -251,7 +251,7 @@
     },
     {
       "file": "BUILD CONTROL — Modern Enterprise UI/UX v1.0 eng",
-      "key": "qqWvGa5azPOp51Bj8srb9S",
+      "fileId": "qqWvGa5azPOp51Bj8srb9S",
       "version": "2437641855153708402",
       "url": "https://www.figma.com/design/qqWvGa5azPOp51Bj8srb9S/BUILD-CONTROL-eng?node-id=208-259021",
       "exportSha256": "90ec6d0c6bf3fcfceb0487d03dfd15e5a06cbf5f1626154f84c2deca67d581d6",
@@ -368,10 +368,10 @@
     },
     {
       "file": "BUILD CONTROL — Modern Enterprise UI/UX v1.0 BRG",
-      "key": "2AYMLYUWltjuA8o3b94FWs",
-      "version": "2437853622244298208",
+      "fileId": "2AYMLYUWltjuA8o3b94FWs",
+      "version": "2437937194339256272",
       "url": "https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2001-41988",
-      "exportSha256": "810d9ed7cb62cb2b7eb8237682bc56509d24851f243ce0bf1da89db3c054f3a3",
+      "exportSha256": "5eba92df0534c4ef0ebd37812c041e1a6392078a3b190d7076cee78bba040013",
       "sections": [
         {
           "name": "Главная 1.0",
@@ -450,8 +450,109 @@
           ],
           "map": "../reviews/BRIGADIER-RESULTS-01-map.md",
           "guide": "2012:401295"
+        },
+        {
+          "name": "Уведомления 1.0",
+          "states": 84,
+          "frames": 336,
+          "first": [
+            "2023:169713",
+            "2023:183895",
+            "2023:198077",
+            "2023:204833"
+          ],
+          "map": "../reviews/BRIGADIER-NOTIFICATIONS-01-map.md",
+          "guide": "2023:183308"
+        },
+        {
+          "name": "Профиль 1.0",
+          "states": 64,
+          "frames": 256,
+          "first": [
+            "2027:249277",
+            "2027:250952",
+            "2027:252533",
+            "2027:253586"
+          ],
+          "map": "../reviews/BRIGADIER-PROFILE-01-map.md",
+          "guide": "2027:250760"
         }
       ]
+    },
+    {
+      "file": "BUILD CONTROL — Modern Enterprise UI/UX v1.0 WH",
+      "fileId": "P7guuTQOnHeEwVSnmM6oWg",
+      "version": "2437984499583573295",
+      "url": "https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42792",
+      "exportSha256": "0f98156220412b333c652458c5ac69c230ac142dd3433e2344f1b241fb14cf50",
+      "sections": [
+        {
+          "name": "Главная 1.0",
+          "states": 116,
+          "frames": 464,
+          "first": [
+            "2001:42792",
+            "2001:42920",
+            "2001:43048",
+            "2001:43176"
+          ],
+          "map": "../reviews/WAREHOUSE-HOME-01-map.md",
+          "guide": "2001:42913"
+        },
+        {
+          "name": "Остатки 1.0",
+          "states": 80,
+          "frames": 320,
+          "first": [
+            "2006:134473",
+            "2006:134561",
+            "2006:134649",
+            "2006:134737"
+          ],
+          "map": "../reviews/WAREHOUSE-BALANCES-01-map.md",
+          "guide": "2006:134555"
+        },
+        {
+          "name": "Каталог 1.0",
+          "states": 100,
+          "frames": 400,
+          "first": [
+            "2009:198892",
+            "2009:198991",
+            "2009:199090",
+            "2009:199189"
+          ],
+          "map": "../reviews/WAREHOUSE-CATALOG-01-map.md",
+          "guide": "2009:198985"
+        },
+        {
+          "name": "Поступления 1.0",
+          "states": 110,
+          "frames": 440,
+          "first": [
+            "2012:275014",
+            "2012:275135",
+            "2012:275256",
+            "2012:275377"
+          ],
+          "map": "../reviews/WAREHOUSE-RECEIPTS-01-map.md",
+          "guide": "2012:275118"
+        },
+        {
+          "name": "Заявки и резерв 1.0",
+          "states": 120,
+          "frames": 480,
+          "first": [
+            "2016:357567",
+            "2016:357699",
+            "2016:357831",
+            "2016:357963"
+          ],
+          "map": "../reviews/WAREHOUSE-REQUESTS-01-map.md",
+          "guide": "2016:357671"
+        }
+      ],
+      "exportVersion": "2437979606555045625"
     }
   ]
 }

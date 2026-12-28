@@ -3,6 +3,51 @@
   "status": "PLAN_PREPARED_IMPLEMENTATION_NOT_RUN",
   "design_checkpoints": [
     {
+      "id": "DESIGN-SYNC-02",
+      "status": "IN_REVIEW",
+      "gate": "Продолжение работы дома в WH. Версия 2437984499583573295. Журнал заявок 001, карта 096, пять разделов WH и восемь BRG. Инструкция в docs/design/README.md, проверка в docs/reviews/DESIGN-SYNC-02.md."
+    },
+    {
+      "id": "WAREHOUSE-REQUESTS-01",
+      "status": "IN_REVIEW",
+      "gate": "Кладовщик · Заявки и резерв 1.0 в WH. 115 состояний и 5 карт в четырёх вариантах. Журнал 001, карта 096. Обеспечение заявки, дефицит, решение прораба, отправка и срок. Подробности в docs/reviews/WAREHOUSE-REQUESTS-01.md."
+    },
+    {
+      "id": "WAREHOUSE-RECEIPTS-01",
+      "status": "IN_REVIEW",
+      "gate": "Кладовщик · Поступления 1.0 в WH. 105 состояний и 5 карт в четырёх вариантах. Журнал 001, карта 096. Внешний приход, акт, довоз, карантин и корректировка. Подробности в docs/reviews/WAREHOUSE-RECEIPTS-01.md."
+    },
+    {
+      "id": "WAREHOUSE-CATALOG-01",
+      "status": "IN_REVIEW",
+      "gate": "Кладовщик · Каталог 1.0 в WH. 95 состояний и 5 карт в четырёх вариантах. Реестр 001, карта 086. Просмотр и условное ведение по BUS-05 §09. Подробности в docs/reviews/WAREHOUSE-CATALOG-01.md."
+    },
+    {
+      "id": "WAREHOUSE-BALANCES-01",
+      "status": "IN_REVIEW",
+      "gate": "Кладовщик · Остатки 1.0 в WH. 75 состояний и 5 карт в четырёх вариантах. Реестр 001, карта 076. Входы из 021–024 главной. Подробности в docs/reviews/WAREHOUSE-BALANCES-01.md."
+    },
+    {
+      "id": "WAREHOUSE-HOME-01",
+      "status": "IN_REVIEW",
+      "gate": "Кладовщик · Главная 1.0 в WH. 110 состояний и 6 карт в четырёх вариантах. Старт 001, карта 111, сравнение ролей 116. Подробности в docs/reviews/WAREHOUSE-HOME-01.md."
+    },
+    {
+      "id": "BRIGADIER-PROFILE-01",
+      "status": "IN_REVIEW",
+      "gate": "Бригадир · Профиль 1.0 в BRG. 64 состояния в четырёх вариантах. Из краткого профиля 135 в полный профиль 001. Карта 061. Подробности в docs/reviews/BRIGADIER-PROFILE-01.md."
+    },
+    {
+      "id": "BRIGADIER-NOTIFICATIONS-01",
+      "status": "IN_REVIEW",
+      "gate": "Бригадир · Уведомления 1.0 в BRG. 84 состояния в четырёх вариантах. Краткая сводка 134 ведёт в ленту 001. Карта 080. Подробности в docs/reviews/BRIGADIER-NOTIFICATIONS-01.md."
+    },
+    {
+      "id": "BRIGADIER-RESULTS-01-REV-01",
+      "status": "IN_REVIEW",
+      "gate": "Бригадир · Мои результаты 1.0 в BRG. Обновлены сводка, выбор периода и сравнение решений прораба. Изменены 45 состояний в четырёх вариантах. Сохранены 512 фреймов и 6 934 действия прототипа. См. docs/reviews/BRIGADIER-RESULTS-01-REV-01.md."
+    },
+    {
       "id": "DESIGN-SYNC-01",
       "status": "IN_REVIEW",
       "gate": "Передача дизайна для рабочего компьютера. Сохранены четыре версии в Figma. Подготовлены карты 24 разделов, девять сценариев между ролями и ссылка на «Мои результаты» в BRG. См. docs/design/README.md и docs/reviews/DESIGN-SYNC-01.md."

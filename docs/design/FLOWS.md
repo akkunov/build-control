@@ -1,4 +1,4 @@
-# Сквозные сценарии · Бригадир, прораб и директор
+# Сквозные сценарии · Бригадир, прораб, директор и кладовщик
 
 [Все файлы](README.md) · [Карта результатов](https://www.figma.com/proto/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2012-401295&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2012%3A401295&page-id=1%3A160&hide-ui=1) · [Все проверки директора](director/FLOWS.md)
 
@@ -75,6 +75,14 @@
 - **Директор** — [Делегирование](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=202-31390)
 
 Сверьте объект, действие, ответственного и период. Назначение на объект само по себе не даёт полномочий директора.
+
+## 10. Центральный склад
+
+[Сравнение четырёх ролей](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42918&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42918&page-id=1%3A160&hide-ui=1) · [Карта WH](warehouse/README.md)
+
+- По заявке З-041 сравните [резерв](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42825) и [отправку 12 мешков](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42830). Из 26 мешков после отправки осталось 14. Для оставшихся 8 мешков по заявке нужна отдельная выдача.
+- В [журнале заявок](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357567) откройте [З-041](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357578). Сравните [отправку 8 из 12](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357636) и [дополнение резерва после поступления П-019](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357669). Это разные исходы. В первом в А-01 остаются 18 мешков, из них 4 в резерве. Во втором в ячейке 30 мешков, из них 12 в резерве.
+- Д-036 оформлена отдельно. На [15:20](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42840) все 10 мешков в пути. В [16:35](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42842) семь приняты в запас бригады, один изолирован, два остаются в транзите. Приёмку на объекте подтверждает бригадир. Проверяйте совпадение с разделом 5.
 
 ## Что важно при проверке
 
