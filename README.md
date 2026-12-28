@@ -1,5 +1,8 @@
 # BUILD CONTROL
 
+> **Дизайн Figma · 28.12.2026** — [Продолжить на другом компьютере](docs/design/README.md) · [Запрос для Codex](docs/design/CODEX-START.txt) · [Мои результаты](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2012-401169) · [Версии четырёх файлов](docs/design/VERSIONS.md).
+> Ветка `design/director-figma` предназначена для передачи макетов. Разделы ниже относятся к исходной версии приложения в этой ветке.
+
 DEV-00.1 поднимает веб-приложение Next.js, API NestJS и PostgreSQL. Веб показывает диагностическую страницу, API отдаёт liveness, readiness и OpenAPI. [Состояние проекта](docs/PROJECT-STATE.md) и [утверждённые решения](docs/specifications/APPROVALS.md) описывают границы проекта.
 
 ## Установка

@@ -1,5 +1,7 @@
 # Отчёты · От показателя до документа
 
+> [Все роли](../README.md) · [Переходы между кабинетами](../FLOWS.md) · [Карта директора](../../reviews/DIRECTOR-DIR-01-map.md)
+
 [Начало](README.md) · [Макеты](FIGMA.md) · [Общие сценарии](FLOWS.md)
 
 Директор открывает обзор стройки по доступным объектам. В сводке видны принятые задания, ожидание приёмки, открытые дефекты и вопросы директору. У объекта есть переход в карточку и шахматку. Подробности складского учёта открываются из шести фиксированных отчётов.
@@ -15,20 +17,20 @@
 
 ## Маршрут за минуту
 
-1. На компьютере откройте [обзор](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=194-709590) и выберите «Расход». На [телефоне](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=194-709878) нажмите «Обзор стройки» и выберите «Расход по работам».
-2. В [перечне работ](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=194-709594) нажмите «Стяжка пола». В [карточке](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=194-709633) сравните норму, факт и объяснение прораба. Через «Как считаем» проверьте формулу.
-3. В блоке «Документы и связи» выберите [«Согласование СГ-004»](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=194-709708). Затем нажмите «Вернуться в отчёт». Отдельно проверьте переход к работе и бригаде «Строй Юг».
-4. Нажмите «К списку» → «Скачать». Сравните [параметры PDF](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=194-709669) и [параметры Excel](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=194-709676). Для другой выборки вернитесь к [фильтрам расхода](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=194-709656).
+1. На компьютере откройте [обзор](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=194-709590) и выберите «Расход». На [телефоне](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=194-709878) нажмите «Обзор стройки» и выберите «Расход по работам».
+2. В [перечне работ](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=194-709594) нажмите «Стяжка пола». В [карточке](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=194-709633) сравните норму, факт и объяснение прораба. Через «Как считаем» проверьте формулу.
+3. В блоке «Документы и связи» выберите [«Согласование СГ-004»](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=194-709708). Затем нажмите «Вернуться в отчёт». Отдельно проверьте переход к работе и бригаде «Строй Юг».
+4. Нажмите «К списку» → «Скачать». Сравните [параметры PDF](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=194-709669) и [параметры Excel](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=194-709676). Для другой выборки вернитесь к [фильтрам расхода](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=194-709656).
 
 ## Откуда брать данные
 
 | Если директор пришёл из раздела | Что подставить | Что проверить |
 |---|---|---|
-| [Объекты](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=190-235063) | Выбранный объект | Совпадают принятые задания, ожидание приёмки и открытые дефекты. В шахматке видны конкретные места |
-| [Работы](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=192-285849) | Объект и работа в R04 | Версия нормы и единица совпадают с основанием. Принятый объём и расход считаются раздельно |
-| [Бригады](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=192-368481) | Бригада в R02 или R06 | На ком числятся остатки и конкретные инструменты |
-| [Согласования](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=193-451110) | Вид вопроса и объект | Перерасход ведёт в R04, передача в R03, неисправность в R06. Решение остаётся в карточке запроса |
-| [Склад](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=193-569466) | Материал и место, документ движения, сверка или номер инструмента | Сколько доступно, что в пути и что требует проверки |
+| [Объекты](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=190-235063) | Выбранный объект | Совпадают принятые задания, ожидание приёмки и открытые дефекты. В шахматке видны конкретные места |
+| [Работы](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=192-285849) | Объект и работа в R04 | Версия нормы и единица совпадают с основанием. Принятый объём и расход считаются раздельно |
+| [Бригады](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=192-368481) | Бригада в R02 или R06 | На ком числятся остатки и конкретные инструменты |
+| [Согласования](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=193-451110) | Вид вопроса и объект | Перерасход ведёт в R04, передача в R03, неисправность в R06. Решение остаётся в карточке запроса |
+| [Склад](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=193-569466) | Материал и место, документ движения, сверка или номер инструмента | Сколько доступно, что в пути и что требует проверки |
 
 При входе из общего меню показывайте обзор. Контекст отдельной записи передавайте при переходе из её карточки. Смена объекта сбрасывает несовместимые работу, место и бригаду. При пустой выборке оставляйте фильтры видимыми и предлагайте сброс. Если бригада уже израсходовала все материалы, покажите переход к расходу. Для незавершённой сверки объясните, когда появится результат, и предложите открыть саму сверку.
 
@@ -42,7 +44,7 @@
 
 ## Границы демонстрации
 
-В Figma подготовлены 128 состояний для каждой комбинации ширины и темы. Всего 512 фреймов. При переносе 25 декабря 2026 проверены 6 524 перехода с этих экранов, в том числе 1 856 в другие разделы. Через видимое меню предыдущих разделов добавлено 1 204 перехода к отчётам. Фреймы показывают фиксированные примеры. Меню ведёт в связанные разделы. Для проверки отдельного состояния откройте [ошибку периода](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=194-709719), [повтор выгрузки](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=194-709694), [истёкшую ссылку](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=194-709695), [ошибку обновления](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=194-709726) или [ограничение доступа](https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=194-709727). Они не требуют реальной ошибки или ожидания в течение часа.
+В Figma подготовлены 128 состояний для каждой комбинации ширины и темы. Всего 512 фреймов. При переносе 25 декабря 2026 проверены 6 524 перехода с этих экранов, в том числе 1 856 в другие разделы. Через видимое меню предыдущих разделов добавлено 1 204 перехода к отчётам. Фреймы показывают фиксированные примеры. Меню ведёт в связанные разделы. Для проверки отдельного состояния откройте [ошибку периода](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=194-709719), [повтор выгрузки](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=194-709694), [истёкшую ссылку](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=194-709695), [ошибку обновления](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=194-709726) или [ограничение доступа](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=194-709727). Они не требуют реальной ошибки или ожидания в течение часа.
 
 Произвольный ввод, пересчёт выборки и скачивание файла проверяются в отдельной демонстрации. Числа в примерах демонстрационные. Точка продолжения для дизайнера — [главная инструкция](README.md).
 

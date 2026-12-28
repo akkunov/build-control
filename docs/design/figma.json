@@ -1,0 +1,457 @@
+{
+  "date": "2026-12-28",
+  "branch": "design/director-figma",
+  "docsParent": "0ce0aa9feda0f67f03365db3e8f27ecb13150b0d",
+  "designSourceLocalHead": "9f49bd1fbdf8d19d8b8f1dc1138043dfc3129ade",
+  "order": [
+    "1440 / Светлая",
+    "1440 / Тёмная",
+    "390 / Светлая",
+    "390 / Тёмная"
+  ],
+  "continueAt": {
+    "fileKey": "2AYMLYUWltjuA8o3b94FWs",
+    "section": "Мои результаты",
+    "desktop": "2012:401169",
+    "phone": "2012:401451",
+    "guide": "2012:401295"
+  },
+  "files": [
+    {
+      "file": "BUILD CONTROL — Modern Enterprise UI/UX v1.0",
+      "key": "8nFkMjwsxsNKbEZ0WgTU5j",
+      "version": "2437860624139150694",
+      "url": "https://www.figma.com/design/8nFkMjwsxsNKbEZ0WgTU5j/BUILD-CONTROL?node-id=12-79",
+      "exportSha256": "461a2433debd549bcb2bfc885efac7e1f829f8230ceebf3c4c4a600ca3f49cb8",
+      "system": [
+        [
+          "12:79",
+          "DS-01 и DS-02 · Базовые стили и типографика"
+        ],
+        [
+          "12:208",
+          "DS-03 · Сетки и отступы"
+        ],
+        [
+          "12:293",
+          "Компьютер"
+        ],
+        [
+          "12:294",
+          "Телефон"
+        ],
+        [
+          "12:295",
+          "Планшет"
+        ],
+        [
+          "17:3761",
+          "DS-04 · Иконки"
+        ],
+        [
+          "20:6000",
+          "DS-05 · Поля и элементы управления"
+        ],
+        [
+          "20:12283",
+          "Проверка DS-05"
+        ],
+        [
+          "21:14506",
+          "DS-06 · Отображение данных"
+        ],
+        [
+          "21:20849",
+          "Проверка DS-06"
+        ],
+        [
+          "22:23988",
+          "DS-07 · Диалоги и панели"
+        ],
+        [
+          "22:34127",
+          "Проверка DS-07"
+        ],
+        [
+          "23:37471",
+          "DS-08 · Навигация и оболочка"
+        ],
+        [
+          "23:48874",
+          "Проверка DS-08"
+        ],
+        [
+          "24:53514",
+          "DS-09 · Системные состояния"
+        ],
+        [
+          "24:60059",
+          "Проверка DS-09"
+        ],
+        [
+          "34:35680",
+          "DS-10 · Темы"
+        ]
+      ],
+      "auth": [
+        [
+          "AUTH-01 · Вход",
+          "34:35942",
+          "34:36177",
+          "34:36678"
+        ],
+        [
+          "AUTH-02 · Состояния входа",
+          "34:36931",
+          "34:39008",
+          "34:42733"
+        ],
+        [
+          "AUTH-03 · Отказ в доступе",
+          "35:44722",
+          "35:44893",
+          "35:45106"
+        ],
+        [
+          "AUTH-04 · Нет связи и очередь",
+          "36:45319",
+          "36:49300",
+          "36:52441"
+        ]
+      ]
+    },
+    {
+      "file": "BUILD CONTROL — Modern Enterprise UI/UX v1.0 DIR",
+      "key": "kD3Gfl1narqxE67yn0EIYg",
+      "version": "2437573668317632768",
+      "url": "https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=208-225924",
+      "exportSha256": "a6d16f3a9eb39a89a4d6611d74565122a5dae9063abd4394567b48f01269a52d",
+      "sections": [
+        {
+          "name": "Главная 1.0",
+          "states": 45,
+          "frames": 180,
+          "first": [
+            "208:225924",
+            "208:225974",
+            "208:226024",
+            "208:226074"
+          ],
+          "map": "../reviews/DIRECTOR-HOME-01-map.md"
+        },
+        {
+          "name": "Объекты 4.2",
+          "states": 58,
+          "frames": 232,
+          "first": [
+            "190:235063",
+            "190:235120",
+            "190:235177",
+            "190:235234"
+          ],
+          "map": "../reviews/DIRECTOR-DIR-01-map.md"
+        },
+        {
+          "name": "Работы 1.0",
+          "states": 96,
+          "frames": 384,
+          "first": [
+            "192:285848",
+            "192:285956",
+            "192:286064",
+            "192:286172"
+          ],
+          "map": "../reviews/DIRECTOR-DIR-01-map.md"
+        },
+        {
+          "name": "Бригады 1.0",
+          "states": 96,
+          "frames": 384,
+          "first": [
+            "192:368480",
+            "192:368579",
+            "192:368678",
+            "192:368777"
+          ],
+          "map": "../reviews/DIRECTOR-DIR-01-map.md"
+        },
+        {
+          "name": "Согласования 1.0",
+          "states": 152,
+          "frames": 608,
+          "first": [
+            "193:451110",
+            "193:451236",
+            "193:451362",
+            "193:451488"
+          ],
+          "map": "../reviews/DIRECTOR-DIR-01-map.md"
+        },
+        {
+          "name": "Склад 1.0",
+          "states": 200,
+          "frames": 800,
+          "first": [
+            "193:569466",
+            "193:569664",
+            "193:569862",
+            "193:570060"
+          ],
+          "map": "../reviews/DIRECTOR-DIR-01-map.md"
+        },
+        {
+          "name": "Отчёты 1.0",
+          "states": 128,
+          "frames": 512,
+          "first": [
+            "194:709590",
+            "194:709734",
+            "194:709878",
+            "194:710022"
+          ],
+          "map": "../reviews/DIRECTOR-DIR-01-map.md"
+        },
+        {
+          "name": "Настройки 1.1",
+          "states": 162,
+          "frames": 648,
+          "first": [
+            "202:31303",
+            "202:31479",
+            "202:31655",
+            "202:31831"
+          ],
+          "map": "../reviews/DIRECTOR-SETTINGS-01-map.md"
+        },
+        {
+          "name": "Настройки 1.0",
+          "states": 12,
+          "frames": 48,
+          "first": [
+            "199:21074",
+            "199:23384",
+            "199:25790",
+            "199:26804"
+          ],
+          "map": "../reviews/DIRECTOR-DIR-01-map.md"
+        },
+        {
+          "name": "Аудит 1.0",
+          "states": 140,
+          "frames": 560,
+          "first": [
+            "205:124668",
+            "205:124822",
+            "205:124976",
+            "205:125130"
+          ],
+          "map": "../reviews/DIRECTOR-AUDIT-01-map.md"
+        }
+      ]
+    },
+    {
+      "file": "BUILD CONTROL — Modern Enterprise UI/UX v1.0 eng",
+      "key": "qqWvGa5azPOp51Bj8srb9S",
+      "version": "2437641855153708402",
+      "url": "https://www.figma.com/design/qqWvGa5azPOp51Bj8srb9S/BUILD-CONTROL-eng?node-id=208-259021",
+      "exportSha256": "90ec6d0c6bf3fcfceb0487d03dfd15e5a06cbf5f1626154f84c2deca67d581d6",
+      "sections": [
+        {
+          "name": "Главная 1.0",
+          "states": 80,
+          "frames": 320,
+          "first": [
+            "208:259021",
+            "208:259109",
+            "208:259197",
+            "208:259285"
+          ],
+          "map": "../reviews/FOREMAN-HOME-01-map.md"
+        },
+        {
+          "name": "Мои объекты 1.0",
+          "states": 97,
+          "frames": 388,
+          "first": [
+            "208:309888",
+            "208:309995",
+            "208:310102",
+            "208:310209"
+          ],
+          "map": "../reviews/FOREMAN-OBJECTS-01-map.md"
+        },
+        {
+          "name": "Задания 1.0",
+          "states": 123,
+          "frames": 492,
+          "first": [
+            "210:367019",
+            "210:367150",
+            "210:367281",
+            "210:367412"
+          ],
+          "map": "../reviews/FOREMAN-JOBS-01-map.md"
+        },
+        {
+          "name": "Бригады 1.0",
+          "states": 123,
+          "frames": 492,
+          "first": [
+            "211:421447",
+            "211:421583",
+            "211:421719",
+            "211:421855"
+          ],
+          "map": "../reviews/FOREMAN-BRIGADES-01-map.md"
+        },
+        {
+          "name": "Приёмка 1.0",
+          "states": 123,
+          "frames": 492,
+          "first": [
+            "211:478472",
+            "211:478608",
+            "211:478744",
+            "211:478880"
+          ],
+          "map": "../reviews/FOREMAN-ACCEPTANCE-01-map.md"
+        },
+        {
+          "name": "Материалы 1.0",
+          "states": 154,
+          "frames": 616,
+          "first": [
+            "211:534589",
+            "211:534759",
+            "211:534929",
+            "211:535099"
+          ],
+          "map": "../reviews/FOREMAN-MATERIALS-01-map.md"
+        },
+        {
+          "name": "Расход 1.0",
+          "states": 152,
+          "frames": 608,
+          "first": [
+            "214:600420",
+            "214:600588",
+            "214:600756",
+            "214:600924"
+          ],
+          "map": "../reviews/FOREMAN-EXPENSE-01-map.md"
+        },
+        {
+          "name": "Согласования 1.0",
+          "states": 160,
+          "frames": 640,
+          "first": [
+            "2007:132924",
+            "2007:133099",
+            "2007:133274",
+            "2007:133449"
+          ],
+          "map": "../reviews/FOREMAN-APPROVALS-01-map.md"
+        },
+        {
+          "name": "Мои полномочия 1.0",
+          "states": 140,
+          "frames": 560,
+          "first": [
+            "2011:163088",
+            "2011:163242",
+            "2011:163396",
+            "2011:163550"
+          ],
+          "map": "../reviews/FOREMAN-POWERS-01-map.md"
+        }
+      ]
+    },
+    {
+      "file": "BUILD CONTROL — Modern Enterprise UI/UX v1.0 BRG",
+      "key": "2AYMLYUWltjuA8o3b94FWs",
+      "version": "2437853622244298208",
+      "url": "https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2001-41988",
+      "exportSha256": "810d9ed7cb62cb2b7eb8237682bc56509d24851f243ce0bf1da89db3c054f3a3",
+      "sections": [
+        {
+          "name": "Главная 1.0",
+          "states": 157,
+          "frames": 628,
+          "first": [
+            "2001:41988",
+            "2001:42161",
+            "2001:42334",
+            "2001:42507"
+          ],
+          "map": "../reviews/BRIGADIER-HOME-01-map.md",
+          "guide": "2001:42152"
+        },
+        {
+          "name": "Мои задания 1.0",
+          "states": 174,
+          "frames": 696,
+          "first": [
+            "2004:102339",
+            "2004:102531",
+            "2004:102723",
+            "2004:102915"
+          ],
+          "map": "../reviews/BRIGADIER-JOBS-01-map.md",
+          "guide": "2004:102520"
+        },
+        {
+          "name": "Сдача и замечания 1.0",
+          "states": 184,
+          "frames": 736,
+          "first": [
+            "2005:160642",
+            "2005:160845",
+            "2005:161048",
+            "2005:161251"
+          ],
+          "map": "../reviews/BRIGADIER-SUBMISSIONS-01-map.md",
+          "guide": "2005:160832"
+        },
+        {
+          "name": "Материалы 1.0",
+          "states": 306,
+          "frames": 1224,
+          "first": [
+            "2008:222073",
+            "2008:222410",
+            "2008:222747",
+            "2008:223084"
+          ],
+          "map": "../reviews/BRIGADIER-MATERIALS-01-map.md",
+          "guide": "2008:222394"
+        },
+        {
+          "name": "Инструменты 1.0",
+          "states": 332,
+          "frames": 1328,
+          "first": [
+            "2008:306176",
+            "2008:306542",
+            "2008:306908",
+            "2008:307274"
+          ],
+          "map": "../reviews/BRIGADIER-TOOLS-01-map.md",
+          "guide": "2008:306526"
+        },
+        {
+          "name": "Мои результаты 1.0",
+          "states": 128,
+          "frames": 512,
+          "first": [
+            "2012:401169",
+            "2012:401310",
+            "2012:401451",
+            "2012:401592"
+          ],
+          "map": "../reviews/BRIGADIER-RESULTS-01-map.md",
+          "guide": "2012:401295"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,113 @@
 {
   "version": "1.0",
   "status": "PLAN_PREPARED_IMPLEMENTATION_NOT_RUN",
+  "design_checkpoints": [
+    {
+      "id": "DESIGN-SYNC-01",
+      "status": "IN_REVIEW",
+      "gate": "Передача дизайна для рабочего компьютера. Сохранены четыре версии в Figma. Подготовлены карты 24 разделов, девять сценариев между ролями и ссылка на «Мои результаты» в BRG. См. docs/design/README.md и docs/reviews/DESIGN-SYNC-01.md."
+    },
+    {
+      "id": "BRIGADIER-RESULTS-01",
+      "status": "IN_REVIEW",
+      "gate": "Бригадир · Мои результаты 1.0. BRG. Состояние этапа и доказательства в docs/reviews/BRIGADIER-RESULTS-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "BRIGADIER-TOOLS-01",
+      "status": "IN_REVIEW",
+      "gate": "Бригадир · Инструменты 1.0. BRG. Состояние этапа и доказательства в docs/reviews/BRIGADIER-TOOLS-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "BRIGADIER-MATERIALS-01",
+      "status": "IN_REVIEW",
+      "gate": "Бригадир · Материалы 1.0. BRG. Состояние этапа и доказательства в docs/reviews/BRIGADIER-MATERIALS-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "BRIGADIER-SUBMISSIONS-01",
+      "status": "IN_REVIEW",
+      "gate": "Бригадир · Сдача и замечания 1.0. BRG. Состояние этапа и доказательства в docs/reviews/BRIGADIER-SUBMISSIONS-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "BRIGADIER-JOBS-01",
+      "status": "IN_REVIEW",
+      "gate": "Бригадир · Мои задания 1.0. BRG. Состояние этапа и доказательства в docs/reviews/BRIGADIER-JOBS-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "BRIGADIER-HOME-01",
+      "status": "IN_REVIEW",
+      "gate": "Бригадир · Главная 1.0. BRG. Состояние этапа и доказательства в docs/reviews/BRIGADIER-HOME-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "FOREMAN-POWERS-01",
+      "status": "IN_REVIEW",
+      "gate": "Прораб · Мои полномочия 1.0. ENG. Состояние этапа и доказательства в docs/reviews/FOREMAN-POWERS-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "FOREMAN-APPROVALS-01",
+      "status": "IN_REVIEW",
+      "gate": "Прораб · Согласования 1.0. ENG. Состояние этапа и доказательства в docs/reviews/FOREMAN-APPROVALS-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "DIRECTOR-DIR-01",
+      "status": "IN_REVIEW",
+      "gate": "Разделение рабочих файлов Figma. DIR. Состояние этапа и доказательства в docs/reviews/DIRECTOR-DIR-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "FOREMAN-ENG-01",
+      "status": "IN_REVIEW",
+      "gate": "Отдельный файл прораба. ENG. Состояние этапа и доказательства в docs/reviews/FOREMAN-ENG-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "FOREMAN-EXPENSE-01",
+      "status": "IN_REVIEW",
+      "gate": "Прораб · Расход 1.0. ENG. Состояние этапа и доказательства в docs/reviews/FOREMAN-EXPENSE-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "FOREMAN-MATERIALS-01",
+      "status": "IN_REVIEW",
+      "gate": "Прораб · Материалы 1.0. ENG. Состояние этапа и доказательства в docs/reviews/FOREMAN-MATERIALS-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "FOREMAN-ACCEPTANCE-01",
+      "status": "IN_REVIEW",
+      "gate": "Прораб · Приёмка 1.0. ENG. Состояние этапа и доказательства в docs/reviews/FOREMAN-ACCEPTANCE-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "FOREMAN-BRIGADES-01",
+      "status": "IN_REVIEW",
+      "gate": "Прораб · Бригады 1.0. ENG. Состояние этапа и доказательства в docs/reviews/FOREMAN-BRIGADES-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "FOREMAN-JOBS-01",
+      "status": "IN_REVIEW",
+      "gate": "Прораб · Задания 1.0. ENG. Состояние этапа и доказательства в docs/reviews/FOREMAN-JOBS-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "FOREMAN-OBJECTS-01",
+      "status": "IN_REVIEW",
+      "gate": "Прораб · Мои объекты 1.0. ENG. Состояние этапа и доказательства в docs/reviews/FOREMAN-OBJECTS-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "FOREMAN-HOME-01",
+      "status": "IN_REVIEW",
+      "gate": "Главная кабинета прораба. ENG. Состояние этапа и доказательства в docs/reviews/FOREMAN-HOME-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "DIRECTOR-HOME-01",
+      "status": "IN_REVIEW",
+      "gate": "Главная кабинета директора. DIR. Состояние этапа и доказательства в docs/reviews/DIRECTOR-HOME-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "DIRECTOR-AUDIT-01",
+      "status": "IN_REVIEW",
+      "gate": "Аудит кабинета директора. DIR. Состояние этапа и доказательства в docs/reviews/DIRECTOR-AUDIT-01.md. Актуальные адреса в docs/design/README.md."
+    },
+    {
+      "id": "DIRECTOR-SETTINGS-01",
+      "status": "IN_REVIEW",
+      "gate": "Настройки директора. DIR. Состояние этапа и доказательства в docs/reviews/DIRECTOR-SETTINGS-01.md. Актуальные адреса в docs/design/README.md."
+    }
+  ],
   "tasks": [
     {
       "id": "DEV-00.1",
