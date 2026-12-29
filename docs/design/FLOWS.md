@@ -57,8 +57,11 @@
 - **Бригадир** — [Уровень ИНВ-0128](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2008-306196)
 - **Прораб** — [Уровень бригады](https://www.figma.com/design/qqWvGa5azPOp51Bj8srb9S/BUILD-CONTROL-eng?node-id=211-421521)
 - **Директор** — [Карточка в R06](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=194-709641) · [Получение в аудите](https://www.figma.com/design/kD3Gfl1narqxE67yn0EIYg/BUILD-CONTROL-DIR?node-id=205-124776)
+- **Кладовщик** — [Карточка ИНВ-0128](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378533) · [Запрос прорабу](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378536) · [После продления](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378662) · [Приёмка уровня](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378545)
 
 Сверьте номер, бригаду и срок 28 декабря. После сдачи стены инструмент остаётся у бригады до подтверждённой передачи.
+
+По телескопическим стойкам на Ала-Тоо сравните [четыре из шести у бригадира](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2008-306325) и [статус на складе](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378594). При возврате у [бригады](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2008-306398) ноль на руках, [склад принял четыре](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378602), две в пути. После довоза [у бригады нет остатка к возврату](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2008-306400) и [на складе все шесть](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378605).
 
 ## 8. Передача остатка
 

@@ -8,9 +8,26 @@
 
 ## Продолжение от 29 декабря
 
-[Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422) · [Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427) · [Контрольные версии](../VERSIONS.md)
+[Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422) · [Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427) · [Инструменты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378522) · [Контрольные версии](../VERSIONS.md)
 
-В WH 8 разделов и 3 636 макетов кладовщика. Новые разделы открываются из кратких сводок на главной. Карты сценариев ведут к отдельным исходам одного документа. При сравнении сверяйте номер документа и этап операции.
+В WH 9 разделов и 4 184 макета кладовщика. Новые разделы открываются из кратких сводок на главной. Карты сценариев ведут к отдельным исходам одного документа. При сравнении сверяйте номер документа и этап операции.
+
+## Инструменты 1.0
+
+[Инструменты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378522) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378824) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378522&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2037%3A378522&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378665&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2037%3A378665&page-id=1%3A160&hide-ui=1) · [Все 548 вариантов](../../reviews/WAREHOUSE-TOOLS-01-map.md) · [Проверка](../../reviews/WAREHOUSE-TOOLS-01.md)
+
+На странице «01 · Desktop» в [сводке 071](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42869) откройте «Все инструменты». Начало журнала 001, карта 131. Инвентарные номера, комплекты, выдача, сроки, частичные возвраты, передача ответственности, сервис, допуск и архив актов.
+
+| Вариант | Светлая тема | Тёмная тема |
+|---|---|---|
+| Компьютер 1440 | [Инструменты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378522) | [Инструменты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378673) |
+| Телефон 390 | [Инструменты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378824) | [Инструменты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378975) |
+
+Версия WH 2438311762142992595. Статус IN_REVIEW. 130 рабочих состояний и 7 карт в четырёх вариантах.
+
+[Инструменты склада](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378665) · [Сроки и возвраты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378666) · [Поломка и передача](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378667) · [Номера и выдача](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378668) · [Стойки по количеству](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378669) · [Сервис и допуск](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378670) · [Связь, доступ и сверка](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378671)
+
+Для сверки с BRG откройте [уровень](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2008-306196), [перфоратор](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2008-306202), [запрос продления](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2008-306214) и [ответ прораба](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2008-306237). По количеству сравните [приёмку четырёх стоек](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2008-306325), [частичный возврат](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2008-306398) и [закрытую выдачу](https://www.figma.com/design/2AYMLYUWltjuA8o3b94FWs/BUILD-CONTROL-BRG?node-id=2008-306400).
 
 ## Карантин 1.0
 
