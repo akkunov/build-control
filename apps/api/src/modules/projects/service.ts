@@ -279,6 +279,9 @@ export async function readProjects(
       const viewer = await projectViewer(tx, identity, tenantId);
       const rows = await tx.$queryRaw<z.infer<typeof projectPage>["projects"]>`
  SELECT p.id,p.name,p.address,p.status,p.version,
+ (SELECT to_char(max(e.occurred_at) AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') FROM project_event e WHERE e.tenant_id=p.tenant_id AND e.project_id=p.id) AS "updatedAt",
+ (SELECT count(*)::int FROM project_assignment_balance a WHERE a.tenant_id=p.tenant_id AND a.project_id=p.id AND a.retained>0) AS "taskTotal",
+ (SELECT count(*)::int FROM project_assignment_balance a WHERE a.tenant_id=p.tenant_id AND a.project_id=p.id AND a.retained>0 AND a.accepted=a.retained) AS "taskDone",
  (SELECT count(*)::int FROM project_block b WHERE b.tenant_id=p.tenant_id AND b.project_id=p.id) AS blocks,
  (SELECT count(*)::int FROM project_floor b WHERE b.tenant_id=p.tenant_id AND b.project_id=p.id) AS floors,
  (SELECT count(*)::int FROM project_zone b WHERE b.tenant_id=p.tenant_id AND b.project_id=p.id) AS zones,

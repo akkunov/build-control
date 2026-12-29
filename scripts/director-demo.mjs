@@ -1,3 +1,5 @@
+import { checkWorkViews } from "./role-work-browser.mjs";
+import { checkPopulatedHome } from "./role-homes-browser.mjs";
 import { captureDirector } from "./director-capture.mjs";
 import { request } from "node:https";
 import assert from "node:assert/strict";
@@ -611,6 +613,13 @@ export async function seedDirectorDemo(
                         "OPS-14 HTTPS actual 8, posted 5, pending 3 PASS",
                       );
 
+                      if (duringThirdProject) {
+                        await checkPopulatedHome(reviewer, origin, "ENG");
+                        await checkPopulatedHome(crew, origin, "BRG");
+                        await checkWorkViews(director, origin, "DIR", tenantId);
+                        await checkWorkViews(reviewer, origin, "ENG", tenantId);
+                        await checkWorkViews(crew, origin, "BRG", tenantId);
+                      }
                       const warehouseUser = await browser.newContext({
                         locale: "ru-KG",
                       });
@@ -655,6 +664,8 @@ export async function seedDirectorDemo(
                           },
                           crew,
                         );
+                        if (duringThirdProject)
+                          await checkPopulatedHome(warehouseUser, origin, "WH");
                         const accepted = await post(
                           route,
                           {

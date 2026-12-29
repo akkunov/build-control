@@ -1,3 +1,4 @@
+import { CabinetLayout } from "../widgets/shell/shell";
 import { DateLanguage } from "./date-field";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -44,7 +45,9 @@ export default async function RootLayout({
         )}
       </head>
       <body>
-        <DateLanguage value={await requestLanguage()}>{children}</DateLanguage>
+        <DateLanguage value={await requestLanguage()}>
+          <CabinetLayout>{children}</CabinetLayout>
+        </DateLanguage>
       </body>
     </html>
   );

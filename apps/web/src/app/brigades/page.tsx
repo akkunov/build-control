@@ -4,24 +4,39 @@ import {
   getTranslator,
 } from "@build-control/i18n/messages";
 import { requestLanguage } from "../locale-request";
+import { isWorkView } from "../../widgets/shell/work-routes";
 import { Brigades } from "./board";
-export default async function BrigadesPage() {
-  const language = await requestLanguage();
-  const a = await getTranslator(language, "accessibility");
-  const { settings, projects, account, DIR } = await accessLabels(language);
-  return (
-    <Brigades
-      labels={await projectLabels(language)}
-      language={language}
-      nav={{ settings, projects, account, DIR }}
-      shell={{
-        brand: await a("shellBrand"),
-        navigation: await a("shellNavigation"),
-        more: await a("shellMore"),
-        collapse: await a("shellCollapse"),
-        expand: await a("shellExpand"),
-        skip: await a("shellSkip"),
-      }}
-    />
+import { WorkIndex } from "./index/work-index";
+
+export default async function BrigadesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string; tenant?: string }>;
+}) {
+  const [language, { view, tenant = "" }] = await Promise.all([
+    requestLanguage(),
+    searchParams,
+  ]);
+  const [a, { settings, projects, account, DIR }] = await Promise.all([
+    getTranslator(language, "accessibility"),
+    accessLabels(language),
+  ]);
+  const [brand, navigation, more, collapse, expand, skip] = await Promise.all([
+    a("shellBrand"),
+    a("shellNavigation"),
+    a("shellMore"),
+    a("shellCollapse"),
+    a("shellExpand"),
+    a("shellSkip"),
+  ]);
+  const props = {
+    language,
+    nav: { settings, projects, account, DIR },
+    shell: { brand, navigation, more, collapse, expand, skip },
+  };
+  return isWorkView(view) ? (
+    <WorkIndex key={view + tenant} view={view} tenant={tenant} {...props} />
+  ) : (
+    <Brigades {...props} labels={await projectLabels(language)} />
   );
 }

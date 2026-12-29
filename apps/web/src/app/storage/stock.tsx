@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import type { access } from "../login/auth-request";
 import s from "./stock.module.css";
@@ -140,7 +141,9 @@ export function Stock({
                   {row.name} · {row.symbol}
                 </h3>
               </div>
-              <a href="/catalog">{l.catalog}</a>
+              <Link prefetch={false} href="/catalog">
+                {l.catalog}
+              </Link>
             </header>
           )}
           <dl>

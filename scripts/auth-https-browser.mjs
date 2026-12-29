@@ -128,21 +128,46 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
           : "POST"
         : (admin ? adminRoutes : authRoutes).get(path);
       // Only two business pages accept the scoped closure links. API routes stay exact.
+      // Match only page requests without the Flight cache key. Forward the original URL.
+      const webPath =
+        !admin && req.method === "GET" && req.headers.rsc === "1"
+          ? path.replace(/[?&]_rsc=[A-Za-z0-9_-]*$/, "")
+          : path;
       const closureLink =
         /^\/(?:storage|requests)\?tenant=[0-9a-f-]{36}&source=[0-9a-f-]{36}&group=(?:COUNT|STOCK|ASSET|HOLD|REQUEST|TRANSIT|EXCEPTION)$/.test(
-          path,
+          webPath,
         );
       const web =
         (!admin &&
           (closureLink ||
-            /^\/brigades\?tenant=[0-9a-f-]{36}&view=journal$/.test(path) ||
-            /^\/(?:reports|inbox|catalog|storage|brigades|requests|projects)\?tenant=[0-9a-f-]{36}$/.test(
-              path,
+            /^\/reports\?tenant=[0-9a-f-]{36}&report=R0[1-6]$/.test(webPath) ||
+            /^\/(?:home|inbox)\?tenant=[0-9a-f-]{36}&role=(?:ENG|BRG|WH)$/.test(
+              webPath,
+            ) ||
+            /^\/brigades\?tenant=[0-9a-f-]{36}&(?:project|crew)=[0-9a-f-]{36}$/.test(
+              webPath,
+            ) ||
+            /^\/storage\?tenant=[0-9a-f-]{36}&source=[0-9a-f-]{36}$/.test(
+              webPath,
+            ) ||
+            /^\/access\?view=history&tenant=[0-9a-f-]{36}$/.test(webPath) ||
+            /^\/projects\?(?:tenant=[0-9a-f-]{36}&)?q=(?:[a-zA-Z0-9+*_.-]|%[a-fA-F0-9]{2})*$/.test(
+              webPath,
+            ) ||
+            /^\/storage\?tenant=[0-9a-f-]{36}&group=COUNT(?:&source=[0-9a-f-]{36})?$/.test(
+              webPath,
+            ) ||
+            /^\/requests\?tenant=[0-9a-f-]{36}&group=TRANSIT$/.test(webPath) ||
+            /^\/brigades\?(?:tenant=[0-9a-f-]{36}&)?view=(?:journal|work|teams|sites|jobs|crews|mine)$/.test(
+              webPath,
+            ) ||
+            /^\/(?:home|access|reports|inbox|catalog|storage|brigades|requests|projects)\?tenant=[0-9a-f-]{36}$/.test(
+              webPath,
             ) ||
             /^\/projects\?tenant=[0-9a-f-]{36}&project=[0-9a-f-]{36}$/.test(
-              path,
+              webPath,
             ))) ||
-        path === (admin ? "/admin" : "/login") ||
+        webPath === (admin ? "/admin" : "/login") ||
         (!admin &&
           [
             "/access",
@@ -155,7 +180,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
             "/reports",
             "/projects",
             "/brigades",
-          ].includes(path)) ||
+          ].includes(webPath)) ||
         path === "/health" ||
         path.startsWith("/_next/static/");
       // Next's existing language preference action; same-origin page POST only.

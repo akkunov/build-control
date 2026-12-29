@@ -185,9 +185,27 @@ export async function testReports(page, origin) {
         await captureDirector(page, "exceptions", h);
         await toggle.click();
       }
+      const delivery = page.waitForResponse(
+        (r) =>
+          r.url().endsWith("/projects/delivery") &&
+          r.request().postDataJSON()?.home === "DIR",
+      );
       await page.goto(origin + "/home");
+      const { home: snapshot } = await (await delivery).json();
+      const tasks = snapshot.tasks;
+      // The operational scenarios add assignments alongside the ten demo projects.
+      assert.ok(tasks.length >= 100);
+      const done = tasks.filter((t) => t.completed).length;
+      const awaiting = tasks
+        .flatMap((t) => t.checks)
+        .filter((c) => c.kind === "ACCEPT").length;
+      const defects = tasks.reduce((n, t) => n + t.defects, 0);
+      assert.ok(awaiting >= 10 && defects >= 10 && done >= 10);
+      console.log("OPS-01 totals", tasks.length, done, awaiting, defects);
       const home = main.locator('[data-overview="DIR"]');
-      const project = home.locator('a[href*="&project="]').first();
+      const project = home
+        .locator('[data-group="side"] a[href^="/projects?"][href*="&project="]')
+        .first();
       await project.waitFor();
       for (const width of [390, 1440]) {
         await page.setViewportSize({
@@ -211,7 +229,28 @@ export async function testReports(page, origin) {
         const positions = await quick.evaluateAll((nodes) =>
           nodes.map((n) => n.getBoundingClientRect().top),
         );
-        assert.equal(new Set(positions).size, mobile ? 3 : 1);
+        assert.equal(new Set(positions).size, 3);
+        const [left, right] = await Promise.all(
+          ["main", "side"].map((g) =>
+            home.locator('[data-group="' + g + '"]').boundingBox(),
+          ),
+        );
+        assert.ok(left && right);
+        if (mobile) assert.ok(right.y > left.y && right.x === left.x);
+        else
+          assert.ok(
+            left.width > right.width &&
+              right.x > left.x &&
+              Math.abs(left.y - right.y) < 1,
+          );
+        const counts = await home.locator("dd > span").allTextContents();
+        assert.deepEqual(counts.slice(1), [
+          String(awaiting),
+          String(defects),
+          language === "ru"
+            ? done + " из " + tasks.length
+            : tasks.length + " " + "ичинен" + " " + done,
+        ]);
         assert.equal(await actions.locator("summary").isVisible(), !mobile);
         if (mobile) {
           assert.equal(await tools.locator("a").count(), 2);
@@ -219,7 +258,14 @@ export async function testReports(page, origin) {
         }
         const search = page.locator('header input[type="search"]:visible');
         await search.fill("QA-no-project-xyz");
-        assert.equal(await home.locator('a[href*="&project="]').count(), 0);
+        assert.equal(
+          await home
+            .locator(
+              '[data-group="side"] a[href^="/projects?"][href*="&project="]',
+            )
+            .count(),
+          0,
+        );
         await home.getByRole("status").waitFor();
         await search.fill("");
         await project.waitFor();
@@ -276,10 +322,71 @@ export async function testReports(page, origin) {
           window.scrollTo(0, 0);
         });
         await page.mouse.move(0, 0);
+        if (process.env.HOME_SHOTS)
+          await page.screenshot({
+            path: join(
+              process.env.HOME_SHOTS,
+              ["director", language, theme, width].join("-") + ".png",
+            ),
+          });
         const key = ["OPS-01", language, theme, width].join("-");
         if (dir) await page.screenshot({ path: join(dir, key + ".png") });
         console.log(key, "PASS");
       }
+      const documentState = () =>
+        page.evaluate(() => [
+          performance.timeOrigin,
+          document.documentElement.dataset.theme,
+        ]);
+      const initialDocument = await documentState();
+      const side = page.locator("[data-director] > aside");
+      const bottom = page.locator("main + nav");
+      const panels = await page.evaluateHandle(() => [
+        document.querySelector("[data-director] > aside"),
+        document.querySelector("main + nav"),
+      ]);
+      const checkPanels = async () => {
+        assert.deepEqual(await documentState(), initialDocument);
+        assert.ok(
+          await panels.evaluate(
+            ([left, lower]) =>
+              left &&
+              lower &&
+              left === document.querySelector("[data-director] > aside") &&
+              lower === document.querySelector("main + nav"),
+          ),
+        );
+      };
+      const collapse = side.locator(":scope > button[aria-expanded]");
+      await collapse.click();
+      const homeTenant = new URL(
+        await project.evaluate((a) => a.href),
+      ).searchParams.get("tenant");
+      assert.ok(homeTenant);
+      await side
+        .locator('a[href="/projects?tenant=' + homeTenant + '"]')
+        .click();
+      await main.locator("[data-project-card]").first().waitFor();
+      await checkPanels();
+      assert.equal(await collapse.getAttribute("aria-expanded"), "false");
+      await collapse.click();
+      await side.locator('a[href="/home?tenant=' + homeTenant + '"]').click();
+      await project.waitFor();
+      await checkPanels();
+      await page.setViewportSize({ width: 390, height: 900 });
+      await bottom.locator(':scope > a[href^="/projects"]').click();
+      await main.locator("[data-project-card]").first().waitFor();
+      await checkPanels();
+      await bottom.locator("summary").click();
+      await bottom.locator('a[href^="/reports"]').first().click();
+      await main.getByRole("heading", { name: /^R01/ }).waitFor();
+      await checkPanels();
+      assert.equal(await bottom.locator("details[open]").count(), 0);
+      await bottom.locator(':scope > a[href^="/home"]').click();
+      await project.waitFor();
+      await checkPanels();
+      await panels.dispose();
+      await page.setViewportSize({ width: 1440, height: 960 });
       const notice = home.locator('a[href*="#notice-"]').first();
       const target = new URL(await notice.getAttribute("href"), origin);
       assert.match(target.hash, /^#notice-[A-Z_]+[a-f0-9-]+$/i);
@@ -296,8 +403,20 @@ export async function testReports(page, origin) {
         await main.locator('button[aria-pressed="true"]').count(),
         1,
       );
+      assert.deepEqual(await documentState(), initialDocument);
       await page.goBack();
+      await project.waitFor();
+      await page.goForward();
+      await selectedNotice.waitFor();
+      assert.deepEqual(await documentState(), initialDocument);
+      await page.goBack();
+      await project.waitFor();
+      assert.deepEqual(await documentState(), initialDocument);
+      await page.setViewportSize({ width: 390, height: 900 });
+      const projectUrl = new URL(await project.getAttribute("href"), origin);
       await project.click();
+      await page.waitForURL(projectUrl.href);
       await main.locator("[data-closure-tab]").waitFor();
+      assert.deepEqual(await documentState(), initialDocument);
     }
 }

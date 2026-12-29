@@ -1,259 +1,468 @@
 .overview {
   container-type: inline-size;
-  overflow-wrap: anywhere;
   color: var(--bc-text-primary);
+  overflow-wrap: anywhere;
+  max-width: 1152px;
+  margin: 0 auto 24px;
 }
-.overview dl,
-.columns,
-.overview nav {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 16px 0;
+.overview a,
+.overview button,
+.overview summary {
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--bc-action-link);
+  font: inherit;
+  overflow-wrap: anywhere;
 }
-.overview dl div,
-.columns section {
-  border: 1px solid var(--bc-border-default);
-  border-radius: 12px;
-  background: var(--bc-surface-card);
-  padding: 16px;
-  min-width: 0;
+.overview :where(button),
+.overview .bar button,
+.overview .date button,
+.overview dt button {
+  border: 0;
+  background: transparent;
+  text-align: start;
+  padding: 0;
 }
-.overview[data-overview] dl div {
-  margin: 0;
-  align-items: flex-start;
-  gap: 8px;
-  flex-wrap: nowrap;
+.overview :is(a, button, summary, select, input):focus-visible {
+  outline: 2px solid var(--bc-action-link);
+  outline-offset: 2px;
+}
+.overview small {
+  color: var(--bc-text-secondary);
+  font-size: 13px;
+  line-height: 19px;
+}
+.heading,
+.commands,
+.tools,
+.date,
+.bar,
+.links {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.heading,
+.bar,
+.tools {
   justify-content: space-between;
 }
-.overview dt,
-.overview small {
-  font-size: 13px;
+.overview button:disabled {
+  cursor: wait;
+}
+.overview .heading h1 {
+  margin: 0 0 1px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 38px;
+}
+.overview[data-overview="WH"] .heading h1 {
+  margin-bottom: 6px;
+}
+.date {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.date small,
+.overview .date button {
+  font-size: 14px;
+  line-height: 21px;
+}
+.overview .date button {
+  min-height: 24px;
+  font-weight: 500;
+}
+.overview :is(.commands, .tools) select,
+.overview .refresh button,
+.overview .phoneRefresh button,
+.overview .phoneCommands select,
+.overview .search {
+  background: var(--bc-surface-card);
+  color: var(--bc-text-primary);
+  border: 1px solid var(--bc-border-default);
+  min-height: 44px;
+  font: inherit;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.overview .refresh button {
+  min-width: 136px;
+}
+.commands select,
+.tools select {
+  width: 176px;
+  text-overflow: ellipsis;
+}
+.commands {
+  max-width: 56%;
+}
+.overview .button,
+.overview .button:hover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 184px;
+  padding: 10px 16px;
+  text-align: center;
+  font-weight: 600;
+  background: var(--bc-action-primary);
+  color: var(--bc-text-on-action);
+  border-radius: 8px;
+}
+.overview .button:hover,
+.bar :is(button, a):hover,
+.links a:hover,
+.date button:hover {
+  text-decoration: underline;
+}
+.tools {
+  margin-top: 18px;
+}
+.phoneRefresh,
+.phoneCommands,
+.lookup span:last-child {
+  display: none;
+}
+.lookup {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
   color: var(--bc-text-secondary);
+}
+.lookup svg,
+.lookup span {
+  pointer-events: none;
+  position: absolute;
+  left: 14px;
+}
+.lookup span {
+  left: 42px;
+  right: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.lookup .search {
+  width: 100%;
+  padding-inline-start: 42px;
+}
+.lookup input:not(:placeholder-shown) ~ span {
+  display: none;
+}
+.search::placeholder {
+  color: var(--bc-text-secondary);
+  opacity: 1;
+}
+.overview section > .search {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.overview dl,
+.columns {
+  display: grid;
+  gap: 16px;
+  margin: 18px 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.overview[data-overview="WH"] dl {
+  gap: 12px;
+}
+.list,
+.shortcuts,
+.overview dl > div,
+.directory article,
+.directory footer {
+  border-radius: 12px;
+  border: 1px solid var(--bc-border-default);
+  background: var(--bc-surface-card);
+}
+.overview[data-overview] dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 16px 18px;
+  min-height: 109px;
+  position: relative;
+  margin: 0;
+}
+.overview dt {
+  width: 100%;
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 500;
+  color: var(--bc-text-secondary);
+}
+.overview dt button,
+.overview dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+  width: 100%;
+  color: inherit;
+}
+.overview dt button:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+.overview dl > div:has(button:hover),
+.overview dl > div:has(button[aria-expanded="true"]) {
+  border-color: var(--bc-action-link);
 }
 .overview dd {
   margin: 0;
-  font-size: 18px;
+  font-size: 28px;
   font-weight: 600;
+  line-height: 35px;
+  flex-wrap: wrap;
 }
-.overview dl div:first-child dd {
-  color: var(--bc-action-link);
+.overview dd small {
+  font-weight: 400;
+  line-height: 18px;
+  font-size: 13px;
+}
+.overview[data-overview="WH"] dl > div {
+  min-height: 117px;
+  gap: 6px;
+  padding: 14px 16px;
+}
+.overview[data-overview="WH"] dd {
+  display: grid;
+  font-size: 30px;
+  line-height: 38px;
+}
+.overview[data-overview="WH"] dt .symbol {
+  background: none;
+  width: auto;
+  height: auto;
+}
+.overview[data-overview="WH"] .tools .button {
+  min-width: 204px;
 }
 .columns {
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 686fr) minmax(0, 442fr);
+  gap: 24px;
   align-items: start;
 }
-.columns h2 {
-  font-size: 18px;
-  margin: 0 0 12px;
-}
-.overview a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px;
-  min-height: 44px;
-  color: var(--bc-action-link);
-  text-decoration: none;
-  border-top: 1px solid var(--bc-border-default);
-}
-.columns strong {
-  color: var(--bc-text-primary);
-}
-.overview .project[data-first="true"],
-.overview a:hover {
-  border-radius: 8px;
-  background: var(--bc-surface-selected);
-}
-.overview nav a,
-.columns .action {
-  justify-content: center;
-  text-align: center;
-  border: 1px solid var(--bc-text-secondary);
-  border-radius: 8px;
-}
-.columns p {
-  margin-block: 8px 14px;
-}
-.columns [data-critical="true"] {
-  background: var(--bc-feedback-error-bg);
-  color: var(--bc-feedback-error-text);
-  border-radius: 8px;
-  padding: 12px;
-}
-
-@container (max-width:700px) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .overview nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .overview dl {
-    gap: 6px;
-  }
-  .overview dl div {
-    padding: 8px;
-  }
-  .overview dt {
-    font-size: 12px;
-  }
-}
-
-.overview[data-overview="DIR"] nav {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.overview nav summary {
-  box-sizing: border-box;
-  cursor: pointer;
+.columns > div {
   display: grid;
-  place-items: center;
-  min-height: 44px;
-  height: 100%;
-  list-style: none;
-  border: 1px solid var(--bc-border-default);
-  border-radius: 8px;
+  gap: 14px;
 }
-.overview nav summary::-webkit-details-marker {
-  display: none;
+.bar {
+  margin: 0 0 12px;
+  min-height: 34px;
 }
-.overview nav a,
-.overview nav summary {
-  color: var(--bc-text-primary);
-  background: var(--bc-surface-card);
-  border-color: var(--bc-border-default);
-  padding: 8px 12px;
+.overview h2,
+.shortcuts h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 25px;
+  font-weight: 600;
+}
+.overview .bar :is(a, button),
+.overview .clear,
+.shortcuts summary {
+  color: var(--bc-action-link);
+  font-size: 13px;
   font-weight: 500;
-}
-.overview nav summary:hover,
-.overview nav a:hover {
-  background: var(--bc-surface-selected);
-}
-.overview nav details {
-  position: relative;
-}
-.columns .heading {
-  padding: 0;
-  color: inherit;
-  border: 0;
+  text-align: end;
+  min-height: 34px;
   display: inline-flex;
-  min-height: 32px;
+  align-items: center;
 }
-.columns .heading:hover {
-  text-decoration: underline;
+.bar :is(a, button) {
+  max-width: 44%;
+  flex-shrink: 0;
+}
+.overview .line,
+.overview .quick,
+.overview .warning,
+.directory a {
+  width: 100%;
+  min-height: 76px;
+  padding: 14px 18px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: start;
+  color: var(--bc-text-secondary);
+  font-size: 14px;
+  border: 0;
   background: transparent;
 }
-.columns .project {
-  align-items: flex-start;
-  flex-direction: column;
-  justify-content: center;
+.overview :is(.line, .quick) + :is(.line, .quick) {
+  border-top: 1px solid var(--bc-border-default);
+}
+.overview :is(.line, .quick, .warning, .directory a):hover {
+  background: var(--bc-surface-selected);
+  border-radius: 10px;
+}
+.overview :is(.line, .quick, .warning):first-child {
+  border-radius: 12px 12px 0 0;
+}
+.overview :is(.line, .quick, .warning):last-child {
+  border-radius: 0 0 12px 12px;
+}
+.overview :is(.line, .quick, .warning):only-child {
+  border-radius: 12px;
+}
+.overview svg {
+  flex: none;
+}
+.symbol {
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--bc-action-link);
+  background: var(--bc-surface-selected);
+}
+.overview dt .symbol {
+  width: 31px;
+  height: 31px;
+  border-radius: 8px;
+}
+.text {
+  display: grid;
   gap: 4px;
-  min-height: 74px;
-  padding: 12px;
-  border-top: 0;
-  border-bottom: 1px solid var(--bc-border-default);
+  margin-inline-end: auto;
+  flex: 1;
 }
-.columns .project:last-child,
-.columns .project[data-first="true"] {
-  border-color: transparent;
-}
-.overview[data-overview="DIR"] .action {
-  background: var(--bc-action-primary);
-  color: var(--bc-text-on-action);
-  border: 0;
+.text strong,
+.directory strong {
+  color: var(--bc-text-primary);
+  font-size: 15px;
+  line-height: 21px;
   font-weight: 600;
-  padding: 8px 12px;
 }
-.overview[data-overview="DIR"] .action:hover {
-  text-decoration: underline;
+.badge {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bc-text-secondary);
+  max-width: 42%;
+  text-align: end;
 }
-.overview[data-overview="DIR"] dd {
-  font-size: 20px;
-  line-height: 1.2;
+[data-tone="warning"] .symbol,
+[data-tone="warning"] .badge {
+  color: var(--bc-feedback-warning-text);
+  background: var(--bc-feedback-warning-bg);
 }
-.overview[data-overview="DIR"] dl div {
-  gap: 6px;
+[data-tone="error"] .symbol,
+[data-tone="error"] .badge,
+.overview .warning {
+  color: var(--bc-feedback-error-text);
+  background: var(--bc-feedback-error-bg);
 }
-.overview[data-overview="DIR"] .columns {
+[data-tone="success"] .symbol,
+[data-tone="success"] .badge {
+  color: var(--bc-feedback-success-text);
+  background: var(--bc-feedback-success-bg);
+}
+.line[data-tone]:not([data-tone="normal"]) .badge {
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.overview .warning {
+  border-radius: 12px;
+}
+.warning .text small,
+.warning .text strong {
+  color: inherit;
+}
+.alerts {
+  display: grid;
+  gap: 8px;
+}
+.overview .list p {
+  margin: 0;
+  padding: 18px;
+  color: var(--bc-text-secondary);
+}
+.columns > div:last-child .line {
+  min-height: 58px;
+  padding: 10px 16px;
+  gap: 8px;
+}
+.columns > div:last-child .line .symbol,
+.quick .symbol {
+  width: 24px;
+  height: 24px;
+  background: none;
+}
+.columns > div:last-child .text strong,
+.quick .text strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.overview .quick {
+  min-height: 50px;
+  padding: 10px 16px;
+}
+.shortcuts {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 47px;
+}
+.overview .shortcuts > h2 {
+  position: absolute;
+  top: -43px;
+  inset-inline-start: 0;
+}
+.shortcuts summary {
+  position: absolute;
+  inset-inline-end: 0;
+  top: -48px;
+  list-style: none;
+}
+.shortcuts summary::-webkit-details-marker {
+  display: none;
+}
+.links {
+  justify-content: flex-end;
+  font-size: 13px;
+}
+.expanded,
+.overview [data-results] {
   margin-block: 16px;
 }
-@container (max-width:700px) {
-  .overview[data-overview="DIR"] nav {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .overview nav a,
-  .overview[data-overview="DIR"] .action {
-    min-height: 48px;
-  }
-  .overview[data-overview="DIR"] dl div {
-    padding: 8px;
-    gap: 2px;
-    min-height: 62px;
-    justify-content: center;
-  }
-  .overview[data-overview="DIR"] dl {
-    gap: 8px;
-  }
-  .columns .project {
-    min-height: 78px;
-  }
+.expanded .list,
+.overview [data-results] {
+  max-height: 55dvh;
+  overflow: auto;
+  scroll-padding: 6px;
 }
-
-@media (max-width: 47.999rem) {
-  .overview[data-overview="DIR"] nav details {
-    display: none;
-  }
-}
-.overview[data-overview="DIR"] .columns h2 {
-  font-size: 20px;
-  line-height: 1.3;
-  margin-bottom: 12px;
-}
-.overview[data-overview="DIR"] .columns .heading {
-  min-height: 28px;
-}
-.overview[data-overview="DIR"] .columns .project {
-  min-height: 80px;
-}
-.overview[data-overview="DIR"] dl div {
-  justify-content: center;
-}
-.overview[data-overview="DIR"] .columns p[data-critical="true"] {
-  min-height: 60px;
-}
-.overview button {
-  overflow-wrap: anywhere;
-  max-width: 100%;
-}
-
-.overview[data-overview="DIR"] .columns {
-  gap: 16px;
-}
-@container (max-width:700px) {
-  .overview[data-overview="DIR"] .columns .project {
-    min-height: 84px;
-  }
-}
-
 @media (min-width: 48rem) {
-  .overview:has(details[open]) > :not(nav),
-  .overview nav:has(details[open]) > a {
+  .columns:has(details[open]) {
+    display: block;
+  }
+  .columns:has(details[open]) > div:first-child,
+  .columns:has(details[open]) > div > section,
+  .shortcuts:has(details[open]) > a,
+  .shortcuts:has(details[open]) > h2,
+  .overview:has(details[open]) > :not(.columns) {
     display: none;
   }
-  .overview nav details[open] {
-    grid-column: 1/-1;
+  .shortcuts:has(details[open]) {
+    margin: 0;
+    background: none;
+    border: 0;
   }
-  .overview nav details[open] summary {
-    height: auto;
-    width: fit-content;
+  .shortcuts details[open] summary {
+    position: static;
+    font-size: 22px;
+    font-weight: 600;
   }
   .directory {
     display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    grid-template-columns: 1.45fr 1fr;
     align-items: start;
     gap: 16px;
   }
@@ -261,46 +470,222 @@
   .directory footer {
     grid-column: 1/-1;
   }
-  .directory article {
-    padding: 16px;
-    background: var(--bc-surface-card);
-    border: 1px solid var(--bc-border-default);
-    border-radius: 12px;
-  }
   .directory article,
   .directory footer {
+    padding: 16px;
     display: grid;
     gap: 10px;
   }
   .directory footer {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .overview nav .directory article:first-of-type a {
+  .directory a {
     display: grid;
-    justify-content: start;
-    text-align: left;
-    border: 0;
-    border-radius: 0;
-    border-bottom: 1px solid var(--bc-border-default);
-  }
-  .directory small {
-    color: var(--bc-text-secondary);
-  }
-  .overview nav .directory article:last-of-type a:first-of-type {
-    background: var(--bc-action-primary);
-    color: var(--bc-text-on-action);
+    min-height: 44px;
+    gap: 4px;
+    border: 1px solid var(--bc-border-default);
+    border-radius: 8px;
   }
 }
-
-@media (min-width: 48rem) {
-  .overview nav details[open] summary {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    font-size: 22px;
-    font-weight: 700;
+@media (max-width: 47.999rem) {
+  .shortcuts details {
+    display: none;
   }
-  .directory footer {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@container (max-width:960px) {
+  .overview[data-overview] dl > div {
+    padding: 12px;
+  }
+  .overview dd {
+    font-size: 24px;
+  }
+  .columns {
+    gap: 16px;
+  }
+  .overview .line {
+    padding: 12px;
+    gap: 8px;
+  }
+  .commands select {
+    width: 140px;
+  }
+}
+@container (max-width:740px) {
+  .overview .heading h1 {
+    font-size: 24px;
+    line-height: 31px;
+    margin-bottom: 4px;
+  }
+  .heading {
+    position: relative;
+    gap: 11px;
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .commands {
+    display: grid;
+    grid-template-columns: minmax(0, 162fr) minmax(0, 186fr);
+    gap: 10px;
+    max-width: none;
+  }
+  .commands select,
+  .tools select {
+    font-size: 13px;
+    padding-inline: 6px;
+    width: 100%;
+  }
+  .tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(118px, 35%);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .refresh,
+  .tools > select,
+  .tools > .button,
+  .lookup span:first-of-type {
+    display: none;
+  }
+  .phoneRefresh,
+  .lookup span:last-child {
+    display: block;
+  }
+  .overview .phoneRefresh button {
+    width: 100%;
+  }
+  .overview .phoneCommands {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .phoneCommands select {
+    width: 100%;
+    text-overflow: ellipsis;
+  }
+  .overview[data-overview="WH"] .phoneCommands .button {
+    min-width: 0;
+    font-size: 13px;
+  }
+  .overview[data-overview="WH"] .date small {
+    line-height: 19px;
+  }
+  .overview .button,
+  .overview[data-overview="WH"] .tools .button {
+    min-width: 0;
+    padding: 8px;
+    font-size: 13px;
+  }
+  .overview dl,
+  .overview[data-overview="WH"] dl {
+    gap: 10px;
+    margin: 12px 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .overview[data-overview] dl > div,
+  .overview[data-overview="WH"] dl > div {
+    min-height: 94px;
+    gap: 4px;
+    padding: 10px 12px;
+    align-content: start;
+  }
+  .overview dt {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .overview:not([data-overview="WH"]) dt .symbol {
+    display: none;
+  }
+  .overview[data-overview="WH"] dl {
+    column-gap: 12px;
+  }
+  .overview[data-overview="WH"] dl > div {
+    min-height: 96px;
+    padding: 10px 11px;
+  }
+  .overview[data-overview="WH"] dd {
+    line-height: 31px;
+  }
+  .overview .date button {
+    position: absolute;
+    right: 0;
+    top: 0;
+    min-height: 30px;
+  }
+  .overview .heading h1 {
+    padding-right: 100px;
+  }
+  .overview .warning {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .overview .warning .symbol {
+    width: 22px;
+  }
+  .overview dd,
+  .overview[data-overview="WH"] dd {
+    font-size: 23px;
+    line-height: 28px;
+    display: grid;
+    gap: 2px;
+  }
+  .overview dd small,
+  .overview .date small,
+  .overview .date button {
+    font-size: 12px;
+    line-height: 17px;
+  }
+  .overview .date small {
+    line-height: 18px;
+  }
+  .date {
+    gap: 8px;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 12px 0;
+  }
+  .overview h2 {
+    font-size: 18px;
+    line-height: 22px;
+  }
+  .bar {
+    min-height: 32px;
+    margin-bottom: 6px;
+    gap: 6px;
+  }
+  .columns > div:first-child .line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 4px;
+  }
+  .columns > div:first-child .line > .badge {
+    grid-column: 2;
+    max-width: 100%;
+    justify-self: start;
+    text-align: start;
+  }
+  .columns > div:first-child .line > svg {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .columns > div:first-child .line > .symbol {
+    grid-row: 1/3;
+  }
+  .columns > div:last-child .line {
+    padding: 10px;
+    gap: 6px;
+  }
+  .columns > div:last-child .line .badge {
+    font-size: 12px;
+  }
+  .shortcuts {
+    margin-top: 38px;
+  }
+  .overview .shortcuts > h2 {
+    top: -34px;
+  }
+  .shortcuts summary {
+    top: -40px;
   }
 }

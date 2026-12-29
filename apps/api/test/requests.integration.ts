@@ -1,3 +1,4 @@
+import { readBrigades } from "../src/modules/projects/brigades.js";
 import { delivery } from "../src/modules/delivery/service.js";
 import { dispatch } from "../src/modules/delivery/worker.js";
 import assert from "node:assert/strict";
@@ -108,6 +109,56 @@ export async function exerciseRequests(
   const ordinary = both.find((r) => r.state === "APPROVED"),
     exception = both.find((r) => r.state === "REVIEW");
   assert.ok(ordinary && exception);
+  await assert.rejects(
+    delivery(db, eng, { tenantId, action: "INBOX", home: "DIR" }),
+    { status: 403 },
+  );
+  await assert.rejects(
+    delivery(db, dir, { tenantId: foreign, action: "INBOX", home: "DIR" }),
+    { status: 403 },
+  );
+  await assert.rejects(readBrigades(db, eng, { tenantId, indexRole: "DIR" }), {
+    status: 403,
+  });
+  await assert.rejects(
+    readBrigades(db, dir, { tenantId: foreign, indexRole: "DIR" }),
+    { status: 403 },
+  );
+  await assert.rejects(
+    readBrigades(db, brg, { tenantId, indexRole: "BRG", projectId }),
+    { status: 422 },
+  );
+  for (const [actor, home] of [
+    [dir, "DIR"],
+    [eng, "ENG"],
+    [brg, "BRG"],
+  ] as const) {
+    const page = await delivery(db, actor, { tenantId, action: "INBOX", home });
+    assert.equal(page.action, "INBOX");
+    assert.ok(page.home);
+    assert.equal(page.home.role, home);
+    const result = await readBrigades(db, actor, { tenantId, indexRole: home });
+    assert.equal(result.index?.role, home);
+    assert.ok(
+      result.index?.tasks.some(
+        (t) => t.id === assignmentId && t.projectId === projectId && t.zone,
+      ),
+    );
+    if (home === "BRG") {
+      assert.equal(result.index.sites.length, 0);
+      assert.equal(result.index.plans.length, 0);
+      assert.equal(result.crews.length, 0);
+    } else {
+      assert.ok(result.index.sites.some((p) => p.id === projectId));
+      assert.ok(result.index.plans.some((p) => p.projectId === projectId));
+    }
+    assert.ok(
+      page.home.supply.some(
+        (s) => s.id === exception.id && s.kind === "REVIEW",
+      ),
+    );
+    assert.ok(page.home.tasks.some((x) => x.id === assignmentId));
+  }
   if (worker) {
     const get = async () => {
       const page = await delivery(db, dir, { tenantId, action: "INBOX" });

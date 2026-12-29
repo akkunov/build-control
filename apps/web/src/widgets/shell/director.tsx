@@ -1,3 +1,6 @@
+import Form from "next/form";
+import { workHref } from "./work-routes";
+import Link from "next/link";
 import { Icon } from "@build-control/ui";
 import {
   icon_bell,
@@ -82,12 +85,18 @@ export type DirectorConfig = {
 function ProjectSearch({ config }: { config: DirectorConfig }) {
   const l = copy[config.language];
   return (
-    <form role="search" action="/projects" className={d.search}>
+    <Form
+      prefetch={false}
+      role="search"
+      action="/projects"
+      className={d.search}
+    >
       <Icon icon={icon_search} size={20} decorative />
       {config.tenant && (
         <input type="hidden" name="tenant" value={config.tenant} />
       )}
       <input
+        key={config.projectFilter ? "filter" : "search"}
         type="search"
         required
         name="q"
@@ -100,7 +109,7 @@ function ProjectSearch({ config }: { config: DirectorConfig }) {
             config.projectFilter?.change(event.target.value),
         })}
       />
-    </form>
+    </Form>
   );
 }
 
@@ -131,7 +140,8 @@ export function DirectorMobileTools({ config }: { config: DirectorConfig }) {
         </summary>
         <ProjectSearch config={config} />
       </details>
-      <a
+      <Link
+        prefetch={false}
         href={
           config.tenant
             ? "/inbox?tenant=" + encodeURIComponent(config.tenant)
@@ -140,10 +150,10 @@ export function DirectorMobileTools({ config }: { config: DirectorConfig }) {
         aria-label={l.bell}
       >
         <Icon icon={icon_bell} size={20} decorative />
-      </a>
-      <a href="/login" aria-label={config.nav.account}>
+      </Link>
+      <Link prefetch={false} href="/login" aria-label={config.nav.account}>
         <span aria-hidden="true">{config.nav.DIR.slice(0, 1)}</span>
-      </a>
+      </Link>
     </div>
   );
 }
@@ -231,16 +241,26 @@ export function DirectorNavigation({
               </>
             );
             return href ? (
-              <a
+              <Link
+                prefetch={false}
                 className={d.row}
                 key={key}
-                href={href}
+                href={
+                  key === "work" || key === "teams"
+                    ? workHref(config.tenant ?? "", key)
+                    : config.tenant
+                      ? href +
+                        (href.includes("?") ? "&" : "?") +
+                        "tenant=" +
+                        encodeURIComponent(config.tenant)
+                      : href
+                }
                 aria-label={label}
                 title={label}
                 aria-current={active === key ? "page" : undefined}
               >
                 {content}
-              </a>
+              </Link>
             ) : (
               <span
                 className={d.row}
@@ -254,14 +274,14 @@ export function DirectorNavigation({
               </span>
             );
           })}
-          <a className={d.account} href="/login">
+          <Link prefetch={false} className={d.account} href="/login">
             {avatar}
             <div>
               <strong>{nav.DIR}</strong>
               <small>{labels.brand}</small>
             </div>
             <span className={d.accountLabel}>{nav.account}</span>
-          </a>
+          </Link>
         </nav>
         <button className={d.row} {...controls}>
           <Icon icon={icon_panel_left} size={20} decorative />
@@ -274,7 +294,8 @@ export function DirectorNavigation({
         </button>
         <ProjectSearch config={config} />
         <span>{nav.DIR}</span>
-        <a
+        <Link
+          prefetch={false}
           href={
             config.tenant
               ? "/inbox?tenant=" + encodeURIComponent(config.tenant)
@@ -284,10 +305,10 @@ export function DirectorNavigation({
           aria-label={l.bell}
         >
           <Icon icon={icon_bell} size={20} decorative />
-        </a>
-        <a href="/login" aria-label={nav.account}>
+        </Link>
+        <Link prefetch={false} href="/login" aria-label={nav.account}>
           {avatar}
-        </a>
+        </Link>
       </header>
     </>
   );

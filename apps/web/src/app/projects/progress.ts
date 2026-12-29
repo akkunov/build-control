@@ -14,6 +14,21 @@ function format(value: bigint, digits: number) {
   return str.slice(0, -digits) + (fraction ? "," + fraction : "");
 }
 
+// CSS widths use a decimal point regardless of the display locale.
+export function progressWidth(accepted: string, quantity: string) {
+  if (![accepted, quantity].every((v) => /^\d+(?:\.\d+)?$/.test(v)))
+    return "0%";
+  const digits = Math.max(
+    accepted.split(".")[1]?.length ?? 0,
+    quantity.split(".")[1]?.length ?? 0,
+  );
+  const plan = scaled(quantity, digits),
+    done = scaled(accepted, digits);
+  return !plan || done > plan
+    ? "0%"
+    : format((done * BigInt(1000)) / plan, 1).replace(",", ".") + "%";
+}
+
 // Only the current accepted balance belongs in the numerator. Never sum percentages.
 export function measure(lines: readonly Line[]) {
   const first = lines[0];

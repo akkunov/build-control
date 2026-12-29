@@ -329,6 +329,7 @@ export function ConsumptionPanel({
   }
   return (
     <details
+      id="consumption"
       className={style.report}
       onToggle={(e) => {
         if (e.currentTarget.open) void load();

@@ -1,3 +1,4 @@
+import { readWorkIndex } from "./work-index.js";
 import { submitConsumption, checkCustody } from "../consumption/service.js";
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "../../generated/prisma/client.js";
@@ -346,6 +347,14 @@ export async function readBrigades(
     assignmentId: id,
     before,
   } = data.data;
+  if (data.data.indexRole) {
+    if (p || b || id || before) return invalid();
+    const role = data.data.indexRole;
+    return db.$transaction(
+      (tx) => readWorkIndex(tx, identity, t, role, after ?? null),
+      { isolationLevel: "RepeatableRead" },
+    );
+  }
   if ((p && b) || (before && !id) || (id && after) || (!p && !b && id))
     return invalid();
   return db.$transaction(

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { DateField, displayDate } from "../date-field";
 
 import { useState, useEffect, useRef } from "react";
@@ -13,7 +14,9 @@ import {
   type ExpenseDraft,
 } from "./consumption";
 import { Submission, reportWords } from "./submission";
-import { clearReports, selectReportScope } from "./queue";
+import { AssignmentForm } from "./assignment-form";
+import { writeAssignment } from "./assignment-draft";
+import { clearReports, selectReportScope, assignmentKey } from "./queue";
 import { Matrix } from "../projects/matrix";
 import type { ProjectLabels } from "@build-control/i18n/messages";
 import type { Query } from "../projects/projects";
@@ -22,6 +25,7 @@ import { Multi } from "./multi";
 import s from "../projects/projects.module.css";
 
 import { Journal, defectLabels, urgent } from "./defects";
+import { workSections } from "../work/sections";
 import reviewStyle from "./review.module.css";
 const reviewLabels = {
   ru: {
@@ -391,19 +395,28 @@ export function Brigades({
             "tenant",
           );
           if (tenant && !epoch) {
-            const initial = r.findIndex((o) => o.scope.tenantId === tenant);
+            const params = new URLSearchParams(window.location.search);
+            const project = params.get("project"),
+              crew = params.get("crew");
+            const initial = r.findIndex(
+              ({ scope }) =>
+                scope.tenantId === tenant &&
+                (project === null || scope.projectId === project) &&
+                (crew === null || scope.brigadeId === crew),
+            );
             if (initial < 0) {
               fail(true);
               return;
             }
             const target =
-              new URLSearchParams(window.location.search).get("view") ===
-              "journal"
+              !project && !crew && params.get("view") === "journal"
                 ? r.findIndex(
                     (o) => o.scope.tenantId === tenant && !!o.scope.projectId,
                   )
                 : -1;
             choose(target < 0 ? initial : target);
+            if (project && window.location.hash === "#matrix")
+              toggleMatrix(true);
           }
           setOptions(r);
         }
@@ -453,7 +466,12 @@ export function Brigades({
   };
   return (
     <ApplicationShell
-      director={director ? { language, nav } : undefined}
+      pending={!options && !failed}
+      director={
+        director && option
+          ? { language, nav, tenant: option.scope.tenantId }
+          : undefined
+      }
       labels={shell}
 
       workspace={{
@@ -461,7 +479,7 @@ export function Brigades({
         empty: language === "ru" ? "Раздел не найден" : "Бөлүм табылган жок",
         account: nav.account,
       }}
-      active="teams"
+      active={director ? "teams" : option?.scope.brigadeId ? "tasks" : "work"}
       roleLabel={teams.label}
       preferences={director ? nav.DIR : language.toUpperCase()}
       entries={
@@ -478,7 +496,13 @@ export function Brigades({
                 href: "/home",
                 label: language === "ru" ? "Главная" : "Башкы бет",
               },
-              teams,
+              ...(option
+                ? workSections(
+                    option.scope.brigadeId ? "BRG" : "ENG",
+                    option.scope.tenantId,
+                    language,
+                  )
+                : []),
               account,
             ]
       }
@@ -668,6 +692,10 @@ function Board({
         }
         throw Error();
       }
+      if (body.kind === "ASSIGN")
+        writeAssignment(
+          assignmentKey(owner, body.tenantId, body.projectId, body.lineId),
+        );
       retry.current = null;
       setCreating(false);
       search("");
@@ -761,6 +789,41 @@ function Board({
       wait(false);
     }
   }
+  const landed = useRef(false);
+  useEffect(() => {
+    if (!data || landed.current) return;
+    landed.current = true;
+    const id = window.location.hash.slice(1);
+    if (id === "new-crew") {
+      setCreating(true);
+      return;
+    }
+    if (
+      id.startsWith("crew-") &&
+      data.crews.some((c) => "crew-" + c.id === id)
+    ) {
+      inspect(id.slice(5));
+      return;
+    }
+    const selectedLine = data.lines.find((line) => id === "assign-" + line.id);
+    if (id === "assign" || id === "consumption" || selectedLine) {
+      const section = document.getElementById(selectedLine ? "assign" : id);
+      if (section instanceof HTMLDetailsElement) {
+        section.open = true;
+        section.querySelector("summary")?.focus();
+        section.scrollIntoView({ block: "center" });
+      }
+      return;
+    }
+    const task = data.tasks.find(
+      (t) => id === "task-" + t.id || id === "review-" + t.id,
+    );
+    if (!task) return;
+    const node = document.getElementById("task-" + task.id);
+    node?.focus({ preventScroll: true });
+    node?.scrollIntoView({ block: "start" });
+    if (id.startsWith("review-")) void run(task.id);
+  }, [data]);
   if (!data)
     return <p role="status">{message === l.fail ? message : l.loading}</p>;
   const { tenantId, projectId, brigadeId } = scope;
@@ -938,9 +1001,9 @@ function Board({
               <section className={s.card}>
                 <h2>{l.access}</h2>
                 <p>{l.help}</p>
-                <a className={b.link} href="/access">
+                <Link prefetch={false} className={b.link} href="/access">
                   {l.settings}
-                </a>
+                </Link>
               </section>
             </div>
           ) : (
@@ -1010,9 +1073,9 @@ function Board({
                     {l.reset}
                   </button>
                   <Button onClick={() => setCreating(true)}>{l.create}</Button>
-                  <a className={b.link} href="/access">
+                  <Link prefetch={false} className={b.link} href="/access">
                     {l.settings}
-                  </a>
+                  </Link>
                 </div>
               </section>
               <strong role="status">
@@ -1151,91 +1214,24 @@ function Board({
             </section>
           )}
           {projectId && !multi && (
-            <details className={s.card}>
+            <details className={s.card} id="assign">
               <summary>{l.assign}</summary>
               {!data.lines.length ? (
                 <p>{l.noLines}</p>
               ) : !enabled ? (
                 <p>{l.grant}</p>
               ) : (
-                <form
-                  className={b.form}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const v = new FormData(e.currentTarget);
-                    const line = data.lines.find((r) => r.id === v.get("line"));
-                    if (!line) return;
-                    void run({
-                      kind: "ASSIGN",
-                      tenantId,
-                      projectId,
-                      commandKey: crypto.randomUUID(),
-                      lineId: line.id,
-                      revision: line.revision,
-                      brigadeId: String(v.get("crew")),
-                      quantity: String(v.get("qty")).replace(",", "."),
-                      description: String(v.get("description")),
-                      ...(String(v.get("need")).trim()
-                        ? { materialNeed: String(v.get("need")) }
-                        : {}),
-                      segment: String(v.get("segment")),
-                      deadline: String(v.get("date")),
-                    });
-                  }}
-                >
-                  <label>
-                    {l.crew}
-                    <select
-                      key={crewId}
-                      defaultValue={selected?.enabled ? crewId : ""}
-                      name="crew"
-                      required
-                    >
-                      <option value="" disabled>
-                        {l.crew}
-                      </option>
-                      {data.crews
-                        .filter((c) => c.enabled)
-                        .map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.label}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                  <label>
-                    {l.line}
-                    <select name="line" required>
-                      {data.lines.map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {r.zone} · {work(r)} · {r.remaining} {r.unit} ·{" "}
-                          {displayDate(r.deadline)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    {l.segment}
-                    <input name="segment" required maxLength={180} />
-                  </label>
-                  <label>
-                    {l.qty}
-                    <input name="qty" required inputMode="decimal" />
-                  </label>
-                  <label>
-                    {l.deadline}
-                    <DateField name="date" required />
-                  </label>
-                  <label>
-                    {l.description}
-                    <input name="description" maxLength={2000} required />
-                  </label>
-                  <label>
-                    {l.need}
-                    <input name="need" maxLength={2000} />
-                  </label>
-                  <button>{l.assign}</button>
-                </form>
+                <AssignmentForm
+                  data={data}
+                  owner={owner}
+                  projectId={projectId}
+                  tenantId={tenantId}
+                  language={l === ru ? "ru" : "ky"}
+                  l={l}
+                  initialCrew={selected?.enabled ? crewId : ""}
+                  allowDraft={!!canReview}
+                  submit={(body) => void run(body)}
+                />
               )}
             </details>
           )}
@@ -1392,7 +1388,12 @@ function Board({
               expectedVersion: t.version,
             };
             return (
-              <article className={s.card} key={t.id}>
+              <article
+                className={s.card}
+                id={"task-" + t.id}
+                tabIndex={-1}
+                key={t.id}
+              >
                 <h3>
                   {work(t)} · {t.quantity} {t.unit}
                 </h3>

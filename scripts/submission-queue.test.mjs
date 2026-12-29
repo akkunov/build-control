@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  assignmentKey,
   clearReports,
   reportKey,
   selectReportScope,
@@ -25,14 +26,19 @@ test("AT-45: isolate tab drafts on tenant and identity changes and clear on logo
     const first = reportKey("actor", "org", "crew", "task");
     const other = reportKey("actor", "org2", "crew", "task");
     const different = reportKey("actor2", "org", "crew", "task");
+    const plan = assignmentKey("actor", "org", "project", "line");
+    assert.notEqual(plan, reportKey("actor", "org", "project", "line"));
+    storage[plan] = "draft";
     storage[first] = "a";
     storage[other] = "b";
     storage[different] = "c";
     selectReportScope("actor", "org");
+    assert.equal(storage[plan], "draft");
     assert.equal(storage[first], "a");
     assert.equal(storage[other], undefined);
     assert.equal(storage[different], undefined);
     selectReportScope("actor", "org2");
+    assert.equal(storage[plan], undefined);
     assert.equal(storage[first], undefined);
     storage[other] = "d";
     clearReports();

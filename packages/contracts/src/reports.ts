@@ -112,8 +112,114 @@ const noticeKey = {
   overdue: z.boolean(),
 };
 const format = z.enum(["PDF", "XLSX"]);
+
+const cabinet = z.enum(["DIR", "ENG", "BRG", "WH"]);
+const reference = z.strictObject({ id, name: z.string() });
+const amount = z.string().regex(/^[0-9]+(?:[.][0-9]+)?$/);
+const task = z.strictObject({
+  id,
+  projectId: id,
+  project: z.string(),
+  crewId: id,
+  crew: z.string(),
+  work: z.string(),
+  workKy: z.string().nullable(),
+  segment: z.string(),
+  completed: z.boolean(),
+  deadline: day,
+  obstacle: z.string().nullable(),
+  defects: z.int().nonnegative(),
+  checks: z.array(
+    z.strictObject({
+      kind: z.enum(["ACCEPT", "EXPENSE", "CLARIFY", "EXTRA"]),
+      id,
+      name: z.string().nullable(),
+      quantity: amount,
+      unit: z.string(),
+      at: z.iso.datetime(),
+    }),
+  ),
+});
+export const workIndex = z.strictObject({
+  role: z.enum(["DIR", "ENG", "BRG"]),
+  asOf: z.iso.datetime(),
+  next: id.nullable(),
+  sites: z.array(
+    reference.extend({
+      address: z.string().nullable(),
+      blocks: z.int().nonnegative(),
+      floors: z.int().nonnegative(),
+      additional: z.boolean(),
+    }),
+  ),
+  tasks: z.array(
+    task.extend({
+      lineId: id,
+      zone: z.string(),
+      state: z.enum(["ASSIGNED", "ACKNOWLEDGED", "IN_PROGRESS"]),
+      accepted: amount,
+      quantity: amount,
+      unit: z.string(),
+    }),
+  ),
+  plans: z.array(
+    z.strictObject({
+      id,
+      projectId: id,
+      work: z.string(),
+      workKy: z.string().nullable(),
+      zone: z.string(),
+      unit: z.string(),
+      quantity: amount,
+      accepted: amount,
+      remaining: amount,
+      deadline: day,
+    }),
+  ),
+});
+const supply = z.strictObject({
+  id,
+  kind: z.enum([
+    "REVIEW",
+    "NEEDS_REVISION",
+    "SUBMITTED",
+    "ISSUE",
+    "RECEIVE",
+    "TRANSIT",
+    "CASE",
+  ]),
+  projectId: id.nullable(),
+  project: z.string().nullable(),
+  warehouseId: id.nullable(),
+  name: z.string(),
+  detail: z.string().nullable(),
+  document: z.string().nullable(),
+  due: day.nullable(),
+  quantity: amount.nullable(),
+  reserved: amount.nullable(),
+  unit: z.string().nullable(),
+});
+export const homeSnapshot = z.strictObject({
+  role: cabinet,
+  asOf: z.iso.datetime(),
+  resources: z.array(
+    reference.extend({
+      projectId: id.nullable(),
+      project: z.string().nullable(),
+      additional: z.boolean(),
+      hasLocations: z.boolean().optional(),
+    }),
+  ),
+  tasks: z.array(task),
+  supply: z.array(supply),
+});
 export const deliveryRequest = z.discriminatedUnion("action", [
-  z.strictObject({ tenantId: id, action: z.literal("INBOX") }),
+  z.strictObject({
+    tenantId: id,
+    action: z.literal("INBOX"),
+    home: cabinet.optional(),
+    viewAs: cabinet.optional(),
+  }),
   z.strictObject({
     tenantId: id,
     action: z.literal("READ"),
@@ -134,9 +240,12 @@ export const deliveryResponse = z.discriminatedUnion("action", [
   z.strictObject({
     action: z.literal("INBOX"),
     director: z.boolean(),
+    home: homeSnapshot.optional(),
     items: z.array(
       z.strictObject({
         ...noticeKey,
+        projectId: id.nullable().optional(),
+        warehouseId: id.nullable().optional(),
         subject: z.string(),
         read: z.boolean(),
         urgent: z.boolean(),

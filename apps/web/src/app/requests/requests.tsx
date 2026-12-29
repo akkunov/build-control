@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { Cases } from "./cases";
 import { Movements } from "./movements";
@@ -306,6 +307,7 @@ export function Requests({
   }
   return (
     <ApplicationShell
+      pending={busy}
       labels={shell}
       director={orgs.length ? { language, nav, tenant } : undefined}
       active="exceptions"
@@ -351,12 +353,13 @@ export function Requests({
             {([false, "journal", true] as const).map((h) =>
               h === "journal" ? (
                 tenant && orgs.includes(tenant) && !busy ? (
-                  <a
+                  <Link
+                    prefetch={false}
                     key="journal"
                     href={`/brigades?tenant=${encodeURIComponent(tenant)}&view=journal`}
                   >
                     {l.defects}
-                  </a>
+                  </Link>
                 ) : (
                   <button key="journal" disabled>
                     {l.defects}
@@ -726,9 +729,13 @@ export function Requests({
                     ) : (
                       <p>{l.independent}</p>
                     ))}
-                  <a className={s.reference} href="/storage">
+                  <Link
+                    prefetch={false}
+                    className={s.reference}
+                    href="/storage"
+                  >
                     {l.warehouse}
-                  </a>
+                  </Link>
                 </section>
               </div>
             </>

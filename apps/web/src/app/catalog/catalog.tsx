@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Equipment } from "./equipment";
 import { Norms } from "./norms";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -257,6 +258,7 @@ export function Catalog({
   ));
   return (
     <ApplicationShell
+      pending={busy}
       labels={shell}
       director={data ? { language, nav, tenant } : undefined}
       active="warehouses"
@@ -295,7 +297,9 @@ export function Catalog({
                 {l.retry}
               </button>
             ) : error === nav.forbidden ? (
-              <a href="/login">{nav.account}</a>
+              <Link prefetch={false} href="/login">
+                {nav.account}
+              </Link>
             ) : (
               !data && (
                 <button onClick={() => void load(tenant)}>{l.retry}</button>
@@ -554,9 +558,13 @@ export function Catalog({
                             >
                               {l.refresh}
                             </button>
-                            <a className={s.reference} href="/storage">
+                            <Link
+                              prefetch={false}
+                              className={s.reference}
+                              href="/storage"
+                            >
                               {l.warehouses}
-                            </a>
+                            </Link>
                             <button onClick={() => open("units")}>
                               {l.units}
                             </button>

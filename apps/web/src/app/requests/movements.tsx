@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { DirectorDetail } from "../director-detail";
 import { useTransferJournal } from "./use-transfer-journal";
 import s from "./requests.module.css";
@@ -255,8 +256,12 @@ export function Movements({
                 ) : (
                   <>
                     <p>{r.reason}</p>
-                    <a href="/storage">{l.stock}</a>
-                    <a href="/access?view=history">{l.audit}</a>
+                    <Link prefetch={false} href="/storage">
+                      {l.stock}
+                    </Link>
+                    <Link prefetch={false} href="/access?view=history">
+                      {l.audit}
+                    </Link>
                   </>
                 )}
               </DirectorDetail>

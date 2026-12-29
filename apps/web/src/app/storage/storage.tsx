@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { DirectorDetail } from "../director-detail";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@build-control/ui";
@@ -293,6 +294,7 @@ export function Storage({
   const locked = busy || !!pending;
   return (
     <ApplicationShell
+      pending={busy}
       labels={shell}
       director={director ? { language, nav } : undefined}
       active="warehouses"
@@ -348,7 +350,9 @@ export function Storage({
           <div role="alert">
             {error}{" "}
             {error === l.denied ? (
-              <a href="/login">{nav.account}</a>
+              <Link prefetch={false} href="/login">
+                {nav.account}
+              </Link>
             ) : pending || !data ? (
               <button
                 disabled={busy}
@@ -513,9 +517,13 @@ export function Storage({
                     {(type === "BRIGADE" ? !crews.length : !staff.length) ? (
                       <>
                         <p>{l.need}</p>
-                        <a className={s.reference} href="/access">
+                        <Link
+                          prefetch={false}
+                          className={s.reference}
+                          href="/access"
+                        >
                           {l.editScope}
-                        </a>
+                        </Link>
                       </>
                     ) : (
                       <Button type="submit">
@@ -662,9 +670,13 @@ export function Storage({
                           </button>
                         )}
                         {director && (
-                          <a className={s.reference} href="/catalog">
+                          <Link
+                            prefetch={false}
+                            className={s.reference}
+                            href="/catalog"
+                          >
                             {catalog.title}
-                          </a>
+                          </Link>
                         )}
                       </>
                     ) : (
@@ -708,7 +720,9 @@ export function Storage({
                                   <h2>{l.waiting}</h2>
                                   <p>{l.until}</p>
                                   {director && (
-                                    <a href="/access">{l.editScope}</a>
+                                    <Link prefetch={false} href="/access">
+                                      {l.editScope}
+                                    </Link>
                                   )}
                                 </DirectorDetail>
                                 {place.successorId === data.membershipId && (

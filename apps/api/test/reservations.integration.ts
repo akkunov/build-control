@@ -474,6 +474,17 @@ export async function exerciseReservations(
   );
   assert.equal(full?.shortage, "0");
   assert.equal(full?.reserved, "300");
+  async function supply(actor: Member, home: "BRG" | "WH") {
+    const page = await delivery(db, actor, { tenantId, action: "INBOX", home });
+    assert.equal(page.action, "INBOX");
+    assert.ok(page.home);
+    return page.home.supply;
+  }
+  assert.equal(
+    (await supply(wh, "WH")).find((s) => s.id === other && s.kind === "ISSUE")
+      ?.reserved,
+    "300",
+  );
   assert.deepEqual(await stock(), ["850", "300", "550", 3]);
   const filters = { tenantId, report: "R01", locationId, materialId };
   const currentStock = await readReports(db, wh, filters);
@@ -583,6 +594,18 @@ export async function exerciseReservations(
   const results = await Promise.all([transfer(receipt), transfer(receipt)]);
   assert.deepEqual(results[0], results[1]);
   assert.equal((await inspect()).remaining, "20");
+  for (const [actor, role] of [
+    [wh, "WH"],
+    [brg, "BRG"],
+  ] as const) {
+    const shipments = (await supply(actor, role)).filter(
+      (s) => s.kind === "TRANSIT" && s.id === dispatchId,
+    );
+    assert.deepEqual(
+      shipments.map((s) => s.quantity),
+      ["20"],
+    );
+  }
   await assert.rejects(
     transfer({
       ...receipt,

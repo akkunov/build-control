@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@build-control/ui";
 import type { FormProps, Project, Query } from "./projects";
@@ -141,7 +142,8 @@ export function Closure({
                 {rows.map((r, i) => (
                   <div key={k + i} className={s.checkRow}>
                     <span>{r.label || l.missing}</span>
-                    <a
+                    <Link
+                      prefetch={false}
                       href={
                         k === "WORK"
                           ? "/brigades"
@@ -157,7 +159,7 @@ export function Closure({
                       }
                     >
                       {l.open}
-                    </a>
+                    </Link>
                   </div>
                 ))}
               </details>
@@ -177,18 +179,20 @@ export function Closure({
               ))}
           </details>
           <nav aria-label={l.title} className={s.closureLinks}>
-            <a
+            <Link
+              prefetch={false}
               className={s.workLink}
               href={`/requests?tenant=${tenant}&group=TRANSIT`}
             >
               {l.transfer}
-            </a>
-            <a
+            </Link>
+            <Link
+              prefetch={false}
               className={s.workLink}
               href={`/storage?tenant=${tenant}&group=COUNT${warehouse ? "&source=" + warehouse : ""}`}
             >
               {l.inventory}
-            </a>
+            </Link>
           </nav>
         </div>
         <div className={s.card}>
@@ -196,9 +200,9 @@ export function Closure({
           <small>{project.name}</small>
           {!ready && <p className={s.closureWarning}>{l.warning}</p>}
           {closure.blockers.some((b) => b.category === "WORK") && (
-            <a className={s.workLink} href="/brigades">
+            <Link prefetch={false} className={s.workLink} href="/brigades">
               {l.checkWork}
-            </a>
+            </Link>
           )}
           <button
             type="button"

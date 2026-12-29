@@ -127,7 +127,14 @@ export async function testCatalog(page, origin) {
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator("nav:visible summary").click();
-  await page.locator('nav a[href="/catalog"]:visible').first().click();
+  const activeTenant = await page
+    .locator('main + nav > a[href^="/home?tenant="]')
+    .evaluate((a) => new URL(a.href).searchParams.get("tenant"));
+  assert.ok(activeTenant);
+  await page
+    .locator('nav a[href="/catalog?tenant=' + activeTenant + '"]:visible')
+    .first()
+    .click();
   await page.setViewportSize({ width: 1440, height: 960 });
   await click("Новая категория");
   await input("name").fill("Оснастка");

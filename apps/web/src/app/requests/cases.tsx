@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { DirectorDetail } from "../director-detail";
 import { useTransferJournal } from "./use-transfer-journal";
 import s from "./requests.module.css";
@@ -272,7 +273,9 @@ export function Cases({
               <>
                 <h2>{l.another}</h2>
                 <p role="alert">{l.unavailable}</p>
-                <a href="/access?view=history">{l.audit}</a>
+                <Link prefetch={false} href="/access?view=history">
+                  {l.audit}
+                </Link>
               </>
             ) : (
               <>
@@ -282,8 +285,12 @@ export function Cases({
                       {r.category === "SURPLUS" ? l.ASSIGN_REVIEWER : l.blocked}
                     </h2>
                     {r.category !== "SURPLUS" && <p>{l.locked}</p>}
-                    <a href="/storage">{l.inventory}</a>
-                    <a href="/access?view=history">{l.audit}</a>
+                    <Link prefetch={false} href="/storage">
+                      {l.inventory}
+                    </Link>
+                    <Link prefetch={false} href="/access?view=history">
+                      {l.audit}
+                    </Link>
                   </>
                 )}
                 {r.reviewers.length > 0 &&

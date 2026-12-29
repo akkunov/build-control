@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Button, Input } from "@build-control/ui";
 import { FeedbackMessage } from "@build-control/ui/overlay";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -234,22 +235,36 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
         <p role="status">{labels.signedIn}</p>
         <strong>{session.displayName}</strong>
         {session.workScopes?.length ? (
-          <a href="/brigades">{labels.brigadesTitle}</a>
+          <Link prefetch={false} href="/brigades">
+            {labels.brigadesTitle}
+          </Link>
         ) : null}
         {session.storageTenants?.length ? (
-          <a href="/storage">{labels.storageTitle}</a>
+          <Link prefetch={false} href="/storage">
+            {labels.storageTitle}
+          </Link>
         ) : null}
         {session.storageTenants?.length || session.workScopes?.length ? (
           <>
-            <a href="/home">{labels.homeTitle}</a>
-            <a href="/inbox">{labels.inboxTitle}</a>
-            <a href="/reports">{labels.reportsTitle}</a>
+            <Link prefetch={false} href="/home">
+              {labels.homeTitle}
+            </Link>
+            <Link prefetch={false} href="/inbox">
+              {labels.inboxTitle}
+            </Link>
+            <Link prefetch={false} href="/reports">
+              {labels.reportsTitle}
+            </Link>
           </>
         ) : null}
         {session.directorTenants?.length ? (
           <>
-            <a href="/projects">{labels.projectTitle}</a>
-            <a href="/access">{labels.accessTitle}</a>
+            <Link prefetch={false} href="/projects">
+              {labels.projectTitle}
+            </Link>
+            <Link prefetch={false} href="/access">
+              {labels.accessTitle}
+            </Link>
           </>
         ) : (
           <p>{labels.scopePending}</p>

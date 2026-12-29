@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { displayDate } from "../date-field";
 
 import { useState, useRef, useEffect, useCallback } from "react";
@@ -160,7 +161,11 @@ export function DirectoryPanel({
   }, []);
   useEffect(() => {
     const refresh = () => {
-      void load(selected.current);
+      void load(
+        selected.current ||
+          new URLSearchParams(window.location.search).get("tenant") ||
+          "",
+      );
     };
     const clear = () => {
       active.current?.abort();
@@ -238,9 +243,13 @@ export function DirectoryPanel({
       <small>
         {data && (
           <>
-            <a href="/projects" style={{ color: "var(--bc-action-link)" }}>
+            <Link
+              prefetch={false}
+              href="/projects"
+              style={{ color: "var(--bc-action-link)" }}
+            >
               {l.projects}
-            </a>{" "}
+            </Link>{" "}
             /{" "}
           </>
         )}
@@ -306,7 +315,11 @@ export function DirectoryPanel({
           {status !== "loading" && (
             <Button onClick={() => void load(tenant)}>{l.retry}</Button>
           )}{" "}
-          {status === "forbidden" && <a href="/login">{l.login}</a>}
+          {status === "forbidden" && (
+            <Link prefetch={false} href="/login">
+              {l.login}
+            </Link>
+          )}
         </div>
       )}
       {data && (
@@ -501,7 +514,13 @@ export function DirectoryPanel({
             <div className={styles.card}>
               {auditMember && (
                 <>
-                  <a href="/access?view=history">{auditCopy.back}</a>
+                  <Link
+                    prefetch={false}
+                    onNavigate={() => filterHistory("")}
+                    href="/access?view=history"
+                  >
+                    {auditCopy.back}
+                  </Link>
                 </>
               )}
               {events.length ? (
@@ -509,7 +528,9 @@ export function DirectoryPanel({
                   {events.map((h, i) => (
                     <li key={i}>
                       <b>
-                        <a
+                        <Link
+                          prefetch={false}
+                          onNavigate={() => filterHistory(h.membershipId)}
                           href={
                             "/access?view=history#member-" +
                             encodeURIComponent(h.membershipId)
@@ -517,7 +538,7 @@ export function DirectoryPanel({
                         >
                           {data.members.find((m) => m.id === h.membershipId)
                             ?.label ?? auditCopy.denied}
-                        </a>
+                        </Link>
                       </b>
                       <span>
                         {l[h.role]} · {h.active ? l.active : l.inactive}
@@ -565,6 +586,7 @@ export function DirectoryPanel({
   );
   return (
     <ApplicationShell
+      pending={status === "loading"}
       director={data ? { language, nav: l } : undefined}
       labels={shellLabels}
       active={tab === "history" ? "audit" : "settings"}
@@ -626,7 +648,13 @@ export function DirectoryPanel({
             <section className={styles.card}>
               <h2>{l.history}</h2>
               <p role="status">{auditCopy.missing}</p>
-              <a href="/access?view=history">{auditCopy.back}</a>
+              <Link
+                prefetch={false}
+                onNavigate={() => filterHistory("")}
+                href="/access?view=history"
+              >
+                {auditCopy.back}
+              </Link>
             </section>
           </div>
         </article>

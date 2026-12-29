@@ -29,10 +29,15 @@ export async function delivery(
   const d = parsed.data,
     t = d.tenantId,
     user = actor.actorId;
-  if (d.action === "INBOX")
-    return db.$transaction((tx) => inbox(tx, actor, t), {
-      isolationLevel: "RepeatableRead",
-    });
+  if (d.action === "INBOX") {
+    if (d.home && d.viewAs) invalid();
+    return db.$transaction(
+      (tx) => inbox(tx, actor, t, d.home ?? d.viewAs, !!d.home),
+      {
+        isolationLevel: "RepeatableRead",
+      },
+    );
+  }
   if (d.action === "DOWNLOAD") {
     const [job] = await db.$queryRaw<
       {

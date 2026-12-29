@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { DirectorDetail } from "../director-detail";
 import { DateField } from "../date-field";
 import { useState } from "react";
@@ -178,8 +179,12 @@ export function Maintenance({
         >
           <h2>{l.pendingService}</h2>
           <p>{l.block}</p>
-          <a href="/catalog">{l.equipment}</a>
-          <a href="/storage">{l.places}</a>
+          <Link prefetch={false} href="/catalog">
+            {l.equipment}
+          </Link>
+          <Link prefetch={false} href="/storage">
+            {l.places}
+          </Link>
         </DirectorDetail>
       )}
       <History events={r.serviceHistory} language={language} />

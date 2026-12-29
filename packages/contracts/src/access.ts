@@ -1,3 +1,4 @@
+import { workIndex } from "@build-control/contracts/reports";
 import { consumptionLine } from "@build-control/contracts/consumption";
 export * from "@build-control/contracts/consumption";
 export * from "@build-control/contracts/allocations";
@@ -455,6 +456,9 @@ export const projectPage = z.strictObject({
       blocks: z.number().int().nonnegative(),
       floors: z.number().int().nonnegative(),
       zones: z.number().int().nonnegative(),
+      updatedAt: z.iso.datetime().nullable().optional(),
+      taskTotal: z.int().nonnegative().optional(),
+      taskDone: z.int().nonnegative().optional(),
       progress: z
         .array(
           z.strictObject({
@@ -693,6 +697,7 @@ export const brigadeReceipt = z.strictObject({
 });
 
 export const brigadeQuery = z.strictObject({
+  indexRole: z.enum(["DIR", "ENG", "BRG"]).optional(),
   tenantId: z.uuid(),
   projectId: z.uuid().optional(),
   brigadeId: z.uuid().optional(),
@@ -702,6 +707,7 @@ export const brigadeQuery = z.strictObject({
 });
 const taskState = z.enum(["ASSIGNED", "ACKNOWLEDGED", "IN_PROGRESS"]);
 export const brigadePage = z.strictObject({
+  index: workIndex.optional(),
   lines: z.array(
     z.strictObject({
       id: z.uuid(),

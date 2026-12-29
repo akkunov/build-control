@@ -24,3 +24,13 @@ export function reportKey(
 ) {
   return [prefix + owner, tenant, crew, task].join(":");
 }
+
+// Shares the same identity, tenant and sign-out cleanup as submission drafts.
+export function assignmentKey(
+  actor: string,
+  tenant: string,
+  project: string,
+  line: string,
+) {
+  return [prefix + actor, tenant, "assign", project, line].join(":");
+}

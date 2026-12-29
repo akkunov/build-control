@@ -1,10 +1,16 @@
 "use client";
+import { Icon } from "@build-control/ui";
+import { icon_bell } from "@build-control/ui/icons";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import type { DirectorConfig } from "../../widgets/shell/director";
 import { access, readSession } from "../login/auth-request";
 import styles from "./inbox.module.css";
 import s from "../catalog/catalog.module.css";
+import { workSections } from "../work/sections";
+import { workHref } from "../../widgets/shell/work-routes";
+import { operationalSections } from "./home-sections";
 import { Overview, type Role, homeLabels } from "./overview";
 export type InboxPage = Extract<
   Extract<Awaited<ReturnType<typeof access.delivery>>, { ok: true }>["data"],
@@ -82,6 +88,8 @@ export function Inbox({
   nav,
   shell,
 }: DirectorConfig & { shell: ShellLabels; home?: boolean }) {
+  const [owner, setOwner] = useState("");
+  const [initials, setInitials] = useState("");
   const [roles, setRoles] = useState<Role[]>([]);
   const [selected, setSelected] = useState<Role>();
   const h = homeLabels[language];
@@ -95,13 +103,25 @@ export function Inbox({
     [tenant, setTenant] = useState(""),
     [failed, setFailed] = useState(false),
     [busy, setBusy] = useState(false);
-  const queue = !home && page?.director && exceptions;
+  const director = page?.director && role === "DIR";
+  const queue = !home && director && exceptions;
+  const scoped = (path: string) =>
+    "/" +
+    path +
+    (tenant
+      ? "?tenant=" +
+        encodeURIComponent(tenant) +
+        ((path === "home" || path === "inbox") && role && role !== "DIR"
+          ? "&role=" + role
+          : "")
+      : "");
   const actor = useRef(""),
     active = useRef<AbortController | null>(null);
   async function refresh(
     org: string,
     item?: InboxPage["items"][number],
     silent = false,
+    requestedRole?: Role,
   ) {
     if (silent && active.current) return;
     active.current?.abort();
@@ -110,7 +130,7 @@ export function Inbox({
     const signal = controller.signal;
     if (!silent) {
       setBusy(true);
-      if (org !== tenant) {
+      if (org !== tenant || requestedRole) {
         setPage(undefined);
         setRoles([]);
         setSelected(undefined);
@@ -126,6 +146,16 @@ export function Inbox({
       )
         throw Error();
       actor.current = session.actor;
+      setOwner(session.actor);
+      setInitials(
+        session.displayName
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((x) => Array.from(x)[0])
+          .join("")
+          .toUpperCase(),
+      );
       const ids = [
         ...new Set([
           ...(session.directorTenants ?? []),
@@ -167,9 +197,27 @@ export function Inbox({
         );
         if (!marked.ok) throw Error();
       }
-      const r = await access.delivery({ action: "INBOX", tenantId }, signal);
+      const requested =
+        requestedRole ??
+        (org
+          ? org === tenant
+            ? selected
+            : undefined
+          : new URLSearchParams(window.location.search).get("role"));
+      const chosen = permitted.find((r) => r === requested) ?? permitted[0];
+      if (!chosen) throw Error();
+      const r = await access.delivery(
+        {
+          action: "INBOX",
+          tenantId,
+          ...(home ? { home: chosen } : { viewAs: chosen }),
+        },
+        signal,
+      );
       signal.throwIfAborted();
       if (!r.ok || r.data.action !== "INBOX") throw Error();
+      if (home && r.data.home?.role !== chosen) throw Error();
+      setSelected(chosen);
       setRoles(permitted);
       setPage(r.data);
       setFailed(false);
@@ -199,7 +247,7 @@ export function Inbox({
       clearInterval(timer);
       window.removeEventListener("focus", poll);
     };
-  }, [tenant]);
+  }, [tenant, selected]);
   useEffect(() => {
     if (!home && page && location.hash.startsWith("#notice-"))
       document
@@ -208,6 +256,7 @@ export function Inbox({
   }, [home, !!page]);
   return (
     <ApplicationShell
+      pending={!page && !failed}
       extraMenu={
         home && role === "DIR" ? (
           <button disabled={busy} onClick={() => void refresh(tenant)}>
@@ -217,7 +266,7 @@ export function Inbox({
       }
       labels={shell}
       director={
-        page?.director && (!home || role === "DIR")
+        director
           ? {
               language,
               nav,
@@ -229,12 +278,46 @@ export function Inbox({
           : undefined
       }
       active={
-        queue ? "exceptions" : home || page?.director ? "home" : "notifications"
+        queue ? "exceptions" : home || director ? "home" : "notifications"
       }
-      roleLabel={queue ? l.approval : home || page?.director ? h.home : l.title}
-      preferences={page?.director ? nav.DIR : undefined}
+      roleLabel={
+        queue
+          ? l.approval
+          : home && role && role !== "DIR"
+            ? h[role]
+            : home || director
+              ? h.home
+              : l.title
+      }
+      {...(role && role !== "DIR"
+        ? {
+            workspace: {
+              search: h.findSection,
+              empty: h.missing,
+              account: nav.account,
+            },
+          }
+        : {})}
+      preferences={
+        director ? (
+          nav.DIR
+        ) : role ? (
+          <div className={styles.shortcuts}>
+            <Link prefetch={false} aria-label={l.title} href={scoped("inbox")}>
+              <Icon icon={icon_bell} decorative size={20} />
+            </Link>
+            <Link
+              prefetch={false}
+              aria-label={nav.account + " " + initials}
+              href="/login"
+            >
+              {initials || nav.account}
+            </Link>
+          </div>
+        ) : undefined
+      }
       entries={[
-        { key: "home", label: h.home, href: "/home" },
+        { key: "home", label: h.home, href: scoped("home") },
         ...(home && role === "DIR"
           ? [
               {
@@ -255,36 +338,54 @@ export function Inbox({
               {
                 key: "work" as const,
                 label: h.work,
-                href: "/brigades?tenant=" + tenant,
+                href: workHref(tenant, "work"),
               },
             ]
           : []),
-        {
-          key: "notifications",
-          label: l.title,
-          href: tenant ? "/inbox?tenant=" + tenant : "/inbox",
-        },
+        ...(role && role !== "DIR"
+          ? [
+              ...workSections(role, tenant, language),
+              ...operationalSections[role].map(({ key, label, path }) => ({
+                key,
+                label: h[label],
+                href: scoped(path),
+              })),
+            ]
+          : [
+              {
+                key: "notifications" as const,
+                label: l.title,
+                href: scoped("inbox"),
+              },
+            ]),
         { key: "profile", href: "/login", label: nav.account },
       ]}
     >
       <article
         className={[
-          s.page,
-          page?.director && (!home || role === "DIR")
-            ? styles.directorPage
-            : "",
+          home && page ? styles.homePage : s.page,
+          director ? styles.directorPage : "",
         ].join(" ")}
       >
         <div className={s.top}>
-          <h1>{queue ? h.exceptions : home && role ? h[role] : l.title}</h1>
+          {(!home || !page) && (
+            <h1>{queue ? h.exceptions : home ? h.home : l.title}</h1>
+          )}
           {home && roles.length > 1 && (
             <label>
               {h.role}
               <select
                 value={role}
-                onChange={(e) =>
-                  setSelected(roles.find((x) => x === e.target.value))
-                }
+                disabled={busy}
+                onChange={(e) => {
+                  setQuery("");
+                  void refresh(
+                    tenant,
+                    undefined,
+                    false,
+                    roles.find((x) => x === e.target.value),
+                  );
+                }}
               >
                 {roles.map((r) => (
                   <option key={r} value={r}>
@@ -315,7 +416,7 @@ export function Inbox({
                 </select>
               </label>
             )}
-            {!(home && role === "DIR" && page && !failed) && (
+            {!(home && page && !failed) && (
               <button disabled={busy} onClick={() => void refresh(tenant)}>
                 {l.refresh}
               </button>
@@ -331,7 +432,7 @@ export function Inbox({
                 ? l.empty
                 : null}
         </div>
-        {home && page && role && (
+        {home && page?.home && role && (
           <Overview
             clear={() => setQuery("")}
             refresh={
@@ -347,9 +448,11 @@ export function Inbox({
             key={tenant + role}
             tenant={tenant}
             page={page}
+            snapshot={page.home}
+            actor={owner}
           />
         )}
-        {!home && page?.director && (
+        {!home && page && director && (
           <DirectorInbox
             exceptions={exceptions}
             toggle={toggle}
@@ -363,7 +466,7 @@ export function Inbox({
         )}
         {!home &&
           page &&
-          !page.director &&
+          !director &&
           (["urgent", "decision", "summary"] as const).map((group) => {
             const rows = page.items.filter(
               (n) =>
@@ -406,21 +509,18 @@ export function Inbox({
                           {l.mark}
                         </button>
                       )}
-                      <a
-                        href={
-                          n.kind === "EXPENSE"
-                            ? "/brigades"
-                            : n.kind === "COUNT"
-                              ? "/storage"
-                              : !page.director
-                                ? "/reports"
-                                : n.urgent
-                                  ? "/catalog"
-                                  : "/requests"
-                        }
+                      <Link
+                        prefetch={false}
+                        href={scoped(
+                          n.kind === "EXPENSE" && role !== "WH"
+                            ? "brigades"
+                            : n.kind === "COUNT" && role !== "ENG"
+                              ? "storage"
+                              : "reports",
+                        )}
                       >
                         {l.open}
-                      </a>
+                      </Link>
                     </div>
                   </div>
                 ))}
@@ -542,9 +642,12 @@ function DirectorInbox({
                 {l.mark}
               </button>
             )}
-            <a href={"/" + path + "?tenant=" + encodeURIComponent(tenant)}>
+            <Link
+              prefetch={false}
+              href={"/" + path + "?tenant=" + encodeURIComponent(tenant)}
+            >
               {l.open}
-            </a>
+            </Link>
           </div>
         </section>
       </div>

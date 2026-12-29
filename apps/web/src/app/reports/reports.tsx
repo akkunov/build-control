@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { DateField, displayDate } from "../date-field";
 
 import { useEffect, useRef, useState } from "react";
@@ -196,7 +197,10 @@ export function Reports({
     }
   }
   useEffect(() => {
-    void run({ report: "R01", tenantId: "" });
+    const requested = new URLSearchParams(window.location.search).get("report");
+    const report = codes.find((c) => c === requested) ?? "R01";
+    setCode(report);
+    void run({ report, tenantId: "" });
     return () => active.current?.abort();
   }, []);
   const filter = (name: string, title: string, items: Map<string, string>) => (
@@ -214,6 +218,7 @@ export function Reports({
   );
   return (
     <ApplicationShell
+      pending={busy}
       labels={shell}
       director={director ? { language, nav, tenant } : undefined}
       active="reports"
@@ -360,7 +365,11 @@ export function Reports({
             ? progress || l.loading
             : error || (!dirty && data?.rows.length === 0 ? l.empty : null)}
         </div>
-        {error === l.denied && <a href="/login">{l.account}</a>}
+        {error === l.denied && (
+          <Link prefetch={false} href="/login">
+            {l.account}
+          </Link>
+        )}
         {data && applied && !dirty && (
           <div className={styles.result}>
             <div className={s.top}>

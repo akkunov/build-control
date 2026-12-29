@@ -1,6 +1,18 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { workHref } from "./work-routes";
+import Link from "next/link";
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Icon } from "@build-control/ui";
 import {
   icon_arrow_left_right,
@@ -95,7 +107,10 @@ function directorMenu(config: DirectorConfig, entries: readonly Entry[]) {
     description?: string,
   ): Entry => {
     const existing = entries.find((e) => e.key === key);
-    const href = existing?.href ?? path;
+    const href =
+      key === "work" || key === "teams"
+        ? workHref(config.tenant ?? "", key)
+        : (existing?.href ?? path);
     return {
       key,
       label,
@@ -127,17 +142,8 @@ function directorMenu(config: DirectorConfig, entries: readonly Entry[]) {
     secondary: [...secondary, ...entries.filter((e) => !used.has(e.key))],
   };
 }
-export function ApplicationShell({
-  director,
-  extraMenu,
-  workspace,
-  entries,
-  active,
-  roleLabel,
-  labels,
-  preferences,
-  children,
-}: {
+type ShellProps = {
+  pending?: boolean;
   extraMenu?: ReactNode;
   director?: DirectorConfig | undefined;
   workspace?: { search: string; empty: string; account: string };
@@ -147,7 +153,86 @@ export function ApplicationShell({
   labels: ShellLabels;
   preferences: ReactNode;
   children: ReactNode;
-}) {
+};
+type Navigation = Omit<ShellProps, "children">;
+const Register = createContext<((props: Navigation) => void) | null>(null);
+const routes = new Set([
+  "/home",
+  "/inbox",
+  "/projects",
+  "/requests",
+  "/catalog",
+  "/storage",
+  "/reports",
+  "/access",
+  "/brigades",
+]);
+
+export function CabinetLayout({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  return routes.has(path) ? (
+    <PersistentShell>{children}</PersistentShell>
+  ) : (
+    children
+  );
+}
+
+function PersistentShell({ children }: { children: ReactNode }) {
+  const [navigation, setNavigation] = useState<Navigation>({
+    entries: [],
+    active: "home",
+    roleLabel: null,
+    preferences: null,
+    labels: {
+      brand: "",
+      navigation: "",
+      more: "",
+      collapse: "",
+      expand: "",
+      skip: "",
+    },
+  });
+  const [register] = useState(
+    () => (next: Navigation) =>
+      setNavigation((previous) => {
+        // Keep only the translated menu during loading, never the previous page's handlers or scope.
+        if (next.pending && !next.director && previous.director) {
+          const { language, nav } = previous.director;
+          return { ...next, director: { language, nav } };
+        }
+        return next;
+      }),
+  );
+  return (
+    <Register.Provider value={register}>
+      <ShellFrame {...navigation}>{children}</ShellFrame>
+    </Register.Provider>
+  );
+}
+
+export function ApplicationShell({ children, ...navigation }: ShellProps) {
+  const register = useContext(Register);
+  useLayoutEffect(() => {
+    register?.(navigation);
+  }, [register, navigation]);
+  return register ? (
+    children
+  ) : (
+    <ShellFrame {...navigation}>{children}</ShellFrame>
+  );
+}
+
+function ShellFrame({
+  director,
+  extraMenu,
+  workspace,
+  entries,
+  active,
+  roleLabel,
+  labels,
+  preferences,
+  children,
+}: ShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const navigationId = useId();
   const more = useRef<HTMLDetailsElement>(null);
@@ -183,9 +268,13 @@ export function ApplicationShell({
 
   function item(entry: Entry) {
     return (
-      <a
+      <Link
+        prefetch={false}
         key={entry.key}
         href={entry.href}
+        onNavigate={() => {
+          if (more.current) more.current.open = false;
+        }}
         className={styles.link}
         aria-current={entry.key === active ? "page" : undefined}
         aria-label={entry.description ? entry.label : undefined}
@@ -202,7 +291,7 @@ export function ApplicationShell({
         />
         <span>{entry.label}</span>
         {entry.description && <small>{entry.description}</small>}
-      </a>
+      </Link>
     );
   }
 
@@ -251,20 +340,24 @@ export function ApplicationShell({
           </div>
           {!workspace && toggle}
           <nav id={navigationId} aria-label={labels.navigation}>
-            {(workspace ? matches : entries).map(item)}
-            {workspace && !matches.length && (
+            {(workspace
+              ? matches.filter((e) => e.key !== "profile")
+              : entries
+            ).map(item)}
+            {workspace && !matches.some((e) => e.key !== "profile") && (
               <small role="status">{workspace.empty}</small>
             )}
           </nav>
           {workspace && (
-            <a
+            <Link
+              prefetch={false}
               className={styles.account}
               href="/login"
               aria-label={workspace.account}
             >
               <Icon icon={icon_user_round} size={20} decorative />
-              <span>{preferences}</span>
-            </a>
+              <span>{workspace.account}</span>
+            </Link>
           )}
         </aside>
       )}

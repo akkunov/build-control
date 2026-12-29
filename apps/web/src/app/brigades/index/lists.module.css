@@ -1,0 +1,391 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 686fr) minmax(0, 442fr);
+  gap: 24px;
+  align-items: start;
+}
+.heading,
+.search,
+.crewName,
+.cardAction,
+.footer,
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.heading,
+.cardAction,
+.footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.heading {
+  margin-bottom: 18px;
+  min-height: 65px;
+}
+.heading h1 {
+  font-size: 30px;
+  line-height: 38px;
+}
+.heading p,
+.description {
+  color: var(--bc-text-secondary);
+  margin-top: 6px;
+}
+.tabs {
+  margin-bottom: 18px;
+  width: 100%;
+  max-width: 100%;
+}
+.tabs > div {
+  min-height: 48px;
+  padding: 4px;
+  gap: 4px;
+}
+.tabs button {
+  padding-inline: 26px;
+  flex: 0 1 auto;
+  min-height: 38px;
+}
+.search {
+  min-height: 44px;
+}
+.list {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.list h2 a {
+  color: inherit;
+}
+.list h2 {
+  font-size: 18px;
+}
+.list h2 + small {
+  display: block;
+  margin-top: 5px;
+}
+.list article {
+  min-height: 132px;
+}
+.list article:has(.crewName) {
+  min-height: 156px;
+}
+.list article > div:first-child > span:last-child {
+  flex-shrink: 0;
+  max-width: 52%;
+}
+.cardAction {
+  margin-top: 14px;
+  min-height: 24px;
+}
+.progress {
+  margin: 20px 0;
+}
+.panel,
+.dialog {
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--bc-surface-card);
+  color: var(--bc-text-primary);
+  border: 1px solid var(--bc-border-default);
+}
+.dialog {
+  width: min(560px, 92vw);
+  max-height: 82dvh;
+  margin: auto;
+  overscroll-behavior: contain;
+}
+.dialog > div:first-child {
+  margin-bottom: 12px;
+}
+.dialog > div:first-child {
+  position: sticky;
+  top: -20px;
+  background: var(--bc-surface-card);
+  padding-block: 10px;
+}
+.dialog > p {
+  margin-block: 14px;
+}
+.list .rowLink,
+.dialog .rowLink,
+.quick > button {
+  color: inherit;
+  display: flex;
+  text-align: left;
+  align-items: center;
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 0;
+  min-height: 50px;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  font-weight: 600;
+}
+.rowLink + .rowLink,
+.quick > :nth-child(n + 2) {
+  border-top: 1px solid var(--bc-border-default);
+}
+.rowLink small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 5px;
+}
+.rowLink strong {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 500;
+  max-width: 40%;
+  text-align: end;
+  color: var(--bc-action-link);
+}
+.rowLink svg,
+.quick button::after {
+  color: var(--bc-text-secondary);
+}
+.quick button::after {
+  content: "›";
+  font-size: 20px;
+}
+.quick > button:disabled {
+  color: var(--bc-text-secondary);
+}
+.footer {
+  margin-top: 16px;
+}
+.switch {
+  gap: 8px;
+  cursor: pointer;
+}
+.switch input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--bc-action-primary);
+}
+@media (max-width: 1100px) {
+  .columns {
+    gap: 16px;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .panel {
+    padding: 16px;
+  }
+  .list .rowLink {
+    font-size: 13px;
+  }
+}
+@media (max-width: 920px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .heading h1 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  .heading p {
+    font-size: 13px;
+  }
+  .heading {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .heading button {
+    width: 100%;
+  }
+  .list h2 {
+    font-size: 16px;
+  }
+  .tabs {
+    width: 100%;
+  }
+  .tabs button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .search {
+    gap: 8px;
+  }
+  .search button {
+    padding-inline: 10px;
+  }
+  .switch {
+    font-size: 12px;
+  }
+  .list {
+    gap: 12px;
+  }
+  .cardAction {
+    gap: 6px;
+  }
+  .list article > div:first-child > span:last-child {
+    max-width: 42%;
+  }
+}
+
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.group > div:first-child,
+.list > h2,
+.list > div:has(> h2) {
+  min-height: 33px;
+  display: flex;
+  align-items: center;
+}
+.panel {
+  padding: 0 18px;
+}
+.panel > small {
+  display: block;
+  padding-block: 18px;
+}
+.panel .rowLink:has(small) {
+  min-height: 77px;
+}
+.details {
+  min-width: 0;
+  flex: 1;
+}
+.list article:has(.cardAction) {
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+}
+.list article > .crewName {
+  min-width: 0;
+  max-width: 100%;
+  padding: 15px 18px;
+  min-height: 107px;
+}
+.list article > .crewName > span {
+  width: 48px;
+  height: 48px;
+}
+.list article[data-assignment] > div:first-child {
+  padding: 15px 18px 0;
+  min-height: 42px;
+}
+.list article[data-assignment] > .description {
+  padding: 0 18px;
+  margin: 7px 0 14px;
+}
+.cardAction {
+  border-top: 1px solid var(--bc-border-default);
+  min-height: 47px;
+  padding: 0 18px;
+  margin: 0;
+  grid-row: 3;
+}
+.cardAction a,
+.cardAction button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.list article > .crewName small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.list article:has(.progress) {
+  min-height: 169px;
+}
+.search {
+  gap: 10px;
+}
+.search > button {
+  min-width: 138px;
+}
+@media (max-width: 767px) {
+  .tabs,
+  .heading {
+    margin-bottom: 12px;
+  }
+  .heading {
+    min-height: 112px;
+  }
+  .heading p {
+    line-height: 19px;
+  }
+  .tabs > div {
+    min-height: 50px;
+    gap: 2px;
+    flex-wrap: nowrap;
+  }
+  .tabs button {
+    flex: 1 auto;
+    padding: 4px;
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  .search > button {
+    min-width: 98px;
+  }
+  .group {
+    gap: 12px;
+  }
+  .group > div:first-child,
+  .list > h2,
+  .list > div:has(> h2) {
+    min-height: 26px;
+  }
+  .list article:has(.progress) {
+    min-height: 157px;
+  }
+  .list article[data-assignment] {
+    min-height: 156px;
+  }
+  .list article > .crewName {
+    min-height: 99px;
+    padding: 12px 14px;
+  }
+  .list article:has(.crewName) {
+    min-height: 148px;
+  }
+  .cardAction {
+    padding: 0 14px;
+  }
+  .cardAction a {
+    margin-inline-start: auto;
+  }
+  .list .panel {
+    padding: 0 14px;
+  }
+}
+
+.list article:has(.progress) > div:first-child > a {
+  flex: none;
+  max-width: 42%;
+}
+.progress {
+  margin: 12px 0;
+}
+@media (max-width: 767px) {
+  .list article:has(.progress) > div:first-child > a {
+    font-size: 13px;
+  }
+  .progress {
+    margin: 11px 0;
+  }
+  [data-work-index="jobs"] .heading > div,
+  [data-work-index="crews"] .heading > div {
+    min-height: 75px;
+    width: 100%;
+  }
+  .heading:has(+ .tabs) {
+    min-height: 112px;
+  }
+}

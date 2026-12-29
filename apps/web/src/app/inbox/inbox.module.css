@@ -152,3 +152,58 @@ button.exceptionFilter[aria-pressed="true"] {
   background: var(--bc-surface-selected);
   color: var(--bc-action-link);
 }
+
+.shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shortcuts a {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--bc-text-primary);
+  border: 1px solid var(--bc-border-default);
+  border-radius: 8px;
+  text-decoration: none;
+}
+.shortcuts a:last-child {
+  background: var(--bc-surface-selected);
+  color: var(--bc-action-link);
+  font-weight: 600;
+  border-radius: 50%;
+}
+.shortcuts a:hover {
+  border-color: var(--bc-action-link);
+}
+
+.homePage {
+  font:
+    14px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  color: var(--bc-text-primary);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.homePage * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.homePage > div label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--bc-text-secondary);
+}
+.homePage > div select {
+  font: inherit;
+  padding: 8px 12px;
+  min-height: 44px;
+  border-radius: 8px;
+  color: var(--bc-text-primary);
+  background: var(--bc-surface-card);
+  border: 1px solid var(--bc-border-default);
+}

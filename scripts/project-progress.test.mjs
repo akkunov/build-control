@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { measure, phase } from "../apps/web/src/app/projects/progress.ts";
+import {
+  measure,
+  phase,
+  progressWidth,
+} from "../apps/web/src/app/projects/progress.ts";
 const line = (quantity, accepted, workTypeId = "A") => ({
   id: "line",
   deadline: "2027-05-02",
@@ -42,4 +46,15 @@ test("AT-41: assignment and start never contribute to acceptance", () => {
   job.obstacle = "blocked";
   assert.equal(phase(open, jobs, today), 6);
   assert.equal(phase([line("1", "1")], jobs, today), 7);
+});
+
+test("Work rows retain decimal precision and floor incomplete bars", () => {
+  assert.equal(
+    progressWidth("9007199254740992.99", "9007199254740993"),
+    "99.9%",
+  );
+  assert.equal(progressWidth("0.3", "1.20"), "25%");
+  assert.equal(progressWidth("0", "0"), "0%");
+  assert.equal(progressWidth("10", "9"), "0%");
+  assert.equal(progressWidth("1.0", "1"), "100%");
 });

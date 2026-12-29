@@ -419,7 +419,9 @@ export async function testAccessBrowser(browser, origin, password) {
         if (width === 390) await more.click();
         assert.equal(
           await director
-            .locator('nav a[href="/brigades"][aria-current="page"]:visible')
+            .locator(
+              'nav a[href^="/brigades?tenant="][href$="&view=teams"][aria-current="page"]:visible',
+            )
             .count(),
           1,
         );
@@ -648,10 +650,12 @@ export async function testAccessBrowser(browser, origin, password) {
             await capture("DIR-02-table", lang, theme, width);
             await click(l.cards);
           }
-          const statusField = main.locator("select").first();
-          await statusField.selectOption("ACTIVE");
+          const statusField = main.locator('[data-filter="ACTIVE"]');
+          await statusField.click();
+          assert.equal(await statusField.getAttribute("aria-pressed"), "true");
           await capture("DIR-02-filtered", lang, theme, width);
-          await statusField.selectOption("");
+          await main.locator('[data-filter=""]').click();
+          assert.equal(await statusField.getAttribute("aria-pressed"), "false");
           await main.getByLabel(l.search, { exact: true }).fill("HTTPS");
           await capture("DIR-02-search", lang, theme, width);
           await main
@@ -1168,6 +1172,91 @@ export async function testAccessBrowser(browser, origin, password) {
       (await projectRequest(leader, boardRoute, crewScope)).body.tasks[0].id,
       taskId,
     );
+    const keeper = directory.body.members.find((m) => m.label === "QA WH");
+    assert.ok(keeper);
+    const createdHouse = await projectRequest(dir, "projects/storage/command", {
+      tenantId,
+      kind: "WAREHOUSE",
+      name: "QA Home Warehouse",
+      holderId: keeper.id,
+      projectId: key.projectId,
+      commandKey: randomUUID(),
+    });
+    assert.equal(createdHouse.status, 200);
+    const warehouseGrant = await projectRequest(dir, "access/assignment", {
+      ...permission,
+      membershipId: keeper.id,
+      role: "WH",
+      kind: "warehouse",
+      resourceId: createdHouse.body.id,
+      reason: "QA home",
+      commandKey: randomUUID(),
+    });
+    assert.equal(warehouseGrant.status, 200);
+    for (const [context, role, kind, id, label] of [
+      [sessions[3], "WH", "source", createdHouse.body.id, "QA Home Warehouse"],
+      [engineer, "ENG", "project", key.projectId, "HTTPS project"],
+      [leader, "BRG", "crew", brigadeId, "QA Team"],
+    ]) {
+      const tab = context.pages()[0];
+      if (role === "WH") await tab.setViewportSize({ width: 390, height: 900 });
+      await tab.goto(origin + "/home");
+      const home = tab.locator('[data-overview="' + role + '"]');
+      const row = home
+        .locator(role === "ENG" ? "[data-group=side]" : "[data-assigned]")
+        .locator('a[href$="&' + kind + "=" + id + '"]')
+        .first();
+      await row.waitFor({ timeout: 10000 });
+      const filter = home.getByRole("searchbox");
+      await filter.fill("QA-absent-zzz");
+      const emptySearch = home.locator(
+        role === "WH"
+          ? "[data-results]"
+          : role === "BRG"
+            ? "[data-assigned]"
+            : "[data-group=side]",
+      );
+      await emptySearch.getByRole("status").waitFor();
+      assert.equal(await row.count(), 0);
+      await filter.fill("");
+      await row.waitFor();
+      await tab.locator("main").evaluate((el) => {
+        document.activeElement?.blur();
+        el.scrollTop = 0;
+        window.scrollTo(0, 0);
+      });
+      if (process.env.HOME_SHOTS)
+        await tab.screenshot({
+          path: join(process.env.HOME_SHOTS, "assigned-" + role + ".png"),
+          fullPage: true,
+        });
+      if (role === "BRG")
+        assert.equal(await home.locator("dd > span").first().innerText(), "1");
+      await row.click();
+      if (role === "WH") {
+        await tab.waitForURL(/\/storage\?tenant=/);
+        await tab
+          .locator("main small")
+          .filter({ hasText: label })
+          .first()
+          .waitFor();
+        console.log("Home selection WH PASS");
+        await tab.goto(origin + "/home");
+        await tab.locator("header a[href='/login']:visible").click();
+        await tab.getByText(ru.auth.signedIn, { exact: true }).waitFor();
+        await tab.setViewportSize({ width: 1440, height: 960 });
+        await tab.goto(origin + "/home");
+        await tab.locator("aside a[href='/login']:visible").click();
+        await tab.getByText(ru.auth.signedIn, { exact: true }).waitFor();
+        console.log("WH profile 390 and 1440 PASS");
+        continue;
+      }
+      await tab.waitForURL(/\/brigades\?tenant=/);
+      const option = tab.getByLabel("Область работы").locator("option:checked");
+      await option.waitFor({ state: "attached" });
+      assert.equal(await option.textContent(), label);
+      console.log("Home selection", role, "PASS");
+    }
     const engBoard = engineer.pages()[0];
     await engBoard.goto(origin + "/brigades");
     await engBoard
@@ -1688,6 +1777,15 @@ export async function testAccessBrowser(browser, origin, password) {
           /^\s+at /.test(line) && line.includes("access-https-browser.mjs:"),
       )
       .map((line) => line.match(/access-https-browser\.mjs:\d+:\d+/)?.[0]);
+    if (
+      error.name === "AssertionError" &&
+      Array.isArray(error.actual) &&
+      error.actual.every(
+        (v) =>
+          Array.isArray(v) && typeof v[0] === "string" && Array.isArray(v[1]),
+      )
+    )
+      console.error(JSON.stringify(error.actual));
     console.error("DIR-15 QA location", frames.join(", "), error?.name);
     throw error;
   } finally {
@@ -1708,9 +1806,49 @@ async function testHome(page, origin, role) {
       assert.equal((await page.goto(origin + "/home")).status(), 200);
       const panel = page.locator('[data-overview="' + role + '"]');
       await panel.waitFor({ timeout: 15000 });
-      assert.equal(await panel.locator("dd").count(), 3);
+      assert.equal(await panel.locator("dd").count(), 4);
+      const labels = await panel.locator("dt").allTextContents();
+      assert.equal(new Set(labels).size, 4);
+      assert.deepEqual(
+        labels,
+        (language === "ru"
+          ? {
+              DIR: [
+                "Нужно решить",
+                "Ждут приёмки",
+                "Дефекты",
+                "Принято заданий",
+              ],
+              ENG: [
+                "На приёмке",
+                "Проверить расход",
+                "Нужен ответ",
+                "У директора",
+              ],
+              BRG: ["Открытые задания", "На проверке", "Препятствие", "В пути"],
+              WH: ["К приёмке", "К выдаче", "В пути", "На контроле"],
+            }
+          : {
+              DIR: [
+                "Чечим керек",
+                "Кабыл алууну күтөт",
+                "Кемчиликтер",
+                "Кабыл алынган иштер",
+              ],
+              ENG: [
+                "Кабыл алууда",
+                "Чыгымды текшерүү",
+                "Жооп керек",
+                "Директордо",
+              ],
+              BRG: ["Ачык тапшырмалар", "Текшерүүдө", "Тоскоолдук", "Жолдо"],
+              WH: ["Кабыл алууга", "Берүүгө", "Жолдо", "Көзөмөлдө"],
+            })[role],
+      );
+      assert.equal(await panel.locator("[data-group]").count(), 3);
+      assert.equal((await panel.locator("dd small").count()) >= 1, true);
       assert.doesNotMatch(
-        await panel.locator(":scope > small").innerText(),
+        await panel.locator("[data-time] small").innerText(),
         /[a-z]/i,
       );
       assert.equal(
@@ -1721,12 +1859,11 @@ async function testHome(page, origin, role) {
         await page.locator("html").getAttribute("data-theme"),
         theme,
       );
-      if (role === "DIR")
-        await panel
-          .locator("dd")
-          .first()
-          .filter({ hasText: /^\d+$/ })
-          .waitFor();
+      await panel
+        .locator("dd > span")
+        .first()
+        .filter({ hasText: /^\d+$/ })
+        .waitFor();
       const paths = await panel
         .locator("a")
         .evaluateAll((links) => links.map((link) => link.pathname));
@@ -1769,6 +1906,48 @@ async function testHome(page, origin, role) {
           ),
           [],
         );
+        if (role !== "DIR") {
+          const mobile = width === 390;
+          const menu = page.locator(mobile ? "main + nav" : "aside");
+          if (mobile) await menu.locator("summary").click();
+          const routes = await menu
+            .locator("a:visible")
+            .evaluateAll((nodes) => nodes.map((n) => n.pathname));
+          for (const expected of [
+            "/home",
+            "/reports",
+            "/inbox",
+            "/login",
+            role === "WH" ? "/storage" : "/brigades",
+          ])
+            assert.ok(routes.includes(expected));
+          assert.ok(
+            !routes.some((p) =>
+              ["/projects", "/requests", "/access", "/catalog"].includes(p),
+            ),
+          );
+          if (mobile) await menu.locator("summary").press("Escape");
+        }
+        for (const [idx, title] of labels.entries()) {
+          const button = panel.locator("dt button").nth(idx);
+          await button.click();
+          const expanded = panel.locator("[data-expanded]");
+          assert.equal(await expanded.locator("h2").innerText(), title);
+          await expanded.locator("h2").press("Escape");
+          assert.equal(await expanded.count(), 0);
+        }
+        await page.locator("main").evaluate((el) => {
+          el.scrollTop = 0;
+          window.scrollTo(0, 0);
+          document.activeElement?.blur();
+        });
+        const positions = await panel
+          .locator("dl > div")
+          .evaluateAll((nodes) =>
+            nodes.map((n) => n.getBoundingClientRect().top),
+          );
+        assert.equal(new Set(positions).size, width === 390 ? 2 : 1);
+        await page.mouse.move(0, 0);
         const key = ["AT-48", role, language, theme, width].join("-");
         if (dir) await page.screenshot({ path: join(dir, key + ".png") });
         console.log(key, "PASS");

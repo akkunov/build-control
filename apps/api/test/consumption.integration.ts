@@ -1,3 +1,4 @@
+import { delivery } from "../src/modules/delivery/service.js";
 import { readReports } from "../src/modules/reports/service.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -118,6 +119,20 @@ export async function exerciseConsumption(
   const first = await one(partial);
   assert.ok(first?.ok);
   assert.equal(first.result.remaining, "5");
+  for (const [actor, home] of [
+    [eng, "ENG"],
+    [brg, "BRG"],
+  ] as const) {
+    const page = await delivery(db, actor, { tenantId, action: "INBOX", home });
+    assert.equal(page.action, "INBOX");
+    const checks = page.home?.tasks.find((x) => x.id === assignmentId)?.checks;
+    assert.equal(
+      checks?.find((c) => c.kind === "EXPENSE" && c.id === row("10").id)
+        ?.quantity,
+      "5",
+    );
+    assert.ok(checks?.some((c) => c.kind === "ACCEPT"));
+  }
   assert.deepEqual(await one(partial), first);
   assert.deepEqual(await snapshot(), ["280", "143", "137", "60", "83", "5"]);
   const batch = [verify("3"), verify("10"), verify("999", "-5"), verify("5")];
