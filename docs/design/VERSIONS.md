@@ -4,9 +4,15 @@
 
 ## Актуальная версия WH
 
-[Инвентаризация](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483501) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483779) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483501&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2040%3A483501&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483633&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2040%3A483633&page-id=1%3A160&hide-ui=1) · [Все 504 варианта](../reviews/WAREHOUSE-INVENTORY-01-map.md) · [Проверка](../reviews/WAREHOUSE-INVENTORY-01.md)
+[Отчёты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578194) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578494) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578194&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2045%3A578194&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578337&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2045%3A578337&page-id=1%3A160&hide-ui=1) · [Все 544 варианта](../reviews/WAREHOUSE-REPORTS-01-map.md) · [Проверка](../reviews/WAREHOUSE-REPORTS-01.md)
 
 Откройте текущую версию WH. Клиент Figma может содержать более поздние изменения. Для продолжения работы достаточно перейти по ссылке на нужный фрейм.
+
+### Отчёты WH
+
+29 декабря · 2438343300054066916 · [Выбор отчёта](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578194) · [Карта](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578337) · [Проверка](../reviews/WAREHOUSE-REPORTS-01.md).
+
+130 состояний и 6 карт в четырёх вариантах. В WH на странице «01 · Desktop» откройте [сводку 091](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42891) и нажмите «Сформировать». В [разделе 001](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578194) выберите отчёт, сверьте дату и откройте строку. [Карта 131](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578337) ведёт к основным сценариям и альтернативным исходам. Прежние точки входа сохранены. Идентификаторы и контрольная сумма в [figma.json](figma.json).
 
 ### Инвентаризация WH
 

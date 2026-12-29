@@ -8,9 +8,26 @@
 
 ## Продолжение от 29 декабря
 
-[Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422) · [Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427) · [Инструменты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378522) · [Инвентаризация](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483501) · [Контрольные версии](../VERSIONS.md)
+[Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422) · [Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427) · [Инструменты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378522) · [Инвентаризация](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483501) · [Отчёты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578194) · [Контрольные версии](../VERSIONS.md)
 
-В WH 10 разделов и 4 688 макетов кладовщика. Новые разделы открываются из кратких сводок на главной. Карты сценариев ведут к отдельным исходам одного документа. При сравнении сверяйте номер документа и этап операции.
+В WH 11 разделов и 5 232 макета кладовщика. Новые разделы открываются из кратких сводок на главной. Карты сценариев ведут к отдельным исходам одного документа. При сравнении сверяйте номер документа и этап операции.
+
+## Отчёты 1.0
+
+[Отчёты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578194) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578494) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578194&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2045%3A578194&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578337&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2045%3A578337&page-id=1%3A160&hide-ui=1) · [Все 544 варианта](../../reviews/WAREHOUSE-REPORTS-01-map.md) · [Проверка](../../reviews/WAREHOUSE-REPORTS-01.md)
+
+В WH на странице «01 · Desktop» откройте [сводку 091](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42891) и нажмите «Сформировать». В [разделе 001](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578194) выберите отчёт, сверьте дату и откройте строку. [Карта 131](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578337) ведёт к основным сценариям и альтернативным исходам. Шесть отчётов охватывают остатки складов и бригад, движения, расход, инвентаризацию и оборудование. В прототипе показаны подготовка PDF и XLSX и возврат к отчёту. Реальных скачиваний нет.
+
+| Вариант | Светлая тема | Тёмная тема |
+|---|---|---|
+| Компьютер 1440 | [Отчёты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578194) | [Отчёты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578344) |
+| Телефон 390 | [Отчёты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578494) | [Отчёты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578644) |
+
+Версия WH 2438343300054066916. Статус IN_REVIEW. 130 рабочих состояний и 6 карт в четырёх вариантах.
+
+[R01 · Остатки на складах](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578205) · [R02 · Остатки у бригад](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578216) · [R03 · Движения и транзит](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578227) · [R04 · Расход по работам](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578249) · [R05 · Результаты инвентаризации](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578260) · [R06 · Оборудование](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578271)
+
+Сравните [параметры PDF и XLSX](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578282) с [срезом остатков](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578205). В [выгрузке сверки](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578286) используется время последнего сохранённого замера. [Условия скачивания](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578323) включают срок, размер и повторную проверку доступа.
 
 ## Инвентаризация 1.0
 
