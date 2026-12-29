@@ -1,6 +1,6 @@
 # BUILD CONTROL
 
-> **Дизайн Figma · 29.12.2026** — [Продолжить на другом компьютере](docs/design/README.md) · [Запрос для Codex](docs/design/CODEX-START.txt) · [Уведомления](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-689837) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-689925&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2046%3A689925&page-id=1%3A160&hide-ui=1) · [Версии пяти файлов](docs/design/VERSIONS.md).
+> **Дизайн Figma · 29.12.2026** — [Продолжить на другом компьютере](docs/design/README.md) · [Запрос для Codex](docs/design/CODEX-START.txt) · [Профиль](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2048-764390) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2048-764467&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2048%3A764467&page-id=1%3A160&hide-ui=1) · [Версии пяти файлов](docs/design/VERSIONS.md).
 > Ветка `design/director-figma` предназначена для передачи макетов. Разделы ниже относятся к исходной версии приложения в этой ветке.
 
 DEV-00.1 поднимает веб-приложение Next.js, API NestJS и PostgreSQL. Веб показывает диагностическую страницу, API отдаёт liveness, readiness и OpenAPI. [Состояние проекта](docs/PROJECT-STATE.md) и [утверждённые решения](docs/specifications/APPROVALS.md) описывают границы проекта.

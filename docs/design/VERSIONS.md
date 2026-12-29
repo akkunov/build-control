@@ -4,9 +4,15 @@
 
 ## Актуальная версия WH
 
-[Уведомления](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-689837) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-690025) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-689837&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2046%3A689837&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-689925&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2046%3A689925&page-id=1%3A160&hide-ui=1) · [Все 340 вариантов](../reviews/WAREHOUSE-NOTIFICATIONS-01-map.md) · [Проверка](../reviews/WAREHOUSE-NOTIFICATIONS-01.md)
+[Профиль](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2048-764390) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2048-764556) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2048-764390&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2048%3A764390&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2048-764467&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2048%3A764467&page-id=1%3A160&hide-ui=1) · [Все 300 вариантов](../reviews/WAREHOUSE-PROFILE-01-map.md) · [Проверка](../reviews/WAREHOUSE-PROFILE-01.md)
 
 Откройте текущую версию WH. Клиент Figma может содержать более поздние изменения. Для продолжения работы достаточно перейти по ссылке на нужный фрейм.
+
+### Профиль WH
+
+29 декабря · 2438358999241857869 · [Профиль](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2048-764390) · [Карта](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2048-764467) · [Проверка](../reviews/WAREHOUSE-PROFILE-01.md).
+
+70 состояний и 5 карт в четырёх вариантах. На странице «01 · Desktop» в WH нажмите К1. Под списком в [кратком профиле 012](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42804) есть кнопка «Полный профиль». Второй вход находится в [меню 002](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42793). В [обзоре 001](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2048-764390) открываются вкладки «Склад», «Настройки» и «Защита». Все группы собраны на [карте 071](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2048-764467). Прежние точки входа сохранены. Идентификаторы и контрольная сумма в [figma.json](figma.json).
 
 ### Уведомления WH
 
