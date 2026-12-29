@@ -1,5 +1,6 @@
 "use client";
-import { useMemo } from "react";
+import { AcceptanceWorkspace } from "../acceptance/workspace";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@build-control/ui";
 import { icon_bell } from "@build-control/ui/icons";
@@ -49,7 +50,9 @@ export function WorkIndex({
   shell: ShellLabels;
 }) {
   const { role, section } = workViews[view];
-  const { state, retry } = useWorkIndex(role, tenant);
+  const withReviews = "reviews" in workViews[view];
+  const [notice, notify] = useState("");
+  const { state, retry } = useWorkIndex(role, tenant, withReviews);
   const l = workLabels[language];
   const m = useMemo(
     () => (state.status === "ready" ? workModel(state.data, language) : null),
@@ -122,7 +125,21 @@ export function WorkIndex({
         data-state={state.status}
       >
         {m ? (
-          <Content view={view} m={m} />
+          withReviews ? (
+            <>
+              {notice && <p role="status">{notice}</p>}
+              <AcceptanceWorkspace
+                m={m}
+                view={view}
+                saved={(msg) => {
+                  notify(msg);
+                  retry();
+                }}
+              />
+            </>
+          ) : (
+            <Content view={view} m={m} />
+          )
         ) : (
           <>
             <h1>{l[view]}</h1>

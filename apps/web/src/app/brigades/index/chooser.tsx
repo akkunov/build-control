@@ -19,14 +19,23 @@ export function RowLink({
   description?: string;
   value?: string;
 }) {
-  return (
-    <Link className={c.rowLink} href={href} prefetch={false}>
+  const content = (
+    <>
       <span>
         {title}
         {description && <small>{description}</small>}
       </span>
       {value && <strong>{value}</strong>}
       <Icon icon={icon_chevron_right} size={16} decorative />
+    </>
+  );
+  return href.startsWith("#") ? (
+    <a className={c.rowLink} href={href}>
+      {content}
+    </a>
+  ) : (
+    <Link className={c.rowLink} href={href} prefetch={false}>
+      {content}
     </Link>
   );
 }

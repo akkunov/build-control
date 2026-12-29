@@ -697,6 +697,7 @@ export const brigadeReceipt = z.strictObject({
 });
 
 export const brigadeQuery = z.strictObject({
+  withReviews: z.boolean().optional(),
   indexRole: z.enum(["DIR", "ENG", "BRG"]).optional(),
   tenantId: z.uuid(),
   projectId: z.uuid().optional(),

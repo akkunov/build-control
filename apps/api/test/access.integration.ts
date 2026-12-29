@@ -1598,6 +1598,26 @@ export async function exerciseAccess(
       ...scope,
       assignmentId: moved.id,
     });
+    const inspections = async (indexRole: "ENG" | "BRG" | "DIR") => {
+      const actor =
+        indexRole === "ENG" ? eng : indexRole === "BRG" ? brg : director;
+      const result = await readBrigades(auth, actor, {
+        tenantId,
+        indexRole,
+        withReviews: true,
+      });
+      assert.ok(result.index?.reviews);
+      return result.index.reviews.filter((r) => r.assignmentId === moved.id);
+    };
+    for (const role of ["DIR", "ENG", "BRG"] as const) {
+      const rows = await inspections(role);
+      assert.equal(rows.length, 1);
+      assert.equal(rows[0]?.id, repeated.id);
+      assert.equal(rows[0]?.quantity, "30");
+      assert.equal(rows[0]?.decision, null);
+      assert.equal(rows[0]?.defect, null);
+      assert.ok(!("attachmentId" in rows[0]));
+    }
     assert.equal(proof.tasks[0]?.pending, "30");
     assert.equal(proof.tasks[0]?.available, "15");
     assert.equal(proof.events[0]?.submission?.id, repeated.id);
@@ -1656,6 +1676,15 @@ export async function exerciseAccess(
     assert.equal((await reviewSnapshot()).available, "15");
     assert.equal((await reviewSnapshot()).pending, "0");
     assert.equal((await reviewSnapshot()).defects[0]?.status, "OPEN");
+    const partial = (await inspections("BRG"))[0]!;
+    assert.equal(partial.decision?.accepted, "24");
+    assert.equal(partial.decision?.returned, "6");
+    assert.equal(partial.decision?.segment, "North");
+    assert.deepEqual(partial.defect, {
+      status: "OPEN",
+      due: "2099-12-31",
+      action: "Work suspended",
+    });
     await assert.rejects(
       writeBrigade(auth, brg, {
         ...report,
@@ -1682,6 +1711,15 @@ export async function exerciseAccess(
     );
     const fixed = await writeBrigade(auth, brg, repair);
     assert.equal((await reviewSnapshot()).defects[0]?.status, "CHECK");
+    const recheck = await inspections("ENG");
+    assert.equal(
+      recheck.find((r) => r.id === repeated.id)?.defect?.status,
+      "CHECK",
+    );
+    assert.equal(
+      recheck.find((r) => r.id === fixed.id)?.correctionOf,
+      repeated.id,
+    );
     const finalDecision = {
       ...reportBase,
       kind: "REVIEW",
@@ -1709,6 +1747,18 @@ export async function exerciseAccess(
       "40",
     );
     assert.equal((await reviewSnapshot()).defects[0]?.status, "CLOSED");
+    const closed = await inspections("DIR");
+    assert.equal(
+      closed.find((r) => r.id === repeated.id)?.defect?.status,
+      "CLOSED",
+    );
+    assert.equal(
+      closed.find((r) => r.id === fixed.id)?.decision?.accepted,
+      "6",
+    );
+    console.log(
+      "ROLE-ACCEPTANCE-03: scoped queue, 30 submitted, 24 accepted + 6 corrected, OPEN/CHECK/CLOSED PASS",
+    );
     const fresh = await writeBrigade(auth, brg, {
       ...report,
       quantity: "15",

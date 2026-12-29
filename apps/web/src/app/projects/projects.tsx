@@ -69,6 +69,8 @@ export function Projects({
   useEffect(() => {
     if (params.get("project") && window.location.hash === "#plans")
       toggleHistory("plans");
+    if (params.get("project") && window.location.hash === "#matrix")
+      setMatrix(true);
   }, [params]);
   const [created, setCreated] = useState("");
   const [matrix, setMatrix] = useState(false);

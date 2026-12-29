@@ -4,6 +4,8 @@ import {
   measure,
   phase,
   progressWidth,
+  returnedVolume,
+  sumVolume,
 } from "../apps/web/src/app/projects/progress.ts";
 const line = (quantity, accepted, workTypeId = "A") => ({
   id: "line",
@@ -57,4 +59,17 @@ test("Work rows retain decimal precision and floor incomplete bars", () => {
   assert.equal(progressWidth("0", "0"), "0%");
   assert.equal(progressWidth("10", "9"), "0%");
   assert.equal(progressWidth("1.0", "1"), "100%");
+});
+
+test("ROLE-ACCEPTANCE-03: exact returned amounts and independent corrections", () => {
+  assert.equal(returnedVolume("80", "60"), "20");
+  assert.equal(
+    returnedVolume("100000000000000000.05", "100000000000000000"),
+    "0.05",
+  );
+  assert.equal(sumVolume(["60", "19.95", "0.05"]), "80");
+  assert.equal(sumVolume([]), "0");
+  assert.equal(sumVolume(["0.1", "0.2"]), "0.3");
+  for (const invalid of ["", "-1", "80", "80.01", "0.0", "0", "1e3", "12."])
+    assert.equal(returnedVolume("80", invalid), null);
 });

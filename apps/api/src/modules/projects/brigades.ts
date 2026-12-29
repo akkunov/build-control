@@ -349,13 +349,19 @@ export async function readBrigades(
   } = data.data;
   if (data.data.indexRole) {
     if (p || b || id || before) return invalid();
-    const role = data.data.indexRole;
+    const { indexRole: role, withReviews } = data.data;
     return db.$transaction(
-      (tx) => readWorkIndex(tx, identity, t, role, after ?? null),
+      (tx) => readWorkIndex(tx, identity, t, role, after ?? null, withReviews),
       { isolationLevel: "RepeatableRead" },
     );
   }
-  if ((p && b) || (before && !id) || (id && after) || (!p && !b && id))
+  if (
+    data.data.withReviews !== undefined ||
+    (p && b) ||
+    (before && !id) ||
+    (id && after) ||
+    (!p && !b && id)
+  )
     return invalid();
   return db.$transaction(
     async (tx) => {

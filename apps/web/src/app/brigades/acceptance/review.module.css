@@ -1,0 +1,237 @@
+.volume {
+  min-height: 176px;
+  display: grid;
+  gap: 8px;
+  align-content: center;
+}
+.values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(94px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.values strong,
+.values small {
+  display: block;
+}
+.values strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.fields,
+.fields section,
+.period label,
+.detail form,
+.detail form label,
+.amounts {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.detail .fields section {
+  gap: 6px;
+}
+.detail .fields form {
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+.detail .fields form button[type="submit"],
+.detail .fields form > button:not([type]) {
+  background: var(--bc-action-primary);
+  color: var(--bc-text-on-action);
+}
+.detail .fields form label:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+.detail :where(input:not([type="checkbox"]), textarea, select),
+.period input {
+  min-height: 44px;
+  padding: 9px 12px;
+  background: var(--bc-surface-card);
+  color: var(--bc-text-primary);
+  border-radius: 10px;
+  border: 1px solid var(--bc-border-default);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.detail .fields input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--bc-action-primary);
+}
+.detail .fields details {
+  margin: 0;
+  border-color: var(--bc-border-default);
+  border-radius: 16px;
+  padding-inline: 18px;
+}
+.detail [data-report] {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.detail:focus {
+  outline: 0;
+}
+.amounts {
+  gap: 16px;
+}
+.period {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.period label {
+  flex: 1 1 154px;
+}
+@media (max-width: 767px) {
+  .volume {
+    min-height: 157px;
+    padding: 14px;
+  }
+  .values {
+    gap: 6px;
+  }
+  .values strong {
+    font-size: 14px;
+  }
+  .values small {
+    font-size: 12px;
+  }
+  .detail a[class] {
+    max-width: 100%;
+  }
+  .detail .fields :where(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+
+.detail dialog.confirm[open] {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 22px;
+}
+.detail dialog.confirm > p {
+  margin: 0;
+}
+.detail dialog.confirm::backdrop {
+  background: color-mix(in srgb, var(--bc-text-primary) 28%, transparent);
+}
+
+.detail label:has(> input[type="file"]) {
+  position: relative;
+  cursor: pointer;
+}
+.detail label:has(> input[type="file"]):focus-within {
+  outline: 2px solid var(--bc-action-link);
+  outline-offset: 3px;
+}
+.detail label > input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.detail label > span[data-picker] {
+  display: block;
+  color: var(--bc-action-link);
+  border: 1px dashed var(--bc-border-default);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.metric.metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 176px;
+  align-content: center;
+  gap: 12px;
+  padding: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.metric h3 {
+  font-size: 16px;
+}
+.metric .icon {
+  height: 31px;
+  width: 31px;
+  border-radius: 9px;
+  background: var(--bc-surface-selected);
+  color: var(--bc-action-link);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.metric .number {
+  font-size: 28px;
+  line-height: 35px;
+}
+.metric > span {
+  margin-top: 0;
+  height: 10px;
+}
+.metric > div:last-of-type strong {
+  white-space: nowrap;
+}
+.metric > div:nth-child(2) small {
+  text-align: end;
+}
+.smallSummary {
+  display: none;
+}
+@media (max-width: 920px) {
+  .smallSummary {
+    display: block;
+  }
+  .largeSummary {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .metrics {
+    gap: 10px;
+  }
+  .metric.metric {
+    min-height: 125px;
+    gap: 8px;
+    padding: 12px;
+  }
+  .metric .icon {
+    display: none;
+  }
+  .metric h3 {
+    font-size: 14px;
+  }
+  .metric .number {
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .metric small,
+  .metric > div:last-of-type strong {
+    font-size: 12px;
+  }
+  .metric > div {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .metric > span {
+    height: 9px;
+  }
+  button.areaLink.areaLink {
+    min-height: 26px;
+    padding: 0;
+  }
+}

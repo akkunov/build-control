@@ -125,9 +125,15 @@ export async function exerciseRequests(
     { status: 403 },
   );
   await assert.rejects(
-    readBrigades(db, brg, { tenantId, indexRole: "BRG", projectId }),
+    readBrigades(db, brg, {
+      tenantId,
+      indexRole: "BRG",
+      withReviews: true,
+      projectId,
+    }),
     { status: 422 },
   );
+  await assert.rejects(readBrigades(db, brg, { tenantId, withReviews: true }));
   for (const [actor, home] of [
     [dir, "DIR"],
     [eng, "ENG"],
@@ -139,6 +145,14 @@ export async function exerciseRequests(
     assert.equal(page.home.role, home);
     const result = await readBrigades(db, actor, { tenantId, indexRole: home });
     assert.equal(result.index?.role, home);
+    assert.equal(result.index?.reviews, undefined);
+    const full = await readBrigades(db, actor, {
+      tenantId,
+      indexRole: home,
+      withReviews: true,
+    });
+    assert.ok(Array.isArray(full.index?.reviews));
+    assert.deepEqual(full.index.tasks, result.index.tasks);
     assert.ok(
       result.index?.tasks.some(
         (t) => t.id === assignmentId && t.projectId === projectId && t.zone,

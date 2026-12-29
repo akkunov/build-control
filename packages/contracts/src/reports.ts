@@ -140,10 +140,37 @@ const task = z.strictObject({
     }),
   ),
 });
+const inspection = z.strictObject({
+  id,
+  assignmentId: id,
+  at: z.iso.datetime(),
+  author: z.string(),
+  quantity: amount,
+  comment: z.string().nullable(),
+  correctionOf: id.nullable(),
+  decision: z
+    .strictObject({
+      at: z.iso.datetime(),
+      reviewer: z.string(),
+      accepted: amount,
+      returned: amount,
+      segment: z.string().nullable(),
+      reason: z.string().nullable(),
+    })
+    .nullable(),
+  defect: z
+    .strictObject({
+      due: day.nullable(),
+      action: z.string().nullable(),
+      status: z.enum(["OPEN", "CHECK", "CLOSED", "REPLACED"]),
+    })
+    .nullable(),
+});
 export const workIndex = z.strictObject({
   role: z.enum(["DIR", "ENG", "BRG"]),
   asOf: z.iso.datetime(),
   next: id.nullable(),
+  reviews: z.array(inspection).optional(),
   sites: z.array(
     reference.extend({
       address: z.string().nullable(),
@@ -154,6 +181,7 @@ export const workIndex = z.strictObject({
   ),
   tasks: z.array(
     task.extend({
+      workTypeId: id,
       lineId: id,
       zone: z.string(),
       state: z.enum(["ASSIGNED", "ACKNOWLEDGED", "IN_PROGRESS"]),
@@ -166,6 +194,7 @@ export const workIndex = z.strictObject({
     z.strictObject({
       id,
       projectId: id,
+      workTypeId: id,
       work: z.string(),
       workKy: z.string().nullable(),
       zone: z.string(),

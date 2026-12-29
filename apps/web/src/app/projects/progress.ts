@@ -14,6 +14,30 @@ function format(value: bigint, digits: number) {
   return str.slice(0, -digits) + (fraction ? "," + fraction : "");
 }
 
+// Inputs share a unit and are validated decimal strings from the API.
+export function sumVolume(values: readonly string[]) {
+  const digits = values.reduce(
+    (n, v) => Math.max(n, v.split(".")[1]?.length ?? 0),
+    0,
+  );
+  return format(
+    values.reduce((sum, v) => sum + scaled(v, digits), BigInt(0)),
+    digits,
+  ).replace(",", ".");
+}
+// A partial review must leave a strictly positive amount to correct.
+export function returnedVolume(quantity: string, accepted: string) {
+  if (!/^(0|[1-9][0-9]*)([.][0-9]+)?$/.test(accepted)) return null;
+  const digits = Math.max(
+    quantity.split(".")[1]?.length ?? 0,
+    accepted.split(".")[1]?.length ?? 0,
+  );
+  const whole = scaled(quantity, digits),
+    part = scaled(accepted, digits);
+  if (!part || part >= whole) return null;
+  return format(whole - part, digits).replace(",", ".");
+}
+
 // CSS widths use a decimal point regardless of the display locale.
 export function progressWidth(accepted: string, quantity: string) {
   if (![accepted, quantity].every((v) => /^\d+(?:\.\d+)?$/.test(v)))

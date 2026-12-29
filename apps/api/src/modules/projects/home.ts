@@ -82,6 +82,19 @@ export async function workResources(
   };
 }
 
+// p is the scoped project, z the submission event. The queue and the
+// inspection list must agree on independence and temporary denials.
+export function visibleSubmission(
+  role: Exclude<Role, "WH">,
+  actor: Identity,
+  denied: string[],
+) {
+  const reviewable = denied.length
+    ? Prisma.sql`p.id NOT IN (${Prisma.join(denied.map((x) => Prisma.sql`${x}::uuid`))})`
+    : Prisma.sql`true`;
+  return Prisma.sql`${role !== "ENG"} OR (${reviewable} AND z.actor_id<>${actor.actorId}::uuid AND p.id IN (SELECT f.project_id FROM project_foreman f JOIN iam_membership m ON m.tenant_id=f.tenant_id AND m.id=f.membership_id WHERE f.tenant_id=p.tenant_id AND m.user_id=${actor.actorId}::uuid))`;
+}
+
 export async function workSummary(
   tx: Tx,
   t: string,
@@ -92,9 +105,6 @@ export async function workSummary(
   page?: { after: string | null },
 ) {
   if (!resources.length) return [];
-  const reviewable = denied.length
-    ? Prisma.sql`p.id NOT IN (${Prisma.join(denied.map((x) => Prisma.sql`${x}::uuid`))})`
-    : Prisma.sql`true`;
   const ids = Prisma.join(resources.map((r) => Prisma.sql`${r.id}::uuid`));
   // A handed-over segment with nothing retained is no longer an assignment for
   // progress. Re-submissions supersede the returned record, never its quantity.
@@ -102,7 +112,7 @@ export async function workSummary(
  SELECT x.id, p.id AS "projectId",p.name AS project,b.id AS "crewId",b.label AS crew,
  ${
    page
-     ? Prisma.sql`x.line_id AS "lineId", concat_ws(' / ',block.label,f.label,z.label) AS zone, e.state,
+     ? Prisma.sql`w.id AS "workTypeId", x.line_id AS "lineId", concat_ws(' / ',block.label,f.label,z.label) AS zone, e.state,
  trim_scale(x.accepted)::text AS accepted,trim_scale(x.retained)::text AS quantity,u.symbol AS unit,`
      : Prisma.empty
  }
@@ -131,7 +141,7 @@ export async function workSummary(
  SELECT 'ACCEPT' AS kind,a.id,NULL::text AS name,a.quantity,u.symbol AS unit,z.occurred_at AS created
  FROM work_review_queue a JOIN project_assignment_event z ON z.tenant_id=a.tenant_id AND z.id=a.id
  WHERE a.tenant_id=x.tenant_id AND a.project_id=x.project_id AND a.assignment_id=x.id AND a.review_id IS NULL AND a.correction_id IS NULL
- AND (${role !== "ENG"} OR (${reviewable} AND z.actor_id<>${actor.actorId}::uuid AND p.id IN (SELECT f.project_id FROM project_foreman f JOIN iam_membership m ON m.tenant_id=f.tenant_id AND m.id=f.membership_id WHERE f.tenant_id=p.tenant_id AND m.user_id=${actor.actorId}::uuid)))
+ AND (${visibleSubmission(role, actor, denied)})
  UNION ALL
  SELECT 'EXTRA',r.id,r.reason,r.quantity,u.symbol,z.occurred_at
  FROM extra_request r JOIN project_assignment_event z ON z.tenant_id=r.tenant_id AND z.id=r.id

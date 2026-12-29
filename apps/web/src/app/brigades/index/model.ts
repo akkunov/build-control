@@ -112,6 +112,10 @@ export function workModel(data: Snapshot, language: Language) {
       storage: "/storage" + base,
       reports: "/reports" + base,
       view: (v: WorkView) => workHref(tenant, v),
+      matrix: (id: string) =>
+        role === "DIR"
+          ? "/projects" + base + "&project=" + id + "#matrix"
+          : project(id) + "#matrix",
       plans: (id: string) => "/projects" + base + "&project=" + id + "#plans",
       assign: (p: Plan) => project(p.projectId) + "#assign-" + p.id,
     },

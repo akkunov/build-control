@@ -389,3 +389,17 @@
     min-height: 112px;
   }
 }
+
+@media (max-width: 767px) {
+  .list button[data-group-sites] {
+    min-height: 26px;
+    padding-block: 0;
+  }
+  [data-work-index="acceptance"] .cardAction {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  [data-work-index="acceptance"] .cardAction a {
+    text-align: right;
+  }
+}

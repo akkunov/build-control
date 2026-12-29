@@ -731,6 +731,35 @@
       ],
       "deliverable": "Реестры и переходы DIR, ENG и BRG по макетам четырёх типов разделов",
       "gate": "Ролевые права и сквозные переходы, PostgreSQL, HTTPS, RU/KY, две темы, 390/1440. См. docs/reviews/ROLE-WORK-02.md",
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "ROLE-ACCEPTANCE-03",
+      "title": "Сдача работ, приёмка, замечания и прогресс",
+      "depends_on": [
+        "ROLE-WORK-02",
+        "DEV-06.1",
+        "DEV-07.1",
+        "DEV-07.2",
+        "DEV-07.3"
+      ],
+      "ops": [
+        "OPS-02",
+        "OPS-03",
+        "OPS-04",
+        "OPS-05",
+        "OPS-06"
+      ],
+      "acceptance": [
+        "AT-04",
+        "AT-05",
+        "AT-06",
+        "AT-41",
+        "AT-45",
+        "AT-48"
+      ],
+      "deliverable": "Сдача и результаты BRG, приёмка ENG, замечания и контроль прогресса DIR по Figma",
+      "gate": "Права и независимость проверки, PostgreSQL, HTTPS, RU/KY, две темы, 390/1440. См. docs/reviews/ROLE-ACCEPTANCE-03.md",
       "status": "IN_REVIEW"
     }
   ]

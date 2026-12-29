@@ -174,6 +174,13 @@ export function WorkList({ m }: { m: Model }) {
       <div className={s.header}>
         <h1>{l.work}</h1>
         <div className={s.actions}>
+          <Link
+            prefetch={false}
+            href={links.view("progress")}
+            className={s.action}
+          >
+            {l.progress}
+          </Link>
           <Chooser
             l={l}
             title={l.requests}

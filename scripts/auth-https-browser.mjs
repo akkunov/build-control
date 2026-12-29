@@ -158,7 +158,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
               webPath,
             ) ||
             /^\/requests\?tenant=[0-9a-f-]{36}&group=TRANSIT$/.test(webPath) ||
-            /^\/brigades\?(?:tenant=[0-9a-f-]{36}&)?view=(?:journal|work|teams|sites|jobs|crews|mine)$/.test(
+            /^\/brigades\?(?:tenant=[0-9a-f-]{36}&)?view=(?:journal|work|teams|sites|jobs|crews|mine|acceptance|defects|results|submissions|progress)$/.test(
               webPath,
             ) ||
             /^\/(?:home|access|reports|inbox|catalog|storage|brigades|requests|projects)\?tenant=[0-9a-f-]{36}$/.test(

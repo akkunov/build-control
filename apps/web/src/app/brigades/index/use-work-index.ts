@@ -6,6 +6,7 @@ import { reportKey, selectReportScope } from "../queue";
 type Result = Awaited<ReturnType<typeof access.queryBrigades>>;
 type Page = Extract<Result, { ok: true }>["data"];
 type Index = NonNullable<Page["index"]>;
+export type Inspection = NonNullable<Index["reviews"]>[number];
 export type Task = Index["tasks"][number];
 export type Plan = Index["plans"][number];
 export type Site = Index["sites"][number];
@@ -13,6 +14,7 @@ export type Crew = Page["crews"][number];
 export type Snapshot = Index & {
   tenant: string;
   name: string;
+  actor: string;
   crews: Crew[];
   drafts: Set<string>;
   assignments: Map<string, AssignmentDraft>;
@@ -21,7 +23,7 @@ type State =
   | { status: "loading" | "offline" | "error" | "denied" }
   | { status: "ready"; data: Snapshot };
 
-function draftIds(actor: string, tenant: string, tasks: Task[]) {
+export function draftIds(actor: string, tenant: string, tasks: Task[]) {
   const ids = new Set<string>();
   try {
     for (const task of tasks)
@@ -39,6 +41,7 @@ function draftIds(actor: string, tenant: string, tasks: Task[]) {
 async function fetchIndex(
   role: Index["role"],
   requested: string,
+  withReviews: boolean,
   signal: AbortSignal,
 ): Promise<State> {
   const session = await readSession(signal);
@@ -51,18 +54,26 @@ async function fetchIndex(
   if (!tenant) return { status: "denied" };
   const tasks: Task[] = [],
     plans: Plan[] = [],
+    reviews: Inspection[] = [],
     sites: Site[] = [],
     crews: Crew[] = [];
   let after: string | undefined;
   for (;;) {
     signal.throwIfAborted();
     const result: Result = await access.queryBrigades(
-      { tenantId: tenant, indexRole: role, ...(after ? { after } : {}) },
+      {
+        tenantId: tenant,
+        indexRole: role,
+        ...(withReviews ? { withReviews } : {}),
+        ...(after ? { after } : {}),
+      },
       signal,
     );
     signal.throwIfAborted();
     if (!result.ok || result.data.index?.role !== role) throw Error();
     const page = result.data.index;
+    if (withReviews && !page.reviews) throw Error();
+    if (page.reviews) reviews.push(...page.reviews);
     tasks.push(...page.tasks);
     plans.push(...page.plans);
     sites.push(...page.sites);
@@ -75,9 +86,11 @@ async function fetchIndex(
           ...page,
           tenant,
           name: session.displayName,
+          actor: session.actor,
           crews,
           sites,
           tasks,
+          reviews,
           plans,
           assignments:
             role === "ENG"
@@ -92,12 +105,16 @@ async function fetchIndex(
     after = page.next;
   }
 }
-export function useWorkIndex(role: Index["role"], tenant: string) {
+export function useWorkIndex(
+  role: Index["role"],
+  tenant: string,
+  withReviews: boolean,
+) {
   const [state, set] = useState<State>({ status: "loading" });
   const [attempt, reload] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    void fetchIndex(role, tenant, controller.signal)
+    void fetchIndex(role, tenant, withReviews, controller.signal)
       .then((value) => {
         if (!controller.signal.aborted) set(value);
       })
@@ -106,7 +123,7 @@ export function useWorkIndex(role: Index["role"], tenant: string) {
           set({ status: navigator.onLine ? "error" : "offline" });
       });
     return () => controller.abort();
-  }, [role, tenant, attempt]);
+  }, [role, tenant, attempt, withReviews]);
   return {
     state,
     retry: () => {

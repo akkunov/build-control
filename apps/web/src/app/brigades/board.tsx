@@ -1,22 +1,22 @@
 "use client";
 import Link from "next/link";
-import { DateField, displayDate } from "../date-field";
+import { displayDate } from "../date-field";
 
 import { useState, useEffect, useRef } from "react";
 import { access, readSession } from "../login/auth-request";
-import { attachmentClient } from "@build-control/api-client/attachments";
-import { brigadeCommand } from "@build-control/contracts/access";
+import { ru, ky, reviewLabels } from "./board-labels";
+import { ReviewEvent } from "./review-event";
+import {
+  useAssignmentActions,
+  type Scope,
+  type Page,
+} from "./use-assignment-actions";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import { Button } from "@build-control/ui";
-import {
-  ConsumptionPanel,
-  ExpenseInput,
-  type ExpenseDraft,
-} from "./consumption";
+import { ConsumptionPanel } from "./consumption";
 import { Submission, reportWords } from "./submission";
 import { AssignmentForm } from "./assignment-form";
-import { writeAssignment } from "./assignment-draft";
-import { clearReports, selectReportScope, assignmentKey } from "./queue";
+import { clearReports, selectReportScope } from "./queue";
 import { Matrix } from "../projects/matrix";
 import type { ProjectLabels } from "@build-control/i18n/messages";
 import type { Query } from "../projects/projects";
@@ -27,221 +27,6 @@ import s from "../projects/projects.module.css";
 import { Journal, defectLabels, urgent } from "./defects";
 import { workSections } from "../work/sections";
 import reviewStyle from "./review.module.css";
-const reviewLabels = {
-  ru: {
-    all: "Все задания",
-    waiting: "На проверке",
-    accepted: "Принято",
-    back: "На исправлении",
-    returned: "Возвращено",
-    done: "Проверено",
-    floor: "Блок / этаж",
-    zone: "Зона",
-    segment: "Принятый участок",
-    example: "Например, стены у окна",
-    reason: "Причина возврата",
-    full: "Принять полностью",
-    partial: "Принять часть",
-    reject: "Вернуть на исправление",
-    range: "Укажите объём больше нуля и меньше",
-    amount: "Объём к приёмке",
-    send: "Сдать исправление",
-    comment: "Что исправлено",
-    again: "Повторная сдача",
-    note: "Остаток вернётся бригаде на исправление.",
-    from: "Начало исправления",
-    to: "Окончание",
-    review: "Решение",
-    open: "Проверить сдачу",
-  },
-  ky: {
-    all: "Бардык тапшырмалар",
-    waiting: "Текшерүүдө",
-    accepted: "Кабыл алынды",
-    back: "Оңдоодо",
-    returned: "Кайтарылды",
-    done: "Текшерилди",
-    floor: "Блок / кабат",
-    zone: "Зона",
-    segment: "Кабыл алынган бөлүк",
-    example: "Мисалы, терезенин жанындагы дубалдар",
-    reason: "Кайтаруунун себеби",
-    full: "Толук кабыл алуу",
-    partial: "Жарым-жартылай кабыл алуу",
-    reject: "Оңдоого кайтаруу",
-    range: "Нөлдөн чоң жана бул көлөмдөн аз болушу керек",
-    amount: "Кабыл алынуучу көлөм",
-    send: "Оңдоону тапшыруу",
-    comment: "Эмне оңдолду",
-    again: "Кайра тапшыруу",
-    note: "Калдык бригадага оңдоого кайтарылат.",
-    from: "Оңдоонун башталышы",
-    to: "Аякташы",
-    review: "Чечим",
-    open: "Тапшырууну текшерүү",
-  },
-};
-const ru = {
-  profile: "Карточка бригады",
-  returnList: "К списку бригад",
-  objects: "Объекты",
-  timeline: "История",
-  jobs: "Работы",
-  summary: "Общие показатели",
-  found: "Найдено",
-  sort: "Сортировка",
-  byName: "По названию",
-  byLeader: "По бригадиру",
-  review: "Проверить",
-  previous: "Назад",
-  incomplete:
-    "Часть объектов недоступна. Итоги показаны по загруженным объектам.",
-  help: "После создания откройте доступ бригадиру через настройки.",
-  multi: "Назначить по зонам",
-  cards: "Карточки",
-  table: "Таблица",
-  access: "Доступ",
-  any: "Все",
-  open: "Открыть задания",
-  pick: "Выберите объект",
-  noLines:
-    "Нет работ для назначения. Проверьте утверждение плана и свободный объём в карточке объекта.",
-  reset: "Сбросить",
-  state: "Статус задания",
-  subtitle: "Состав, доступ и назначение работ",
-  handover: "Передать остаток",
-  why: "Причина передачи",
-  available: "Можно передать",
-  locked: "Нет свободного остатка или не завершена сверка сдач и материалов",
-  need: "Потребность в материалах",
-  drawing: "Чертёж",
-  upload: "Прикрепить чертёж",
-  quarantine: "Файл в карантине",
-  title: "Бригады и задания",
-  back: "Учётная запись",
-  loading: "Загрузка…",
-  empty: "Нет заданий",
-  noScope: "Нет доступных объектов или бригад",
-  retry: "Обновить",
-  fail: "Данные недоступны. Проверьте подключение и права доступа.",
-  invalid: "Проверьте объём, участок и срок",
-  conflict: "Данные изменились. Обновите список.",
-  scope: "Область работы",
-  all: "Все бригады",
-  findCrew: "Поиск по бригаде или бригадиру",
-  none: "Бригады не найдены",
-  issues: "С препятствиями",
-  needs: "С потребностью в материалах",
-  registry: "Реестр бригад",
-  crew: "Бригада",
-  leader: "Бригадир",
-  create: "Создать бригаду",
-  grant: "Требуется доступ к бригаде",
-  ready: "Доступ открыт",
-  settings: "Настройки доступа",
-  assign: "Назначить работу",
-  line: "Работа и свободный объём",
-  segment: "Участок",
-  qty: "Объём",
-  deadline: "Срок",
-  description: "Техническое описание",
-  history: "История задания",
-  close: "Закрыть",
-  ack: "Подтвердить получение",
-  start: "Начать работу",
-  reason: "Препятствие",
-  report: "Сообщить о препятствии",
-  ASSIGNED: "Назначено",
-  ACKNOWLEDGED: "Получено",
-  IN_PROGRESS: "В работе",
-  tasks: "Задания",
-  saved: "Сохранено",
-  search: "Поиск заданий",
-  unknown: "Ответ не получен. Повторите команду без изменения данных.",
-};
-const ky: typeof ru = {
-  profile: "Бригаданын карточкасы",
-  returnList: "Бригадалар тизмесине",
-  objects: "Объекттер",
-  timeline: "Тарых",
-  jobs: "Иштер",
-  summary: "Жалпы көрсөткүчтөр",
-  found: "Табылды",
-  sort: "Иреттөө",
-  byName: "Аты боюнча",
-  byLeader: "Бригадир боюнча",
-  review: "Текшерүү",
-  previous: "Артка",
-  incomplete: "Айрым объекттер жеткиликсиз. Жүктөлгөн объекттер көрсөтүлдү.",
-  help: "Түзгөндөн кийин жөндөөлөрдөн бригадирге уруксат бериңиз.",
-  multi: "Аймактар боюнча дайындоо",
-  cards: "Карточкалар",
-  table: "Таблица",
-  access: "Уруксат",
-  any: "Баары",
-  open: "Тапшырмаларды ачуу",
-  pick: "Объектти тандаңыз",
-  noLines:
-    "Дайындай турган иш жок. Объекттин карточкасынан план бекитилгенин жана бош көлөмдү текшериңиз.",
-  reset: "Тазалоо",
-  state: "Тапшырманын абалы",
-  subtitle: "Курамы, уруксат жана иш дайындоо",
-  handover: "Калдыкты өткөрүү",
-  why: "Өткөрүүнүн себеби",
-  available: "Өткөрүүгө болот",
-  locked: "Бош калдык жок же иштерди жана материалдарды салыштыруу бүтө элек",
-  need: "Материалдарга муктаждык",
-  drawing: "Чийме",
-  upload: "Чиймени тиркөө",
-  quarantine: "Файл карантинде",
-  title: "Бригадалар жана тапшырмалар",
-  back: "Эсеп жазуусу",
-  loading: "Жүктөлүүдө…",
-  empty: "Тапшырмалар жок",
-  noScope: "Жеткиликтүү объект же бригада жок",
-  retry: "Жаңыртуу",
-  fail: "Маалымат жеткиликсиз. Байланышты жана укуктарды текшериңиз.",
-  invalid: "Көлөмдү, тилкени жана мөөнөттү текшериңиз",
-  conflict: "Маалымат өзгөрдү. Тизмени жаңыртыңыз.",
-  scope: "Иш чөйрөсү",
-  all: "Бардык бригадалар",
-  findCrew: "Бригада же бригадир боюнча издөө",
-  none: "Бригадалар табылган жок",
-  issues: "Тоскоолдуктар бар",
-  needs: "Материал керектелет",
-  registry: "Бригадалардын тизмеси",
-  crew: "Бригада",
-  leader: "Бригадир",
-  create: "Бригада түзүү",
-  grant: "Бригадага кирүү укугу керек",
-  ready: "Кирүүгө уруксат берилген",
-  settings: "Укуктарды жөндөө",
-  assign: "Иш дайындоо",
-  line: "Иш жана бош көлөм",
-  segment: "Тилке",
-  qty: "Көлөм",
-  deadline: "Мөөнөт",
-  description: "Техникалык сүрөттөмө",
-  history: "Тапшырманын тарыхы",
-  close: "Жабуу",
-  ack: "Алганымды ырастоо",
-  start: "Ишти баштоо",
-  reason: "Тоскоолдук",
-  report: "Тоскоолдук жөнүндө билдирүү",
-  ASSIGNED: "Дайындалды",
-  ACKNOWLEDGED: "Алынды",
-  IN_PROGRESS: "Иш жүрүүдө",
-  tasks: "Тапшырмалар",
-  saved: "Сакталды",
-  search: "Тапшырмаларды издөө",
-  unknown: "Жооп келген жок. Маалыматты өзгөртпөй кайра жөнөтүңүз.",
-};
-type Page = Extract<
-  Awaited<ReturnType<typeof access.queryBrigades>>,
-  { ok: true }
->["data"];
-type Command = Parameters<typeof access.writeBrigade>[0];
-type Scope = { tenantId: string; projectId?: string; brigadeId?: string };
 type Option = { owner: string; scope: Scope; label: string };
 type Person = { id: string; label: string };
 async function scopes(signal: AbortSignal, l: typeof ru) {
@@ -599,8 +384,6 @@ function Board({
   l: typeof ru;
 }) {
   const dl = l === ru ? defectLabels.ru : defectLabels.ky;
-  const [expenses, editExpenses] = useState<Record<string, ExpenseDraft[]>>({});
-  const [proofs, remember] = useState<Record<string, string>>({});
   const rl = l === ru ? reviewLabels.ru : reviewLabels.ky;
   const [queue, chooseQueue] = useState(() =>
       scope.projectId &&
@@ -612,8 +395,6 @@ function Board({
     [zone, chooseZone] = useState("");
   const words = l === ru ? reportWords.ru : reportWords.ky;
   const [data, set] = useState<Awaited<ReturnType<typeof load>>>(),
-    [busy, wait] = useState(false),
-    [message, notify] = useState(""),
     [epoch, reload] = useState(0),
     [multi, batch] = useState(false),
     [crewId, selectCrew] = useState(initial),
@@ -625,8 +406,23 @@ function Board({
     [permission, setPermission] = useState(""),
     [state, setState] = useState(""),
     [creating, setCreating] = useState(false),
-    [filter, search] = useState(""),
-    [history, show] = useState<{ id: string; events: Page["events"] }>();
+    [filter, search] = useState("");
+  const actions = useAssignmentActions(
+    owner,
+    scope,
+    l,
+    () => {
+      setCreating(false);
+      search("");
+      setPermission("");
+      setState("");
+      show(undefined);
+      set(undefined);
+      reload((v) => v + 1);
+    },
+    () => set(undefined),
+  );
+  const { busy, wait, message, notify, history, show, run, transfer } = actions;
   const journalHeading = useRef<HTMLHeadingElement>(null);
   const enterJournal = useRef(queue === "journal");
   useEffect(() => {
@@ -636,11 +432,8 @@ function Board({
       journalHeading.current.scrollIntoView({ block: "center" });
     }
   }, [data]);
-  const controller = useRef<AbortController | null>(null),
-    retry = useRef<{ payload: string; key: string } | null>(null);
   useEffect(() => {
     const ac = new AbortController();
-    controller.current = ac;
     void load(scope, ac.signal)
       .then((r) => {
         if (!ac.signal.aborted) set(r);
@@ -650,145 +443,6 @@ function Board({
       });
     return () => ac.abort();
   }, [scope, epoch, l]);
-  async function run(body: Command | string) {
-    const signal = controller.current?.signal;
-    if (!signal || busy) return;
-    wait(true);
-    notify("");
-    try {
-      if (typeof body === "string") {
-        const events: Page["events"] = [];
-        for (;;) {
-          const before = events.at(-1)?.version;
-          const r = await access.queryBrigades(
-            { ...scope, assignmentId: body, ...(before ? { before } : {}) },
-            signal,
-          );
-          if (!r.ok) throw Error();
-          events.push(...r.data.events);
-          if (r.data.events.length < 50) break;
-        }
-        show({ id: body, events });
-        return;
-      }
-      if (!brigadeCommand.safeParse(body).success) {
-        notify(l.invalid);
-        return;
-      }
-      const payload = JSON.stringify({ ...body, commandKey: null });
-      if (retry.current?.payload !== payload)
-        retry.current = { payload, key: body.commandKey };
-      const result = await access
-        .writeBrigade({ ...body, commandKey: retry.current.key }, signal)
-        .catch(() => null);
-      if (!result) {
-        notify(l.unknown);
-        return;
-      }
-      if (!result.ok) {
-        if (result.status === 422 || result.status === 409) {
-          notify(result.status === 409 ? l.conflict : l.invalid);
-          return;
-        }
-        throw Error();
-      }
-      if (body.kind === "ASSIGN")
-        writeAssignment(
-          assignmentKey(owner, body.tenantId, body.projectId, body.lineId),
-        );
-      retry.current = null;
-      setCreating(false);
-      search("");
-      setPermission("");
-      setState("");
-      show(undefined);
-      set(undefined);
-      notify(l.saved);
-      reload((v) => v + 1);
-    } catch {
-      if (!signal.aborted) {
-        set(undefined);
-        notify(l.fail);
-      }
-    } finally {
-      wait(false);
-    }
-  }
-  async function transfer(
-    taskId: string,
-    target: File | string,
-    kind: "assignment" | "submission" | "defect" = "assignment",
-    proofKey?: string,
-  ) {
-    const signal = controller.current?.signal;
-    if (!signal || busy) return;
-    wait(true);
-    notify("");
-    const api = attachmentClient((path, options) =>
-      fetch(path, {
-        ...options,
-        credentials: "same-origin",
-        redirect: "error",
-        cache: "no-store",
-      }),
-    );
-    const parent = {
-      tenantId: scope.tenantId,
-      kind,
-      parentId: taskId,
-    };
-    try {
-      if (typeof target === "string") {
-        const result = await api.download(parent, target, signal);
-        if (!result.ok) throw Error();
-        const link = document.createElement("a");
-        const url = URL.createObjectURL(result.data);
-        link.href = url;
-        link.download =
-          target +
-          "." +
-          (result.data.type === "application/pdf"
-            ? "pdf"
-            : result.data.type === "image/png"
-              ? "png"
-              : "jpg");
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-      } else {
-        const digest = await crypto.subtle.digest(
-          "SHA-256",
-          await target.arrayBuffer(),
-        );
-        const hash = Array.from(new Uint8Array(digest), (b) =>
-          b.toString(16).padStart(2, "0"),
-        ).join("");
-        const result = await api.upload(
-          parent,
-          target,
-          hash,
-          crypto.randomUUID(),
-          signal,
-        );
-        if (!result.ok) throw Error();
-        if (result.data.state === "quarantined") {
-          notify(l.quarantine);
-          return;
-        }
-        if (proofKey) {
-          remember((old) => ({ ...old, [proofKey]: result.data.id }));
-          notify(l.saved);
-          return;
-        }
-        set(undefined);
-        reload((v) => v + 1);
-        notify(l.saved);
-      }
-    } catch {
-      notify(l.fail);
-    } finally {
-      wait(false);
-    }
-  }
   const landed = useRef(false);
   useEffect(() => {
     if (!data || landed.current) return;
@@ -833,7 +487,7 @@ function Board({
   const projects = options
     .map((o, i) => ({ ...o, i }))
     .filter((o) => o.scope.tenantId === tenantId && o.scope.projectId);
-  const actions = (id: string) => (
+  const crewActions = (id: string) => (
     <div className={b.actions}>
       {projects.length > 0 && (
         <button
@@ -1101,7 +755,7 @@ function Board({
                           <th scope="row">{c.label}</th>
                           <td>{c.leader}</td>
                           <td>{badge(c.enabled)}</td>
-                          <td>{actions(c.id)}</td>
+                          <td>{crewActions(c.id)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1121,7 +775,7 @@ function Board({
                         </div>
                       </div>
                       {badge(c.enabled)}
-                      {actions(c.id)}
+                      {crewActions(c.id)}
                     </article>
                   ))}
                 </div>
@@ -1576,196 +1230,16 @@ function Board({
                       {history.events.map((e) => (
                         <li key={e.version}>
                           {e.at} · {e.actor} · {l[e.state]} {e.obstacle}
-                          {e.decision && (
-                            <div className={reviewStyle.review}>
-                              <strong>
-                                {rl.review} · {rl.accepted}{" "}
-                                {e.decision.accepted} {t.unit}{" "}
-                                {e.decision.segment}
-                              </strong>
-                              {/[1-9]/.test(e.decision.returned) && (
-                                <p>
-                                  {rl.returned} · {e.decision.returned} {t.unit}{" "}
-                                  · {e.decision.reason}
-                                </p>
-                              )}
-                              {brigadeId &&
-                                /[1-9]/.test(e.decision.returned) &&
-                                history.events.some(
-                                  (x) =>
-                                    x.submission?.id ===
-                                      e.decision?.submissionId &&
-                                    !x.submission?.corrected,
-                                ) && (
-                                  <form
-                                    onSubmit={(ev) => {
-                                      ev.preventDefault();
-                                      if (!e.decision) return;
-                                      const f = new FormData(ev.currentTarget);
-                                      const extra =
-                                        expenses[e.decision.submissionId] ?? [];
-                                      if (
-                                        extra.some(
-                                          (x) =>
-                                            !x.confirmed || !x.reason.trim(),
-                                        )
-                                      ) {
-                                        notify(words.invalid);
-                                        return;
-                                      }
-                                      void run({
-                                        ...key,
-                                        kind: "SUBMIT",
-                                        ...(extra.length
-                                          ? {
-                                              consumption: extra.map((x) => ({
-                                                materialId: x.materialId,
-                                                locationId: x.locationId,
-                                                sourceId: x.sourceId,
-                                                quantity: x.quantity
-                                                  .trim()
-                                                  .replace(",", "."),
-                                                reason: x.reason.trim(),
-                                                confirmed: true as const,
-                                              })),
-                                            }
-                                          : {}),
-                                        commandKey: crypto.randomUUID(),
-                                        quantity: e.decision.returned,
-                                        correctionOf: e.decision.submissionId,
-                                        started: String(f.get("started")),
-                                        finished: String(f.get("finished")),
-                                        comment: String(f.get("comment")),
-                                        attachmentId:
-                                          proofs[e.decision.submissionId] ??
-                                          null,
-                                      });
-                                    }}
-                                  >
-                                    <ExpenseInput
-                                      ky={l !== ru}
-                                      tenantId={tenantId}
-                                      assignmentId={t.id}
-                                      volume=""
-                                      rows={
-                                        expenses[e.decision.submissionId] ?? []
-                                      }
-                                      change={(rows) => {
-                                        const id = e.decision?.submissionId;
-                                        if (id)
-                                          editExpenses((prev) => ({
-                                            ...prev,
-                                            [id]: rows,
-                                          }));
-                                      }}
-                                    />
-                                    <label>
-                                      {rl.from}
-                                      <DateField required name="started" />
-                                    </label>
-                                    <label>
-                                      {rl.to}
-                                      <DateField required name="finished" />
-                                    </label>
-                                    <label>
-                                      {rl.comment}
-                                      <input
-                                        required
-                                        maxLength={1000}
-                                        name="comment"
-                                      />
-                                    </label>
-                                    <label>
-                                      {dl.proof}
-                                      <input
-                                        type="file"
-                                        accept="image/png,image/jpeg"
-                                        onChange={(ev) => {
-                                          const file = ev.target.files?.[0];
-                                          if (file && e.decision)
-                                            void transfer(
-                                              t.id,
-                                              file,
-                                              "submission",
-                                              e.decision.submissionId,
-                                            );
-                                        }}
-                                      />
-                                    </label>
-                                    {proofs[e.decision.submissionId] && (
-                                      <small>{dl.attached}</small>
-                                    )}
-                                    <button className={b.primary}>
-                                      {rl.send} · {e.decision.returned} {t.unit}
-                                    </button>
-                                  </form>
-                                )}
-                            </div>
-                          )}
-                          {e.submission && (
-                            <div data-report={e.submission.id}>
-                              <strong>
-                                {e.submission.correctionOf && rl.again + " · "}
-                                {e.submission.reviewed
-                                  ? rl.done
-                                  : words.waiting}{" "}
-                                · {e.submission.quantity} {t.unit}
-                              </strong>
-                              <p>
-                                {displayDate(e.submission.started)} —{" "}
-                                {displayDate(e.submission.finished)}
-                              </p>
-                              <p>{e.submission.comment}</p>
-                              {canReview && !e.submission.reviewed && (
-                                <ReviewForm
-                                  labels={rl}
-                                  quantity={e.submission.quantity}
-                                  unit={t.unit}
-                                  dl={dl}
-                                  priorCritical={t.defects.some(
-                                    (d) =>
-                                      d.id === e.submission?.correctionOf &&
-                                      !!d.action,
-                                  )}
-                                  photo={proofs[e.submission.id] ?? null}
-                                  upload={(file) =>
-                                    void transfer(
-                                      e.submission!.id,
-                                      file,
-                                      "defect",
-                                      e.submission!.id,
-                                    )
-                                  }
-                                  onSave={(accepted, segment, reason, defect) =>
-                                    void run({
-                                      ...key,
-                                      kind: "REVIEW",
-                                      commandKey: crypto.randomUUID(),
-                                      submissionId: e.submission!.id,
-                                      ...(defect ? { defect } : {}),
-                                      accepted,
-                                      segment,
-                                      reason,
-                                    })
-                                  }
-                                />
-                              )}
-                              {e.submission.attachmentId && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    void transfer(
-                                      t.id,
-                                      e.submission!.attachmentId!,
-                                      "submission",
-                                    )
-                                  }
-                                >
-                                  {words.download}
-                                </button>
-                              )}
-                            </div>
-                          )}
+                          <ReviewEvent
+                            event={e}
+                            task={t}
+                            events={history.events}
+                            tenantId={tenantId}
+                            crew={!!brigadeId}
+                            canReview={!!canReview}
+                            language={l === ru ? "ru" : "ky"}
+                            actions={actions}
+                          />
                           {e.handover && (
                             <p>
                               {l.why} · {e.handover}
@@ -2102,165 +1576,5 @@ function CrewProfile({
         </>
       )}
     </div>
-  );
-}
-
-type Defect = NonNullable<Extract<Command, { kind: "REVIEW" }>["defect"]>;
-function ReviewForm({
-  dl,
-  upload,
-  photo,
-  priorCritical,
-  labels: l,
-  quantity,
-  unit,
-  onSave,
-}: {
-  dl: typeof defectLabels.ru;
-  upload: (file: File) => void;
-  photo: string | null;
-  priorCritical: boolean;
-  labels: typeof reviewLabels.ru;
-  quantity: string;
-  unit: string;
-  onSave: (
-    accepted: string,
-    segment: string,
-    reason: string,
-    defect: Defect | null,
-  ) => void;
-}) {
-  const [critical, mark] = useState(priorCritical);
-  const [mode, change] = useState("full");
-  const [amountInput, editAmount] = useState("");
-  const partial = amountInput.replace(",", ".");
-  const parts = partial.split(".");
-  const digits = Math.max(
-    parts[1]?.length ?? 0,
-    quantity.split(".")[1]?.length ?? 0,
-  );
-  function scaled(v: string) {
-    const [whole, part = ""] = v.split(".");
-    return BigInt(whole + part.padEnd(digits, "0"));
-  }
-  const valid =
-    mode !== "partial" ||
-    (/^(0|[1-9][0-9]*)([.][0-9]+)?$/.test(partial) &&
-      scaled(partial) > BigInt(0) &&
-      scaled(partial) < scaled(quantity));
-  return (
-    <form
-      className={reviewStyle.review}
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!valid) return;
-        const form = new FormData(e.currentTarget);
-        const amount =
-          mode === "full"
-            ? quantity
-            : mode === "partial"
-              ? String(form.get("amount")).replace(",", ".")
-              : "0";
-        onSave(
-          amount,
-          String(form.get("acceptedSegment") ?? ""),
-          String(form.get("reason") ?? ""),
-          mode === "full"
-            ? null
-            : {
-                due: String(form.get("due")),
-                photo,
-                action: critical ? String(form.get("action")) : null,
-              },
-        );
-      }}
-    >
-      <label>
-        {l.review}
-        <select value={mode} onChange={(e) => change(e.target.value)}>
-          <option value="full">{l.full}</option>
-          <option value="partial">{l.partial}</option>
-          <option value="reject">{l.reject}</option>
-        </select>
-      </label>
-      {mode === "partial" && (
-        <label>
-          {l.amount} · {unit}
-          <input
-            required
-            name="amount"
-            inputMode="decimal"
-            maxLength={128}
-            value={amountInput}
-            onChange={(e) => editAmount(e.target.value)}
-            aria-invalid={!!amountInput && !valid}
-          />
-          <small>
-            {l.range} {quantity} {unit}
-          </small>
-          <small>{l.note}</small>
-        </label>
-      )}
-      {mode !== "reject" && (
-        <label>
-          {l.segment}
-          <input
-            name="acceptedSegment"
-            required
-            maxLength={180}
-            placeholder={l.example}
-          />
-        </label>
-      )}
-      {mode !== "full" && (
-        <label>
-          {l.reason}
-          <input name="reason" required maxLength={1000} />
-        </label>
-      )}
-      {mode !== "full" && (
-        <>
-          <label>
-            {dl.due}
-            <DateField required name="due" />
-          </label>
-          <label>
-            {dl.photo}
-            <input
-              name="defectPhoto"
-              type="file"
-              accept="image/jpeg,image/png"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) upload(f);
-              }}
-            />
-            {photo && <small>{dl.attached}</small>}
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="critical"
-              checked={critical}
-              disabled={priorCritical}
-              onChange={(e) => mark(e.target.checked)}
-            />
-            {dl.critical}
-          </label>
-          {critical && (
-            <>
-              <p role="alert">{dl.urgent}</p>
-              <label>
-                {dl.action}
-                <input name="action" maxLength={500} required />
-              </label>
-            </>
-          )}
-        </>
-      )}
-      <button className={b.primary} disabled={!valid}>
-        {mode === "full" ? l.full : mode === "partial" ? l.partial : l.reject}
-      </button>
-    </form>
   );
 }

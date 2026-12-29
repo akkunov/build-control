@@ -1,3 +1,6 @@
+import { ConfirmReview } from "./acceptance/confirm";
+import type { Command } from "./use-assignment-actions";
+import { reviewLabels } from "./board-labels";
 import { DateField } from "../date-field";
 import { ExpenseInput, type ExpenseDraft } from "./consumption";
 import { useState, useRef, useEffect } from "react";
@@ -117,7 +120,9 @@ export function Submission({
   tenantId,
   ky,
   refresh,
+  expanded = false,
 }: {
+  expanded?: boolean;
   task: Task;
   owner: string;
   tenantId: string;
@@ -184,7 +189,8 @@ export function Submission({
       wait(false);
     }
   }
-  async function submit() {
+  const [preview, check] = useState<Extract<Command, { kind: "SUBMIT" }>>();
+  async function submit(confirmed = false) {
     if (ac.current || !navigator.onLine || conflict) return;
     if (draft.expenses?.some((e) => !e.confirmed)) {
       tell(l.invalid);
@@ -222,6 +228,10 @@ export function Submission({
       !/[1-9]/.test(body.quantity)
     ) {
       tell(l.invalid);
+      return;
+    }
+    if (expanded && !draft.locked && !confirmed) {
+      check(body);
       return;
     }
     if (!save({ ...draft, locked: true })) return;
@@ -340,7 +350,11 @@ export function Submission({
     }
   }
   return (
-    <details className={style.report} data-submission={task.id}>
+    <details
+      open={expanded || undefined}
+      className={style.report}
+      data-submission={task.id}
+    >
       <summary>
         {l.title}
         {queued && " · " + l.queued}
@@ -463,9 +477,28 @@ export function Submission({
           disabled={offline || conflict}
           onClick={() => void submit()}
         >
-          {draft.locked ? l.retry : l.send}
+          {draft.locked
+            ? l.retry
+            : expanded
+              ? reviewLabels[ky ? "ky" : "ru"].preview
+              : l.send}
         </button>
       </fieldset>
+      {preview && (
+        <ConfirmReview
+          task={task}
+          choice={preview}
+          language={ky ? "ky" : "ru"}
+          quantity={preview.quantity}
+          send={l.send}
+          filename={draft.name}
+          cancel={() => check(undefined)}
+          confirm={() => {
+            check(undefined);
+            void submit(true);
+          }}
+        />
+      )}
       <p role="status">{busy ? l.loading : msg}</p>
     </details>
   );

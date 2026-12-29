@@ -619,6 +619,13 @@ export async function seedDirectorDemo(
                         await checkWorkViews(director, origin, "DIR", tenantId);
                         await checkWorkViews(reviewer, origin, "ENG", tenantId);
                         await checkWorkViews(crew, origin, "BRG", tenantId);
+                        const { checkAcceptance } =
+                          await import("./role-acceptance-browser.mjs");
+                        await checkAcceptance(
+                          { DIR: director, ENG: reviewer, BRG: crew },
+                          origin,
+                          tenantId,
+                        );
                       }
                       const warehouseUser = await browser.newContext({
                         locale: "ru-KG",

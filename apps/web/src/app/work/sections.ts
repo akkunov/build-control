@@ -7,8 +7,8 @@ import { workLabels, type Language } from "./labels";
 
 const sections = {
   DIR: ["work", "teams"],
-  ENG: ["sites", "jobs", "crews"],
-  BRG: ["mine"],
+  ENG: ["sites", "jobs", "crews", "acceptance", "defects"],
+  BRG: ["mine", "submissions", "results"],
   WH: [],
 } as const satisfies Record<string, readonly WorkView[]>;
 export function workSections(
