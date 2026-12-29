@@ -1,7 +1,7 @@
 {
   "date": "2026-12-29",
   "branch": "design/director-figma",
-  "docsParent": "a2aa8ea38ee91f5d802e2d0068eec50306524224",
+  "docsParent": "50a1375db1abd3316ffa5ee44f12916cbeded428",
   "designSourceLocalHead": "70911ee3c8e92a7aead01f9ba42ad127c1e6f9e1",
   "order": [
     "1440 / Светлая",
@@ -10,11 +10,11 @@
     "390 / Тёмная"
   ],
   "continueAt": {
-    "url": "https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578194",
-    "section": "Отчёты",
-    "desktop": "2045:578194",
-    "phone": "2045:578494",
-    "guide": "2045:578337"
+    "url": "https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-689837",
+    "section": "Уведомления",
+    "desktop": "2046:689837",
+    "phone": "2046:690025",
+    "guide": "2046:689925"
   },
   "files": [
     {
@@ -482,9 +482,9 @@
     {
       "file": "BUILD CONTROL — Modern Enterprise UI/UX v1.0 WH",
       "fileId": "P7guuTQOnHeEwVSnmM6oWg",
-      "version": "2438343300054066916",
+      "version": "2438351211936471785",
       "url": "https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42792",
-      "exportSha256": "9cce7e2070e89c3077b6cac5157dcf14b559723ea612dfdade259ad2577110d8",
+      "exportSha256": "8538fc630d17298b1c8d65909dd597bbd0a2bb196e6246fc62b5e1f6de1ada6f",
       "sections": [
         {
           "name": "Главная 1.0",
@@ -628,6 +628,19 @@
           ],
           "map": "../reviews/WAREHOUSE-REPORTS-01-map.md",
           "guide": "2045:578337"
+        },
+        {
+          "name": "Уведомления 1.0",
+          "states": 85,
+          "frames": 340,
+          "first": [
+            "2046:689837",
+            "2046:689931",
+            "2046:690025",
+            "2046:690119"
+          ],
+          "map": "../reviews/WAREHOUSE-NOTIFICATIONS-01-map.md",
+          "guide": "2046:689925"
         }
       ]
     }

@@ -4,9 +4,15 @@
 
 ## Актуальная версия WH
 
-[Отчёты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578194) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578494) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578194&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2045%3A578194&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2045-578337&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2045%3A578337&page-id=1%3A160&hide-ui=1) · [Все 544 варианта](../reviews/WAREHOUSE-REPORTS-01-map.md) · [Проверка](../reviews/WAREHOUSE-REPORTS-01.md)
+[Уведомления](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-689837) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-690025) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-689837&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2046%3A689837&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-689925&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2046%3A689925&page-id=1%3A160&hide-ui=1) · [Все 340 вариантов](../reviews/WAREHOUSE-NOTIFICATIONS-01-map.md) · [Проверка](../reviews/WAREHOUSE-NOTIFICATIONS-01.md)
 
 Откройте текущую версию WH. Клиент Figma может содержать более поздние изменения. Для продолжения работы достаточно перейти по ссылке на нужный фрейм.
+
+### Уведомления WH
+
+29 декабря · 2438351211936471785 · [Лента](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-689837) · [Карта](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-689925) · [Проверка](../reviews/WAREHOUSE-NOTIFICATIONS-01.md).
+
+80 состояний и 5 карт в четырёх вариантах. В WH на странице «01 · Desktop» откройте колокольчик. В [кратком списке 010](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42801) выберите «Все уведомления». [Лента 001](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-689837) открывается с двумя новыми сообщениями. Из [списка после прочтения 011](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42803) та же кнопка ведёт к [прочитанной ленте 013](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-689850). [Карта 081](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2046-689925) ведёт ко всем группам сценариев. Прежние точки входа сохранены. Идентификаторы и контрольная сумма в [figma.json](figma.json).
 
 ### Отчёты WH
 
