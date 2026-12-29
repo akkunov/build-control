@@ -78,11 +78,17 @@
 
 ## 10. Центральный склад
 
-[Сравнение четырёх ролей](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42918&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42918&page-id=1%3A160&hide-ui=1) · [Карта WH](warehouse/README.md)
+[Сравнение четырёх ролей](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42918&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42913&page-id=1%3A160&hide-ui=1) · [Карта WH](warehouse/README.md)
 
 - По заявке З-041 сравните [резерв](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42825) и [отправку 12 мешков](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42830). Из 26 мешков после отправки осталось 14. Для оставшихся 8 мешков по заявке нужна отдельная выдача.
 - В [журнале заявок](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357567) откройте [З-041](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357578). Сравните [отправку 8 из 12](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357636) и [дополнение резерва после поступления П-019](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357669). Это разные исходы. В первом в А-01 остаются 18 мешков, из них 4 в резерве. Во втором в ячейке 30 мешков, из них 12 в резерве.
 - Д-036 оформлена отдельно. На [15:20](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42840) все 10 мешков в пути. В [16:35](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42842) семь приняты в запас бригады, один изолирован, два остаются в транзите. Приёмку на объекте подтверждает бригадир. Проверяйте совпадение с разделом 5.
+
+- В [сборке по З-041](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242439) откройте [вариант на 8 мешков](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242462). Сверьте 18 на месте, из них 4 в резерве и 14 свободны. По [отдельному перемещению М-024](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434381) передаются 6 свободных мешков, резерв 12 остаётся на месте.
+- По [М-025](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434414) сверяйте три группы. Приняты 8 пригодных, 1 мешок изолирован, 1 остаётся в пути. После [довоза](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434418) свободны 41 с учётом 32 в Б-02. Один мешок по-прежнему изолирован.
+- По [прямой передаче СГ-003](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434422) сравните [первые 5 л](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434425) и [итог 8 л](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434426). Получатель подтверждает объём по частям. В Центральном складе движение не создаётся.
+- По [В-009](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242534) посмотрите [25 пригодных и 5 изолированных креплений](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434440).
+- Проверьте [запрет выдачи ИНВ-0206](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242538) и [приём после сервиса](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434446). До проверки инструмент остаётся недоступен.
 
 ## Что важно при проверке
 

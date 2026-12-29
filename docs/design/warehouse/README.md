@@ -6,6 +6,48 @@
 
 Первая точка входа в WH — главная кладовщика №01 на Центральном складе. На 25 декабря в 15:20 в очереди две приёмки, одна выдача и одна отправка в пути. Ещё два случая требуют контроля. Счётчики с ненулевым значением открывают связанные документы. В пустой смене доступен журнал.
 
+## Продолжение от 29 декабря
+
+[Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422) · [Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Контрольные версии](../VERSIONS.md)
+
+В WH 7 разделов и 3 216 макетов кладовщика. Новые разделы открываются из кратких сводок на главной. Карты сценариев ведут к отдельным исходам одного документа. При сравнении сверяйте номер документа и этап операции.
+
+[План карантина](../../reviews/WAREHOUSE-QUARANTINE-01-draft.md) · Пока доступен локальный прототип. В версии WH от 29 декабря есть сводка 069.
+
+## Перемещения 1.0
+
+[Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434639) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2025%3A434341&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434483&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2025%3A434483&page-id=1%3A160&hide-ui=1) · [Все 540 вариантов](../../reviews/WAREHOUSE-TRANSFERS-01-map.md) · [Проверка](../../reviews/WAREHOUSE-TRANSFERS-01.md)
+
+В [сводке 061 на главной](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42858) нажмите «Все перемещения». Журнал открывается на 001, карта на 130. Передачи между складами и объектами, поступление по перемещению, довоз и сверка.
+
+| Вариант | Светлая тема | Тёмная тема |
+|---|---|---|
+| Компьютер 1440 | [Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) | [Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434490) |
+| Телефон 390 | [Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434639) | [Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434788) |
+
+В разделе 129 состояний и 6 карт в четырёх вариантах. Версия WH 2438269800840270016. Статус IN_REVIEW.
+
+[Перемещения](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434483&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2025%3A434483&page-id=1%3A160&hide-ui=1) · [Отправка между складами](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434484&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2025%3A434483&page-id=1%3A160&hide-ui=1) · [Приём на складе](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434486&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2025%3A434483&page-id=1%3A160&hide-ui=1) · [Прямые передачи](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434487&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2025%3A434483&page-id=1%3A160&hide-ui=1) · [Возврат и сверка](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434488&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2025%3A434483&page-id=1%3A160&hide-ui=1) · [Связь и доступ](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434489&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2025%3A434483&page-id=1%3A160&hide-ui=1)
+
+Из [истории Д-030](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242504) перейдите к [переносу в центр](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434447). У инструмента ИНВ-0206 сверьте [запрет выдачи](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242538) и [статус после сервиса](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434446).
+
+## Выдача и приём 1.0
+
+[Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242738) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2023%3A242422&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242573&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2023%3A242573&page-id=1%3A160&hide-ui=1) · [Все 572 варианта](../../reviews/WAREHOUSE-ISSUE-01-map.md) · [Проверка](../../reviews/WAREHOUSE-ISSUE-01.md)
+
+В [сводке 044 на главной](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42839) нажмите «Все передачи». Журнал открывается на 001, карта на 138. Сборка по заявке, отправка, контроль доставки, приём возвратов и инструментов.
+
+| Вариант | Светлая тема | Тёмная тема |
+|---|---|---|
+| Компьютер 1440 | [Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422) | [Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242580) |
+| Телефон 390 | [Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242738) | [Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242896) |
+
+В разделе 137 состояний и 6 карт в четырёх вариантах. Версия WH 2438269800840270016. Статус IN_REVIEW.
+
+[Выдача и приём](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242573&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2023%3A242573&page-id=1%3A160&hide-ui=1) · [Сборка и отправка](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242574&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2023%3A242573&page-id=1%3A160&hide-ui=1) · [Контроль доставки](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242575&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2023%3A242573&page-id=1%3A160&hide-ui=1) · [Приём и возврат](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242576&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2023%3A242573&page-id=1%3A160&hide-ui=1) · [Выдача инструмента](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242578&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2023%3A242573&page-id=1%3A160&hide-ui=1) · [Связь и доступ](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242579&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2023%3A242573&page-id=1%3A160&hide-ui=1)
+
+По Д-036 откройте [маршрут](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242486) и сравните с [приёмкой на объекте](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434443). По В-009 сверьте [документ возврата](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242534) и [разделение партии](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434440).
+
 ## Заявки и резерв 1.0
 
 [Заявки и резерв](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357567) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357831) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357567&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2016%3A357567&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357671&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2016%3A357671&page-id=1%3A160&hide-ui=1) · [Все 480 вариантов](../../reviews/WAREHOUSE-REQUESTS-01-map.md) · [Проверка](../../reviews/WAREHOUSE-REQUESTS-01.md)
@@ -102,11 +144,11 @@
 ### Что проверить на главной
 
 - [Очередь смены](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42913&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42913&page-id=1%3A160&hide-ui=1) — выберите объект, найдите документ, откройте уведомления или сводку без дел.
-- [Заявки и отправка](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42914&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42914&page-id=1%3A160&hide-ui=1) — выдайте 12 мешков из резерва или дополните его до 20. Проверьте остаток и количество в пути.
-- [Поступление и возврат](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42915&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42915&page-id=1%3A160&hide-ui=1) — примите цемент по накладной или разберите повреждение и недопоставку. Сверьте пригодную часть возврата.
-- [Инструменты и сверка](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42916&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42916&page-id=1%3A160&hide-ui=1) — проверьте запрет по ИНВ-0206. Начните пересчёт И-021 и передайте расхождение на независимую проверку.
-- [Связь и доступ](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42917&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42917&page-id=1%3A160&hide-ui=1) — сохраните черновик, исключите повторное проведение и проверьте скрытие данных.
-- [Сравнение четырёх ролей](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42918&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42918&page-id=1%3A160&hide-ui=1) — сопоставьте З-041 и Д-036 с макетами бригадира, прораба и директора. Ссылки открывают другие файлы Figma.
+- [Заявки и отправка](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42914&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42913&page-id=1%3A160&hide-ui=1) — выдайте 12 мешков из резерва или дополните его до 20. Проверьте остаток и количество в пути.
+- [Поступление и возврат](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42915&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42913&page-id=1%3A160&hide-ui=1) — примите цемент по накладной или разберите повреждение и недопоставку. Сверьте пригодную часть возврата.
+- [Инструменты и сверка](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42916&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42913&page-id=1%3A160&hide-ui=1) — проверьте запрет по ИНВ-0206. Начните пересчёт И-021 и передайте расхождение на независимую проверку.
+- [Связь и доступ](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42917&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42913&page-id=1%3A160&hide-ui=1) — сохраните черновик, исключите повторное проведение и проверьте скрытие данных.
+- [Сравнение четырёх ролей](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42918&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2001%3A42913&page-id=1%3A160&hide-ui=1) — сопоставьте З-041 и Д-036 с макетами бригадира, прораба и директора. Ссылки открывают другие файлы Figma.
 
 ### Границы примера на главной
 

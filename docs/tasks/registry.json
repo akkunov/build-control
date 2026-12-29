@@ -3,6 +3,16 @@
   "status": "PLAN_PREPARED_IMPLEMENTATION_NOT_RUN",
   "design_checkpoints": [
     {
+      "id": "WAREHOUSE-TRANSFERS-01",
+      "status": "IN_REVIEW",
+      "gate": "Кладовщик · Перемещения 1.0 в WH. 129 состояний и 6 карт в четырёх вариантах. Журнал 001, карта 130. Передачи между складами и объектами, поступление по перемещению, довоз и сверка. Подробности в docs/reviews/WAREHOUSE-TRANSFERS-01.md."
+    },
+    {
+      "id": "WAREHOUSE-ISSUE-01",
+      "status": "IN_REVIEW",
+      "gate": "Кладовщик · Выдача и приём 1.0 в WH. 137 состояний и 6 карт в четырёх вариантах. Журнал 001, карта 138. Сборка по заявке, отправка, контроль доставки, приём возвратов и инструментов. Подробности в docs/reviews/WAREHOUSE-ISSUE-01.md."
+    },
+    {
       "id": "DESIGN-SYNC-02",
       "status": "IN_REVIEW",
       "gate": "Продолжение работы дома в WH. Версия 2437984499583573295. Журнал заявок 001, карта 096, пять разделов WH и восемь BRG. Инструкция в docs/design/README.md, проверка в docs/reviews/DESIGN-SYNC-02.md."

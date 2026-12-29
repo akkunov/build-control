@@ -1,8 +1,22 @@
-# Контрольные версии Figma · 28 декабря 2026
+# Контрольные версии Figma · 29 декабря 2026
 
 [К началу](README.md) · [Данные для Codex](figma.json) · [Продолжение дома](../reviews/DESIGN-SYNC-02.md) · [Предыдущая передача](../reviews/DESIGN-SYNC-01.md)
 
 ## Актуальная версия WH
+
+[Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434639) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2025%3A434341&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434483&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2025%3A434483&page-id=1%3A160&hide-ui=1) · [Все 540 вариантов](../reviews/WAREHOUSE-TRANSFERS-01-map.md) · [Проверка](../reviews/WAREHOUSE-TRANSFERS-01.md)
+
+Откройте текущую версию WH. Клиент Figma может содержать более поздние изменения. Для продолжения работы достаточно перейти по ссылке на нужный фрейм.
+
+### Домашняя работа WH
+
+29 декабря · 2438269800840270016 · «WH · Домашняя работа · Выдача и приём, перемещения · 29.12.2026». Оба раздела сохранены вместе в одной версии.
+
+[Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242738) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2023%3A242422&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242573&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2023%3A242573&page-id=1%3A160&hide-ui=1) · [Все 572 варианта](../reviews/WAREHOUSE-ISSUE-01-map.md) · [Проверка](../reviews/WAREHOUSE-ISSUE-01.md)
+
+[Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434639) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2025%3A434341&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434483&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2025%3A434483&page-id=1%3A160&hide-ui=1) · [Все 540 вариантов](../reviews/WAREHOUSE-TRANSFERS-01-map.md) · [Проверка](../reviews/WAREHOUSE-TRANSFERS-01.md)
+
+### Передача 28 декабря
 
 [Заявки и резерв](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357567) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357831) · [Карта сценариев](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357671)
 

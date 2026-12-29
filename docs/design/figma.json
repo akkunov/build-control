@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "branch": "design/director-figma",
-  "docsParent": "0ce0aa9feda0f67f03365db3e8f27ecb13150b0d",
-  "designSourceLocalHead": "9f49bd1fbdf8d19d8b8f1dc1138043dfc3129ade",
+  "docsParent": "e54d551e291a3a12f7eee8827fd9b7bcb5ef41fd",
+  "designSourceLocalHead": "70911ee3c8e92a7aead01f9ba42ad127c1e6f9e1",
   "order": [
     "1440 / Светлая",
     "1440 / Тёмная",
@@ -10,11 +10,11 @@
     "390 / Тёмная"
   ],
   "continueAt": {
-    "url": "https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357567",
-    "section": "Заявки и резерв",
-    "desktop": "2016:357567",
-    "phone": "2016:357831",
-    "guide": "2016:357671"
+    "url": "https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341",
+    "section": "Перемещения",
+    "desktop": "2025:434341",
+    "phone": "2025:434639",
+    "guide": "2025:434483"
   },
   "files": [
     {
@@ -482,9 +482,9 @@
     {
       "file": "BUILD CONTROL — Modern Enterprise UI/UX v1.0 WH",
       "fileId": "P7guuTQOnHeEwVSnmM6oWg",
-      "version": "2437984499583573295",
+      "version": "2438269800840270016",
       "url": "https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42792",
-      "exportSha256": "0f98156220412b333c652458c5ac69c230ac142dd3433e2344f1b241fb14cf50",
+      "exportSha256": "a25ab1c3d378f0a6eb9dc5af9faf53f497a09b29707abba9dbf2ef52ef904dc2",
       "sections": [
         {
           "name": "Главная 1.0",
@@ -550,9 +550,34 @@
           ],
           "map": "../reviews/WAREHOUSE-REQUESTS-01-map.md",
           "guide": "2016:357671"
+        },
+        {
+          "name": "Выдача и приём 1.0",
+          "states": 143,
+          "frames": 572,
+          "first": [
+            "2023:242422",
+            "2023:242580",
+            "2023:242738",
+            "2023:242896"
+          ],
+          "map": "../reviews/WAREHOUSE-ISSUE-01-map.md",
+          "guide": "2023:242573"
+        },
+        {
+          "name": "Перемещения 1.0",
+          "states": 135,
+          "frames": 540,
+          "first": [
+            "2025:434341",
+            "2025:434490",
+            "2025:434639",
+            "2025:434788"
+          ],
+          "map": "../reviews/WAREHOUSE-TRANSFERS-01-map.md",
+          "guide": "2025:434483"
         }
-      ],
-      "exportVersion": "2437979606555045625"
+      ]
     }
   ]
 }

@@ -1,5 +1,9 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 29.12.2026 · [WAREHOUSE-TRANSFERS-01](reviews/WAREHOUSE-TRANSFERS-01.md) · IN_REVIEW. [Кладовщик · Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Карта 130](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434483). Передачи между складами и объектами, поступление по перемещению, довоз и сверка. Версия WH 2438269800840270016.
+
+> 29.12.2026 · [WAREHOUSE-ISSUE-01](reviews/WAREHOUSE-ISSUE-01.md) · IN_REVIEW. [Кладовщик · Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422) · [Карта 138](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242573). Сборка по заявке, отправка, контроль доставки, приём возвратов и инструментов. Версия WH 2438269800840270016.
+
 > 28.12.2026 · [DESIGN-SYNC-02](reviews/DESIGN-SYNC-02.md) · IN_REVIEW. [Продолжение дома](design/README.md) · [Запрос для Codex](design/CODEX-START.txt) · [Заявки и резерв](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357567) · [Карта сценариев](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2016-357671). В истории Figma сохранена версия WH 2437984499583573295. Выбор следующего раздела за владельцем.
 
 > 28.12.2026 · [WAREHOUSE-REQUESTS-01](reviews/WAREHOUSE-REQUESTS-01.md) · IN_REVIEW. [Кладовщик · Заявки и резерв](design/warehouse/README.md) в WH. Журнал 001, карточка З-041 на 011, карта 096. Полное и частичное резервирование, дефицит, срок и отправка. Сохранены переходы главной, остатков, каталога и поступлений.
