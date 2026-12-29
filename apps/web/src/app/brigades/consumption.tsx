@@ -254,12 +254,16 @@ export function ConsumptionPanel({
   ky,
   tenantId,
   assignmentIds,
+  focusReport,
+  onDecision,
   labels,
   role,
 }: {
   ky: boolean;
   tenantId: string;
   assignmentIds: string[];
+  focusReport?: string;
+  onDecision?: () => void;
   labels: Record<string, string>;
   role: "BRG" | "ENG" | "DIR";
 }) {
@@ -282,6 +286,7 @@ export function ConsumptionPanel({
     wait(true);
     tell("");
     try {
+      let confirmed = false;
       if (items) {
         remember(items);
         const response = await access.writeConsumption(
@@ -290,16 +295,28 @@ export function ConsumptionPanel({
         );
         if (!response.ok) throw Error();
         remember(undefined);
+        confirmed = response.data.results.some(
+          (x) => x.reportId === focusReport && x.ok,
+        );
         show(
           Object.fromEntries(
             response.data.results.map((x) => [x.reportId, x.ok]),
           ),
         );
       }
-      const page = await access.queryConsumption({ tenantId }, signal);
+      const page = await access.queryConsumption(
+        { tenantId, viewRole: role },
+        signal,
+      );
       if (!page.ok) throw Error();
       if (signal.aborted) return;
       set(page.data.reports);
+      if (
+        confirmed &&
+        onDecision &&
+        page.data.reports.some((r) => r.id === focusReport)
+      )
+        onDecision();
       select([]);
       amount({});
       note({});
@@ -312,7 +329,11 @@ export function ConsumptionPanel({
       if (!signal.aborted) wait(false);
     }
   }
-  const visible = rows.filter((r) => assignmentIds.includes(r.assignmentId));
+  const visible = rows.filter(
+    (r) =>
+      assignmentIds.includes(r.assignmentId) &&
+      (!focusReport || r.id === focusReport),
+  );
   function command(r: Report) {
     return {
       reportId: r.id,
@@ -330,6 +351,7 @@ export function ConsumptionPanel({
   return (
     <details
       id="consumption"
+      open={focusReport ? true : undefined}
       className={style.report}
       onToggle={(e) => {
         if (e.currentTarget.open) void load();

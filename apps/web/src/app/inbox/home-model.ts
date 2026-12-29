@@ -1,3 +1,4 @@
+import { supplyHref } from "../../widgets/shell/supply-routes";
 import type { InboxPage } from "./inbox";
 import type { homeLabels } from "./overview";
 import { summaryLabels } from "./home-copy";
@@ -337,15 +338,21 @@ export function overviewModel(
               : "alert",
       tone: v.due && v.due < today ? "error" : "normal",
       target:
-        wh && v.warehouseId
-          ? warehouseLink(v.warehouseId)
-          : request && dir
-            ? url("requests")
-            : travel || intake
-              ? report("R03")
-              : v.projectId && eng
-                ? workLink(v.projectId)
-                : url("storage"),
+        wh && (dispatch || intake || travel)
+          ? supplyHref(tenant, "issue") +
+            "#" +
+            (intake ? "receive" : travel ? "transit" : "outgoing")
+          : wh && v.warehouseId
+            ? warehouseLink(v.warehouseId)
+            : request && dir
+              ? url("requests")
+              : crew
+                ? supplyHref(tenant, "supplies") +
+                  (request ? "#orders" : "#deliveries")
+                : eng
+                  ? supplyHref(tenant, "materials") +
+                    (request ? "#requests" : "#movements")
+                  : supplyHref(tenant, wh ? "stock" : "warehouse"),
     };
   }
   const travel = shipments.filter((v) => v.kind === "TRANSIT").map(supplyRow);
@@ -532,7 +539,7 @@ export function overviewModel(
   const quick = dir
     ? [
         link(c.crews, "crew", url("brigades") + "&view=teams"),
-        link(c.supplies, "stock", url("storage")),
+        link(c.supplies, "stock", supplyHref(tenant, "warehouse")),
         link(
           c.history,
           "history",
@@ -541,7 +548,11 @@ export function overviewModel(
       ]
     : eng
       ? [
-          link(c.request, "boxes", requests),
+          link(
+            c.request,
+            "boxes",
+            supplyHref(tenant, "materials") + "#requests",
+          ),
           link(
             c.jobs,
             "task",
@@ -555,12 +566,16 @@ export function overviewModel(
       : crew
         ? [
             link(c.submit, "accept", group(c.submit, actionRows)),
-            link(c.request, "boxes", requests),
+            link(
+              c.request,
+              "boxes",
+              supplyHref(tenant, "supplies") + "#orders",
+            ),
             link(c.issue, "flag", group(c.issue, actionRows)),
             link(c.drafts, "report", group(c.drafts, drafts)),
           ]
         : [
-            link(c.stock, "stock", url("storage")),
+            link(c.stock, "stock", supplyHref(tenant, "stock")),
             link(c.find, "tool", report("R06")),
             link(c.inventory, "accept", report("R05")),
             link(c.journal, "history", report("R03")),
@@ -629,7 +644,7 @@ export function overviewModel(
         )
       : crew
         ? link(c.check, "truck", deliveries)
-        : link(c.take, "plus", group(c.arrivals, intake));
+        : link(c.take, "plus", supplyHref(tenant, "receipts"));
   return {
     projects,
     resourceRows,

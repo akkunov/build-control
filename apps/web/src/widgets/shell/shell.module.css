@@ -475,21 +475,21 @@
 
 /* Home and work frames have a compact header above the two rows of metrics. */
 @media (max-width: 47.999rem) {
-  .shell:has([data-overview], [data-work-index]) {
+  .shell:has([data-overview], [data-work-index], [data-supply]) {
     grid-template-rows: minmax(56px, auto) minmax(0, 1fr) auto;
   }
-  .shell:has([data-overview], [data-work-index]) .header {
+  .shell:has([data-overview], [data-work-index], [data-supply]) .header {
     padding-block: 3px;
   }
 }
 @media (min-width: 48rem) {
-  .shell .content:has([data-overview], [data-work-index]) {
+  .shell .content:has([data-overview], [data-work-index], [data-supply]) {
     padding-block-start: 26px;
   }
 }
 
 @media (min-width: 48rem) {
-  .shell[data-director] .content:has([data-work-index]) {
+  .shell[data-director] .content:has([data-work-index], [data-supply]) {
     padding-block-start: 30px;
   }
 }

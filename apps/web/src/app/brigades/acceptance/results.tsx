@@ -319,10 +319,20 @@ export function Results({ m }: { m: Workspace }) {
                           />
                         </span>
                         <div className={s.spread}>
-                          <small>
-                            {(mine ? w.crewPlan : w.plan) +
-                              " " +
-                              quantity(value.quantity, line.unit)}
+                          <small title={mine ? w.crewPlan : undefined}>
+                            {mine ? (
+                              <>
+                                <span className={a.assignedLong}>
+                                  {w.crewPlan}
+                                </span>
+                                <span className={a.assignedShort}>
+                                  {l.assigned}
+                                </span>
+                              </>
+                            ) : (
+                              w.plan
+                            )}{" "}
+                            {quantity(value.quantity, line.unit)}
                           </small>
                           <strong>{value.percent.replace("%", " %")}</strong>
                         </div>

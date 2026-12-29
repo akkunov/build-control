@@ -8,6 +8,7 @@ import {
   ApplicationShell,
   type ShellLabels,
 } from "../../../widgets/shell/shell";
+import { supplySections } from "../../../widgets/shell/supply-routes";
 import { workViews, type WorkView } from "../../../widgets/shell/work-routes";
 import type { DirectorConfig } from "../../../widgets/shell/director";
 import { workLabels, type Language } from "../../work/labels";
@@ -103,15 +104,7 @@ export function WorkIndex({
           ? [
               { key: "home", label: l.home, href: m.links.home },
               ...workSections(role, m.data.tenant, language),
-              ...(role === "BRG"
-                ? [
-                    {
-                      key: "materials" as const,
-                      label: l.materials,
-                      href: m.links.storage,
-                    },
-                  ]
-                : []),
+              ...supplySections(role, m.data.tenant, language),
               { key: "notifications", label: l.notices, href: m.links.inbox },
               { key: "reports", label: l.reports, href: m.links.reports },
               account,

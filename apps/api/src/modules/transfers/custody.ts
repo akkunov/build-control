@@ -48,11 +48,15 @@ export async function readMoves(tx: Tx, t: string, roles: Member[]) {
   const grants = roles.map(
     (m) => Prisma.sql`(${scope(m, "a")} OR ${scope(m, "b")})`,
   );
+  const receivers = roles.map(
+    (m) =>
+      Prisma.sql`(b.holder_id=${m.id}::uuid AND ((b.brigade_id IS NULL AND ${m.role}::text='WH') OR (b.brigade_id IS NOT NULL AND ${m.role}::text='BRG')) AND ${scope(m, "b")})`,
+  );
   const approvals = roles.map(
     (m) =>
       Prisma.sql`(s.approval=${m.role} AND ${scope(m, "a")} AND ${scope(m, "b")} AND ${m.id}::uuid NOT IN(s.sender_id,s.recipient_id))`,
   );
-  return tx.$queryRaw`SELECT s.id,s.document,s.reason,s.version,concat_ws(' · ',pa.name,a.name) AS "from",concat_ws(' · ',pb.name,b.name) AS "to",x.request_id AS "requestId",x.shortage::text AS shortage,c.name AS material,u.symbol AS unit,s.quantity::text,s.received::text,s.damaged::text,s.remaining::text,s.approval,s.approved,s.shipped,s.canceled,
+  return tx.$queryRaw`SELECT s.id,s.document,s.reason,s.version,concat_ws(' · ',pa.name,a.name) AS "from",concat_ws(' · ',pb.name,b.name) AS "to",x.request_id AS "requestId",x.shortage::text AS shortage,c.name AS material,u.symbol AS unit,s.quantity::text,s.received::text,s.damaged::text,s.remaining::text,s.approval,s.approved,s.shipped,s.canceled,(s.shipped AND s.remaining>0 AND NOT s.canceled AND (${Prisma.join(receivers, " OR ")})) AS "canReceive",
  (NOT s.approved AND (s.line_id IS NULL OR coalesce(x.state='APPROVED' AND x.shortage>=s.quantity,false)) AND NOT s.shipped AND NOT s.canceled AND (${Prisma.join(approvals, " OR ")})) AS "canApprove",
  coalesce((SELECT jsonb_agg(jsonb_build_object('kind',e.kind,'reason',e.reason,'document',e.document,'quantity',f.quantity::text) ORDER BY e.version) FROM custody_step e LEFT JOIN inventory_fact f ON f.tenant_id=e.tenant_id AND f.id=e.fact_id WHERE e.tenant_id=s.tenant_id AND e.move_id=s.id),'[]') AS events
  ${join}

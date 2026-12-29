@@ -129,7 +129,7 @@ function directorMenu(config: DirectorConfig, entries: readonly Entry[]) {
   const secondary = [
     entry("work", l.work, "/brigades", l.plan),
     entry("teams", l.teams, "/brigades", l.assignments),
-    entry("warehouses", l.warehouse, "/catalog", l.inventory),
+    entry("warehouses", l.warehouse, "/storage?view=warehouse", l.inventory),
     entry("reports", l.reports, "/reports", "R01–R06"),
     entry("settings", config.nav.settings, "/access", l.permissions),
     entry("audit", l.audit, "/access?view=history", l.history),

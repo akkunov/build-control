@@ -83,6 +83,31 @@ coalesce(xfer.damaged,0)::text AS damaged,coalesce(xfer.lost,0)::text AS lost,co
  CROSS JOIN LATERAL (SELECT greatest(0,least(v.cap-s.covered,b.planned-s.total)) AS remaining) a
  WHERE b.tenant_id=${t}::uuid AND b.request_id IN (${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))}) ORDER BY b.material_id,b.id`;
 }
+// Use the same assignment, site and warehouse constraints as SUBMIT.
+// Only send the current material need for each eligible assignment.
+async function requestChoices(
+  tx: Tx,
+  t: string,
+  member: string,
+  role: "DIR" | "ENG" | "BRG",
+) {
+  return tx.$queryRaw`SELECT x.project_id AS "projectId",p.name AS project,b.id AS "recipientId",b.label AS crew,x.id AS "assignmentId",x.segment AS work,
+ n.id AS "needId",m.name AS material,m.unit_id AS "unitId",u.symbol AS unit,
+ coalesce((SELECT jsonb_agg(jsonb_build_object('id',w.id,'name',w.name) ORDER BY w.name,w.id) FROM storage_warehouse w WHERE w.tenant_id=x.tenant_id AND (w.project_id IS NULL OR w.project_id=x.project_id)),'[]') AS warehouses
+ FROM project_assignment_balance x JOIN project p ON p.tenant_id=x.tenant_id AND p.id=x.project_id AND p.status='ACTIVE'
+ JOIN project_brigade b ON b.tenant_id=x.tenant_id AND b.id=x.brigade_id
+ JOIN LATERAL (SELECT DISTINCT ON (n.material_id) n.id,n.material_id FROM material_need n
+ WHERE n.tenant_id=x.tenant_id AND n.project_id=x.project_id AND n.line_id=x.line_id
+ AND NOT EXISTS(SELECT 1 FROM assignment_material_norm a WHERE a.tenant_id=x.tenant_id AND a.assignment_id=x.id AND a.project_id=x.project_id AND a.material_id=n.material_id AND a.norm_id IS DISTINCT FROM n.norm_id)
+ ORDER BY n.material_id,n.created_at DESC,n.id DESC) n ON TRUE
+ JOIN catalog_material m ON m.tenant_id=x.tenant_id AND m.id=n.material_id AND m.active
+ JOIN catalog_measurement_unit u ON u.tenant_id=m.tenant_id AND u.id=m.unit_id
+ WHERE x.tenant_id=${t}::uuid AND x.retained>0 AND (
+ ${role}::text='DIR' OR (${role}::text='ENG' AND EXISTS(SELECT 1 FROM project_foreman f WHERE f.tenant_id=x.tenant_id AND f.project_id=x.project_id AND f.membership_id=${member}::uuid))
+ OR EXISTS(SELECT 1 FROM access_assignment a WHERE a.tenant_id=x.tenant_id AND a.membership_id=${member}::uuid AND a.active AND a.role::text=${role} AND
+ ((a.role='ENG' AND a.resource_id=x.project_id) OR (a.role='BRG' AND a.resource_id=b.id AND b.leader_id=a.membership_id))))
+ ORDER BY p.name,b.label,x.segment,m.name,x.id,n.id`;
+}
 export async function readRequests(
   db: PrismaClient,
   actor: Identity,
@@ -93,7 +118,11 @@ export async function readRequests(
   const t = q.data.tenantId;
   return db.$transaction(
     async (tx) => {
-      const roles = await memberships(tx, actor, t);
+      const role = q.data.viewRole;
+      const roles = (await memberships(tx, actor, t)).filter(
+        (m) => !role || m.role === role,
+      );
+      if (role && !roles.length) denied();
       const dir = roles.some((r) => r.role === "DIR");
       const rows = await tx.$queryRaw<
         { id: string }[]
@@ -103,7 +132,7 @@ export async function readRequests(
  JOIN project p ON p.tenant_id=r.tenant_id AND p.id=r.project_id JOIN project_brigade b ON b.tenant_id=r.tenant_id AND b.id=r.recipient_id
  JOIN storage_warehouse w ON w.tenant_id=r.tenant_id AND w.id=r.warehouse_id JOIN iam_user u ON u.id=r.author_id
  WHERE r.tenant_id=${t}::uuid AND (CASE WHEN ${dir} THEN EXISTS(SELECT 1 FROM supply_event h WHERE h.tenant_id=r.tenant_id AND h.request_id=r.id AND h.state='REVIEW')
- ELSE EXISTS(SELECT 1 FROM project_foreman f WHERE f.tenant_id=r.tenant_id AND f.project_id=r.project_id AND f.membership_id=${roles.find((x) => x.role === "ENG")?.id ?? null}::uuid) OR EXISTS(SELECT 1 FROM access_assignment a JOIN iam_membership k ON k.tenant_id=a.tenant_id AND k.id=a.membership_id JOIN iam_membership_role mr ON mr.tenant_id=k.tenant_id AND mr.membership_id=k.id AND mr.role=a.role WHERE a.tenant_id=r.tenant_id AND k.user_id=${actor.actorId}::uuid AND a.active AND ((a.role='ENG' AND a.resource_id=r.project_id) OR (a.role='BRG' AND a.resource_id=b.id AND b.leader_id=k.id))) END)
+ ELSE EXISTS(SELECT 1 FROM project_foreman f WHERE f.tenant_id=r.tenant_id AND f.project_id=r.project_id AND f.membership_id=${roles.find((x) => x.role === "ENG")?.id ?? null}::uuid) OR EXISTS(SELECT 1 FROM access_assignment a JOIN iam_membership k ON k.tenant_id=a.tenant_id AND k.id=a.membership_id JOIN iam_membership_role mr ON mr.tenant_id=k.tenant_id AND mr.membership_id=k.id AND mr.role=a.role WHERE a.tenant_id=r.tenant_id AND k.user_id=${actor.actorId}::uuid AND (${role ?? null}::text IS NULL OR a.role::text=${role ?? null}::text) AND a.active AND ((a.role='ENG' AND a.resource_id=r.project_id) OR (a.role='BRG' AND a.resource_id=b.id AND b.leader_id=k.id))) END)
  ORDER BY (e.state='REVIEW') DESC,e.created_at DESC,r.id`;
       const lines = await items(
         tx,
@@ -111,6 +140,9 @@ export async function readRequests(
         rows.map((r) => r.id),
       );
       return requestsPage.parse({
+        ...(role
+          ? { choices: await requestChoices(tx, t, roles[0]!.id, role) }
+          : {}),
         requests: rows.map((r) => ({
           ...r,
           lines: lines

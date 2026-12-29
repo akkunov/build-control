@@ -7,7 +7,7 @@ export async function inventorySnapshot(
   allowed: Prisma.Sql,
 ) {
   const balances =
-    await tx.$queryRaw`SELECT l.id AS "locationId",b.material_id AS "materialId",m.name,u.symbol,
+    await tx.$queryRaw`SELECT l.id AS "locationId",coalesce(max(b.version) FILTER(WHERE b.asset_id IS NULL),0) AS "stockVersion",b.material_id AS "materialId",m.name,u.symbol,
 (SELECT jsonb_build_object(
  'received',coalesce(sum(f.quantity) FILTER(WHERE f.to_id=l.id AND f.kind IN ('MOVE','RECEIPT')),0)::text,
  'consumed',coalesce(sum(f.quantity) FILTER(WHERE f.kind='CONSUMPTION'),0)::text,

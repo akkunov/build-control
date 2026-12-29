@@ -54,6 +54,7 @@ export const consumptionReceipt = z.strictObject({
   ),
 });
 export const consumptionQuery = z.strictObject({
+  viewRole: z.enum(["DIR", "ENG", "BRG"]).optional(),
   tenantId: id,
   assignmentId: id.optional(),
 });

@@ -761,6 +761,61 @@
       "deliverable": "Сдача и результаты BRG, приёмка ENG, замечания и контроль прогресса DIR по Figma",
       "gate": "Права и независимость проверки, PostgreSQL, HTTPS, RU/KY, две темы, 390/1440. См. docs/reviews/ROLE-ACCEPTANCE-03.md",
       "status": "IN_REVIEW"
+    },
+    {
+      "id": "ROLE-MATERIALS-04",
+      "title": "Материалы, склад, заявки, резервы, выдача и расход во всех кабинетах",
+      "depends_on": [
+        "ROLE-ACCEPTANCE-03",
+        "DEV-08.1",
+        "DEV-08.2",
+        "DEV-08.3",
+        "DEV-09.1",
+        "DEV-09.2",
+        "DEV-09.3",
+        "DEV-09.4",
+        "DEV-09.5",
+        "DEV-09.6"
+      ],
+      "ops": [
+        "OPS-07",
+        "OPS-08",
+        "OPS-09",
+        "OPS-10",
+        "OPS-11",
+        "OPS-12",
+        "OPS-13",
+        "OPS-14"
+      ],
+      "acceptance": [
+        "AT-02",
+        "AT-06",
+        "AT-07",
+        "AT-08",
+        "AT-09",
+        "AT-10",
+        "AT-11",
+        "AT-12",
+        "AT-13",
+        "AT-14",
+        "AT-15",
+        "AT-16",
+        "AT-17",
+        "AT-18",
+        "AT-19",
+        "AT-20",
+        "AT-21",
+        "AT-22",
+        "AT-23",
+        "AT-24",
+        "AT-30",
+        "AT-41",
+        "AT-45",
+        "AT-48"
+      ],
+      "deliverable": "Девять рабочих разделов склада и материалов по ролям DIR, ENG, BRG и WH с существующими серверными операциями",
+      "gate": "Сверка с актуальными файлами Figma, проверка предыдущего этапа, разграничение доступа, PostgreSQL, HTTPS и адаптивность RU/KY. См. docs/reviews/ROLE-MATERIALS-04.md",
+      "status": "IN_REVIEW"
     }
   ]
 }

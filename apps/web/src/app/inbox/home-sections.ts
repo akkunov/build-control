@@ -2,8 +2,8 @@ import type { Section, ShellRole } from "../../widgets/shell/navigation";
 
 type Destination = {
   key: Section;
-  path: "storage" | "reports" | "inbox";
-  label: "supplies" | "stock" | "reports" | "notice";
+  path: "reports" | "inbox";
+  label: "reports" | "notice";
 };
 const reports = { key: "reports", path: "reports", label: "reports" } as const;
 const notices = {
@@ -14,10 +14,6 @@ const notices = {
 
 export const operationalSections = {
   ENG: [notices, reports],
-  BRG: [
-    { key: "materials", path: "storage", label: "supplies" },
-    notices,
-    reports,
-  ],
-  WH: [{ key: "stock", path: "storage", label: "stock" }, notices, reports],
+  BRG: [notices, reports],
+  WH: [notices, reports],
 } as const satisfies Record<Exclude<ShellRole, "DIR">, readonly Destination[]>;

@@ -52,7 +52,10 @@ export const allocationsCommand = z.discriminatedUnion("kind", [
     reason: z.string().trim().min(1).max(500),
   }),
 ]);
-export const allocationsQuery = z.strictObject({ tenantId: id });
+export const allocationsQuery = z.strictObject({
+  viewRole: z.enum(["DIR", "ENG", "BRG"]).optional(),
+  tenantId: id,
+});
 export const allocationSegment = z.strictObject({
   id,
   assignmentId: id,

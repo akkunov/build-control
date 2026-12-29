@@ -632,6 +632,20 @@ export async function seedDirectorDemo(
                       });
                       try {
                         await signIn(warehouseUser, "rbac-wh@example.invalid");
+                        if (duringThirdProject) {
+                          const { checkSupply } =
+                            await import("./role-materials-browser.mjs");
+                          await checkSupply(
+                            {
+                              DIR: director,
+                              ENG: reviewer,
+                              BRG: crew,
+                              WH: warehouseUser,
+                            },
+                            origin,
+                            tenantId,
+                          );
+                        }
                         const available = (
                           await post("projects/allocations/query", {}, crew)
                         ).positions.find(

@@ -34,9 +34,9 @@ function blocked(): never {
 }
 
 // Access follows the current assignment, including after a revocation.
-function scoped(member: string) {
+function scoped(member: string, role?: string) {
   return Prisma.sql`EXISTS(SELECT 1 FROM access_assignment a WHERE a.tenant_id=l.tenant_id
-AND a.membership_id=${member}::uuid AND a.active AND
+AND a.membership_id=${member}::uuid AND a.active AND (${role ?? null}::text IS NULL OR a.role::text=${role ?? null}::text) AND
 ((l.brigade_id IS NULL AND a.role='WH' AND a.kind='warehouse' AND a.resource_id=l.warehouse_id)
 OR (l.brigade_id IS NOT NULL AND a.role='BRG' AND a.kind='crew' AND a.resource_id=l.brigade_id)))`;
 }
@@ -50,12 +50,16 @@ export async function readStorage(
   const t = parsed.data.tenantId;
   return db.$transaction(
     async (tx) => {
-      const roles = await memberships(tx, identity, t),
+      const role = parsed.data.viewRole,
+        roles = (await memberships(tx, identity, t)).filter(
+          (m) => !role || role === m.role,
+        ),
         director = roles.some((r) => r.role === "DIR"),
-        membershipId = roles[0]!.id;
+        membershipId = roles[0]?.id;
+      if (!membershipId) denied();
       if (!director && !roles.some((r) => r.role === "BRG" || r.role === "WH"))
         denied();
-      const allowed = director ? Prisma.sql`TRUE` : scoped(membershipId);
+      const allowed = director ? Prisma.sql`TRUE` : scoped(membershipId, role);
       const projects = director
         ? await tx.$queryRaw`SELECT id,name FROM project WHERE tenant_id=${t}::uuid AND status='ACTIVE' ORDER BY name,id`
         : [];
@@ -83,7 +87,18 @@ FROM storage_event e JOIN stock_location l ON l.tenant_id=e.tenant_id AND l.id=e
 JOIN iam_membership m ON m.tenant_id=e.tenant_id AND m.id=e.holder_id JOIN iam_user u ON u.id=m.user_id
 LEFT JOIN iam_membership n ON n.tenant_id=e.tenant_id AND n.id=e.successor_id LEFT JOIN iam_user s ON s.id=n.user_id
 WHERE e.tenant_id=${t}::uuid AND ${allowed} ORDER BY e.version DESC`;
+      // The warehouse picker exposes no administrative catalog controls.
+      const catalog =
+        role === "WH"
+          ? await tx.$queryRaw`SELECT m.id,m.name,m.unit_id AS "unitId",u.symbol AS unit,c.name AS category,
+ m.tracking_mode='INDIVIDUAL' AS individual,m.usage_type='RETURNABLE' AS returnable,m.active
+ FROM catalog_material m JOIN catalog_measurement_unit u ON u.tenant_id=m.tenant_id AND u.id=m.unit_id
+ JOIN catalog_category c ON c.tenant_id=m.tenant_id AND c.id=m.category_id
+ WHERE m.tenant_id=${t}::uuid AND EXISTS(SELECT 1 FROM access_assignment a JOIN storage_warehouse w ON w.tenant_id=a.tenant_id AND w.id=a.resource_id
+ WHERE a.tenant_id=m.tenant_id AND a.kind='warehouse' AND a.role='WH' AND a.active AND a.membership_id=${membershipId}::uuid) ORDER BY m.name,m.id`
+          : undefined;
       return storagePage.parse({
+        ...(catalog ? { catalog } : {}),
         ...(await readCounts(
           tx,
           t,

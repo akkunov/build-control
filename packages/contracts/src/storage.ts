@@ -1,7 +1,10 @@
 import { z } from "zod";
 const id = z.uuid(),
   name = z.string().trim().min(1).max(160);
-export const storageQuery = z.strictObject({ tenantId: id });
+export const storageQuery = z.strictObject({
+  viewRole: z.enum(["DIR", "BRG", "WH"]).optional(),
+  tenantId: id,
+});
 const key = { tenantId: id, commandKey: id },
   change = { ...key, id, expectedVersion: z.int().positive() };
 const type = z.enum([
@@ -101,6 +104,20 @@ const position = z.strictObject({
   symbol: z.string(),
 });
 export const storagePage = z.strictObject({
+  catalog: z
+    .array(
+      z.strictObject({
+        id,
+        name: z.string(),
+        unitId: id,
+        unit: z.string(),
+        category: z.string(),
+        individual: z.boolean(),
+        returnable: z.boolean(),
+        active: z.boolean(),
+      }),
+    )
+    .optional(),
   counts: z.array(
     z.strictObject({
       warehouseId: id,
@@ -153,6 +170,7 @@ export const storagePage = z.strictObject({
   ),
   balances: z.array(
     position.extend({
+      stockVersion: z.int().nonnegative(),
       materialId: id,
       totals: z.strictObject({
         received: z.string(),

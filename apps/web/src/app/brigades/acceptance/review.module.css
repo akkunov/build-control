@@ -183,6 +183,12 @@
   margin-top: 0;
   height: 10px;
 }
+.metric > span > span {
+  background: var(--bc-feedback-success-text);
+}
+.assignedShort {
+  display: none;
+}
 .metric > div:last-of-type strong {
   white-space: nowrap;
 }
@@ -209,6 +215,10 @@
     gap: 8px;
     padding: 12px;
   }
+  .assignedShort {
+    display: inline;
+  }
+  .assignedLong,
   .metric .icon {
     display: none;
   }
@@ -217,7 +227,7 @@
   }
   .metric .number {
     font-size: 20px;
-    line-height: 26px;
+    line-height: 29px;
   }
   .metric small,
   .metric > div:last-of-type strong {
@@ -225,7 +235,16 @@
   }
   .metric > div {
     gap: 4px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+  }
+  .metric > div:first-child {
+    min-height: 22px;
+  }
+  .metric > div:last-of-type {
+    line-height: 17px;
+  }
+  .metric > div:nth-child(2) small {
+    line-height: 17px;
   }
   .metric > span {
     height: 9px;

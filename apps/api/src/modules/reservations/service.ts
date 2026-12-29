@@ -48,9 +48,9 @@ export async function readReservations(
       const wh = (await memberships(tx, actor, t)).find((m) => m.role === "WH");
       if (!wh) deny();
       const lines =
-        await tx.$queryRaw`SELECT b.id,b.request_id AS "requestId",r.warehouse_id AS "warehouseId",b.material_id AS "materialId",b.unit_id AS "unitId",m.name,u.symbol AS unit,b.version,b.quantity::text,b.outstanding::text,b.reserved::text,b.shortage::text,${holdList}
+        await tx.$queryRaw`SELECT b.id,p.name AS project,c.label AS recipient,r.due::text,m.tracking_mode='INDIVIDUAL' AS individual,m.usage_type='RETURNABLE' AS returnable,b.request_id AS "requestId",r.warehouse_id AS "warehouseId",b.material_id AS "materialId",b.unit_id AS "unitId",m.name,u.symbol AS unit,b.version,b.quantity::text,b.outstanding::text,b.reserved::text,b.shortage::text,${holdList}
  FROM supply_reservable b JOIN supply_request r ON r.tenant_id=b.tenant_id AND r.id=b.request_id
- JOIN catalog_material m ON m.tenant_id=b.tenant_id AND m.id=b.material_id JOIN catalog_measurement_unit u ON u.tenant_id=m.tenant_id AND u.id=m.unit_id
+ JOIN project p ON p.tenant_id=r.tenant_id AND p.id=r.project_id JOIN project_brigade c ON c.tenant_id=r.tenant_id AND c.id=r.recipient_id JOIN catalog_material m ON m.tenant_id=b.tenant_id AND m.id=b.material_id JOIN catalog_measurement_unit u ON u.tenant_id=m.tenant_id AND u.id=m.unit_id
  WHERE r.tenant_id=${t}::uuid AND b.state='APPROVED' AND ${scope(wh.id)} ORDER BY r.due,b.id`;
       return reservationsPage.parse({ lines });
     },

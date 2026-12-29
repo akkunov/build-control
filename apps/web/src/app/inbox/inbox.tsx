@@ -8,6 +8,7 @@ import type { DirectorConfig } from "../../widgets/shell/director";
 import { access, readSession } from "../login/auth-request";
 import styles from "./inbox.module.css";
 import s from "../catalog/catalog.module.css";
+import { supplySections } from "../../widgets/shell/supply-routes";
 import { workSections } from "../work/sections";
 import { workHref } from "../../widgets/shell/work-routes";
 import { operationalSections } from "./home-sections";
@@ -345,6 +346,7 @@ export function Inbox({
         ...(role && role !== "DIR"
           ? [
               ...workSections(role, tenant, language),
+              ...supplySections(role, tenant, language),
               ...operationalSections[role].map(({ key, label, path }) => ({
                 key,
                 label: h[label],

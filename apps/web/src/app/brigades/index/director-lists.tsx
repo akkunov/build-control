@@ -174,13 +174,6 @@ export function WorkList({ m }: { m: Model }) {
       <div className={s.header}>
         <h1>{l.work}</h1>
         <div className={s.actions}>
-          <Link
-            prefetch={false}
-            href={links.view("progress")}
-            className={s.action}
-          >
-            {l.progress}
-          </Link>
           <Chooser
             l={l}
             title={l.requests}
@@ -275,6 +268,9 @@ export function WorkList({ m }: { m: Model }) {
         <Chooser l={l} label={l.types} title={l.choose}>
           {plans.length ? plans : <p>{l.empty}</p>}
         </Chooser>
+        <Link prefetch={false} href={links.view("progress")}>
+          {l.progress}
+        </Link>
         <Link href={links.view("teams")} prefetch={false}>
           {l.toCrews}
         </Link>

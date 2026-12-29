@@ -181,7 +181,12 @@ export function Overview({
   const destinations = [
     [menu.work, menu.plan, l.plan, planUrl],
     [menu.teams, menu.assignments, menu.teams, url("brigades")],
-    [menu.warehouse, menu.inventory, l.materials, url("storage")],
+    [
+      menu.warehouse,
+      menu.inventory,
+      l.materials,
+      url("storage") + "&view=warehouse",
+    ],
     [menu.reports, "R01–R06", menu.reports, url("reports")],
     [l.settings, menu.permissions, l.people, url("access")],
     [

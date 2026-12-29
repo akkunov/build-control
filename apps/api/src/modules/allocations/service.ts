@@ -46,8 +46,10 @@ export async function readAllocations(
   const t = q.data.tenantId;
   return db.$transaction(
     async (tx) => {
-      const roles = (await memberships(tx, actor, t)).filter((m) =>
-        ["DIR", "ENG", "BRG"].includes(m.role),
+      const roles = (await memberships(tx, actor, t)).filter(
+        (m) =>
+          ["DIR", "ENG", "BRG"].includes(m.role) &&
+          (!q.data.viewRole || m.role === q.data.viewRole),
       );
       if (!roles.length) deny();
       const positions =

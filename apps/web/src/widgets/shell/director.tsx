@@ -1,4 +1,5 @@
 import Form from "next/form";
+import { supplyHref } from "./supply-routes";
 import { workHref } from "./work-routes";
 import Link from "next/link";
 import { Icon } from "@build-control/ui";
@@ -73,7 +74,7 @@ export function warehouseEntry(language: keyof typeof copy) {
   return {
     key: "warehouses",
     label: copy[language].warehouse,
-    href: "/catalog",
+    href: supplyHref("", "warehouse"),
   } as const;
 }
 export type DirectorConfig = {
@@ -246,14 +247,16 @@ export function DirectorNavigation({
                 className={d.row}
                 key={key}
                 href={
-                  key === "work" || key === "teams"
-                    ? workHref(config.tenant ?? "", key)
-                    : config.tenant
-                      ? href +
-                        (href.includes("?") ? "&" : "?") +
-                        "tenant=" +
-                        encodeURIComponent(config.tenant)
-                      : href
+                  key === "warehouses"
+                    ? supplyHref(config.tenant ?? "", "warehouse")
+                    : key === "work" || key === "teams"
+                      ? workHref(config.tenant ?? "", key)
+                      : config.tenant
+                        ? href +
+                          (href.includes("?") ? "&" : "?") +
+                          "tenant=" +
+                          encodeURIComponent(config.tenant)
+                        : href
                 }
                 aria-label={label}
                 title={label}

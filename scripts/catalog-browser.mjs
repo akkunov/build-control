@@ -132,8 +132,19 @@ export async function testCatalog(page, origin) {
     .evaluate((a) => new URL(a.href).searchParams.get("tenant"));
   assert.ok(activeTenant);
   await page
-    .locator('nav a[href="/catalog?tenant=' + activeTenant + '"]:visible')
+    .locator(
+      'nav a[href^="/storage?"][href*="view=warehouse"][href*="tenant=' +
+        activeTenant +
+        '"]:visible',
+    )
     .first()
+    .click();
+  await main
+    .locator(
+      '[data-supply="warehouse"][data-ready="true"] a[href="/catalog?tenant=' +
+        activeTenant +
+        '"]',
+    )
     .click();
   await page.setViewportSize({ width: 1440, height: 960 });
   await click("Новая категория");

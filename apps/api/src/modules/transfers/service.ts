@@ -55,12 +55,20 @@ export async function readTransfers(
   const t = parsed.data.tenantId;
   return db.$transaction(
     async (tx) => {
-      const roles = await memberships(tx, actor, t);
+      const role = parsed.data.viewRole;
+      const roles = (await memberships(tx, actor, t)).filter(
+        (m) => !role || m.role === role,
+      );
+
       if (!roles.length) deny();
       const transfers =
-        await tx.$queryRaw`SELECT s.id,s.line_id AS "lineId",s.document,s.sender_id AS "senderId",s.recipient_id AS "recipientId",s.carrier,s.transit_id AS "transitId",s.version,s.shipped::text,s.remaining::text,s.received::text,s.damaged::text,s.lost::text,(s.lost-s.decided)::text AS pending,
+        await tx.$queryRaw`SELECT s.id,m.name AS material,u.symbol AS unit,p.name AS project,b.label AS recipient,
+ coalesce((SELECT jsonb_agg(jsonb_build_object('id',x.id,'name',x.name,'damaged',x.kind='QUARANTINE') ORDER BY x.name,x.id)
+ FROM stock_location x WHERE ${role === "BRG"} AND x.tenant_id=r.tenant_id AND x.active AND
+ ((x.kind='BRIGADE' AND x.project_id=r.project_id AND x.brigade_id=b.id AND x.holder_id=b.leader_id) OR (x.kind='QUARANTINE' AND x.warehouse_id=r.warehouse_id))),'[]') AS destinations,
+ s.line_id AS "lineId",s.document,s.sender_id AS "senderId",s.recipient_id AS "recipientId",s.carrier,s.transit_id AS "transitId",s.version,s.shipped::text,s.remaining::text,s.received::text,s.damaged::text,s.lost::text,(s.lost-s.decided)::text AS pending,
 coalesce((SELECT jsonb_agg(jsonb_build_object('id',e.id,'kind',e.kind,'quantity',e.quantity::text,'document',e.document,'reason',e.reason) ORDER BY e.version) FROM supply_delivery e WHERE e.tenant_id=s.tenant_id AND e.dispatch_id=s.id),'[]') AS events
-${source} WHERE s.tenant_id=${t}::uuid AND (${Prisma.join(
+${source} JOIN project p ON p.tenant_id=r.tenant_id AND p.id=r.project_id JOIN catalog_material m ON m.tenant_id=s.tenant_id AND m.id=s.material_id JOIN catalog_measurement_unit u ON u.tenant_id=s.tenant_id AND u.id=s.unit_id WHERE s.tenant_id=${t}::uuid AND (${Prisma.join(
           roles.map((m) => scope(m.role, m.id)),
           " OR ",
         )}) ORDER BY s.id`;

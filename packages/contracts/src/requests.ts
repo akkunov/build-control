@@ -41,8 +41,28 @@ export const requestsReceipt = z.strictObject({
   version: z.int().positive(),
   state,
 });
-export const requestsQuery = z.strictObject({ tenantId: id });
+export const requestsQuery = z.strictObject({
+  viewRole: z.enum(["DIR", "ENG", "BRG"]).optional(),
+  tenantId: id,
+});
 export const requestsPage = z.strictObject({
+  choices: z
+    .array(
+      z.strictObject({
+        projectId: id,
+        project: z.string(),
+        recipientId: id,
+        crew: z.string(),
+        assignmentId: id,
+        work: z.string(),
+        needId: id,
+        material: z.string(),
+        unitId: id,
+        unit: z.string(),
+        warehouses: z.array(z.strictObject({ id, name: z.string() })),
+      }),
+    )
+    .optional(),
   requests: z.array(
     requestsReceipt.extend({
       project: z.string(),

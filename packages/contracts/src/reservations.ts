@@ -267,7 +267,10 @@ export const transfersReceipt = z.strictObject({
   ]),
   quantity,
 });
-export const transfersQuery = z.strictObject({ tenantId: id });
+export const transfersQuery = z.strictObject({
+  viewRole: z.enum(["DIR", "ENG", "BRG", "WH"]).optional(),
+  tenantId: id,
+});
 export const transfersPage = z.strictObject({
   retiredEquipment: z.array(
     z.strictObject({
@@ -429,6 +432,7 @@ export const transfersPage = z.strictObject({
       requestId: z.string().nullable(),
       shortage: z.string().nullable(),
       canApprove: z.boolean(),
+      canReceive: z.boolean(),
       events: z.array(
         z.strictObject({
           kind: z.enum(["AUTHORIZE", "VOID", "SHIP", "ACCEPT", "ISOLATE"]),
@@ -443,6 +447,13 @@ export const transfersPage = z.strictObject({
     z.strictObject({
       id,
       lineId: id,
+      material: z.string(),
+      unit: z.string(),
+      project: z.string(),
+      recipient: z.string(),
+      destinations: z.array(
+        z.strictObject({ id, name: z.string(), damaged: z.boolean() }),
+      ),
       document,
       senderId: id,
       recipientId: id,
@@ -494,6 +505,11 @@ export const reservationsPage = z.strictObject({
   lines: z.array(
     z.strictObject({
       id,
+      project: z.string(),
+      recipient: z.string(),
+      due: z.string(),
+      returnable: z.boolean(),
+      individual: z.boolean(),
       requestId: id,
       warehouseId: id,
       materialId: id,

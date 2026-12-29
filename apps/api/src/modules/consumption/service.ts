@@ -150,7 +150,11 @@ export async function readConsumption(
   const t = q.data.tenantId;
   return db.$transaction(
     async (tx) => {
-      const roles = await memberships(tx, actor, t);
+      const role = q.data.viewRole;
+      const roles = (await memberships(tx, actor, t)).filter(
+        (m) => !role || m.role === role,
+      );
+
       if (!roles.some((r) => ["DIR", "ENG", "BRG"].includes(r.role))) deny();
       const reports =
         await tx.$queryRaw`SELECT r.id,r.assignment_id AS "assignmentId",r.submission_id AS "submissionId",x.segment AS work,m.name AS material,u.symbol AS unit,r.quantity::text,r.version,trim_scale(r.posted)::text AS posted,trim_scale(r.remaining)::text AS remaining,trim_scale(r.excess)::text AS excess,trim_scale(r.allowance)::text AS allowance,trim_scale(r.released)::text AS released,r.reason,r.note,r.repeat_work AS repeat,r.allocation_id IS NULL AS disputed,r.resolved,coalesce(r.last_kind='CLARIFY',false) AS clarification
