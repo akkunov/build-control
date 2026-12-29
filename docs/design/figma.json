@@ -1,7 +1,7 @@
 {
   "date": "2026-12-29",
   "branch": "design/director-figma",
-  "docsParent": "e54d551e291a3a12f7eee8827fd9b7bcb5ef41fd",
+  "docsParent": "813be78f10c0bcca413f77352c4cc4ad02568ee4",
   "designSourceLocalHead": "70911ee3c8e92a7aead01f9ba42ad127c1e6f9e1",
   "order": [
     "1440 / Светлая",
@@ -10,11 +10,11 @@
     "390 / Тёмная"
   ],
   "continueAt": {
-    "url": "https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341",
-    "section": "Перемещения",
-    "desktop": "2025:434341",
-    "phone": "2025:434639",
-    "guide": "2025:434483"
+    "url": "https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427",
+    "section": "Карантин",
+    "desktop": "2033:302427",
+    "phone": "2033:302659",
+    "guide": "2033:302537"
   },
   "files": [
     {
@@ -482,9 +482,9 @@
     {
       "file": "BUILD CONTROL — Modern Enterprise UI/UX v1.0 WH",
       "fileId": "P7guuTQOnHeEwVSnmM6oWg",
-      "version": "2438269800840270016",
+      "version": "2438282753904390717",
       "url": "https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42792",
-      "exportSha256": "a25ab1c3d378f0a6eb9dc5af9faf53f497a09b29707abba9dbf2ef52ef904dc2",
+      "exportSha256": "c8ddda5045e3a271f90fff9641374d0f28cf1902909937986d7556847bb7625a",
       "sections": [
         {
           "name": "Главная 1.0",
@@ -576,6 +576,19 @@
           ],
           "map": "../reviews/WAREHOUSE-TRANSFERS-01-map.md",
           "guide": "2025:434483"
+        },
+        {
+          "name": "Карантин 1.0",
+          "states": 105,
+          "frames": 420,
+          "first": [
+            "2033:302427",
+            "2033:302543",
+            "2033:302659",
+            "2033:302775"
+          ],
+          "map": "../reviews/WAREHOUSE-QUARANTINE-01-map.md",
+          "guide": "2033:302537"
         }
       ]
     }

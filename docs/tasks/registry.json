@@ -3,6 +3,11 @@
   "status": "PLAN_PREPARED_IMPLEMENTATION_NOT_RUN",
   "design_checkpoints": [
     {
+      "id": "WAREHOUSE-QUARANTINE-01",
+      "status": "IN_REVIEW",
+      "gate": "Кладовщик · Карантин 1.0 в WH. 100 состояний и 5 карт в четырёх вариантах. Журнал 001, карта 101. Изоляция, осмотр и решение по материалу, контроль расхождений и допуск инструментов после сервиса. Подробности в docs/reviews/WAREHOUSE-QUARANTINE-01.md."
+    },
+    {
       "id": "WAREHOUSE-TRANSFERS-01",
       "status": "IN_REVIEW",
       "gate": "Кладовщик · Перемещения 1.0 в WH. 129 состояний и 6 карт в четырёх вариантах. Журнал 001, карта 130. Передачи между складами и объектами, поступление по перемещению, довоз и сверка. Подробности в docs/reviews/WAREHOUSE-TRANSFERS-01.md."

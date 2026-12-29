@@ -4,9 +4,13 @@
 
 ## Актуальная версия WH
 
-[Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434639) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2025%3A434341&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434483&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2025%3A434483&page-id=1%3A160&hide-ui=1) · [Все 540 вариантов](../reviews/WAREHOUSE-TRANSFERS-01-map.md) · [Проверка](../reviews/WAREHOUSE-TRANSFERS-01.md)
+[Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302659) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2033%3A302427&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302537&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2033%3A302537&page-id=1%3A160&hide-ui=1) · [Все 420 вариантов](../reviews/WAREHOUSE-QUARANTINE-01-map.md) · [Проверка](../reviews/WAREHOUSE-QUARANTINE-01.md)
 
 Откройте текущую версию WH. Клиент Figma может содержать более поздние изменения. Для продолжения работы достаточно перейти по ссылке на нужный фрейм.
+
+### Карантин WH
+
+29 декабря · 2438282753904390717 · [Журнал карантина](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427) · [Карта](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302537) · [Проверка](../reviews/WAREHOUSE-QUARANTINE-01.md).
 
 ### Домашняя работа WH
 

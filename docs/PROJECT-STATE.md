@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 29.12.2026 · [WAREHOUSE-QUARANTINE-01](reviews/WAREHOUSE-QUARANTINE-01.md) · IN_REVIEW. [Кладовщик · Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427) · [Карта 101](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302537). Изоляция, осмотр и решение по материалу, контроль расхождений и допуск инструментов после сервиса. Версия WH 2438282753904390717.
+
 > 29.12.2026 · [WAREHOUSE-TRANSFERS-01](reviews/WAREHOUSE-TRANSFERS-01.md) · IN_REVIEW. [Кладовщик · Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Карта 130](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434483). Передачи между складами и объектами, поступление по перемещению, довоз и сверка. Версия WH 2438269800840270016.
 
 > 29.12.2026 · [WAREHOUSE-ISSUE-01](reviews/WAREHOUSE-ISSUE-01.md) · IN_REVIEW. [Кладовщик · Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422) · [Карта 138](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242573). Сборка по заявке, отправка, контроль доставки, приём возвратов и инструментов. Версия WH 2438269800840270016.

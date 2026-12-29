@@ -8,11 +8,28 @@
 
 ## Продолжение от 29 декабря
 
-[Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422) · [Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Контрольные версии](../VERSIONS.md)
+[Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422) · [Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427) · [Контрольные версии](../VERSIONS.md)
 
-В WH 7 разделов и 3 216 макетов кладовщика. Новые разделы открываются из кратких сводок на главной. Карты сценариев ведут к отдельным исходам одного документа. При сравнении сверяйте номер документа и этап операции.
+В WH 8 разделов и 3 636 макетов кладовщика. Новые разделы открываются из кратких сводок на главной. Карты сценариев ведут к отдельным исходам одного документа. При сравнении сверяйте номер документа и этап операции.
 
-[План карантина](../../reviews/WAREHOUSE-QUARANTINE-01-draft.md) · Пока доступен локальный прототип. В версии WH от 29 декабря есть сводка 069.
+## Карантин 1.0
+
+[Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302659) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2033%3A302427&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302537&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2033%3A302537&page-id=1%3A160&hide-ui=1) · [Все 420 вариантов](../../reviews/WAREHOUSE-QUARANTINE-01-map.md) · [Проверка](../../reviews/WAREHOUSE-QUARANTINE-01.md)
+
+В [сводке 069 на главной](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42866) нажмите «Весь карантин». Журнал открывается на 001, карта на 101. Изоляция, осмотр и решение по материалу, контроль расхождений и допуск инструментов после сервиса.
+
+| Вариант | Светлая тема | Тёмная тема |
+|---|---|---|
+| Компьютер 1440 | [Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427) | [Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302543) |
+| Телефон 390 | [Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302659) | [Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302775) |
+
+В разделе 100 состояний и 5 карт в четырёх вариантах. Версия WH 2438282753904390717. Статус IN_REVIEW.
+
+[Карантин и контроль](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302537&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2033%3A302537&page-id=1%3A160&hide-ui=1) · [Изоляция и решение](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302538&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2033%3A302537&page-id=1%3A160&hide-ui=1) · [Приёмка и расхождения](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302539&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2033%3A302537&page-id=1%3A160&hide-ui=1) · [Инструменты и сервис](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302540&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2033%3A302537&page-id=1%3A160&hide-ui=1) · [Связь, доступ и ошибки](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302541&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2033%3A302537&page-id=1%3A160&hide-ui=1)
+
+Из [истории М-025](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434415) откройте «Изоляция». Из [В-009](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434440) нажмите «Осмотр 5 шт.». Из [возврата ИНВ-0206](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434446) откройте «Проверка».
+
+Проверьте [возврат части партии](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302477), [допуск после ремонта](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302502) и [сверку после обрыва связи](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302520). [Подготовка макетов до переноса](../../reviews/WAREHOUSE-QUARANTINE-01-draft.md).
 
 ## Перемещения 1.0
 
