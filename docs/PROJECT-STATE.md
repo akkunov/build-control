@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 29.12.2026 · [WAREHOUSE-INVENTORY-01](reviews/WAREHOUSE-INVENTORY-01.md) · IN_REVIEW. [Кладовщик · Инвентаризация](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483501) · [Карта 121](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483633). Проверка по графику, первичные остатки, передача ответственности, спор и закрытие объекта. Слепой пересчёт, находки, движение между замерами, отдельный акт и подтверждение директором. Версия WH 2438333143543999623. [Все 504 варианта](reviews/WAREHOUSE-INVENTORY-01-map.md). [Продолжение](design/README.md).
+
 > 29.12.2026 · [WAREHOUSE-TOOLS-01](reviews/WAREHOUSE-TOOLS-01.md) · IN_REVIEW. [Кладовщик · Инструменты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378522) · [Карта 131](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378665). Инвентарные номера, комплекты, выдача, сроки, частичные возвраты, передача ответственности, сервис, допуск и архив актов. Версия WH 2438311762142992595.
 
 > 29.12.2026 · [WAREHOUSE-QUARANTINE-01](reviews/WAREHOUSE-QUARANTINE-01.md) · IN_REVIEW. [Кладовщик · Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427) · [Карта 101](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302537). Изоляция, осмотр и решение по материалу, контроль расхождений и допуск инструментов после сервиса. Версия WH 2438282753904390717.

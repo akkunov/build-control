@@ -8,9 +8,24 @@
 
 ## Продолжение от 29 декабря
 
-[Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422) · [Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427) · [Инструменты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378522) · [Контрольные версии](../VERSIONS.md)
+[Выдача и приём](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2023-242422) · [Перемещения](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2025-434341) · [Карантин](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2033-302427) · [Инструменты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378522) · [Инвентаризация](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483501) · [Контрольные версии](../VERSIONS.md)
 
-В WH 9 разделов и 4 184 макета кладовщика. Новые разделы открываются из кратких сводок на главной. Карты сценариев ведут к отдельным исходам одного документа. При сравнении сверяйте номер документа и этап операции.
+В WH 10 разделов и 4 688 макетов кладовщика. Новые разделы открываются из кратких сводок на главной. Карты сценариев ведут к отдельным исходам одного документа. При сравнении сверяйте номер документа и этап операции.
+
+## Инвентаризация 1.0
+
+[Инвентаризация](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483501) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483779) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483501&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2040%3A483501&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483633&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2040%3A483633&page-id=1%3A160&hide-ui=1) · [Все 504 варианта](../../reviews/WAREHOUSE-INVENTORY-01-map.md) · [Проверка](../../reviews/WAREHOUSE-INVENTORY-01.md)
+
+На странице «01 · Desktop» в [сводке 080](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42878) выберите «Все сверки». План И-021 открывается на экране 001, карта сценариев на 121. Проверка по графику, первичные остатки, передача ответственности, спор и закрытие объекта. Слепой пересчёт, находки, движение между замерами, отдельный акт и подтверждение директором.
+
+| Вариант | Светлая тема | Тёмная тема |
+|---|---|---|
+| Компьютер 1440 | [Инвентаризация](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483501) | [Инвентаризация](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483640) |
+| Телефон 390 | [Инвентаризация](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483779) | [Инвентаризация](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483918) |
+
+Версия WH 2438333143543999623. Статус IN_REVIEW. 120 рабочих состояний и 6 карт в четырёх вариантах.
+
+Сравните [первую разницу](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483530), [отдельные замеры](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483532), [находку](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483554) и [вариант со списанием](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483564). [Проверка всех мест](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483592) предшествует [подтверждению директором](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483594).
 
 ## Инструменты 1.0
 

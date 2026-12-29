@@ -1,7 +1,7 @@
 {
   "date": "2026-12-29",
   "branch": "design/director-figma",
-  "docsParent": "850b3e0596d81c0d232dc0e55cf5f8ae847fdf1c",
+  "docsParent": "f94bdd4211d5e9e443ad297afe77f353950b95b0",
   "designSourceLocalHead": "70911ee3c8e92a7aead01f9ba42ad127c1e6f9e1",
   "order": [
     "1440 / Светлая",
@@ -10,11 +10,11 @@
     "390 / Тёмная"
   ],
   "continueAt": {
-    "url": "https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378522",
-    "section": "Инструменты",
-    "desktop": "2037:378522",
-    "phone": "2037:378824",
-    "guide": "2037:378665"
+    "url": "https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483501",
+    "section": "Инвентаризация",
+    "desktop": "2040:483501",
+    "phone": "2040:483779",
+    "guide": "2040:483633"
   },
   "files": [
     {
@@ -482,9 +482,9 @@
     {
       "file": "BUILD CONTROL — Modern Enterprise UI/UX v1.0 WH",
       "fileId": "P7guuTQOnHeEwVSnmM6oWg",
-      "version": "2438311762142992595",
+      "version": "2438333143543999623",
       "url": "https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42792",
-      "exportSha256": "1ac174e4896abd10cd14da32676fd23c53015b5fec0825df3c821b1a4907b736",
+      "exportSha256": "56a13ed38ebdc8b959e0f484e4c7a4268ceb0d8643341cb2f30e3b57b38792e2",
       "sections": [
         {
           "name": "Главная 1.0",
@@ -602,6 +602,19 @@
           ],
           "map": "../reviews/WAREHOUSE-TOOLS-01-map.md",
           "guide": "2037:378665"
+        },
+        {
+          "name": "Инвентаризация 1.0",
+          "states": 126,
+          "frames": 504,
+          "first": [
+            "2040:483501",
+            "2040:483640",
+            "2040:483779",
+            "2040:483918"
+          ],
+          "map": "../reviews/WAREHOUSE-INVENTORY-01-map.md",
+          "guide": "2040:483633"
         }
       ]
     }

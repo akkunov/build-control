@@ -4,9 +4,15 @@
 
 ## Актуальная версия WH
 
-[Инструменты](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378522) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378824) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378522&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2037%3A378522&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2037-378665&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2037%3A378665&page-id=1%3A160&hide-ui=1) · [Все 548 вариантов](../reviews/WAREHOUSE-TOOLS-01-map.md) · [Проверка](../reviews/WAREHOUSE-TOOLS-01.md)
+[Инвентаризация](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483501) · [Телефон](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483779) · [Прототип](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483501&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2040%3A483501&page-id=1%3A160&hide-ui=1) · [Карта сценариев](https://www.figma.com/proto/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483633&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=2040%3A483633&page-id=1%3A160&hide-ui=1) · [Все 504 варианта](../reviews/WAREHOUSE-INVENTORY-01-map.md) · [Проверка](../reviews/WAREHOUSE-INVENTORY-01.md)
 
 Откройте текущую версию WH. Клиент Figma может содержать более поздние изменения. Для продолжения работы достаточно перейти по ссылке на нужный фрейм.
+
+### Инвентаризация WH
+
+29 декабря · 2438333143543999623 · [Сверка И-021](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483501) · [Карта](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2040-483633) · [Проверка](../reviews/WAREHOUSE-INVENTORY-01.md).
+
+120 состояний и 6 карт, четыре варианта каждого экрана. На странице «01 · Desktop» в [сводке 080](https://www.figma.com/design/P7guuTQOnHeEwVSnmM6oWg/BUILD-CONTROL-WH?node-id=2001-42878) выберите «Все сверки». План И-021 открывается на экране 001, карта сценариев на 121. Сохранены старые точки входа. Текущие идентификаторы и контрольная сумма в [figma.json](figma.json).
 
 ### Инструменты WH
 
