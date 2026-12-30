@@ -112,7 +112,9 @@ export function Inbox({
     (tenant
       ? "?tenant=" +
         encodeURIComponent(tenant) +
-        ((path === "home" || path === "inbox") && role && role !== "DIR"
+        ((path === "home" || path === "inbox" || path === "reports") &&
+        role &&
+        role !== "DIR"
           ? "&role=" + role
           : "")
       : "");

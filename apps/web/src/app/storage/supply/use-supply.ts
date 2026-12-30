@@ -99,6 +99,7 @@ async function load(view: SupplyView, tenant: string, signal: AbortSignal) {
     ),
     stamp: new Date(),
     query,
+    reportsUrl: "/reports" + scope,
     home: "/home" + scope,
     inbox: "/inbox" + scope,
   };

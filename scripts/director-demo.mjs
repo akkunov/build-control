@@ -1070,6 +1070,18 @@ export async function seedDirectorDemo(
                             origin,
                             tenantId,
                           );
+                          const { checkRoleReports } =
+                            await import("./role-reports-browser.mjs");
+                          await checkRoleReports(
+                            {
+                              DIR: director,
+                              WH: warehouseUser,
+                              ENG: reviewer,
+                              BRG: crew,
+                            },
+                            origin,
+                            tenantId,
+                          );
                           if (!process.env.DIRECTOR_CAPTURES)
                             return async () => {
                               const worker = await browser.newContext({

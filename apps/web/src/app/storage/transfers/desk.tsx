@@ -380,7 +380,7 @@ function Side({
         <RowLink
           icon={icon_chart_no_axes_combined}
           title={l.toolReport}
-          href={"/reports" + d.query + "&report=R06"}
+          href={d.reportsUrl + "&report=R06"}
         />
         {button(l.history, () => select("history"), icon_history)}
         <RowLink

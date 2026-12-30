@@ -110,7 +110,7 @@ export function workModel(data: Snapshot, language: Language) {
       home: "/home" + scoped,
       inbox: "/inbox" + scoped,
       storage: "/storage" + base,
-      reports: "/reports" + base,
+      reports: "/reports" + scoped,
       view: (v: WorkView) => workHref(tenant, v),
       matrix: (id: string) =>
         role === "DIR"

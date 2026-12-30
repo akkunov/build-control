@@ -30,7 +30,10 @@ export async function readReports(
     invalid();
   return db.$transaction(
     async (tx) => {
-      const roles = await memberships(tx, actor, t);
+      const roles = (await memberships(tx, actor, t)).filter(
+        (member) => !d.viewRole || member.role === d.viewRole,
+      );
+      if (!roles.length) deny();
       const director = roles.some((x) => x.role === "DIR");
       const allowed = Prisma.join(
         roles.map((m) => scope(m, "a")),
@@ -45,15 +48,16 @@ export async function readReports(
       const cutoff = sql`${clock.asOf}::timestamptz`,
         start = sql`coalesce(${d.from ?? null}::date::timestamp AT TIME ZONE 'Asia/Bishkek','-infinity'::timestamptz)`;
       const visible = sql`WITH visible AS (
- SELECT a.*,w.name AS warehouse,p.name AS project,coalesce(h.display_name,'—') AS holder
+ SELECT a.*,w.name AS warehouse,p.name AS project,br.label AS brigade,coalesce(h.display_name,'—') AS holder
  FROM stock_location a JOIN storage_warehouse w ON w.tenant_id=a.tenant_id AND w.id=a.warehouse_id
  LEFT JOIN project p ON p.tenant_id=a.tenant_id AND p.id=a.project_id
+ LEFT JOIN project_brigade br ON br.tenant_id=a.tenant_id AND br.id=a.brigade_id
  LEFT JOIN LATERAL (SELECT holder_id FROM storage_event e WHERE e.tenant_id=a.tenant_id AND e.target_id=a.id AND e.occurred_at<=${cutoff} ORDER BY version DESC LIMIT 1) e ON true
  LEFT JOIN iam_membership m ON m.tenant_id=a.tenant_id AND m.id=e.holder_id LEFT JOIN iam_user h ON h.id=m.user_id
  WHERE a.tenant_id=${t}::uuid AND (${allowed}))`;
       const locations = await tx.$queryRaw<
         { id: string; warehouseId: string; projectId: string | null }[]
-      >`${visible} SELECT id,name,warehouse_id AS "warehouseId",warehouse,project_id AS "projectId",project FROM visible ORDER BY warehouse,name,id`;
+      >`${visible} SELECT id,name,warehouse_id AS "warehouseId",warehouse,project_id AS "projectId",project,brigade FROM visible ORDER BY warehouse,name,id`;
       const selected = locations.filter(
         (l) =>
           (!d.locationId || d.locationId === l.id) &&

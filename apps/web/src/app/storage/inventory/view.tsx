@@ -222,7 +222,7 @@ function Side({
           <RowLink
             icon={icon_chart_no_axes_combined}
             title={l.report}
-            href={"/reports" + d.query + "&report=R05"}
+            href={d.reportsUrl + "&report=R05"}
           />
         </div>
         <Help title={l.historyTitle} text={l.historyHint} />
@@ -330,7 +330,7 @@ function Side({
             <RowLink
               icon={icon_chart_no_axes_combined}
               title={l.report}
-              href={"/reports" + d.query + "&report=R05"}
+              href={d.reportsUrl + "&report=R05"}
             />
             {wh ? (
               <RowLink

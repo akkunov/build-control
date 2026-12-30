@@ -83,7 +83,7 @@ export function SupplyWorkspace({
               ...workSections(role, d.tenantId, language),
               ...supplySections(role, d.tenantId, language),
               { key: "notifications", label: l.notices, href: d.inbox },
-              { key: "reports", label: l.reports, href: "/reports" + d.query },
+              { key: "reports", label: l.reports, href: d.reportsUrl },
               account,
             ]
           : [account]

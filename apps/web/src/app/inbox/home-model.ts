@@ -101,7 +101,7 @@ export function overviewModel(
     path +
     "?tenant=" +
     encodeURIComponent(tenant) +
-    (path === "inbox" && !dir ? "&role=" + role : "");
+    ((path === "inbox" || path === "reports") && !dir ? "&role=" + role : "");
   const report = (code: string) => url("reports") + "&report=" + code;
   const workLink = (id: string) =>
     url("brigades") + (crew ? "&crew=" : "&project=") + id;

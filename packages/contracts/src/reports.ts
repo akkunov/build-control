@@ -17,6 +17,7 @@ const movement = z.enum([
 ]);
 export const reportsQuery = z.strictObject({
   tenantId: id,
+  viewRole: z.enum(["DIR", "WH", "ENG", "BRG"]).optional(),
   report,
   locationId: id.optional(),
   warehouseId: id.optional(),
@@ -41,6 +42,7 @@ export const reportsPage = z.strictObject({
     option.extend({
       warehouseId: id,
       warehouse: z.string(),
+      brigade: z.string().nullable().optional(),
       projectId: id.nullable(),
       project: z.string().nullable(),
     }),
@@ -237,6 +239,7 @@ export const homeSnapshot = z.strictObject({
       project: z.string().nullable(),
       additional: z.boolean(),
       hasLocations: z.boolean().optional(),
+      foreman: z.string().nullable().optional(),
     }),
   ),
   tasks: z.array(task),

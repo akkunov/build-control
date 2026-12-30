@@ -14,7 +14,14 @@ export async function testReports(page, origin) {
         { name: "bc-theme", value: theme, url: origin },
       ]);
       await page.goto(origin + "/reports");
-      await main.getByRole("heading", { name: /^R01/ }).waitFor();
+      const overview = main.locator("[data-report-overview]");
+      await overview.waitFor();
+      await page.setViewportSize({ width: 1440, height: 960 });
+      const result = (code) =>
+        main.locator('[data-ready="true"] [data-result="' + code + '"]');
+      const tab = (code) => main.locator('[data-code="' + code + '"]');
+      await tab("R01").click();
+      await result("R01").locator("[data-filters]").click();
       await page.addScriptTag({ path: axe });
       const date = main.locator('[data-date="through"]');
       assert.equal(
@@ -41,9 +48,12 @@ export async function testReports(page, origin) {
       const response = await applied;
       assert.ok(response.ok());
       assert.equal(response.request().postDataJSON().through, "2024-02-29");
+      assert.equal(response.request().postDataJSON().viewRole, "DIR");
+      await result("R01").locator("[data-filters]").click();
       await date.fill("");
       await submit.click();
       console.log("AT-48 production report date", language, theme, "PASS");
+      await result("R01").locator("[data-report-row]").first().click();
       const detail = main.locator("summary").first();
       await detail.click();
       await main.locator("details[open] li").first().waitFor();
@@ -74,7 +84,10 @@ export async function testReports(page, origin) {
         if (dir) await page.screenshot({ path: join(dir, key + ".png") });
         console.log(key, "PASS");
       }
+      await main.locator("[data-back]").click();
+      await result("R01").waitFor();
       if (language === "ru" && theme === "light") {
+        await main.locator("[data-export]").click();
         for (const format of ["XLSX", "PDF"]) {
           const [download] = await Promise.all([
             page.waitForEvent("download", { timeout: 95000 }),
@@ -88,20 +101,21 @@ export async function testReports(page, origin) {
           if (dir)
             await download.saveAs(join(dir, "R01." + format.toLowerCase()));
           console.log("OPS-20", format, bytes.length, "PASS");
+          await main.locator("[data-again]").click();
         }
+        await main.locator("[data-back]").click();
+        await result("R01").waitFor();
         await captureDirector(page, "R01");
         for (const report of ["R02", "R03", "R04", "R05", "R06"]) {
-          await main.locator("select[name=report]").selectOption(report);
           const [response] = await Promise.all([
             page.waitForResponse((r) =>
               r.url().endsWith("/projects/reports/query"),
             ),
-            main.getByRole("button", { name: "Сформировать" }).click(),
+            tab(report).click(),
           ]);
           assert.equal(response.status(), 200);
-          await main
-            .getByRole("heading", { name: new RegExp("^" + report) })
-            .waitFor();
+          assert.equal(response.request().postDataJSON().report, report);
+          await result(report).getByRole("heading").waitFor();
           await captureDirector(page, report);
         }
         await main
@@ -113,8 +127,9 @@ export async function testReports(page, origin) {
           .getByText(/INS-0101/)
           .first()
           .waitFor();
-        await main.getByRole("button", { name: /^R01 ·/ }).click();
-        await main.getByRole("heading", { name: /^R01/ }).waitFor();
+        await main.locator("[data-back]").click();
+        await tab("R01").click();
+        await result("R01").getByRole("heading").waitFor();
         console.log("OPS-20 HTTPS R01-R06, source documents, XLSX, PDF PASS");
       }
       const bell = page.locator('header a[href^="/inbox"]:visible');
@@ -379,7 +394,9 @@ export async function testReports(page, origin) {
       await checkPanels();
       await bottom.locator("summary").click();
       await bottom.locator('a[href^="/reports"]').first().click();
-      await main.getByRole("heading", { name: /^R01/ }).waitFor();
+      await overview.waitFor();
+      await main.locator('select[name="report"]').selectOption("R01");
+      await result("R01").getByRole("heading").waitFor();
       await checkPanels();
       assert.equal(await bottom.locator("details[open]").count(), 0);
       await bottom.locator(':scope > a[href^="/home"]').click();

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { splitStock, flagged } from "../apps/web/src/app/reports/measures.ts";
 import {
   measure,
   phase,
@@ -13,6 +14,47 @@ const line = (quantity, accepted, workTypeId = "A") => ({
   quantity,
   accepted,
   workTypeId,
+});
+const position = (fields) => ({
+  measures: Object.entries(fields).map(([key, value]) => ({ key, value })),
+});
+test("OPS-20: free and reserved do not count a hold twice, including at high precision", () => {
+  const row = position({
+    physical: "9007199254740993.004",
+    free: "9007199254740993",
+    held: "0.004",
+    reserved: "0.003",
+  });
+  const parts = splitStock(row);
+  assert.deepEqual(
+    parts.map((x) => x.value),
+    ["9007199254740993,000", "0,003", "0,001"],
+  );
+  assert.deepEqual(
+    splitStock(position({ physical: "2", free: "1.5", reserved: "0.5" })).map(
+      (x) => x.width,
+    ),
+    ["7500", "2500"],
+  );
+  for (const input of [
+    { physical: "0", free: "0", reserved: "0" },
+    { physical: "8", free: "7", reserved: "2" },
+    { physical: "8", free: null, reserved: "2" },
+  ])
+    assert.deepEqual(splitStock(position(input)), []);
+});
+test("OPS-20: distinguish extra consumption, count shortages and outstanding tools", () => {
+  for (const [value, over, diff] of [
+    [null, false, false],
+    ["0.000", false, false],
+    ["-0.001", false, true],
+    ["0.001", true, true],
+  ]) {
+    const row = position({ deviation: value, loan: value });
+    assert.equal(flagged(row, "R04"), over);
+    assert.equal(flagged(row, "R05"), diff);
+    assert.equal(flagged(row, "R06"), over);
+  }
 });
 test("AT-41: missing, zero and heterogeneous plans have no common percentage", () => {
   for (const rows of [

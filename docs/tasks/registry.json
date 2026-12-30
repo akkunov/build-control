@@ -872,6 +872,22 @@
       "deliverable": "Сверка по местам, ввод факта без учётных остатков, черновик, пересчёт, история попыток, график и независимое подтверждение",
       "gate": "Сверка с Figma, RU/KY, обе темы, 390/768/1440, разграничение WH и DIR, PostgreSQL и HTTPS. См. docs/reviews/ROLE-INVENTORY-06.md",
       "status": "ACCEPTED"
+    },
+    {
+      "id": "ROLE-REPORTS-07",
+      "title": "Обзор стройки и отчёты по ролям",
+      "depends_on": [
+        "ROLE-INVENTORY-06",
+        "DEV-06.1",
+        "DEV-11.1",
+        "DEV-11.2",
+        "DEV-11.3"
+      ],
+      "ops": ["OPS-20"],
+      "acceptance": ["AT-02", "AT-40", "AT-41", "AT-45", "AT-47", "AT-48"],
+      "deliverable": "Обзор по объектам, отчёты R01–R06, фильтры и первичные документы для четырёх кабинетов. PDF и XLSX из проверенного среза",
+      "gate": "Локальные макеты Figma, RU/KY, обе темы, 390/768/1440, PostgreSQL, HTTPS, права на отчёт и получение файла. См. docs/reviews/ROLE-REPORTS-07.md",
+      "status": "IN_REVIEW"
     }
   ]
 }

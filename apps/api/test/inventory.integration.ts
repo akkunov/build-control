@@ -305,12 +305,19 @@ export async function exerciseInventory(
   const frozen = { tenantId, report: "R01", asOf: report.asOf };
   const scoped = await readReports(db, wh, frozen);
   assert.ok(scoped.rows.length > 0);
+  assert.deepEqual(
+    await readReports(db, wh, { ...frozen, viewRole: "WH" }),
+    scoped,
+  );
+  await assert.rejects(readReports(db, wh, { ...frozen, viewRole: "DIR" }), {
+    status: 403,
+  });
   let download: object | undefined;
   if (worker) {
     const cmd = {
       tenantId,
       action: "EXPORT",
-      query: frozen,
+      query: { ...frozen, viewRole: "WH" },
       commandKey: randomUUID(),
       format: "XLSX",
       language: "ru",

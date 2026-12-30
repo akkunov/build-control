@@ -10,6 +10,7 @@ type Resource = {
   projectId: string | null;
   project: string | null;
   additional: boolean;
+  foreman?: string | null;
 };
 type Grant = Resource & { policies: unknown };
 
@@ -27,6 +28,14 @@ export async function workResources(
   const kind = crew ? "crew" : "project";
   const rows = await tx.$queryRaw<Grant[]>(Prisma.sql`
  SELECT r.id,r.name,r.project_id AS "projectId",r.project, r.additional, coalesce(grant_row.policies,'[]'::jsonb) policies
+ ${
+   role === "DIR"
+     ? Prisma.sql`, (SELECT u.display_name FROM project_foreman pf
+    JOIN iam_membership m ON m.tenant_id=pf.tenant_id AND m.id=pf.membership_id
+    JOIN iam_user u ON u.id=m.user_id
+    WHERE pf.tenant_id=${tenantId}::uuid AND pf.project_id=r.id) AS foreman`
+     : Prisma.empty
+ }
  FROM (${
    crew
      ? Prisma.sql`SELECT b.id,b.label AS name,NULL::uuid AS project_id,NULL::text AS project,false AS additional,false AS direct
