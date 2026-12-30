@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 30.12.2026 · [ROLE-REPORTS-07](reviews/ROLE-REPORTS-07.md#приёмка-владельцем) · ACCEPTED. Владелец принял `842c9f340193d3c18690f9af2789ca379cc0765d` от `19516ca210f78c074cc7834a0975b4fc37bb074f`, поручил опубликовать `codex/role-reports-07` в GitHub и продолжить по Figma. Повторно проверены 1399 из 1399 контрольных сумм. Следующий пункт BUS-05 — OPS-21, контроль исключений и уведомления.
+
 > 30.12.2026 · [ROLE-REPORTS-07](reviews/ROLE-REPORTS-07.md) · IN_REVIEW. Локальная ветка `codex/role-reports-07` от `19516ca210f78c074cc7834a0975b4fc37bb074f`. Этот SHA подтверждён в [опубликованной ветке этапа 6](https://github.com/akkunov/build-control/tree/codex/role-inventory-06). Следующим после OPS-19 выбран OPS-20. Директору доступен обзор стройки, четырём ролям доступны отчёты R01–R06 по их полномочиям, фильтры, документы и выгрузка PDF/XLSX. [Галерея](../.foundation-cache/role-stage7/index.html) и `checkpoint.txt` рядом с ней остаются локальными. Этап 7 ожидает приёмки. Ветка `main` не менялась.
 
 > 30.12.2026 · [ROLE-INVENTORY-06](reviews/ROLE-INVENTORY-06.md#приёмка-владельцем) · ACCEPTED. Принят коммит `5ad8d99b902aa092de28ef0a62360a2367509f7c` от `f4d726f52f10dc32ca410086dd5f0cec499bba7b`. Повторно проверены 284 из 284 контрольных сумм. Владелец поручил отправить ветку `codex/role-inventory-06` в GitHub и продолжить по Figma. Следующая операция плана — OPS-20, отчёты R01–R06.
