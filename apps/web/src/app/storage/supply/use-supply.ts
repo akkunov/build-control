@@ -11,6 +11,15 @@ function unwrap<T>(result: { ok: true; data: T } | { ok: false }) {
   if (!result.ok) throw Error();
   return result.data;
 }
+// Material requests can cover fewer crews than the tool holder's scope.
+async function toolCrews(tenantId: string, signal: AbortSignal) {
+  const page = unwrap(
+    await access.delivery({ action: "INBOX", tenantId, home: "BRG" }, signal),
+  );
+  if (page.action !== "INBOX" || page.home?.role !== "BRG") throw Error();
+  return page.home.resources.map((crew) => crew.name);
+}
+
 async function load(view: SupplyView, tenant: string, signal: AbortSignal) {
   const session = await readSession(signal);
   if (session.kind === "unavailable") throw Error();
@@ -26,7 +35,7 @@ async function load(view: SupplyView, tenant: string, signal: AbortSignal) {
             .map((x) => x.tenantId);
   const tenantId = ids?.find((x) => !tenant || x === tenant);
   if (!tenantId) return null;
-  const [stock, orders, holds, shipping, allocations, reports] =
+  const [stock, orders, holds, shipping, allocations, reports, crews] =
     await Promise.all([
       role === "ENG" || role === "BRG"
         ? null
@@ -72,6 +81,7 @@ async function load(view: SupplyView, tenant: string, signal: AbortSignal) {
         : access
             .queryConsumption({ tenantId, viewRole: role }, signal)
             .then(unwrap),
+      view === "tools" ? toolCrews(tenantId, signal) : [],
     ]);
   signal.throwIfAborted();
   selectReportScope(session.actor, tenantId);
@@ -85,6 +95,7 @@ async function load(view: SupplyView, tenant: string, signal: AbortSignal) {
     name: session.displayName,
     stock,
     orders,
+    crews,
     holds: holds?.lines ?? [],
     shipping,
     positions: allocations?.positions ?? [],

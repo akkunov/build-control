@@ -451,12 +451,10 @@ export function Desk(props: Props & { view: TransferView }) {
     { form } = state,
     { l, s: t } = m,
     w = workLabels[language];
-  const choices = d.orders?.choices;
-  const first = choices?.[0];
   const site = crew
-    ? choices?.some((option) => option.recipientId !== first?.recipientId)
+    ? d.crews.length > 1
       ? w.allCrews
-      : (first?.crew ?? d.name)
+      : (d.crews[0] ?? d.name)
     : d.stock?.warehouses.length === 1
       ? d.stock.warehouses[0]?.name
       : t.allStores;
