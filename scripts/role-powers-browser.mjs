@@ -117,8 +117,25 @@ export async function checkPowers(sessions, origin, tenantId) {
           await ready("action");
           await shot("noDoc");
           await go();
+          const events = page.waitForResponse(
+            (r) =>
+              r.url() === path && r.request().postDataJSON().history === true,
+          );
           await tab("history");
           await ready("history");
+          const { history } = await (await events).json();
+          const expectedDay = new Intl.DateTimeFormat(lang + "-KG", {
+            timeZone: "Asia/Bishkek",
+            dateStyle: "long",
+          }).format(new Date(history[0].at));
+          assert.equal(
+            await root.locator("h2").first().innerText(),
+            expectedDay,
+          );
+          assert.match(
+            await root.locator("summary small").first().innerText(),
+            /^\d{2}:\d{2} · /,
+          );
           await root.locator("details summary").first().click();
           await shot("history");
           await root.locator("select").last().selectOption("RESPONSIBLE");
