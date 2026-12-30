@@ -1,3 +1,4 @@
+import { closureLabels } from "./closure-labels";
 import { DateField } from "../date-field";
 import { useState, useRef, useEffect } from "react";
 import { floorNumber, eventKind } from "@build-control/contracts/access";
@@ -45,6 +46,13 @@ export function History({
   const kinds = {
     CREATE: l.created,
     ACTIVATE: l.activated,
+    REQUEST_CLOSURE: language === "ru" ? "Запрошено закрытие" : "Жабуу суралды",
+    ASK_CLOSURE:
+      language === "ru" ? "Уточнение по закрытию" : "Жабуу боюнча тактоо",
+    ANSWER_CLOSURE:
+      language === "ru" ? "Ответ по закрытию" : "Жабуу боюнча жооп",
+    REJECT_CLOSURE:
+      language === "ru" ? "Закрытие отклонено" : "Жабуу четке кагылды",
     CLOSE_PROJECT: language === "ru" ? "Объект закрыт" : "Объект жабылды",
     ASSIGN_FOREMAN: l.assignChange,
     ADD_NODE: l.added,
@@ -178,6 +186,17 @@ export function History({
                   {l.reason} · {e.detail.reason}
                 </p>
               )}
+              {e.detail?.replyBy && (
+                <small>
+                  {closureLabels[language].by} ·{" "}
+                  {e.detail.replyBy.split("-").reverse().join(".")}
+                </small>
+              )}
+              {e.detail?.counts?.map((c) => (
+                <p key={c.confirmation}>
+                  {closureLabels[language].COUNT} · {c.document}
+                </p>
+              ))}
               {e.detail?.batch && (
                 <>
                   <p>

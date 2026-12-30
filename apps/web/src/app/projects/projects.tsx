@@ -11,7 +11,8 @@ import { access, readSession, AuthInterruption } from "../login/auth-request";
 import { Performers } from "./performers";
 import { Plans, planLabels } from "./plans";
 import { Matrix } from "./matrix";
-import { Closure, closureLabels } from "./closure";
+import { Closure, Closed } from "./closure";
+import { closureLabels } from "./closure-labels";
 import { History } from "./history";
 import { Create, Detail } from "./forms";
 import s from "./projects.module.css";
@@ -36,6 +37,7 @@ export type FormProps = {
   back: () => void;
 };
 type Data = {
+  actor: string;
   tenant: string;
   tenants: string[];
   people: Directory["members"];
@@ -63,10 +65,20 @@ export function Projects({
     id: params.get("project") ?? "",
     saved: false,
   }));
+  const [reviewing, indicateReview] = useState(false);
   const [showHistory, toggleHistory] = useState<boolean | "plans" | "closure">(
     false,
   );
   useEffect(() => {
+    if (
+      params.get("project") &&
+      ["#closure", "#closing"].includes(window.location.hash)
+    ) {
+      indicateReview(window.location.hash === "#closing");
+      toggleHistory("closure");
+    }
+    if (params.get("project") && window.location.hash === "#history")
+      toggleHistory(true);
     if (params.get("project") && window.location.hash === "#plans")
       toggleHistory("plans");
     if (params.get("project") && window.location.hash === "#matrix")
@@ -112,6 +124,7 @@ export function Projects({
       if (signal.aborted) return;
       if (
         session.kind !== "authenticated" ||
+        !session.actor ||
         !session.directorTenants?.length
       ) {
         setMessage(session.kind === "unavailable" ? l.error : nav.forbidden);
@@ -162,6 +175,7 @@ export function Projects({
       } while (after);
       if (!signal.aborted)
         setData({
+          actor: session.actor,
           tenant,
           tenants,
           people,
@@ -287,6 +301,16 @@ export function Projects({
       }
     },
   };
+  const special =
+    data?.detail &&
+    showHistory !== true &&
+    (data.rows[0]?.status === "CLOSED" ||
+      (showHistory === "closure" && data.detail.closure));
+  const approval =
+    !!special &&
+    !matrix &&
+    showHistory === "closure" &&
+    (data?.rows[0]?.status === "CLOSED" ? target.saved : reviewing);
   const listing = !!data && !data.detail && !creating && !matrix;
   return (
     <ApplicationShell
@@ -300,8 +324,8 @@ export function Projects({
           account: nav.account,
         },
       })}
-      active="projects"
-      roleLabel={nav.projects}
+      active={approval ? "exceptions" : "projects"}
+      roleLabel={approval ? closureLabels[language].requests : nav.projects}
       preferences={data && nav.DIR}
       entries={
         data
@@ -323,7 +347,7 @@ export function Projects({
         data-work-index={listing ? "projects" : undefined}
         data-projects=""
       >
-        {!matrix && !listing && (
+        {!matrix && !listing && !special && (
           <div className={s.heading}>
             <div>
               <h1>
@@ -403,6 +427,60 @@ export function Projects({
                   });
                 }}
               />
+            ) : data.detail &&
+              data.rows[0]?.status === "CLOSED" &&
+              showHistory !== true ? (
+              <Closed
+                project={data.rows[0]}
+                detail={data.detail}
+                tenant={data.tenant}
+                language={language}
+                fromReview={window.location.hash === "#closing"}
+                success={target.saved && showHistory === "closure"}
+                overview={() => toggleHistory(false)}
+                history={() => toggleHistory(true)}
+                matrix={() => setMatrix(true)}
+              />
+            ) : data.detail?.closure &&
+              showHistory === "closure" &&
+              data.rows[0] ? (
+              <Closure
+                key={data.tenant + target.id}
+                tenant={data.tenant}
+                actor={data.actor}
+                language={language}
+                project={data.rows[0]}
+                closure={data.detail.closure}
+                foreman={
+                  data.people.find((x) => x.id === data.rows[0]?.foremanId)
+                    ?.label ?? ""
+                }
+                indicateReview={indicateReview}
+                initialReview={reviewing}
+                refresh={() => {
+                  go(data.tenant, target.id);
+                  toggleHistory("closure");
+                }}
+                closed={() => {
+                  go(data.tenant, target.id, true);
+                  toggleHistory("closure");
+                }}
+                navigate={(dest) => {
+                  if (dest === "matrix") {
+                    setMatrix(true);
+                    return;
+                  }
+                  toggleHistory(
+                    dest === "plans" ? "plans" : dest === "history",
+                  );
+                  if (dest === "zones")
+                    requestAnimationFrame(() => {
+                      document
+                        .querySelector<HTMLButtonElement>("[data-zone-add]")
+                        ?.focus();
+                    });
+                }}
+              />
             ) : data.detail ? (
               <>
                 <p role="status">
@@ -432,29 +510,25 @@ export function Projects({
                   {data.detail.closure && (
                     <button
                       data-closure-tab=""
-                      aria-pressed={showHistory === "closure"}
-                      onClick={() => toggleHistory("closure")}
+                      onClick={() => {
+                        window.history.replaceState(
+                          window.history.state,
+                          "",
+                          "/projects?tenant=" +
+                            data.tenant +
+                            "&project=" +
+                            target.id +
+                            "#closure",
+                        );
+                        indicateReview(false);
+                        toggleHistory("closure");
+                      }}
                     >
                       {closureLabels[language].title}
                     </button>
                   )}
                 </div>
-                {showHistory === "closure" && data.detail.closure ? (
-                  <>
-                    <button onClick={props.back}>{l.back}</button>
-                    <Closure
-                      tenant={data.tenant}
-                      language={language}
-                      project={data.rows[0]!}
-                      closure={data.detail.closure}
-                      send={props.send}
-                      refresh={() => {
-                        go(data.tenant, target.id);
-                        toggleHistory("closure");
-                      }}
-                    />
-                  </>
-                ) : showHistory === "plans" ? (
+                {showHistory === "plans" ? (
                   <Plans
                     lock={setBusy}
                     key={data.tenant + target.id}
@@ -477,21 +551,6 @@ export function Projects({
                       setMessage(nav.forbidden);
                     }}
                   />
-                ) : data.rows[0]?.status === "CLOSED" ? (
-                  <section className={s.card}>
-                    <h2>{closureLabels[language].closed}</h2>
-                    <p>{closureLabels[language].info}</p>
-                    <button onClick={props.back}>{l.back}</button>
-                    <button onClick={() => setMatrix(true)}>
-                      {closureLabels[language].matrix}
-                    </button>
-                    {data.rows[0].progress?.map((r) => (
-                      <p key={r.workTypeId}>
-                        {language === "ky" ? r.labelKy : r.label} · {r.accepted}{" "}
-                        / {r.quantity} {r.unit}
-                      </p>
-                    ))}
-                  </section>
                 ) : (
                   <>
                     <Detail

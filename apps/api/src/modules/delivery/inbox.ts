@@ -4,6 +4,7 @@ import { memberships, type Identity } from "../access/service.js";
 import { scope } from "../transfers/custody.js";
 import { CommandError } from "../../common/command.js";
 import type { Role } from "../access/matrix.js";
+import { closureList, closureNotices } from "../projects/closure.js";
 import { home } from "./home.js";
 type Tx = Prisma.TransactionClient;
 export async function inbox(
@@ -77,6 +78,7 @@ export async function inbox(
  SELECT r.id,'EXPENSE',r.version,false,false,concat_ws(' · ',a.name,m.name),a.project_id,a.warehouse_id,NULL
  FROM consumption_balance r JOIN places a ON a.tenant_id=r.tenant_id AND a.id=r.location_id JOIN catalog_material m ON m.tenant_id=r.tenant_id AND m.id=r.material_id
  WHERE ${director} AND r.remaining=0 AND r.excess>0 AND NOT r.resolved AND r.author_id<>${actor.actorId}::uuid AND NOT EXISTS(SELECT 1 FROM consumption_event e WHERE e.tenant_id=r.tenant_id AND e.report_id=r.id AND e.actor_id=${actor.actorId}::uuid)
+ ${closureNotices(t, actor.actorId, roles)}
  )
  SELECT n.case_id AS "caseId",n.kind,n.version,n.overdue,n.urgent,n.subject,${viewAs ? Prisma.sql`n.project_id AS "projectId",n.warehouse_id AS "warehouseId",n.due::text AS due,p.name AS project,` : Prisma.empty}r.id IS NOT NULL AS read
  FROM notices n LEFT JOIN project p ON p.tenant_id=${t}::uuid AND p.id=n.project_id LEFT JOIN notice_read r ON r.tenant_id=${t}::uuid AND r.actor_id=${actor.actorId}::uuid AND r.kind=n.kind AND r.case_id=n.case_id AND r.version=n.version AND r.overdue=n.overdue
@@ -85,6 +87,11 @@ export async function inbox(
     action: "INBOX",
     director,
     items,
+    ...(viewAs &&
+    ((viewAs === "DIR" && withHome) ||
+      ((viewAs === "WH" || viewAs === "ENG") && !withHome))
+      ? { closures: await closureList(tx, t, actor.actorId, viewAs, member.id) }
+      : {}),
     ...(withHome ? { home: await home(tx, actor, t, member) } : {}),
   });
 }

@@ -481,7 +481,9 @@
     [data-supply],
     [data-reports],
     [data-approvals],
-    [data-notices]
+    [data-notices],
+    [data-closure],
+    [data-object-result]
   ) {
     grid-template-rows: minmax(56px, auto) minmax(0, 1fr) auto;
   }
@@ -491,7 +493,9 @@
       [data-supply],
       [data-reports],
       [data-approvals],
-      [data-notices]
+      [data-notices],
+      [data-closure],
+      [data-object-result]
     )
     .header {
     padding-block: 3px;
@@ -505,7 +509,9 @@
       [data-supply],
       [data-reports],
       [data-approvals],
-      [data-notices]
+      [data-notices],
+      [data-closure],
+      [data-object-result]
     ) {
     padding-block-start: 26px;
   }
@@ -518,7 +524,9 @@
       [data-supply],
       [data-reports],
       [data-approvals],
-      [data-notices]
+      [data-notices],
+      [data-closure],
+      [data-object-result]
     ) {
     padding-block-start: 30px;
   }

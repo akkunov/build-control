@@ -268,7 +268,19 @@ const batchLabels = z
   .array(z.string().trim().min(1))
   .min(1)
   .max(initialCellLimit);
+const closing = { ...existing, reason: z.string().trim().min(1).max(500) };
 export const projectCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...closing,
+    kind: z.enum(["REQUEST_CLOSURE", "ANSWER_CLOSURE"]),
+    origin: z.enum(["ENG", "WH"]),
+  }),
+  z.strictObject({
+    ...closing,
+    kind: z.literal("ASK_CLOSURE"),
+    replyBy: z.iso.date().refine((v) => !v.startsWith("0000")),
+  }),
+  z.strictObject({ ...closing, kind: z.literal("REJECT_CLOSURE") }),
   z.strictObject({
     ...existing,
     kind: z.literal("CLOSE_PROJECT"),
@@ -346,6 +358,10 @@ export const projectReceipt = z.strictObject({
   version: z.number().int().positive(),
 });
 export const eventKind = z.enum([
+  "REQUEST_CLOSURE",
+  "ASK_CLOSURE",
+  "ANSWER_CLOSURE",
+  "REJECT_CLOSURE",
   "CLOSE_PROJECT",
   "CREATE",
   "ACTIVATE",
@@ -394,6 +410,18 @@ export const projectHistory = z.strictObject({
   detail: z
     .object({
       reason: z.string().optional(),
+      replyBy: z.iso.date().optional(),
+      origin: z.enum(["ENG", "WH"]).optional(),
+      requestVersion: z.int().positive().optional(),
+      counts: z
+        .array(
+          z.strictObject({
+            warehouse: z.uuid(),
+            confirmation: z.uuid(),
+            document: z.string(),
+          }),
+        )
+        .optional(),
       oldName: z.string().optional(),
       oldAddress: z.string().nullable().optional(),
       batch: z
@@ -436,12 +464,44 @@ export const closureBlocker = z.strictObject({
   ]),
   source: z.uuid(),
   label: z.string(),
+  target: z
+    .enum([
+      "TASK",
+      "PLAN",
+      "DEFECT",
+      "EXTRA",
+      "CASE",
+      "TRANSFER",
+      "DEMAND",
+      "CONSUMPTION",
+      "LOCATION",
+      "LOAN",
+      "WAREHOUSE",
+      "PROJECT",
+    ])
+    .nullable()
+    .optional(),
+  documentId: z.uuid().nullable().optional(),
 });
 export const projectPage = z.strictObject({
   closure: z
     .strictObject({
       state: z.enum(["ACTIVE", "READY_TO_CLOSE"]),
       blockers: z.array(closureBlocker),
+      canDecide: z.boolean().optional(),
+      messages: z
+        .array(
+          z.strictObject({
+            kind: eventKind,
+            version: z.int().positive(),
+            name: z.string(),
+            day: z.iso.date(),
+            reason: z.string(),
+            replyBy: z.iso.date().nullable(),
+            origin: z.enum(["ENG", "WH"]),
+          }),
+        )
+        .optional(),
     })
     .optional(),
   historyMore: z.boolean().optional(),

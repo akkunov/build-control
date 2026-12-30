@@ -15,11 +15,13 @@ export type Board = {
   orders: Orders;
   transfers: Register;
   notices: InboxPage["items"];
+  closures?: InboxPage["closures"];
   home: NonNullable<InboxPage["home"]>;
 };
 export const tabs = ["pending", "waiting", "watching", "local"] as const;
 export type Tab = (typeof tabs)[number] | "history";
-type Kind = "DEMAND" | "TRANSFER" | "CASE" | "EXPENSE" | "EXTRA" | "SAFETY";
+type Kind =
+  "DEMAND" | "TRANSFER" | "CASE" | "EXPENSE" | "EXTRA" | "SAFETY" | "CLOSURE";
 export type Entry = {
   id: string;
   kind: Kind;
@@ -58,7 +60,7 @@ const hasQty = (v: string) => /[1-9]/.test(v);
 const join = (...parts: (string | null | undefined)[]) =>
   parts.filter(Boolean).join(" · ");
 export function makeBoard(
-  { tenant, orders, transfers, notices, home }: Board,
+  { tenant, orders, transfers, notices, home, closures }: Board,
   l: QueueCopy,
 ) {
   const base = "?tenant=" + encodeURIComponent(tenant);
@@ -121,6 +123,34 @@ export function makeBoard(
       )
         watching.push({ ...entry, reason: l.prepare });
     }
+  }
+  for (const c of closures ?? []) {
+    if (!c.kind) continue;
+    const ended = c.kind === "CLOSE_PROJECT" || c.kind === "REJECT_CLOSURE";
+    const entry: Entry = {
+      id: c.id,
+      kind: "CLOSURE",
+      site: c.name,
+      context: c.name,
+      title: l.closeProject,
+      reason:
+        c.kind === "ASK_CLOSURE"
+          ? l.waitClose
+          : c.kind === "CLOSE_PROJECT"
+            ? l.projectClosed
+            : c.kind === "REJECT_CLOSURE"
+              ? l.rejected
+              : c.canDecide
+                ? l.closeReason
+                : l.independent,
+      date: ended ? c.day : c.replyBy,
+      href: "/projects" + base + "&project=" + c.id + "#closing",
+      terms: c.reason ?? "",
+    };
+    if (ended) history.push(entry);
+    else if (c.kind === "ASK_CLOSURE") waiting.push(entry);
+    else if (!c.canDecide) watching.push(entry);
+    else pending.push(entry);
   }
   for (const t of home.tasks)
     for (const x of t.checks) {

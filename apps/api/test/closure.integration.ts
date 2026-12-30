@@ -6,6 +6,7 @@ import {
   type Identity,
 } from "../src/modules/access/service.js";
 import { writeProject, readProjects } from "../src/modules/projects/service.js";
+import { delivery } from "../src/modules/delivery/service.js";
 import { writePlan } from "../src/modules/projects/plans.js";
 import { writeBrigade } from "../src/modules/projects/brigades.js";
 import { writeStorage } from "../src/modules/storage/service.js";
@@ -264,6 +265,137 @@ export async function exerciseClosure(
     writeProject(db, dir, { ...close, expectedVersion: 2 }),
     { status: 409 },
   );
+  const notices = async (user: Member, viewAs: string) => {
+    const result = await delivery(db, user, {
+      action: "INBOX",
+      viewAs,
+      tenantId,
+    });
+    assert.equal(result.action, "INBOX");
+    return result;
+  };
+  const review = (
+    kind: string,
+    expectedVersion: number,
+    reason: string,
+    extra: object = {},
+  ) => ({ ...key(), projectId, kind, expectedVersion, reason, ...extra });
+  const submit = review("REQUEST_CLOSURE", 3, "Все работы проверены", {
+    origin: "ENG",
+  });
+  await assert.rejects(writeProject(db, brg, submit), { status: 403 });
+  await assert.rejects(
+    writeProject(db, eng, { ...submit, projectId: randomUUID() }),
+    { status: 403 },
+  );
+  await assert.rejects(writeProject(db, eng, { ...submit, reason: " " }), {
+    status: 422,
+  });
+  const sent = await writeProject(db, eng, submit);
+  assert.deepEqual(await writeProject(db, eng, submit), sent);
+  assert.equal(sent.version, 4);
+  assert.equal(
+    (await notices(dir, "DIR")).items.filter(
+      (n) => n.kind === "CLOSURE" && n.caseId === projectId,
+    ).length,
+    1,
+  );
+  assert.ok(
+    !(await notices(brg, "BRG")).items.some((n) => n.caseId === projectId),
+  );
+  await assert.rejects(
+    writeProject(db, eng, {
+      ...submit,
+      commandKey: randomUUID(),
+      expectedVersion: 4,
+    }),
+    { status: 409 },
+  );
+  const markRead = {
+    ...key(),
+    action: "READ",
+    caseId: projectId,
+    viewAs: "DIR",
+    kind: "CLOSURE",
+    version: 4,
+    overdue: false,
+  };
+  const marked = await delivery(db, dir, markRead);
+  assert.deepEqual(await delivery(db, dir, markRead), marked);
+  assert.equal(
+    (await notices(dir, "DIR")).items.find(
+      (n) => n.kind === "CLOSURE" && n.caseId === projectId,
+    )?.read,
+    true,
+  );
+  await assert.rejects(
+    delivery(db, brg, { ...markRead, viewAs: "BRG", commandKey: randomUUID() }),
+    { status: 403 },
+  );
+  const ask = review("ASK_CLOSURE", 4, "Проверили возврат?", {
+    replyBy: "2099-01-01",
+  });
+  await assert.rejects(
+    writeProject(db, dir, { ...ask, replyBy: "2000-01-01" }),
+    { status: 422 },
+  );
+  await assert.rejects(writeProject(db, eng, ask), { status: 403 });
+  assert.equal((await writeProject(db, dir, ask)).version, 5);
+  assert.equal(
+    (await notices(eng, "ENG")).items.find((n) => n.caseId === projectId)?.due,
+    "2099-01-01",
+  );
+  assert.ok(
+    !(await notices(wh, "WH")).items.some((n) => n.caseId === projectId),
+  );
+  await assert.rejects(
+    writeProject(db, dir, { ...close, expectedVersion: 5 }),
+    { status: 409 },
+  );
+  const answer = review(
+    "ANSWER_CLOSURE",
+    5,
+    "Инструмент на центральном складе",
+    { origin: "ENG" },
+  );
+  await assert.rejects(writeProject(db, wh, { ...answer, origin: "WH" }), {
+    status: 403,
+  });
+  const responses = await Promise.allSettled([
+    writeProject(db, eng, answer),
+    writeProject(db, eng, { ...answer, commandKey: randomUUID() }),
+  ]);
+  assert.equal(responses.filter((r) => r.status === "fulfilled").length, 1);
+  assert.equal((await read()).closure?.messages?.length, 3);
+  const replied = (await notices(dir, "DIR")).items.find(
+    (n) => n.kind === "CLOSURE" && n.caseId === projectId,
+  );
+  assert.equal(replied?.version, 6);
+  assert.equal(replied.read, false);
+  await assert.rejects(
+    delivery(db, dir, { ...markRead, commandKey: randomUUID() }),
+    { status: 403 },
+  );
+  const refusal = review("REJECT_CLOSURE", 6, "Проверить ещё раз");
+  await writeProject(db, dir, refusal);
+  assert.equal((await read()).projects[0]?.status, "ACTIVE");
+  assert.equal(
+    (await notices(eng, "ENG")).closures?.find((r) => r.id === projectId)?.kind,
+    "REJECT_CLOSURE",
+  );
+  assert.equal(
+    (await read()).closure?.messages?.at(-1)?.reason,
+    refusal.reason,
+  );
+  const fromWarehouse = review("REQUEST_CLOSURE", 7, "Сверка выполнена", {
+    origin: "WH",
+  });
+  assert.equal((await writeProject(db, wh, fromWarehouse)).version, 8);
+  assert.equal((await read()).closure?.messages?.length, 1);
+  close.expectedVersion = 8;
+  console.log(
+    "OPS-22 closure request ENG/WH, current scope, duplicate, question, stale close, concurrent answer and rejection PASS",
+  );
   await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_close CHECK(false) NOT VALID`;
   try {
     await assert.rejects(writeProject(db, dir, close));
@@ -284,11 +416,39 @@ export async function exerciseClosure(
     await count(measured("0", "0"));
   }
   const receipt = await writeProject(db, dir, close);
-  assert.equal(receipt.version, 4);
+  assert.equal(receipt.version, 9);
   assert.deepEqual(await writeProject(db, dir, close), receipt);
   const closed = await read();
   assert.equal(closed.projects[0]?.status, "CLOSED");
+  assert.equal(
+    (await notices(wh, "WH")).closures?.find((p) => p.id === projectId)?.kind,
+    "CLOSE_PROJECT",
+  );
+  assert.ok(
+    !(await notices(eng, "ENG")).closures?.some((p) => p.id === projectId),
+  );
+  assert.equal(closed.history?.[0]?.detail?.requestVersion, 8);
+  assert.equal(
+    closed.history?.filter((e) => e.kind === "REQUEST_CLOSURE").length,
+    2,
+  );
   assert.equal(closed.history?.[0]?.kind, "CLOSE_PROJECT");
+  assert.ok(
+    closed.history?.[0]?.detail?.counts?.some((c) => c.warehouse === w),
+  );
+  assert.equal(
+    (await notices(wh, "WH")).items.find((n) => n.caseId === projectId)
+      ?.version,
+    9,
+  );
+  await assert.rejects(
+    writeProject(db, wh, {
+      ...fromWarehouse,
+      commandKey: randomUUID(),
+      expectedVersion: 9,
+    }),
+    { status: 409 },
+  );
   await assert.rejects(
     post(
       "RECEIPT",
@@ -306,7 +466,7 @@ export async function exerciseClosure(
       ...key(),
       kind: "EDIT_PROJECT",
       projectId,
-      expectedVersion: 4,
+      expectedVersion: 9,
       name: "changed",
       address: null,
     }),

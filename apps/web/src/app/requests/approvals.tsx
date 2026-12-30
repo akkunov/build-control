@@ -88,6 +88,7 @@ function useBoard() {
           orders: orders.data.requests,
           transfers: transfers.data,
           notices: inbox.data.items,
+          closures: inbox.data.closures,
           home: inbox.data.home,
         });
         fail(undefined);
@@ -207,6 +208,7 @@ const icons = {
   DEMAND: "demand",
   EXPENSE: "expense",
   SAFETY: "risk",
+  CLOSURE: "project",
 } as const;
 function currentTab(): Tab {
   const hash = location.hash.slice(1);

@@ -15,7 +15,7 @@ import {
   join,
   type Language,
 } from "../work/labels";
-import { closureLabels } from "./closure";
+import { closureLabels } from "./closure-labels";
 import { progressLabels } from "./progress-view";
 import { measure } from "./progress";
 import type { Project, FormProps } from "./projects";
@@ -41,7 +41,9 @@ export function Registry({
   const copy = workLabels[language];
   const params = useSearchParams();
   const [search, q] = useState(() => params.get("q")?.trim() ?? "");
-  const [status, filter] = useState("");
+  const [status, filter] = useState(
+    params.get("status") === "CLOSED" ? "CLOSED" : "",
+  );
   const [order, sort] = useState("");
   const [table, view] = useState(false);
   const [offset, go] = useState(0);

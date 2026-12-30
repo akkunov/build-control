@@ -2,6 +2,7 @@
 import { Icon } from "@build-control/ui";
 import { icon_bell } from "@build-control/ui/icons";
 import Link from "next/link";
+import { StaffClosing } from "../projects/closure-actions";
 import { Clarification } from "../requests/clarification";
 import { dateText } from "../requests/queue-model";
 import { queueLabels } from "../requests/queue-labels";
@@ -51,6 +52,7 @@ const copy = {
     fail: "Не удалось загрузить уведомления. Проверьте доступ.",
     refresh: "Обновить",
     loading: "Загрузка…",
+    CLOSURE: "Закрытие объекта",
     DEMAND: "Согласование заявки",
     TRANSFER: "Согласование передачи",
     CASE: "Расхождение",
@@ -91,6 +93,7 @@ const copy = {
     fail: "Билдирмелер жүктөлгөн жок. Уруксатты текшериңиз.",
     refresh: "Жаңыртуу",
     loading: "Жүктөлүүдө…",
+    CLOSURE: "Объектти жабуу",
     DEMAND: "Өтүнмөнү макулдашуу",
     TRANSFER: "Өткөрүүнү макулдашуу",
     CASE: "Айырма",
@@ -496,6 +499,17 @@ export function Inbox({
             actor={owner}
           />
         )}
+        {!home && page?.closures && (role === "ENG" || role === "WH") && (
+          <StaffClosing
+            key={"closing-" + tenant + role}
+            projects={page.closures}
+            tenant={tenant}
+            actor={owner}
+            language={language}
+            role={role}
+            refresh={() => void refresh(tenant)}
+          />
+        )}
         {!home && answered && (
           <p role="status">{queueLabels[language].answered}</p>
         )}
@@ -534,6 +548,11 @@ function destination(n: Notice, role: Role, tenant: string) {
   const base = "?tenant=" + encodeURIComponent(tenant);
   const request = (group: string) =>
     "/requests" + base + "&source=" + n.caseId + "&group=" + group;
+  if (n.kind === "CLOSURE") {
+    if (role === "DIR")
+      return "/projects" + base + "&project=" + n.caseId + "#closing";
+    return "#closing-" + n.caseId;
+  }
   if (role === "DIR") {
     if (n.urgent) return "/requests" + base + "#asset-" + n.caseId;
     if (n.kind === "EXPENSE")
@@ -821,9 +840,26 @@ function NoticeCenter({
                   }}
                 />
               )}
-              <Link prefetch={false} href={destination(current, role, tenant)}>
-                {current.urgent ? q.check : l.open}
-              </Link>
+              {current.kind === "CLOSURE" && role !== "DIR" ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const hash = destination(current, role, tenant);
+                    if (location.hash === hash)
+                      window.dispatchEvent(new HashChangeEvent("hashchange"));
+                    else location.hash = hash;
+                  }}
+                >
+                  {l.CLOSURE}
+                </button>
+              ) : (
+                <Link
+                  prefetch={false}
+                  href={destination(current, role, tenant)}
+                >
+                  {current.urgent ? q.check : l.open}
+                </Link>
+              )}
               <button
                 className={styles.return}
                 onClick={() => ref.current?.focus()}

@@ -32,17 +32,17 @@ export async function testClosure(page, origin) {
         await panel.locator('nav a[href*="group=COUNT"]').count(),
         1,
       );
-      const completed = panel.locator("details").last();
-      await completed.locator("summary").click();
+      const items = panel.locator("[data-group]");
+      assert.equal(await items.count(), 8);
+      const blocked = await panel.locator("details[data-group]").count();
+      assert.ok(blocked >= 1);
       assert.equal(
-        (await panel.locator("details > summary").count()) -
-          1 +
-          (await completed.locator(":scope > div").count()),
-        8,
+        await panel.locator("[data-check-total] strong").innerText(),
+        8 - blocked + (language === "ru" ? " из " : " / ") + "8",
       );
-      await completed.locator("summary").click();
+      assert.ok(await panel.locator("[data-review-close]").isDisabled());
       assert.equal(await panel.locator("input[type=checkbox]").count(), 0);
-      await panel.getByRole("button").first().click();
+      await panel.locator("[data-refresh-closure]").click();
       await panel.locator("details").first().waitFor();
       await page.addScriptTag({ path: axe });
       for (const width of [390, 768, 1440]) {

@@ -168,6 +168,7 @@ export async function testLifecycle(
       roles.dir.pages()[0],
       origin,
       tenant,
+      roles,
     );
     if (assurance) {
       const { benchmark } = await import("./assurance.mjs");

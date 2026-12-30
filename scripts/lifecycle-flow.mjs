@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-export async function exercise(send, read, uuid, page, origin, tenant) {
+export async function exercise(send, read, uuid, page, origin, tenant, roles) {
   const dir = "dir",
     eng = "eng",
     brg = "brg",
@@ -589,27 +589,25 @@ export async function exercise(send, read, uuid, page, origin, tenant) {
   const blockers = (await view()).closure.blockers.map((x) => x.category);
   assert.deepEqual([...new Set(blockers)], ["COUNT"]);
   await project(close, dir, 409);
-  await count("CLOSURE", stock("0", "0", "0", "0"));
-  assert.equal((await view()).closure.state, "READY_TO_CLOSE");
-  await project(close, eng, 403);
-  await page.goto(
-    origin + "/projects?tenant=" + tenant + "&project=" + projectId,
-  );
-  const main = page.getByRole("main");
-  await main.locator("[data-closure-tab]").click();
-  const panel = main.locator("[data-closure]");
-  const confirm = panel.getByRole("checkbox");
-  const button = panel.getByRole("button", {
-    name: "Закрыть объект",
-    exact: true,
+  const { closureFlow } = await import("./role-closure-browser.mjs");
+  await closureFlow({
+    page,
+    origin,
+    tenant,
+    projectId,
+    roles,
+    finalCount: async () => {
+      await count("CLOSURE", stock("0", "0", "0", "0"));
+      const current = await view();
+      assert.equal(current.closure.state, "READY_TO_CLOSE");
+      await project(
+        { ...close, expectedVersion: current.projects[0].version },
+        eng,
+        403,
+      );
+    },
   });
-  assert.ok(await button.isDisabled());
-  await confirm.check();
-  const result = page.waitForResponse((r) =>
-    r.url().endsWith("/projects/command"),
-  );
-  await button.click();
-  assert.ok((await result).ok());
+  const main = page.getByRole("main");
   assert.equal((await view()).projects[0].status, "CLOSED");
   await main.getByText("Объект закрыт", { exact: true }).first().waitFor();
   if (process.env.HOME_SHOTS)

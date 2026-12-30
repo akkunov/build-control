@@ -101,6 +101,7 @@ const noticeKey = {
   caseId: id,
   kind: z.enum([
     "DEMAND",
+    "CLOSURE",
     "TRANSFER",
     "CASE",
     "RESOLVED",
@@ -274,6 +275,28 @@ export const deliveryResponse = z.discriminatedUnion("action", [
     action: z.literal("INBOX"),
     director: z.boolean(),
     home: homeSnapshot.optional(),
+    closures: z
+      .array(
+        z.strictObject({
+          id,
+          name: z.string(),
+          version: z.int().positive(),
+          kind: z
+            .enum([
+              "REQUEST_CLOSURE",
+              "ASK_CLOSURE",
+              "ANSWER_CLOSURE",
+              "REJECT_CLOSURE",
+              "CLOSE_PROJECT",
+            ])
+            .nullable(),
+          day: day.nullable(),
+          replyBy: day.nullable(),
+          reason: z.string().nullable(),
+          canDecide: z.boolean(),
+        }),
+      )
+      .optional(),
     items: z.array(
       z.strictObject({
         ...noticeKey,

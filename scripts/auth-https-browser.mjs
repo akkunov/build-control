@@ -171,6 +171,10 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
             /^\/(?:home|access|reports|inbox|catalog|storage|brigades|requests|projects)\?tenant=[0-9a-f-]{36}$/.test(
               webPath,
             ) ||
+            /^\/projects\?tenant=[0-9a-f-]{36}&status=CLOSED$/.test(webPath) ||
+            /^\/brigades\?tenant=[0-9a-f-]{36}&project=[0-9a-f-]{36}&view=progress$/.test(
+              webPath,
+            ) ||
             /^\/projects\?tenant=[0-9a-f-]{36}&project=[0-9a-f-]{36}$/.test(
               webPath,
             ))) ||

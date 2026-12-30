@@ -1,3 +1,4 @@
+import { closureDiscussion, closureWriter, reviewState } from "./closure.js";
 import { addBatch } from "./batch.js";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -32,11 +33,31 @@ import {
 export { projectCommand, projectPage, projectQuery, receipt };
 import { editNode, listNodes } from "./nodes.js";
 async function readiness(tx: Prisma.TransactionClient, t: string, p: string) {
-  const blockers = z
-    .array(closureBlocker)
-    .parse(
-      await tx.$queryRaw`SELECT category,source,label FROM project_blockers(${t}::uuid,${p}::uuid) ORDER BY category,label,source`,
-    );
+  const blockers = z.array(closureBlocker).parse(
+    await tx.$queryRaw`SELECT b.category,b.source,b.label,
+ CASE
+ WHEN b.category='COUNT' THEN CASE WHEN b.source=${p}::uuid THEN 'PROJECT' ELSE 'WAREHOUSE' END
+ WHEN b.category='REQUEST' OR h.request_id IS NOT NULL OR m.request_id IS NOT NULL THEN 'DEMAND'
+ WHEN b.category='WORK' THEN CASE
+  WHEN EXISTS(SELECT 1 FROM project_plan_line l WHERE l.tenant_id=${t}::uuid AND l.id=b.source) THEN 'PLAN'
+  WHEN EXISTS(SELECT 1 FROM defect_journal d WHERE d.tenant_id=${t}::uuid AND d.submission_id=b.source) THEN 'DEFECT'
+  WHEN EXISTS(SELECT 1 FROM extra_request e WHERE e.tenant_id=${t}::uuid AND e.id=b.source) THEN 'EXTRA'
+  ELSE 'TASK' END
+ WHEN b.category='EXCEPTION' AND EXISTS(SELECT 1 FROM stock_case_state c WHERE c.tenant_id=${t}::uuid AND c.id=b.source) THEN 'CASE'
+ WHEN b.category='TRANSIT' AND EXISTS(SELECT 1 FROM custody_state c WHERE c.tenant_id=${t}::uuid AND c.id=b.source) THEN 'TRANSFER'
+ WHEN b.category='ASSET' AND EXISTS(SELECT 1 FROM equipment_loan l WHERE l.tenant_id=${t}::uuid AND l.id=b.source) THEN 'LOAN'
+ WHEN EXISTS(SELECT 1 FROM stock_location l WHERE l.tenant_id=${t}::uuid AND l.id=b.source) THEN 'LOCATION'
+ WHEN b.category IN ('HOLD','EXCEPTION') THEN 'CONSUMPTION'
+ END AS target,
+ coalesce(h.request_id,m.request_id,q.assignment_id,x.assignment_id,d.assignment_id,b.source) AS "documentId"
+ FROM project_blockers(${t}::uuid,${p}::uuid) b
+ LEFT JOIN LATERAL (SELECT l.request_id FROM supply_hold h JOIN supply_line l ON l.tenant_id=h.tenant_id AND l.id=h.line_id WHERE h.tenant_id=${t}::uuid AND h.hold_id=b.source AND b.category='HOLD' LIMIT 1) h ON true
+ LEFT JOIN LATERAL (SELECT l.request_id FROM supply_transfer f JOIN supply_line l ON l.tenant_id=f.tenant_id AND l.id=f.line_id WHERE f.tenant_id=${t}::uuid AND f.id=b.source AND b.category IN ('TRANSIT','EXCEPTION') LIMIT 1) m ON true
+ LEFT JOIN work_review_queue q ON b.category='WORK' AND q.tenant_id=${t}::uuid AND q.id=b.source
+ LEFT JOIN extra_request x ON b.category='WORK' AND x.tenant_id=${t}::uuid AND x.id=b.source
+ LEFT JOIN defect_journal d ON b.category='WORK' AND d.tenant_id=${t}::uuid AND d.submission_id=b.source
+ ORDER BY b.category,b.label,b.source`,
+  );
   return {
     blockers,
     state: blockers.length ? ("ACTIVE" as const) : ("READY_TO_CLOSE" as const),
@@ -88,6 +109,16 @@ export async function writeProject(
     correlationId,
     parseResult: (value) => receipt.parse(value),
     authorize: async (tx) => {
+      if ("origin" in data) {
+        actor = await closureWriter(
+          tx,
+          identity,
+          tenantId,
+          projectId,
+          data.origin,
+        );
+        return data.origin;
+      }
       actor = await projectDirector(
         tx,
         identity,
@@ -144,6 +175,16 @@ export async function writeProject(
           if (current.status === "CLOSED")
             throw new CommandError(409, "VERSION_CONFLICT");
           if (data.kind === "CLOSE_PROJECT") {
+            const review = await reviewState(
+              tx,
+              tenantId,
+              projectId,
+              identity.actorId,
+            );
+            if (review && !review.canDecide)
+              throw new CommandError(403, "FORBIDDEN");
+            if (review?.kind === "ASK_CLOSURE")
+              throw new CommandError(409, "VERSION_CONFLICT");
             if (
               current.status !== "ACTIVE" ||
               (await readiness(tx, tenantId, projectId)).state !==
@@ -156,9 +197,61 @@ export async function writeProject(
               version: current.version + 1,
             };
             detail = {
+              ...(review
+                ? {
+                    origin: review.origin,
+                    requestVersion: review.requestVersion,
+                  }
+                : {}),
               counts:
                 await tx.$queryRaw`SELECT DISTINCT ON (w.id) w.id AS warehouse,e.id AS confirmation,e.document FROM storage_warehouse w JOIN count_event e ON e.tenant_id=w.tenant_id AND e.warehouse_id=w.id WHERE w.tenant_id=${tenantId}::uuid AND w.project_id=${projectId}::uuid AND e.kind='CONFIRM_COUNT' ORDER BY w.id,e.version DESC`,
             };
+          } else if (
+            "origin" in data ||
+            data.kind === "ASK_CLOSURE" ||
+            data.kind === "REJECT_CLOSURE"
+          ) {
+            if (current.status !== "ACTIVE")
+              throw new CommandError(409, "VERSION_CONFLICT");
+            const review = await reviewState(
+              tx,
+              tenantId,
+              projectId,
+              identity.actorId,
+            );
+            const version = current.version + 1;
+            if (data.kind === "REQUEST_CLOSURE") {
+              if (review) throw new CommandError(409, "VERSION_CONFLICT");
+              detail = { requestVersion: version, origin: data.origin };
+            } else {
+              if (!review) throw new CommandError(409, "VERSION_CONFLICT");
+              detail = {
+                requestVersion: review.requestVersion,
+                origin: review.origin,
+              };
+              if (data.kind === "ANSWER_CLOSURE") {
+                if (review.kind !== "ASK_CLOSURE")
+                  throw new CommandError(409, "VERSION_CONFLICT");
+                if (
+                  data.origin !== review.origin ||
+                  review.actorId === identity.actorId
+                )
+                  throw new CommandError(403, "FORBIDDEN");
+              } else {
+                if (!review.canDecide) throw new CommandError(403, "FORBIDDEN");
+                if (data.kind === "ASK_CLOSURE") {
+                  if (review.kind === "ASK_CLOSURE")
+                    throw new CommandError(409, "VERSION_CONFLICT");
+                  const [day] = await tx.$queryRaw<
+                    { valid: boolean }[]
+                  >`SELECT ${data.replyBy}::date >= (now() AT TIME ZONE 'Asia/Bishkek')::date AS valid`;
+                  if (!day?.valid)
+                    throw new CommandError(422, "INVALID_REQUEST");
+                  detail.replyBy = data.replyBy;
+                }
+              }
+            }
+            project = { ...current, version };
           } else if (data.kind === "EDIT_PROJECT") {
             const address = data.address || null;
             detail = {
@@ -338,7 +431,17 @@ export async function readProjects(
         rows[0]?.status === "ACTIVE" &&
         !historyBefore &&
         !filter
-          ? { closure: await readiness(tx, tenantId, projectId) }
+          ? {
+              closure: {
+                ...(await readiness(tx, tenantId, projectId)),
+                ...(await closureDiscussion(
+                  tx,
+                  tenantId,
+                  projectId,
+                  identity.actorId,
+                )),
+              },
+            }
           : {}),
         ...(history
           ? { history: history.slice(0, 50), historyMore: history.length > 50 }
