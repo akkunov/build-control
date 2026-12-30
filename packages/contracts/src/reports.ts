@@ -269,6 +269,11 @@ export const deliveryRequest = z.discriminatedUnion("action", [
     query: reportsQuery,
   }),
   z.strictObject({ tenantId: id, action: z.literal("DOWNLOAD"), jobId: id }),
+  z.strictObject({
+    action: z.literal("PROFILE"),
+    tenantId: id,
+    role: z.enum(["BRG", "WH"]),
+  }),
 ]);
 export const deliveryResponse = z.discriminatedUnion("action", [
   z.strictObject({
@@ -321,6 +326,25 @@ export const deliveryResponse = z.discriminatedUnion("action", [
     state: z.enum(["WAITING", "RETRY", "READY", "FAILED", "EXPIRED"]),
     format,
     content: z.string().nullable(),
+  }),
+  z.strictObject({
+    action: z.literal("PROFILE"),
+    actorId: id,
+    tenantId: id,
+    organization: z.string(),
+    name: z.string(),
+    maskedEmail: z.string().regex(/^.{1}•••@•••\.(?:[a-z]{2,3}|••)$/u),
+    unread: z.int().nonnegative(),
+    home: homeSnapshot.extend({ role: z.enum(["BRG", "WH"]) }),
+    assignments: z.array(
+      z.strictObject({
+        id,
+        foreman: z.string().nullable(),
+        quantity: amount,
+        accepted: amount,
+        unit: z.string(),
+      }),
+    ),
   }),
 ]);
 const ru = {

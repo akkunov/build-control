@@ -1,4 +1,5 @@
 import { readPowers } from "../src/modules/access/powers.js";
+import { delivery } from "../src/modules/delivery/service.js";
 import { directorJournal } from "../src/modules/audit/journal.js";
 import { exerciseClosure } from "./closure.integration.js";
 import { exerciseConsumption } from "./consumption.integration.js";
@@ -104,6 +105,39 @@ export async function exerciseAccess(
     eng = await actor("ENG"),
     brg = await actor("BRG"),
     wh = await actor("WH");
+  for (const [role, self, otherRole] of [
+    ["BRG", brg, wh],
+    ["WH", wh, brg],
+  ] as const) {
+    const query = { action: "PROFILE", role, tenantId };
+    const profile = await delivery(auth, self, query);
+    assert.equal(profile.action, "PROFILE");
+    assert.equal(profile.actorId, self.actorId);
+    assert.equal(profile.organization, "Access QA");
+    assert.equal(profile.name, "QA " + role);
+    assert.equal(profile.maskedEmail, "r•••@•••.••");
+    assert.ok(!JSON.stringify(profile).includes("example.invalid"));
+    assert.deepEqual(profile.home.resources, []);
+    assert.deepEqual(profile.assignments, []);
+    for (const invalid of [
+      director,
+      eng,
+      otherRole,
+      { ...self, sessionId: otherRole.sessionId },
+    ])
+      await assert.rejects(delivery(auth, invalid, query), { status: 403 });
+    await assert.rejects(
+      delivery(auth, self, { ...query, tenantId: foreign }),
+      { status: 403 },
+    );
+    await assert.rejects(
+      delivery(auth, self, { ...query, actorId: director.actorId }),
+      { status: 422 },
+    );
+    await assert.rejects(delivery(auth, self, { ...query, role: "DIR" }), {
+      status: 422,
+    });
+  }
   const resourceId = randomUUID(),
     other = randomUUID();
   await owner.accessResource.createMany({

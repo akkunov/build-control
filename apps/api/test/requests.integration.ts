@@ -181,6 +181,25 @@ export async function exerciseRequests(
       ),
     );
     if (home === "BRG") {
+      const profile = await delivery(db, actor, {
+        tenantId,
+        action: "PROFILE",
+        role: home,
+      });
+      assert.equal(profile.action, "PROFILE");
+      assert.deepEqual(profile.home.resources, page.home.resources);
+      assert.deepEqual(profile.home.tasks, page.home.tasks);
+      const totals = profile.assignments.find((t) => t.id === assignmentId);
+      assert.ok(totals);
+      assert.equal(
+        totals.accepted,
+        result.index.tasks.find((t) => t.id === assignmentId)?.accepted,
+      );
+      assert.ok(
+        profile.assignments.every((a) =>
+          profile.home.tasks.some((t) => t.id === a.id),
+        ),
+      );
       assert.equal(result.index.sites.length, 0);
       assert.equal(result.index.plans.length, 0);
       assert.equal(result.crews.length, 0);

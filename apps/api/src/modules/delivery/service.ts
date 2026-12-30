@@ -9,6 +9,7 @@ import { memberships, type Identity } from "../access/service.js";
 import { CommandError, executeCommand } from "../../common/command.js";
 import { readReports } from "../reports/service.js";
 import { inbox } from "./inbox.js";
+import { readProfile } from "./profile.js";
 import { projectSheet } from "./render.js";
 const digest = (v: unknown) =>
   createHash("sha256").update(JSON.stringify(v)).digest("hex");
@@ -29,6 +30,11 @@ export async function delivery(
   const d = parsed.data,
     t = d.tenantId,
     user = actor.actorId;
+  if (d.action === "PROFILE") {
+    return db.$transaction((tx) => readProfile(tx, actor, t, d.role), {
+      isolationLevel: "RepeatableRead",
+    });
+  }
   if (d.action === "INBOX") {
     if (d.home && d.viewAs) invalid();
     return db.$transaction(
