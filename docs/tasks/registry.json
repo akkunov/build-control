@@ -760,7 +760,7 @@
       ],
       "deliverable": "Сдача и результаты BRG, приёмка ENG, замечания и контроль прогресса DIR по Figma",
       "gate": "Права и независимость проверки, PostgreSQL, HTTPS, RU/KY, две темы, 390/1440. См. docs/reviews/ROLE-ACCEPTANCE-03.md",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     },
     {
       "id": "ROLE-MATERIALS-04",
@@ -815,7 +815,7 @@
       ],
       "deliverable": "Девять рабочих разделов склада и материалов по ролям DIR, ENG, BRG и WH с существующими серверными операциями",
       "gate": "Сверка с актуальными файлами Figma, проверка предыдущего этапа, разграничение доступа, PostgreSQL, HTTPS и адаптивность RU/KY. См. docs/reviews/ROLE-MATERIALS-04.md",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     }
   ]
 }

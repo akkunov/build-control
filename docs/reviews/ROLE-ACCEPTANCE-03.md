@@ -1,6 +1,8 @@
 # ROLE-ACCEPTANCE-03 · Сдача работ, приёмка, замечания и прогресс
 
-30.12.2026 · IN_REVIEW · Ветка `codex/role-acceptance-03`. База и HEAD до фиксации пакета `bc573805c85c7d485f5ed0c8ad61bb429f4f46e6`. Дерево на старте чистое. Итоговый SHA сверяется после публикации в [ветке GitHub](https://github.com/akkunov/build-control/tree/codex/role-acceptance-03) и записывается в локальный checkpoint.
+30.12.2026 · ACCEPTED · Владелец принял этап на 797042b89a6b1ce9ace69d0002c14ffc06ada5dc. [Решение](../specifications/APPROVALS.md).
+
+Состояние на момент подготовки отчёта. Ветка `codex/role-acceptance-03`. База и HEAD до фиксации пакета `bc573805c85c7d485f5ed0c8ad61bb429f4f46e6`. Дерево на старте чистое. Итоговый SHA сверяется после публикации в [ветке GitHub](https://github.com/akkunov/build-control/tree/codex/role-acceptance-03) и записывается в локальный checkpoint.
 
 Владелец [принял второй этап, разрешил третий и публикацию](../specifications/APPROVALS.md). В [реестре](../tasks/registry.json) приняты [ROLE-WORK-02](ROLE-WORK-02.md), [DEV-06.1](DEV-06.1.md), [DEV-07.1](DEV-07.1.md), [DEV-07.2](DEV-07.2.md) и [DEV-07.3](DEV-07.3.md). Финансы, складские операции, правила приёмки, схема БД и исходные макеты не изменялись. Права кладовщика сохранены.
 
