@@ -579,7 +579,7 @@ export function overviewModel(
         : [
             link(c.stock, "stock", supplyHref(tenant, "stock")),
             link(c.find, "tool", report("R06")),
-            link(c.inventory, "accept", report("R05")),
+            link(c.inventory, "accept", supplyHref(tenant, "inventory")),
             link(c.journal, "history", report("R03")),
           ];
   const mine = eng

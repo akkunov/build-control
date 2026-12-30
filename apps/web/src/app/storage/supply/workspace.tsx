@@ -40,6 +40,7 @@ export function SupplyWorkspace({
     { role, section } = supplyViews[view],
     d = state.status === "ready" ? state.data : null;
   const [notice, notify] = useState("");
+  const [initialPlaces, resumePlaces] = useState(false);
   const account = {
       key: "profile" as const,
       label: nav.account,
@@ -95,7 +96,14 @@ export function SupplyWorkspace({
             <Board
               d={d}
               language={language}
+              initialPlaces={initialPlaces}
+              refresh={() => {
+                notify("");
+                resumePlaces(true);
+                retry();
+              }}
               done={() => {
+                resumePlaces(false);
                 notify(supplyLabels[language].done);
                 retry();
               }}

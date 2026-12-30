@@ -14,6 +14,7 @@ import {
   transferViews,
 } from "../apps/web/src/widgets/shell/supply-routes.ts";
 import { transferLabels } from "../apps/web/src/app/storage/transfers/labels.ts";
+import { inventoryLabels } from "../apps/web/src/app/storage/inventory/labels.ts";
 
 const warehouse =
   "home catalog stock receipts requests issue transfers " +
@@ -89,6 +90,30 @@ test("OPS-15–18: direct supply links respect the role and preserve the selecte
   }
   for (const bad of ["__proto__", "constructor", "unknown", "tools#handover"])
     assert.equal(isSupplyView(bad), false);
+});
+test("OPS-19: the inventory shortcut belongs to the keeper", () => {
+  assert.equal(isSupplyView("inventory"), true);
+  assert.equal(isTransferView("inventory"), false);
+  for (const lang of ["ru", "ky"]) {
+    for (const role of ["WH", "DIR", "BRG", "ENG"]) {
+      const matches = supplySections(role, "a b", lang).filter(
+        (x) => x.key === "inventory",
+      );
+      assert.equal(matches.length, role === "WH" ? 1 : 0);
+      if (role === "WH") {
+        assert.equal(matches[0].href, "/storage?tenant=a%20b&view=inventory");
+        assert.ok(matches[0].label.trim());
+      }
+    }
+  }
+});
+test("OPS-19: inventory copy is available for both locales", () => {
+  assert.deepEqual(
+    Object.keys(inventoryLabels.ky).sort(),
+    Object.keys(inventoryLabels.ru).sort(),
+  );
+  for (const d of Object.values(inventoryLabels))
+    for (const text of Object.values(d)) assert.ok(text.trim());
 });
 test("Transfer dictionary keys and values are present in both languages", () => {
   assert.deepEqual(

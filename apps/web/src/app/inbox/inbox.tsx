@@ -8,7 +8,7 @@ import type { DirectorConfig } from "../../widgets/shell/director";
 import { access, readSession } from "../login/auth-request";
 import styles from "./inbox.module.css";
 import s from "../catalog/catalog.module.css";
-import { supplySections } from "../../widgets/shell/supply-routes";
+import { supplyHref, supplySections } from "../../widgets/shell/supply-routes";
 import { workSections } from "../work/sections";
 import { workHref } from "../../widgets/shell/work-routes";
 import { operationalSections } from "./home-sections";
@@ -513,13 +513,17 @@ export function Inbox({
                       )}
                       <Link
                         prefetch={false}
-                        href={scoped(
-                          n.kind === "EXPENSE" && role !== "WH"
-                            ? "brigades"
-                            : n.kind === "COUNT" && role !== "ENG"
-                              ? "storage"
-                              : "reports",
-                        )}
+                        href={
+                          n.kind === "COUNT" && role === "WH"
+                            ? supplyHref(tenant, "inventory")
+                            : scoped(
+                                n.kind === "EXPENSE" && role !== "WH"
+                                  ? "brigades"
+                                  : n.kind === "COUNT" && role !== "ENG"
+                                    ? "storage"
+                                    : "reports",
+                              )
+                        }
                       >
                         {l.open}
                       </Link>
@@ -646,7 +650,11 @@ function DirectorInbox({
             )}
             <Link
               prefetch={false}
-              href={"/" + path + "?tenant=" + encodeURIComponent(tenant)}
+              href={
+                current.kind === "COUNT"
+                  ? supplyHref(tenant, "warehouse") + "#counts"
+                  : "/" + path + "?tenant=" + encodeURIComponent(tenant)
+              }
             >
               {l.open}
             </Link>

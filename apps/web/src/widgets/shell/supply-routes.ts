@@ -9,7 +9,7 @@ export type TransferView = keyof typeof transferViews;
 export function isTransferView(view: SupplyView): view is TransferView {
   return Object.hasOwn(transferViews, view);
 }
-export type StockView = Exclude<SupplyView, TransferView>;
+export type StockView = Exclude<SupplyView, TransferView | "inventory">;
 export const supplyViews = {
   warehouse: { role: "DIR", section: "warehouses" },
   materials: { role: "ENG", section: "materials" },
@@ -21,6 +21,7 @@ export const supplyViews = {
   reserve: { role: "WH", section: "requests" },
   issue: { role: "WH", section: "issue" },
   ...transferViews,
+  inventory: { role: "WH", section: "inventory" },
 } as const satisfies Record<string, { role: ShellRole; section: Section }>;
 export type SupplyView = keyof typeof supplyViews;
 export function isSupplyView(value: unknown): value is SupplyView {
@@ -46,6 +47,7 @@ const captions = {
     quarantine: "Карантин",
     equipment: "Инструменты",
     tools: "Инструменты",
+    inventory: "Инвентаризация",
   },
   ky: {
     warehouse: "Кампа",
@@ -61,6 +63,7 @@ const captions = {
     quarantine: "Карантин",
     equipment: "Шаймандар",
     tools: "Шаймандар",
+    inventory: "Инвентаризация",
   },
 } satisfies Record<"ru" | "ky", Record<SupplyView, string>>;
 export const supplyTitle = (

@@ -8,7 +8,6 @@ import { amount, positive } from "./use-supply";
 import { Commands, Records, Entry, type Screen } from "./lists";
 import { Deliveries } from "./orders";
 import css from "./supply.module.css";
-import s from "../../work/work.module.css";
 
 export function Stock({ m }: { m: Screen }) {
   const { d, q, l, filter, sort, held } = m;
@@ -239,28 +238,6 @@ export function WarehouseList({ m }: { m: Screen }) {
               </Entry>
             ))}
         />
-      );
-    case "counts":
-      return (
-        <Panel title={l.counts}>
-          <Link
-            prefetch={false}
-            className={s.action}
-            href={"/storage" + d.query + "&group=COUNT"}
-          >
-            {l.management}
-          </Link>
-          {d.stock?.counts.map((x) => (
-            <Entry
-              key={x.warehouseId}
-              title={
-                d.stock?.warehouses.find((w) => w.id === x.warehouseId)?.name ??
-                l.wh
-              }
-              sub={[x.document, x.due].filter(Boolean).join(" · ")}
-            />
-          ))}
-        </Panel>
       );
     case "receive":
     case "incoming":

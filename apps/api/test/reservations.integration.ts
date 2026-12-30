@@ -262,6 +262,26 @@ export async function exerciseReservations(
     assert.ok(active);
     await countAs(run("INTERRUPT_ZONE", 9, { locationId: active.locationId }));
     await countAs(lock(10, a));
+    const detail = { tenantId, viewRole: "WH", countDetails: true };
+    const blind = await readStorage(db, wh, detail);
+    assert.deepEqual(blind.balances, []);
+    assert.deepEqual(blind.movements, []);
+    const check = blind.counts.find((x) => x.warehouseId === w);
+    assert.equal(check?.details?.places, 2);
+    assert.equal(check?.details?.canOpen, false);
+    const blank = check?.zones.find((x) => x.locationId === a)?.lines[0];
+    assert.ok(blank);
+    assert.deepEqual(
+      [blank.expected, blank.actual, blank.difference, blank.pending],
+      [null, null, null, null],
+    );
+    await assert.rejects(readStorage(db, wh, { ...detail, viewRole: "DIR" }), {
+      status: 403,
+    });
+    await assert.rejects(
+      readStorage(db, dir, { tenantId, countDetails: true }),
+      { status: 403 },
+    );
     const receive = (to: string, toVersion: number) =>
       db.$transaction((tx) =>
         recordInventory(
@@ -310,6 +330,26 @@ export async function exerciseReservations(
     });
     await countAs(lock(14, b));
     await countAs(submitCount(15, b, measured("1")));
+    const reviewed = (
+      await readStorage(db, dir, { ...detail, viewRole: "DIR" })
+    ).counts.find((x) => x.warehouseId === w);
+    const attempts = reviewed?.history.filter(
+      (e) =>
+        e.sessionId === reviewed.sessionId &&
+        e.locationId === b &&
+        e.kind === "COUNT_ZONE",
+    );
+    assert.deepEqual(
+      attempts?.map((e) => e.lines?.[0]?.difference),
+      ["0", "1"],
+    );
+    assert.equal(
+      reviewed?.zones.find((z) => z.locationId === b)?.stage,
+      "COUNTED",
+    );
+    console.log(
+      "OPS-19 scoped inventory sheet, blind entry and distinct prior measurements PASS",
+    );
     await countAs(lock(16, a));
     await countAs(submitCount(17, a, measured("9.5")));
     await countAs(run("CONFIRM_COUNT", 18), dir);

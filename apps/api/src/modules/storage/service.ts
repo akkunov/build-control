@@ -57,6 +57,7 @@ export async function readStorage(
         director = roles.some((r) => r.role === "DIR"),
         membershipId = roles[0]?.id;
       if (!membershipId) denied();
+      if (parsed.data.countDetails && role !== "WH" && role !== "DIR") denied();
       if (!director && !roles.some((r) => r.role === "BRG" || r.role === "WH"))
         denied();
       const allowed = director ? Prisma.sql`TRUE` : scoped(membershipId, role);
@@ -74,6 +75,30 @@ export async function readStorage(
 FROM storage_warehouse w LEFT JOIN project p ON p.tenant_id=w.tenant_id AND p.id=w.project_id
 JOIN iam_membership m ON m.tenant_id=w.tenant_id AND m.id=w.manager_id JOIN iam_user u ON u.id=m.user_id
 WHERE w.tenant_id=${t}::uuid AND (${director} OR EXISTS(SELECT 1 FROM stock_location l WHERE l.tenant_id=w.tenant_id AND l.warehouse_id=w.id AND ${allowed}) OR EXISTS(SELECT 1 FROM access_assignment a WHERE a.tenant_id=w.tenant_id AND a.resource_id=w.id AND a.kind='warehouse' AND a.active AND a.role='WH' AND a.membership_id=${membershipId}::uuid)) ORDER BY w.name,w.id`;
+      // The counting screen does not need a balance, movement or reservation snapshot.
+      if (role === "WH" && parsed.data.countDetails) {
+        return storagePage.parse({
+          ...(await readCounts(
+            tx,
+            t,
+            identity.actorId,
+            membershipId,
+            false,
+            true,
+            true,
+          )),
+          director,
+          membershipId,
+          warehouses,
+          projects,
+          people,
+          crews,
+          balances: [],
+          movements: [],
+          locations: [],
+          history: [],
+        });
+      }
       const locations =
         await tx.$queryRaw`SELECT l.id,l.version,l.warehouse_id AS "warehouseId",l.kind AS type,l.name,l.active,l.holder_id AS "holderId",u.display_name AS holder,l.successor_id AS "successorId",s.display_name AS successor,l.document,
 l.reason,ARRAY(SELECT DISTINCT b.kind FROM storage_blocker b WHERE b.tenant_id=l.tenant_id AND b.location_id=l.id) AS blockers,
@@ -106,6 +131,7 @@ WHERE e.tenant_id=${t}::uuid AND ${allowed} ORDER BY e.version DESC`;
           membershipId,
           director,
           roles.some((m) => m.role === "WH"),
+          parsed.data.countDetails,
         )),
         ...(await inventorySnapshot(tx, t, allowed)),
         director,

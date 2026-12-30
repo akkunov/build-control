@@ -31,17 +31,26 @@ async function load(view: SupplyView, tenant: string, signal: AbortSignal) {
       role === "ENG" || role === "BRG"
         ? null
         : access
-            .queryStorage({ tenantId, viewRole: role }, signal)
+            .queryStorage(
+              {
+                tenantId,
+                viewRole: role,
+                ...(view === "inventory" || view === "warehouse"
+                  ? { countDetails: true }
+                  : {}),
+              },
+              signal,
+            )
             .then(unwrap),
       role === "WH"
         ? null
         : access
             .queryRequests({ tenantId, viewRole: role }, signal)
             .then(unwrap),
-      role === "WH" && view !== "catalog"
+      role === "WH" && view !== "catalog" && view !== "inventory"
         ? access.queryReservations({ tenantId }, signal).then(unwrap)
         : null,
-      view === "catalog"
+      view === "catalog" || view === "inventory"
         ? null
         : access
             .queryTransfers(
@@ -83,7 +92,9 @@ async function load(view: SupplyView, tenant: string, signal: AbortSignal) {
     draftKey: reportKey(
       session.actor,
       tenantId,
-      isTransferView(view) ? "supply-" + view : "supply",
+      isTransferView(view) || view === "inventory"
+        ? "supply-" + view
+        : "supply",
       role,
     ),
     stamp: new Date(),

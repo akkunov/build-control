@@ -1,0 +1,263 @@
+.workspace,
+.card,
+.line,
+.timeline,
+.found,
+.choices,
+.picker,
+.note,
+.help {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.schedule {
+  min-width: 176px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.remaining {
+  display: inline-block;
+  max-width: 100%;
+}
+.dialogTitle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.dialogTitle button {
+  white-space: nowrap;
+}
+.results {
+  border: 1px solid var(--bc-border-default);
+  border-radius: 12px;
+}
+.results summary {
+  padding: 12px 14px;
+  color: var(--bc-action-link);
+  font-weight: 600;
+  cursor: pointer;
+}
+.results > div {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--bc-border-default);
+}
+.results span {
+  color: var(--bc-text-secondary);
+}
+.workspace aside > button {
+  width: 100%;
+  min-height: 44px;
+}
+.workspace [data-icon-tone="plain"],
+.workspace [data-tone="plain"] {
+  color: var(--bc-text-secondary);
+  background: var(--bc-surface-subtle);
+}
+.workspace .searchRow {
+  gap: 8px;
+}
+.workspace .searchRow > button {
+  min-width: 142px;
+}
+.workspace .searchToggle {
+  min-height: 24px;
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--bc-action-link);
+}
+.workspace section > div:first-child:has(> h2) {
+  min-height: 23px;
+}
+.workspace section > div:first-child > h2 {
+  line-height: 23px;
+}
+.workspace section > div:first-child > button:not(.searchToggle) {
+  min-height: 34px;
+}
+.workspace [data-inventory-progress] p {
+  line-height: 19px;
+}
+.workspace .tabs > div {
+  margin: 0;
+  min-height: 48px;
+  padding: 3px;
+  gap: 4px;
+}
+.workspace .tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 4px;
+  min-height: 40px;
+}
+.card,
+.note,
+.found,
+.help {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  border: 1px solid var(--bc-border-default);
+  border-radius: 14px;
+  padding: 18px 17px;
+  background: var(--bc-surface-card);
+}
+.card strong {
+  font-size: 17px;
+  line-height: 24px;
+}
+.workspace .card {
+  min-height: 114px;
+  align-content: center;
+}
+.card .total {
+  color: var(--bc-action-link);
+  font-size: 20px;
+}
+.card p,
+.timeline small {
+  color: var(--bc-text-secondary);
+}
+.card progress {
+  width: 100%;
+  height: 10px;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--bc-border-default);
+  color: var(--bc-action-primary);
+}
+.card progress::-webkit-progress-bar {
+  background: var(--bc-border-default);
+}
+.card progress::-webkit-progress-value {
+  background: var(--bc-action-primary);
+}
+.card progress::-moz-progress-bar {
+  background: var(--bc-action-primary);
+}
+.note,
+.help {
+  background: var(--bc-surface-selected);
+  border: 0;
+  padding: 16px 18px;
+  gap: 6px;
+}
+.help {
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.help > svg,
+.help strong {
+  color: var(--bc-action-link);
+}
+.help p {
+  padding-top: 5px;
+}
+.line,
+.timeline,
+.timeline li,
+.choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.line,
+.timeline li {
+  border-inline-start: 3px solid var(--bc-border-default);
+  padding-inline-start: 12px;
+}
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: 14px;
+}
+.timeline li .line {
+  margin-block: 5px;
+}
+select.picker {
+  max-width: min(56vw, 360px);
+  vertical-align: top;
+  margin-block: -1.5px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 2px;
+  font: inherit;
+  color: var(--bc-action-link);
+  border: none;
+  background-color: var(--bc-surface-card);
+  text-overflow: ellipsis;
+}
+.choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.choices select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+@media (max-width: 767px) {
+  select.picker {
+    margin-block: -2.5px;
+  }
+  .workspace section > div:first-child:has(> h2) {
+    min-height: 20px;
+  }
+  .workspace section > div:first-child > h2 {
+    line-height: 20px;
+  }
+  .workspace section > div:first-child > button:not(.searchToggle) {
+    min-height: 44px;
+  }
+  .workspace .searchRow > button {
+    min-width: 110px;
+  }
+  .workspace .card {
+    min-height: 125px;
+  }
+  .workspace[data-inventory] section details summary:has([data-tone]) {
+    min-height: 87px;
+    padding-block: 9px;
+  }
+  .workspace[data-inventory]
+    section
+    details
+    summary:has([data-tone])
+    [data-tone] {
+    padding: 0;
+    background: transparent;
+    min-height: 18px;
+  }
+  .workspace .tabs > div {
+    min-height: 52px;
+  }
+  .workspace .tabs button {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .card,
+  .note,
+  .help,
+  .found {
+    padding: 14px;
+  }
+  .card strong {
+    font-size: 15px;
+  }
+  .card .total {
+    font-size: 20px;
+  }
+  .choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace aside > button {
+    margin-top: 1px;
+  }
+}

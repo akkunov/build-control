@@ -1094,6 +1094,17 @@ export async function seedDirectorDemo(
                                   transit: transit.id,
                                   quarantine: quarantine.id,
                                 });
+                                const { checkInventory } =
+                                  await import("./role-inventory-browser.mjs");
+                                await checkInventory({
+                                  director,
+                                  keeper: store,
+                                  post,
+                                  origin,
+                                  tenantId,
+                                  holderId: loc.holderId,
+                                  materialId: stock.materialId,
+                                });
                               } finally {
                                 await worker.close();
                                 await store.close();

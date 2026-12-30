@@ -448,7 +448,7 @@
   font-size: 28px;
   line-height: 33px;
 }
-:global([data-supply="warehouse"]) h1 + p {
+:global([data-supply="warehouse"]):not(:has([data-inventory])) h1 + p {
   display: none;
 }
 :global([data-supply]) .back + div > div:first-child {
@@ -736,6 +736,7 @@
 }
 
 :is(
+    :global([data-inventory]),
     :global([data-supply="equipment"]),
     :global([data-supply="tools"]),
     :global([data-supply="quarantine"]),
@@ -769,7 +770,11 @@
   button {
   min-height: 40px;
 }
-:is(:global([data-supply="equipment"]), :global([data-supply="quarantine"]))
+:is(
+    :global([data-inventory]),
+    :global([data-supply="equipment"]),
+    :global([data-supply="quarantine"])
+  )
   .entry
   summary {
   min-height: 74px;
@@ -827,6 +832,7 @@
     height: 34px;
   }
   :is(
+      :global([data-inventory]),
       :global([data-supply="transfers"]),
       :global([data-supply="tools"]),
       :global([data-supply="equipment"]),
@@ -841,6 +847,7 @@
     align-content: center;
   }
   :is(
+      :global([data-inventory]),
       :global([data-supply="transfers"]),
       :global([data-supply="tools"]),
       :global([data-supply="equipment"]),

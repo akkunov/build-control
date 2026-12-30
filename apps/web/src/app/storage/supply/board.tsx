@@ -18,6 +18,7 @@ import { Materials, Side } from "./materials";
 import { Orders, Reservations } from "./orders";
 import { Dialog } from "./dialog";
 import { Desk, JournalSection } from "../transfers/desk";
+import { Inventory } from "../inventory/view";
 import { Editor, readDraft } from "./editor";
 import { supplyLabels, type Labels } from "./labels";
 import type { Operation } from "./commands";
@@ -71,9 +72,16 @@ function Results({ m }: { m: Screen }) {
   if (d.view === "reserve" || tab === "outgoing") return <Reservations m={m} />;
   return <WarehouseList m={m} />;
 }
-type BoardProps = { d: Supply; language: Language; done: () => void };
+type BoardProps = {
+  d: Supply;
+  language: Language;
+  done: () => void;
+  refresh: () => void;
+  initialPlaces: boolean;
+};
 export function Board(props: BoardProps) {
   const view = props.d.view;
+  if (view === "inventory") return <Inventory {...props} />;
   return isTransferView(view) ? (
     <Desk {...props} view={view} />
   ) : (
@@ -85,12 +93,9 @@ function StockBoard({
   d,
   language,
   done,
-}: {
-  view: StockView;
-  d: Supply;
-  language: Language;
-  done: () => void;
-}) {
+  refresh,
+  initialPlaces,
+}: BoardProps & { view: StockView }) {
   const { role } = d,
     l = supplyLabels[language],
     w = workLabels[language],
@@ -111,6 +116,8 @@ function StockBoard({
     [operation, open] = useState<Operation>(),
     [focus, expense] = useState("");
   function select(next: string) {
+    if (dir && (next === "counts" || location.hash === "#counts"))
+      window.history.replaceState(null, "", "#" + next);
     setTab(next);
     toggle(false);
     search("");
@@ -284,6 +291,17 @@ function StockBoard({
       />
     </div>
   );
+  if (dir && tab === "counts")
+    return (
+      <Inventory
+        d={d}
+        language={language}
+        done={done}
+        bar={bar}
+        refresh={refresh}
+        initialPlaces={initialPlaces}
+      />
+    );
   if (
     (tab === "movements" && (dir || role === "ENG")) ||
     (dir && tab === "tools")

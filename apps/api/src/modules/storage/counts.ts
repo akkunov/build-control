@@ -27,6 +27,18 @@ function deny(): never {
 function assigned(member: string) {
   return Prisma.sql`EXISTS(SELECT 1 FROM access_assignment x WHERE x.tenant_id=s.tenant_id AND x.resource_id=s.warehouse_id AND x.active AND x.kind='warehouse' AND x.role='WH' AND x.membership_id=${member}::uuid)`;
 }
+// Inventory values belong to a recorded attempt, never to the blank counting sheet.
+function sheet(tenant: Prisma.Sql, event: Prisma.Sql) {
+  return Prisma.sql`coalesce((SELECT jsonb_agg(jsonb_build_object(
+    'materialId',x.material_id,'assetId',x.asset_id,'number',a.inventory_number,'name',c.name,'unit',u.symbol,'scale',u.scale,
+    'expected',CASE WHEN x.actual IS NOT NULL THEN x.expected::text END,'actual',x.actual::text,
+    'pending',CASE WHEN x.actual IS NOT NULL THEN x.pending::text END,'difference',trim_scale(x.actual-x.expected)::text)
+    ORDER BY c.name,x.material_id,x.asset_id)
+    FROM count_line x JOIN catalog_material c ON c.tenant_id=x.tenant_id AND c.id=x.material_id
+    JOIN catalog_measurement_unit u ON u.tenant_id=c.tenant_id AND u.id=c.unit_id
+    LEFT JOIN equipment_asset a ON a.tenant_id=x.tenant_id AND a.material_id=x.material_id AND a.asset_id=x.asset_id
+    WHERE x.tenant_id=${tenant} AND x.event_id=${event}),'[]')`;
+}
 export async function readCounts(
   tx: Tx,
   t: string,
@@ -34,26 +46,40 @@ export async function readCounts(
   member: string,
   dir: boolean,
   wh: boolean,
+  details = false,
 ) {
   if (!dir && !wh) return { counts: [], countMaterials: [] };
   const worker = Prisma.sql`(${wh} AND ${assigned(member)})`;
+  const summary = details
+    ? Prisma.sql`jsonb_build_object(
+    'active',EXISTS(SELECT 1 FROM storage_warehouse w LEFT JOIN project p ON p.tenant_id=w.tenant_id AND p.id=w.project_id
+      WHERE w.tenant_id=s.tenant_id AND w.id=s.warehouse_id AND (w.project_id IS NULL OR p.status='ACTIVE')),
+    'places',(SELECT count(*) FROM stock_location l WHERE l.tenant_id=s.tenant_id AND l.warehouse_id=s.warehouse_id AND l.active),
+    'canOpen',NOT EXISTS(SELECT 1 FROM inventory_balance b JOIN stock_location l ON l.tenant_id=b.tenant_id AND l.id=b.location_id
+      WHERE b.tenant_id=s.tenant_id AND l.warehouse_id=s.warehouse_id)
+      AND NOT EXISTS(SELECT 1 FROM count_event e JOIN count_event a ON a.tenant_id=e.tenant_id AND a.id=e.session_id
+        WHERE e.tenant_id=s.tenant_id AND e.warehouse_id=s.warehouse_id AND e.kind='CONFIRM_COUNT' AND a.mode='OPENING'),
+    'unresolved',(SELECT count(*) FROM stock_case_state c JOIN stock_location l ON l.tenant_id=c.tenant_id AND l.id=c.location_id
+      WHERE c.tenant_id=s.tenant_id AND l.warehouse_id=s.warehouse_id AND c.stage NOT IN ('RESOLVED','CLOSED'))
+    ) AS details,`
+    : Prisma.empty;
+  const attempts = details
+    ? Prisma.sql`,'lines',CASE WHEN e.kind='COUNT_ZONE' THEN ${sheet(Prisma.sql`e.tenant_id`, Prisma.sql`e.id`)} ELSE '[]'::jsonb END`
+    : Prisma.empty;
   const counts = await tx.$queryRaw<
     { canCount: boolean }[]
   >`SELECT s.warehouse_id AS "warehouseId",s.version,s.session_id AS "sessionId",s.mode,s.document,s.due::text,s.interval_days AS "intervalDays",${worker} AS "canCount",
  (${dir} AND s.session_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM count_event e WHERE e.tenant_id=s.tenant_id AND e.session_id=s.session_id AND e.actor_id=${actor}::uuid AND e.kind IN ('START_COUNT','COUNT_ZONE'))
  AND NOT EXISTS(SELECT 1 FROM stock_location l JOIN iam_membership m ON m.tenant_id=l.tenant_id AND m.id=l.holder_id WHERE l.tenant_id=s.tenant_id AND l.warehouse_id=s.warehouse_id AND l.active AND m.user_id=${actor}::uuid)) AS "canConfirm",
- coalesce((SELECT jsonb_agg(jsonb_build_object('locationId',z.location_id,'name',z.name,'stage',z.stage,'lines',
- coalesce((SELECT jsonb_agg(jsonb_build_object('materialId',x.material_id,'assetId',x.asset_id,'name',c.name,'unit',u.symbol,
- 'expected',CASE WHEN x.actual IS NOT NULL THEN x.expected::text END,'actual',x.actual::text,'pending',CASE WHEN x.actual IS NOT NULL THEN x.pending::text END,
- 'difference',trim_scale(x.actual-x.expected)::text) ORDER BY c.name,x.material_id,x.asset_id)
- FROM count_line x JOIN catalog_material c ON c.tenant_id=x.tenant_id AND c.id=x.material_id JOIN catalog_measurement_unit u ON u.tenant_id=c.tenant_id AND u.id=c.unit_id
- WHERE x.tenant_id=z.tenant_id AND x.event_id=z.event_id),'[]')) ORDER BY z.name,z.location_id)
+ ${summary}
+ coalesce((SELECT jsonb_agg(jsonb_build_object('locationId',z.location_id,'name',z.name,'type',z.kind,'stage',z.stage,
+ 'lines',${sheet(Prisma.sql`z.tenant_id`, Prisma.sql`z.event_id`)}) ORDER BY z.name,z.location_id)
  FROM count_zone z WHERE z.tenant_id=s.tenant_id AND z.session_id=s.session_id),'[]') AS zones,
- coalesce((SELECT jsonb_agg(jsonb_build_object('kind',e.kind,'actor',u.display_name,'document',e.document,'location',l.name,'reason',e.reason,'at',to_char(e.created_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI')) ORDER BY e.version DESC)
+ coalesce((SELECT jsonb_agg(jsonb_build_object('version',e.version,'locationId',e.location_id,'sessionId',e.session_id,'mode',e.mode,'kind',e.kind,'actor',u.display_name,'document',e.document,'location',l.name,'reason',e.reason,'at',to_char(e.created_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI') ${attempts}) ORDER BY e.version DESC)
  FROM count_event e JOIN iam_user u ON u.id=e.actor_id LEFT JOIN stock_location l ON l.tenant_id=e.tenant_id AND l.id=e.location_id WHERE e.tenant_id=s.tenant_id AND e.warehouse_id=s.warehouse_id),'[]') AS history
  FROM count_state s WHERE s.tenant_id=${t}::uuid AND (${dir} OR ${worker}) ORDER BY s.warehouse_id`;
   const countMaterials = counts.some((x) => x.canCount)
-    ? await tx.$queryRaw`SELECT c.id,c.name,u.symbol AS unit,c.tracking_mode='INDIVIDUAL' AS individual FROM catalog_material c JOIN catalog_measurement_unit u ON u.tenant_id=c.tenant_id AND u.id=c.unit_id WHERE c.tenant_id=${t}::uuid AND c.active ORDER BY c.name,c.id`
+    ? await tx.$queryRaw`SELECT c.id,c.name,u.symbol AS unit,u.scale,c.tracking_mode='INDIVIDUAL' AS individual FROM catalog_material c JOIN catalog_measurement_unit u ON u.tenant_id=c.tenant_id AND u.id=c.unit_id WHERE c.tenant_id=${t}::uuid AND c.active ORDER BY c.name,c.id`
     : [];
   return { counts, countMaterials };
 }

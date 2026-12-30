@@ -3,6 +3,7 @@ const id = z.uuid(),
   name = z.string().trim().min(1).max(160);
 export const storageQuery = z.strictObject({
   viewRole: z.enum(["DIR", "BRG", "WH"]).optional(),
+  countDetails: z.boolean().optional(),
   tenantId: id,
 });
 const key = { tenantId: id, commandKey: id },
@@ -103,6 +104,18 @@ const position = z.strictObject({
   name: z.string(),
   symbol: z.string(),
 });
+const countLine = z.strictObject({
+  materialId: id,
+  assetId: id.nullable(),
+  number: z.string().nullable(),
+  name: z.string(),
+  unit: z.string(),
+  scale: z.int().nonnegative(),
+  expected: z.string().nullable(),
+  actual: z.string().nullable(),
+  pending: z.string().nullable(),
+  difference: z.string().nullable(),
+});
 export const storagePage = z.strictObject({
   catalog: z
     .array(
@@ -129,27 +142,30 @@ export const storagePage = z.strictObject({
       intervalDays: z.int().nullable(),
       canCount: z.boolean(),
       canConfirm: z.boolean(),
+      details: z
+        .strictObject({
+          active: z.boolean(),
+          canOpen: z.boolean(),
+          places: z.int().nonnegative(),
+          unresolved: z.int().nonnegative(),
+        })
+        .optional(),
       zones: z.array(
         z.strictObject({
           locationId: id,
           name: z.string(),
+          type,
           stage: z.string(),
-          lines: z.array(
-            z.strictObject({
-              materialId: id,
-              assetId: id.nullable(),
-              name: z.string(),
-              unit: z.string(),
-              expected: z.string().nullable(),
-              actual: z.string().nullable(),
-              pending: z.string().nullable(),
-              difference: z.string().nullable(),
-            }),
-          ),
+          lines: z.array(countLine),
         }),
       ),
       history: z.array(
         z.strictObject({
+          version: z.int().positive(),
+          locationId: id.nullable(),
+          sessionId: id.nullable(),
+          mode: z.string().nullable(),
+          lines: z.array(countLine).optional(),
           kind: z.string(),
           document: z.string(),
           actor: z.string(),
@@ -165,6 +181,7 @@ export const storagePage = z.strictObject({
       id,
       name: z.string(),
       unit: z.string(),
+      scale: z.int().nonnegative(),
       individual: z.boolean(),
     }),
   ),
