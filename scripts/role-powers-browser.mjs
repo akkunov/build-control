@@ -101,6 +101,11 @@ export async function checkPowers(sessions, origin, tenantId) {
           const tabs = layout.find(([key]) => key === "[data-tabs]");
           assert.equal(tabs[1], width === 390 ? 16 : 256);
           assert.equal(tabs[3], width === 390 ? 358 : 1152);
+          if (lang === "ru")
+            assert.deepEqual(
+              tabs.slice(1),
+              width === 390 ? [16, 196, 358, 50] : [256, 173, 1152, 48],
+            );
           await first();
           await ready("site");
           await shot("site");
@@ -230,6 +235,7 @@ export async function checkDemandPreview(
   tenantId,
   docId,
   projectName,
+  planId,
 ) {
   const page = await ctx.newPage();
   page.setDefaultTimeout(12000);
@@ -248,11 +254,33 @@ export async function checkDemandPreview(
           { name: "bc-language", value: lang, url: origin },
           { name: "bc-theme", value: theme, url: origin },
         ]);
-        await page.goto(origin + "/powers?tenant=" + tenantId);
-        await root
+        const site = root
           .locator("[data-sites] button")
-          .filter({ hasText: projectName })
-          .click();
+          .filter({ hasText: projectName });
+        if (lang === "ru") {
+          await page.goto(origin + "/powers?tenant=" + tenantId);
+          await site.click();
+          await root
+            .getByRole("button", { name: l.access.assignCrews, exact: true })
+            .click();
+          await root
+            .getByRole("button", { name: new RegExp(planId.slice(0, 8)) })
+            .click();
+          const plan = root.locator('[data-document="AVAILABLE"]');
+          await plan.waitFor();
+          assert.ok((await plan.innerText()).includes("20 м²"));
+          for (const w of [390, 1440])
+            await inspect(
+              page,
+              root,
+              "powersplan-" + lang + "-" + theme,
+              w,
+              true,
+              capture,
+            );
+        }
+        await page.goto(origin + "/powers?tenant=" + tenantId);
+        await site.click();
         await root
           .getByRole("button", { name: l.access.approveDemand, exact: true })
           .click();

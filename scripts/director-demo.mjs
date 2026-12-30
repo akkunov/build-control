@@ -362,6 +362,7 @@ export async function seedDirectorDemo(
             tenantId,
             claim.id,
             "ЖК «" + name + "»",
+            allocationPlan,
           );
           const decision = await post(
             route,
