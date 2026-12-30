@@ -61,7 +61,16 @@ export async function registerAsset(
 export function extendLoan(
   db: PrismaClient,
   actor: Identity,
-  d: Extract<z.infer<typeof transfersCommand>, { kind: "EXTEND_LOAN" }>,
+  d: Extract<
+    z.infer<typeof transfersCommand>,
+    {
+      kind:
+        | "EXTEND_LOAN"
+        | "REQUEST_EXTENSION"
+        | "APPROVE_EXTENSION"
+        | "REJECT_EXTENSION";
+    }
+  >,
   correlationId: string,
 ) {
   const t = d.tenantId;
@@ -69,7 +78,7 @@ export function extendLoan(
     tenantId: t,
     actorId: actor.actorId,
     commandKey: d.commandKey,
-    operation: "equipment.EXTEND_LOAN",
+    operation: "equipment." + d.kind,
     scopeId: d.loanId,
     payload: d,
     correlationId,
@@ -77,31 +86,59 @@ export function extendLoan(
     authorize: async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${t}::uuid::text,67812))`;
       await lockActors(tx, [actor.actorId]);
-      const eng = (await memberships(tx, actor, t)).find(
-        (m) => m.role === "ENG",
+      const member = (await memberships(tx, actor, t)).find(
+        (m) => m.role === (d.kind === "REQUEST_EXTENSION" ? "BRG" : "ENG"),
       );
-      if (!eng) throw new CommandError(403, "FORBIDDEN");
+      if (!member) throw new CommandError(403, "FORBIDDEN");
       const [valid] = await tx.$queryRaw<
         unknown[]
       >`SELECT 1 FROM equipment_loan l JOIN stock_location a ON a.tenant_id=l.tenant_id AND a.id=l.location_id
- JOIN project p ON p.tenant_id=a.tenant_id AND p.id=a.project_id WHERE l.tenant_id=${t}::uuid AND l.id=${d.loanId}::uuid AND a.active AND p.status='ACTIVE' AND ${scope(eng, "a")} FOR SHARE OF p`;
+ JOIN project p ON p.tenant_id=a.tenant_id AND p.id=a.project_id WHERE l.tenant_id=${t}::uuid AND l.id=${d.loanId}::uuid AND a.active AND p.status='ACTIVE' AND ${scope(member, "a")} FOR SHARE OF p,a`;
       if (!valid) throw new CommandError(403, "FORBIDDEN");
-      return eng.role;
+      return member.role;
     },
     apply: async (tx) => {
+      // The custody lock serializes requests, decisions, direct extensions and returns.
       const [loan] = await tx.$queryRaw<
-        { version: number; quantity: string; later: boolean }[]
-      >`SELECT l.version,l.remaining::text AS quantity,${d.returnDue}::date>l.due AND ${d.returnDue}::date>=(clock_timestamp() AT TIME ZONE 'Asia/Bishkek')::date AS later FROM equipment_loan l WHERE l.tenant_id=${t}::uuid AND l.id=${d.loanId}::uuid AND l.remaining>0 AND l.returning=0`;
+        { version: number; quantity: string; due: string; today: string }[]
+      >`SELECT l.version,l.remaining::text AS quantity,l.due::text,(clock_timestamp() AT TIME ZONE 'Asia/Bishkek')::date::text AS today FROM equipment_loan l WHERE l.tenant_id=${t}::uuid AND l.id=${d.loanId}::uuid AND l.remaining>0 AND l.returning=0`;
       if (!loan) conflict();
       checkVersion(loan.version, d.expectedVersion);
-      if (!loan.later) invalid();
-      const factId = randomUUID(),
-        version = loan.version + 1;
-      await tx.$executeRaw`INSERT INTO equipment_extension(tenant_id,loan_id,id,version,due,document,reason,actor_id) VALUES(${t}::uuid,${d.loanId}::uuid,${factId}::uuid,${version}::integer,${d.returnDue}::date,${d.document},${d.reason},${actor.actorId}::uuid)`;
+      const [pending] = await tx.$queryRaw<
+        { id: string; requested: string; actor: string }[]
+      >`
+        SELECT id,requested_due::text AS requested,actor_id AS actor
+        FROM equipment_extension_review WHERE tenant_id=${t}::uuid AND loan_id=${d.loanId}::uuid
+          AND loan_version=${loan.version}::integer AND status='PENDING'`;
+      let due: string;
+      if ("requestId" in d) {
+        if (!pending || pending.id !== d.requestId) conflict();
+        if (pending.actor === actor.actorId)
+          throw new CommandError(403, "FORBIDDEN");
+        due = pending.requested;
+      } else {
+        if (pending) conflict();
+        due = d.returnDue;
+      }
+      if (due <= loan.due || due < loan.today) invalid();
+      const factId = randomUUID();
+      const extend = d.kind === "EXTEND_LOAN" || d.kind === "APPROVE_EXTENSION";
+      const version = loan.version + (extend ? 1 : 0);
+      if (extend) {
+        const extensionId = d.kind === "EXTEND_LOAN" ? factId : randomUUID();
+        await tx.$executeRaw`INSERT INTO equipment_extension(tenant_id,loan_id,id,version,due,document,reason,actor_id) VALUES(${t}::uuid,${d.loanId}::uuid,${extensionId}::uuid,${version}::integer,${due}::date,${d.document},${d.reason},${actor.actorId}::uuid)`;
+      }
+      if (d.kind === "REQUEST_EXTENSION") {
+        await tx.$executeRaw`INSERT INTO equipment_extension_request(tenant_id,id,loan_id,loan_version,current_due,requested_due,document,reason,actor_id)
+          VALUES(${t}::uuid,${factId}::uuid,${d.loanId}::uuid,${loan.version}::integer,${loan.due}::date,${due}::date,${d.document},${d.reason},${actor.actorId}::uuid)`;
+      } else if ("requestId" in d) {
+        await tx.$executeRaw`INSERT INTO equipment_extension_decision(tenant_id,id,loan_id,request_id,approved,extension_version,document,reason,actor_id)
+          VALUES(${t}::uuid,${factId}::uuid,${d.loanId}::uuid,${d.requestId}::uuid,${extend},${extend ? version : null}::integer,${d.document},${d.reason},${actor.actorId}::uuid)`;
+      }
       return {
         factId,
         result: transfersReceipt.parse({
-          id: d.loanId,
+          id: d.kind === "REQUEST_EXTENSION" ? factId : d.loanId,
           version,
           outcome: d.kind,
           quantity: loan.quantity,
@@ -110,7 +147,12 @@ export function extendLoan(
     },
   });
 }
-export async function readEquipment(tx: Tx, t: string, roles: Member[]) {
+export async function readEquipment(
+  tx: Tx,
+  t: string,
+  roles: Member[],
+  actorId: string,
+) {
   const allowed = Prisma.join(
     roles.map((m) => scope(m, "a")),
     " OR ",
@@ -122,7 +164,7 @@ export async function readEquipment(tx: Tx, t: string, roles: Member[]) {
  LEFT JOIN project p ON p.tenant_id=a.tenant_id AND p.id=a.project_id
  JOIN iam_membership m ON m.tenant_id=a.tenant_id AND m.id=a.holder_id JOIN iam_user h ON h.id=m.user_id
  LEFT JOIN equipment_asset e ON e.tenant_id=b.tenant_id AND e.asset_id=b.asset_id AND e.material_id=b.material_id`;
-  const fields = Prisma.sql`b.material_id AS "materialId",b.asset_id AS "assetId",b.location_id AS "locationId",c.name,u.symbol AS unit,e.inventory_number AS number,h.display_name AS holder,concat_ws(' · ',p.name,w.name,a.name) AS location`;
+  const fields = Prisma.sql`b.material_id AS "materialId",b.asset_id AS "assetId",b.location_id AS "locationId",c.name,u.symbol AS unit,e.inventory_number AS number,h.display_name AS holder,p.name AS project,concat_ws(' · ',p.name,w.name,a.name) AS location`;
   const history = Prisma.sql`coalesce((SELECT jsonb_agg(jsonb_build_object('kind',ev.kind,'document',ev.document,'reason',ev.reason,'actor',au.display_name,'location',loc.name,'passed',ev.passed,'due',ev.due::text,'at',to_char(ev.created_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI'),'qualification',ev.qualification,'inspector',iu.display_name) ORDER BY ev.version DESC)
  FROM equipment_service_event ev JOIN iam_user au ON au.id=ev.actor_id JOIN stock_location loc ON loc.tenant_id=ev.tenant_id AND loc.id=ev.location_id
  LEFT JOIN iam_membership im ON im.tenant_id=ev.tenant_id AND im.id=ev.inspector_id LEFT JOIN iam_user iu ON iu.id=im.user_id
@@ -160,8 +202,25 @@ export async function readEquipment(tx: Tx, t: string, roles: Member[]) {
  FROM inventory_balance b ${joins}
  LEFT JOIN equipment_condition tech ON tech.tenant_id=e.tenant_id AND tech.asset_id=e.asset_id
  LEFT JOIN iam_membership insp ON insp.tenant_id=tech.tenant_id AND insp.id=tech.inspector_id LEFT JOIN iam_user inspector ON inspector.id=insp.user_id WHERE b.tenant_id=${t}::uuid AND b.physical>0 AND (${allowed}) ORDER BY c.name,e.inventory_number,a.name,a.id`;
+  function loanScope(role: "BRG" | "ENG") {
+    const member = roles.find((m) => m.role === role);
+    return member
+      ? Prisma.sql`(a.active AND p.status='ACTIVE' AND b.remaining>0 AND b.returning=0 AND ${scope(member, "a")})`
+      : Prisma.sql`false`;
+  }
   const loans =
     await tx.$queryRaw`SELECT ${fields},b.id,b.document,b.quantity::text,b.remaining::text,b.returning::text,b.due::text,b.original_due::text AS "originalDue",b.version,
+ coalesce(${loanScope("BRG")},false) AS "canRequestExtension",coalesce(${loanScope("ENG")},false) AS "canExtend",
+ coalesce((SELECT jsonb_agg(jsonb_build_object(
+   'id',r.id,'currentDue',r.current_due::text,'requestedDue',r.requested_due::text,'document',r.document,
+   'actor',author.display_name,'reason',r.reason,'at',to_char(r.recorded_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI'),
+   'status',r.status,'reviewer',reviewer.display_name,'decisionReason',r.decision_reason,
+   'decidedAt',to_char(r.decided_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI'),
+   'canDecide',coalesce(r.status='PENDING' AND r.actor_id<>${actorId}::uuid AND ${loanScope("ENG")},false))
+   ORDER BY r.recorded_at DESC,r.id)
+   FROM equipment_extension_review r JOIN iam_user author ON author.id=r.actor_id
+   LEFT JOIN iam_user reviewer ON reviewer.id=r.reviewer_id
+   WHERE r.tenant_id=b.tenant_id AND r.loan_id=b.id),'[]') AS requests,
  coalesce((SELECT jsonb_agg(jsonb_build_object('due',e.due::text,'document',e.document,'reason',e.reason,'actor',u.display_name) ORDER BY e.version)
  FROM equipment_extension e JOIN iam_user u ON u.id=e.actor_id WHERE e.tenant_id=b.tenant_id AND e.loan_id=b.id),'[]') AS extensions,
  (b.remaining>0 AND b.due<(clock_timestamp() AT TIME ZONE 'Asia/Bishkek')::date) AS overdue

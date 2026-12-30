@@ -32,6 +32,7 @@ type Tab =
   | "disputes"
   | "assets"
   | "loans"
+  | "extensions"
   | "inspections"
   | "documents"
   | "transfer";
@@ -122,6 +123,10 @@ export function RoleJournal({
   const [tab, set] = useState<Tab>(initial),
     [filter, refine] = useState(""),
     [show, toggle] = useState(false);
+  const reviews = dir
+    ? 0
+    : m.data.loans.filter((loan) => loan.requests.some((r) => r.canDecide))
+        .length;
   const assets = tab === "assets",
     table = assets || tab === "moves";
   const stamp = new Intl.DateTimeFormat(language + "-KG", {
@@ -138,6 +143,10 @@ export function RoleJournal({
   );
   function select(value: Tab) {
     set(value);
+    if (value === "extensions") {
+      search("");
+      choose("");
+    }
     refine("");
     limit(false);
     toggle(false);
@@ -310,6 +319,8 @@ export function RoleJournal({
               {option("transfer", l.transferReturn)}
             </Panel>
             <Panel title={l.inspect}>
+              {reviews > 0 &&
+                option("extensions", l.extensionHistory + " · " + reviews)}
               <button
                 className={c.rowLink}
                 onClick={() => source.select("overview")}

@@ -1,4 +1,10 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type ComponentProps,
+} from "react";
 import Link from "next/link";
 import { Icon } from "@build-control/ui";
 import { icon_chevron_right } from "@build-control/ui/icons";
@@ -13,14 +19,17 @@ export function RowLink({
   title,
   description,
   value,
+  icon,
 }: {
   href: string;
   title: string;
   description?: string;
   value?: string;
+  icon?: ComponentProps<typeof Icon>["icon"];
 }) {
   const content = (
     <>
+      {icon && <Icon decorative icon={icon} size={20} />}
       <span>
         {title}
         {description && <small>{description}</small>}

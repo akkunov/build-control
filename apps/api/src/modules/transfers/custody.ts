@@ -62,6 +62,8 @@ export async function readMoves(tx: Tx, t: string, roles: Member[]) {
       Prisma.sql`(s.approval=${m.role} AND ${scope(m, "a")} AND ${scope(m, "b")} AND ${m.id}::uuid NOT IN(s.sender_id,s.recipient_id))`,
   );
   return tx.$queryRaw`SELECT s.id,s.document,s.reason,s.version,concat_ws(' · ',pa.name,a.name) AS "from",concat_ws(' · ',pb.name,b.name) AS "to",x.request_id AS "requestId",x.shortage::text AS shortage,c.name AS material,u.symbol AS unit,s.quantity::text,s.received::text,s.damaged::text,s.remaining::text,s.approval,s.approved,s.shipped,s.canceled,(s.shipped AND s.remaining>0 AND NOT s.canceled AND (${Prisma.join(receivers, " OR ")})) AS "canReceive",
+ (s.created_at AT TIME ZONE 'Asia/Bishkek')::date::text AS "createdDay",
+ pa.name AS "fromProject",pb.name AS "toProject",
  EXISTS(SELECT 1 FROM equipment_condition ec WHERE ec.tenant_id=s.tenant_id AND ec.asset_id=s.asset_id AND ec.blocked) AS "quarantineOnly",
  (${prepared}) AS "canCancel", (${prepared} AND (s.approved OR s.approval='NONE')) AS "canSend",
  coalesce((SELECT jsonb_agg(jsonb_build_object('id',q.id,'name',q.name) ORDER BY q.name,q.id)

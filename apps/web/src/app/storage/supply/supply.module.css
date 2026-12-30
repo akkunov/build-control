@@ -735,6 +735,23 @@
   }
 }
 
+:is(
+    :global([data-supply="equipment"]),
+    :global([data-supply="tools"]),
+    :global([data-supply="quarantine"]),
+    :global([data-supply="transfers"])
+  )
+  .icon {
+  &[data-icon-tone="ok"] {
+    background: var(--bc-feedback-success-bg);
+    color: var(--bc-feedback-success-text);
+  }
+  &[data-icon-tone="warn"],
+  &[data-icon-tone="error"] {
+    background: var(--bc-feedback-warning-bg);
+    color: var(--bc-feedback-warning-text);
+  }
+}
 :global([data-supply="transfers"]) .back ~ div .tabs > div {
   gap: 4px;
 }

@@ -107,9 +107,21 @@ export function buildCommand(
       return { ...base, kind: "DECIDE_CASE", approve: op.kind === "APPROVE" };
     return { ...base, kind: op.kind };
   }
-  if (op.kind === "EXTEND_LOAN")
+  if ("request" in op)
     return {
       ...common,
+      document: op.loan.document,
+      kind: op.kind,
+      requestId: op.request.id,
+      loanId: op.loan.id,
+      expectedVersion: op.loan.version,
+      confirmed,
+    };
+  if ("loan" in op)
+    return {
+      ...common,
+      document:
+        op.kind === "REQUEST_EXTENSION" ? op.loan.document : common.document,
       kind: op.kind,
       loanId: op.loan.id,
       expectedVersion: op.loan.version,

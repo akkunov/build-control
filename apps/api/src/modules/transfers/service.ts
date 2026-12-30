@@ -78,7 +78,7 @@ ${source} JOIN project p ON p.tenant_id=r.tenant_id AND p.id=r.project_id JOIN c
         ...(parsed.data.routing && (role === "WH" || role === "BRG")
           ? { stockOptions: await stockOptions(tx, t, roles) }
           : {}),
-        ...(await readEquipment(tx, t, roles)),
+        ...(await readEquipment(tx, t, roles, actor.actorId)),
         cases: await readCases(tx, t, roles, actor.actorId),
         movements: await readMoves(tx, t, roles),
       });
@@ -105,7 +105,13 @@ export async function writeTransfers(
     d.kind === "RESTORE_ASSET"
   )
     return writeMaintenance(db, actor, d, correlationId);
-  if (d.kind === "EXTEND_LOAN") return extendLoan(db, actor, d, correlationId);
+  if (
+    d.kind === "EXTEND_LOAN" ||
+    d.kind === "REQUEST_EXTENSION" ||
+    d.kind === "APPROVE_EXTENSION" ||
+    d.kind === "REJECT_EXTENSION"
+  )
+    return extendLoan(db, actor, d, correlationId);
   if ("caseId" in d || d.kind === "REPORT_CASE")
     return writeCase(db, actor, d, correlationId);
   if ("moveId" in d || d.kind === "PREPARE")

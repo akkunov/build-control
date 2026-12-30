@@ -74,7 +74,7 @@ export function Entry({
 }) {
   const row = (
     <>
-      <span className={css.icon}>
+      <span className={css.icon} data-icon-tone={tone}>
         <Icon icon={icon} size={20} decorative />
       </span>
       <span className={css.text}>

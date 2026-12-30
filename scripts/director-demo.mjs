@@ -1012,6 +1012,22 @@ export async function seedDirectorDemo(
                         console.log(
                           "OPS-18 AT-32 HTTPS full acceptance 5/5, tool remains with borrower PASS",
                         );
+                        if (
+                          duringThirdProject &&
+                          !process.env.DIRECTOR_CAPTURES
+                        ) {
+                          const { checkExtension } =
+                            await import("./role-transfers-browser.mjs");
+                          await checkExtension({
+                            crew,
+                            reviewer,
+                            origin,
+                            tenantId,
+                            due: day(22),
+                            previous: day(15),
+                            loanId: assignedTool.id,
+                          });
+                        }
                         const checkTool = {
                           assetId,
                           locationId: place.id,

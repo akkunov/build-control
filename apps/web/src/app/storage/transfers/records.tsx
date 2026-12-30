@@ -1,8 +1,11 @@
 import { useState } from "react";
+import styles from "./desk.module.css";
 import {
   icon_arrow_left_right,
   icon_circle_alert,
   icon_triangle_alert,
+  icon_boxes,
+  icon_clipboard_list,
   icon_wrench,
 } from "@build-control/ui/icons";
 import { matches } from "../../work/labels";
@@ -10,12 +13,21 @@ import s from "../../work/work.module.css";
 import { Entry, Records, Numbers } from "../supply/lists";
 import { amount, positive } from "../supply/use-supply";
 import {
+  blocked as isBlocked,
+  matchesEquipment,
+  matchesLoan,
+  routeName,
+} from "./filters";
+import {
   caseActions,
   formatDay,
   isOpen,
   loanActions,
+  linkedLoans,
+  groupBy,
   moveActions,
   moveState,
+  moveStatus,
   positionId,
   toolActions,
   type Model,
@@ -48,7 +60,7 @@ export function MoveInfo({
   const { l, s: t } = m;
   return (
     <>
-      <p>{x.reason}</p>
+      <p>{join(formatDay(x.createdDay, m.language), x.reason)}</p>
       <Numbers
         items={[
           [l.accepted, amount(x.received, x.unit)],
@@ -68,6 +80,29 @@ export function MoveInfo({
       ))}
       <Commands m={m} items={moveActions(x)} />
     </>
+  );
+}
+function ExtensionHistory({ loan, m }: { loan: Loan; m: Model }) {
+  const { l, language } = m;
+  if (!loan.requests.length) return null;
+  return (
+    <div className={styles.history}>
+      <h3>{l.extensionHistory}</h3>
+      {loan.requests.map((r) => (
+        <div key={r.id} data-review={r.status}>
+          <strong>
+            {l[r.status]} · {formatDay(r.currentDue, language)} →{" "}
+            {formatDay(r.requestedDue, language)}
+          </strong>
+          <small>{join(r.at, r.actor, r.document)}</small>
+          <p>{r.reason}</p>
+          {r.decidedAt && (
+            <small>{join(r.decidedAt, r.reviewer, r.decisionReason)}</small>
+          )}
+          {r.status === "PENDING" && <small>{l.extensionHelp}</small>}
+        </div>
+      ))}
+    </div>
   );
 }
 export function ToolInfo({
@@ -122,15 +157,30 @@ export function ToolInfo({
           )}
         </small>
       ))}
-      <Commands
-        m={m}
-        items={[...toolActions(d, x), ...(loan ? loanActions(d, loan) : [])]}
-      />
+      <Commands m={m} items={toolActions(d, x)} />
+      {(x.assetId
+        ? loan
+          ? [loan]
+          : []
+        : linkedLoans(m, x).filter((row) => matchesLoan(m.selection ?? {}, row))
+      ).map((row) => (
+        <div className={styles.history} key={row.id}>
+          <strong>
+            {join(
+              row.document,
+              amount(row.remaining, row.unit),
+              l.due + " " + formatDay(row.due, language),
+            )}
+          </strong>
+          <ExtensionHistory loan={row} m={m} />
+          <Commands m={m} items={loanActions(d, row)} />
+        </div>
+      ))}
     </>
   );
 }
 export function Movements({ m, tab }: { m: Model; tab: string }) {
-  const { l, s: t, data } = m;
+  const { l, s: t, data, selection: f = {} } = m;
   const rows = data.movements.filter(
     (x) =>
       matches(
@@ -142,6 +192,13 @@ export function Movements({ m, tab }: { m: Model; tab: string }) {
         ...x.events.map((e) => e.document),
       ) &&
       matches(m.filter, x.from, x.to) &&
+      (!f.route || routeName(x) === f.route) &&
+      (!f.state || moveStatus(x) === f.state) &&
+      (!f.project ||
+        x.fromProject === f.project ||
+        x.toProject === f.project) &&
+      (!f.start || x.createdDay >= f.start) &&
+      (!f.end || x.createdDay <= f.end) &&
       (!m.onlyAction || moveActions(x).length),
   );
   function group(open: boolean) {
@@ -160,7 +217,13 @@ export function Movements({ m, tab }: { m: Model; tab: string }) {
             key={x.id}
             icon={icon_arrow_left_right}
             title={join(x.document, x.material)}
-            sub={join(x.from + " → " + x.to, amount(x.quantity, x.unit))}
+            sub={join(
+              routeName(x),
+              amount(x.quantity, x.unit),
+              open && (positive(x.damaged) || positive(x.received))
+                ? t.left + " " + amount(x.remaining, x.unit)
+                : null,
+            )}
             value={moveState(l, x)}
             tone={
               x.canceled
@@ -192,6 +255,7 @@ export function Movements({ m, tab }: { m: Model; tab: string }) {
 
 export function matchesTool(m: Model, x: Tool) {
   return (
+    matchesEquipment(m, x) &&
     matches(
       m.q,
       x.name,
@@ -204,20 +268,19 @@ export function matchesTool(m: Model, x: Tool) {
       ...x.serviceHistory.map((e) => e.document),
     ) &&
     matches(m.filter, x.location) &&
-    (!m.onlyAction || toolActions(m.d, x).length)
+    (!m.onlyAction ||
+      toolActions(m.d, x).length ||
+      linkedLoans(m, x).some((loan) => loanActions(m.d, loan).length))
   );
 }
 function toolEntry(m: Model, x: Tool, control = false) {
   const { l, s: t, language, d } = m;
-  const loan = m.data.loans.find(
-    (o) =>
-      o.assetId === x.assetId &&
-      o.materialId === x.materialId &&
-      o.locationId === x.locationId &&
-      positive(o.remaining),
-  );
+  const loan = linkedLoans(m, x).find((o) => matchesLoan(m.selection ?? {}, o));
   const due = loan ? l.due + " " + formatDay(loan.due, language) : null;
-  const blocked = x.blocked || x.kind === "QUARANTINE" || x.inspectionOverdue;
+  const pending = linkedLoans(m, x).some((o) =>
+    o.requests.some((r) => r.status === "PENDING"),
+  );
+  const blocked = isBlocked(x);
   const status =
     x.kind === "SERVICE"
       ? l.withdraw
@@ -240,7 +303,7 @@ function toolEntry(m: Model, x: Tool, control = false) {
                     : join(l.free, amount(x.physical, x.unit));
   return (
     <Entry
-      icon={icon_wrench}
+      icon={x.assetId ? icon_wrench : icon_boxes}
       key={[x.locationId, x.materialId, x.assetId].join("/")}
       title={control ? join(x.number, x.name) : x.name}
       sub={join(
@@ -248,9 +311,18 @@ function toolEntry(m: Model, x: Tool, control = false) {
         x.location,
         x.kit ?? (!x.assetId ? l.grouped : null),
         d.role === "BRG" ? null : due,
+        pending ? l.PENDING : null,
       )}
       value={status}
-      tone={blocked || loan?.overdue ? "warn" : loan ? "blue" : "plain"}
+      tone={
+        blocked || loan?.overdue
+          ? "warn"
+          : loan
+            ? "blue"
+            : positive(x.held)
+              ? "plain"
+              : "ok"
+      }
     >
       <ToolInfo m={m} x={x} loan={loan} />
     </Entry>
@@ -264,6 +336,7 @@ export function upcoming(m: Model) {
 export function loanEntry(m: Model, x: Loan, reminder = false) {
   const { l, d, language } = m;
   const active = positive(x.remaining);
+  const review = x.requests[0];
   return (
     <Entry
       key={x.id}
@@ -276,7 +349,13 @@ export function loanEntry(m: Model, x: Loan, reminder = false) {
       sub={
         reminder
           ? l.loanHelp
-          : join(x.document, x.holder, x.location, amount(x.remaining, x.unit))
+          : join(
+              x.document,
+              x.holder,
+              x.location,
+              amount(x.remaining, x.unit),
+              review && l[review.status],
+            )
       }
       tone={!active ? "ok" : x.overdue ? "error" : "blue"}
       value={
@@ -292,6 +371,9 @@ export function loanEntry(m: Model, x: Loan, reminder = false) {
       }
     >
       {reminder && <p>{join(x.number, x.document, x.location, x.holder)}</p>}
+      {x.extensions.length > 0 && (
+        <p>{join(l.originalDue, formatDay(x.originalDue, language))}</p>
+      )}
       <p>
         {join(
           l.onLoan,
@@ -307,6 +389,7 @@ export function loanEntry(m: Model, x: Loan, reminder = false) {
           {join(e.document, e.actor, e.reason, formatDay(e.due, language))}
         </small>
       ))}
+      <ExtensionHistory m={m} loan={x} />
       <Commands m={m} items={loanActions(d, x)} />
     </Entry>
   );
@@ -314,70 +397,137 @@ export function loanEntry(m: Model, x: Loan, reminder = false) {
 export function Equipment({ m, tab }: { m: Model; tab: string }) {
   const { l, s: t, data, d } = m;
   const [bySite, group] = useState(false);
-  const tools = data.equipment.filter((x) => matchesTool(m, x));
-  if (tab === "own" && bySite)
-    tools.sort((a, b) => a.location.localeCompare(b.location, m.language));
-  if (tab === "loans" || tab === "history")
+  if (tab === "loans" || tab === "history" || tab === "extensions")
     return (
-      <Records
-        title={tab === "loans" ? l.loans : l.history}
-        l={t}
-        rows={data.loans
-          .filter(
-            (x) =>
-              (tab === "loans" || !positive(x.remaining)) &&
-              matches(
-                m.q,
-                x.name,
-                x.number,
-                x.holder,
-                x.location,
-                x.document,
-              ) &&
-              matches(m.filter, x.location) &&
-              (!m.onlyAction || loanActions(d, x).length),
-          )
-          .map((x) => loanEntry(m, x))}
-      />
+      <>
+        {tab === "history" &&
+          !m.onlyAction &&
+          !m.selection?.route &&
+          d.role === "WH" && (
+            <ToolHistory
+              m={m}
+              tools={data.equipment.filter((x) => matchesEquipment(m, x))}
+            />
+          )}
+        <Records
+          title={
+            tab === "extensions" && d.role === "ENG"
+              ? l.extensionHistory
+              : tab === "loans"
+                ? l.loans
+                : l.issued
+          }
+          l={t}
+          rows={data.loans
+            .filter(
+              (x) =>
+                (tab !== "extensions" ||
+                  (d.role === "ENG"
+                    ? x.requests.some((r) => r.canDecide)
+                    : x.requests.length > 0)) &&
+                matchesLoan(m.selection ?? {}, x) &&
+                !m.selection?.route &&
+                matches(
+                  m.q,
+                  x.name,
+                  x.number,
+                  x.holder,
+                  x.location,
+                  x.document,
+                  ...x.extensions.map((e) => e.document),
+                  ...x.requests.flatMap((r) => [
+                    r.reason,
+                    r.actor,
+                    r.reviewer,
+                    r.decisionReason,
+                  ]),
+                ) &&
+                matches(m.filter, x.location) &&
+                (!m.onlyAction || loanActions(d, x).length),
+            )
+            .sort(
+              (a, b) =>
+                Number(b.requests.some((r) => r.status === "PENDING")) -
+                Number(a.requests.some((r) => r.status === "PENDING")),
+            )
+            .map((x) => loanEntry(m, x))}
+        />
+      </>
     );
+  const tools = data.equipment.filter((x) => matchesTool(m, x));
   if (tab === "inspections")
     return (
       <>
-        <Records
-          title={l.inspections}
-          l={t}
-          rows={tools
-            .filter((x) => x.assetId)
-            .map((x) => toolEntry(m, x, true))}
-        />
-        {!m.onlyAction && data.retiredEquipment.length > 0 && (
+        {[true, false].map((restricted) => (
           <Records
-            title={l.retired}
+            key={String(restricted)}
+            title={restricted ? l.checkStock : l.watch}
             l={t}
-            rows={data.retiredEquipment
-              .filter(
-                (x) =>
-                  matches(m.q, x.document, x.name, x.number, x.location) &&
-                  matches(m.filter, x.location),
-              )
-              .map((x) => (
-                <Entry
-                  key={x.assetId}
-                  title={join(x.name, x.number)}
-                  sub={join(x.at, x.document, x.location)}
-                >
-                  <p>{x.reason}</p>
-                  {x.serviceHistory.map((e, i) => (
-                    <small key={i}>
-                      {join(e.at, e.document, e.actor, e.reason)}
-                    </small>
-                  ))}
-                </Entry>
-              ))}
+            rows={tools
+              .filter((x) => x.assetId && isBlocked(x) === restricted)
+              .map((x) => toolEntry(m, x, true))}
           />
-        )}
+        ))}
+        {!m.onlyAction &&
+          !Object.values(m.selection ?? {}).some(Boolean) &&
+          data.retiredEquipment.length > 0 && (
+            <Records
+              title={l.retired}
+              l={t}
+              rows={data.retiredEquipment
+                .filter(
+                  (x) =>
+                    matches(m.q, x.document, x.name, x.number, x.location) &&
+                    matches(m.filter, x.location),
+                )
+                .map((x) => (
+                  <Entry
+                    key={x.assetId}
+                    title={join(x.name, x.number)}
+                    sub={join(x.at, x.document, x.location)}
+                  >
+                    <p>{x.reason}</p>
+                    {x.serviceHistory.map((e, i) => (
+                      <small key={i}>
+                        {join(e.at, e.document, e.actor, e.reason)}
+                      </small>
+                    ))}
+                  </Entry>
+                ))}
+            />
+          )}
       </>
     );
+  if (tab === "own" && bySite) {
+    tools.sort((a, b) => a.location.localeCompare(b.location, m.language));
+    const groups = groupBy(
+      tools.filter((x) => x.kind === "BRIGADE"),
+      (x) => x.project ?? x.location,
+    );
+    return (
+      <>
+        <div className={s.spread}>
+          <h2>{l.bySite}</h2>
+          <button
+            className={s.link}
+            data-sort-tools=""
+            onClick={() => group(false)}
+          >
+            {l.byName}
+          </button>
+        </div>
+        {Array.from(groups, ([name, rows]) => (
+          <Records
+            key={name}
+            title={name}
+            l={t}
+            rows={rows.map((x) => toolEntry(m, x))}
+          />
+        ))}
+        {!groups.size && <p role="status">{t.noRows}</p>}
+      </>
+    );
+  }
   if (tab === "own")
     return (
       <Records
@@ -413,8 +563,79 @@ export function Equipment({ m, tab }: { m: Model; tab: string }) {
   );
 }
 
+function ToolHistory({ m, tools }: { m: Model; tools: Tool[] }) {
+  const { l, s: t } = m;
+  const rows = tools
+    .flatMap((tool) => {
+      const title = join(tool.name, tool.number);
+      const events = [
+        ...tool.history.map((e) => ({
+          at: e.at,
+          document: e.document,
+          detail: join(
+            e.from && e.to
+              ? routeName({ from: e.from, to: e.to })
+              : (e.to ?? e.from),
+            amount(e.quantity, tool.unit),
+          ),
+        })),
+        ...tool.serviceHistory.map((e) => ({
+          at: e.at,
+          document: e.document,
+          detail: join(
+            e.actor,
+            e.location,
+            e.reason,
+            e.inspector,
+            e.passed === null ? null : e.passed ? l.passed : l.failed,
+          ),
+        })),
+      ];
+      return events
+        .filter((e) =>
+          matches(
+            m.q,
+            title,
+            e.document,
+            e.at,
+            e.detail,
+            tool.holder,
+            tool.location,
+          ),
+        )
+        .map((e, i) => ({
+          ...e,
+          title,
+          key: [tool.locationId, tool.materialId, tool.assetId, i].join("/"),
+          // The API returns localized Bishkek wall time as DD.MM.YYYY HH:mm.
+          order:
+            e.at.slice(6, 10) +
+            e.at.slice(3, 5) +
+            e.at.slice(0, 2) +
+            e.at.slice(11),
+        }));
+    })
+    .sort((a, b) => b.order.localeCompare(a.order));
+  return (
+    <Records
+      title={l.events}
+      l={t}
+      rows={rows.map((x) => (
+        <Entry
+          key={x.key}
+          icon={icon_clipboard_list}
+          title={x.title}
+          sub={join(x.at, x.document)}
+        >
+          <p>{x.detail}</p>
+        </Entry>
+      ))}
+    />
+  );
+}
+
 export function Cases({ m, tab }: { m: Model; tab: string }) {
-  const { l, s: t, d, data } = m;
+  const { l, s: t, d, data, selection: f = {} } = m;
   const tools = data.equipment.filter(
     (x) =>
       (x.blocked ||
@@ -435,12 +656,19 @@ export function Cases({ m, tab }: { m: Model; tab: string }) {
         ...x.history.map((e) => e.document),
       ) &&
       matches(m.filter, x.location) &&
+      (!f.place || f.place === x.location) &&
+      (!f.category || f.category === x.category) &&
+      (!f.state || f.state === x.stage) &&
+      (!f.holder ||
+        [x.holder, x.assignedReviewer, x.investigator].includes(f.holder)) &&
       (!m.onlyAction || caseActions(x, d.role).length) &&
       (tab === "disputes" || (x.stage === "CLOSED") === (tab === "history")),
   );
   const positions = (data.stockOptions ?? []).filter(
     (x) =>
-      x.kind === "QUARANTINE" && matches(m.q, x.name, x.number, x.location),
+      x.kind === "QUARANTINE" &&
+      (!f.place || f.place === x.location) &&
+      matches(m.q, x.name, x.number, x.location),
   );
   return (
     <>
@@ -455,7 +683,11 @@ export function Cases({ m, tab }: { m: Model; tab: string }) {
             ...cases.map((x) => (
               <Entry
                 key={x.id}
-                icon={icon_triangle_alert}
+                icon={
+                  x.stage === "ESCALATED"
+                    ? icon_triangle_alert
+                    : icon_clipboard_list
+                }
                 title={join(x.document, x.material)}
                 sub={join(
                   l[x.category],

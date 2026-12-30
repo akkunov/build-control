@@ -5,6 +5,38 @@ import {
   reservationsCommand,
   transfersCommand,
 } from "@build-control/contracts/access";
+test("loan extension decisions use the requested date and require explicit confirmation", () => {
+  const base = {
+    tenantId: randomUUID(),
+    loanId: randomUUID(),
+    commandKey: randomUUID(),
+    expectedVersion: 1,
+    reason: "QA",
+    document: "QA",
+    confirmed: true,
+  };
+  const ask = { ...base, kind: "REQUEST_EXTENSION", returnDue: "2030-01-11" };
+  assert.deepEqual(transfersCommand.parse(ask), ask);
+  assert.equal(
+    transfersCommand.safeParse({ ...ask, returnDue: "0000-01-01" }).success,
+    false,
+  );
+  for (const kind of ["APPROVE_EXTENSION", "REJECT_EXTENSION"]) {
+    const decision = { ...base, kind, requestId: randomUUID() };
+    assert.deepEqual(transfersCommand.parse(decision), decision);
+    for (const bad of [
+      { returnDue: ask.returnDue },
+      { confirmed: false },
+      { requestId: undefined },
+      { reason: " " },
+      { actorId: randomUUID() },
+    ])
+      assert.equal(
+        transfersCommand.safeParse({ ...decision, ...bad }).success,
+        false,
+      );
+  }
+});
 test("reservation contracts reject invalid amounts, missing deadlines and public dispatch", () => {
   const command = {
     kind: "RESERVE",

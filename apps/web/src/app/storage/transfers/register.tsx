@@ -8,7 +8,14 @@ import {
 import { matches } from "../../work/labels";
 import { Badge } from "../../work/controls";
 import { amount, positive } from "../supply/use-supply";
-import { formatDay, moveState, isOpen, moveActions, type Model } from "./model";
+import {
+  formatDay,
+  moveState,
+  isOpen,
+  moveActions,
+  linkedLoans,
+  type Model,
+} from "./model";
 import { ToolInfo, MoveInfo, matchesTool } from "./records";
 import css from "../supply/supply.module.css";
 import j from "./journal.module.css";
@@ -35,22 +42,17 @@ function tools(m: Model, filter: string): Row[] {
             ? x.blocked
             : filter === "loan"
               ? x.kind === "BRIGADE"
-              : x.inspectionOverdue)),
+              : x.inspectionOverdue ||
+                linkedLoans(m, x).some((o) => o.overdue))),
     )
     .map((x) => {
-      const loan = data.loans.find(
-        (o) =>
-          o.locationId === x.locationId &&
-          o.assetId === x.assetId &&
-          o.materialId === x.materialId &&
-          positive(o.remaining),
-      );
+      const loan = linkedLoans(m, x)[0];
       const status =
         x.kind === "SERVICE"
           ? l.withdraw
           : x.kind === "TRANSIT"
             ? l.travel
-            : x.blocked
+            : x.blocked || x.inspectionOverdue
               ? l.blocked
               : loan?.overdue
                 ? l.expired
@@ -65,7 +67,7 @@ function tools(m: Model, filter: string): Row[] {
         detail: x.location,
         value: loan ? formatDay(loan.due, language) : "—",
         status,
-        warn: x.blocked || !!loan?.overdue,
+        warn: x.blocked || x.inspectionOverdue || !!loan?.overdue,
         body: <ToolInfo m={m} x={x} loan={loan} />,
       };
     });

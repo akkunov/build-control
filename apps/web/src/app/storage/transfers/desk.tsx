@@ -1,8 +1,33 @@
 import { RoleJournal, type JournalProps } from "./journal";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  type ComponentProps,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Icon } from "@build-control/ui";
-import { icon_chevron_right } from "@build-control/ui/icons";
+import {
+  icon_chevron_right,
+  icon_info,
+  icon_history,
+  icon_save,
+  icon_refresh_cw,
+  icon_shield_check,
+  icon_search,
+  icon_package,
+  icon_truck,
+  icon_boxes,
+  icon_file_text,
+  icon_clipboard_check,
+  icon_clock,
+  icon_arrow_left_right,
+  icon_wrench,
+  icon_triangle_alert,
+  icon_chart_no_axes_combined,
+  icon_house,
+} from "@build-control/ui/icons";
 import {
   supplyHref,
   supplyTitle,
@@ -15,11 +40,22 @@ import { workLabels, type Language } from "../../work/labels";
 import { supplyLabels } from "../supply/labels";
 import { subscribeWidth } from "../supply/search";
 import { Dialog } from "../supply/dialog";
-import { Editor, readDraft } from "../supply/editor";
+import { Editor } from "../supply/editor";
+import { Drafts } from "./drafts";
+import { DeskFilters } from "./filters";
+import styles from "./desk.module.css";
 import { amount, type Supply } from "../supply/use-supply";
 import { Numbers } from "../supply/lists";
 import { transferLabels, type Copy } from "./labels";
-import { toolActions, type Operation, type Model } from "./model";
+import {
+  toolActions,
+  loanActions,
+  indexLoans,
+  formatDay,
+  type Operation,
+  type Selection,
+  type Model,
+} from "./model";
 import { OperationForm } from "./form";
 import { Cases, Equipment, Movements, upcoming, loanEntry } from "./records";
 import css from "../supply/supply.module.css";
@@ -46,11 +82,14 @@ function useModel(
   onlyAction: boolean,
 ) {
   const [op, open] = useState<Operation>();
+  const loans = d.shipping?.loans;
+  const loansByPosition = useMemo(() => indexLoans(loans ?? []), [loans]);
   const l = transferLabels[language],
     s = supplyLabels[language];
   if (!d.shipping) return null;
   const m: Model = {
     data: d.shipping,
+    loansByPosition,
     d,
     l,
     s,
@@ -106,9 +145,14 @@ function Side({
     supplyHref(d.tenantId, v);
   const next = upcoming(m)[0];
   const incoming = data.movements.find((x) => x.canReceive);
-  function button(title: string, click: () => void) {
+  function button(
+    title: string,
+    click: () => void,
+    icon: ComponentProps<typeof Icon>["icon"],
+  ) {
     return (
-      <button className={c.rowLink} onClick={click}>
+      <button className={c.rowLink + " " + styles.row} onClick={click}>
+        <Icon icon={icon} decorative size={20} />
         <span>{title}</span>
         <Icon icon={icon_chevron_right} decorative size={16} />
       </button>
@@ -117,36 +161,12 @@ function Side({
 
   const [help, show] = useState<"fault" | "loans" | "info" | "drafts">();
   const close = () => show(undefined);
-  const prefix = d.draftKey + ":";
-  const draft = button(t.drafts, () => show("drafts"));
-  const saved =
-    help === "drafts"
-      ? [
-          ...(readDraft(d.draftKey)
-            ? [
-                button(view === "tools" ? l.askTool : l.register, () => {
-                  close();
-                  action();
-                }),
-              ]
-            : []),
-          ...(readDraft(prefix + "PREPARE")
-            ? [
-                button(l.return, () => {
-                  close();
-                  m.open({ kind: "PREPARE" });
-                }),
-              ]
-            : []),
-          ...(readDraft(prefix + "REPORT_CASE")
-            ? [
-                button(l.REPORT_CASE, () => {
-                  close();
-                  m.open({ kind: "REPORT_CASE" });
-                }),
-              ]
-            : []),
-        ]
+  const draft = button(t.drafts, () => show("drafts"), icon_save);
+  const eligible =
+    help === "loans"
+      ? upcoming(m).filter((loan) =>
+          loanActions(d, loan).some((o) => o.kind === "REQUEST_EXTENSION"),
+        )
       : [];
   const faults =
     help === "fault"
@@ -158,7 +178,7 @@ function Side({
     help === "fault"
       ? l.REPORT_FAULT
       : help === "loans"
-        ? l.requestExtension
+        ? l.chooseLoan
         : help === "info"
           ? l.help
           : t.drafts;
@@ -169,20 +189,29 @@ function Side({
           <h2>{subtitle}</h2>
           <button onClick={close}>{t.close}</button>
         </div>
-        {help === "drafts" &&
-          (saved.length ? (
-            saved.map((item, index) => <div key={index}>{item}</div>)
-          ) : (
-            <p>{l.emptyDraft}</p>
-          ))}
+        {help === "drafts" && <Drafts m={m} close={close} action={action} />}
         {help === "info" && <p>{l.contact}</p>}
         {help === "loans" && (
           <>
-            <p>{l.loanHelp}</p>
-            {upcoming(m).map((x) => (
-              <p key={x.id}>
-                {x.name} · {x.document} · {x.holder}
-              </p>
+            <p>{eligible.length ? l.extensionHelp : l.noExtension}</p>
+            {eligible.map((x) => (
+              <button
+                key={x.id}
+                onClick={() => {
+                  close();
+                  m.open({ kind: "REQUEST_EXTENSION", loan: x });
+                }}
+              >
+                {[
+                  x.name,
+                  x.number,
+                  x.document,
+                  x.project,
+                  l.due + " " + formatDay(x.due, m.language),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </button>
             ))}
           </>
         )}
@@ -215,17 +244,30 @@ function Side({
     return (
       <>
         <Panel title={l.actions}>
-          {button(l.return, () => m.open({ kind: "PREPARE" }))}
-          {button(l.requestExtension, () => show("loans"))}
-          {button(l.REPORT_FAULT, () => show("fault"))}
-          {button(l.lost, () => m.open({ kind: "REPORT_CASE", missing: true }))}
-          <RowLink title={t.movements} href={urls("tools") + "#handover"} />
+          {button(
+            l.return,
+            () => m.open({ kind: "PREPARE" }),
+            icon_arrow_left_right,
+          )}
+          {button(l.requestExtension, () => show("loans"), icon_clock)}
+          {button(l.REPORT_FAULT, () => show("fault"), icon_wrench)}
+          {button(
+            l.lost,
+            () => m.open({ kind: "REPORT_CASE", missing: true }),
+            icon_triangle_alert,
+          )}
+          {button(t.movements, () => select("handover"), icon_history)}
         </Panel>
         <Panel title={l.related}>
-          <RowLink title={l.myRequests} href={urls("supplies") + "#orders"} />
+          {button(l.extensionHistory, () => select("extensions"), icon_clock)}
+          <RowLink
+            icon={icon_file_text}
+            title={l.myRequests}
+            href={urls("supplies") + "#orders"}
+          />
           {drafts}
-          {button(l.help, () => show("info"))}
-          <RowLink title={l.back} href={d.home} />
+          {button(l.help, () => show("info"), icon_info)}
+          <RowLink icon={icon_house} title={l.back} href={d.home} />
         </Panel>
       </>
     );
@@ -251,38 +293,59 @@ function Side({
           )}
         </Panel>
         <Panel title={l.quick}>
-          {button(l.refresh, () => window.location.reload())}
+          {button(l.refresh, () => window.location.reload(), icon_refresh_cw)}
           {drafts}
-          {button(l.moveHistory, () => select("history"))}
-          <RowLink title={l.QUARANTINE} href={urls("quarantine")} />
+          {button(l.moveHistory, () => select("history"), icon_history)}
+          <RowLink
+            icon={icon_shield_check}
+            title={l.QUARANTINE}
+            href={urls("quarantine")}
+          />
         </Panel>
       </>
     );
   if (view === "quarantine")
     return (
       <>
-        <Panel title={l.why}>
-          <p className={css.empty}>{l.explain}</p>
-        </Panel>
+        <div className={styles.note}>
+          <Icon decorative icon={icon_info} size={20} />
+          <div>
+            <strong>{l.why}</strong>
+            <p>{l.explain}</p>
+          </div>
+        </div>
         <Panel title={l.quick}>
           <RowLink
             title={l.restrictions}
+            icon={icon_shield_check}
             href={urls("equipment") + "#inspections"}
           />
-          {button(l.caseStatus, () => select("control"))}
-          {button(l.findDoc, () => {
-            select("control");
-            document
-              .querySelector<HTMLInputElement>(
-                "[data-supply] input[type=search]",
-              )
-              ?.focus();
-          })}
+          {button(l.caseStatus, () => select("control"), icon_clock)}
+          {button(
+            l.findDoc,
+            () => {
+              select("control");
+              document
+                .querySelector<HTMLInputElement>(
+                  "[data-supply] input[type=search]",
+                )
+                ?.focus();
+            },
+            icon_search,
+          )}
         </Panel>
         <Panel title={t.stock}>
-          <RowLink title={l.receiving} href={urls("issue") + "#receive"} />
-          <RowLink title={t.movements} href={urls("transfers")} />
-          {button(l.isolatedStock, () => select("stock"))}
+          <RowLink
+            icon={icon_arrow_left_right}
+            title={l.receiving}
+            href={urls("issue") + "#receive"}
+          />
+          <RowLink
+            icon={icon_truck}
+            title={t.movements}
+            href={urls("transfers")}
+          />
+          {button(l.isolatedStock, () => select("stock"), icon_boxes)}
           {drafts}
         </Panel>
       </>
@@ -295,14 +358,36 @@ function Side({
       <Panel title={l.tasks}>
         {next && loanEntry(m, next)}
         {check &&
-          button(check.name + " · " + l.check, () => select("inspections"))}
+          button(
+            check.name + " · " + l.check,
+            () => select("inspections"),
+            icon_clipboard_check,
+          )}
         {!check && !next && <p className={css.empty}>{t.noRows}</p>}
       </Panel>
       <Panel title={l.quick}>
-        <RowLink title={l.issue} href={urls("issue")} />
-        <RowLink title={l.checkReturn} href={urls("transfers") + "#mine"} />
+        <RowLink
+          icon={icon_arrow_left_right}
+          title={l.issue}
+          href={urls("issue")}
+        />
+        <RowLink
+          icon={icon_package}
+          title={l.checkReturn}
+          href={urls("transfers") + "#mine"}
+        />
         {drafts}
-        <RowLink title={l.QUARANTINE} href={urls("quarantine")} />
+        <RowLink
+          icon={icon_chart_no_axes_combined}
+          title={l.toolReport}
+          href={"/reports" + d.query + "&report=R06"}
+        />
+        {button(l.history, () => select("history"), icon_history)}
+        <RowLink
+          icon={icon_shield_check}
+          title={l.QUARANTINE}
+          href={urls("quarantine")}
+        />
       </Panel>
     </>
   );
@@ -315,6 +400,7 @@ export function Desk(props: Props & { view: TransferView }) {
   const [tab, setTab] = useState<string>(tabs[0]),
     [q, search] = useState(""),
     [show, toggle] = useState(false),
+    [selection, refine] = useState<Selection>({}),
     [onlyAction, only] = useState(false),
     [editor, edit] = useState(false);
   const small = useSyncExternalStore(
@@ -322,32 +408,49 @@ export function Desk(props: Props & { view: TransferView }) {
     () => window.matchMedia("(max-width: 767px)").matches,
     () => false,
   );
-  function select(next: string) {
+  function reset(next: string) {
     setTab(next);
     search("");
     toggle(false);
     only(false);
+    refine({});
+  }
+  function select(next: string) {
+    if (location.hash !== "#" + next)
+      window.history.pushState(null, "", "#" + next);
+    reset(next);
   }
   useEffect(() => {
     function hash() {
       const key = location.hash.slice(1);
-      if (
+      reset(
         tabs.some((k) => key === k) ||
-        (key === "history" && view === "transfers")
-      )
-        select(key);
+          key === "history" ||
+          (view === "tools" && key === "extensions")
+          ? key
+          : tabs[0],
+      );
     }
     hash();
     window.addEventListener("hashchange", hash);
-    return () => window.removeEventListener("hashchange", hash);
+    window.addEventListener("popstate", hash);
+    return () => {
+      window.removeEventListener("hashchange", hash);
+      window.removeEventListener("popstate", hash);
+    };
   }, [tabs, view]);
   const state = useModel(props, q, "", onlyAction);
   if (!state) return null;
-  const { m, form } = state,
+  const m = { ...state.m, selection },
+    { form } = state,
     { l, s: t } = m,
     w = workLabels[language];
+  const choices = d.orders?.choices;
+  const first = choices?.[0];
   const site = crew
-    ? (d.orders?.choices?.[0]?.crew ?? d.name)
+    ? choices?.some((option) => option.recipientId !== first?.recipientId)
+      ? w.allCrews
+      : (first?.crew ?? d.name)
     : d.stock?.warehouses.length === 1
       ? d.stock.warehouses[0]?.name
       : t.allStores;
@@ -358,7 +461,16 @@ export function Desk(props: Props & { view: TransferView }) {
     hour: "2-digit",
     minute: "2-digit",
   }).format(d.stamp);
-  const title = supplyTitle(language, view);
+  const history =
+    tab === "history" && (view === "transfers" || view === "equipment");
+  const extensions = crew && tab === "extensions";
+  const title = extensions
+    ? l.extensionHistory
+    : history
+      ? view === "transfers"
+        ? l.moveHistory
+        : l.toolHistory
+      : supplyTitle(language, view);
   const label = crew
     ? l.askTool
     : view === "transfers"
@@ -375,7 +487,7 @@ export function Desk(props: Props & { view: TransferView }) {
     <div className={css.tabs}>
       <Tabs
         compact
-        value={tab === "history" && view === "transfers" ? "moves" : tab}
+        value={tab}
         onChange={select}
         tabs={tabs.map((key) => ({ key, label: l[key] }))}
       />
@@ -385,7 +497,7 @@ export function Desk(props: Props & { view: TransferView }) {
   const nearest = upcoming(m)[0];
   const main = (
     <>
-      {!crew && bar}
+      {!crew && !history && bar}
       <div className={[c.search, css.filters].join(" ")}>
         <Search
           label={l[long]}
@@ -395,13 +507,21 @@ export function Desk(props: Props & { view: TransferView }) {
         />
         <Filters l={w} shown={show} toggle={() => toggle(!show)} />
       </div>
-      {(show || onlyAction) && (
-        <div className={s.actions}>
-          <button aria-pressed={onlyAction} onClick={() => only(!onlyAction)}>
-            {l.pending}
-          </button>
-          <button onClick={() => select(tab)}>{w.reset}</button>
-        </div>
+      {show ? (
+        <DeskFilters
+          m={m}
+          view={view}
+          tab={tab}
+          change={refine}
+          limit={() => only(!onlyAction)}
+          reset={() => reset(tab)}
+        />
+      ) : (
+        (onlyAction || Object.values(selection).some(Boolean)) && (
+          <div className={s.actions}>
+            <button onClick={() => reset(tab)}>{w.reset}</button>
+          </div>
+        )
       )}
       {view === "transfers" || tab === "handover" ? (
         <Movements m={m} tab={tab} />
@@ -410,30 +530,48 @@ export function Desk(props: Props & { view: TransferView }) {
       ) : (
         <Equipment m={m} tab={tab} />
       )}
-      {crew && tab === "own" && nearest && (
-        <Panel title={l.nearest}>{loanEntry(m, nearest, true)}</Panel>
+      {crew &&
+        tab === "own" &&
+        nearest &&
+        !q &&
+        !onlyAction &&
+        !Object.values(selection).some(Boolean) && (
+          <Panel title={l.nearest}>{loanEntry(m, nearest, true)}</Panel>
+        )}
+      {crew && tab === "history" && !selection.tracking && !selection.due && (
+        <Movements m={m} tab={tab} />
       )}
-      {crew && tab === "history" && <Movements m={m} tab={tab} />}
     </>
   );
   const close = () => edit(false);
   return (
     <>
-      {!crew && (
-        <Link prefetch={false} className={css.back} href={d.home}>
-          ‹ {l.back}
-        </Link>
+      {history || extensions ? (
+        <button
+          className={css.back + " " + s.link}
+          onClick={() => select(tabs[0])}
+        >
+          ‹ {view === "transfers" ? l.backToJournal : l.backToList}
+        </button>
+      ) : (
+        !crew && (
+          <Link prefetch={false} className={css.back} href={d.home}>
+            ‹ {l.back}
+          </Link>
+        )
       )}
       <Heading
         title={title}
         subtitle={[site, stamp].join(" · ")}
         action={
-          <button data-transfer-cta="" className={s.primary} onClick={action}>
-            {label}
-          </button>
+          !extensions && (
+            <button data-transfer-cta="" className={s.primary} onClick={action}>
+              {label}
+            </button>
+          )
         }
       />
-      {crew && bar}
+      {crew && !extensions && bar}
       {columns(
         main,
         <Side m={m} view={view} select={select} action={action} />,

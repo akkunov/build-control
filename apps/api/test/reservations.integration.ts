@@ -1788,6 +1788,51 @@ export async function exerciseReservations(
       transfer({ ...extend, returnDue: issuedTool.due }, eng),
       { status: 422 },
     );
+    const ask = { ...extend, ...key(), kind: "REQUEST_EXTENSION" };
+    await assert.rejects(transfer(ask, wh), { status: 403 });
+    await assert.rejects(transfer(ask, otherLeader), { status: 403 });
+    await assert.rejects(transfer({ ...ask, returnDue: issuedTool.due }), {
+      status: 422,
+    });
+    const proposed = await transfer(ask);
+    assert.deepEqual(await transfer(ask), proposed);
+    assert.equal((await loan()).due, issuedTool.due);
+    assert.equal((await loan()).requests[0]?.status, "PENDING");
+    assert.equal((await loan()).requests[0]?.canDecide, false);
+    assert.equal(
+      (await readTransfers(db, eng, { tenantId, viewRole: "ENG" })).loans.find(
+        (x) => x.id === issuedTool.id,
+      )?.requests[0]?.canDecide,
+      true,
+    );
+    assert.ok(
+      !(
+        await readTransfers(db, otherLeader, { tenantId, viewRole: "BRG" })
+      ).loans.some((x) => x.id === issuedTool.id),
+    );
+    await assert.rejects(transfer({ ...ask, reason: "different" }), {
+      status: 409,
+    });
+    await assert.rejects(transfer({ ...ask, ...key() }), { status: 409 });
+    await assert.rejects(transfer(extend, eng), { status: 409 });
+    const reject = {
+      ...key(),
+      kind: "REJECT_EXTENSION",
+      requestId: proposed.id,
+      loanId: issuedTool.id,
+      expectedVersion: issuedTool.version,
+      confirmed: true,
+      document: issuedTool.document,
+      reason: "Next crew needs it",
+    };
+    await assert.rejects(transfer(reject), { status: 403 });
+    await assert.rejects(transfer(reject, dir), { status: 403 });
+    const rejected = await transfer(reject, eng);
+    assert.deepEqual(await transfer(reject, eng), rejected);
+    assert.equal((await loan()).requests[0]?.decisionReason, reject.reason);
+    assert.equal((await loan()).requests[0]?.status, "REJECTED");
+    assert.equal((await loan()).due, issuedTool.due);
+    assert.equal((await loan()).extensions.length, 0);
     const extended = await transfer(extend, eng);
     assert.deepEqual(await transfer(extend, eng), extended);
     await assert.rejects(transfer({ ...extend, ...key() }, eng), {
@@ -1797,12 +1842,48 @@ export async function exerciseReservations(
     assert.equal(changed.due, extend.returnDue);
     assert.equal(changed.originalDue, issuedTool.due);
     assert.equal(changed.extensions.length, 1);
+    const askAgain = {
+      ...ask,
+      ...key(),
+      expectedVersion: extended.version,
+      returnDue: "2100-01-20",
+    };
+    const next = await transfer(askAgain);
+    const approve = {
+      ...reject,
+      ...key(),
+      kind: "APPROVE_EXTENSION",
+      reason: "Site work",
+      expectedVersion: extended.version,
+      requestId: next.id,
+    };
+    await assert.rejects(
+      transfer({ ...approve, requestId: proposed.id }, eng),
+      { status: 409 },
+    );
+    const decisions = await Promise.allSettled([
+      transfer(approve, eng),
+      transfer({ ...approve, ...key() }, eng),
+    ]);
+    assert.equal(decisions.filter((r) => r.status === "fulfilled").length, 1);
+    const approved = await loan();
+    assert.equal(approved.due, askAgain.returnDue);
+    assert.equal(approved.requests[0]?.status, "APPROVED");
+    assert.equal(approved.requests[0]?.currentDue, extend.returnDue);
+    assert.equal(approved.extensions.length, 2);
+    assert.deepEqual(await transfer(askAgain), next);
+    const beforeReturn = await transfer({
+      ...askAgain,
+      ...key(),
+      expectedVersion: approved.version,
+      returnDue: "2100-01-25",
+    });
     const registryReport = await readReports(db, dir, {
       tenantId,
       report: "R06",
       materialId: equipmentId,
     });
-    assert.equal(registryReport.rows[0]?.date, extend.returnDue);
+    assert.equal(registryReport.rows[0]?.date, approved.due);
     assert.equal(
       registryReport.rows[0]?.measures.find((m) => m.key === "loan")?.value,
       quantity,
@@ -1861,7 +1942,17 @@ export async function exerciseReservations(
       document: randomUUID(),
     });
     assert.equal((await loan()).returning, quantity);
+    assert.equal((await loan()).requests[0]?.status, "SUPERSEDED");
+    const tooLate = {
+      ...approve,
+      ...key(),
+      requestId: beforeReturn.id,
+      expectedVersion: approved.version,
+    };
+    await assert.rejects(transfer(tooLate, eng), { status: 409 });
     await transfer(step(draftReturn.id, "VOID", 1));
+    await assert.rejects(transfer(tooLate, eng), { status: 409 });
+    assert.equal((await loan()).due, approved.due);
     assert.equal((await loan()).returning, "0");
     assert.equal((await loan()).remaining, quantity);
     const returning = await transfer({
@@ -1876,7 +1967,7 @@ export async function exerciseReservations(
           ...extend,
           ...key(),
           returnDue: "2100-01-25",
-          expectedVersion: extended.version,
+          expectedVersion: approved.version,
         },
         eng,
       ),
@@ -2137,6 +2228,17 @@ export async function exerciseReservations(
     }
   }
   await assert.rejects(db.$executeRaw`DELETE FROM equipment_asset`, /42501/);
+  await assert.rejects(
+    db.$executeRaw`DELETE FROM equipment_extension_request WHERE false`,
+    /42501/,
+  );
+  await assert.rejects(
+    db.$executeRaw`UPDATE equipment_extension_decision SET approved=false WHERE false`,
+    /42501/,
+  );
+  console.log(
+    "OPS-18 extension request, rejection, approval race, scope, replay and return cutoff PASS",
+  );
   console.log(
     "OPS-18 AT-31 scoped extension, asset number, single dispatch, no consumption, group partial receipt, return only through transfer PASS",
   );

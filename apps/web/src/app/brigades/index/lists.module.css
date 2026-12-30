@@ -149,6 +149,12 @@
 .quick button::after {
   color: var(--bc-text-secondary);
 }
+.rowLink > svg:first-child + span {
+  flex: 1;
+}
+.rowLink > svg:first-child ~ svg:last-child {
+  color: var(--bc-action-link);
+}
 .quick button::after {
   content: "›";
   font-size: 20px;

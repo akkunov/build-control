@@ -1,0 +1,97 @@
+.filters,
+.loan,
+.note {
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.filters {
+  border: 1px solid var(--bc-border-default);
+  background: var(--bc-surface-card);
+}
+.filters .choices,
+.period,
+.loan dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  display: grid;
+  gap: 10px;
+}
+.period {
+  grid-column: 1/-1;
+}
+.choices select {
+  text-overflow: ellipsis;
+  width: 100%;
+}
+.filters [aria-pressed="true"] {
+  background: var(--bc-surface-selected);
+  color: var(--bc-action-link);
+  border-color: var(--bc-action-link);
+}
+.note,
+.loan {
+  background: var(--bc-surface-selected);
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.note {
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.note > svg,
+.note strong {
+  color: var(--bc-action-link);
+}
+.note p {
+  padding-top: 6px;
+}
+.draft {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) 46px;
+}
+.draft button:first-child {
+  justify-content: flex-start;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.row.row span {
+  flex: 1;
+}
+.row.row > svg:last-child {
+  color: var(--bc-action-link);
+}
+.row.row > span + svg {
+  margin-inline-start: auto;
+}
+.history {
+  display: grid;
+  gap: 8px;
+}
+.history > div {
+  display: grid;
+  gap: 4px;
+  border-inline-start: 3px solid var(--bc-border-default);
+  padding-inline-start: 12px;
+}
+.history > div[data-review="PENDING"] {
+  border-color: var(--bc-action-link);
+}
+@media (max-width: 767px) {
+  .filters .choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filters,
+  .note,
+  .loan {
+    padding: 14px;
+  }
+  .period {
+    grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+  }
+}

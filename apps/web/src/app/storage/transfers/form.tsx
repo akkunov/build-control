@@ -3,10 +3,14 @@ import { access } from "../../login/auth-request";
 import { readDraft } from "../supply/editor";
 import type { Fields } from "../supply/commands";
 import { amount, positive, ref } from "../supply/use-supply";
+import { Numbers } from "../supply/lists";
+import styles from "./desk.module.css";
 import css from "../supply/supply.module.css";
 import s from "../../work/work.module.css";
 import {
   positions,
+  extensionDraftKey,
+  formatDay,
   positionId,
   destinationId,
   resolutions,
@@ -33,11 +37,24 @@ export function OperationForm({
   const choices = positions(d, op);
   const loan = op.kind === "PREPARE" ? op.loan : undefined;
   const fixed = loan || (op.kind === "REPORT_CASE" && op.position);
-  const draft = !fixed && (kind === "PREPARE" || kind === "REPORT_CASE");
-  const draftKey = d.draftKey + ":" + kind;
+  const draft =
+    !fixed &&
+    (kind === "PREPARE" ||
+      kind === "REPORT_CASE" ||
+      kind === "REQUEST_EXTENSION");
+  const draftKey =
+    op.kind === "REQUEST_EXTENSION"
+      ? extensionDraftKey(d, op.loan)
+      : d.draftKey +
+        ":" +
+        (op.kind === "REPORT_CASE" && op.missing ? "MISSING" : kind);
   const [v, set] = useState<Fields>(() => {
     if (op.kind === "REPORT_CASE" && op.missing)
-      return { category: "SHORTAGE" };
+      return {
+        ...readDraft(draftKey),
+        category: "SHORTAGE",
+        confirmed: "false",
+      };
     if (fixed && choices[0])
       return { source: positionId(choices[0]), loan: loan?.id ?? "" };
     if (draft) return { ...readDraft(draftKey), confirmed: "false" };
@@ -132,6 +149,13 @@ export function OperationForm({
       tell(l.offline);
       return;
     }
+    if (
+      (op.kind === "REQUEST_EXTENSION" || op.kind === "EXTEND_LOAN") &&
+      (!v.due || v.due <= op.loan.due)
+    ) {
+      tell(l.laterDate);
+      return;
+    }
     wait(true);
     tell("");
     const abort = new AbortController();
@@ -159,6 +183,12 @@ export function OperationForm({
         } catch {
           /* Server confirmed the write. */
         }
+      if (
+        op.kind === "REQUEST_EXTENSION" &&
+        d.view === "tools" &&
+        location.hash !== "#extensions"
+      )
+        window.history.pushState(null, "", "#extensions");
       done();
     } catch {
       if (!abort.signal.aborted) tell(navigator.onLine ? t.failed : l.offline);
@@ -238,15 +268,17 @@ export function OperationForm({
                       field("due", t.returnDue, "date")}
                   </>
                 )}
-                {kind === "REPORT_CASE" && (
+                {op.kind === "REPORT_CASE" && (
                   <>
                     <p>{l.explain}</p>
                     {pick(
                       "category",
                       l.type,
                       categories
-                        .filter(
-                          (x) => p?.kind !== "QUARANTINE" || x === "DAMAGE",
+                        .filter((x) =>
+                          op.missing
+                            ? x === "SHORTAGE"
+                            : p?.kind !== "QUARANTINE" || x === "DAMAGE",
                         )
                         .map((id) => ({ id, name: l[id] })),
                     )}
@@ -335,16 +367,56 @@ export function OperationForm({
                   pick("target", l.to, serviceTargets(d, op.tool, kind))}
               </>
             )}
-            {op.kind === "EXTEND_LOAN" && (
+            {"loan" in op && op.kind !== "PREPARE" && (
               <>
-                <p>
-                  {op.loan.name} · {op.loan.document} · {op.loan.holder}
-                </p>
-                {field("due", l.extension, "date")}
+                <div className={styles.loan}>
+                  <h3>
+                    {[op.loan.name, op.loan.number].filter(Boolean).join(" · ")}
+                  </h3>
+                  <small>
+                    {op.loan.document} · {op.loan.location} · {op.loan.holder}
+                  </small>
+                  <Numbers
+                    items={[
+                      [l.deadline, formatDay(op.loan.due, m.language)],
+                      [
+                        l.requested,
+                        "request" in op
+                          ? formatDay(op.request.requestedDue, m.language)
+                          : v.due
+                            ? formatDay(v.due, m.language)
+                            : "—",
+                      ],
+                    ]}
+                  />
+                </div>
+                {"request" in op ? (
+                  <p>
+                    {op.request.actor} · {op.request.reason}
+                  </p>
+                ) : (
+                  <>
+                    {field("due", l.extension, "date")}
+                    {op.kind === "REQUEST_EXTENSION" && (
+                      <small>
+                        {l.extensionHelp} {l.reviewDate}
+                      </small>
+                    )}
+                  </>
+                )}
               </>
             )}
-            {field("document", t.document)}
-            {field("reason", t.reason)}
+            {op.kind !== "REQUEST_EXTENSION" &&
+              !("request" in op) &&
+              field("document", t.document)}
+            {field(
+              "reason",
+              op.kind === "REQUEST_EXTENSION"
+                ? l.extensionReason
+                : "request" in op
+                  ? l.decisionReason
+                  : t.reason,
+            )}
             <label className={css.confirm}>
               <input
                 type="checkbox"

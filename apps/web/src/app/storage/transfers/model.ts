@@ -4,6 +4,21 @@ import { positive } from "../supply/use-supply";
 import type { Copy } from "./labels";
 import type { Labels } from "../supply/labels";
 
+export type Selection = Partial<
+  Record<
+    | "route"
+    | "state"
+    | "project"
+    | "start"
+    | "end"
+    | "tracking"
+    | "holder"
+    | "place"
+    | "due"
+    | "category",
+    string
+  >
+>;
 type Data = NonNullable<Supply["shipping"]>;
 export type Move = Data["movements"][number];
 export type Tool = Data["equipment"][number];
@@ -37,10 +52,16 @@ export type Operation =
         | "RESTORE_ASSET";
       tool: Tool;
     }
-  | { kind: "EXTEND_LOAN"; loan: Loan };
+  | { kind: "EXTEND_LOAN" | "REQUEST_EXTENSION"; loan: Loan }
+  | {
+      kind: "APPROVE_EXTENSION" | "REJECT_EXTENSION";
+      loan: Loan;
+      request: Loan["requests"][number];
+    };
 export type Model = {
   d: Supply;
   data: Data;
+  loansByPosition: ReadonlyMap<string, Loan[]>;
   language: Language;
   l: Copy;
   s: Labels;
@@ -48,9 +69,29 @@ export type Model = {
   q: string;
   filter: string;
   onlyAction: boolean;
+  selection?: Selection;
 };
-export const positionId = (p: Position) =>
-  [p.locationId, p.materialId, p.assetId ?? ""].join("/");
+export const positionId = (
+  p: Pick<Position, "locationId" | "materialId" | "assetId">,
+) => [p.locationId, p.materialId, p.assetId ?? ""].join("/");
+export function groupBy<T>(items: readonly T[], key: (item: T) => string) {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const id = key(item);
+    const group = groups.get(id);
+    if (group) group.push(item);
+    else groups.set(id, [item]);
+  }
+  return groups;
+}
+export const indexLoans = (loans: readonly Loan[]) =>
+  groupBy(
+    loans.filter((loan) => positive(loan.remaining)),
+    positionId,
+  );
+export function linkedLoans(m: Model, tool: Tool) {
+  return m.loansByPosition.get(positionId(tool)) ?? [];
+}
 export const destinationId = (p: Position["targets"][number]) =>
   [p.id, p.lineId ?? ""].join("/");
 export const isOpen = (x: Move) => !x.canceled && positive(x.remaining);
@@ -66,15 +107,19 @@ export function moveActions(move: Move): Operation[] {
   return a;
 }
 export function moveState(l: Copy, x: Move) {
-  if (x.canceled) return l.canceled;
-  if (!isOpen(x)) return positive(x.damaged) ? l.damaged : l.accepted;
+  return l[moveStatus(x)];
+}
+export function moveStatus(x: Move) {
+  if (x.canceled) return "canceled";
+  if (!isOpen(x)) return positive(x.damaged) ? "damaged" : "accepted";
+  if (positive(x.received) || positive(x.damaged)) return "partial";
   if (x.shipped)
     return x.canReceive
       ? x.quarantineOnly
-        ? l.QUARANTINE
-        : l.incoming
-      : l.travel;
-  return x.approval !== "NONE" && !x.approved ? l.waiting : l.ready;
+        ? "QUARANTINE"
+        : "incoming"
+      : "travel";
+  return x.approval !== "NONE" && !x.approved ? "waiting" : "ready";
 }
 export function caseActions(
   record: Dispute,
@@ -147,15 +192,33 @@ export function toolActions(d: Supply, tool: Tool): Operation[] {
 }
 export function loanActions(d: Supply, loan: Loan): Operation[] {
   if (!positive(loan.remaining) || positive(loan.returning)) return [];
-  if (d.role === "ENG") return [{ kind: "EXTEND_LOAN", loan }];
-  if (d.role === "BRG") return [{ kind: "PREPARE", loan }];
+  const request = loan.requests.find((x) => x.status === "PENDING");
+  if (d.role === "ENG" && loan.canExtend) {
+    if (!request) return [{ kind: "EXTEND_LOAN", loan }];
+    return request.canDecide
+      ? [
+          { kind: "APPROVE_EXTENSION", loan, request },
+          { kind: "REJECT_EXTENSION", loan, request },
+        ]
+      : [];
+  }
+  if (d.role === "BRG") {
+    const actions: Operation[] = [{ kind: "PREPARE", loan }];
+    if (loan.canRequestExtension && !request)
+      actions.push({ kind: "REQUEST_EXTENSION", loan });
+    return actions;
+  }
   return [];
 }
+export const extensionDraftKey = (d: Supply, loan: Loan) =>
+  [d.draftKey, "REQUEST_EXTENSION", loan.id, loan.version].join(":");
 export function positions(d: Supply, op: Operation) {
   const rows = d.shipping?.stockOptions ?? [];
   if (op.kind === "REPORT_CASE")
     return rows.filter(
-      (p) => !op.position || positionId(op.position) === positionId(p),
+      (p) =>
+        (!op.missing || (p.returnable && p.kind === "BRIGADE")) &&
+        (!op.position || positionId(op.position) === positionId(p)),
     );
   if (op.kind !== "PREPARE") return [];
   const { loan } = op;
