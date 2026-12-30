@@ -38,11 +38,11 @@ async function supplySummary(
   const parts: Prisma.Sql[] = [];
   if (m.role !== "WH") {
     parts.push(sql`SELECT r.id,e.state AS kind,p.id AS project_id,p.name AS project,NULL::uuid AS warehouse_id,
- r.reason AS name,e.reason AS detail,NULL::text AS document,r.due,NULL::numeric AS quantity,NULL::numeric AS reserved,NULL::text AS unit
+ r.reason AS name,CASE WHEN ${m.role === "BRG"} AND e.state='REVIEW' AND e.version>2 THEN NULL ELSE e.reason END AS detail,NULL::text AS document,r.due,NULL::numeric AS quantity,NULL::numeric AS reserved,NULL::text AS unit
  FROM supply_request r JOIN supply_current e ON e.tenant_id=r.tenant_id AND e.request_id=r.id
  JOIN project p ON p.tenant_id=r.tenant_id AND p.id=r.project_id AND p.status='ACTIVE'
  WHERE r.tenant_id=${t}::uuid AND ${allowed} AND e.state IN ('SUBMITTED','NEEDS_REVISION','REVIEW')
- AND (${m.role !== "DIR"} OR EXISTS(SELECT 1 FROM supply_event h WHERE h.tenant_id=r.tenant_id AND h.request_id=r.id AND h.state='REVIEW'))`);
+ AND e.evidence->>'replyBy' IS NULL AND (${m.role !== "DIR"} OR EXISTS(SELECT 1 FROM supply_event h WHERE h.tenant_id=r.tenant_id AND h.request_id=r.id AND h.state='REVIEW'))`);
   }
   if (m.role === "WH") {
     parts.push(sql`SELECT l.id,'ISSUE' AS kind,p.id AS project_id,p.name AS project,r.warehouse_id,c.name,w.name AS detail,NULL::text AS document,r.due,l.outstanding AS quantity,

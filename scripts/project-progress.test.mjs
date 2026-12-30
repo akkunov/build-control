@@ -115,3 +115,122 @@ test("ROLE-ACCEPTANCE-03: exact returned amounts and independent corrections", (
   for (const invalid of ["", "-1", "80", "80.01", "0.0", "0", "1e3", "12."])
     assert.equal(returnedVolume("80", invalid), null);
 });
+
+import {
+  blank as emptySelection,
+  dateText,
+  makeBoard,
+  matches,
+  timing,
+  todayAt,
+} from "../apps/web/src/app/requests/queue-model.ts";
+import { queueLabels } from "../apps/web/src/app/requests/queue-labels.ts";
+
+test("OPS-21: Bishkek has a single day boundary for deadline and overdue filters", () => {
+  const last = todayAt("2026-12-31T17:59:59Z"),
+    first = todayAt("2026-12-31T18:00:00Z");
+  assert.equal(last, "2026-12-31");
+  assert.equal(first, "2027-01-01");
+  assert.equal(timing(first, last), "tomorrow");
+  assert.equal(timing(last, first), "late");
+  assert.equal(timing(first, first), "today");
+  assert.equal(timing(null, first), "without");
+  assert.equal(dateText(first), "01.01.2027");
+});
+test("OPS-21: notification replay never duplicates an approval or promotes a safety alert", () => {
+  const line = {
+    name: "Цемент",
+    quantity: "9007199254740993.001",
+    unit: "г",
+    extra: "0.001",
+  };
+  const order = {
+    id: "request",
+    state: "REVIEW",
+    canDecide: true,
+    lines: [line],
+    recipient: "Мастер",
+    project: "Ак-Бура",
+    due: "2026-12-31",
+  };
+  const input = {
+    tenant: "T",
+    orders: [order],
+    home: { tasks: [] },
+    transfers: { cases: [], movements: [] },
+    notices: [
+      { caseId: "request", kind: "DEMAND" },
+      { caseId: "instrument", kind: "SAFETY", urgent: true, read: false },
+      { caseId: "instrument", kind: "SAFETY", urgent: true, read: true },
+    ],
+  };
+  for (const labels of Object.values(queueLabels)) {
+    const b = makeBoard(input, labels);
+    assert.equal(b.pending.length, 1);
+    assert.equal(b.watching.length, 1);
+    assert.ok(b.pending[0].title.includes("9007199254740993,001"));
+    assert.ok(
+      matches(
+        b.pending[0],
+        {
+          ...emptySelection,
+          search: "цЕМЕНТ",
+          crew: "Мастер",
+          site: "Ак-Бура",
+          when: "late",
+        },
+        "2027-01-01",
+      ),
+    );
+    assert.ok(
+      !matches(
+        b.pending[0],
+        { ...emptySelection, site: "Другой" },
+        "2027-01-01",
+      ),
+    );
+    const asked = makeBoard(
+      {
+        ...input,
+        orders: [{ ...order, replyBy: "2027-01-01", canDecide: false }],
+      },
+      labels,
+    );
+    assert.equal(asked.pending.length, 0);
+    assert.equal(asked.waiting[0].date, "2027-01-01");
+    assert.equal(asked.waiting[0].href, b.pending[0].href);
+  }
+});
+test("OPS-21: local resolution stays separate from independent review and a director decision", () => {
+  const closed = {
+    id: "local",
+    stage: "CLOSED",
+    reviewers: [],
+    history: [{ action: "CLOSE_CASE", at: "22.01.2027 07:00" }],
+  };
+  const reviewed = {
+    id: "independent",
+    stage: "RESOLUTION_APPROVED",
+    canPost: true,
+    reviewers: [],
+    history: [{ action: "APPROVE", at: "31.12.2026 21:45" }],
+  };
+  const input = {
+    tenant: "A",
+    orders: [],
+    home: { tasks: [] },
+    transfers: { cases: [closed, reviewed], movements: [] },
+    notices: [{ kind: "RESOLVED", caseId: "local" }],
+  };
+  const result = makeBoard(input, queueLabels.ru);
+  assert.deepEqual(
+    result.pending.map((n) => n.id),
+    ["independent"],
+  );
+  assert.deepEqual(
+    result.local.map((n) => n.date),
+    ["2027-01-22"],
+  );
+  assert.equal(result.history[0].date, "2026-12-31");
+  assert.match(result.history[0].href, /source=independent&group=EXCEPTION/);
+});

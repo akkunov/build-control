@@ -106,6 +106,11 @@ export function Equipment({
   return (
     <details
       className={s.equipment}
+      open={
+        (typeof window !== "undefined" &&
+          window.location.hash.startsWith("#asset-")) ||
+        undefined
+      }
       onToggle={(e) => {
         if (e.currentTarget.open) void load();
       }}
@@ -164,6 +169,19 @@ export function Equipment({
           ? equipment.map((r) => (
               <section
                 key={[r.materialId, r.locationId, r.assetId].join(":")}
+                tabIndex={-1}
+                ref={(el) => {
+                  if (
+                    el &&
+                    r.assetId &&
+                    !el.dataset.selected &&
+                    location.hash === "#asset-" + r.assetId
+                  ) {
+                    el.dataset.selected = "1";
+                    el.focus({ preventScroll: true });
+                    el.scrollIntoView({ block: "center" });
+                  }
+                }}
                 className={s.card}
               >
                 <div className={s.top}>

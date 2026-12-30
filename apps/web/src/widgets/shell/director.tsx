@@ -78,6 +78,7 @@ export function warehouseEntry(language: keyof typeof copy) {
   } as const;
 }
 export type DirectorConfig = {
+  decisions?: number;
   tenant?: string;
   projectFilter?: { value: string; change: (value: string) => void };
   language: keyof typeof copy;
@@ -239,6 +240,11 @@ export function DirectorNavigation({
                   </svg>
                 )}
                 <span>{label}</span>
+                {key === "exceptions" && !!config.decisions && (
+                  <b aria-hidden="true" className={d.badge}>
+                    {config.decisions}
+                  </b>
+                )}
               </>
             );
             return href ? (

@@ -197,7 +197,15 @@ export async function exerciseRequests(
         [exception.id],
       );
       assert.equal(items[0]?.read, i === 1);
-      const read = {
+      const read: {
+        tenantId: string;
+        action: string;
+        commandKey: string;
+        kind: string;
+        caseId: string;
+        version: number;
+        overdue: boolean | undefined;
+      } = {
         tenantId,
         action: "READ",
         commandKey: randomUUID(),
@@ -207,7 +215,38 @@ export async function exerciseRequests(
         overdue: items[0]?.overdue,
       };
       await assert.rejects(delivery(db, brg, read), { status: 403 });
-      await delivery(db, dir, read);
+      const scoped = await delivery(db, dir, {
+        tenantId,
+        action: "INBOX",
+        viewAs: "DIR",
+      });
+      assert.equal(scoped.action, "INBOX");
+      const demand: (typeof scoped.items)[number] | undefined =
+        scoped.items.find((n) => n.caseId === exception.id);
+      assert.equal(demand?.projectId, projectId);
+      assert.equal(
+        demand?.due,
+        (await view(dir)).requests.find((r) => r.id === exception.id)?.due,
+      );
+      await assert.rejects(delivery(db, dir, { ...read, viewAs: "BRG" }), {
+        status: 403,
+      });
+      await assert.rejects(
+        delivery(db, dir, {
+          ...read,
+          viewAs: "DIR",
+          version: exception.version + 1,
+        }),
+        { status: 403 },
+      );
+      const marked: typeof read & { viewAs: string } = {
+        ...read,
+        viewAs: "DIR",
+      };
+      assert.deepEqual(
+        await delivery(db, dir, marked),
+        await delivery(db, dir, marked),
+      );
     }
     console.log(
       "OPS-21 AT-09/47 ordinary suppressed, failure after commit, replay and per-user read PASS",
@@ -244,6 +283,86 @@ export async function exerciseRequests(
     const x = await writeRequests(db, eng, submit("150"));
     return writeRequests(db, eng, command(x.id));
   };
+  const threaded = await open();
+  const ask = {
+    ...command(threaded.id, "ASK", 2),
+    replyBy: "2099-01-01",
+    reason: "Сколько в пути?",
+  };
+  await assert.rejects(writeRequests(db, eng, ask), { status: 403 });
+  await assert.rejects(
+    writeRequests(db, dir, { ...ask, replyBy: "2000-01-01" }),
+    { status: 422 },
+  );
+  const question = await writeRequests(db, dir, ask);
+  assert.deepEqual(await writeRequests(db, dir, ask), question);
+  assert.equal(question.version, 3);
+  await assert.rejects(
+    writeRequests(db, dir, command(threaded.id, "CONFIRM", 3)),
+    { status: 409 },
+  );
+  const snapshot = async (actor: Member, viewAs: string) => {
+    const result = await delivery(db, actor, {
+      tenantId,
+      action: "INBOX",
+      viewAs,
+    });
+    assert.equal(result.action, "INBOX");
+    return result.items.filter((n) => n.caseId === threaded.id);
+  };
+  if (worker) {
+    while ((await dispatch(worker, db, "supply.ASK")) === "delivered") {}
+    assert.deepEqual(await snapshot(dir, "DIR"), []);
+    const pending = await snapshot(eng, "ENG");
+    assert.equal(pending.length, 1);
+    assert.equal(pending[0]?.due, ask.replyBy);
+    assert.ok(pending[0]?.subject.includes(ask.reason));
+    assert.deepEqual(await snapshot(brg, "BRG"), []);
+  }
+  const answer = { ...command(threaded.id, "ANSWER", 3), reason: "В пути нет" };
+  await assert.rejects(writeRequests(db, brg, answer), { status: 403 });
+  const response = await writeRequests(db, eng, answer);
+  assert.deepEqual(await writeRequests(db, eng, answer), response);
+  assert.equal(response.version, 4);
+  await assert.rejects(
+    writeRequests(db, eng, { ...answer, commandKey: randomUUID() }),
+    { status: 409 },
+  );
+  const card = (await view(dir)).requests.find((x) => x.id === threaded.id);
+  assert.deepEqual(
+    card?.dialogue?.map((m) => m.text),
+    [ask.reason, answer.reason],
+  );
+  assert.equal(card?.canDecide, true);
+  const brigadePage = await readRequests(db, brg, {
+    tenantId,
+    viewRole: "BRG",
+  });
+  const shared = brigadePage.requests.find((r) => r.id === threaded.id);
+  assert.ok(shared);
+  assert.deepEqual(shared.dialogue, []);
+  assert.equal(shared.decision, "");
+  assert.equal(shared.replyBy, null);
+  const summary = await delivery(db, brg, {
+    tenantId,
+    action: "INBOX",
+    home: "BRG",
+  });
+  assert.ok(!JSON.stringify(summary).includes(answer.reason));
+  assert.ok(!JSON.stringify(summary).includes(ask.reason));
+  if (worker) {
+    while ((await dispatch(worker, db, "supply.ANSWER")) === "delivered") {}
+    while ((await dispatch(worker, db, "supply.CHECK")) === "delivered") {}
+    assert.deepEqual(
+      (await snapshot(dir, "DIR")).map((x) => [x.version, x.read]),
+      [[4, false]],
+    );
+    assert.deepEqual(await snapshot(eng, "ENG"), []);
+  }
+  await writeRequests(db, dir, command(threaded.id, "REJECT", 4));
+  console.log(
+    "OPS-21 scoped clarification, version, thread, replay and out-of-order notification PASS",
+  );
   const first = await open(),
     second = await open();
   assert.equal(first.state, "REVIEW");

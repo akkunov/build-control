@@ -1,3 +1,161 @@
+.source {
+  padding: 18px;
+  margin-block: 16px;
+  background: var(--bc-surface-selected);
+  border-radius: 14px;
+}
+.source p {
+  color: var(--bc-text-secondary);
+  margin-top: 6px;
+}
+.clarify,
+.thread {
+  min-width: 0;
+  margin-block: 16px;
+  padding: 16px;
+  background: var(--bc-surface-subtle);
+  border: 1px solid var(--bc-border-default);
+  border-radius: 12px;
+}
+.thread > div {
+  border-top: 1px solid var(--bc-border-default);
+  padding-block: 10px;
+}
+.clarify :is(fieldset, label) {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.clarify :is(textarea, input) {
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  color: var(--bc-text-primary);
+  background: var(--bc-surface-card);
+  border: 1px solid var(--bc-border-default);
+  border-radius: 8px;
+  padding: 12px;
+}
+.clarify textarea {
+  resize: vertical;
+}
+.clarify .primary,
+.clarify .prompt,
+.clarify .back,
+.clarify .cancel {
+  font: inherit;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--bc-text-secondary);
+  background: transparent;
+}
+.clarify .primary {
+  background: var(--bc-action-primary);
+  color: var(--bc-text-on-action);
+  font-weight: 650;
+}
+.clarify .primary:disabled {
+  opacity: 0.65;
+}
+.clarify .prompt {
+  margin-top: 10px;
+  text-align: start;
+  width: 100%;
+  color: var(--bc-action-link);
+  background: var(--bc-surface-selected);
+  font-weight: 550;
+}
+.clarify button:hover:enabled {
+  border-color: var(--bc-action-link);
+}
+.clarify[data-clarify="ask"] {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.clarify .questionHead {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.questionHead h1 {
+  scroll-margin-block-start: 64px;
+  font-size: 21px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.questionHead span {
+  padding: 4px 9px;
+  border-radius: 8px;
+  color: var(--bc-action-link);
+  background: var(--bc-surface-selected);
+  font-size: 12px;
+  max-width: 130px;
+}
+.clarify .back {
+  grid-column: 1/-1;
+  justify-self: start;
+  padding-inline: 3px;
+}
+.clarify .editQuestion,
+.clarify .sendQuestion {
+  gap: 16px;
+  padding: 16px;
+  background: var(--bc-surface-card);
+  border: 1px solid var(--bc-border-default);
+  border-radius: 14px;
+}
+.clarify .editQuestion label,
+.clarify .editQuestion strong,
+.clarify .sendQuestion strong {
+  color: var(--bc-text-primary);
+  font-size: 14px;
+  font-weight: 550;
+  gap: 6px;
+}
+.clarify .editQuestion :is(input, textarea) {
+  font-weight: 400;
+  margin: 0;
+  border-color: var(--bc-text-secondary);
+}
+.clarify .editQuestion [role="status"] {
+  margin: 0;
+  color: var(--bc-text-secondary);
+  font-size: 13px;
+}
+.clarify .editQuestion [role="status"]:empty {
+  display: none;
+}
+.clarify .sendQuestion p {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--bc-surface-subtle);
+}
+@media (min-width: 64rem) {
+  .clarify[data-clarify="ask"] {
+    grid-template-columns: minmax(0, 2.06fr) minmax(0, 1fr);
+    gap: 20px 24px;
+  }
+  .clarify .questionHead h1 {
+    font-size: 28px;
+  }
+  .clarify .editQuestion,
+  .clarify .sendQuestion {
+    padding: 24px;
+  }
+  .clarify .editQuestion {
+    gap: 20px;
+  }
+}
 .transfers {
   overflow-wrap: anywhere;
 }

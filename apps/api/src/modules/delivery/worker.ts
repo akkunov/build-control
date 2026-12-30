@@ -26,6 +26,8 @@ export async function processExport(
 }
 export const notificationOps = [
   "supply.CHECK",
+  "supply.ASK",
+  "supply.ANSWER",
   "custody.PREPARE",
   "stock.INVESTIGATE",
   "stock.CLOSE_CASE",
@@ -46,7 +48,7 @@ export async function dispatch(
     // Resolve the immutable domain event, not a client-supplied recipient or message.
     await db.$executeRaw`INSERT INTO notice_signal(tenant_id,case_id,kind,version,event_id)
  SELECT ${t}::uuid,x.id,x.kind,${e.version}::int,${e.eventId}::uuid FROM (
- SELECT request_id id,'DEMAND' kind FROM supply_event WHERE ${operation}='supply.CHECK' AND tenant_id=${t}::uuid AND id=${f}::uuid AND state='REVIEW'
+ SELECT request_id id,'DEMAND' kind FROM supply_event WHERE ${operation} IN ('supply.CHECK','supply.ASK','supply.ANSWER') AND tenant_id=${t}::uuid AND id=${f}::uuid AND state='REVIEW'
  UNION ALL SELECT id,'TRANSFER' FROM custody_move WHERE ${operation}='custody.PREPARE' AND tenant_id=${t}::uuid AND id=${f}::uuid AND approval='DIR'
  UNION ALL SELECT case_id,CASE WHEN action='CLOSE_CASE' THEN 'RESOLVED' ELSE 'CASE' END FROM stock_case_event WHERE ${operation} IN ('stock.INVESTIGATE','stock.CLOSE_CASE') AND tenant_id=${t}::uuid AND id=${f}::uuid AND (action='CLOSE_CASE' OR resolution IN ('WRITE_OFF','ADJUST','REVERSE'))
  )x ON CONFLICT(tenant_id,case_id,kind) DO UPDATE SET version=excluded.version,event_id=excluded.event_id WHERE notice_signal.version<excluded.version`;

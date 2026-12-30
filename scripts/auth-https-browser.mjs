@@ -162,7 +162,9 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
             /^\/storage\?tenant=[0-9a-f-]{36}&group=COUNT(?:&source=[0-9a-f-]{36})?$/.test(
               webPath,
             ) ||
-            /^\/requests\?tenant=[0-9a-f-]{36}&group=TRANSIT$/.test(webPath) ||
+            /^\/requests\?tenant=[0-9a-f-]{36}&(?:group=TRANSIT|view=register)$/.test(
+              webPath,
+            ) ||
             /^\/brigades\?(?:tenant=[0-9a-f-]{36}&)?view=(?:journal|work|teams|sites|jobs|crews|mine|acceptance|defects|results|submissions|progress)$/.test(
               webPath,
             ) ||

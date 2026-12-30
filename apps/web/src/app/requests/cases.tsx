@@ -128,14 +128,16 @@ const ky: typeof ru = {
 };
 export function Cases({
   tenantId,
+  source,
   language,
 }: {
   tenantId: string;
   language: string;
+  source: string;
 }) {
   const l = language === "ky" ? ky : ru;
   const { rows, busy, retry, notice, load } = useTransferJournal(tenantId);
-  const cases = rows?.cases ?? [];
+  const cases = (rows?.cases ?? []).filter((r) => !source || r.id === source);
   const actionable = cases.filter(
     (r) =>
       r.assignedReviewer ||
@@ -456,10 +458,21 @@ export function Cases({
       <h2>
         {l.queue} · {actionable.length}
       </h2>
-      {!busy && !notice && !actionable.length && <p>{l.empty}</p>}
-      {actionable.map(entry)}
-      {!!rest.length && (
-        <details>
+      {!busy && !notice && !(source ? cases : actionable).length && (
+        <p>{l.empty}</p>
+      )}
+      {source ? cases.map(entry) : actionable.map(entry)}
+      {!source && !!rest.length && (
+        <details
+          open={
+            (typeof window !== "undefined" &&
+              rest.some(
+                (r) =>
+                  r.id === new URLSearchParams(location.search).get("source"),
+              )) ||
+            undefined
+          }
+        >
           <summary>
             {l.all} · {rest.length}
           </summary>

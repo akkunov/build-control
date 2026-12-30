@@ -103,7 +103,7 @@ export async function delivery(
     authorize: async (tx) => {
       const roles = await memberships(tx, actor, t);
       if (d.action === "READ") {
-        const view = await inbox(tx, actor, t);
+        const view = await inbox(tx, actor, t, d.viewAs);
         if (
           !view.items.some(
             (n) =>
@@ -115,7 +115,7 @@ export async function delivery(
         )
           deny();
       }
-      return roles[0]!.role;
+      return d.action === "READ" && d.viewAs ? d.viewAs : roles[0]!.role;
     },
     apply: async (tx) => {
       if (d.action === "READ") {

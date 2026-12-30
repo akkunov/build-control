@@ -107,6 +107,13 @@
     min-height: 36px;
     overflow-wrap: anywhere;
   }
+  .badge {
+    font-size: 12px;
+    border-radius: 6px;
+    padding: 1px 6px;
+    color: var(--bc-action-link);
+    background: var(--bc-surface-selected);
+  }
   .row svg {
     flex: none;
     color: var(--bc-text-secondary);

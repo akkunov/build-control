@@ -124,10 +124,19 @@ export async function readRequests(
       );
       if (role && !roles.length) denied();
       const dir = roles.some((r) => r.role === "DIR");
+      const engineer = roles.find((m) => m.role === "ENG")?.id;
+      // A combined BRG/ENG account can have engineering access on a different site.
+      const canDiscuss = Prisma.sql`(${dir} OR EXISTS(SELECT 1 FROM project_foreman f WHERE f.tenant_id=r.tenant_id AND f.project_id=r.project_id AND f.membership_id=${engineer ?? null}::uuid)
+        OR EXISTS(SELECT 1 FROM access_assignment a WHERE a.tenant_id=r.tenant_id AND a.membership_id=${engineer ?? null}::uuid AND a.active AND a.role='ENG' AND a.resource_id=r.project_id))`;
       const rows = await tx.$queryRaw<
         { id: string }[]
-      >`SELECT r.id,p.name AS project,b.label AS recipient,w.name AS warehouse,u.display_name AS author,r.reason,e.reason AS decision,r.due::text,r.priority,e.version,e.state,
- (${dir} AND e.state='REVIEW' AND r.author_id<>${actor.actorId}::uuid AND e.actor_id<>${actor.actorId}::uuid) AS "canDecide"
+      >`SELECT r.id,p.name AS project,b.label AS recipient,w.name AS warehouse,u.display_name AS author,r.reason,
+ CASE WHEN e.state='REVIEW' AND e.version>2 AND NOT ${canDiscuss} THEN '' ELSE e.reason END AS decision,r.due::text,r.priority,e.version,e.state,
+ CASE WHEN ${canDiscuss} THEN e.evidence->>'replyBy' END AS "replyBy", (e.created_at AT TIME ZONE 'Asia/Bishkek')::date::text AS "decidedOn",
+ coalesce((SELECT jsonb_agg(jsonb_build_object('author',m.display_name,'text',v.reason,'day',(v.created_at AT TIME ZONE 'Asia/Bishkek')::date::text,'version',v.version,'replyBy',v.evidence->>'replyBy') ORDER BY v.version)
+ FROM supply_event v JOIN iam_user m ON m.id=v.actor_id
+ WHERE v.tenant_id=r.tenant_id AND v.request_id=r.id AND v.state='REVIEW' AND v.version>2 AND ${canDiscuss}), '[]'::jsonb) dialogue,
+ (${dir} AND e.state='REVIEW' AND e.evidence->>'replyBy' IS NULL AND r.author_id<>${actor.actorId}::uuid AND NOT EXISTS(SELECT 1 FROM supply_event h WHERE h.tenant_id=r.tenant_id AND h.request_id=r.id AND h.actor_id=${actor.actorId}::uuid AND h.state='REVIEW' AND h.evidence->>'replyBy' IS NULL)) AS "canDecide"
  FROM supply_request r JOIN supply_current e ON e.tenant_id=r.tenant_id AND e.request_id=r.id
  JOIN project p ON p.tenant_id=r.tenant_id AND p.id=r.project_id JOIN project_brigade b ON b.tenant_id=r.tenant_id AND b.id=r.recipient_id
  JOIN storage_warehouse w ON w.tenant_id=r.tenant_id AND w.id=r.warehouse_id JOIN iam_user u ON u.id=r.author_id
@@ -202,6 +211,8 @@ type Header = {
   state: State;
   author: string;
   reviewer: string;
+  involved: boolean;
+  waiting: boolean;
   evidence: unknown;
 };
 export async function writeRequests(
@@ -233,7 +244,8 @@ export async function writeRequests(
       if (d.kind !== "SUBMIT") {
         [header] = await tx.$queryRaw<
           Header[]
-        >`SELECT r.project_id AS "projectId",r.recipient_id AS "recipientId",r.author_id AS author,c.actor_id AS reviewer,c.version,c.state,c.evidence FROM supply_request r JOIN supply_current c ON c.tenant_id=r.tenant_id AND c.request_id=r.id WHERE r.tenant_id=${t}::uuid AND r.id=${id}::uuid`;
+        >`SELECT r.project_id AS "projectId",r.recipient_id AS "recipientId",r.author_id AS author,c.actor_id AS reviewer,c.version,c.state,c.evidence,c.evidence->>'replyBy' IS NOT NULL AS waiting,
+ EXISTS(SELECT 1 FROM supply_event h WHERE h.tenant_id=r.tenant_id AND h.request_id=r.id AND h.actor_id=${actor.actorId}::uuid AND h.state='REVIEW' AND h.evidence->>'replyBy' IS NULL) AS involved FROM supply_request r JOIN supply_current c ON c.tenant_id=r.tenant_id AND c.request_id=r.id WHERE r.tenant_id=${t}::uuid AND r.id=${id}::uuid`;
         if (!header) denied();
       }
       const p = d.kind === "SUBMIT" ? d.projectId : header?.projectId,
@@ -245,7 +257,7 @@ export async function writeRequests(
       const has = (role: string) =>
         roles.some((r) => r.role === role) &&
         (role === "DIR" || grants.some((g) => g.role === role));
-      if (d.kind === "CHECK") {
+      if (d.kind === "CHECK" || d.kind === "ANSWER") {
         if (!has("ENG")) denied();
         acting = "ENG";
       } else if (d.kind === "SUBMIT") {
@@ -339,6 +351,11 @@ AND EXISTS(SELECT 1 FROM project_assignment_balance x WHERE x.tenant_id=w.tenant
             }
             await tx.$executeRaw`RELEASE SAVEPOINT supply_policy`;
           }
+        } else if (d.kind === "ANSWER") {
+          if (header.state !== "REVIEW" || !header.waiting) conflict();
+          if (header.reviewer === actor.actorId) denied();
+          // Record the response without granting approval or changing commitments.
+          state = "REVIEW";
         } else if (d.kind === "CANCEL") {
           if (
             !["SUBMITTED", "APPROVED", "REVIEW", "NEEDS_REVISION"].includes(
@@ -351,13 +368,15 @@ AND EXISTS(SELECT 1 FROM project_assignment_balance x WHERE x.tenant_id=w.tenant
             conflict();
           state = "CANCELED_REMAINDER";
         } else {
-          if (header.state !== "REVIEW") conflict();
-          if (
-            header.author === actor.actorId ||
-            header.reviewer === actor.actorId
-          )
-            denied();
-          if (d.kind === "CONFIRM") {
+          if (header.state !== "REVIEW" || header.waiting) conflict();
+          if (header.author === actor.actorId || header.involved) denied();
+          if (d.kind === "ASK") {
+            const [date] = await tx.$queryRaw<
+              { valid: boolean }[]
+            >`SELECT ${d.replyBy}::date >= (now() AT TIME ZONE 'Asia/Bishkek')::date AS valid`;
+            if (!date?.valid) invalid();
+            state = "REVIEW";
+          } else if (d.kind === "CONFIRM") {
             if (lines.some((l) => !l.current)) conflict();
             const [match] = await tx.$queryRaw<
               { ok: boolean }[]
@@ -367,8 +386,11 @@ AND EXISTS(SELECT 1 FROM project_assignment_balance x WHERE x.tenant_id=w.tenant
           } else state = d.kind === "REJECT" ? "REJECTED" : "NEEDS_REVISION";
         }
       }
+      // A question holds the request in review. RETURN would release its catalogue references.
+      const record =
+        d.kind === "ASK" ? { replyBy: d.replyBy, lines: evidence } : evidence;
       const factId = randomUUID();
-      await tx.$executeRaw`INSERT INTO supply_event(tenant_id,request_id,id,actor_id,version,reason,state,evidence) VALUES(${t}::uuid,${id}::uuid,${factId}::uuid,${actor.actorId}::uuid,${version}::int,${d.reason},${state},${JSON.stringify(evidence)}::jsonb)`;
+      await tx.$executeRaw`INSERT INTO supply_event(tenant_id,request_id,id,actor_id,version,reason,state,evidence) VALUES(${t}::uuid,${id}::uuid,${factId}::uuid,${actor.actorId}::uuid,${version}::int,${d.reason},${state},${JSON.stringify(record)}::jsonb)`;
       return { factId, result: { id, version, state } };
     },
   });

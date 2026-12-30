@@ -2,10 +2,14 @@
 import { Icon } from "@build-control/ui";
 import { icon_bell } from "@build-control/ui/icons";
 import Link from "next/link";
+import { Clarification } from "../requests/clarification";
+import { dateText } from "../requests/queue-model";
+import { queueLabels } from "../requests/queue-labels";
+import { selectReportScope } from "../brigades/queue";
 import { useEffect, useRef, useState } from "react";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import type { DirectorConfig } from "../../widgets/shell/director";
-import { access, readSession } from "../login/auth-request";
+import { access, AuthInterruption, readSession } from "../login/auth-request";
 import styles from "./inbox.module.css";
 import s from "../catalog/catalog.module.css";
 import { supplyHref, supplySections } from "../../widgets/shell/supply-routes";
@@ -20,6 +24,14 @@ export type InboxPage = Extract<
 const copy = {
   ru: {
     title: "Уведомления",
+    search: "Поиск по уведомлениям",
+    all: "Все события",
+    unread: "Непрочитанные",
+    late: "Просроченные",
+    more: "Показать ещё",
+    nothing: "Нет подходящих событий",
+    clear: "Сбросить",
+    close: "К событиям",
     events: "События",
     queue: "Очередь исключений",
     noneActive: "Нет открытых исключений",
@@ -52,6 +64,14 @@ const copy = {
   },
   ky: {
     title: "Билдирмелер",
+    search: "Билдирмелерден издөө",
+    all: "Бардык окуялар",
+    unread: "Окула элек",
+    late: "Мөөнөтү өткөндөр",
+    more: "Дагы көрсөтүү",
+    nothing: "Тиешелүү окуялар жок",
+    clear: "Тазалоо",
+    close: "Окуяларга",
     events: "Окуялар",
     queue: "Өзгөчө учурлардын кезеги",
     noneActive: "Ачык өзгөчө учурлар жок",
@@ -96,6 +116,7 @@ export function Inbox({
   const h = homeLabels[language];
   const [exceptions, toggle] = useState(false);
 
+  const [answered, notify] = useState(false);
   const [query, setQuery] = useState("");
   const role = selected && roles.includes(selected) ? selected : roles[0];
   const l = copy[language],
@@ -184,22 +205,6 @@ export function Inbox({
       if (!permitted.length) throw Error();
       setOrgs(ids);
       setTenant(tenantId);
-      if (item) {
-        const { caseId, kind, overdue, version } = item;
-        const marked = await access.delivery(
-          {
-            action: "READ",
-            tenantId,
-            caseId,
-            kind,
-            overdue,
-            version,
-            commandKey: crypto.randomUUID(),
-          },
-          signal,
-        );
-        if (!marked.ok) throw Error();
-      }
       const requested =
         requestedRole ??
         (org
@@ -207,8 +212,42 @@ export function Inbox({
             ? selected
             : undefined
           : new URLSearchParams(window.location.search).get("role"));
-      const chosen = permitted.find((r) => r === requested) ?? permitted[0];
+      const chosen = requested
+        ? permitted.find((r) => r === requested)
+        : permitted[0];
       if (!chosen) throw Error();
+      selectReportScope(session.actor, tenantId);
+      if (!home && (org !== tenant || selected !== chosen)) {
+        const url = scopedInbox(tenantId, chosen);
+        const keep = !org ? location.hash : "";
+        window.history.replaceState(history.state, "", url + keep);
+        toggle(false);
+        notify(false);
+      }
+      if (item) {
+        const { caseId, kind, overdue, version } = item;
+        try {
+          const marked = await access.delivery(
+            {
+              action: "READ",
+              viewAs: chosen,
+              tenantId,
+              caseId,
+              kind,
+              overdue,
+              version,
+              commandKey: crypto.randomUUID(),
+            },
+            signal,
+          );
+          signal.throwIfAborted();
+          if (!marked.ok && marked.status !== 403) throw Error();
+        } catch (error) {
+          // The case can disappear before READ. Refresh only the current role's list.
+          if (!(error instanceof AuthInterruption && error.state === "denied"))
+            throw error;
+        }
+      }
       const r = await access.delivery(
         {
           action: "INBOX",
@@ -366,6 +405,7 @@ export function Inbox({
       ]}
     >
       <article
+        data-notices={!home ? role : undefined}
         className={[
           home && page ? styles.homePage : s.page,
           director ? styles.directorPage : "",
@@ -375,7 +415,7 @@ export function Inbox({
           {(!home || !page) && (
             <h1>{queue ? h.exceptions : home ? h.home : l.title}</h1>
           )}
-          {home && roles.length > 1 && (
+          {roles.length > 1 && (
             <label>
               {h.role}
               <select
@@ -456,100 +496,91 @@ export function Inbox({
             actor={owner}
           />
         )}
-        {!home && page && director && (
-          <DirectorInbox
+        {!home && answered && (
+          <p role="status">{queueLabels[language].answered}</p>
+        )}
+        {!home && page && role && (
+          <NoticeCenter
             exceptions={exceptions}
             toggle={toggle}
-            key={tenant}
+            key={tenant + role}
             items={page.items}
             language={language}
             busy={busy}
             tenant={tenant}
+            actor={owner}
+            role={role}
             mark={(n) => void refresh(tenant, n)}
+            done={() => {
+              notify(true);
+              window.history.replaceState(
+                history.state,
+                "",
+                scopedInbox(tenant, role),
+              );
+              void refresh(tenant);
+            }}
           />
         )}
-        {!home &&
-          page &&
-          !director &&
-          (["urgent", "decision", "summary"] as const).map((group) => {
-            const rows = page.items.filter(
-              (n) =>
-                (n.urgent
-                  ? "urgent"
-                  : n.kind === "RESOLVED"
-                    ? "summary"
-                    : "decision") === group,
-            );
-            return rows.length ? (
-              <section
-                className={[s.card, styles.group].join(" ")}
-                data-urgent={group === "urgent"}
-                key={group}
-              >
-                <h2>
-                  {l[group]} · {rows.length}
-                </h2>
-                {rows.map((n) => (
-                  <div
-                    id={"notice-" + n.kind + n.caseId}
-                    key={n.kind + n.caseId}
-                    className={[s.top, styles.item].join(" ")}
-                  >
-                    <div>
-                      <strong>
-                        {l[n.kind]}
-                        {n.overdue ? " · " + l.due : ""}
-                      </strong>
-                      <p>{n.subject}</p>
-                    </div>
-                    <div className={s.actions}>
-                      {n.read ? (
-                        <small>{l.read}</small>
-                      ) : (
-                        <button
-                          disabled={busy}
-                          onClick={() => void refresh(tenant, n)}
-                        >
-                          {l.mark}
-                        </button>
-                      )}
-                      <Link
-                        prefetch={false}
-                        href={
-                          n.kind === "COUNT" && role === "WH"
-                            ? supplyHref(tenant, "inventory")
-                            : scoped(
-                                n.kind === "EXPENSE" && role !== "WH"
-                                  ? "brigades"
-                                  : n.kind === "COUNT" && role !== "ENG"
-                                    ? "storage"
-                                    : "reports",
-                              )
-                        }
-                      >
-                        {l.open}
-                      </Link>
-                    </div>
-                  </div>
-                ))}
-              </section>
-            ) : null;
-          })}
       </article>
     </ApplicationShell>
   );
 }
-
 type Notice = InboxPage["items"][number];
 const noticeId = (n: Notice) => "notice-" + n.kind + n.caseId;
-function DirectorInbox({
+const scopedInbox = (tenant: string, role: Role) =>
+  "/inbox?tenant=" + tenant + (role === "DIR" ? "" : "&role=" + role);
+function destination(n: Notice, role: Role, tenant: string) {
+  const base = "?tenant=" + encodeURIComponent(tenant);
+  const request = (group: string) =>
+    "/requests" + base + "&source=" + n.caseId + "&group=" + group;
+  if (role === "DIR") {
+    if (n.urgent) return "/requests" + base + "#asset-" + n.caseId;
+    if (n.kind === "EXPENSE")
+      return (
+        "/brigades" +
+        base +
+        (n.projectId ? "&project=" + n.projectId : "") +
+        "#consumption"
+      );
+    if (n.kind === "COUNT") return supplyHref(tenant, "warehouse") + "#counts";
+    return request(
+      n.kind === "DEMAND"
+        ? "REQUEST"
+        : n.kind === "TRANSFER"
+          ? "TRANSIT"
+          : "EXCEPTION",
+    );
+  }
+  if (role === "WH") {
+    if (n.kind === "COUNT") return supplyHref(tenant, "inventory");
+    if (n.kind === "CASE") return supplyHref(tenant, "quarantine") + "#control";
+    return (
+      supplyHref(tenant, "equipment") + (n.urgent ? "#inspections" : "#loans")
+    );
+  }
+  if (role === "BRG") return supplyHref(tenant, "tools") + "#own";
+  if (n.kind === "DEMAND") return supplyHref(tenant, "materials") + "#requests";
+  return (
+    "/reports" +
+    base +
+    "&role=" +
+    role +
+    "&report=" +
+    (n.kind === "CASE" || n.kind === "COUNT" ? "R05" : "R06")
+  );
+}
+function NoticeCenter({
   exceptions,
   toggle,
   items,
   language,
   busy,
   tenant,
+  role,
+  actor,
   mark,
+  done,
 }: {
   items: Notice[];
   exceptions: boolean;
@@ -557,111 +588,251 @@ function DirectorInbox({
   language: keyof typeof copy;
   busy: boolean;
   tenant: string;
+  role: Role;
+  actor: string;
   mark: (n: Notice) => void;
+  done: () => void;
 }) {
-  const l = copy[language];
+  const l = copy[language],
+    q = queueLabels[language],
+    dir = role === "DIR";
   const [selection, select] = useState(() => location.hash.slice(1));
-
-  const visible = exceptions
-    ? items.filter((n) => n.kind !== "RESOLVED")
-    : items;
-  const current =
-    visible.find((n) => noticeId(n) === selection) ??
-    visible.find((n) => n.urgent) ??
-    visible[0];
-  const filter = (
-    <button
-      className={styles.exceptionFilter}
-      aria-pressed={exceptions}
-      onClick={() => toggle(!exceptions)}
-    >
-      {homeLabels[language].exceptions}
-    </button>
+  const [query, set] = useState(""),
+    [filter, limit] = useState("all"),
+    [count, more] = useState(12);
+  const ref = useRef<HTMLHeadingElement>(null);
+  function clear() {
+    set("");
+    limit("all");
+    more(12);
+  }
+  useEffect(() => {
+    const open = () => {
+      select(location.hash.slice(1));
+      clear();
+    };
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
+  const title = (n: Notice) =>
+    role === "ENG" && n.kind === "DEMAND" ? q.replyNeeded : l[n.kind];
+  const visible = items.filter(
+    (n) =>
+      (!exceptions || n.kind !== "RESOLVED") &&
+      (filter === "all" ||
+        (filter === "unread" && !n.read) ||
+        (filter === "risks" && n.urgent) ||
+        (filter === "late" && n.overdue) ||
+        (filter === "summaries" && n.kind === "RESOLVED")) &&
+      [n.subject, title(n), n.project]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
   );
+  const gone =
+    selection.startsWith("notice-") &&
+    !items.some((n) => noticeId(n) === selection);
+  const current = gone
+    ? undefined
+    : (visible.find((n) => noticeId(n) === selection) ?? visible[0]);
+  const shown = current ? Math.max(count, visible.indexOf(current) + 1) : count;
   const counts = [
-    [homeLabels[language].unread, items.filter((n) => !n.read).length],
-    [l.risks, items.filter((n) => n.urgent).length],
-    [l.summaries, items.filter((n) => n.kind === "RESOLVED").length],
+    ["unread", items.filter((n) => !n.read).length],
+    ["risks", items.filter((n) => n.urgent).length],
+    ["late", items.filter((n) => n.overdue).length],
   ] as const;
-  if (!current)
-    return exceptions ? (
-      <section>
-        {filter}
-        <p role="status">{l.noneActive}</p>
-      </section>
-    ) : null;
-  const path =
-    current.kind === "EXPENSE"
-      ? "brigades"
-      : current.kind === "COUNT"
-        ? "storage"
-        : current.urgent
-          ? "catalog"
-          : "requests";
+  const change = (value: string) => {
+    limit(value);
+    more(12);
+  };
+  const controls = (
+    <div className={styles.noticeNav}>
+      {dir && (
+        <>
+          <button
+            type="button"
+            className={styles.exceptionFilter}
+            aria-pressed={exceptions}
+            onClick={() => {
+              clear();
+              toggle(!exceptions);
+            }}
+          >
+            {homeLabels[language].exceptions}
+          </button>
+          <Link prefetch={false} href={"/requests?tenant=" + tenant}>
+            {l.approval}
+          </Link>
+        </>
+      )}
+    </div>
+  );
+  if (!items.length)
+    return (
+      <>
+        {controls}
+        {exceptions && <h2>{l.queue}</h2>}
+      </>
+    );
   return (
     <section className={styles.events}>
-      <small>{l.newEvents}</small> {filter}
-      <dl>
-        {counts.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
+      {controls}
+      <div className={styles.metrics}>
+        {counts.map(([k, v]) => (
+          <button
+            key={k}
+            data-count={k}
+            onClick={() => change(filter === k ? "all" : k)}
+            data-selected={filter === k}
+          >
+            <span>{l[k]}</span>
+            <strong>{v}</strong>
+          </button>
         ))}
-      </dl>
+      </div>
+      <div className={styles.noticeFilters}>
+        <input
+          type="search"
+          aria-label={l.search}
+          placeholder={l.search}
+          value={query}
+          onChange={(e) => {
+            set(e.target.value);
+            more(12);
+          }}
+        />
+        <select
+          aria-label={l.events}
+          value={filter}
+          onChange={(e) => change(e.target.value)}
+        >
+          {(["all", "unread", "risks", "late", "summaries"] as const).map(
+            (k) =>
+              k === "summaries" && (exceptions || !dir) ? null : (
+                <option key={k} value={k}>
+                  {l[k]}
+                </option>
+              ),
+          )}
+        </select>
+        {(!!query || filter !== "all") && (
+          <button onClick={clear}>{l.clear}</button>
+        )}
+      </div>
       <div className={styles.grid}>
         <section>
-          <h2>{exceptions ? l.queue : l.events}</h2>
-          {visible.map((n) => (
+          <h2 ref={ref} tabIndex={-1}>
+            {exceptions ? l.queue : l.events} · {visible.length}
+          </h2>
+          {!visible.length && <p role="status">{l.nothing}</p>}
+          {visible.slice(0, shown).map((n) => (
             <button
-              type="button"
               key={noticeId(n)}
+              type="button"
               className={styles.event}
+              data-event={n.kind}
+              data-urgent={n.urgent}
               aria-pressed={current === n}
               onClick={() => {
                 select(noticeId(n));
                 history.replaceState(history.state, "", "#" + noticeId(n));
                 if (matchMedia("(max-width: 767px)").matches)
-                  document.getElementById("notice-detail")?.focus();
+                  requestAnimationFrame(() =>
+                    document.getElementById("notice-detail")?.focus(),
+                  );
               }}
             >
               <strong>
-                {l[n.kind]}
+                {title(n)}
                 {n.overdue ? " · " + l.due : ""}
               </strong>
               <small>{n.subject}</small>
+              <span>
+                {n.urgent ? l.urgent + " · " : ""}
+                {n.read ? l.read : homeLabels[language].unread}
+              </span>
             </button>
           ))}
+          {shown < visible.length && (
+            <button onClick={() => more(shown + 12)}>{l.more}</button>
+          )}
         </section>
-        <section id="notice-detail" tabIndex={-1} aria-live="polite">
-          <div id={noticeId(current)}>
-            <h2>{current.urgent ? l.urgent : l[current.kind]}</h2>
-            <div>
-              <small>
-                {current.urgent ? l[current.kind] : l.events}
-                {current.overdue ? " · " + l.due : ""}
-              </small>
-              <p data-urgent={current.urgent}>{current.subject}</p>
-            </div>
-            {current.read ? (
-              <small>{l.read}</small>
-            ) : (
-              <button disabled={busy} onClick={() => mark(current)}>
-                {l.mark}
-              </button>
-            )}
-            <Link
-              prefetch={false}
-              href={
-                current.kind === "COUNT"
-                  ? supplyHref(tenant, "warehouse") + "#counts"
-                  : "/" + path + "?tenant=" + encodeURIComponent(tenant)
-              }
+        {gone && (
+          <section role="status">
+            <p>{q.requestGone}</p>
+            <button
+              onClick={() => {
+                select("");
+                history.replaceState(
+                  history.state,
+                  "",
+                  scopedInbox(tenant, role),
+                );
+                clear();
+              }}
             >
-              {l.open}
-            </Link>
-          </div>
-        </section>
+              {l.close}
+            </button>
+          </section>
+        )}
+        {current && (
+          <section id="notice-detail" tabIndex={-1} aria-live="polite">
+            <div
+              id={noticeId(current)}
+              key={noticeId(current) + current.version}
+            >
+              <h2>{current.urgent ? l.urgent : title(current)}</h2>
+              <div>
+                <small>
+                  {current.urgent
+                    ? title(current)
+                    : current.project || l.events}
+                  {current.overdue ? " · " + l.due : ""}
+                </small>
+                <p data-urgent={current.urgent}>{current.subject}</p>
+              </div>
+              {current.due && (
+                <div className={styles.due}>
+                  {current.kind === "DEMAND" && role === "ENG"
+                    ? q.replyBy
+                    : q.due}{" "}
+                  · <time dateTime={current.due}>{dateText(current.due)}</time>
+                </div>
+              )}
+              {current.read ? (
+                <small>{l.read}</small>
+              ) : (
+                <button disabled={busy} onClick={() => mark(current)}>
+                  {l.mark}
+                </button>
+              )}
+              {role === "ENG" && current.kind === "DEMAND" && (
+                <Clarification
+                  answer
+                  actor={actor}
+                  id={current.caseId}
+                  version={current.version}
+                  tenant={tenant}
+                  language={language}
+                  done={() => {
+                    select("");
+                    clear();
+                    done();
+                  }}
+                />
+              )}
+              <Link prefetch={false} href={destination(current, role, tenant)}>
+                {current.urgent ? q.check : l.open}
+              </Link>
+              <button
+                className={styles.return}
+                onClick={() => ref.current?.focus()}
+              >
+                {l.close}
+              </button>
+            </div>
+          </section>
+        )}
       </div>
     </section>
   );

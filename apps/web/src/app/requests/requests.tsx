@@ -1,12 +1,15 @@
 "use client";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
+import { Clarification, hasQuestion, Thread } from "./clarification";
+import { queueLabels } from "./queue-labels";
+import { selectReportScope } from "../brigades/queue";
 import { Cases } from "./cases";
 import { Movements } from "./movements";
 import { Button } from "@build-control/ui";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import type { DirectorConfig } from "../../widgets/shell/director";
-import { access, readSession } from "../login/auth-request";
+import { access, AuthInterruption, readSession } from "../login/auth-request";
 import s from "../catalog/catalog.module.css";
 import styles from "./requests.module.css";
 const ru = {
@@ -179,11 +182,23 @@ export function Requests({
   language,
   nav,
   shell,
+  source,
+  group,
 }: DirectorConfig & {
+  source: string;
+  group: string;
   nav: DirectorConfig["nav"] & { forbidden: string };
   shell: ShellLabels;
 }) {
   const l = language === "ky" ? ky : ru;
+  const q = queueLabels[language];
+  const [owner, identity] = useState("");
+  const [asked, sent] = useState("");
+  const [questionFor, ask] = useState("");
+  const trigger = useRef<HTMLButtonElement>(null);
+  const focus = !!source && group === "REQUEST";
+  const journal = !!source && (group === "EXCEPTION" || group === "TRANSIT");
+  const [gone, unavailable] = useState(false);
   const [rows, setRows] = useState<Row[]>([]),
     [selected, select] = useState(""),
     [orgs, organizations] = useState<string[]>([]),
@@ -219,12 +234,21 @@ export function Requests({
         session.kind === "authenticated" ? (session.directorTenants ?? []) : [];
       const params = new URLSearchParams(window.location.search);
       const tenantId = requested || params.get("tenant") || allowed[0];
-      if (!tenantId || !allowed.includes(tenantId)) {
+      if (
+        session.kind !== "authenticated" ||
+        !session.actor ||
+        (owner && session.actor !== owner) ||
+        !tenantId ||
+        !allowed.includes(tenantId) ||
+        (command && command.tenantId !== tenantId)
+      ) {
         setRows([]);
         organizations([]);
         show("denied");
         return;
       }
+      identity(session.actor);
+      selectReportScope(session.actor, tenantId);
       organizations(allowed);
       setTenant(tenantId);
       let result: keyof typeof ru | undefined;
@@ -247,7 +271,10 @@ export function Requests({
           setRejecting(false);
         }
       }
-      const data = await access.queryRequests({ tenantId }, signal);
+      const data = await access.queryRequests(
+        { tenantId, viewRole: "DIR" },
+        signal,
+      );
       if (signal.aborted) return;
       if (!data.ok) {
         if (data.status >= 500) throw Error();
@@ -256,21 +283,25 @@ export function Requests({
         return;
       }
       setRows(data.data.requests);
-      if (!requested && !command) {
+      unavailable(false);
+      if (focus || (!requested && !command)) {
         const match = data.data.requests.find(
           (r) => r.id === params.get("source"),
         );
+        if (focus && !match) unavailable(true);
         if (match) {
           select(match.id);
           archive(match.state !== "REVIEW");
         }
       }
       show(result);
-    } catch {
+    } catch (error) {
       if (!signal.aborted) {
         setRows([]);
-        remember(pending);
-        show("error");
+        const denied =
+          error instanceof AuthInterruption && error.state === "denied";
+        remember(denied ? undefined : pending);
+        show(denied ? "denied" : "error");
       }
     } finally {
       if (!signal.aborted) wait(false);
@@ -289,7 +320,11 @@ export function Requests({
         (!project || r.project === project) &&
         (!state || r.state === state),
     ),
-    row = list.find((r) => r.id === selected) ?? list[0];
+    row = gone ? undefined : (list.find((r) => r.id === selected) ?? list[0]);
+  const question = row?.canDecide ? row.id + ":" + row.version : "";
+  useEffect(() => {
+    ask(question && hasQuestion(owner, tenant, question) ? question : "");
+  }, [owner, tenant, question]);
   function decide(kind: "CONFIRM" | "RETURN" | "REJECT" | "CANCEL") {
     if (!row || busy) return;
     if (!reason.trim()) {
@@ -319,442 +354,540 @@ export function Requests({
         { key: "profile", label: nav.account, href: "/login" },
       ]}
     >
-      <article className={s.page}>
-        <div className={s.top}>
-          <h1>{l.title}</h1>
-          <button disabled={busy} onClick={() => void load(tenant, retry)}>
-            {message === "error" ? l.retry : l.refresh}
-          </button>
-        </div>
-        <div role="status">{busy ? l.busy : message ? l[message] : ""}</div>
-        {orgs.length > 1 && (
-          <label>
-            {l.org}
-            <select
-              disabled={busy}
-              value={tenant}
-              onChange={(e) => {
-                resetFilters();
-                setRows([]);
-                remember(undefined);
-                explain("");
-                setRejecting(false);
-                void load(e.target.value);
-              }}
-            >
-              {orgs.map((o) => (
-                <option key={o}>{o}</option>
-              ))}
-            </select>
-          </label>
-        )}
-        <fieldset disabled={busy}>
-          <div className={styles.tabs}>
-            {([false, "journal", true] as const).map((h) =>
-              h === "journal" ? (
-                tenant && orgs.includes(tenant) && !busy ? (
-                  <Link
-                    prefetch={false}
-                    key="journal"
-                    href={`/brigades?tenant=${encodeURIComponent(tenant)}&view=journal`}
-                  >
-                    {l.defects}
-                  </Link>
-                ) : (
-                  <button key="journal" disabled>
-                    {l.defects}
-                  </button>
-                )
-              ) : (
-                <button
-                  key={String(h)}
-                  aria-pressed={h === history}
-                  onClick={() => {
-                    resetFilters();
-                    archive(h);
-                    select("");
-                    explain("");
-                    setRejecting(false);
-                    show(undefined);
-                  }}
+      <article className={s.page} data-source={focus ? group : undefined}>
+        {row && question && questionFor === question ? (
+          <Clarification
+            key={question}
+            order={row}
+            id={row.id}
+            actor={owner}
+            tenant={tenant}
+            language={language}
+            version={row.version}
+            cancel={() => {
+              ask("");
+              requestAnimationFrame(() => trigger.current?.focus());
+            }}
+            done={() => {
+              ask("");
+              sent(row.id);
+              explain("");
+              void load(tenant);
+            }}
+          />
+        ) : (
+          <>
+            <div className={s.top}>
+              <h1>{focus ? q.DEMAND : l.title}</h1>
+              {tenant && (
+                <Link
+                  prefetch={false}
+                  href={"/requests?tenant=" + tenant}
+                  className={s.reference}
                 >
-                  {h ? l.history : l.queue} (
-                  {rows.filter((r) => (r.state === "REVIEW") !== h).length})
-                </button>
-              ),
-            )}
-          </div>
-          {rows.length > 0 && (
-            <>
-              <div className={styles.stats}>
-                {[
-                  [
-                    l.newRequests,
-                    rows.filter((r) => r.state === "REVIEW").length,
-                  ],
-                  [l.objects, new Set(rows.map((r) => r.project)).size],
-                  [l.history, rows.filter((r) => r.state !== "REVIEW").length],
-                ].map(([label, count]) => (
-                  <div key={label}>
-                    <small>{label}</small>
-                    <strong>{count}</strong>
-                  </div>
-                ))}
-              </div>
-              {tabRows.length > 0 && (
-                <div className={styles.filters}>
-                  <label>
-                    {l.search}
-                    <input
-                      type="search"
-                      value={search}
-                      onChange={(e) => {
-                        setSearch(e.target.value);
-                        select("");
-                        explain("");
-                        setRejecting(false);
-                        show(undefined);
-                      }}
-                    />
-                  </label>
-                  <label>
-                    {l.projectFilter}
-                    <select
-                      value={project}
-                      onChange={(e) => {
-                        setProject(e.target.value);
-                        select("");
-                        explain("");
-                        setRejecting(false);
-                        show(undefined);
-                      }}
-                    >
-                      <option value="">{l.all}</option>
-                      {Array.from(new Set(tabRows.map((r) => r.project))).map(
-                        (name) => (
-                          <option key={name} value={name}>
-                            {name}
-                          </option>
-                        ),
-                      )}
-                    </select>
-                  </label>
-                  <label>
-                    {l.statusFilter}
-                    <select
-                      value={state}
-                      onChange={(e) => {
-                        setState(e.target.value);
-                        select("");
-                        explain("");
-                        setRejecting(false);
-                        show(undefined);
-                      }}
-                    >
-                      <option value="">{l.all}</option>
-                      {Array.from(new Set(tabRows.map((r) => r.state))).map(
-                        (key) => (
-                          <option key={key} value={key}>
-                            {l[key]}
-                          </option>
-                        ),
-                      )}
-                    </select>
-                  </label>
-                </div>
+                  {q.back}
+                </Link>
               )}
-            </>
-          )}
-          {!row && tabRows.length > 0 ? (
-            <div className={s.card}>
-              <p>{l.noMatch}</p>
-              <button
-                onClick={() => {
-                  resetFilters();
-                  select("");
-                  explain("");
-                  setRejecting(false);
-                }}
-              >
-                {l.reset}
+              <button disabled={busy} onClick={() => void load(tenant, retry)}>
+                {message === "error" ? l.retry : l.refresh}
               </button>
             </div>
-          ) : !row ? (
-            !busy &&
-            !message && <p className={s.card}>{history ? l.none : l.empty}</p>
-          ) : (
-            <>
+            <div role="status">{busy ? l.busy : message ? l[message] : ""}</div>
+            {!focus && !journal && orgs.length > 1 && (
               <label>
-                {l.detail}
+                {l.org}
                 <select
-                  value={row.id}
+                  disabled={busy}
+                  value={tenant}
                   onChange={(e) => {
-                    select(e.target.value);
+                    resetFilters();
+                    setRows([]);
+                    remember(undefined);
                     explain("");
                     setRejecting(false);
-                    show(undefined);
+                    void load(e.target.value);
                   }}
                 >
-                  {list.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.project} · {r.recipient} · {r.id.slice(0, 8)}
-                    </option>
+                  {orgs.map((o) => (
+                    <option key={o}>{o}</option>
                   ))}
                 </select>
               </label>
-              <div className={s.grid}>
-                <section className={s.card} id="supply-need" tabIndex={-1}>
-                  <h2>
-                    {history
-                      ? l[row.state]
-                      : row.lines.some((x) => positive(x.extra))
-                        ? l.limit
-                        : l.review}
-                  </h2>
-                  <small>
-                    {row.project} · {row.recipient}
-                  </small>
-                  {row.lines.map((x, i) => (
-                    <div key={i}>
-                      <h3>{x.name}</h3>
-                      <dl>
-                        {(
-                          [
-                            "planned",
-                            "covered",
-                            "remaining",
-                            "quantity",
-                            "extra",
-                            "outstanding",
-                            "reserved",
-                            "shortage",
-                            "transit",
-                            "received",
-                          ] as const
-                        ).map((k) => (
-                          <div key={k}>
-                            <dt>{l[k]}</dt>
-                            <dd>
-                              {x[k].replace(".", ",")} {x.unit}
-                            </dd>
-                          </div>
-                        ))}
-                        {(["damaged", "lost", "pendingLoss"] as const)
-                          .filter((k) => positive(x[k]))
-                          .map((k) => (
-                            <div key={k}>
-                              <dt>{l[k]}</dt>
-                              <dd>
-                                {x[k].replace(".", ",")} {x.unit}
-                              </dd>
-                            </div>
-                          ))}
-                        {x.disputes > 0 && (
-                          <div>
-                            <dt>{l.disputes}</dt>
-                            <dd>{x.disputes}</dd>
-                          </div>
-                        )}
-                      </dl>
-                      {x.holds
-                        .filter((h) => positive(h.remaining))
-                        .map((h) => (
-                          <p key={h.holdId}>
-                            {h.location} · {h.remaining.replace(".", ",")}{" "}
-                            {x.unit} ·{" "}
-                            {h.state === "DUE" ? (
-                              l.due
-                            ) : (
-                              <>
-                                {language === "ru" && l.until + " "}
-                                <time dateTime={h.expiresAt}>
-                                  {new Intl.DateTimeFormat(
-                                    language === "ky" ? "ky-KG" : "ru-KG",
-                                    {
-                                      dateStyle: "short",
-                                      timeStyle: "short",
-                                      timeZone: "Asia/Bishkek",
-                                    },
-                                  ).format(new Date(h.expiresAt))}
-                                </time>
-                                {language === "ky" && " " + l.until}
-                              </>
-                            )}
-                          </p>
-                        ))}
-                      {row.state === "APPROVED" && (
-                        <strong>
-                          {!positive(x.outstanding) && !positive(x.transit)
-                            ? positive(x.lost)
-                              ? l.settled
-                              : positive(x.damaged)
-                                ? l.partial
-                                : l.full
-                            : positive(x.transit) && !positive(x.received)
-                              ? l.moving
-                              : positive(x.reserved)
-                                ? positive(x.shortage)
-                                  ? l.partHeld
-                                  : l.held
-                                : [x.transit, x.received].some(positive)
-                                  ? l.partial
-                                  : l.pending}
-                        </strong>
+            )}
+            {gone && <p role="alert">{q.requestGone}</p>}
+            {focus && row && (
+              <section className={styles.source}>
+                <h2>
+                  {row.project} · {row.recipient}
+                </h2>
+                <p>
+                  {row.warehouse} · {l.deadline}{" "}
+                  {row.due.split("-").reverse().join(".")}
+                </p>
+              </section>
+            )}
+            {!journal && (
+              <fieldset disabled={busy}>
+                {!focus && (
+                  <>
+                    <div className={styles.tabs}>
+                      {([false, "journal", true] as const).map((h) =>
+                        h === "journal" ? (
+                          tenant && orgs.includes(tenant) && !busy ? (
+                            <Link
+                              prefetch={false}
+                              key="journal"
+                              href={`/brigades?tenant=${encodeURIComponent(tenant)}&view=journal`}
+                            >
+                              {l.defects}
+                            </Link>
+                          ) : (
+                            <button key="journal" disabled>
+                              {l.defects}
+                            </button>
+                          )
+                        ) : (
+                          <button
+                            key={String(h)}
+                            aria-pressed={h === history}
+                            onClick={() => {
+                              resetFilters();
+                              archive(h);
+                              select("");
+                              explain("");
+                              setRejecting(false);
+                              show(undefined);
+                            }}
+                          >
+                            {h ? l.history : l.queue} (
+                            {
+                              rows.filter((r) => (r.state === "REVIEW") !== h)
+                                .length
+                            }
+                            )
+                          </button>
+                        ),
                       )}
                     </div>
-                  ))}
-                </section>
-                <section className={s.card}>
-                  <h2>
-                    {history
-                      ? row.lines.some((x) => positive(x.transit))
-                        ? l.expected
-                        : l.detail
-                      : l.question}
-                  </h2>
-                  {history &&
-                    row.lines.some((x) => x.deliveries.length > 0) && (
-                      <div className={s.stack}>
-                        {row.lines
-                          .filter((x) => positive(x.transit))
-                          .map((x, i) => (
-                            <p key={i}>
-                              {x.name} · {x.transit.replace(".", ",")} {x.unit}.{" "}
-                              {l.inFlight}
-                            </p>
+                    {rows.length > 0 && (
+                      <>
+                        <div className={styles.stats}>
+                          {[
+                            [
+                              l.newRequests,
+                              rows.filter((r) => r.state === "REVIEW").length,
+                            ],
+                            [
+                              l.objects,
+                              new Set(rows.map((r) => r.project)).size,
+                            ],
+                            [
+                              l.history,
+                              rows.filter((r) => r.state !== "REVIEW").length,
+                            ],
+                          ].map(([label, count]) => (
+                            <div key={label}>
+                              <small>{label}</small>
+                              <strong>{count}</strong>
+                            </div>
                           ))}
-                        <details className={styles.transfers}>
-                          <summary>{l.transfers}</summary>
-                          {row.lines.map((x) =>
-                            x.deliveries.map((v) => (
-                              <div key={v.id} className={styles.info}>
-                                <strong>
-                                  {v.document} · {x.name}
-                                </strong>
-                                <p>
-                                  {l.sender} · {v.sender}
-                                </p>
-                                <p>
-                                  {l.recipient} · {row.recipient}
-                                </p>
-                                {v.carrier && (
-                                  <p>
-                                    {l.carrier} · {v.carrier}
-                                  </p>
-                                )}
-                                <p>
-                                  {l.moving} · {v.shipped.replace(".", ",")}{" "}
-                                  {x.unit}
-                                </p>
-                                <p>
-                                  {l.received} · {v.received.replace(".", ",")}{" "}
-                                  {x.unit}
-                                </p>
-                                <p>
-                                  {l.transit} · {v.remaining.replace(".", ",")}{" "}
-                                  {x.unit}
-                                </p>
-                              </div>
-                            )),
-                          )}
-                        </details>
-                        <a className={s.reference} href="#supply-need">
-                          {l.need}
-                        </a>
-                      </div>
-                    )}
-                  <small>
-                    {row.author} · {row.warehouse}
-                  </small>
-                  <div className={styles.info}>
-                    <p>{row.reason}</p>
-                    <p>{row.decision}</p>
-                    <small>
-                      {l.deadline} · {row.due.split("-").reverse().join(".")} ·{" "}
-                      {l.priority} · {row.priority}
-                    </small>
-                  </div>
-                  <p>{l.note}</p>
-                  {(!history || row.state === "NEEDS_REVISION") &&
-                    (row.canDecide || row.state === "NEEDS_REVISION" ? (
-                      <div className={s.stack}>
-                        <label>
-                          {rejecting ? l.refusal : l.reason}
-                          <input
-                            required
-                            maxLength={500}
-                            value={reason}
-                            onChange={(e) => explain(e.target.value)}
-                          />
-                        </label>
-                        {rejecting ? (
-                          <>
-                            <Button onClick={() => decide("REJECT")}>
-                              {l.confirmReject}
-                            </Button>
-                            <button
-                              onClick={() => {
-                                explain("");
-                                setRejecting(false);
-                                show(undefined);
-                              }}
-                            >
-                              {l.cancelReject}
-                            </button>
-                          </>
-                        ) : row.state === "NEEDS_REVISION" ? (
-                          <button onClick={() => decide("CANCEL")}>
-                            {l.withdraw}
-                          </button>
-                        ) : (
-                          <>
-                            <Button onClick={() => decide("CONFIRM")}>
-                              {l.confirm}
-                            </Button>
-                            <button
-                              onClick={() => {
-                                explain("");
-                                setRejecting(true);
-                                show(undefined);
-                              }}
-                            >
-                              {l.reject}
-                            </button>
-                            <button onClick={() => decide("RETURN")}>
-                              {l.revise}
-                            </button>
-                          </>
+                        </div>
+                        {tabRows.length > 0 && (
+                          <div className={styles.filters}>
+                            <label>
+                              {l.search}
+                              <input
+                                type="search"
+                                value={search}
+                                onChange={(e) => {
+                                  setSearch(e.target.value);
+                                  select("");
+                                  explain("");
+                                  setRejecting(false);
+                                  show(undefined);
+                                }}
+                              />
+                            </label>
+                            <label>
+                              {l.projectFilter}
+                              <select
+                                value={project}
+                                onChange={(e) => {
+                                  setProject(e.target.value);
+                                  select("");
+                                  explain("");
+                                  setRejecting(false);
+                                  show(undefined);
+                                }}
+                              >
+                                <option value="">{l.all}</option>
+                                {Array.from(
+                                  new Set(tabRows.map((r) => r.project)),
+                                ).map((name) => (
+                                  <option key={name} value={name}>
+                                    {name}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              {l.statusFilter}
+                              <select
+                                value={state}
+                                onChange={(e) => {
+                                  setState(e.target.value);
+                                  select("");
+                                  explain("");
+                                  setRejecting(false);
+                                  show(undefined);
+                                }}
+                              >
+                                <option value="">{l.all}</option>
+                                {Array.from(
+                                  new Set(tabRows.map((r) => r.state)),
+                                ).map((key) => (
+                                  <option key={key} value={key}>
+                                    {l[key]}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          </div>
                         )}
-                      </div>
-                    ) : (
-                      <p>{l.independent}</p>
-                    ))}
-                  <Link
-                    prefetch={false}
-                    className={s.reference}
-                    href="/storage"
-                  >
-                    {l.warehouse}
-                  </Link>
-                </section>
-              </div>
-            </>
-          )}
-        </fieldset>
-        {tenant &&
-          orgs.includes(tenant) &&
-          !busy &&
-          message !== "denied" &&
-          message !== "error" && (
-            <>
-              <Movements key={tenant} tenantId={tenant} language={language} />
-              <Cases
-                key={"cases" + tenant}
-                tenantId={tenant}
-                language={language}
-              />
-            </>
-          )}
+                      </>
+                    )}
+                  </>
+                )}
+                {gone ? null : !row && tabRows.length > 0 ? (
+                  <div className={s.card}>
+                    <p>{l.noMatch}</p>
+                    <button
+                      onClick={() => {
+                        resetFilters();
+                        select("");
+                        explain("");
+                        setRejecting(false);
+                      }}
+                    >
+                      {l.reset}
+                    </button>
+                  </div>
+                ) : !row ? (
+                  !busy &&
+                  !message && (
+                    <p className={s.card}>{history ? l.none : l.empty}</p>
+                  )
+                ) : (
+                  <>
+                    {!focus && (
+                      <label>
+                        {l.detail}
+                        <select
+                          value={row.id}
+                          onChange={(e) => {
+                            select(e.target.value);
+                            explain("");
+                            setRejecting(false);
+                            show(undefined);
+                          }}
+                        >
+                          {list.map((r) => (
+                            <option key={r.id} value={r.id}>
+                              {r.project} · {r.recipient} · {r.id.slice(0, 8)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    <div className={s.grid}>
+                      <section
+                        className={s.card}
+                        id="supply-need"
+                        tabIndex={-1}
+                      >
+                        <h2>
+                          {history
+                            ? l[row.state]
+                            : row.lines.some((x) => positive(x.extra))
+                              ? l.limit
+                              : l.review}
+                        </h2>
+                        <small>
+                          {row.project} · {row.recipient}
+                        </small>
+                        {row.lines.map((x, i) => (
+                          <div key={i}>
+                            <h3>{x.name}</h3>
+                            <dl>
+                              {(
+                                [
+                                  "planned",
+                                  "covered",
+                                  "remaining",
+                                  "quantity",
+                                  "extra",
+                                  "outstanding",
+                                  "reserved",
+                                  "shortage",
+                                  "transit",
+                                  "received",
+                                ] as const
+                              ).map((k) => (
+                                <div key={k}>
+                                  <dt>{l[k]}</dt>
+                                  <dd>
+                                    {x[k].replace(".", ",")} {x.unit}
+                                  </dd>
+                                </div>
+                              ))}
+                              {(["damaged", "lost", "pendingLoss"] as const)
+                                .filter((k) => positive(x[k]))
+                                .map((k) => (
+                                  <div key={k}>
+                                    <dt>{l[k]}</dt>
+                                    <dd>
+                                      {x[k].replace(".", ",")} {x.unit}
+                                    </dd>
+                                  </div>
+                                ))}
+                              {x.disputes > 0 && (
+                                <div>
+                                  <dt>{l.disputes}</dt>
+                                  <dd>{x.disputes}</dd>
+                                </div>
+                              )}
+                            </dl>
+                            {x.holds
+                              .filter((h) => positive(h.remaining))
+                              .map((h) => (
+                                <p key={h.holdId}>
+                                  {h.location} · {h.remaining.replace(".", ",")}{" "}
+                                  {x.unit} ·{" "}
+                                  {h.state === "DUE" ? (
+                                    l.due
+                                  ) : (
+                                    <>
+                                      {language === "ru" && l.until + " "}
+                                      <time dateTime={h.expiresAt}>
+                                        {new Intl.DateTimeFormat(
+                                          language === "ky" ? "ky-KG" : "ru-KG",
+                                          {
+                                            dateStyle: "short",
+                                            timeStyle: "short",
+                                            timeZone: "Asia/Bishkek",
+                                          },
+                                        ).format(new Date(h.expiresAt))}
+                                      </time>
+                                      {language === "ky" && " " + l.until}
+                                    </>
+                                  )}
+                                </p>
+                              ))}
+                            {row.state === "APPROVED" && (
+                              <strong>
+                                {!positive(x.outstanding) &&
+                                !positive(x.transit)
+                                  ? positive(x.lost)
+                                    ? l.settled
+                                    : positive(x.damaged)
+                                      ? l.partial
+                                      : l.full
+                                  : positive(x.transit) && !positive(x.received)
+                                    ? l.moving
+                                    : positive(x.reserved)
+                                      ? positive(x.shortage)
+                                        ? l.partHeld
+                                        : l.held
+                                      : [x.transit, x.received].some(positive)
+                                        ? l.partial
+                                        : l.pending}
+                              </strong>
+                            )}
+                          </div>
+                        ))}
+                      </section>
+                      <section className={s.card}>
+                        <h2>
+                          {history
+                            ? row.lines.some((x) => positive(x.transit))
+                              ? l.expected
+                              : l.detail
+                            : l.question}
+                        </h2>
+                        {history &&
+                          row.lines.some((x) => x.deliveries.length > 0) && (
+                            <div className={s.stack}>
+                              {row.lines
+                                .filter((x) => positive(x.transit))
+                                .map((x, i) => (
+                                  <p key={i}>
+                                    {x.name} · {x.transit.replace(".", ",")}{" "}
+                                    {x.unit}. {l.inFlight}
+                                  </p>
+                                ))}
+                              <details className={styles.transfers}>
+                                <summary>{l.transfers}</summary>
+                                {row.lines.map((x) =>
+                                  x.deliveries.map((v) => (
+                                    <div key={v.id} className={styles.info}>
+                                      <strong>
+                                        {v.document} · {x.name}
+                                      </strong>
+                                      <p>
+                                        {l.sender} · {v.sender}
+                                      </p>
+                                      <p>
+                                        {l.recipient} · {row.recipient}
+                                      </p>
+                                      {v.carrier && (
+                                        <p>
+                                          {l.carrier} · {v.carrier}
+                                        </p>
+                                      )}
+                                      <p>
+                                        {l.moving} ·{" "}
+                                        {v.shipped.replace(".", ",")} {x.unit}
+                                      </p>
+                                      <p>
+                                        {l.received} ·{" "}
+                                        {v.received.replace(".", ",")} {x.unit}
+                                      </p>
+                                      <p>
+                                        {l.transit} ·{" "}
+                                        {v.remaining.replace(".", ",")} {x.unit}
+                                      </p>
+                                    </div>
+                                  )),
+                                )}
+                              </details>
+                              <a className={s.reference} href="#supply-need">
+                                {l.need}
+                              </a>
+                            </div>
+                          )}
+                        <small>
+                          {row.author} · {row.warehouse}
+                        </small>
+                        <div className={styles.info}>
+                          <p>{row.reason}</p>
+                          {!row.dialogue?.some(
+                            (m) => m.version === row.version,
+                          ) && <p>{row.decision}</p>}
+                          <small>
+                            {l.deadline} ·{" "}
+                            {row.due.split("-").reverse().join(".")} ·{" "}
+                            {l.priority} · {row.priority}
+                          </small>
+                        </div>
+                        <Thread r={row} l={q} />
+                        {asked === row.id && row.replyBy && (
+                          <p role="status">{q.asked}</p>
+                        )}
+                        {row.replyBy ? <p>{q.answer}</p> : <p>{l.note}</p>}
+                        {row.canDecide && !rejecting && (
+                          <button
+                            ref={trigger}
+                            type="button"
+                            onClick={() => ask(question)}
+                          >
+                            {q.discuss}
+                          </button>
+                        )}
+                        {!row.replyBy &&
+                          (!history || row.state === "NEEDS_REVISION") &&
+                          (row.canDecide || row.state === "NEEDS_REVISION" ? (
+                            <div className={s.stack}>
+                              <label>
+                                {rejecting ? l.refusal : l.reason}
+                                <input
+                                  required
+                                  maxLength={500}
+                                  value={reason}
+                                  onChange={(e) => explain(e.target.value)}
+                                />
+                              </label>
+                              {rejecting ? (
+                                <>
+                                  <Button onClick={() => decide("REJECT")}>
+                                    {l.confirmReject}
+                                  </Button>
+                                  <button
+                                    onClick={() => {
+                                      explain("");
+                                      setRejecting(false);
+                                      show(undefined);
+                                    }}
+                                  >
+                                    {l.cancelReject}
+                                  </button>
+                                </>
+                              ) : row.state === "NEEDS_REVISION" ? (
+                                <button onClick={() => decide("CANCEL")}>
+                                  {l.withdraw}
+                                </button>
+                              ) : (
+                                <>
+                                  <Button onClick={() => decide("CONFIRM")}>
+                                    {l.confirm}
+                                  </Button>
+                                  <button
+                                    onClick={() => {
+                                      explain("");
+                                      setRejecting(true);
+                                      show(undefined);
+                                    }}
+                                  >
+                                    {l.reject}
+                                  </button>
+                                  <button onClick={() => decide("RETURN")}>
+                                    {l.revise}
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          ) : (
+                            <p>{l.independent}</p>
+                          ))}
+                        <Link
+                          prefetch={false}
+                          className={s.reference}
+                          href={"/storage?tenant=" + tenant + "&view=warehouse"}
+                        >
+                          {l.warehouse}
+                        </Link>
+                      </section>
+                    </div>
+                  </>
+                )}
+              </fieldset>
+            )}
+            {!focus &&
+              tenant &&
+              orgs.includes(tenant) &&
+              !busy &&
+              message !== "denied" &&
+              message !== "error" && (
+                <>
+                  {(!journal || group === "TRANSIT") && (
+                    <Movements
+                      key={tenant}
+                      tenantId={tenant}
+                      language={language}
+                      source={journal ? source : ""}
+                    />
+                  )}
+                  {(!journal || group === "EXCEPTION") && (
+                    <Cases
+                      source={journal ? source : ""}
+                      key={"cases" + tenant}
+                      tenantId={tenant}
+                      language={language}
+                    />
+                  )}
+                </>
+              )}
+          </>
+        )}
       </article>
     </ApplicationShell>
   );

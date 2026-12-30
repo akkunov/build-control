@@ -95,10 +95,12 @@ const ky: typeof ru = {
 };
 export function Movements({
   tenantId,
+  source,
   language,
 }: {
   tenantId: string;
   language: string;
+  source: string;
 }) {
   const l = language === "ky" ? ky : ru;
   const {
@@ -108,7 +110,9 @@ export function Movements({
     retry,
     load,
   } = useTransferJournal(tenantId);
-  const rows = data?.movements ?? [];
+  const rows = (data?.movements ?? []).filter(
+    (r) => !source || r.id === source,
+  );
   return (
     <details
       open={

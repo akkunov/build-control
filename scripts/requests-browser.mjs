@@ -14,6 +14,8 @@ export async function testRequests(page, origin, reserveDemo) {
     .getByRole("link", { name: "Согласования", exact: true })
     .first()
     .click();
+  await main.locator('[data-queue-row="DEMAND"]').first().waitFor();
+  await main.locator("[data-approvals] footer a").click();
   await main.getByRole("heading", { name: "Сверх лимита" }).waitFor();
   for (const language of ["ky", "ru"])
     for (const theme of ["dark", "light"]) {
@@ -191,6 +193,7 @@ export async function testRequests(page, origin, reserveDemo) {
     await captureDirector(page, "plan-changed", extra);
   }
   await page.goto(origin + "/requests");
+  await main.locator("[data-approvals] footer a").click();
   await main.getByRole("button", { name: historyRu }).waitFor();
   const receive = await reserveDemo();
   for (const language of ["ky", "ru"])
@@ -421,6 +424,7 @@ export async function testRequests(page, origin, reserveDemo) {
         { name: "bc-theme", value: theme, url: origin },
       ]);
       await page.goto(origin + "/requests");
+      await main.locator("[data-approvals] footer a").click();
       const journal = main.locator("details").filter({
         has: page.locator("summary").filter({
           hasText: ru

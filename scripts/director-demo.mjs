@@ -321,6 +321,7 @@ export async function seedDirectorDemo(
               await rejection.setViewportSize({ width: 1440, height: 960 });
               await rejection.goto(origin + "/requests");
               const main = rejection.getByRole("main");
+              await main.locator('[data-queue-row="DEMAND"]').first().click();
               await main
                 .getByRole("button", { name: "Отклонить запрос", exact: true })
                 .click();
@@ -364,6 +365,16 @@ export async function seedDirectorDemo(
             engineer,
           );
           assert.equal(decision.state, "REVIEW");
+          const { checkClarification } =
+            await import("./role-alerts-browser.mjs");
+          await checkClarification(
+            director,
+            engineer,
+            origin,
+            tenantId,
+            claim.id,
+            day(3),
+          );
           reserveDemo = async () => {
             const wh = await browser.newContext({ locale: "ru-KG" });
             try {
@@ -1066,6 +1077,18 @@ export async function seedDirectorDemo(
                               ENG: reviewer,
                               BRG: crew,
                               WH: warehouseUser,
+                            },
+                            origin,
+                            tenantId,
+                          );
+                          const { checkRoleAlerts } =
+                            await import("./role-alerts-browser.mjs");
+                          await checkRoleAlerts(
+                            {
+                              DIR: director,
+                              WH: warehouseUser,
+                              ENG: reviewer,
+                              BRG: crew,
                             },
                             origin,
                             tenantId,

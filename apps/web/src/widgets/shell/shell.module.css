@@ -479,11 +479,20 @@
     [data-overview],
     [data-work-index],
     [data-supply],
-    [data-reports]
+    [data-reports],
+    [data-approvals],
+    [data-notices]
   ) {
     grid-template-rows: minmax(56px, auto) minmax(0, 1fr) auto;
   }
-  .shell:has([data-overview], [data-work-index], [data-supply], [data-reports])
+  .shell:has(
+      [data-overview],
+      [data-work-index],
+      [data-supply],
+      [data-reports],
+      [data-approvals],
+      [data-notices]
+    )
     .header {
     padding-block: 3px;
   }
@@ -494,7 +503,9 @@
       [data-overview],
       [data-work-index],
       [data-supply],
-      [data-reports]
+      [data-reports],
+      [data-approvals],
+      [data-notices]
     ) {
     padding-block-start: 26px;
   }
@@ -502,7 +513,13 @@
 
 @media (min-width: 48rem) {
   .shell[data-director]
-    .content:has([data-work-index], [data-supply], [data-reports]) {
+    .content:has(
+      [data-work-index],
+      [data-supply],
+      [data-reports],
+      [data-approvals],
+      [data-notices]
+    ) {
     padding-block-start: 30px;
   }
 }

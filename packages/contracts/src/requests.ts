@@ -31,7 +31,14 @@ export const requestsCommand = z.discriminatedUnion("kind", [
   }),
   z.strictObject({
     ...key,
-    kind: z.enum(["CHECK", "CONFIRM", "REJECT", "RETURN", "CANCEL"]),
+    kind: z.literal("ASK"),
+    id,
+    expectedVersion: z.int().positive(),
+    replyBy: z.iso.date(),
+  }),
+  z.strictObject({
+    ...key,
+    kind: z.enum(["ANSWER", "CHECK", "CONFIRM", "REJECT", "RETURN", "CANCEL"]),
     id,
     expectedVersion: z.int().positive(),
   }),
@@ -75,6 +82,19 @@ export const requestsPage = z.strictObject({
       due: z.string(),
       priority: z.string(),
       canDecide: z.boolean(),
+      replyBy: z.iso.date().nullable().optional(),
+      decidedOn: z.iso.date().nullable().optional(),
+      dialogue: z
+        .array(
+          z.strictObject({
+            version: z.int().positive(),
+            author: z.string(),
+            day: z.iso.date(),
+            text: z.string(),
+            replyBy: z.iso.date().nullable(),
+          }),
+        )
+        .optional(),
       lines: z.array(
         z.strictObject({
           name: z.string(),

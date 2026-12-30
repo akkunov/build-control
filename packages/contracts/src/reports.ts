@@ -255,6 +255,7 @@ export const deliveryRequest = z.discriminatedUnion("action", [
   z.strictObject({
     tenantId: id,
     action: z.literal("READ"),
+    viewAs: cabinet.optional(),
     commandKey: id,
     ...noticeKey,
   }),
@@ -276,6 +277,8 @@ export const deliveryResponse = z.discriminatedUnion("action", [
     items: z.array(
       z.strictObject({
         ...noticeKey,
+        due: day.nullable().optional(),
+        project: z.string().nullable().optional(),
         projectId: id.nullable().optional(),
         warehouseId: id.nullable().optional(),
         subject: z.string(),
