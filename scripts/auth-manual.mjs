@@ -248,9 +248,10 @@ export async function runManualAuthQa({
     if (smoke) {
       await testCatalog(ready, business);
       await testStorage(ready, business);
-      await testRequests(ready, business, reserveDemo);
+      const verifyReturn = await testRequests(ready, business, reserveDemo);
       await testReports(ready, business);
       await testClosure(ready, business);
+      if (verifyReturn) await verifyReturn();
       if (!process.argv.includes("--director-review")) return;
       // Keep credentials only in memory. Share just the director's disposable business session.
       const state = await director.storageState();

@@ -147,6 +147,7 @@ export async function readEquipment(tx: Tx, t: string, roles: Member[]) {
  FROM iam_membership candidate JOIN iam_user person ON person.id=candidate.user_id AND person.is_active
  WHERE candidate.tenant_id=a.tenant_id AND candidate.is_active AND candidate.id<>${director?.id ?? null}::uuid AND e.asset_id IS NOT NULL
  AND EXISTS(SELECT 1 FROM iam_membership_role r WHERE r.tenant_id=candidate.tenant_id AND r.membership_id=candidate.id AND (${eligible}))), '[]') AS inspectors,
+ coalesce(a.holder_id=${roles.find((m) => m.role === "WH")?.id ?? null}::uuid AND a.active AND a.successor_id IS NULL AND a.kind IN ('ZONE','TEMP','SERVICE','QUARANTINE'),false) AS "canService",
  coalesce(tech.inspector_id=${roles[0]!.id}::uuid AND a.kind NOT IN ('TRANSIT','SERVICE'),false) AS "canInspect",
  coalesce(tech.version,0) AS "technicalVersion",tech.condition,tech.due::text AS "inspectionDue",coalesce(tech.overdue,false) AS "inspectionOverdue",(a.kind IN ('SERVICE','QUARANTINE','TRANSIT') OR coalesce(tech.blocked,false)) AS blocked,inspector.display_name AS inspector,${history},b.physical::text,b.held::text,
  coalesce((SELECT jsonb_agg(jsonb_build_object('document',coalesce(dispatch.document,d.reference),'at',to_char(d.posted_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI'),'from',src.name,'to',dst.name,'kind',f.kind,'quantity',f.quantity::text) ORDER BY d.posted_at DESC,f.id)

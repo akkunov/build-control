@@ -8,7 +8,7 @@ import {
 import { matches, workLabels } from "../../work/labels";
 import { workHref } from "../../../widgets/shell/work-routes";
 import { supplyHref } from "../../../widgets/shell/supply-routes";
-import { Records, Entry, Numbers, type Screen } from "./lists";
+import { Records, Entry, type Screen } from "./lists";
 import { amount, positive, ref } from "./use-supply";
 import { Deliveries, Orders } from "./orders";
 import { Panel } from "../../brigades/index/panels";
@@ -146,36 +146,9 @@ function Positions({ m }: { m: Screen }) {
   );
 }
 export function Materials({ m }: { m: Screen }) {
-  const { d, l, tab, q } = m;
+  const { d, tab } = m;
   if (tab === "orders" || tab === "requests") return <Orders m={m} />;
   if (tab === "deliveries") return <Deliveries m={m} />;
-  if (tab === "movements")
-    return (
-      <>
-        <Deliveries m={m} />
-        <Records
-          l={l}
-          title={l.other}
-          rows={(d.shipping?.movements ?? [])
-            .filter((x) => matches(q, x.material, x.document, x.from, x.to))
-            .map((x) => (
-              <Entry
-                key={x.id}
-                title={x.document + " · " + x.material}
-                sub={x.from + " → " + x.to}
-              >
-                <Numbers
-                  items={[
-                    [l.qty, x.quantity],
-                    [l.received, x.received],
-                    [l.left, x.remaining],
-                  ]}
-                />
-              </Entry>
-            ))}
-        />
-      </>
-    );
   if (d.view === "expense") return <Expenses m={m} />;
   return (
     <>
@@ -309,10 +282,22 @@ export function Side({ m }: { m: Screen }) {
               href={"/storage" + d.query + "&group=COUNT"}
               title={l.counts}
             />
+            <RowLink
+              href={supplyHref(d.tenantId, "transfers")}
+              title={l.movements}
+            />
             <RowLink href={"/storage" + d.query} title={l.log} />
           </>
         ) : (
           <>
+            <RowLink
+              href={
+                d.role === "ENG"
+                  ? supplyHref(d.tenantId, "materials") + "#movements"
+                  : supplyHref(d.tenantId, "tools") + "#handover"
+              }
+              title={l.movements}
+            />
             {d.role === "ENG" ? (
               <>
                 <RowLink

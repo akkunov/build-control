@@ -1041,6 +1041,49 @@ export async function seedDirectorDemo(
                         console.log(
                           "OPS-18 AT-33 HTTPS inspection and fault PASS",
                         );
+                        if (duringThirdProject) {
+                          const { checkTransfers, checkFaultReturn } =
+                            await import("./role-transfers-browser.mjs");
+                          await checkTransfers(
+                            {
+                              DIR: director,
+                              ENG: reviewer,
+                              BRG: crew,
+                              WH: warehouseUser,
+                            },
+                            origin,
+                            tenantId,
+                          );
+                          if (!process.env.DIRECTOR_CAPTURES)
+                            return async () => {
+                              const worker = await browser.newContext({
+                                  locale: "ru-KG",
+                                }),
+                                store = await browser.newContext({
+                                  locale: "ru-KG",
+                                });
+                              try {
+                                await signIn(
+                                  worker,
+                                  "rbac-brg@example.invalid",
+                                );
+                                await signIn(store, "rbac-wh@example.invalid");
+                                await checkFaultReturn({
+                                  crew: worker,
+                                  warehouseUser: store,
+                                  origin,
+                                  tenantId,
+                                  assetId,
+                                  location: loc.id,
+                                  transit: transit.id,
+                                  quarantine: quarantine.id,
+                                });
+                              } finally {
+                                await worker.close();
+                                await store.close();
+                              }
+                            };
+                        }
                         if (process.env.DIRECTOR_CAPTURES)
                           return async (run) => {
                             const keeper = await browser.newContext({

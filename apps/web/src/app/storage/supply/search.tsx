@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
-import type { SupplyView } from "../../../widgets/shell/supply-routes";
+import type { StockView } from "../../../widgets/shell/supply-routes";
 import { Search } from "../../work/controls";
 import type { Labels } from "./labels";
 
-function subscribeWidth(change: () => void) {
+export function subscribeWidth(change: () => void) {
   const query = window.matchMedia("(max-width: 767px)");
   query.addEventListener("change", change);
   return () => query.removeEventListener("change", change);
@@ -15,7 +15,7 @@ export function SearchBar({
   search,
   directorStock,
 }: {
-  view: SupplyView;
+  view: StockView;
   l: Labels;
   q: string;
   search: (next: string) => void;
@@ -26,7 +26,7 @@ export function SearchBar({
     () => window.matchMedia("(max-width: 767px)").matches,
     () => false,
   );
-  const labels: Record<SupplyView, [string, string]> = {
+  const labels: Record<StockView, [string, string]> = {
     stock: [l.searchStock, l.shortStock],
     catalog: [l.searchCatalog, l.shortCatalog],
     reserve: [l.searchRequest, l.shortRequest],

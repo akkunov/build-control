@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { supplyHref } from "../../../widgets/shell/supply-routes";
 import { Icon } from "@build-control/ui";
 import { icon_package, icon_chevron_right } from "@build-control/ui/icons";
 import { Panel } from "../../brigades/index/panels";
@@ -239,25 +240,6 @@ export function WarehouseList({ m }: { m: Screen }) {
             ))}
         />
       );
-    case "tools":
-      return (
-        <Records
-          l={l}
-          title={l.tools}
-          rows={(d.shipping?.equipment ?? [])
-            .filter((x) => matches(q, x.name, x.location, x.number))
-            .map((x) => (
-              <Entry
-                key={x.locationId + x.materialId + x.assetId}
-                title={x.name}
-                sub={[x.number, x.location, x.holder]
-                  .filter(Boolean)
-                  .join(" · ")}
-                value={amount(x.physical, x.unit)}
-              />
-            ))}
-        />
-      );
     case "counts":
       return (
         <Panel title={l.counts}>
@@ -301,9 +283,14 @@ export function WarehouseList({ m }: { m: Screen }) {
                 value={amount(x.remaining, x.unit)}
               >
                 <p>{x.reason}</p>
-                <Commands m={m} items={[{ kind: "ACCEPT", move: x }]} />
-                <Link prefetch={false} href={"/storage" + d.query}>
-                  {l.log}
+                {!x.quarantineOnly && (
+                  <Commands m={m} items={[{ kind: "ACCEPT", move: x }]} />
+                )}
+                <Link
+                  prefetch={false}
+                  href={supplyHref(d.tenantId, "transfers") + "#mine"}
+                >
+                  {l.movements}
                 </Link>
               </Entry>
             ))}

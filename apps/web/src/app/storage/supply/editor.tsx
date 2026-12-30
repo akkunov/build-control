@@ -237,7 +237,9 @@ export function Editor({
                 {select(
                   "material",
                   l.product,
-                  d.stock?.catalog?.filter((x) => x.active) ?? [],
+                  d.stock?.catalog?.filter(
+                    (x) => x.active && (d.view !== "equipment" || x.returnable),
+                  ) ?? [],
                 )}
                 {material?.individual && (
                   <>

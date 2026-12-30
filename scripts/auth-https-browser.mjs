@@ -147,7 +147,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
             /^\/brigades\?tenant=[0-9a-f-]{36}&(?:project|crew)=[0-9a-f-]{36}$/.test(
               webPath,
             ) ||
-            /^\/storage\?(?:tenant=[0-9a-f-]{36}&)?view=(?:stock|catalog|receipts|reserve|issue|materials|expense|supplies|warehouse)(?:&tenant=[0-9a-f-]{36})?$/.test(
+            /^\/storage\?(?:tenant=[0-9a-f-]{36}&)?view=(?:stock|catalog|receipts|reserve|issue|materials|expense|supplies|warehouse|transfers|quarantine|equipment|tools)(?:&tenant=[0-9a-f-]{36})?$/.test(
               webPath,
             ) ||
             /^\/storage\?tenant=[0-9a-f-]{36}&source=[0-9a-f-]{36}$/.test(

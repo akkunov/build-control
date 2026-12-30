@@ -268,10 +268,39 @@ export const transfersReceipt = z.strictObject({
   quantity,
 });
 export const transfersQuery = z.strictObject({
+  routing: z.boolean().optional(),
   viewRole: z.enum(["DIR", "ENG", "BRG", "WH"]).optional(),
   tenantId: id,
 });
+const placeOption = z.strictObject({ id, name: z.string() });
 export const transfersPage = z.strictObject({
+  stockOptions: z
+    .array(
+      z.strictObject({
+        locationId: id,
+        materialId: id,
+        assetId: id.nullable(),
+        name: z.string(),
+        unit: z.string(),
+        number: z.string().nullable(),
+        location: z.string(),
+        kind: z.string(),
+        physical: quantity,
+        available: z.string(),
+        version: z.int().positive(),
+        returnable: z.boolean(),
+        targets: z.array(
+          z.strictObject({
+            id,
+            name: z.string(),
+            lineId: id.nullable(),
+            brigade: z.boolean(),
+            transit: z.array(placeOption),
+          }),
+        ),
+      }),
+    )
+    .optional(),
   retiredEquipment: z.array(
     z.strictObject({
       assetId: id,
@@ -293,6 +322,7 @@ export const transfersPage = z.strictObject({
       kit: reason.nullable(),
       inspectors: z.array(z.strictObject({ id, name: z.string() })),
       canInspect: z.boolean(),
+      canService: z.boolean(),
       technicalVersion: z.int().nonnegative(),
       condition: z
         .enum([
@@ -389,6 +419,10 @@ export const transfersPage = z.strictObject({
       originalId: id.nullable(),
       canApprove: z.boolean(),
       canPost: z.boolean(),
+      canInvestigate: z.boolean(),
+      inQuarantine: z.boolean(),
+      individual: z.boolean(),
+      destinations: z.array(placeOption),
       canReturn: z.boolean(),
       history: z.array(
         z.strictObject({
@@ -433,6 +467,10 @@ export const transfersPage = z.strictObject({
       shortage: z.string().nullable(),
       canApprove: z.boolean(),
       canReceive: z.boolean(),
+      canSend: z.boolean(),
+      quarantineOnly: z.boolean(),
+      canCancel: z.boolean(),
+      isolation: z.array(placeOption),
       events: z.array(
         z.strictObject({
           kind: z.enum(["AUTHORIZE", "VOID", "SHIP", "ACCEPT", "ISOLATE"]),

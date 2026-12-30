@@ -7,6 +7,14 @@ import {
 import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
 import { catalog as ky } from "../packages/i18n/src/dictionaries/ky.ts";
 
+import {
+  isSupplyView,
+  isTransferView,
+  supplySections,
+  transferViews,
+} from "../apps/web/src/widgets/shell/supply-routes.ts";
+import { transferLabels } from "../apps/web/src/app/storage/transfers/labels.ts";
+
 const warehouse =
   "home catalog stock receipts requests issue transfers " +
   "quarantine equipment inventory reports";
@@ -53,4 +61,40 @@ test("unknown roles and unrelated grants do not add links", () => {
   assert.deepEqual(visibleNavigation("BRG", grants), [
     { key: "tasks", href: "/brg/tasks" },
   ]);
+});
+
+test("OPS-15–18: direct supply links respect the role and preserve the selected tenant", () => {
+  const roleViews = {
+    DIR: [],
+    ENG: [],
+    BRG: ["tools"],
+    WH: ["transfers", "quarantine", "equipment"],
+  };
+  for (const [role, expected] of Object.entries(roleViews)) {
+    for (const lang of ["ru", "ky"]) {
+      const sections = supplySections(role, "a b", lang);
+      const visible = sections.filter((x) =>
+        Object.hasOwn(transferViews, x.key),
+      );
+      assert.deepEqual(
+        visible.map((x) => x.key),
+        expected,
+      );
+      for (const item of visible) {
+        assert.equal(item.href, "/storage?tenant=a%20b&view=" + item.key);
+        assert.ok(item.label.trim());
+        assert.equal(isSupplyView(item.key) && isTransferView(item.key), true);
+      }
+    }
+  }
+  for (const bad of ["__proto__", "constructor", "unknown", "tools#handover"])
+    assert.equal(isSupplyView(bad), false);
+});
+test("Transfer dictionary keys and values are present in both languages", () => {
+  assert.deepEqual(
+    Object.keys(transferLabels.ky).sort(),
+    Object.keys(transferLabels.ru).sort(),
+  );
+  for (const d of Object.values(transferLabels))
+    for (const text of Object.values(d)) assert.ok(text.trim());
 });

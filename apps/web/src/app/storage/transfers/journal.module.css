@@ -1,0 +1,182 @@
+.list,
+.filters,
+.head,
+.tr {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+.list {
+  gap: 19px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.filters {
+  grid-template-columns: minmax(0, 495fr) minmax(0, 291fr) minmax(0, 291fr) 44px;
+  gap: 10px;
+}
+.filters > * {
+  min-width: 0;
+  width: 100%;
+}
+.filters button:last-child {
+  padding: 0;
+}
+.filters button:last-child span {
+  display: none;
+}
+.register {
+  border: 1px solid var(--bc-border-default);
+  background: var(--bc-surface-card);
+  border-radius: 16px;
+}
+.head,
+.tr {
+  grid-template-columns:
+    minmax(0, 368fr) minmax(0, 328fr) minmax(0, 187fr)
+    minmax(0, 185fr) 16px;
+  padding: 10px 20px;
+  gap: 12px;
+}
+.head {
+  color: var(--bc-text-secondary);
+  min-height: 46px;
+  font-size: 13px;
+}
+.register details {
+  border-top: 1px solid var(--bc-border-default);
+}
+.register details > div {
+  padding: 12px 20px 18px;
+}
+.register details[open] summary {
+  color: var(--bc-action-link);
+  background: var(--bc-surface-selected);
+}
+.register details[open] summary > svg {
+  transform: rotate(90deg);
+}
+.tr {
+  cursor: pointer;
+  min-height: 75px;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.tr::-webkit-details-marker {
+  display: none;
+}
+.tr > span {
+  min-width: 0;
+}
+.tr small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+}
+.tr > span:not(.place, .name) > small {
+  display: none;
+}
+.tr > svg {
+  color: var(--bc-action-link);
+}
+.name {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  gap: 12px;
+}
+.name > span:first-child {
+  flex-shrink: 0;
+}
+.name > span + span {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  :global([data-supply="warehouse"]) button[data-journal-action="assets"] {
+    width: 222px;
+  }
+}
+@media (max-width: 1023px) {
+  .filters {
+    grid-template-columns: calc(50% - 5px) minmax(0, 1fr) 44px;
+  }
+  .filters label {
+    grid-column: 1/3;
+  }
+  .filters button:last-child {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .filters > :nth-child(3) {
+    grid-column: 2/4;
+  }
+  .list {
+    gap: 16px;
+  }
+  .head {
+    display: none;
+  }
+  .register {
+    background: none;
+    border: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .register details {
+    border-radius: 16px;
+    border: 1px solid var(--bc-border-default);
+    background: var(--bc-surface-card);
+  }
+  .tr {
+    grid-template-columns: minmax(0, 139fr) minmax(0, 149fr) 16px;
+    min-height: 181px;
+    padding: 16px;
+    gap: 10px;
+    position: relative;
+  }
+  .name {
+    grid-column: 1/3;
+    grid-row: 1;
+  }
+  .place {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .place small {
+    display: inline;
+    margin-inline-start: 8px;
+  }
+  .tr > svg {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .tr > span:nth-child(3) {
+    grid-row: 3;
+    grid-column: 1;
+  }
+  .tr > span:nth-child(4) {
+    grid-row: 3;
+    grid-column: 2/4;
+  }
+  .tr > span:not(.place, .name) > small {
+    display: block;
+    margin: 0 0 4px;
+  }
+  .register details[open] summary {
+    border-radius: 16px 16px 0 0;
+  }
+}
+@media (max-width: 767px) {
+  .lookup.lookup > button {
+    min-width: 98px;
+    padding-inline: 5px;
+  }
+  .lookup.lookup {
+    gap: 10px;
+  }
+  :global([data-supply="warehouse"]) button[data-journal-action="assets"] {
+    min-height: 62px;
+  }
+  :global([data-supply="materials"]:has([data-journal])) > div:first-of-type {
+    min-height: 56px;
+  }
+}

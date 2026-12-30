@@ -1084,7 +1084,42 @@ export async function exerciseReservations(
   } finally {
     await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_custody_fail`;
   }
+  const sourceChoices = async () =>
+    (await readTransfers(db, brg, { tenantId, viewRole: "BRG", routing: true }))
+      .stockOptions ?? [];
+  const returnedChoice = (await sourceChoices()).find(
+    (x) => x.materialId === returnedMaterial && x.locationId === destination.id,
+  );
+  assert.equal(returnedChoice?.available, "35");
+  assert.ok(
+    returnedChoice?.targets.some(
+      (target) =>
+        target.id === extra && target.transit.some((t) => t.id === transitId),
+    ),
+  );
+  await assert.rejects(
+    readTransfers(db, brg, {
+      tenantId: foreign,
+      viewRole: "BRG",
+      routing: true,
+    }),
+    { status: 403 },
+  );
+  assert.equal(
+    (await readTransfers(db, dir, { tenantId, viewRole: "DIR", routing: true }))
+      .stockOptions,
+    undefined,
+  );
   const prepared = await transfer(prepare);
+  const ownMove = (
+    await readTransfers(db, brg, { tenantId, viewRole: "BRG" })
+  ).movements.find((x) => x.id === prepared.id);
+  assert.ok(ownMove?.canSend && ownMove.canCancel && !ownMove.canReceive);
+  assert.equal(
+    (await sourceChoices()).find((x) => x.materialId === returnedMaterial)
+      ?.available,
+    "5",
+  );
   await assert.rejects(
     writeStorage(db, dir, {
       ...key(),
@@ -1127,6 +1162,16 @@ export async function exerciseReservations(
   const shipped = await transfer(ship);
   assert.deepEqual(await transfer(ship), shipped);
   await assert.rejects(transfer(action("VOID", 2)), { status: 409 });
+  const receivingMove = (
+    await readTransfers(db, wh, { tenantId, viewRole: "WH" })
+  ).movements.find((x) => x.id === prepared.id);
+  assert.ok(
+    receivingMove?.canReceive &&
+      !receivingMove.canSend &&
+      !receivingMove.canCancel,
+  );
+  assert.ok(receivingMove.isolation.some((x) => x.id === bad));
+  assert.equal((await journal()).isolation.length, 0);
   const accept = { ...action("ACCEPT", 2), quantity: "25" };
   await assert.rejects(transfer(accept), { status: 403 });
   const acceptRace = await Promise.allSettled([
@@ -1188,6 +1233,14 @@ export async function exerciseReservations(
     expectedVersion: 4,
     document: "DIRECT-303",
   };
+  const peer = (await sourceChoices()).find(
+    (x) => x.materialId === returnedMaterial,
+  );
+  assert.ok(peer?.targets.some((x) => x.id === place2));
+  assert.equal(
+    (await sourceChoices()).some((x) => x.locationId === place2),
+    false,
+  );
   const directId = (await transfer(direct)).id;
   const step = (moveId: string, kind: string, version: number) => ({
     ...action(kind, version),
@@ -1707,6 +1760,13 @@ export async function exerciseReservations(
       assert.ok(value);
       return value;
     };
+    const toolSource = (await sourceChoices()).find(
+      (x) =>
+        x.materialId === equipmentId &&
+        x.assetId === assetId &&
+        x.locationId === destination.id,
+    );
+    assert.ok(toolSource?.targets.some((x) => x.id === extra && !x.brigade));
     const issuedTool = await loan();
     assert.equal(issuedTool.remaining, quantity);
     assert.equal(issuedTool.due, "2099-12-31");
@@ -1942,6 +2002,20 @@ export async function exerciseReservations(
       assert.deepEqual(await safety(wh), [{ ...notice, read: true }]);
       assert.equal((await safety(dir))[0]?.read, false);
       assert.ok((await position()).blocked);
+      const whView = await readTransfers(db, wh, {
+        tenantId,
+        viewRole: "WH",
+        routing: true,
+      });
+      assert.equal(
+        whView.equipment.find((x) => x.assetId === assetId)?.canService,
+        true,
+      );
+      assert.equal(
+        whView.stockOptions?.find((x) => x.assetId === assetId)?.available,
+        "0",
+      );
+      assert.equal((await position()).canService, false);
       console.log(
         "OPS-21 live safety, independent read and continued block PASS",
       );

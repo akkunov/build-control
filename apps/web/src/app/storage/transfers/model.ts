@@ -1,0 +1,178 @@
+import type { Language } from "../../work/labels";
+import type { Supply } from "../supply/use-supply";
+import { positive } from "../supply/use-supply";
+import type { Copy } from "./labels";
+import type { Labels } from "../supply/labels";
+
+type Data = NonNullable<Supply["shipping"]>;
+export type Move = Data["movements"][number];
+export type Tool = Data["equipment"][number];
+export type Loan = Data["loans"][number];
+export type Dispute = Data["cases"][number];
+export type Position = NonNullable<Data["stockOptions"]>[number];
+
+export type Operation =
+  | { kind: "PREPARE"; loan?: Loan }
+  | { kind: "AUTHORIZE" | "VOID" | "SHIP" | "ACCEPT" | "ISOLATE"; move: Move }
+  | { kind: "REPORT_CASE"; position?: Position; missing?: boolean }
+  | {
+      kind:
+        | "INVESTIGATE"
+        | "APPROVE"
+        | "RETURN"
+        | "ASSIGN_REVIEWER"
+        | "POST_CASE"
+        | "CLOSE_CASE";
+      record: Dispute;
+    }
+  | {
+      kind:
+        | "REGISTER_ASSET"
+        | "REPORT_FAULT"
+        | "SCHEDULE_INSPECTION"
+        | "INSPECT_ASSET"
+        | "QUARANTINE_ASSET"
+        | "SEND_SERVICE"
+        | "RETURN_SERVICE"
+        | "RESTORE_ASSET";
+      tool: Tool;
+    }
+  | { kind: "EXTEND_LOAN"; loan: Loan };
+export type Model = {
+  d: Supply;
+  data: Data;
+  language: Language;
+  l: Copy;
+  s: Labels;
+  open: (op: Operation) => void;
+  q: string;
+  filter: string;
+  onlyAction: boolean;
+};
+export const positionId = (p: Position) =>
+  [p.locationId, p.materialId, p.assetId ?? ""].join("/");
+export const destinationId = (p: Position["targets"][number]) =>
+  [p.id, p.lineId ?? ""].join("/");
+export const isOpen = (x: Move) => !x.canceled && positive(x.remaining);
+export function moveActions(move: Move): Operation[] {
+  const a: Operation[] = [];
+  if (move.canApprove) a.push({ kind: "AUTHORIZE", move });
+  if (move.canSend) a.push({ kind: "SHIP", move });
+  if (move.canCancel) a.push({ kind: "VOID", move });
+  if (move.canReceive) {
+    if (!move.quarantineOnly) a.push({ kind: "ACCEPT", move });
+    if (move.isolation.length) a.push({ kind: "ISOLATE", move });
+  }
+  return a;
+}
+export function moveState(l: Copy, x: Move) {
+  if (x.canceled) return l.canceled;
+  if (!isOpen(x)) return positive(x.damaged) ? l.damaged : l.accepted;
+  if (x.shipped)
+    return x.canReceive
+      ? x.quarantineOnly
+        ? l.QUARANTINE
+        : l.incoming
+      : l.travel;
+  return x.approval !== "NONE" && !x.approved ? l.waiting : l.ready;
+}
+export function caseActions(
+  record: Dispute,
+  role: Supply["role"],
+): Operation[] {
+  const a: Operation[] = [];
+  if (record.reviewers.length) a.push({ kind: "ASSIGN_REVIEWER", record });
+  if (record.canInvestigate) a.push({ kind: "INVESTIGATE", record });
+  if (record.canApprove) a.push({ kind: "APPROVE", record });
+  if (record.canApprove || record.canReturn) a.push({ kind: "RETURN", record });
+  if (record.canPost) a.push({ kind: "POST_CASE", record });
+  if (record.stage === "RESOLVED" && role !== "BRG")
+    a.push({ kind: "CLOSE_CASE", record });
+  return a;
+}
+export function resolutions(r: Dispute): NonNullable<Dispute["resolution"]>[] {
+  switch (r.category) {
+    case "DAMAGE":
+      return r.inQuarantine
+        ? [r.individual ? "WRITE_OFF" : "RELOCATE", "DISMISS"]
+        : ["QUARANTINE", "DISMISS"];
+    case "SHORTAGE":
+      return ["FOUND", "RELOCATE", "WRITE_OFF"];
+    case "SURPLUS":
+      return ["ADJUST", "DISMISS"];
+    case "DOCUMENT":
+      return ["REVERSE", "DISMISS"];
+  }
+}
+export function serviceTargets(d: Supply, tool: Tool, kind: Operation["kind"]) {
+  const places = d.stock?.locations ?? [],
+    from = places.find((p) => p.id === tool.locationId);
+  return places.filter(
+    (p) =>
+      p.active &&
+      !p.successorId &&
+      p.warehouseId === from?.warehouseId &&
+      p.holderId === from.holderId &&
+      (kind === "SEND_SERVICE"
+        ? p.type === "SERVICE"
+        : kind === "RESTORE_ASSET"
+          ? ["ZONE", "TEMP"].includes(p.type)
+          : p.type === "QUARANTINE"),
+  );
+}
+export function toolActions(d: Supply, tool: Tool): Operation[] {
+  const a: Operation[] = [];
+  if (!tool.assetId || tool.kind === "TRANSIT") return a;
+  if (!tool.number) {
+    if (d.role === "WH") a.push({ kind: "REGISTER_ASSET", tool });
+    return a;
+  }
+  if (tool.condition !== "FAULT" && tool.kind !== "SERVICE")
+    a.push({ kind: "REPORT_FAULT", tool });
+  if (d.role === "DIR" && tool.inspectors.length)
+    a.push({ kind: "SCHEDULE_INSPECTION", tool });
+  if (tool.canInspect && tool.kind !== "SERVICE")
+    a.push({ kind: "INSPECT_ASSET", tool });
+  if (d.role === "WH" && tool.canService && !positive(tool.held)) {
+    if (tool.kind === "QUARANTINE") {
+      a.push({ kind: "SEND_SERVICE", tool });
+      if (tool.condition === "FIT" && !tool.inspectionOverdue)
+        a.push({ kind: "RESTORE_ASSET", tool });
+    } else if (tool.kind === "SERVICE")
+      a.push({ kind: "RETURN_SERVICE", tool });
+    else if (["ZONE", "TEMP"].includes(tool.kind))
+      a.push({ kind: "QUARANTINE_ASSET", tool });
+  }
+  return a;
+}
+export function loanActions(d: Supply, loan: Loan): Operation[] {
+  if (!positive(loan.remaining) || positive(loan.returning)) return [];
+  if (d.role === "ENG") return [{ kind: "EXTEND_LOAN", loan }];
+  if (d.role === "BRG") return [{ kind: "PREPARE", loan }];
+  return [];
+}
+export function positions(d: Supply, op: Operation) {
+  const rows = d.shipping?.stockOptions ?? [];
+  if (op.kind === "REPORT_CASE")
+    return rows.filter(
+      (p) => !op.position || positionId(op.position) === positionId(p),
+    );
+  if (op.kind !== "PREPARE") return [];
+  const { loan } = op;
+  return rows.filter(
+    (p) =>
+      positive(p.available) &&
+      p.targets.length > 0 &&
+      (!loan ||
+        (p.locationId === loan.locationId &&
+          p.materialId === loan.materialId &&
+          p.assetId === loan.assetId)),
+  );
+}
+export const formatDay = (day: string, language: Language) =>
+  new Intl.DateTimeFormat(language + "-KG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Bishkek",
+  }).format(new Date(day + "T00:00:00+06:00"));

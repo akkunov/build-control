@@ -1,6 +1,7 @@
 import { writeMaintenance } from "./maintenance.js";
 import { extendLoan, readEquipment, registerAsset } from "./equipment.js";
 import { readCases, writeCase } from "./cases.js";
+import { stockOptions } from "./routing.js";
 import { readMoves, writeMove } from "./custody.js";
 import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
@@ -74,6 +75,9 @@ ${source} JOIN project p ON p.tenant_id=r.tenant_id AND p.id=r.project_id JOIN c
         )}) ORDER BY s.id`;
       return transfersPage.parse({
         transfers,
+        ...(parsed.data.routing && (role === "WH" || role === "BRG")
+          ? { stockOptions: await stockOptions(tx, t, roles) }
+          : {}),
         ...(await readEquipment(tx, t, roles)),
         cases: await readCases(tx, t, roles, actor.actorId),
         movements: await readMoves(tx, t, roles),

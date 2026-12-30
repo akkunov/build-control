@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { Icon } from "@build-control/ui";
 import { icon_chevron_right, icon_package } from "@build-control/ui/icons";
 import { Panel } from "../../brigades/index/panels";
@@ -61,23 +61,29 @@ export function Entry({
   value,
   children,
   active = false,
+  icon = icon_package,
+  tone,
 }: {
   title: string;
   sub?: string;
   value?: string;
   children?: ReactNode;
   active?: boolean;
+  icon?: ComponentProps<typeof Icon>["icon"];
+  tone?: ComponentProps<typeof Badge>["tone"];
 }) {
   const row = (
     <>
       <span className={css.icon}>
-        <Icon icon={icon_package} size={20} decorative />
+        <Icon icon={icon} size={20} decorative />
       </span>
       <span className={css.text}>
         {title}
         {sub && <small>{sub}</small>}
       </span>
-      {value && <Badge tone={active ? "blue" : "plain"}>{value}</Badge>}
+      {value && (
+        <Badge tone={tone ?? (active ? "blue" : "plain")}>{value}</Badge>
+      )}
       {children && <Icon icon={icon_chevron_right} decorative size={16} />}
     </>
   );

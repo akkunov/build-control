@@ -54,7 +54,7 @@ const shot = async (page, tag) => {
       path: join(process.env.SUPPLY_SHOTS, tag + ".png"),
     });
 };
-async function inspect(page, panel, tag, width, deep) {
+export async function inspect(page, panel, tag, width, deep, capture = shot) {
   await page.setViewportSize({ width, height: width === 390 ? 900 : 960 });
   const geometry = await panel.evaluate(async (el) => {
     await document.fonts.ready;
@@ -66,6 +66,9 @@ async function inspect(page, panel, tag, width, deep) {
       layout: [
         "h1",
         "[data-tabs]",
+        "[data-transfer-cta]",
+        "div:has(>label input[type=search]):has(>button)",
+        "section > div:first-child:has(h2)",
         "input[type=search]",
         "article,summary,[data-stock-row]",
         "aside",
@@ -80,7 +83,7 @@ async function inspect(page, panel, tag, width, deep) {
     };
   });
   const name = tag + "-" + width;
-  await shot(page, name);
+  await capture(page, name);
   if (tag.includes("ru-light"))
     console.log("Supply geometry", name, JSON.stringify(geometry));
   assert.ok(
@@ -113,6 +116,7 @@ async function inspect(page, panel, tag, width, deep) {
       name + " axe " + JSON.stringify(violations),
     );
   }
+  return geometry.layout;
 }
 export async function checkSupply(contexts, origin, tenant) {
   const failures = [];

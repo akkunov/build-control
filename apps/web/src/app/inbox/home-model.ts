@@ -338,21 +338,23 @@ export function overviewModel(
               : "alert",
       tone: v.due && v.due < today ? "error" : "normal",
       target:
-        wh && (dispatch || intake || travel)
-          ? supplyHref(tenant, "issue") +
-            "#" +
-            (intake ? "receive" : travel ? "transit" : "outgoing")
-          : wh && v.warehouseId
-            ? warehouseLink(v.warehouseId)
-            : request && dir
-              ? url("requests")
-              : crew
-                ? supplyHref(tenant, "supplies") +
-                  (request ? "#orders" : "#deliveries")
-                : eng
-                  ? supplyHref(tenant, "materials") +
-                    (request ? "#requests" : "#movements")
-                  : supplyHref(tenant, wh ? "stock" : "warehouse"),
+        wh && v.kind === "CASE"
+          ? supplyHref(tenant, "quarantine")
+          : wh && (dispatch || intake || travel)
+            ? supplyHref(tenant, "issue") +
+              "#" +
+              (intake ? "receive" : travel ? "transit" : "outgoing")
+            : wh && v.warehouseId
+              ? warehouseLink(v.warehouseId)
+              : request && dir
+                ? url("requests")
+                : crew
+                  ? supplyHref(tenant, "supplies") +
+                    (request ? "#orders" : "#deliveries")
+                  : eng
+                    ? supplyHref(tenant, "materials") +
+                      (request ? "#requests" : "#movements")
+                    : supplyHref(tenant, wh ? "stock" : "warehouse"),
     };
   }
   const travel = shipments.filter((v) => v.kind === "TRANSIT").map(supplyRow);

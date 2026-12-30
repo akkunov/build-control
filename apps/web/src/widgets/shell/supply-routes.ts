@@ -1,4 +1,15 @@
 import type { ShellRole, Section } from "./navigation";
+export const transferViews = {
+  transfers: { role: "WH", section: "transfers" },
+  quarantine: { role: "WH", section: "quarantine" },
+  equipment: { role: "WH", section: "equipment" },
+  tools: { role: "BRG", section: "tools" },
+} as const satisfies Record<string, { role: ShellRole; section: Section }>;
+export type TransferView = keyof typeof transferViews;
+export function isTransferView(view: SupplyView): view is TransferView {
+  return Object.hasOwn(transferViews, view);
+}
+export type StockView = Exclude<SupplyView, TransferView>;
 export const supplyViews = {
   warehouse: { role: "DIR", section: "warehouses" },
   materials: { role: "ENG", section: "materials" },
@@ -9,6 +20,7 @@ export const supplyViews = {
   receipts: { role: "WH", section: "receipts" },
   reserve: { role: "WH", section: "requests" },
   issue: { role: "WH", section: "issue" },
+  ...transferViews,
 } as const satisfies Record<string, { role: ShellRole; section: Section }>;
 export type SupplyView = keyof typeof supplyViews;
 export function isSupplyView(value: unknown): value is SupplyView {
@@ -30,6 +42,10 @@ const captions = {
     receipts: "Поступления",
     reserve: "Заявки и резерв",
     issue: "Выдача и приём",
+    transfers: "Перемещения",
+    quarantine: "Карантин",
+    equipment: "Инструменты",
+    tools: "Инструменты",
   },
   ky: {
     warehouse: "Кампа",
@@ -41,6 +57,10 @@ const captions = {
     receipts: "Кириштер",
     reserve: "Өтүнмөлөр жана резерв",
     issue: "Берүү жана кабыл алуу",
+    transfers: "Которуулар",
+    quarantine: "Карантин",
+    equipment: "Шаймандар",
+    tools: "Шаймандар",
   },
 } satisfies Record<"ru" | "ky", Record<SupplyView, string>>;
 export const supplyTitle = (

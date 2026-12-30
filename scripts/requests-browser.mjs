@@ -712,8 +712,8 @@ export async function testRequests(page, origin, reserveDemo) {
         console.log(key, "PASS");
       }
     }
-  if (process.env.DIRECTOR_CAPTURES)
-    await seedVariants((investigate) =>
-      captureVariants(page, origin, investigate),
-    );
+  if (!process.env.DIRECTOR_CAPTURES) return seedVariants;
+  await seedVariants((investigate) =>
+    captureVariants(page, origin, investigate),
+  );
 }

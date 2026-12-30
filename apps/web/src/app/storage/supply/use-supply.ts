@@ -3,6 +3,7 @@ import { access, readSession } from "../../login/auth-request";
 import { selectReportScope, reportKey } from "../../brigades/queue";
 import {
   supplyViews,
+  isTransferView,
   type SupplyView,
 } from "../../../widgets/shell/supply-routes";
 
@@ -43,7 +44,14 @@ async function load(view: SupplyView, tenant: string, signal: AbortSignal) {
       view === "catalog"
         ? null
         : access
-            .queryTransfers({ tenantId, viewRole: role }, signal)
+            .queryTransfers(
+              {
+                tenantId,
+                viewRole: role,
+                ...(isTransferView(view) ? { routing: true } : {}),
+              },
+              signal,
+            )
             .then(unwrap),
       role === "ENG" || role === "BRG"
         ? access
@@ -72,7 +80,12 @@ async function load(view: SupplyView, tenant: string, signal: AbortSignal) {
     shipping,
     positions: allocations?.positions ?? [],
     reports: reports?.reports ?? [],
-    draftKey: reportKey(session.actor, tenantId, "supply", role),
+    draftKey: reportKey(
+      session.actor,
+      tenantId,
+      isTransferView(view) ? "supply-" + view : "supply",
+      role,
+    ),
     stamp: new Date(),
     query,
     home: "/home" + scope,

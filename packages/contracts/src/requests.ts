@@ -56,6 +56,7 @@ export const requestsPage = z.strictObject({
         assignmentId: id,
         work: z.string(),
         needId: id,
+        returnable: z.boolean(),
         material: z.string(),
         unitId: id,
         unit: z.string(),

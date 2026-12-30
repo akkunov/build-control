@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Icon } from "@build-control/ui";
 import { icon_settings } from "@build-control/ui/icons";
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import { useState, useEffect } from "react";
 import {
   supplyHref,
   supplyTitle,
-  type SupplyView,
+  type StockView,
+  isTransferView,
 } from "../../../widgets/shell/supply-routes";
 import { ConsumptionPanel } from "../../brigades/consumption";
 import { Heading, columns } from "../../brigades/index/panels";
@@ -15,6 +16,8 @@ import { workLabels, type Language } from "../../work/labels";
 import { Journal, Catalog, WarehouseList } from "./warehouse";
 import { Materials, Side } from "./materials";
 import { Orders, Reservations } from "./orders";
+import { Dialog } from "./dialog";
+import { Desk, JournalSection } from "../transfers/desk";
 import { Editor, readDraft } from "./editor";
 import { supplyLabels, type Labels } from "./labels";
 import type { Operation } from "./commands";
@@ -34,7 +37,7 @@ const groups = {
   supplies: ["supplies", "deliveries", "orders"],
   materials: ["overview", "requests", "movements"],
   expense: ["verify", "clarify", "history"],
-} as const satisfies Record<SupplyView, readonly (keyof Labels)[]>;
+} as const satisfies Record<StockView, readonly (keyof Labels)[]>;
 function Results({ m }: { m: Screen }) {
   const { d, tab, l } = m;
   if (d.role === "ENG" || d.role === "BRG") return <Materials m={m} />;
@@ -68,42 +71,27 @@ function Results({ m }: { m: Screen }) {
   if (d.view === "reserve" || tab === "outgoing") return <Reservations m={m} />;
   return <WarehouseList m={m} />;
 }
-function Dialog({
-  children,
-  close,
-  title,
-}: {
-  children: ReactNode;
-  close: () => void;
-  title: string;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog?.showModal();
-    return () => dialog?.close();
-  }, []);
-  return (
-    <dialog
-      aria-label={title}
-      className={css.dialog}
-      ref={ref}
-      onCancel={close}
-    >
-      {children}
-    </dialog>
+type BoardProps = { d: Supply; language: Language; done: () => void };
+export function Board(props: BoardProps) {
+  const view = props.d.view;
+  return isTransferView(view) ? (
+    <Desk {...props} view={view} />
+  ) : (
+    <StockBoard {...props} view={view} />
   );
 }
-export function Board({
+function StockBoard({
+  view,
   d,
   language,
   done,
 }: {
+  view: StockView;
   d: Supply;
   language: Language;
   done: () => void;
 }) {
-  const { view, role } = d,
+  const { role } = d,
     l = supplyLabels[language],
     w = workLabels[language],
     wh = role === "WH",
@@ -296,6 +284,22 @@ export function Board({
       />
     </div>
   );
+  if (
+    (tab === "movements" && (dir || role === "ENG")) ||
+    (dir && tab === "tools")
+  )
+    return (
+      <JournalSection
+        key={tab}
+        d={d}
+        language={language}
+        done={done}
+        bar={bar}
+        source={m}
+        sites={locations}
+        initial={tab === "tools" ? "assets" : "moves"}
+      />
+    );
   const directorStock = dir && tab === "stock";
   const picker = (
     <Picker

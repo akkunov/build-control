@@ -74,7 +74,23 @@ export async function readCases(
       )
     : Prisma.sql`false`;
   const dir = roles.some((m) => m.role === "DIR");
+  const investigation = local.length
+    ? Prisma.join(
+        local.map(
+          (m) =>
+            Prisma.sql`(s.reviewer_id=${m.id}::uuid AND ${scope(m, "a")} AND current_holder.user_id<>${actor}::uuid)`,
+        ),
+        " OR ",
+      )
+    : Prisma.sql`false`;
+  const open = Prisma.sql`(s.stage='OPEN' AND ((s.reviewer_id IS NULL AND (${dir} OR (${reviewer}))) OR (${investigation})))`;
   return tx.$queryRaw`SELECT s.id,s.category,s.document,s.reason,s.evidence,s.quantity::text,s.stage,s.version,s.resolution,s.original_id AS "originalId",
+ ${open} AS "canInvestigate",a.kind='QUARANTINE' AS "inQuarantine",s.asset_id IS NOT NULL AS individual,
+ coalesce((SELECT jsonb_agg(jsonb_build_object('id',q.id,'name',q.name) ORDER BY q.name,q.id)
+ FROM stock_location q WHERE ${open} AND q.tenant_id=a.tenant_id AND q.warehouse_id=a.warehouse_id AND q.active AND q.id<>a.id AND
+ ((s.category='DAMAGE' AND a.kind<>'QUARANTINE' AND q.kind='QUARANTINE') OR
+ ((s.category='SHORTAGE' OR (s.category='DAMAGE' AND a.kind='QUARANTINE' AND s.asset_id IS NULL))
+  AND a.kind<>'BRIGADE' AND q.kind IN ('ZONE','TEMP') AND a.holder_id=q.holder_id AND q.project_id IS NOT DISTINCT FROM a.project_id))),'[]') AS destinations,
  concat_ws(' · ',p.name,a.name) AS location,b.name AS target,c.name AS material,u.symbol AS unit,
  rep.display_name AS reporter,h.display_name AS holder,i.display_name AS investigator,assigned.display_name AS "assignedReviewer",
  CASE WHEN ${dir} AND s.stage='OPEN' THEN coalesce((SELECT jsonb_agg(jsonb_build_object('id',c.id,'name',c.name) ORDER BY c.name,c.id) FROM (${eligible(actor)}) c WHERE c.id IS DISTINCT FROM s.reviewer_id),'[]') ELSE '[]'::jsonb END AS reviewers,

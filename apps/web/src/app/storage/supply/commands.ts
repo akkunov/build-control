@@ -15,7 +15,9 @@ export type Fields = Record<string, string>;
 export const choiceKey = (r: { assignmentId: string; needId: string }) =>
   r.assignmentId + "/" + r.needId;
 export function options(d: Supply) {
-  return (d.orders?.choices ?? []).filter((x) => x.warehouses.length);
+  return (d.orders?.choices ?? []).filter(
+    (x) => x.warehouses.length && (d.view !== "tools" || x.returnable),
+  );
 }
 export function eligible(d: Supply, op: Operation) {
   return (d.stock?.locations ?? []).filter(

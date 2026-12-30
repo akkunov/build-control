@@ -92,7 +92,7 @@ async function requestChoices(
   role: "DIR" | "ENG" | "BRG",
 ) {
   return tx.$queryRaw`SELECT x.project_id AS "projectId",p.name AS project,b.id AS "recipientId",b.label AS crew,x.id AS "assignmentId",x.segment AS work,
- n.id AS "needId",m.name AS material,m.unit_id AS "unitId",u.symbol AS unit,
+ n.id AS "needId",m.name AS material,m.usage_type='RETURNABLE' AS returnable,m.unit_id AS "unitId",u.symbol AS unit,
  coalesce((SELECT jsonb_agg(jsonb_build_object('id',w.id,'name',w.name) ORDER BY w.name,w.id) FROM storage_warehouse w WHERE w.tenant_id=x.tenant_id AND (w.project_id IS NULL OR w.project_id=x.project_id)),'[]') AS warehouses
  FROM project_assignment_balance x JOIN project p ON p.tenant_id=x.tenant_id AND p.id=x.project_id AND p.status='ACTIVE'
  JOIN project_brigade b ON b.tenant_id=x.tenant_id AND b.id=x.brigade_id
