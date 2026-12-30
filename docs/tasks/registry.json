@@ -995,7 +995,7 @@
       ],
       "deliverable": "Журнал событий, карточка и связанные действия, отклонения, разделы, фильтры и выгрузка по доступной области.",
       "gate": "См. docs/reviews/ROLE-AUDIT-11.md. PostgreSQL, изоляция и повтор, OpenAPI, HTTPS, RU/KY, обе темы, доступность и сверка с Аудитом 1.0.",
-      "status": "IN_PROGRESS"
+      "status": "IN_REVIEW"
     }
   ]
 }
