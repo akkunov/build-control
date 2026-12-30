@@ -1,6 +1,6 @@
 # PROJECT-STATE — BUILD CONTROL
 
-> 30.12.2026 · [ROLE-POWERS-12](reviews/ROLE-POWERS-12.md) · IN_PROGRESS. Локальная ветка codex/role-powers-12 от 9c5fbf5e7cdf90b9b3cb303713a2f31778fedb00. Для этапа 12 по карте переноса выбран раздел «Мои полномочия» прораба. Внешний CI не запускался.
+> 30.12.2026 · [ROLE-POWERS-12](reviews/ROLE-POWERS-12.md) · IN_REVIEW. Локальная ветка codex/role-powers-12 от 9c5fbf5e7cdf90b9b3cb303713a2f31778fedb00. Проверенный код 2b61e99a9b031bbd0171e7ff48a69a63b69ebbc6. По карте Figma для этапа 12 выбран раздел «Мои полномочия» прораба (/powers). Личные назначения, 36 действий, пять проверок по документам, история и переходы. Исправлен заголовок нескольких бригад при продлении инструмента. Прошли локальные проверки кода, сборка, PostgreSQL, HTTPS и LC-01–15. После тайм-аутов три полных сценария выполнены с PGOPTIONS=-c jit=off только для тестов. Windows scroll-gutter при 125 % расходится на 0,2 px, при 100 % прошёл. Gitleaks по изменениям чист, по всем refs пять прежних идентификаторов Figma. Внешний CI, телефон и носитель KY — NOT_RUN. [Галерея](../.foundation-cache/role-stage12/index.html) и [контрольная точка](../.foundation-cache/role-stage12/checkpoint.txt). Следующий шаг — приёмка владельцем.
 
 > 30.12.2026 · [ROLE-AUDIT-11](reviews/ROLE-AUDIT-11.md#приёмка-владельцем) · ACCEPTED. Владелец принял `9ebae5ebaaf0804151f166fb5dc620121cbbc74d` и поручил продолжить этап 12 по Figma. Проверены все 187 контрольных сумм. Внешний CI не запускался.
 
