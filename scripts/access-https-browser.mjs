@@ -305,6 +305,9 @@ export async function testAccessBrowser(browser, origin, password) {
       .getByRole("rowheader", { name: ru.access.closeProject, exact: true })
       .waitFor();
     await checkOffline(director, origin);
+    await (
+      await import("./role-audit-browser.mjs")
+    ).checkAudit(sessions, origin, tenantId);
     const evidence = process.env.BC_AUTH_EVIDENCE;
     if (evidence) await mkdir(evidence, { recursive: true });
     for (const [lang, labels] of [
@@ -341,7 +344,9 @@ export async function testAccessBrowser(browser, origin, password) {
           if (width === 390) {
             await more.click();
             await director
-              .locator('main + nav a[href="/access"]:visible')
+              .locator(
+                'main + nav a[href="/access?tenant=' + tenantId + '"]:visible',
+              )
               .waitFor();
           }
           const menu = director.getByRole("navigation").filter({
@@ -1918,7 +1923,13 @@ async function testHome(page, origin, role) {
       if (role !== "DIR")
         assert.ok(
           !paths.some((p) =>
-            ["/projects", "/requests", "/access", "/catalog"].includes(p),
+            [
+              "/projects",
+              "/requests",
+              "/access",
+              "/audit",
+              "/catalog",
+            ].includes(p),
           ),
         );
       await page.addScriptTag({ path: axePath });
@@ -1965,7 +1976,13 @@ async function testHome(page, origin, role) {
             assert.ok(routes.includes(expected));
           assert.ok(
             !routes.some((p) =>
-              ["/projects", "/requests", "/access", "/catalog"].includes(p),
+              [
+                "/projects",
+                "/requests",
+                "/access",
+                "/audit",
+                "/catalog",
+              ].includes(p),
             ),
           );
           if (mobile) await menu.locator("summary").press("Escape");

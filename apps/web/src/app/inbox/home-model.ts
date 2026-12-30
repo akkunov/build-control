@@ -545,7 +545,7 @@ export function overviewModel(
         link(
           c.history,
           "history",
-          "/access?view=history&tenant=" + encodeURIComponent(tenant),
+          "/audit?tenant=" + encodeURIComponent(tenant),
         ),
       ]
     : eng

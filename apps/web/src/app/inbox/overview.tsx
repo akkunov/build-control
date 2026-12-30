@@ -193,7 +193,7 @@ export function Overview({
       menu.audit,
       menu.history,
       menu.history,
-      "/access?view=history&tenant=" + encodeURIComponent(tenant),
+      "/audit?tenant=" + encodeURIComponent(tenant),
     ],
   ] as const;
   const now = new Date(snapshot.asOf);

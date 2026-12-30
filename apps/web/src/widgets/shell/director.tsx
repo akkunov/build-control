@@ -185,7 +185,7 @@ export function DirectorNavigation({
     ["warehouses", l.warehouse, icon_warehouse, warehouseEntry(language).href],
     ["reports", l.reports, icon_chart_column, "/reports"],
     ["settings", nav.settings, icon_settings, "/access"],
-    ["audit", l.audit, icon_history, "/access?view=history"],
+    ["audit", l.audit, icon_history, "/audit"],
   ] as const;
   const avatar = (
     <span aria-hidden="true" className={d.avatar}>

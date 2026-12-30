@@ -13,6 +13,8 @@ import { z } from "zod";
 import schemas from "../src/modules/access/openapi.json" with { type: "json" };
 test("published OpenAPI schemas match the shared runtime contract", () => {
   for (const key of [
+    "auditRequest",
+    "auditResponse",
     "directoryRequest",
     "directoryResponse",
     "assignmentSchema",

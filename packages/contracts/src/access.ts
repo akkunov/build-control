@@ -874,3 +874,91 @@ export const brigadePage = z.strictObject({
     }),
   ),
 });
+
+export const auditSection = z.enum([
+  "projects",
+  "work",
+  "crews",
+  "approvals",
+  "storage",
+  "reports",
+  "settings",
+]);
+export const auditKind = z.enum([
+  "decisions",
+  "moves",
+  "access",
+  "plan",
+  "cross",
+]);
+export const auditRequest = tenantRequest.extend({
+  site: z.string().trim().max(160).optional(),
+  crew: z.string().trim().max(160).optional(),
+  kind: auditKind.optional(),
+  format: z.enum(["PDF", "XLSX"]).optional(),
+  language: z.enum(["ru", "ky"]).optional(),
+  mode: z.enum(["page", "detail", "chain", "export", "sections"]),
+  event: z.uuid().optional(),
+  after: z.uuid().optional(),
+  asOf: z.iso.datetime().optional(),
+  section: auditSection.optional(),
+  deviations: z.boolean().optional(),
+  query: z.string().trim().max(160).optional(),
+  person: z.string().trim().max(120).optional(),
+  subject: z.boolean().optional(),
+  role: role.optional(),
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+  oldest: z.boolean().optional(),
+});
+const auditEvent = z.strictObject({
+  id: z.uuid(),
+  occurredAt: z.iso.datetime(),
+  operation: z.string(),
+  action: z.string(),
+  actor: z.string(),
+  actorRole: role,
+  membershipId: z.uuid(),
+  scopeId: z.uuid(),
+  factId: z.uuid(),
+  version: z.int(),
+  section: auditSection,
+  deviation: z.boolean(),
+  target: z.uuid().nullable(),
+  subject: z.string().nullable(),
+  name: z.string().nullable(),
+  document: z.string().nullable(),
+  reason: z.string().nullable(),
+  before: z.string().nullable(),
+  after: z.string().nullable(),
+  state: z.string().nullable(),
+  correlation: z.uuid().nullable(),
+  project: z.uuid().nullable(),
+});
+export const auditResponse = z.strictObject({
+  assignment: z
+    .strictObject({
+      role,
+      previous: z.array(accessPolicy),
+      current: z.array(accessPolicy),
+    })
+    .optional(),
+  comparisons: z
+    .array(
+      z.strictObject({
+        name: z.string(),
+        before: z.string(),
+        after: z.string(),
+      }),
+    )
+    .optional(),
+  content: z.string().optional(),
+  events: z.array(auditEvent),
+  next: z.uuid().nullable(),
+  asOf: z.iso.datetime(),
+  total: z.int(),
+  sections: z.array(z.strictObject({ section: auditSection, total: z.int() })),
+});
+export type AuditRequest = z.infer<typeof auditRequest>;
+export type AuditEvent = z.infer<typeof auditEvent>;
+export type AuditResponse = z.infer<typeof auditResponse>;

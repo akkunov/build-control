@@ -23,6 +23,24 @@ export function accessClient(
         };
       return { ok: true as const, data: schemas.scopeResponse.parse(value) };
     },
+    async journal(
+      body: z.input<typeof schemas.auditRequest>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/access/journal",
+        signal,
+        schemas.auditRequest.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.auditResponse.parse(value) };
+    },
     async directory(
       body: z.input<typeof schemas.directoryRequest>,
       signal: AbortSignal,

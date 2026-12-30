@@ -1,3 +1,4 @@
+import { readJournal } from "../modules/audit/export.js";
 import {
   readConsumption,
   writeConsumption,
@@ -36,6 +37,7 @@ import { changeOwnPassword } from "./change-password.js";
 import {
   type CommandErrorCode,
   assignmentSchema,
+  auditRequest,
   directoryRequest,
   directoryResponse,
   scopeRequest,
@@ -275,6 +277,7 @@ export function createAuthHttp(
       res: ServerResponse,
       body: unknown,
       operation:
+        | "journal"
         | "directory"
         | "assignment"
         | "scopes"
@@ -422,6 +425,11 @@ export function createAuthHttp(
               await scopedResources(db, id, tenantId, kind, resource, after),
             ),
           );
+        }
+        if (operation === "journal") {
+          const parsed = auditRequest.safeParse(body);
+          if (!parsed.success) return fail(422, "INVALID_REQUEST");
+          return respond(res, 200, await readJournal(db, id, parsed.data));
         }
         if (operation === "directory") {
           const parsed = directoryRequest.safeParse(body);

@@ -275,7 +275,15 @@ export function Cases({
               <>
                 <h2>{l.another}</h2>
                 <p role="alert">{l.unavailable}</p>
-                <Link prefetch={false} href="/access?view=history">
+                <Link
+                  prefetch={false}
+                  href={
+                    "/audit?tenant=" +
+                    encodeURIComponent(tenantId) +
+                    "&q=" +
+                    encodeURIComponent(r.id)
+                  }
+                >
                   {l.audit}
                 </Link>
               </>
@@ -290,7 +298,15 @@ export function Cases({
                     <Link prefetch={false} href="/storage">
                       {l.inventory}
                     </Link>
-                    <Link prefetch={false} href="/access?view=history">
+                    <Link
+                      prefetch={false}
+                      href={
+                        "/audit?tenant=" +
+                        encodeURIComponent(tenantId) +
+                        "&q=" +
+                        encodeURIComponent(r.id)
+                      }
+                    >
                       {l.audit}
                     </Link>
                   </>

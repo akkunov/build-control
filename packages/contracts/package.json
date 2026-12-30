@@ -11,6 +11,7 @@
     "./reports": "./src/reports.ts",
     "./storage": "./src/storage.ts",
     "./catalog": "./src/catalog.ts",
+    "./audit": "./src/audit.ts",
     "./access": "./src/access.ts"
   },
   "dependencies": {

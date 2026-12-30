@@ -171,7 +171,8 @@ export async function exerciseAccess(
     changeAssignment(auth, director, cmd),
   ]);
   assert.deepEqual(replayed, v);
-  const journal = await directorJournal(auth, director, tenantId);
+  const auditQuery = { tenantId, mode: "page" as const };
+  const journal = await directorJournal(auth, director, auditQuery);
   assert.equal(journal.events.length, 1);
   assert.equal(journal.next, null);
   const [entry] = journal.events;
@@ -180,29 +181,35 @@ export async function exerciseAccess(
   assert.equal(entry.membershipId, director.membershipId);
   assert.equal(entry.actorRole, "DIR");
   assert.equal(entry.scopeId, resourceId);
-  assert.deepEqual(Object.keys(entry).sort(), [
-    "actor",
-    "actorRole",
-    "factId",
-    "id",
-    "membershipId",
-    "occurredAt",
-    "operation",
-    "scopeId",
-    "version",
-  ]);
+  assert.equal(entry.target, eng.membershipId);
+  assert.equal(entry.reason, cmd.reason);
+  assert.equal(entry.action, "GRANT");
+  for (const key of [
+    "commandKey",
+    "requestHash",
+    "result",
+    "payload",
+    "actorId",
+  ])
+    assert.ok(!(key in entry));
   for (const viewer of [
     eng,
     brg,
     wh,
     { ...director, sessionId: eng.sessionId },
   ])
-    await assert.rejects(directorJournal(auth, viewer, tenantId, entry.id), {
+    await assert.rejects(
+      directorJournal(auth, viewer, { ...auditQuery, after: entry.id }),
+      {
+        status: 403,
+      },
+    );
+  await assert.rejects(
+    directorJournal(auth, director, { ...auditQuery, tenantId: foreign }),
+    {
       status: 403,
-    });
-  await assert.rejects(directorJournal(auth, director, foreign), {
-    status: 403,
-  });
+    },
+  );
   if (worker) {
     const [audit] = await owner.$queryRaw<
       { id: string; factId: string }[]
@@ -415,11 +422,68 @@ export async function exerciseAccess(
     { status: 404 },
   );
   assert.equal((await directory(auth, director, tenantId)).history.length, 3);
-  const first = await directorJournal(auth, director, tenantId, null, 2);
+  const first = await directorJournal(auth, director, auditQuery, 2);
   assert.ok(first.next);
-  const second = await directorJournal(auth, director, tenantId, first.next, 2);
+  const second = await directorJournal(
+    auth,
+    director,
+    { ...auditQuery, after: first.next, asOf: first.asOf },
+    2,
+  );
   assert.deepEqual(second.events, [entry]);
   assert.equal(second.next, null);
+  for (const mode of ["chain", "detail"] as const) {
+    const view = await directorJournal(auth, director, {
+      tenantId,
+      mode,
+      event: entry.id,
+    });
+    assert.equal(view.events.length, mode === "chain" ? 3 : 1);
+    assert.deepEqual(view.events[0], entry);
+    if (mode === "detail")
+      assert.deepEqual(view.assignment, {
+        previous: [],
+        current: cmd.policies,
+        role: cmd.role,
+      });
+    else assert.equal(view.assignment, undefined);
+    await assert.rejects(
+      directorJournal(auth, director, { tenantId, mode, event: randomUUID() }),
+      { status: 404 },
+    );
+  }
+  const exported = await directorJournal(
+    auth,
+    director,
+    { tenantId, mode: "export", section: "settings", role: "DIR" },
+    1,
+  );
+  assert.deepEqual(exported.events, [...first.events, entry]);
+  assert.equal(exported.events[0]?.action, "REVOKE");
+  assert.equal(
+    (
+      await directorJournal(auth, director, {
+        ...auditQuery,
+        asOf: journal.asOf,
+      })
+    ).total,
+    1,
+  );
+  assert.equal(
+    (await directorJournal(auth, director, { ...auditQuery, query: entry.id }))
+      .total,
+    1,
+  );
+  for (const mode of ["detail", "chain", "export", "sections"] as const)
+    await assert.rejects(
+      directorJournal(auth, eng, {
+        mode,
+        tenantId,
+        ...(mode === "chain" || mode === "detail" ? { event: entry.id } : {}),
+      }),
+      { status: 403 },
+    );
+
   assert.equal(
     new Set([...first.events, ...second.events].map((e) => e.id)).size,
     3,
@@ -1969,6 +2033,122 @@ export async function exerciseAccess(
     (password && process.env.FOUNDATION_TEST_INVENTORY_FIXTURE === "1")
   )
     await actor("WH", "-central");
+  if (!password) {
+    const full = await directorJournal(auth, director, {
+      tenantId,
+      mode: "export",
+    });
+    const sections = await directorJournal(auth, director, {
+      tenantId,
+      mode: "sections",
+      asOf: full.asOf,
+    });
+    assert.equal(full.total, sections.total);
+    assert.equal(
+      new Set(full.events.map((event) => event.id)).size,
+      full.total,
+    );
+    assert.ok(
+      full.events.every(
+        (event) =>
+          !event.operation.startsWith("attachment.") &&
+          event.operation !== "delivery.READ",
+      ),
+    );
+    const bySubject = await directorJournal(auth, director, {
+      tenantId,
+      mode: "page",
+      person: "QA ENG",
+      subject: true,
+      section: "settings",
+      role: "DIR",
+    });
+    assert.ok(bySubject.total >= 3);
+    assert.equal(
+      (
+        await directorJournal(auth, director, {
+          tenantId,
+          mode: "page",
+          person: "QA ENG",
+          section: "settings",
+          role: "DIR",
+        })
+      ).total,
+      0,
+    );
+    const day = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Asia/Bishkek",
+    }).format(new Date(entry.occurredAt));
+    assert.equal(
+      (
+        await directorJournal(auth, director, {
+          tenantId,
+          mode: "page",
+          from: day,
+          to: day,
+          query: entry.id,
+        })
+      ).total,
+      1,
+    );
+    const flagged = await directorJournal(auth, director, {
+      tenantId,
+      mode: "page",
+      deviations: true,
+    });
+    assert.ok(flagged.total > 0 && flagged.events.every((e) => e.deviation));
+    const cross = await directorJournal(auth, director, {
+      tenantId,
+      mode: "page",
+      kind: "cross",
+    });
+    assert.ok(cross.total > 0);
+    assert.ok(
+      (
+        await directorJournal(auth, director, {
+          tenantId,
+          mode: "page",
+          site: "QA project",
+          kind: "access",
+        })
+      ).total >= 3,
+    );
+    assert.ok(
+      (
+        await directorJournal(auth, director, {
+          tenantId,
+          mode: "page",
+          crew: "QA crew",
+        })
+      ).total > 0,
+    );
+    const delivered = full.events.find((e) => e.operation === "transfer.GOOD");
+    assert.ok(delivered?.before && delivered.after);
+    const flow = await directorJournal(auth, director, {
+      tenantId,
+      mode: "chain",
+      event: delivered.id,
+    });
+    assert.ok(flow.events.some((e) => e.action === "DISPATCH"));
+    const count = full.events.find(
+      (e) => e.action === "COUNT_ZONE" && e.deviation,
+    );
+    assert.ok(count);
+    const counted = await directorJournal(auth, director, {
+      tenantId,
+      mode: "detail",
+      event: count.id,
+    });
+    assert.ok(counted.comparisons?.some((row) => row.before !== row.after));
+    console.log(
+      "Director audit: unique events",
+      full.total,
+      sections.sections,
+      "deviations",
+      flagged.total,
+      "delivery chain and count comparison PASS",
+    );
+  }
   if (password) await actor("ENG", "-reserve");
   await assert.rejects(auth.accessEvent.deleteMany({ where: { tenantId } }));
 }

@@ -1,4 +1,5 @@
 "use client";
+import { directorLabels } from "../../widgets/shell/director";
 import Link from "next/link";
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { Assignment } from "@build-control/contracts/access";
@@ -168,16 +169,22 @@ export function DirectoryPanel({
   return (
     <ApplicationShell
       pending={state === "loading"}
-      director={current ? { language, nav: labels } : undefined}
+      director={
+        current ? { language, tenant: current.tenant, nav: labels } : undefined
+      }
       labels={shellLabels}
-      active={historyView ? "audit" : "settings"}
+      active="settings"
       roleLabel={l.settings}
       preferences={null}
       entries={
         current
           ? [
               { key: "settings", label: l.settings, href: "/access" },
-              { key: "audit", label: l.history, href: "/access?view=history" },
+              {
+                key: "audit",
+                label: directorLabels(language).audit,
+                href: "/audit",
+              },
               { key: "profile", label: l.account, href: "/login" },
             ]
           : [{ key: "profile", label: l.account, href: "/login" }]

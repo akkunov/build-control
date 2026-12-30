@@ -263,7 +263,15 @@ export function Movements({
                     <Link prefetch={false} href="/storage">
                       {l.stock}
                     </Link>
-                    <Link prefetch={false} href="/access?view=history">
+                    <Link
+                      prefetch={false}
+                      href={
+                        "/audit?tenant=" +
+                        encodeURIComponent(tenantId) +
+                        "&q=" +
+                        encodeURIComponent(r.id)
+                      }
+                    >
                       {l.audit}
                     </Link>
                   </>

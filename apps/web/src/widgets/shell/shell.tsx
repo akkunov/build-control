@@ -132,7 +132,7 @@ function directorMenu(config: DirectorConfig, entries: readonly Entry[]) {
     entry("warehouses", l.warehouse, "/storage?view=warehouse", l.inventory),
     entry("reports", l.reports, "/reports", "R01–R06"),
     entry("settings", config.nav.settings, "/access", l.permissions),
-    entry("audit", l.audit, "/access?view=history", l.history),
+    entry("audit", l.audit, "/audit", l.history),
     entry("notifications", l.bell, "/inbox"),
     entry("profile", config.nav.account, "/login"),
   ];
@@ -165,6 +165,7 @@ const routes = new Set([
   "/storage",
   "/reports",
   "/access",
+  "/audit",
   "/brigades",
 ]);
 
