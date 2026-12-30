@@ -1,3 +1,4 @@
+import { readPowers } from "../src/modules/access/powers.js";
 import { readProjects, writeProject } from "../src/modules/projects/service.js";
 import { delivery } from "../src/modules/delivery/service.js";
 import {
@@ -1834,7 +1835,18 @@ export async function exerciseReservations(
     await assert.rejects(transfer({ ...ask, returnDue: issuedTool.due }), {
       status: 422,
     });
+    const previewLoan = async () =>
+      (
+        await readPowers(db, eng, {
+          tenantId,
+          projectId,
+          document: "extendReturn",
+          documentId: issuedTool.id,
+        })
+      ).documents[0];
+    assert.equal((await previewLoan())?.status, "READY");
     const proposed = await transfer(ask);
+    assert.equal((await previewLoan())?.status, "PENDING");
     assert.deepEqual(await transfer(ask), proposed);
     assert.equal((await loan()).due, issuedTool.due);
     assert.equal((await loan()).requests[0]?.status, "PENDING");

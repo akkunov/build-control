@@ -167,3 +167,21 @@ export async function workSummary(
  WHERE x.tenant_id=${t}::uuid AND x.retained>0 AND ${role === "BRG" ? Prisma.sql`x.brigade_id` : Prisma.sql`x.project_id`} IN (${ids})
  ${page ? Prisma.sql`AND (${page.after}::uuid IS NULL OR x.id>${page.after}::uuid) ORDER BY x.id LIMIT 51` : Prisma.sql`ORDER BY x.deadline,x.id`}`);
 }
+
+export function openSubmissions(
+  tenant: string,
+  project: string,
+  actor: Identity,
+) {
+  return Prisma.sql`SELECT a.id,w.label AS name,w.label_ky AS "nameKy",concat_ws(' · ',b.label,x.segment) AS detail,
+ trim_scale(a.quantity)::text AS amount,u.symbol AS unit,'READY' AS status
+ FROM work_review_queue a JOIN project_assignment_event z ON z.tenant_id=a.tenant_id AND z.id=a.id
+ JOIN project_assignment_balance x ON x.tenant_id=a.tenant_id AND x.project_id=a.project_id AND x.id=a.assignment_id
+ JOIN project p ON p.tenant_id=x.tenant_id AND p.id=x.project_id
+ JOIN project_brigade b ON b.tenant_id=x.tenant_id AND b.id=x.brigade_id
+ JOIN project_plan_line l ON l.tenant_id=x.tenant_id AND l.project_id=x.project_id AND l.id=x.line_id
+ JOIN project_work_type w ON w.tenant_id=l.tenant_id AND w.id=l.work_type_id
+ JOIN catalog_measurement_unit u ON u.tenant_id=l.tenant_id AND u.id=l.unit_id
+ WHERE a.tenant_id=${tenant}::uuid AND a.project_id=${project}::uuid AND a.review_id IS NULL AND a.correction_id IS NULL
+ AND x.retained>0 AND (${visibleSubmission("ENG", actor, [])})`;
+}

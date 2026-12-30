@@ -6,7 +6,7 @@ import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import type { DirectorConfig } from "../../widgets/shell/director";
 import { supplySections } from "../../widgets/shell/supply-routes";
 import { workLabels } from "../work/labels";
-import { workSections } from "../work/sections";
+import { workSections, profileHref, powersTitle } from "../work/sections";
 import { Avatar } from "../work/controls";
 import { homeLabels } from "../inbox/overview";
 import { copy } from "./labels";
@@ -66,7 +66,11 @@ export function Reports({
             >
               <Icon icon={icon_bell} decorative size={20} />
             </Link>
-            <Link prefetch={false} aria-label={nav.account} href="/login">
+            <Link
+              prefetch={false}
+              aria-label={role === "ENG" ? powersTitle[language] : nav.account}
+              href={profileHref(role, tenant)}
+            >
               <Avatar name={scope.name} />
             </Link>
           </div>

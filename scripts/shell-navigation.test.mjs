@@ -21,7 +21,7 @@ const warehouse =
   "quarantine equipment inventory reports";
 const expected = {
   DIR: "home projects teams exceptions warehouses reports settings audit",
-  ENG: "home projects work acceptance defects materials teams reports",
+  ENG: "home projects work acceptance defects materials teams reports powers",
   BRG: "home tasks submissions materials tools results notifications profile",
   WH: warehouse,
 };
@@ -49,7 +49,7 @@ test("BUS-05 role menus have only localized operational sections", () => {
     }
     assert.deepEqual(visibleNavigation(role, new Set()), []);
   }
-  assert.equal(paths.size, 35);
+  assert.equal(paths.size, 36);
 });
 
 test("unknown roles and unrelated grants do not add links", () => {

@@ -130,12 +130,16 @@ function StockBoard({
   useEffect(() => {
     function hash() {
       const key = location.hash.slice(1);
-      if (tabs.some((t) => t === key)) select(key);
+      if (tabs.some((t) => t === key)) {
+        select(key);
+        const id = new URLSearchParams(location.search).get("document");
+        if (id && /^[a-f0-9-]{36}$/.test(id) && d.role === "ENG") search(id);
+      }
     }
     hash();
     window.addEventListener("hashchange", hash);
     return () => window.removeEventListener("hashchange", hash);
-  }, [tabs]);
+  }, [tabs, d.role]);
   const m = {
     d,
     l,

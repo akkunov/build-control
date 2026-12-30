@@ -227,3 +227,14 @@ export async function readEquipment(
  FROM equipment_loan b ${joins} WHERE b.tenant_id=${t}::uuid AND (${allowed}) ORDER BY (b.remaining>0) DESC,b.due,b.id`;
   return { equipment, loans, retiredEquipment };
 }
+
+export function openLoans(t: string, p: string, actor: string) {
+  return Prisma.sql`SELECT l.id,c.name,l.document AS detail,trim_scale(l.remaining)::text AS amount,u.symbol AS unit,l.due::text,l.version,
+ CASE WHEN l.returning>0 THEN 'RETURNING' WHEN r.actor_id=${actor}::uuid THEN 'INDEPENDENT'
+ WHEN r.id IS NOT NULL THEN 'PENDING' ELSE 'READY' END AS status
+ FROM equipment_loan l JOIN stock_location a ON a.tenant_id=l.tenant_id AND a.id=l.location_id
+ JOIN catalog_material c ON c.tenant_id=l.tenant_id AND c.id=l.material_id AND c.usage_type='RETURNABLE'
+ JOIN catalog_measurement_unit u ON u.tenant_id=c.tenant_id AND u.id=c.unit_id
+ LEFT JOIN equipment_extension_review r ON r.tenant_id=l.tenant_id AND r.loan_id=l.id AND r.loan_version=l.version AND r.status='PENDING'
+ WHERE l.tenant_id=${t}::uuid AND a.project_id=${p}::uuid AND a.active AND l.remaining>0`;
+}

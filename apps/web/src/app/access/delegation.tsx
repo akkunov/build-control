@@ -9,6 +9,7 @@ import type { Delegation } from "@build-control/contracts/access";
 import {
   periodState,
   previewLimit,
+  committedShare,
   type Binding,
   type Policy,
   type Estimate,
@@ -124,16 +125,20 @@ export function Delegations({
 export function Calculator({
   l,
   rule,
+  source,
+  showUsage = false,
 }: {
   l: Copy;
+  source?: Pick<Estimate, "used" | "baseline" | "quantity">;
+  showUsage?: boolean;
   rule?: Pick<Delegation, "absolute" | "percent" | "unit"> | undefined;
 }) {
   const [values, set] = useState<Estimate>({
-    baseline: "",
+    baseline: source?.baseline ?? "",
     absolute: rule?.absolute ?? "",
     percent: rule?.percent ?? "",
-    used: "",
-    quantity: "",
+    used: source?.used ?? "",
+    quantity: source?.quantity ?? "",
   });
   const [show, calculate] = useState(false);
   const result = previewLimit(values);
@@ -161,7 +166,10 @@ export function Calculator({
                 required
                 inputMode="decimal"
                 name={k}
-                readOnly={!!rule && (k === "absolute" || k === "percent")}
+                readOnly={
+                  (!!rule && (k === "absolute" || k === "percent")) ||
+                  (!!source && k !== "quantity")
+                }
                 value={values[k]}
                 onChange={(e) => {
                   calculate(false);
@@ -182,6 +190,37 @@ export function Calculator({
             role="status"
           >
             <h2>{l[result.outcome]}</h2>
+            {showUsage && (
+              <>
+                <div className={s.usage} aria-hidden="true">
+                  <div
+                    style={{
+                      width: committedShare(values.used, result.cap) ?? "100%",
+                    }}
+                  />
+                </div>
+                <div className={s.pair}>
+                  <div>
+                    {l.baseline}
+                    <b>
+                      {values.baseline} + {values.percent} %
+                    </b>
+                  </div>
+                  <div>
+                    {l.absolute}
+                    <b>{values.absolute}</b>
+                  </div>
+                  <div>
+                    {l.used}
+                    <b>{values.used}</b>
+                  </div>
+                  <div>
+                    {l.quantity}
+                    <b>{values.quantity}</b>
+                  </div>
+                </div>
+              </>
+            )}
             <div className={s.pair}>
               <div>
                 {l.cap}

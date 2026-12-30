@@ -56,6 +56,7 @@ const authRoutes = new Map([
   ["/api/v1/auth/access/scopes", "POST"],
   ["/api/v1/auth/access/directory", "POST"],
   ["/api/v1/auth/access/journal", "POST"],
+  ["/api/v1/auth/access/powers", "POST"],
   ["/api/v1/auth/access/assignment", "POST"],
   ["/api/v1/auth/login", "POST"],
   ["/api/v1/auth/logout", "POST"],
@@ -141,6 +142,9 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
       const web =
         (!admin &&
           (closureLink ||
+            /^\/storage\?tenant=[0-9a-f-]{36}&view=(?:materials|expense)&document=[0-9a-f-]{36}$/.test(
+              webPath,
+            ) ||
             /^\/audit\?tenant=[0-9a-f-]{36}&q=[0-9a-f-]{36}$/.test(webPath) ||
             /^\/reports\?tenant=[0-9a-f-]{36}(?:&role=(?:ENG|BRG|WH|DIR))?(?:&report=R0[1-6])?$/.test(
               webPath,
@@ -170,7 +174,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
             /^\/brigades\?(?:tenant=[0-9a-f-]{36}&)?view=(?:journal|work|teams|sites|jobs|crews|mine|acceptance|defects|results|submissions|progress)$/.test(
               webPath,
             ) ||
-            /^\/(?:home|access|audit|reports|inbox|catalog|storage|brigades|requests|projects)\?tenant=[0-9a-f-]{36}$/.test(
+            /^\/(?:home|access|audit|powers|reports|inbox|catalog|storage|brigades|requests|projects)\?tenant=[0-9a-f-]{36}$/.test(
               webPath,
             ) ||
             /^\/projects\?tenant=[0-9a-f-]{36}&status=CLOSED$/.test(webPath) ||
@@ -185,6 +189,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
           [
             "/access",
             "/audit",
+            "/powers",
             "/access?view=history",
             "/requests",
             "/catalog",

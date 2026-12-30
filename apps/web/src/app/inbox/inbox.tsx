@@ -14,7 +14,7 @@ import { access, AuthInterruption, readSession } from "../login/auth-request";
 import styles from "./inbox.module.css";
 import s from "../catalog/catalog.module.css";
 import { supplyHref, supplySections } from "../../widgets/shell/supply-routes";
-import { workSections } from "../work/sections";
+import { workSections, profileHref, powersTitle } from "../work/sections";
 import { workHref } from "../../widgets/shell/work-routes";
 import { operationalSections } from "./home-sections";
 import { Overview, type Role, homeLabels } from "./overview";
@@ -353,8 +353,12 @@ export function Inbox({
             </Link>
             <Link
               prefetch={false}
-              aria-label={nav.account + " " + initials}
-              href="/login"
+              aria-label={
+                (role === "ENG" ? powersTitle[language] : nav.account) +
+                " " +
+                initials
+              }
+              href={profileHref(role, tenant)}
             >
               {initials || nav.account}
             </Link>

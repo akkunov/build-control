@@ -15,7 +15,7 @@ import {
   type SupplyView,
 } from "../../../widgets/shell/supply-routes";
 import { workLabels, type Language } from "../../work/labels";
-import { workSections } from "../../work/sections";
+import { workSections, profileHref, powersTitle } from "../../work/sections";
 import { Avatar } from "../../work/controls";
 import { useSupply } from "./use-supply";
 import { Board } from "./board";
@@ -70,7 +70,11 @@ export function SupplyWorkspace({
             <Link prefetch={false} aria-label={l.notices} href={d.inbox}>
               <Icon icon={icon_bell} decorative size={20} />
             </Link>
-            <Link prefetch={false} aria-label={nav.account} href="/login">
+            <Link
+              prefetch={false}
+              aria-label={role === "ENG" ? powersTitle[language] : nav.account}
+              href={profileHref(role, d.tenantId)}
+            >
               <Avatar name={d.name} />
             </Link>
           </div>

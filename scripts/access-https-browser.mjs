@@ -561,6 +561,9 @@ export async function testAccessBrowser(browser, origin, password) {
           await main.getByText(l.empty, { exact: true }).waitFor();
           await capture("DIR-02-empty", lang, theme, width);
         }
+    await (
+      await import("./role-powers-browser.mjs")
+    ).checkEmptyPowers(sessions, origin, tenantId);
     const command = "projects/command",
       query = "projects/query";
     const create = {
@@ -596,6 +599,9 @@ export async function testAccessBrowser(browser, origin, password) {
       ).status,
       200,
     );
+    await (
+      await import("./role-powers-browser.mjs")
+    ).checkPowers(sessions, origin, tenantId);
     const detail = await projectRequest(engineer, query, key);
     assert.equal(detail.status, 200);
     assert.equal(detail.body.projects[0].status, "ACTIVE");

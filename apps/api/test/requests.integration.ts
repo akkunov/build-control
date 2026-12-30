@@ -1,3 +1,4 @@
+import { readPowers } from "../src/modules/access/powers.js";
 import { readBrigades } from "../src/modules/projects/brigades.js";
 import { delivery } from "../src/modules/delivery/service.js";
 import { dispatch } from "../src/modules/delivery/worker.js";
@@ -103,12 +104,33 @@ export async function exerciseRequests(
     b = await writeRequests(db, eng, submit("60"));
   assert.deepEqual((await view(dir)).requests, []);
   await assert.rejects(writeRequests(db, brg, command(a.id)), { status: 403 });
+  const preview = async (documentId: string) =>
+    (
+      await readPowers(db, eng, {
+        tenantId,
+        projectId,
+        document: "approveDemand",
+        documentId,
+      })
+    ).documents[0];
+  const pending = await preview(b.id);
+  assert.equal(pending?.own, true);
+  assert.equal(pending.status, "READY");
+  assert.equal(pending.lines[0]?.limits[0]?.used, "0");
+  assert.deepEqual(await preview(b.id), pending);
+  assert.equal((await preview(a.id))?.own, false);
+  await assert.rejects(preview(randomUUID()), { status: 404 });
   const cmds = [command(a.id), command(b.id)];
   const both = await Promise.all(cmds.map((c) => writeRequests(db, eng, c)));
   assert.deepEqual(both.map((r) => r.state).sort(), ["APPROVED", "REVIEW"]);
   const ordinary = both.find((r) => r.state === "APPROVED"),
     exception = both.find((r) => r.state === "REVIEW");
   assert.ok(ordinary && exception);
+  assert.equal((await preview(ordinary.id))?.status, "APPROVED");
+  assert.equal((await preview(exception.id))?.status, "REVIEW");
+  console.log(
+    "ROLE-POWERS-12: own and independent previews, no commitment, concurrent CHECK and updated result PASS",
+  );
   await assert.rejects(
     delivery(db, eng, { tenantId, action: "INBOX", home: "DIR" }),
     { status: 403 },

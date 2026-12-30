@@ -334,10 +334,24 @@ async function available(
   d: Demand,
   replayId?: string,
 ) {
+  return withinLimits(
+    p,
+    d,
+    await committedQuantity(tx, tenant, p, d, replayId),
+  );
+}
+export async function committedQuantity(
+  tx: Tx,
+  tenant: string,
+  p: Delegation,
+  d: Demand,
+  replayId?: string,
+) {
   const [used] = await tx.$queryRaw<
     { quantity: string }[]
   >`SELECT COALESCE(sum(quantity),0)::text AS quantity FROM access_commitment WHERE tenant_id=${tenant}::uuid AND basis=${d.basis}::uuid AND ${p.subject === "category" ? Prisma.sql`category` : Prisma.sql`material`}=${p.material}::uuid AND operation_id IS DISTINCT FROM ${replayId ?? null}::uuid AND unit=${d.unit} AND action=${d.action} AND occurred_at>=${p.periodStart}::timestamptz AND occurred_at<${p.periodEnd}::timestamptz`;
-  return !!used && withinLimits(p, d, used.quantity);
+  if (!used) throw new AccessError(403, "FORBIDDEN");
+  return used.quantity;
 }
 type Facts = Omit<AccessFacts, "policyAllows">;
 export async function authorizeRole(

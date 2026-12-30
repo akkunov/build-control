@@ -56,7 +56,19 @@ type Item = {
   outstanding: string;
   current: boolean;
 };
-async function items(tx: Tx, t: string, ids: string[]) {
+export function lineDemand(l: Item) {
+  return {
+    action: "approveDemand",
+    basis: l.basis,
+    material: l.material,
+    category: l.category,
+    unit: l.unit,
+    quantity: l.quantity,
+    baseline: l.planned,
+    crossProject: false,
+  } as const;
+}
+export async function requestItems(tx: Tx, t: string, ids: string[]) {
   if (!ids.length) return [];
   // The plan cap is shared by all revisions. Assignment coverage is counted only
   // against that assignment. Reserved units are already part of outstanding.
@@ -143,7 +155,7 @@ export async function readRequests(
  WHERE r.tenant_id=${t}::uuid AND (CASE WHEN ${dir} THEN EXISTS(SELECT 1 FROM supply_event h WHERE h.tenant_id=r.tenant_id AND h.request_id=r.id AND h.state='REVIEW')
  ELSE EXISTS(SELECT 1 FROM project_foreman f WHERE f.tenant_id=r.tenant_id AND f.project_id=r.project_id AND f.membership_id=${roles.find((x) => x.role === "ENG")?.id ?? null}::uuid) OR EXISTS(SELECT 1 FROM access_assignment a JOIN iam_membership k ON k.tenant_id=a.tenant_id AND k.id=a.membership_id JOIN iam_membership_role mr ON mr.tenant_id=k.tenant_id AND mr.membership_id=k.id AND mr.role=a.role WHERE a.tenant_id=r.tenant_id AND k.user_id=${actor.actorId}::uuid AND (${role ?? null}::text IS NULL OR a.role::text=${role ?? null}::text) AND a.active AND ((a.role='ENG' AND a.resource_id=r.project_id) OR (a.role='BRG' AND a.resource_id=b.id AND b.leader_id=k.id))) END)
  ORDER BY (e.state='REVIEW') DESC,e.created_at DESC,r.id`;
-      const lines = await items(
+      const lines = await requestItems(
         tx,
         t,
         rows.map((r) => r.id),
@@ -298,7 +310,7 @@ AND EXISTS(SELECT 1 FROM project_assignment_balance x WHERE x.tenant_id=w.tenant
           if (!added) invalid();
         }
       }
-      const lines = await items(tx, t, [id]);
+      const lines = await requestItems(tx, t, [id]);
       const evidence = lines.map((l) => ({
         id: l.id,
         remaining: l.remaining,
@@ -325,16 +337,7 @@ AND EXISTS(SELECT 1 FROM project_assignment_balance x WHERE x.tenant_id=w.tenant
                     explicitlyDenied: false,
                     scopes: [{ kind: "project", id: projectId, tenantId: t }],
                   },
-                  {
-                    action: "approveDemand",
-                    basis: l.basis,
-                    material: l.material,
-                    category: l.category,
-                    unit: l.unit,
-                    quantity: l.quantity,
-                    baseline: l.planned,
-                    crossProject: false,
-                  },
+                  lineDemand(l),
                   l.id,
                 );
               state = "APPROVED";

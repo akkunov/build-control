@@ -110,7 +110,12 @@ function useModel(
   };
 }
 export function JournalSection(props: Props & JournalProps) {
-  const [q, search] = useState(""),
+  const [linkedLoan] = useState(() =>
+    props.d.role === "ENG" && typeof window !== "undefined"
+      ? new URLSearchParams(location.search).get("document")
+      : null,
+  );
+  const [q, search] = useState(linkedLoan ?? ""),
     [filter, choose] = useState(""),
     [only, limit] = useState(false);
   const state = useModel(props, q, filter, only);
@@ -119,6 +124,7 @@ export function JournalSection(props: Props & JournalProps) {
     <>
       <RoleJournal
         {...props}
+        initial={linkedLoan ? "loans" : props.initial}
         m={state.m}
         search={search}
         choose={choose}

@@ -16,9 +16,25 @@ export function workSections(
   tenant: string,
   language: Language,
 ) {
-  return sections[role].map((view) => ({
+  const entries = sections[role].map((view) => ({
     key: workViews[view].section,
     href: workHref(tenant, view),
     label: workLabels[language][view],
   }));
+  return role === "ENG"
+    ? [
+        ...entries,
+        {
+          key: "powers" as const,
+          href: profileHref(role, tenant),
+          label: powersTitle[language],
+        },
+      ]
+    : entries;
 }
+export const powersTitle = {
+  ru: "Мои полномочия",
+  ky: "Менин ыйгарым укуктарым",
+};
+export const profileHref = (role: string | undefined, tenant: string) =>
+  role === "ENG" ? "/powers?tenant=" + encodeURIComponent(tenant) : "/login";

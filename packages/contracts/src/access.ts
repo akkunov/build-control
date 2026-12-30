@@ -962,3 +962,132 @@ export const auditResponse = z.strictObject({
 export type AuditRequest = z.infer<typeof auditRequest>;
 export type AuditEvent = z.infer<typeof auditEvent>;
 export type AuditResponse = z.infer<typeof auditResponse>;
+
+// Read-only, always for the signed-in engineer. No target employee or proposed
+// authorization facts are accepted from the client.
+export const powerDocument = z.enum([
+  "assignCrews",
+  "approveDemand",
+  "acceptWork",
+  "confirmUsage",
+  "extendReturn",
+]);
+const changeKind = z.enum([
+  "RESPONSIBLE",
+  "REPLACED",
+  "GRANTED",
+  "CHANGED",
+  "REVOKED",
+]);
+export const powersRequest = tenantRequest
+  .extend({
+    projectId: z.uuid().optional(),
+    document: powerDocument.optional(),
+    documentId: z.uuid().optional(),
+    after: z.uuid().optional(),
+    history: z.boolean().optional(),
+    kind: changeKind.optional(),
+    before: z.strictObject({ at: z.iso.datetime(), id: z.uuid() }).optional(),
+  })
+  .refine(
+    (q) =>
+      (!q.document || q.projectId) &&
+      (!q.documentId || q.document) &&
+      (!q.after || (q.document && !q.documentId)) &&
+      (!q.history || !q.document) &&
+      (q.history || !(q.before || q.kind)),
+  );
+const powerRule = z.strictObject({
+  action: z.enum(actions),
+  subject: z.enum(["scope", "material", "category"]),
+  effect: z.enum(["allow", "deny"]),
+  from: z.iso.datetime(),
+  until: z.iso.datetime(),
+  limit: z
+    .strictObject({
+      periodStart: z.iso.datetime(),
+      periodEnd: z.iso.datetime(),
+      absolute: decimal,
+      percent: decimal,
+      unit: z.string(),
+      crossProject: z.boolean(),
+    })
+    .nullable(),
+});
+const powerLine = z.strictObject({
+  name: z.string(),
+  unit: z.string(),
+  quantity: z.string(),
+  planned: z.string(),
+  remaining: z.string(),
+  covered: z.string(),
+  extra: z.string(),
+  current: z.boolean(),
+  allowed: z.boolean(),
+  limits: z.array(
+    z.strictObject({
+      rule: z.int().nonnegative(),
+      used: z.string(),
+      within: z.boolean(),
+    }),
+  ),
+});
+export const powersResponse = z.strictObject({
+  at: z.iso.datetime(),
+  projects: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      name: z.string(),
+      additional: z.boolean(),
+      acceptDenied: z.boolean(),
+    }),
+  ),
+  rules: z.array(powerRule),
+  version: z.int().nullable(),
+  history: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      at: z.iso.datetime(),
+      projectId: z.uuid().nullable(),
+      kind: changeKind,
+      version: z.int(),
+      reason: z.string().nullable(),
+      rules: z.array(powerRule),
+    }),
+  ),
+  more: z.boolean(),
+  documents: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      name: z.string(),
+      nameKy: z.string().nullable(),
+      detail: z.string(),
+      amount: z.string().nullable(),
+      unit: z.string().nullable(),
+      due: z.string().nullable(),
+      status: z.enum([
+        "READY",
+        "OCCUPIED",
+        "AVAILABLE",
+        "REVIEW",
+        "NEEDS_REVISION",
+        "APPROVED",
+        "CANCELED_REMAINDER",
+        "REJECTED",
+        "SUBMITTED",
+        "CLARIFY",
+        "RETURNING",
+        "PENDING",
+        "INDEPENDENT",
+        "LIMIT",
+        "EXCESS",
+      ]),
+      version: z.int().nullable(),
+      own: z.boolean(),
+      lines: z.array(powerLine),
+    }),
+  ),
+});
+export type PowersRequest = z.infer<typeof powersRequest>;
+export type PowersResponse = z.infer<typeof powersResponse>;
+export type PowerDocument = z.infer<typeof powerDocument>;

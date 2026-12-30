@@ -485,7 +485,8 @@
     [data-closure],
     [data-object-result],
     [data-settings],
-    [data-audit]
+    [data-audit],
+    [data-powers]
   ) {
     grid-template-rows: minmax(56px, auto) minmax(0, 1fr) auto;
   }
@@ -499,7 +500,8 @@
       [data-closure],
       [data-object-result],
       [data-settings],
-      [data-audit]
+      [data-audit],
+      [data-powers]
     )
     .header {
     padding-block: 3px;
@@ -517,7 +519,8 @@
       [data-closure],
       [data-object-result],
       [data-settings],
-      [data-audit]
+      [data-audit],
+      [data-powers]
     ) {
     padding-block-start: 26px;
   }

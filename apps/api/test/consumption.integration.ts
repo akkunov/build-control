@@ -1,3 +1,4 @@
+import { readPowers } from "../src/modules/access/powers.js";
 import { delivery } from "../src/modules/delivery/service.js";
 import { readReports } from "../src/modules/reports/service.js";
 import assert from "node:assert/strict";
@@ -183,6 +184,27 @@ export async function exerciseConsumption(
   const repeat = (await list()).find((r) => r.submissionId === correction.id);
   assert.ok(repeat?.repeat);
   assert.equal(repeat.allowance, "0");
+  const currentReport = async () =>
+    (
+      await readPowers(db, eng, {
+        tenantId,
+        projectId,
+        document: "confirmUsage",
+        documentId: repeat.id,
+      })
+    ).documents[0];
+  assert.equal((await currentReport())?.status, "READY");
+  assert.equal(
+    (
+      await readPowers(db, eng, {
+        tenantId,
+        projectId,
+        document: "acceptWork",
+        documentId: correction.id,
+      })
+    ).documents[0]?.status,
+    "READY",
+  );
   assert.equal(
     (
       await one({
@@ -195,6 +217,7 @@ export async function exerciseConsumption(
     )?.ok,
     true,
   );
+  assert.equal((await currentReport())?.status, "CLARIFY");
   assert.equal(
     (
       await one({

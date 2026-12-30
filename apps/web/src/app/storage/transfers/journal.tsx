@@ -25,7 +25,7 @@ export type JournalProps = {
   bar: ReactNode;
   source: Screen;
   sites: Map<string, string>;
-  initial: "assets" | "moves";
+  initial: "assets" | "moves" | "loans";
 };
 type Tab =
   | "moves"

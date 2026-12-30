@@ -433,6 +433,7 @@ export function Equipment({ m, tab }: { m: Model; tab: string }) {
                   x.number,
                   x.holder,
                   x.location,
+                  x.id,
                   x.document,
                   ...x.extensions.map((e) => e.document),
                   ...x.requests.flatMap((r) => [

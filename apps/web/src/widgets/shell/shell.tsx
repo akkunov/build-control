@@ -61,6 +61,7 @@ const icons = {
   reports: icon_chart_column,
   settings: icon_settings,
   audit: icon_history,
+  powers: icon_settings,
   work: icon_clipboard_list,
   acceptance: icon_clipboard_check,
   defects: icon_camera,
@@ -166,6 +167,7 @@ const routes = new Set([
   "/reports",
   "/access",
   "/audit",
+  "/powers",
   "/brigades",
 ]);
 

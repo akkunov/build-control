@@ -1,0 +1,180 @@
+.page.page {
+  padding-top: 14px;
+}
+.page .tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  background: var(--card);
+  padding: 4px;
+  border: var(--line);
+  border-radius: 12px;
+}
+.page .tabs button {
+  border: 0;
+  min-height: 38px;
+  flex: 0 1 147px;
+  color: var(--muted);
+  padding: 6px;
+}
+.page .tabs [aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.page a.primary {
+  border-radius: 9px;
+  background: var(--bc-action-primary);
+  color: var(--bc-text-on-action);
+  padding: 10px 16px;
+}
+.page a.primary:hover {
+  background: var(--bc-control-action-hover);
+}
+.stack {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.page .stack section {
+  gap: 18px;
+}
+.page .sites button {
+  min-height: 76px;
+}
+.page .sites button b {
+  font-size: 15px;
+}
+.page .sites button small {
+  font-size: 14px;
+  line-height: 20px;
+}
+.page .sites [data-tone="extra"] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.page .links button {
+  min-height: 49px;
+  padding: 10px 18px;
+}
+.page .links button > span:first-child {
+  background: none;
+  width: 20px;
+  height: 20px;
+}
+.page .links button b {
+  margin-bottom: 0;
+}
+.page .search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 24%);
+  gap: 10px;
+}
+.page .detail > summary {
+  display: block;
+  cursor: pointer;
+  position: relative;
+  padding: 14px 42px 14px 18px;
+}
+.detail > summary::after {
+  content: "›";
+  font-size: 20px;
+  position: absolute;
+  right: 18px;
+  color: var(--accent);
+  top: calc(50% - 10px);
+}
+.detail[open] > summary::after {
+  transform: rotate(90deg);
+}
+.detail > div {
+  padding: 0 18px 16px;
+}
+.prefs,
+.prefs > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.prefs button {
+  display: grid;
+  place-items: center;
+  color: var(--bc-text-secondary);
+  background: none;
+  border: none;
+  min-height: 36px;
+  min-width: 36px;
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+}
+.prefs button[aria-pressed="true"] {
+  color: var(--bc-action-link);
+  background: var(--bc-surface-selected);
+}
+.prefs button:focus-visible {
+  outline: 2px solid var(--bc-action-link);
+}
+@media (max-width: 47.999rem) {
+  .page.page {
+    padding-top: 1px;
+  }
+}
+@container (max-width:580px) {
+  .page div:has(> [data-check]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page .tabs button {
+    font-size: 13px;
+    flex: 1;
+    min-height: 40px;
+    padding: 4px;
+  }
+  .page .stack section {
+    gap: 14px;
+  }
+  .page .stack {
+    gap: 14px;
+  }
+  .page .sites button {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 16px;
+    gap: 4px 10px;
+    min-height: 116px;
+    padding: 12px 14px;
+  }
+  .page .sites button > span:first-child {
+    grid-row: 1/3;
+    width: 34px;
+    height: 34px;
+  }
+  .page .sites button > svg {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .page .sites button b {
+    font-size: 14px;
+  }
+  .page .sites button small {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .page .sites button [data-tone] {
+    grid-column: 2;
+    max-width: 100%;
+  }
+  .page .links button {
+    padding: 10px 14px;
+  }
+  .page .search select {
+    font-size: 13px;
+    padding: 4px;
+  }
+  .page .search {
+    grid-template-columns: minmax(0, 1fr) 32%;
+  }
+}
+@container (max-width:340px) {
+  .page .search {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,7 +1,7 @@
 import { readWorkIndex } from "./work-index.js";
 import { submitConsumption, checkCustody } from "../consumption/service.js";
 import { randomUUID } from "node:crypto";
-import type { PrismaClient } from "../../generated/prisma/client.js";
+import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
 import {
   executeCommand,
   CommandError,
@@ -429,7 +429,18 @@ export async function readBrigades(
       const lines =
         !p || id
           ? []
-          : await tx.$queryRaw`SELECT l.id,concat_ws(' / ',block.label,f.label,z.label) AS zone,w.label AS work,w.label_ky AS "workKy",u.symbol AS unit,r.revision,to_char(r.deadline,'YYYY-MM-DD') AS deadline,
+          : await tx.$queryRaw(
+              Prisma.sql`${planChoices(t, p)} AND (${after ?? null}::uuid IS NULL OR l.id>${after ?? null}::uuid) ORDER BY l.id LIMIT 50`,
+            );
+      return brigadePage.parse({ crews, tasks, events, lines });
+    },
+    { isolationLevel: "ReadCommitted" },
+  );
+}
+
+// Shared by the assignment board and the read-only foreman preview.
+export function planChoices(t: string, p: string) {
+  return Prisma.sql`SELECT l.id,concat_ws(' / ',block.label,f.label,z.label) AS zone,w.label AS work,w.label_ky AS "workKy",u.symbol AS unit,r.revision,to_char(r.deadline,'YYYY-MM-DD') AS deadline,
 (r.quantity-a.accepted-(SELECT coalesce(sum(x.retained-x.accepted),0) FROM project_assignment_balance x WHERE x.tenant_id=l.tenant_id AND x.project_id=l.project_id AND x.line_id=l.id))::text AS remaining
 FROM project_plan_line l JOIN project_work_type w ON w.tenant_id=l.tenant_id AND w.id=l.work_type_id AND w.active
 JOIN catalog_measurement_unit u ON u.tenant_id=l.tenant_id AND u.id=l.unit_id
@@ -438,9 +449,5 @@ JOIN project_floor f ON f.tenant_id=l.tenant_id AND f.project_id=l.project_id AN
 JOIN project_block block ON block.tenant_id=l.tenant_id AND block.project_id=l.project_id AND block.id=f.block_id
 JOIN project_plan_acceptance a ON a.tenant_id=l.tenant_id AND a.project_id=l.project_id AND a.line_id=l.id
 CROSS JOIN LATERAL (SELECT revision,quantity,deadline FROM project_plan_revision WHERE tenant_id=l.tenant_id AND project_id=l.project_id AND line_id=l.id ORDER BY revision DESC LIMIT 1) r
-WHERE l.tenant_id=${t}::uuid AND l.project_id=${p}::uuid AND (${after ?? null}::uuid IS NULL OR l.id>${after ?? null}::uuid) ORDER BY l.id LIMIT 50`;
-      return brigadePage.parse({ crews, tasks, events, lines });
-    },
-    { isolationLevel: "ReadCommitted" },
-  );
+WHERE l.tenant_id=${t}::uuid AND l.project_id=${p}::uuid`;
 }

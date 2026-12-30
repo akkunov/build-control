@@ -88,6 +88,12 @@ export type Estimate = {
   used: string;
   quantity: string;
 };
+export function committedShare(used: string, cap: string) {
+  const value = scaled(used),
+    total = scaled(cap);
+  if (value === undefined || !total) return;
+  return String(value >= total ? 100n : (value * 100n) / total) + "%";
+}
 export function previewLimit(input: Estimate) {
   const plan = scaled(input.baseline),
     absolute = scaled(input.absolute),

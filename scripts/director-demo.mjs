@@ -354,6 +354,15 @@ export async function seedDirectorDemo(
             },
             engineer,
           );
+          await (
+            await import("./role-powers-browser.mjs")
+          ).checkDemandPreview(
+            engineer,
+            origin,
+            tenantId,
+            claim.id,
+            "ЖК «" + name + "»",
+          );
           const decision = await post(
             route,
             {

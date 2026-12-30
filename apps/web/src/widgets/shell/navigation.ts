@@ -24,6 +24,7 @@ const sections = {
     "materials",
     "teams",
     "reports",
+    "powers",
   ],
   BRG: [
     "home",

@@ -520,6 +520,7 @@ export const catalog = {
     reports: "Отчёты",
     settings: "Справочники и права",
     audit: "Аудит",
+    powers: "Мои полномочия",
     work: "Работы и назначения",
     acceptance: "Сдача и приёмка",
     defects: "Дефекты и фото",

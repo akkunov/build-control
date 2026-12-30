@@ -12,7 +12,7 @@ import { supplySections } from "../../../widgets/shell/supply-routes";
 import { workViews, type WorkView } from "../../../widgets/shell/work-routes";
 import type { DirectorConfig } from "../../../widgets/shell/director";
 import { workLabels, type Language } from "../../work/labels";
-import { workSections } from "../../work/sections";
+import { workSections, profileHref, powersTitle } from "../../work/sections";
 import { Avatar } from "../../work/controls";
 import { useWorkIndex } from "./use-work-index";
 import { workModel, type Model } from "./model";
@@ -93,7 +93,11 @@ export function WorkIndex({
             <Link href={m.links.inbox} prefetch={false} aria-label={l.notices}>
               <Icon icon={icon_bell} size={20} decorative />
             </Link>
-            <Link href="/login" prefetch={false} aria-label={nav.account}>
+            <Link
+              href={profileHref(role, m.data.tenant)}
+              prefetch={false}
+              aria-label={role === "ENG" ? powersTitle[language] : nav.account}
+            >
               <Avatar name={m.data.name} />
             </Link>
           </div>

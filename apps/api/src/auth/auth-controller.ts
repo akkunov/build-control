@@ -349,6 +349,17 @@ export class AuthController {
     return this.auth.access(req, res, body, "scopes");
   }
   @accessErrors()
+  @ApiBody({ schema: schemas.powersRequest })
+  @ApiOkResponse({ schema: schemas.powersResponse })
+  @Post("access/powers")
+  powers(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "powers");
+  }
+  @accessErrors()
   @ApiBody({ schema: schemas.auditRequest })
   @ApiOkResponse({ schema: schemas.auditResponse })
   @Post("access/journal")

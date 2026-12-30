@@ -1,3 +1,4 @@
+import { readPowers } from "../modules/access/powers.js";
 import { readJournal } from "../modules/audit/export.js";
 import {
   readConsumption,
@@ -37,6 +38,7 @@ import { changeOwnPassword } from "./change-password.js";
 import {
   type CommandErrorCode,
   assignmentSchema,
+  powersRequest,
   auditRequest,
   directoryRequest,
   directoryResponse,
@@ -277,6 +279,7 @@ export function createAuthHttp(
       res: ServerResponse,
       body: unknown,
       operation:
+        | "powers"
         | "journal"
         | "directory"
         | "assignment"
@@ -425,6 +428,11 @@ export function createAuthHttp(
               await scopedResources(db, id, tenantId, kind, resource, after),
             ),
           );
+        }
+        if (operation === "powers") {
+          const parsed = powersRequest.safeParse(body);
+          if (!parsed.success) return fail(422, "INVALID_REQUEST");
+          return respond(res, 200, await readPowers(db, id, parsed.data));
         }
         if (operation === "journal") {
           const parsed = auditRequest.safeParse(body);

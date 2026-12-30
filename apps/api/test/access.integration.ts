@@ -1,3 +1,4 @@
+import { readPowers } from "../src/modules/access/powers.js";
 import { directorJournal } from "../src/modules/audit/journal.js";
 import { exerciseClosure } from "./closure.integration.js";
 import { exerciseConsumption } from "./consumption.integration.js";
@@ -126,6 +127,17 @@ export async function exerciseAccess(
     directory(auth, { ...director, sessionId: eng.sessionId }, tenantId),
     { status: 403 },
   );
+  for (const user of [
+    brg,
+    wh,
+    director,
+    { ...eng, sessionId: director.sessionId },
+  ])
+    await assert.rejects(readPowers(auth, user, { tenantId }), { status: 403 });
+  await assert.rejects(readPowers(auth, eng, { tenantId: foreign }), {
+    status: 403,
+  });
+  assert.deepEqual((await readPowers(auth, eng, { tenantId })).projects, []);
   const now = Date.now(),
     start = new Date(now - 60000).toISOString(),
     end = new Date(now + 3600000).toISOString();
@@ -788,6 +800,14 @@ export async function exerciseAccess(
     });
     assert.equal((await write(assign)).version, 3);
     assert.equal((await detail(eng)).resources[0]?.id, projectId);
+    const mine = { tenantId, projectId, history: true };
+    const initial = await readPowers(auth, eng, mine);
+    assert.equal(initial.history[0]?.kind, "RESPONSIBLE");
+    assert.equal(
+      initial.projects.find((p) => p.id === projectId)?.additional,
+      false,
+    );
+    await assert.rejects(readPowers(auth, replacement, mine), { status: 404 });
     const swap = {
       ...assign,
       expectedVersion: 3,
@@ -815,6 +835,30 @@ export async function exerciseAccess(
     );
     await assert.rejects(detail(eng), { status: 404 });
     assert.equal((await detail(replacement)).resources.length, 1);
+    await assert.rejects(readPowers(auth, eng, mine), { status: 404 });
+    const lost = await readPowers(auth, eng, {
+      tenantId,
+      history: true,
+      kind: "REPLACED",
+    });
+    assert.equal(lost.history.length, 1);
+    assert.equal(lost.history[0]?.projectId, null);
+    assert.equal(lost.history[0]?.reason, null);
+    assert.ok(!JSON.stringify(lost).includes(projectId));
+    const first = (await readPowers(auth, replacement, mine)).history[0];
+    assert.ok(first);
+    assert.deepEqual(
+      (
+        await readPowers(auth, replacement, {
+          ...mine,
+          before: { id: first.id, at: first.at },
+        })
+      ).history,
+      [],
+    );
+    console.log(
+      "ROLE-POWERS-12: session, tenant, roles, history cursor, revocation and redaction PASS",
+    );
     const history = await owner.$queryRaw<
       { version: number; prior: string | null; next: string | null }[]
     >`SELECT version,prior_foreman AS prior,next_foreman AS next FROM project_event WHERE tenant_id=${tenantId}::uuid AND project_id=${projectId}::uuid ORDER BY version`;
@@ -1346,6 +1390,13 @@ export async function exerciseAccess(
       winner,
     );
     assert.equal(issued.state, "ASSIGNED");
+    const plansPreview = await readPowers(auth, eng, {
+      ...scope,
+      document: "assignCrews",
+      documentId: plan100.id,
+    });
+    assert.equal(plansPreview.documents[0]?.status, "AVAILABLE");
+    assert.equal(plansPreview.documents[0]?.amount, "40");
     await verifyNorm(issued.id);
     await exerciseRequests(
       owner,

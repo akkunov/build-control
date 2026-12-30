@@ -40,6 +40,7 @@ export default async function ShellPreview({
     "reports",
     "settings",
     "audit",
+    "powers",
     "work",
     "acceptance",
     "defects",

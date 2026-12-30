@@ -659,3 +659,15 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.usage {
+  height: 9px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--bc-feedback-success-text);
+}
+.usage > div {
+  height: 100%;
+  background: var(--bc-action-primary);
+  border-right: 2px solid var(--bc-surface-card);
+}

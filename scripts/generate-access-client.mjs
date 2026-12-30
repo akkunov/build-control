@@ -88,7 +88,7 @@ export function attachmentClient(send:(path:string,options:RequestInit)=>Promise
       return {ok:true as const,data:schemas.${output}.parse(value)};
     }`);
   }
-  assert.equal(methods.length, 4);
+  assert.equal(methods.length, 5);
   for (const [route, name, input, output] of [
     [
       "reservations/query",

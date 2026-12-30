@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   directoryPeople,
   previewLimit,
+  committedShare,
   periodState,
   sameScope,
   supports,
@@ -85,5 +86,15 @@ test("DIR-15 validity includes start, excludes end, intersects accounting period
   assert.equal(
     periodState({ ...rule, until: rule.periodStart }, Date.now()),
     "noOverlap",
+  );
+});
+
+test("ENG period utilization uses exact units including large amounts and zero", () => {
+  assert.equal(committedShare("20", "55"), "36%");
+  assert.equal(committedShare("0", "0"), undefined);
+  assert.equal(committedShare("71", "55"), "100%");
+  assert.equal(
+    committedShare("999999999999999999.999998", "999999999999999999.999999"),
+    "99%",
   );
 });

@@ -1477,5 +1477,544 @@
     },
     "required": ["events", "next", "asOf", "total", "sections"],
     "additionalProperties": false
+  },
+  "powersRequest": {
+    "type": "object",
+    "properties": {
+      "tenantId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "projectId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "document": {
+        "type": "string",
+        "enum": [
+          "assignCrews",
+          "approveDemand",
+          "acceptWork",
+          "confirmUsage",
+          "extendReturn"
+        ]
+      },
+      "documentId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "after": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "history": {
+        "type": "boolean"
+      },
+      "kind": {
+        "type": "string",
+        "enum": ["RESPONSIBLE", "REPLACED", "GRANTED", "CHANGED", "REVOKED"]
+      },
+      "before": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": ["at", "id"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["tenantId"],
+    "additionalProperties": false
+  },
+  "powersResponse": {
+    "type": "object",
+    "properties": {
+      "at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+      },
+      "projects": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "name": {
+              "type": "string"
+            },
+            "additional": {
+              "type": "boolean"
+            },
+            "acceptDenied": {
+              "type": "boolean"
+            }
+          },
+          "required": ["id", "name", "additional", "acceptDenied"],
+          "additionalProperties": false
+        }
+      },
+      "rules": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "manageOrganization",
+                "approveStructure",
+                "planWork",
+                "assignCrews",
+                "submitWork",
+                "acceptWork",
+                "manageDefects",
+                "resubmitWork",
+                "additionalVolume",
+                "createWarehouse",
+                "materialCatalog",
+                "individualNorms",
+                "materialRequest",
+                "approveDemand",
+                "approveException",
+                "warehouseIssue",
+                "confirmReceipt",
+                "allocateCrew",
+                "reportUsage",
+                "confirmUsage",
+                "reviewVariance",
+                "transfer",
+                "crossProject",
+                "reassignReservation",
+                "reportLoss",
+                "quarantine",
+                "adjustDiscrepancy",
+                "writeOffOwnLoss",
+                "registerEquipment",
+                "extendReturn",
+                "checkFitness",
+                "startInventory",
+                "confirmInventory",
+                "closeProject",
+                "auditExport",
+                "deletePosted",
+                "finance"
+              ]
+            },
+            "subject": {
+              "type": "string",
+              "enum": ["scope", "material", "category"]
+            },
+            "effect": {
+              "type": "string",
+              "enum": ["allow", "deny"]
+            },
+            "from": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            "until": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            "limit": {
+              "nullable": true,
+              "type": "object",
+              "properties": {
+                "periodStart": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "periodEnd": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "absolute": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
+                },
+                "percent": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "crossProject": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "periodStart",
+                "periodEnd",
+                "absolute",
+                "percent",
+                "unit",
+                "crossProject"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": ["action", "subject", "effect", "from", "until", "limit"],
+          "additionalProperties": false
+        }
+      },
+      "version": {
+        "nullable": true,
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "history": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            "projectId": {
+              "nullable": true,
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "RESPONSIBLE",
+                "REPLACED",
+                "GRANTED",
+                "CHANGED",
+                "REVOKED"
+              ]
+            },
+            "version": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "reason": {
+              "nullable": true,
+              "type": "string"
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "manageOrganization",
+                      "approveStructure",
+                      "planWork",
+                      "assignCrews",
+                      "submitWork",
+                      "acceptWork",
+                      "manageDefects",
+                      "resubmitWork",
+                      "additionalVolume",
+                      "createWarehouse",
+                      "materialCatalog",
+                      "individualNorms",
+                      "materialRequest",
+                      "approveDemand",
+                      "approveException",
+                      "warehouseIssue",
+                      "confirmReceipt",
+                      "allocateCrew",
+                      "reportUsage",
+                      "confirmUsage",
+                      "reviewVariance",
+                      "transfer",
+                      "crossProject",
+                      "reassignReservation",
+                      "reportLoss",
+                      "quarantine",
+                      "adjustDiscrepancy",
+                      "writeOffOwnLoss",
+                      "registerEquipment",
+                      "extendReturn",
+                      "checkFitness",
+                      "startInventory",
+                      "confirmInventory",
+                      "closeProject",
+                      "auditExport",
+                      "deletePosted",
+                      "finance"
+                    ]
+                  },
+                  "subject": {
+                    "type": "string",
+                    "enum": ["scope", "material", "category"]
+                  },
+                  "effect": {
+                    "type": "string",
+                    "enum": ["allow", "deny"]
+                  },
+                  "from": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "until": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "limit": {
+                    "nullable": true,
+                    "type": "object",
+                    "properties": {
+                      "periodStart": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "periodEnd": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "absolute": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
+                      },
+                      "percent": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9]\\d{0,17})(\\.\\d{1,6})?$"
+                      },
+                      "unit": {
+                        "type": "string"
+                      },
+                      "crossProject": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "periodStart",
+                      "periodEnd",
+                      "absolute",
+                      "percent",
+                      "unit",
+                      "crossProject"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "action",
+                  "subject",
+                  "effect",
+                  "from",
+                  "until",
+                  "limit"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "id",
+            "at",
+            "projectId",
+            "kind",
+            "version",
+            "reason",
+            "rules"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "more": {
+        "type": "boolean"
+      },
+      "documents": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "name": {
+              "type": "string"
+            },
+            "nameKy": {
+              "nullable": true,
+              "type": "string"
+            },
+            "detail": {
+              "type": "string"
+            },
+            "amount": {
+              "nullable": true,
+              "type": "string"
+            },
+            "unit": {
+              "nullable": true,
+              "type": "string"
+            },
+            "due": {
+              "nullable": true,
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "READY",
+                "OCCUPIED",
+                "AVAILABLE",
+                "REVIEW",
+                "NEEDS_REVISION",
+                "APPROVED",
+                "CANCELED_REMAINDER",
+                "REJECTED",
+                "SUBMITTED",
+                "CLARIFY",
+                "RETURNING",
+                "PENDING",
+                "INDEPENDENT",
+                "LIMIT",
+                "EXCESS"
+              ]
+            },
+            "version": {
+              "nullable": true,
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "own": {
+              "type": "boolean"
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "type": "string"
+                  },
+                  "planned": {
+                    "type": "string"
+                  },
+                  "remaining": {
+                    "type": "string"
+                  },
+                  "covered": {
+                    "type": "string"
+                  },
+                  "extra": {
+                    "type": "string"
+                  },
+                  "current": {
+                    "type": "boolean"
+                  },
+                  "allowed": {
+                    "type": "boolean"
+                  },
+                  "limits": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "rule": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "used": {
+                          "type": "string"
+                        },
+                        "within": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["rule", "used", "within"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "name",
+                  "unit",
+                  "quantity",
+                  "planned",
+                  "remaining",
+                  "covered",
+                  "extra",
+                  "current",
+                  "allowed",
+                  "limits"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "nameKy",
+            "detail",
+            "amount",
+            "unit",
+            "due",
+            "status",
+            "version",
+            "own",
+            "lines"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "at",
+      "projects",
+      "rules",
+      "version",
+      "history",
+      "more",
+      "documents"
+    ],
+    "additionalProperties": false
   }
 }
