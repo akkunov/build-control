@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 30.12.2026 · [ROLE-INVENTORY-06](reviews/ROLE-INVENTORY-06.md#приёмка-владельцем) · ACCEPTED. Принят коммит `5ad8d99b902aa092de28ef0a62360a2367509f7c` от `f4d726f52f10dc32ca410086dd5f0cec499bba7b`. Повторно проверены 284 из 284 контрольных сумм. Владелец поручил отправить ветку `codex/role-inventory-06` в GitHub и продолжить по Figma. Следующая операция плана — OPS-20, отчёты R01–R06.
+
 > 30.12.2026 · [ROLE-INVENTORY-06](reviews/ROLE-INVENTORY-06.md) · IN_REVIEW. Ветка `codex/role-inventory-06` создана от `f4d726f52f10dc32ca410086dd5f0cec499bba7b`. Публикация [этапа 5](https://github.com/akkunov/build-control/tree/codex/role-transfers-05) подтверждена по SHA. На этапе 6 проверены OPS-19, семь команд WH/DIR, повторный пересчёт, история, график и подтверждение директором. Пройдены 73 теста, PostgreSQL и HTTPS. В [галерее](../.foundation-cache/role-stage6/index.html) доступны 48 вариантов основных экранов, дополнительные состояния и сравнение с локальной Figma. Облачная версия и физический телефон не проверены. Внешний CI не запускался. Этап 6 остаётся локальным до приёмки владельцем.
 
 > 30.12.2026 · [ROLE-TRANSFERS-05](reviews/ROLE-TRANSFERS-05.md#приёмка-владельцем) · ACCEPTED. Принят коммит `124250e3b5b4b1afed72099a701895ebd350cec5` с родителем `70df6c28ff75af2a8dabaffc8c8712fde97d9027`. Локально подтверждены 261 из 261 контрольной суммы. Владелец поручил опубликовать изменения в ветке `codex/role-transfers-05` и продолжить перенос по Figma. Следующая операция в плане — OPS-19, инвентаризация.
