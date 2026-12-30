@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 30.12.2026 · [ROLE-AUDIT-11](reviews/ROLE-AUDIT-11.md) · IN_PROGRESS. Локальная ветка codex/role-audit-11 от d75e348772e08eafcb1082696b4b82ddd0f8fb9a. Начата серверная выборка событий. Следующий шаг — проверка доступа по источникам и контракт OpenAPI. Внешний CI не запускался.
+
 30.12.2026. Владелец принял ROLE-SETTINGS-10 на `fa943ac3f893cd83804a67b33798db4234ecbc92` и разрешил начать общий аудит директора. Публикация нового этапа, слияние и развёртывание не запрошены.
 
 > 30.12.2026 · [ROLE-SETTINGS-10](reviews/ROLE-SETTINGS-10.md) · IN_REVIEW. Ветка [codex/role-settings-10](https://github.com/akkunov/build-control/tree/codex/role-settings-10) основана на `c3a8dcea4c90e4a17069fe5e05404ec41c9a11c7`. Этот SHA проверен на GitHub в [ветке этапа 9](https://github.com/akkunov/build-control/tree/codex/role-closure-09). Этап 10 переносит «Настройки 1.1» на /access. Доступны сотрудники, сравнение прав, выдача и отзыв по месту и роли, правила, предварительный расчёт, конфликт версий и история. Схема БД и серверные полномочия сохранены. Владелец поручил опубликовать этап после проверок. [Галерея](../.foundation-cache/role-stage10/index.html) и checkpoint.txt остаются на рабочей машине. Следующий шаг — приёмка этапа 10. Отдельный общий аудит [DIRECTOR-AUDIT-01](reviews/DIRECTOR-AUDIT-01.md) остаётся кандидатом для продолжения.

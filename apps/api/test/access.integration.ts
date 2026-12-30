@@ -1,3 +1,4 @@
+import { directorJournal } from "../src/modules/audit/journal.js";
 import { exerciseClosure } from "./closure.integration.js";
 import { exerciseConsumption } from "./consumption.integration.js";
 import { exerciseRequests } from "./requests.integration.js";
@@ -170,6 +171,38 @@ export async function exerciseAccess(
     changeAssignment(auth, director, cmd),
   ]);
   assert.deepEqual(replayed, v);
+  const journal = await directorJournal(auth, director, tenantId);
+  assert.equal(journal.events.length, 1);
+  assert.equal(journal.next, null);
+  const [entry] = journal.events;
+  assert.ok(entry);
+  assert.equal(entry.operation, "access.assignment");
+  assert.equal(entry.membershipId, director.membershipId);
+  assert.equal(entry.actorRole, "DIR");
+  assert.equal(entry.scopeId, resourceId);
+  assert.deepEqual(Object.keys(entry).sort(), [
+    "actor",
+    "actorRole",
+    "factId",
+    "id",
+    "membershipId",
+    "occurredAt",
+    "operation",
+    "scopeId",
+    "version",
+  ]);
+  for (const viewer of [
+    eng,
+    brg,
+    wh,
+    { ...director, sessionId: eng.sessionId },
+  ])
+    await assert.rejects(directorJournal(auth, viewer, tenantId, entry.id), {
+      status: 403,
+    });
+  await assert.rejects(directorJournal(auth, director, foreign), {
+    status: 403,
+  });
   if (worker) {
     const [audit] = await owner.$queryRaw<
       { id: string; factId: string }[]
@@ -382,6 +415,15 @@ export async function exerciseAccess(
     { status: 404 },
   );
   assert.equal((await directory(auth, director, tenantId)).history.length, 3);
+  const first = await directorJournal(auth, director, tenantId, null, 2);
+  assert.ok(first.next);
+  const second = await directorJournal(auth, director, tenantId, first.next, 2);
+  assert.deepEqual(second.events, [entry]);
+  assert.equal(second.next, null);
+  assert.equal(
+    new Set([...first.events, ...second.events].map((e) => e.id)).size,
+    3,
+  );
   for (const [actor, role, kind] of [
     [brg, "BRG", "crew"],
     [wh, "WH", "warehouse"],
