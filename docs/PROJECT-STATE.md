@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 30.12.2026 · [ROLE-AUDIT-11](reviews/ROLE-AUDIT-11.md#приёмка-владельцем) · ACCEPTED. Владелец принял `9ebae5ebaaf0804151f166fb5dc620121cbbc74d` и поручил продолжить этап 12 по Figma. Проверены все 187 контрольных сумм. Внешний CI не запускался.
+
 > 30.12.2026 · [ROLE-AUDIT-11](reviews/ROLE-AUDIT-11.md) · IN_REVIEW. Ветка codex/role-audit-11, проверенный код 204f55b6f101cb4c1db83ad1b9c16161e807be16. Журнал директора /audit, связанные события, отклонения, семь разделов, отбор, XLSX и PDF. Локально прошли сборка, статические проверки, PostgreSQL, браузерные проверки, test:access:e2e, test:auth:manual и test:lifecycle. [Галерея](../.foundation-cache/role-stage11/index.html) и [контрольная точка](../.foundation-cache/role-stage11/checkpoint.txt). Gitleaks по изменениям чист, по всем refs пять совпадений с ID Figma на feb016ea. Внешний CI, физический телефон и проверка KY носителем — NOT_RUN. Следующий шаг — решение владельца по этапу 11.
 
 30.12.2026. Владелец принял ROLE-SETTINGS-10 на `fa943ac3f893cd83804a67b33798db4234ecbc92` и разрешил начать общий аудит директора. Публикация нового этапа, слияние и развёртывание не запрошены.

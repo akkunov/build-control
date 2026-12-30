@@ -1,6 +1,6 @@
 # ROLE-AUDIT-11 — общий журнал директора
 
-30.12.2026 · IN_REVIEW · ветка `codex/role-audit-11`, основание `d75e348772e08eafcb1082696b4b82ddd0f8fb9a`. Владелец принял [этап 10](ROLE-SETTINGS-10.md) на `fa943ac3f893cd83804a67b33798db4234ecbc92` и поручил начать общий аудит. По [реестру](../tasks/registry.json) также приняты DEV-04.3, DEV-04.4, DEV-11.1 и DEV-11.2. Статус [макетов](DIRECTOR-AUDIT-01.md) ведётся отдельно.
+30.12.2026 · ACCEPTED · ветка `codex/role-audit-11`, основание `d75e348772e08eafcb1082696b4b82ddd0f8fb9a`. Владелец принял [этап 10](ROLE-SETTINGS-10.md) на `fa943ac3f893cd83804a67b33798db4234ecbc92` и поручил начать общий аудит. По [реестру](../tasks/registry.json) также приняты DEV-04.3, DEV-04.4, DEV-11.1 и DEV-11.2. Статус [макетов](DIRECTOR-AUDIT-01.md) ведётся отдельно.
 
 Актуальные сценарии и результаты приведены в разделе [Локальная реализация журнала](#локальная-реализация-журнала). Доступны [галерея из 89 снимков](../../.foundation-cache/role-stage11/index.html) и [архив](../../.foundation-cache/role-stage11/ROLE-AUDIT-11-gallery.zip).
 
@@ -76,3 +76,7 @@ Windows, Node.js 24.24.0, pnpm 12.28.0. Локальный файл BUILD-CONTRO
 **Итоговый прогон.** На 204f55b команды `pnpm test:auth:manual` и `pnpm test:lifecycle` завершились с кодом 0. В том числе проверены возврат инструмента через транзит в карантин, слепой пересчёт и независимое подтверждение инвентаризации. [Демонстрационный стенд](../../.foundation-cache/role-stage11/final-test-auth-manual.log), [жизненный цикл](../../.foundation-cache/role-stage11/final-test-lifecycle.log), [коды выхода](../../.foundation-cache/role-stage11/final.txt), [повтор форматирования и статических проверок](../../.foundation-cache/role-stage11/verify.txt), [контрольные суммы](../../.foundation-cache/role-stage11/evidence-sha256.txt).
 
 Этап передан владельцу на приёмку. Следующий пакет не начат. Публикация, слияние и развёртывание не выполнялись.
+
+## Приёмка владельцем
+
+30.12.2026 владелец принял этап 11 на `9ebae5ebaaf0804151f166fb5dc620121cbbc74d` и разрешил этап 12 по Figma. Подтверждены все 187 контрольных сумм. Ограничения проверок перечислены выше.
