@@ -1,387 +1,423 @@
 "use client";
-import { DateField } from "../date-field";
-
-import { useState, useRef, type FormEvent } from "react";
-import { Button } from "@build-control/ui";
+import { useState, useEffect, useRef, type FormEvent } from "react";
 import {
-  actions,
-  scopeActions,
-  type ScopePolicy,
   assignmentSchema,
   type Assignment,
-  type Directory,
-  type Delegation,
 } from "@build-control/contracts/access";
-import type { AccessLabels } from "@build-control/i18n/messages";
-type Member = Directory["members"][number];
-const dates = ["from", "until", "periodStart", "periodEnd"] as const;
-const fields = ["basis", "material", "unit", "absolute", "percent"] as const;
-const emptyPolicy = (): Delegation => ({
-  action: "approveDemand",
-  effect: "allow",
-  subject: "material",
-  material: "",
-  basis: "",
-  unit: "",
-  absolute: "",
-  percent: "",
-  from: "",
-  until: "",
-  periodStart: "",
-  periodEnd: "",
-  crossProject: false,
-});
+import { AuthInterruption } from "../login/auth-request";
+import { loadChoices, type Choices } from "./records";
+import {
+  supports,
+  sameScope,
+  periodState,
+  type Binding,
+  type Member,
+  type Person,
+  type Policy,
+  type Resource,
+} from "./access-model";
+import {
+  Top,
+  Steps,
+  Hint,
+  PolicySummary,
+  type Context,
+  location,
+} from "./parts";
+import { PolicyFields, blankPolicy } from "./policy-fields";
+import type { Save } from "./panel";
+import s from "./panel.module.css";
+
+type Props = {
+  ctx: Context;
+  person: Person;
+  initialRole: Member["role"];
+  target: Binding | undefined;
+  rule: boolean;
+  save: Save;
+  denied: () => void;
+  reload: () => void;
+  close: () => void;
+  backList: () => void;
+};
+function key(r: Resource) {
+  return r.kind + ":" + r.id;
+}
 export function Editor({
-  member,
-  data,
-  labels: l,
-  tenant,
+  ctx,
+  person,
+  initialRole: role,
+  target,
+  rule,
   save,
   close,
-}: {
-  member: Member;
-  data: Directory;
-  labels: AccessLabels;
-  tenant: string;
-  save: (command: Assignment) => Promise<void>;
-  close: () => void;
-}) {
-  const resources = data.resources.filter(
-    (s) =>
-      member.role === "DIR" ||
-      { ENG: "project", BRG: "crew", WH: "warehouse" }[member.role] === s.kind,
+  denied,
+  reload,
+  backList,
+}: Props) {
+  const { data, l, tenant } = ctx;
+  const resources = data.resources.filter((r) => supports(role, r.kind));
+  const [selected, select] = useState(
+    target ? target.kind + ":" + target.resourceId : "",
   );
-  const [selection, select] = useState("");
-  const resource = resources.find((r) => r.kind + ":" + r.id === selection);
-  const current = data.assignments.find(
-    (a) =>
-      a.membershipId === member.id &&
-      a.role === member.role &&
-      a.kind === resource?.kind &&
-      a.resourceId === resource.id,
-  );
-  const [policies, setPolicies] = useState<Delegation[]>([]);
-  const [scopeRules, setScopeRules] = useState<ScopePolicy[]>([]);
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [invalid, setInvalid] = useState(false);
-  const last = useRef({ payload: "", key: "" });
-  function selectResource(value: string) {
-    select(value);
-    const old = data.assignments.find(
+  const resource = resources.find((r) => key(r) === selected);
+  const current =
+    resource &&
+    data.assignments.find((a) =>
+      sameScope(a, {
+        membershipId: person.id,
+        role,
+        kind: resource.kind,
+        resourceId: resource.id,
+      }),
+    );
+  const [policies, set] = useState<Policy[]>(target?.policies ?? []);
+  const [reason, note] = useState("");
+  const [review, confirm] = useState<Assignment>();
+  const [error, fail] = useState<
+    "invalid" | "dateError" | "retryCommand" | "unavailable"
+  >();
+  const [busy, wait] = useState(false);
+  const lock = useRef(false);
+  const [choices, update] = useState<Choices>();
+  const [failed, retry] = useState(false);
+  const [request, refresh] = useState(0);
+  const needCatalog = policies.some((p) => p.subject !== "scope");
+  const onDeny = useRef(denied);
+  useEffect(() => {
+    onDeny.current = denied;
+  }, [denied]);
+  useEffect(() => {
+    if (!needCatalog || choices) return;
+    const c = new AbortController();
+    void loadChoices(tenant, c.signal)
+      .then((items) => {
+        if (!c.signal.aborted) update(items);
+      })
+      .catch((e) => {
+        if (c.signal.aborted) return;
+        if (
+          e instanceof AuthInterruption &&
+          (e.state === "denied" || e.state === "expired")
+        )
+          onDeny.current();
+        else retry(true);
+      });
+    return () => c.abort();
+  }, [tenant, choices, needCatalog, request]);
+  const responsible =
+    role === "ENG" &&
+    resource?.kind === "project" &&
+    data.foremen.get(resource.id) === person.id;
+  const others = person.grants.filter((a) => a !== current);
+  const subtitle = person.label + " · " + l[role];
+  function change(value: string) {
+    const binding = data.assignments.find(
       (a) =>
-        a.membershipId === member.id &&
-        a.role === member.role &&
+        a.membershipId === person.id &&
+        a.role === role &&
         a.kind + ":" + a.resourceId === value,
     );
-    setPolicies(old?.policies.filter((p) => p.subject !== "scope") ?? []);
-    setScopeRules(old?.policies.filter((p) => p.subject === "scope") ?? []);
-    setReason("");
-    setInvalid(false);
+    select(value);
+    set(binding?.active ? binding.policies : []);
+    note("");
+    fail(undefined);
   }
-  function edit(index: number, change: Partial<Delegation>) {
-    setPolicies((previous) =>
-      previous.map((p, i) => (i === index ? { ...p, ...change } : p)),
-    );
-  }
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function prepare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!resource || busy) return;
     const active =
-      new FormData(
-        event.currentTarget,
-        (event.nativeEvent as SubmitEvent).submitter,
-      ).get("operation") !== "revoke";
-    const payload = {
+      (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") !==
+      "revoke";
+    if (
+      active &&
+      policies.some(
+        (p) =>
+          Date.parse(p.from) >= Date.parse(p.until) ||
+          periodState(p, Date.now()) === "noOverlap",
+      )
+    ) {
+      fail("dateError");
+      return;
+    }
+    const parsed = assignmentSchema.safeParse({
       tenantId: tenant,
-      membershipId: member.id,
-      role: member.role,
+      membershipId: person.id,
+      role,
       kind: resource.kind,
       resourceId: resource.id,
       expectedVersion: current?.version ?? 0,
       generation: current?.generation ?? null,
+      commandKey: crypto.randomUUID(),
       active,
       reason,
-      policies: active ? [...policies, ...scopeRules] : [],
-    };
-    const canonical = JSON.stringify(payload);
-    if (last.current.payload !== canonical)
-      last.current = { payload: canonical, key: crypto.randomUUID() };
-    const parsed = assignmentSchema.safeParse({
-      ...payload,
-      commandKey: last.current.key,
+      policies: active ? policies : [],
     });
     if (!parsed.success) {
-      setInvalid(true);
+      fail("invalid");
       return;
     }
-    setBusy(true);
+    fail(undefined);
+    confirm(parsed.data);
+  }
+  async function submit(command: Assignment) {
+    if (lock.current) return;
+    lock.current = true;
+    wait(true);
     try {
-      await save(parsed.data);
+      const result = await save(command);
+      if (result) fail(result);
     } finally {
-      setBusy(false);
+      lock.current = false;
+      wait(false);
     }
   }
+  if (review && resource) {
+    const uncertain = error === "retryCommand";
+    const back = () => {
+      if (!busy) {
+        fail(undefined);
+        confirm(undefined);
+      }
+    };
+    return (
+      <>
+        <Top
+          title={review.active ? l.confirm : l.revokeTitle}
+          subtitle={subtitle}
+          back={uncertain ? l.retry : l.place}
+          go={uncertain ? reload : back}
+        />
+        <Steps step={2} l={l} />
+        <div className={s.split}>
+          <section>
+            <h2>{l.direct}</h2>
+            <div className={s.card}>
+              <div>
+                <small>{l[resource.kind]}</small>
+                <b>{resource.label}</b>
+              </div>
+              <div>
+                <small>
+                  {l.before} · {l.version} {review.expectedVersion}
+                </small>
+                <b>{current?.active ? l.active : l.noAccess}</b>
+                {current?.policies.map((p, i) => (
+                  <PolicySummary
+                    key={i}
+                    p={p}
+                    l={l}
+                    choices={choices}
+                    language={ctx.language}
+                  />
+                ))}
+              </div>
+              <div>
+                <small>{l.after}</small>
+                <b>{review.active ? l.active : l.inactive}</b>
+                {review.policies.map((p, i) => (
+                  <PolicySummary
+                    key={i}
+                    p={p}
+                    l={l}
+                    choices={choices}
+                    language={ctx.language}
+                  />
+                ))}
+              </div>
+            </div>
+            <div className={s.card}>
+              <small>{l.reason}</small>
+              <b>{review.reason}</b>
+            </div>
+          </section>
+          <section>
+            <h2>{l.summary}</h2>
+            {responsible && <div className={s.warning}>{l.retained}</div>}
+            {!review.active && <div className={s.warning}>{l.removal}</div>}
+            <Hint>{l.only}</Hint>
+            {others.length > 0 && (
+              <div className={s.card}>
+                {others.map((a) => (
+                  <span key={a.generation}>
+                    {l[a.role]} · {location(data, a, l.limited)}
+                  </span>
+                ))}
+              </div>
+            )}
+            {current?.policies.length && review.active ? (
+              <Hint>{l.keep}</Hint>
+            ) : null}
+            {error && <p role="alert">{l[error]}</p>}
+            {(!error || uncertain) && (
+              <button
+                disabled={busy}
+                data-confirm=""
+                data-primary=""
+                data-danger={!review.active}
+                onClick={() => void submit(review)}
+              >
+                {busy
+                  ? l.saving
+                  : uncertain
+                    ? l.confirmAction
+                    : !review.active
+                      ? l.revoke
+                      : current?.active
+                        ? l.save
+                        : l.grantAccess}
+              </button>
+            )}
+            {uncertain || error === "unavailable" ? (
+              <button disabled={busy} onClick={reload}>
+                {l.retry}
+              </button>
+            ) : (
+              <>
+                <button disabled={busy} onClick={close}>
+                  {l.cancel}
+                </button>
+                <button disabled={busy} className={s.link} onClick={back}>
+                  {l.edit}
+                </button>
+              </>
+            )}
+          </section>
+        </div>
+      </>
+    );
+  }
   return (
-    <form onSubmit={submit}>
-      <fieldset disabled={busy}>
-        <legend>
-          {member.label} · {l[member.role]}
-        </legend>
-        <label>
-          {l.scope}
-          <select
-            required
-            aria-label={l.scope}
-            value={selection}
-            onChange={(e) => selectResource(e.target.value)}
-          >
-            <option value="">—</option>
-            {resources.map((r) => (
-              <option key={r.kind + r.id} value={r.kind + ":" + r.id}>
-                {l[r.kind]} · {r.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        {!resources.length && <p role="status">{l.noResources}</p>}
+    <>
+      <Top
+        title={rule ? l.newRule : target ? l.change : l.place}
+        subtitle={subtitle}
+        back={person.label}
+        go={close}
+      />
+      <Steps l={l} step={1} />
+      <form
+        className={s.group}
+        onSubmit={prepare}
+        onChange={() => fail(undefined)}
+        data-editor=""
+      >
+        <div className={s.card}>
+          <label>
+            {l.scope}
+            <select
+              required
+              aria-label={l.scope}
+              value={selected}
+              onChange={(e) => change(e.target.value)}
+            >
+              <option value="">{l.choose}</option>
+              {resources.map((r) => (
+                <option key={key(r)} value={key(r)}>
+                  {l[r.kind]} · {r.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          {!resources.length && <p role="status">{l.noResources}</p>}
+          {resource && (
+            <small>
+              {l.version} {current?.version ?? 0} ·{" "}
+              {current?.active ? l.active : l.noAccess}
+            </small>
+          )}
+        </div>
+        {responsible && <div className={s.warning}>{l.retained}</div>}
         {resource && (
           <>
-            <p>
-              {l.version} {current?.version ?? 0} ·{" "}
-              {current?.active ? l.active : l.inactive}
-            </p>
-            {scopeRules.map((p, i) => {
-              function change(update: Partial<ScopePolicy>) {
-                setScopeRules((previous) =>
-                  previous.map((rule, j) =>
-                    j === i ? { ...rule, ...update } : rule,
-                  ),
-                );
-              }
-              return (
-                <fieldset key={i}>
-                  <legend>{l.scopePolicy}</legend>
-                  <label>
-                    {l.action}
-                    <select
-                      value={p.action}
-                      onChange={(e) => {
-                        const action = scopeActions.find(
-                          (a) => a === e.target.value,
-                        );
-                        if (action) change({ action });
-                      }}
-                    >
-                      {scopeActions.map((a) => (
-                        <option key={a} value={a}>
-                          {l[a]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    {l.effect}
-                    <select
-                      value={p.effect}
-                      onChange={(e) =>
-                        change({
-                          effect: e.target.value === "allow" ? "allow" : "deny",
-                        })
-                      }
-                    >
-                      <option value="allow">{l.execute}</option>
-                      <option value="deny">{l.deny}</option>
-                    </select>
-                  </label>
-                  {(["from", "until"] as const).map((k) => (
-                    <label key={k}>
-                      {l[k]}
-                      <DateField
-                        time
-
-                        required
-                        value={p[k].replace(/Z$/, "")}
-                        onValue={(iso) =>
-                          change({
-                            [k]: iso ? new Date(iso + "Z").toISOString() : "",
-                          })
-                        }
-                      />
-                    </label>
-                  ))}
-                  <Button
+            <h2>{l.accessRules}</h2>
+            {needCatalog &&
+              !choices &&
+              (failed ? (
+                <>
+                  <p role="alert">{l.error}</p>
+                  <button
                     type="button"
-                    variant="secondary"
-                    onClick={() =>
-                      setScopeRules(scopeRules.filter((_, j) => j !== i))
-                    }
-                  >
-                    {l.remove}
-                  </Button>
-                </fieldset>
-              );
-            })}
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() =>
-                setScopeRules([
-                  ...scopeRules,
-                  {
-                    subject: "scope",
-                    action: "approveStructure",
-                    effect: "allow",
-                    from: "",
-                    until: "",
-                  },
-                ])
-              }
-            >
-              {l.scopePolicy}
-            </Button>
-            {policies.map((p, i) => (
-              <fieldset key={i}>
-                <legend>
-                  {l.policyTitle} {i + 1}
-                </legend>
-                <label>
-                  {l.action}
-                  <select
-                    value={p.action}
-                    onChange={(e) => {
-                      const a = actions.find((a) => a === e.target.value);
-                      if (a) edit(i, { action: a });
+                    onClick={() => {
+                      retry(false);
+                      refresh(request + 1);
                     }}
                   >
-                    {actions
-                      .filter(
-                        (a) =>
-                          a !== "finance" &&
-                          a !== "deletePosted" &&
-                          a !== "writeOffOwnLoss",
-                      )
-                      .map((a) => (
-                        <option key={a} value={a}>
-                          {l[a]}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                <label>
-                  {l.effect}
-                  <select
-                    value={p.effect}
-                    onChange={(e) =>
-                      edit(i, {
-                        effect: e.target.value === "deny" ? "deny" : "allow",
-                      })
-                    }
-                  >
-                    <option value="allow">{l.allow}</option>
-                    <option value="deny">{l.deny}</option>
-                  </select>
-                </label>
-                <label>
-                  {l.subject}
-                  <select
-                    value={p.subject}
-                    onChange={(e) =>
-                      edit(i, {
-                        subject:
-                          e.target.value === "category"
-                            ? "category"
-                            : "material",
-                      })
-                    }
-                  >
-                    <option value="material">{l.material}</option>
-                    <option value="category">{l.category}</option>
-                  </select>
-                </label>
-                {fields.map((k) => (
-                  <label key={k}>
-                    {l[k]}
-                    <input
-                      required
-                      value={p[k]}
-                      onChange={(e) => edit(i, { [k]: e.target.value })}
-                    />
-                  </label>
-                ))}
-                {dates.map((k) => (
-                  <label key={k}>
-                    {l[k]}
-                    <DateField
-                      required
-                      time
-
-                      value={p[k].replace(/Z$/, "")}
-                      onValue={(iso) =>
-                        edit(i, {
-                          [k]: iso ? new Date(iso + "Z").toISOString() : "",
-                        })
-                      }
-                    />
-                  </label>
-                ))}
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={p.crossProject}
-                    onChange={(e) =>
-                      edit(i, { crossProject: e.target.checked })
-                    }
-                  />
-                  {l.crossProjectFlag}
-                </label>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() =>
-                    setPolicies(policies.filter((_, j) => j !== i))
-                  }
-                >
-                  {l.remove}
-                </Button>
-              </fieldset>
+                    {l.retry}
+                  </button>
+                </>
+              ) : (
+                <p role="status">{l.loading}</p>
+              ))}
+            {policies.map((p, i) => (
+              <PolicyFields
+                key={selected + p.subject + i}
+                resource={resource}
+                choices={choices}
+                p={p}
+                ctx={ctx}
+                index={i}
+                update={(value) =>
+                  set(policies.map((x, j) => (j === i ? value : x)))
+                }
+                remove={() => set(policies.filter((_, j) => j !== i))}
+              />
             ))}
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setPolicies([...policies, emptyPolicy()])}
-            >
-              {l.add}
-            </Button>
+            <div className={s.pair}>
+              <button
+                type="button"
+                disabled={policies.length >= 64}
+                onClick={() => set([...policies, blankPolicy(true)])}
+              >
+                {l.scopePolicy}
+              </button>
+              <button
+                type="button"
+                disabled={policies.length >= 64}
+                onClick={() => set([...policies, blankPolicy(false)])}
+              >
+                {l.add}
+              </button>
+            </div>
+            {current?.policies.length &&
+            current.policies.length > policies.length ? (
+              <Hint>{l.keep}</Hint>
+            ) : null}
             <label>
               {l.reason}
               <input
                 required
                 maxLength={500}
+                placeholder={l.reasonHint}
                 value={reason}
-                onChange={(e) => setReason(e.target.value)}
+                onChange={(e) => note(e.target.value)}
               />
             </label>
-            <Button type="submit" name="operation" value="save">
-              {current?.active ? l.save : l.grant}
-            </Button>
+            {error && <p role="alert">{l[error]}</p>}
+            <button
+              data-primary=""
+              type="submit"
+              value="save"
+              disabled={(needCatalog && !choices) || (rule && !policies.length)}
+            >
+              {l.next}
+            </button>
             {current?.active && (
-              <Button
-                type="submit"
-                name="operation"
-                value="revoke"
-                variant="secondary"
-              >
+              <button type="submit" value="revoke" data-revoke="">
                 {l.revoke}
-              </Button>
+              </button>
             )}
           </>
         )}
-        {invalid && <p role="alert">{l.invalid}</p>}
-        <Button variant="secondary" type="button" onClick={close}>
-          {l.close}
-        </Button>
-      </fieldset>
-    </form>
+        <div className={s.pair}>
+          <button type="button" onClick={close}>
+            {l.cancel}
+          </button>
+          <button className={s.link} type="button" onClick={backList}>
+            {l.close}
+          </button>
+        </div>
+      </form>
+    </>
   );
 }

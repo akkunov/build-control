@@ -1,3 +1,10 @@
+import {
+  checkSettings,
+  settingsShot,
+  checkRetry,
+  checkOffline,
+} from "./role-settings-browser.mjs";
+import { settingsLabels } from "../apps/web/src/app/access/labels.ts";
 import { captureDirector } from "./director-capture.mjs";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
@@ -129,12 +136,18 @@ export async function testAccessBrowser(browser, origin, password) {
         return (await r.json()).resources.map((item) => item.label);
       }, tenantId);
     }
+    const settings = director.locator("[data-settings]");
+    const copy = settingsLabels.ru;
+    const settingsClick = (name) =>
+      settings.getByRole("button", { name, exact: true }).click();
+    await director.setViewportSize({ width: 1440, height: 960 });
     async function edit() {
       await director
         .locator("li")
         .filter({ hasText: "QA ENG" })
         .getByRole("button", { name: ru.access.open })
         .click();
+      await settingsClick(copy.grantAccess);
       await director
         .getByLabel(ru.access.scope, { exact: true })
         .selectOption({ label: ru.access.project + " · QA project" });
@@ -173,9 +186,19 @@ export async function testAccessBrowser(browser, origin, password) {
       .fill(localizedTime(end));
     await director.getByLabel(ru.access.reason).fill("QA grant");
     await captureDirector(director, "grant");
-    await director
-      .getByRole("button", { name: ru.access.grant, exact: true })
-      .click();
+    await settingsClick(copy.next);
+    await settings.locator("[data-confirm]").waitFor();
+    await settingsShot(director, "grant");
+    await checkRetry(director, origin);
+    await settings.getByText(copy.issued, { exact: true }).waitFor();
+    await settingsShot(director, "receipt");
+    await settingsClick(copy.back);
+    await settings.locator('[data-tab="policyTitle"]').click();
+    await settings
+      .getByText(ru.access.approveStructure, { exact: true })
+      .waitFor();
+    await settingsShot(director, "active-rule");
+    await settings.locator('[data-tab="people"]').click();
     await director.getByLabel(ru.access.search).waitFor();
     assert.deepEqual(await resources(sessions[1]), ["QA project"]);
     for (const other of sessions.slice(2))
@@ -195,25 +218,23 @@ export async function testAccessBrowser(browser, origin, password) {
       const a = d.assignments.find((a) => a.membershipId === m.id && a.active);
       if (!a || a.policies[0]?.subject !== "scope") return false;
       const { version, ...fields } = a;
-      return (
-        (
-          await post("assignment", {
-            ...fields,
-            tenantId,
-            expectedVersion: version,
-            commandKey: crypto.randomUUID(),
-            reason: "QA concurrent revision",
-          })
-        ).status === 200
-      );
+      const write = await post("assignment", {
+        ...fields,
+        tenantId,
+        expectedVersion: version,
+        commandKey: crypto.randomUUID(),
+        reason: "QA concurrent revision",
+      });
+      return write.status === 200 ? version + 1 : false;
     }, tenantId);
-    assert.equal(changed, true);
+    assert.equal(typeof changed, "number");
     await director.getByLabel(ru.access.reason).fill("QA stale");
     const conflictResponse = director.waitForResponse(
       (response) =>
         response.url().endsWith("/api/v1/auth/access/assignment") &&
         response.status() === 409,
     );
+    await settingsClick(copy.next);
     await director
       .getByRole("button", { name: ru.access.save, exact: true })
       .click();
@@ -223,19 +244,37 @@ export async function testAccessBrowser(browser, origin, password) {
     assert.match(failure.correlationId, /^[a-f0-9-]{36}$/);
     await director.getByText(ru.access.conflict, { exact: true }).waitFor();
     await captureDirector(director, "access-conflict");
-    await director.getByRole("button", { name: ru.access.retry }).click();
+    await settings
+      .getByText("QA concurrent revision", { exact: true })
+      .waitFor();
+    await settingsShot(director, "conflict");
+    await settingsClick(copy.again);
+    await settings
+      .getByText(ru.access.version + " " + changed, { exact: false })
+      .waitFor();
+    // Remove just the period rule, preserving the assignment.
+    await settingsClick(ru.access.remove);
+    await director.getByLabel(ru.access.reason).fill("QA remove rule");
+    await settingsClick(copy.next);
+    await settings.locator("[data-confirm]").click();
+    await settings.getByText(copy.changed, { exact: true }).waitFor();
+    assert.deepEqual(await resources(sessions[1]), ["QA project"]);
+    await settingsClick(copy.back);
     await edit();
+    assert.equal(await settings.locator("fieldset").count(), 0);
     await director.getByLabel(ru.access.reason).fill("QA revoke");
     await captureDirector(director, "revoke");
     await director
       .getByRole("button", { name: ru.access.revoke, exact: true })
       .click();
+    await settings.locator("[data-confirm]").waitFor();
+    await settingsShot(director, "revoke");
+    await settings.locator("[data-confirm]").click();
+    await settings.getByText(copy.revoked, { exact: true }).waitFor();
+    await settingsClick(copy.back);
     await director.getByLabel(ru.access.search).waitFor();
     assert.deepEqual(await resources(sessions[1]), []);
-    await director
-      .getByRole("navigation")
-      .getByRole("button", { name: ru.access.history, exact: true })
-      .click();
+    await settings.locator('[data-tab="logTitle"]').click();
     await director
       .getByText(/QA revoke/)
       .first()
@@ -258,12 +297,14 @@ export async function testAccessBrowser(browser, origin, password) {
         await denied.close();
       }
     }
-    await director
-      .getByRole("button", { name: ru.access.rights, exact: true })
+    await settings.locator('[data-tab="roleTitle"]').click();
+    await settings
+      .getByRole("button", { name: new RegExp(copy.compareAll) })
       .click();
     await director
       .getByRole("rowheader", { name: ru.access.closeProject, exact: true })
       .waitFor();
+    await checkOffline(director, origin);
     const evidence = process.env.BC_AUTH_EVIDENCE;
     if (evidence) await mkdir(evidence, { recursive: true });
     for (const [lang, labels] of [
@@ -292,10 +333,10 @@ export async function testAccessBrowser(browser, origin, password) {
           assert.equal(await director.getByRole("main").count(), 1);
           assert.equal(
             await shell.locator("article h1").innerText(),
-            labels.title,
+            settingsLabels[lang].people,
           );
           const header = await director.getByRole("banner").boundingBox();
-          assert.equal(header?.height, width === 390 ? 82 : 64);
+          assert.equal(header?.height, width === 390 ? 56 : 64);
           const more = director.locator("main + nav summary");
           if (width === 390) {
             await more.click();
@@ -385,6 +426,7 @@ export async function testAccessBrowser(browser, origin, password) {
             await director.screenshot({
               path: join(evidence, `DIR-15-${lang}-${theme}-${width}.png`),
             });
+          await checkSettings(director, origin, lang, theme, width);
         }
     async function projectRequest(context, route, data) {
       return context.pages()[0].evaluate(

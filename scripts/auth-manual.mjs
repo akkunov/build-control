@@ -175,12 +175,16 @@ export async function runManualAuthQa({
           ),
           await projects.evaluate(() => document.documentElement.clientWidth),
         );
+        const needsScroll = await projects.evaluate(
+          () => document.documentElement.scrollHeight > innerHeight,
+        );
         await projects.keyboard.press("End");
         await projects.waitForFunction(
-          () =>
-            window.scrollY > 0 &&
+          (scroll) =>
+            (!scroll || window.scrollY > 0) &&
             Math.ceil(window.scrollY + innerHeight) >=
               document.documentElement.scrollHeight,
+          needsScroll,
         );
         for (const row of [rows.nth(2), rows.last()]) {
           const bounds = await row.boundingBox();
@@ -188,7 +192,7 @@ export async function runManualAuthQa({
             bounds && bounds.y >= 0 && bounds.y + bounds.height <= height + 1,
           );
           await row
-            .getByRole("button", { name: ru.access.open, exact: true })
+            .getByRole("button", { name: ru.access.open })
             .click({ trial: true });
         }
       }
