@@ -1190,6 +1190,13 @@ export async function seedDirectorDemo(
                                   holderId: loc.holderId,
                                   materialId: stock.materialId,
                                 });
+                                const { checkWarehouseFiles } =
+                                  await import("./role-report-files.mjs");
+                                await checkWarehouseFiles(
+                                  store,
+                                  origin,
+                                  tenantId,
+                                );
                                 const { prepareMovement } =
                                   await import("./role-warehouse-browser.mjs");
                                 await prepareMovement({

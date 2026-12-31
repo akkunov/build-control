@@ -153,11 +153,45 @@ test("OPS-20 restricts report, filter and export contracts to scoped inputs", ()
     assert.equal(reportsQuery.safeParse({ ...query, ...patch }).success, false);
 });
 
+test("OPS-20 warehouse report accepts precise local time and indexes, never row data", () => {
+  const query = {
+    tenantId: randomUUID(),
+    viewRole: "WH",
+    report: "R05",
+    through: "2026-12-25",
+    throughTime: "15:41:00",
+    asOf: "2026-12-25T09:41:00.999999Z",
+    snapshot: "a".repeat(64),
+    selection: [0, 2, 18],
+  };
+  assert.deepEqual(reportsQuery.parse(query), query);
+  for (const patch of [
+    { selection: [] },
+    { selection: [0, -1] },
+    { selection: [0.5] },
+    { selection: [{ quantity: "1000" }] },
+    { snapshot: "bad" },
+    { throughTime: "15:60:00" },
+    { throughTime: "12:01:00Z" },
+    { throughTime: "12:01:00.500" },
+    { rows: [] },
+  ])
+    assert.equal(reportsQuery.safeParse({ ...query, ...patch }).success, false);
+});
+
 test("OPS-20 private export uses text cells and omits actor, UUIDs and notes across R01-R06", () => {
   const tenantId = randomUUID(),
     asOf = new Date().toISOString();
   for (const report of ["R01", "R02", "R03", "R04", "R05", "R06"] as const) {
-    const query = { tenantId, report, asOf };
+    const query = {
+      tenantId,
+      report,
+      asOf,
+      through: "2026-12-25",
+      throughTime: "15:41:00",
+      snapshot: "f".repeat(64),
+      selection: [0],
+    };
     const input = {
       action: "EXPORT",
       query,
@@ -195,8 +229,14 @@ test("OPS-20 private export uses text cells and omits actor, UUIDs and notes acr
             holder: "PRIVATE",
             status: "POSTED",
             description: null,
-            date: null,
-            measures: [],
+            date: report === "R06" ? "2026-12-20" : null,
+            ...(report === "R06"
+              ? { inspectionDue: "2026-12-27", returnOverdue: true }
+              : {}),
+            measures:
+              report === "R04"
+                ? [{ key: "deviationPercent", value: null }]
+                : [],
             documents: [
               {
                 id: tenantId,
@@ -227,6 +267,14 @@ test("OPS-20 private export uses text cells and omits actor, UUIDs and notes acr
         xml.includes("=1+2 &lt;tag&gt;"),
     );
     assert.ok(!xml.includes(tenantId));
+    assert.ok(xml.includes("15:41:00") && !xml.includes(query.snapshot));
+    if (report === "R06") {
+      assert.match(xml, /Срок осмотра 2026-12-27/);
+      assert.match(xml, /Возврат просрочен/);
+      assert.match(xml, /2026-12-20/);
+    }
+    if (report === "R04")
+      assert.match(xml, /Отклонение, % \(до сотых\) Нет данных/);
     assert.doesNotMatch(xml, /PRIVATE|example.test|<f>/);
   }
 });

@@ -24,6 +24,7 @@ import { Back, Facts, Note, Action, type Props } from "./catalog";
 import s from "../work/work.module.css";
 import list from "../brigades/index/lists.module.css";
 import c from "./reports.module.css";
+import { reportTime } from "./measures";
 
 export function Filters({ m, a }: Props) {
   const { l, w, page, projects, query } = m;
@@ -39,6 +40,7 @@ export function Filters({ m, a }: Props) {
       places.set(x.id, join(warehouseId ? undefined : x.warehouse, x.name));
   }
   const invalid = !!from && !!through && from > through;
+  const throughTime = reportTime(form.throughTime);
   function select(
     key: "projectId" | "warehouseId" | "locationId" | "materialId",
     label: string,
@@ -88,7 +90,8 @@ export function Filters({ m, a }: Props) {
           data-report-form=""
           onSubmit={(e) => {
             e.preventDefault();
-            if (!invalid) a.run(form);
+            if (!invalid && throughTime !== null)
+              a.run({ ...form, throughTime });
           }}
         >
           <div key={version}>
@@ -176,24 +179,29 @@ export function Filters({ m, a }: Props) {
                 {l.cutTime}
                 <input
                   name="throughTime"
-                  type="time"
-                  step="1"
+                  type="text"
+                  placeholder="15:41:20"
+                  autoComplete="off"
+                  aria-invalid={throughTime === null}
                   value={form.throughTime ?? ""}
-                  onChange={(e) => {
-                    const time = e.target.value;
-                    set({
-                      ...form,
-                      throughTime:
-                        time.length === 5 ? time + ":00" : time || undefined,
-                    });
-                  }}
+                  onChange={(e) =>
+                    set({ ...form, throughTime: e.target.value })
+                  }
                 />
-                <small>{l.endDay}</small>
+                {throughTime === null ? (
+                  <small role="alert">{l.timeError}</small>
+                ) : (
+                  <small>{l.endDay}</small>
+                )}
               </label>
             )}
             {invalid && <p role="alert">{l.rangeError}</p>}
           </div>
-          <button type="submit" className={s.primary} disabled={invalid}>
+          <button
+            type="submit"
+            className={s.primary}
+            disabled={invalid || throughTime === null}
+          >
             {l.run}
           </button>
           <div className={s.spread}>
@@ -405,13 +413,9 @@ export function ExportView({
           {progress && (
             <Note title={format === "EXCEL" ? l.excel : l.print}>
               <span role={changed || failed || tooLarge ? "alert" : "status"}>
-                {l[progress]}
+                {ready ? l.sent : l[progress]}
               </span>{" "}
-              {ready
-                ? l.sent
-                : changed || failed || tooLarge || check
-                  ? ""
-                  : l.stay}
+              {!ready && !changed && !failed && !tooLarge && !check && l.stay}
             </Note>
           )}
           <Panel title={l.params}>

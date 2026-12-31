@@ -1,4 +1,11 @@
 import type { Row, Metric, Code } from "./model";
+// A report cutoff is a Bishkek wall clock. The server resolves its UTC instant.
+export function reportTime(input?: string) {
+  const value = input?.trim();
+  if (!value) return undefined;
+  const match = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(value);
+  return match ? [match[1], match[2], match[3] ?? "00"].join(":") : null;
+}
 export const amount = (x?: string | null) => x?.replace(".", ",") ?? "—";
 export const metric = (r: Row, key: Metric) =>
   r.measures.find((x) => x.key === key)?.value;

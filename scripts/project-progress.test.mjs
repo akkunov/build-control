@@ -146,7 +146,19 @@ import {
   matchesDraft,
   movementKey,
 } from "../apps/web/src/app/storage/transfers/draft-keys.ts";
-import { splitStock, flagged } from "../apps/web/src/app/reports/measures.ts";
+import {
+  splitStock,
+  flagged,
+  reportTime,
+} from "../apps/web/src/app/reports/measures.ts";
+test("WH report cutoffs use an explicit 24-hour local time with optional seconds", () => {
+  assert.equal(reportTime(""), undefined);
+  assert.equal(reportTime("00:00"), "00:00:00");
+  assert.equal(reportTime(" 15:41 "), "15:41:00");
+  assert.equal(reportTime("23:59:59"), "23:59:59");
+  for (const raw of ["15", "12:60", "24:00", "00:00:60", "03:41 PM", "15:41Z"])
+    assert.equal(reportTime(raw), null);
+});
 import {
   subtractVolume,
   measure,
