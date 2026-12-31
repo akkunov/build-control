@@ -120,7 +120,7 @@ export function Receipt({
           ) : (
             <p>{l.emptyVerified}</p>
           )}
-          <button type="button" className={s.primary} onClick={done}>
+          <button type="button" className={s.primary} onClick={() => done()}>
             {l.retry}
           </button>
         </>
@@ -137,7 +137,7 @@ export function Receipt({
           </button>
           {error && <p role="alert">{error}</p>}
           {error === l.conflict || error === l.denied ? (
-            <button type="button" onClick={done}>
+            <button type="button" onClick={() => done()}>
               {l.retry}
             </button>
           ) : null}
