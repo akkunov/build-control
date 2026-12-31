@@ -67,11 +67,13 @@ export function request(
   if (
     operation === "logout" ||
     operation === "revoke-all" ||
-    operation === "login" ||
-    operation === "change-password"
+    operation === "login"
   )
     clearReports();
-  return send("/api/v1/auth/" + operation, signal, body);
+  return send("/api/v1/auth/" + operation, signal, body).then((response) => {
+    if (operation === "change-password" && response.ok) clearReports();
+    return response;
+  });
 }
 export function adminRequest(
   operation: AdminOperation,

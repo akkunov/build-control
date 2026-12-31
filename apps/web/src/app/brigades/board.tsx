@@ -25,7 +25,7 @@ import { Multi } from "./multi";
 import s from "../projects/projects.module.css";
 
 import { Journal, defectLabels, urgent } from "./defects";
-import { workSections } from "../work/sections";
+import { workSections, accountHref } from "../work/sections";
 import reviewStyle from "./review.module.css";
 type Option = { owner: string; scope: Scope; label: string };
 type Person = { id: string; label: string };
@@ -247,7 +247,10 @@ export function Brigades({
   const account = {
     key: "profile" as const,
     label: nav.account,
-    href: "/login",
+    href: accountHref(
+      option?.scope.brigadeId ? "BRG" : undefined,
+      option?.scope.tenantId ?? "",
+    ),
   };
   return (
     <ApplicationShell

@@ -4,8 +4,7 @@ import {
   type PowersRequest,
   type PowersResponse,
 } from "@build-control/contracts/access";
-import { businessTimeZone, localeByLanguage } from "@build-control/i18n/locale";
-import { formatInputDate } from "@build-control/i18n/formatters";
+export { stamp } from "../local-stamp";
 import { workHref } from "../../widgets/shell/work-routes";
 import { supplyHref } from "../../widgets/shell/supply-routes";
 import type { copy } from "./labels";
@@ -100,29 +99,6 @@ export function request(v: View, tenantId: string): PowersRequest {
     documentId: v.documentId,
     after: v.after,
   };
-}
-export function stamp(
-  value: string,
-  language: Context["language"],
-  part: "date" | "time" | "both" = "both",
-) {
-  const instant = new Date(value);
-  // Chromium may lack ky-KG calendar data. Convert to the Bishkek day
-  // before using the same localized calendar fallback as the work overview.
-  const timeZone = businessTimeZone;
-  const time = new Intl.DateTimeFormat(
-    [localeByLanguage[language], localeByLanguage.ru],
-    {
-      timeZone,
-      hourCycle: "h23",
-      hour: "2-digit",
-      minute: "2-digit",
-    },
-  ).format(instant);
-  if (part === "time") return time;
-  const day = new Intl.DateTimeFormat("sv-SE", { timeZone }).format(instant);
-  const date = formatInputDate(language, new Date(day + "T00:00:00Z"));
-  return part === "date" ? date : date + " · " + time;
 }
 export function period(rule: Rule, time: string) {
   const start = Math.max(

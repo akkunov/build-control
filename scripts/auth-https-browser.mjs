@@ -139,7 +139,11 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
         /^\/(?:storage|requests)\?tenant=[0-9a-f-]{36}&source=[0-9a-f-]{36}&group=(?:COUNT|STOCK|ASSET|HOLD|REQUEST|TRANSIT|EXCEPTION)$/.test(
           webPath,
         );
+      const profilePage =
+        !admin &&
+        /^\/profile(?:\?tenant=[0-9a-f-]{36}&role=(?:BRG|WH))?$/.test(webPath);
       const web =
+        profilePage ||
         (!admin &&
           (closureLink ||
             /^\/storage\?tenant=[0-9a-f-]{36}&view=(?:materials|expense)&document=[0-9a-f-]{36}$/.test(
@@ -205,7 +209,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
       // Next's existing language preference action; same-origin page POST only.
       // API allowlists and the separate administrator/business origins stay intact.
       const preferenceAction =
-        path === (admin ? "/admin" : "/login") &&
+        (profilePage || path === (admin ? "/admin" : "/login")) &&
         req.method === "POST" &&
         typeof req.headers["next-action"] === "string" &&
         req.headers.origin === `https://${req.headers.host}`;

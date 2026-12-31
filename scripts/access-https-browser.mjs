@@ -125,6 +125,9 @@ export async function testAccessBrowser(browser, origin, password) {
         (await (await fetch("/api/v1/auth/session")).json()).principal
           .memberships[0].tenantId,
     );
+    await (
+      await import("./role-profiles-browser.mjs")
+    ).checkProfiles(sessions, origin, tenantId);
     async function resources(context) {
       return context.pages()[0].evaluate(async (tenantId) => {
         const r = await fetch("/api/v1/auth/access/scopes", {
@@ -1246,6 +1249,17 @@ export async function testAccessBrowser(browser, origin, password) {
       commandKey: randomUUID(),
     });
     assert.equal(warehouseGrant.status, 200);
+    const receiptZone = await projectRequest(dir, "projects/storage/command", {
+      tenantId,
+      kind: "LOCATION",
+      name: "QA Profile Zone",
+      warehouseId: createdHouse.body.id,
+      holderId: keeper.id,
+      type: "ZONE",
+      brigadeId: null,
+      commandKey: randomUUID(),
+    });
+    assert.equal(receiptZone.status, 200);
     for (const [context, role, kind, id, label] of [
       [sessions[3], "WH", "source", createdHouse.body.id, "QA Home Warehouse"],
       [engineer, "ENG", "project", key.projectId, "HTTPS project"],
@@ -1295,11 +1309,23 @@ export async function testAccessBrowser(browser, origin, password) {
           .waitFor();
         console.log("Home selection WH PASS");
         await tab.goto(origin + "/home");
-        await tab.locator("header a[href='/login']:visible").click();
+        await tab.locator("header a[href^='/profile?']:visible").click();
+        await tab
+          .locator('[data-profile-view="quick"]')
+          .getByRole("button", { name: "Полный профиль" })
+          .click();
+        await tab
+          .locator('[data-role="WH"][data-profile-view="overview"]')
+          .waitFor();
+        await tab.locator('main a[href="/login"]').click();
         await tab.getByText(ru.auth.signedIn, { exact: true }).waitFor();
         await tab.setViewportSize({ width: 1440, height: 960 });
         await tab.goto(origin + "/home");
-        await tab.locator("aside a[href='/login']:visible").click();
+        await tab.locator("aside a[href^='/profile?']:visible").click();
+        await tab
+          .locator('[data-role="WH"][data-profile-view="overview"]')
+          .waitFor();
+        await tab.locator('main a[href="/login"]').click();
         await tab.getByText(ru.auth.signedIn, { exact: true }).waitFor();
         console.log("WH profile 390 and 1440 PASS");
         continue;
@@ -1310,6 +1336,9 @@ export async function testAccessBrowser(browser, origin, password) {
       assert.equal(await option.textContent(), label);
       console.log("Home selection", role, "PASS");
     }
+    await (
+      await import("./role-profiles-browser.mjs")
+    ).checkAssignedProfiles(sessions, origin, tenantId);
     const engBoard = engineer.pages()[0];
     await engBoard.goto(origin + "/brigades");
     await engBoard
@@ -1807,6 +1836,9 @@ export async function testAccessBrowser(browser, origin, password) {
       (await projectRequest(leader, boardRoute, crewScope)).status,
       403,
     );
+    await (
+      await import("./role-profiles-browser.mjs")
+    ).checkProfileSecurity(sessions, origin, tenantId, password);
     console.log(
       "OPS-03 HTTPS: director, engineer, leader, warehouse, history and revocation PASS",
     );
@@ -1976,7 +2008,7 @@ async function testHome(page, origin, role) {
             "/home",
             "/reports",
             "/inbox",
-            "/login",
+            role === "ENG" ? "/login" : "/profile",
             role === "WH" ? "/storage" : "/brigades",
           ])
             assert.ok(routes.includes(expected));

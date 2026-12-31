@@ -130,6 +130,13 @@ function StockBoard({
   useEffect(() => {
     function hash() {
       const key = location.hash.slice(1);
+      if (
+        key === "draft" &&
+        d.role === "BRG" &&
+        d.view === "supplies" &&
+        readDraft(d.draftKey)
+      )
+        open({ kind: "SUBMIT" });
       if (tabs.some((t) => t === key)) {
         select(key);
         const id = new URLSearchParams(location.search).get("document");
@@ -139,7 +146,7 @@ function StockBoard({
     hash();
     window.addEventListener("hashchange", hash);
     return () => window.removeEventListener("hashchange", hash);
-  }, [tabs, d.role]);
+  }, [tabs, d.role, d.draftKey, d.view]);
   const m = {
     d,
     l,

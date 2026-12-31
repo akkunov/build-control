@@ -6,7 +6,12 @@ import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import type { DirectorConfig } from "../../widgets/shell/director";
 import { supplySections } from "../../widgets/shell/supply-routes";
 import { workLabels } from "../work/labels";
-import { workSections, profileHref, powersTitle } from "../work/sections";
+import {
+  workSections,
+  accountHref,
+  profileHref,
+  powersTitle,
+} from "../work/sections";
 import { Avatar } from "../work/controls";
 import { homeLabels } from "../inbox/overview";
 import { copy } from "./labels";
@@ -39,7 +44,7 @@ export function Reports({
   const account = {
     key: "profile" as const,
     label: nav.account,
-    href: "/login",
+    href: accountHref(role, tenant),
   };
   const pending = busy && !d.format;
   return (

@@ -851,6 +851,15 @@ export async function seedDirectorDemo(
                           },
                           warehouseUser,
                         );
+                        if (duringThirdProject)
+                          await (
+                            await import("./role-profiles-browser.mjs")
+                          ).checkPostedProfile(
+                            warehouseUser,
+                            origin,
+                            tenantId,
+                            "QA-PROP-101",
+                          );
                         const needTool = await post("projects/norms/command", {
                           ...scope,
                           lineId: allocationPlan,

@@ -14,7 +14,12 @@ import { access, AuthInterruption, readSession } from "../login/auth-request";
 import styles from "./inbox.module.css";
 import s from "../catalog/catalog.module.css";
 import { supplyHref, supplySections } from "../../widgets/shell/supply-routes";
-import { workSections, profileHref, powersTitle } from "../work/sections";
+import {
+  workSections,
+  accountHref,
+  profileHref,
+  powersTitle,
+} from "../work/sections";
 import { workHref } from "../../widgets/shell/work-routes";
 import { operationalSections } from "./home-sections";
 import { Overview, type Role, homeLabels } from "./overview";
@@ -358,7 +363,10 @@ export function Inbox({
                 " " +
                 initials
               }
-              href={profileHref(role, tenant)}
+              href={
+                profileHref(role, tenant) +
+                (home && (role === "BRG" || role === "WH") ? "#quick" : "")
+              }
             >
               {initials || nav.account}
             </Link>
@@ -408,7 +416,7 @@ export function Inbox({
                 href: scoped("inbox"),
               },
             ]),
-        { key: "profile", href: "/login", label: nav.account },
+        { key: "profile", href: accountHref(role, tenant), label: nav.account },
       ]}
     >
       <article
@@ -621,7 +629,9 @@ function NoticeCenter({
     dir = role === "DIR";
   const [selection, select] = useState(() => location.hash.slice(1));
   const [query, set] = useState(""),
-    [filter, limit] = useState("all"),
+    [filter, limit] = useState(() =>
+      location.hash === "#unread" ? "unread" : "all",
+    ),
     [count, more] = useState(12);
   const ref = useRef<HTMLHeadingElement>(null);
   function clear() {
@@ -633,6 +643,7 @@ function NoticeCenter({
     const open = () => {
       select(location.hash.slice(1));
       clear();
+      if (location.hash === "#unread") limit("unread");
     };
     window.addEventListener("hashchange", open);
     return () => window.removeEventListener("hashchange", open);

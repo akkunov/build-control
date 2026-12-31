@@ -238,6 +238,7 @@ function ShellFrame({
 }: ShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const navigationId = useId();
+  const account = entries.find((entry) => entry.key === "profile");
   const more = useRef<HTMLDetailsElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const summary = useRef<HTMLElement>(null);
@@ -355,7 +356,8 @@ function ShellFrame({
             <Link
               prefetch={false}
               className={styles.account}
-              href="/login"
+              aria-current={active === "profile" ? "page" : undefined}
+              href={account?.href ?? "/login"}
               aria-label={workspace.account}
             >
               <Icon icon={icon_user_round} size={20} decorative />

@@ -37,4 +37,11 @@ export const powersTitle = {
   ky: "Менин ыйгарым укуктарым",
 };
 export const profileHref = (role: string | undefined, tenant: string) =>
-  role === "ENG" ? "/powers?tenant=" + encodeURIComponent(tenant) : "/login";
+  role === "ENG"
+    ? "/powers?tenant=" + encodeURIComponent(tenant)
+    : accountHref(role, tenant);
+
+export const accountHref = (role: string | undefined, tenant: string) =>
+  tenant && (role === "BRG" || role === "WH")
+    ? "/profile?tenant=" + encodeURIComponent(tenant) + "&role=" + role
+    : "/login";

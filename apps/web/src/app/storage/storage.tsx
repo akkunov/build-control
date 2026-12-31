@@ -9,6 +9,7 @@ import { access, readSession, AuthInterruption } from "../login/auth-request";
 import { labels } from "../catalog/labels";
 import { Counts, countCopy } from "./counts";
 import { Stock } from "./stock";
+import { accountHref } from "../work/sections";
 import { copy } from "./labels";
 import s from "../catalog/catalog.module.css";
 import st from "./storage.module.css";
@@ -314,7 +315,11 @@ export function Storage({
                 label: language === "ru" ? "Главная" : "Башкы бет",
               },
               { key: "warehouses", href: "/storage", label: catalog.warehouse },
-              { key: "profile", href: "/login", label: nav.account },
+              {
+                key: "profile",
+                href: accountHref("WH", tenant),
+                label: nav.account,
+              },
             ]
       }
     >

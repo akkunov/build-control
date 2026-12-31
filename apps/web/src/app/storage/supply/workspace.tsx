@@ -15,7 +15,12 @@ import {
   type SupplyView,
 } from "../../../widgets/shell/supply-routes";
 import { workLabels, type Language } from "../../work/labels";
-import { workSections, profileHref, powersTitle } from "../../work/sections";
+import {
+  workSections,
+  accountHref,
+  profileHref,
+  powersTitle,
+} from "../../work/sections";
 import { Avatar } from "../../work/controls";
 import { useSupply } from "./use-supply";
 import { Board } from "./board";
@@ -44,7 +49,7 @@ export function SupplyWorkspace({
   const account = {
       key: "profile" as const,
       label: nav.account,
-      href: "/login",
+      href: accountHref(role, d?.tenantId ?? ""),
     },
     title = supplyTitle(language, view),
     dir = role === "DIR";

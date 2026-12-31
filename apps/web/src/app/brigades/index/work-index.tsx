@@ -12,7 +12,12 @@ import { supplySections } from "../../../widgets/shell/supply-routes";
 import { workViews, type WorkView } from "../../../widgets/shell/work-routes";
 import type { DirectorConfig } from "../../../widgets/shell/director";
 import { workLabels, type Language } from "../../work/labels";
-import { workSections, profileHref, powersTitle } from "../../work/sections";
+import {
+  workSections,
+  accountHref,
+  profileHref,
+  powersTitle,
+} from "../../work/sections";
 import { Avatar } from "../../work/controls";
 import { useWorkIndex } from "./use-work-index";
 import { workModel, type Model } from "./model";
@@ -63,7 +68,7 @@ export function WorkIndex({
   const account = {
     key: "profile" as const,
     label: nav.account,
-    href: "/login",
+    href: accountHref(role, m?.data.tenant ?? ""),
   };
   return (
     <ApplicationShell

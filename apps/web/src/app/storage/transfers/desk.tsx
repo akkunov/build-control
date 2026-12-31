@@ -165,7 +165,9 @@ function Side({
     );
   }
 
-  const [help, show] = useState<"fault" | "loans" | "info" | "drafts">();
+  const [help, show] = useState<
+    "fault" | "loans" | "info" | "drafts" | undefined
+  >(() => (location.hash === "#drafts" ? "drafts" : undefined));
   const close = () => show(undefined);
   const draft = button(t.drafts, () => show("drafts"), icon_save);
   const eligible =

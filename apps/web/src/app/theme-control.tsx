@@ -14,11 +14,13 @@ export function ThemeControl({
   label,
   options,
   compact = false,
+  onChange,
 }: {
   initial: ThemePreference;
   label: string;
   options: Record<ThemePreference, string>;
   compact?: boolean;
+  onChange?: (value: ThemePreference) => void;
 }) {
   const [preference, setPreference] = useState(initial);
   useDocumentTheme(preference);
@@ -31,6 +33,7 @@ export function ThemeControl({
       "; Path=/; Max-Age=31536000; SameSite=Lax" +
       (location.protocol === "https:" ? "; Secure" : "");
     setPreference(next);
+    onChange?.(next);
   }
 
   if (compact)
@@ -79,14 +82,7 @@ export function ThemeControl({
         name={themePreferenceCookie}
         value={preference}
         onChange={(event) => {
-          const next = parseThemePreference(event.currentTarget.value);
-          document.cookie =
-            themePreferenceCookie +
-            "=" +
-            next +
-            "; Path=/; Max-Age=31536000; SameSite=Lax" +
-            (location.protocol === "https:" ? "; Secure" : "");
-          setPreference(next);
+          change(parseThemePreference(event.currentTarget.value));
         }}
       >
         {themePreferences.map((option) => (
