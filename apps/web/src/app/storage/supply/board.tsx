@@ -158,11 +158,11 @@ function StockBoard({
             );
           } else if (
             (d.role === "BRG" && key === "orders") ||
-            (d.role === "ENG" && key === "requests")
+            (d.role === "ENG" && key === "requests") ||
+            view === "expense"
           ) {
-            locate(id, id.slice(0, 8));
-          } else if (view === "expense") locate(id, id.slice(0, 8));
-          else if (d.role === "ENG") search(id);
+            locate(id, id);
+          } else if (d.role === "ENG") search(id);
         }
         if (
           id &&
