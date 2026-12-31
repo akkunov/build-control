@@ -1,6 +1,8 @@
 # ROLE-STABILITY-20 — работа четырёх кабинетов при потере сети и масштабировании
 
-**IN_REVIEW** · 01.01.2027 · `codex/role-stability-20` · проверенный код `7fb4f72892025b36973a442d6a69a179ddcd74d8`
+**ACCEPTED** · 01.01.2027 · `codex/role-stability-20` · проверенный код `7fb4f72892025b36973a442d6a69a179ddcd74d8`
+
+01.01.2027 [владелец принял этап 20](../specifications/APPROVALS.md) на `32995fdcc39034edc12088f015f4eed844a1d320` и поручил опубликовать изменения на GitHub, затем завершить этап 21. Перед публикацией повторно проверены 4 838 контрольных сумм, 61 локальная ссылка отчёта и 152 снимка. Ниже сохранены результаты на момент передачи на приёмку.
 
 [Снимки по ролям](../../.foundation-cache/role-stage20/access3/README.md) · [Скачать 152 снимка](../../.foundation-cache/role-stage20/ROLE-STABILITY-20-access3.zip) · [Команды и коды завершения](../../.foundation-cache/role-stage20/results.tsv)
 
