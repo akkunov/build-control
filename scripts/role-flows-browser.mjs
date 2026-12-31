@@ -90,7 +90,7 @@ async function checkDispatch(
     if (expectedId) assert.equal(id, expectedId);
   }
   const shipment = area.locator('[data-shipment="' + id + '"]');
-  const card = area.locator("details").filter({ has: shipment });
+  const card = area.locator('details:has([data-shipment="' + id + '"])');
   const summary = card.locator("summary").first();
   await summary.waitFor();
   assert.match(await summary.innerText(), /QA-OUT\b/);
