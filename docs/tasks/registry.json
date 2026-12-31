@@ -1178,7 +1178,7 @@
       "acceptance": ["AT-02", "AT-31", "AT-34", "AT-35", "AT-36", "AT-37", "AT-38", "AT-39", "AT-44", "AT-45", "AT-48"],
       "deliverable": "Слепой лист, резерв в снимке, проверка номеров, находки, сверка движений, разбор по акту и проверка потерянного ответа.",
       "gate": "WAREHOUSE-INVENTORY-01. Проверки из docs/reviews/ROLE-INVENTORY-15.md, PostgreSQL, HTTPS, RU/KY, обе темы и обе роли.",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
     }
   ]
 }
