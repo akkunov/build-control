@@ -54,6 +54,16 @@ async function exercise(ctx, role, origin, tenant, test) {
     );
   await page.addInitScript({ path: axe });
   const errors = [];
+  // Diagnose a stalled profile without logging users, headers, query strings or response bodies.
+  const traffic = [];
+  const track = (url, result) => {
+    for (const route of ["session", "projects/delivery"]) {
+      if (url === origin + "/api/v1/auth/" + route)
+        traffic.push([route, result]);
+    }
+  };
+  page.on("response", (r) => track(r.url(), r.status()));
+  page.on("requestfailed", (r) => track(r.url(), "failed"));
   page.on("pageerror", (e) => errors.push(e.name));
   page.setDefaultTimeout(12000);
   const preferences = (lang, theme) =>
@@ -66,6 +76,7 @@ async function exercise(ctx, role, origin, tenant, test) {
     await test(page, profile(page, origin, tenant, role), preferences);
     assert.deepEqual(errors, []);
   } catch (e) {
+    console.error("Profile requests", role, JSON.stringify(traffic.slice(-6)));
     console.error(
       "Profile",
       role,
