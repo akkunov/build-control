@@ -1,5 +1,31 @@
 import type { Line, Supply } from "../supply/use-supply";
 import type { Operation } from "./model";
+
+// Only recognize the local form keys written by this role and workspace.
+// A matching key is not permission to resume. The desk rechecks current actions.
+const id = "[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}";
+const move = new RegExp(
+  `^(?:SHIP|ACCEPT|ISOLATE|REPORT_MISMATCH):${id}:\\d+(?::\\d+)?$`,
+);
+const tool = new RegExp(
+  `^(?:REGISTER_ASSET|REPORT_FAULT|INSPECT_ASSET|SEND_SERVICE|RETURN_SERVICE|RESTORE_ASSET|QUARANTINE_ASSET):${id}:${id}:\\d+:\\d+$`,
+);
+const early = new RegExp(`^REQUEST_RETURN:${id}:\\d+$`);
+const extension = new RegExp(`^REQUEST_EXTENSION:${id}:\\d+$`);
+const isolation = new RegExp(`^REPORT_CASE:${id}/${id}/(?:${id})?$`);
+const dispatch = new RegExp(`^DISPATCH:${id}:\\d+:${id}$`);
+
+export function matchesDraft(view: Supply["view"], suffix: string) {
+  if (view === "issue") return dispatch.test(suffix) || move.test(suffix);
+  if (/^(PREPARE|REPORT_CASE|MISSING)$/.test(suffix)) return true;
+  if (view === "tools") return extension.test(suffix);
+  if (view === "quarantine") return isolation.test(suffix);
+  if (view === "transfers") return move.test(suffix);
+  return (
+    view === "equipment" &&
+    (move.test(suffix) || tool.test(suffix) || early.test(suffix))
+  );
+}
 export function dispatchKey(
   d: Supply,
   line: Line,

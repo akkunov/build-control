@@ -47,7 +47,7 @@ export function auditEntries(tenant: string, asOf: string) {
              WHEN wr.returned>0 THEN 'RETURNED'
              WHEN ed.id IS NOT NULL THEN CASE WHEN ed.revision IS NULL THEN 'REJECTED' ELSE 'APPROVED' END
              WHEN a.verb='EXPORT' THEN 'REQUESTED' END,'DONE') AS outcome,
-      coalesce(a.domain='stock' OR a.verb IN ('DAMAGED','LOSS','ISOLATE','REFUSE','REPORT_FAULT','QUARANTINE_ASSET','REJECT','REJECT_CLOSURE','INTERRUPT_ZONE')
+      coalesce(a.domain='stock' OR a.verb IN ('DAMAGED','LOSS','ISOLATE','REFUSE','REPORT_MISMATCH','REPORT_FAULT','QUARANTINE_ASSET','REJECT','REJECT_CLOSURE','INTERRUPT_ZONE')
         OR a.outcome IN ('DAMAGED','LOSS','ISOLATE','REFUSED')
         OR (delivery.id IS NOT NULL AND EXISTS (
           SELECT 1 FROM supply_delivery x WHERE x.tenant_id=a.tenant_id AND x.dispatch_id=delivery.dispatch_id
@@ -66,11 +66,11 @@ export function auditEntries(tenant: string, asOf: string) {
            WHEN disp.id IS NOT NULL THEN 'dispatch' WHEN mv.id IS NOT NULL THEN 'move'
            WHEN sr.id IS NOT NULL OR sup.id IS NOT NULL THEN 'request'
            WHEN ce.id IS NOT NULL THEN 'count' ELSE a.domain END AS family,
-      coalesce(external_receipt.document,delivery.document,disp.document,step.document,mv.document,cs.document,sc.document,ce.document,st.document,doc.reference,ext.document,req.document,dec.document,svc.document) AS document,
+      coalesce(external_receipt.document,delivery.document,disp.document,early_issue.document,mismatch.document,step.document,mv.document,cs.document,sc.document,ce.document,st.document,doc.reference,ext.document,req.document,dec.document,svc.document) AS document,
       coalesce(we.snapshot->>'label',wt.label,brig.label,job.query->>'report',mat.name,loc.name,
         CASE WHEN ae.id IS NOT NULL THEN ae.role::text END) AS subject,
       coalesce(ae.payload->>'reason',pe.detail->>'reason',we.reason,task.obstacle,wr.reason,er.reason,ed.reason,
-        external_receipt.reason,delivery.reason,step.reason,mv.reason,cs.reason,sc.reason,ce.reason,st.reason,sup.reason,
+        external_receipt.reason,delivery.reason,early.reason,mismatch.reason,step.reason,mv.reason,cs.reason,sc.reason,ce.reason,st.reason,sup.reason,
         al.reason,cons.reason,ext.reason,req.reason,dec.reason,svc.reason) AS reason,
       coalesce(CASE WHEN ae.payload->>'active'='true' AND prev.payload->>'active'='true' THEN
         (SELECT string_agg(concat_ws(' ',v->>'absolute',v->>'unit'),', ') FROM jsonb_array_elements(prev.payload->'policies') v WHERE v ? 'absolute') END, prev.payload->>'active',CASE WHEN pe.kind='ASSIGN_FOREMAN' THEN pe.detail->>'prior' END,
@@ -105,8 +105,11 @@ export function auditEntries(tenant: string, asOf: string) {
     LEFT JOIN supply_dispatch disp ON disp.tenant_id=res.tenant_id AND disp.id=res.id
     LEFT JOIN supply_line sr ON sr.tenant_id=res.tenant_id AND sr.id=res.line_id
     LEFT JOIN supply_request supply ON supply.tenant_id=a.tenant_id AND supply.id=coalesce(sr.request_id,sup.request_id)
+    LEFT JOIN equipment_return_check mismatch ON a.operation='custody.REPORT_MISMATCH' AND (mismatch.tenant_id,mismatch.id)=(a.tenant_id,a.fact_id)
+    LEFT JOIN equipment_return_request early ON a.operation='equipment.REQUEST_RETURN' AND (early.tenant_id,early.id)=(a.tenant_id,a.fact_id)
+    LEFT JOIN equipment_issue early_issue ON (early_issue.tenant_id,early_issue.id)=(early.tenant_id,early.loan_id)
     LEFT JOIN custody_step step ON a.domain='custody' AND step.tenant_id=a.tenant_id AND step.id=a.fact_id
-    LEFT JOIN custody_move mv ON a.domain='custody' AND mv.tenant_id=a.tenant_id AND mv.id=coalesce(step.move_id,a.fact_id)
+    LEFT JOIN custody_move mv ON a.domain='custody' AND mv.tenant_id=a.tenant_id AND mv.id=coalesce(step.move_id,mismatch.move_id,a.fact_id)
     LEFT JOIN stock_case_event cs ON a.domain='stock' AND cs.tenant_id=a.tenant_id AND cs.id=a.fact_id
     LEFT JOIN stock_case sc ON a.domain='stock' AND sc.tenant_id=a.tenant_id AND sc.id=coalesce(cs.case_id,a.fact_id)
     LEFT JOIN count_event ce ON a.domain='storage' AND ce.tenant_id=a.tenant_id AND ce.id=a.fact_id
@@ -123,8 +126,8 @@ export function auditEntries(tenant: string, asOf: string) {
     LEFT JOIN consumption_report cr ON cr.tenant_id=cons.tenant_id AND cr.id=cons.report_id
     LEFT JOIN report_job job ON a.operation='delivery.EXPORT' AND job.tenant_id=a.tenant_id AND job.id=a.fact_id
     LEFT JOIN inventory_fact movement ON movement.tenant_id=a.tenant_id AND movement.id=coalesce(external_receipt.fact_id,step.fact_id,mv.hold_id,delivery.fact_id)
-    LEFT JOIN stock_location loc ON loc.tenant_id=a.tenant_id AND loc.id=coalesce(ce.location_id,mv.target_id,sc.location_id,st.target_id,svc.location_id,movement.to_id,movement.from_id)
-    LEFT JOIN catalog_material mat ON mat.tenant_id=a.tenant_id AND mat.id=coalesce(sr.material_id,sc.material_id,al.material_id,cr.material_id,cat.target_id,movement.material_id)
+    LEFT JOIN stock_location loc ON loc.tenant_id=a.tenant_id AND loc.id=coalesce(ce.location_id,early_issue.location_id,mv.target_id,sc.location_id,st.target_id,svc.location_id,movement.to_id,movement.from_id)
+    LEFT JOIN catalog_material mat ON mat.tenant_id=a.tenant_id AND mat.id=coalesce(sr.material_id,early_issue.material_id,sc.material_id,al.material_id,cr.material_id,cat.target_id,movement.material_id)
     LEFT JOIN project p ON p.tenant_id=a.tenant_id AND p.id=coalesce(pe.project_id,task.project_id,pl.project_id,
       supply.project_id,al.project_id,cr.project_id,loc.project_id,ae.resource_id,(job.query->>'projectId')::uuid)
     LEFT JOIN access_resource ar ON ar.tenant_id=ae.tenant_id AND ae.kind='project' AND ar.kind='project' AND ar.id=ae.resource_id

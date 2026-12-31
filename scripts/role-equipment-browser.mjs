@@ -161,6 +161,30 @@ export async function checkEquipment({
         .waitFor();
       await shot("draft");
       await page.keyboard.press("Escape");
+      await page.goto(origin + "/profile?tenant=" + tenantId + "&role=WH");
+      await page
+        .locator('[data-profile-view="overview"]')
+        .getByText("Черновики", { exact: true })
+        .first()
+        .click();
+      await page
+        .locator('[data-profile-view="drafts"]')
+        .getByText(/^Инструменты · \d+$/)
+        .first()
+        .click();
+      await page
+        .locator('[data-profile-view="draft"]')
+        .getByText("Продолжить", { exact: true })
+        .click();
+      const queue = panel.locator("dialog[open]");
+      await queue.getByText(reason, { exact: false }).first().waitFor();
+      assert.equal(new URL(page.url()).searchParams.get("view"), "equipment");
+      await page.keyboard.press("Escape");
+      await queue.waitFor({ state: "hidden" });
+      assert.deepEqual((await loanFor(keeper, "WH")).earlyReturns, []);
+      console.log(
+        "ROLE-EQUIPMENT-14 profile resumes local queue without posting PASS",
+      );
       const restored = await request();
       assert.equal(await field(restored, "due").inputValue(), by);
       assert.equal(await field(restored, "reason").inputValue(), reason);

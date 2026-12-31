@@ -4,6 +4,13 @@ import {
 } from "../apps/web/src/app/storage/supply/quantities.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import {
+  dispatchKey,
+  equipmentKey,
+  matchesDraft,
+  movementKey,
+} from "../apps/web/src/app/storage/transfers/draft-keys.ts";
 import { splitStock, flagged } from "../apps/web/src/app/reports/measures.ts";
 import {
   subtractVolume,
@@ -22,6 +29,38 @@ const line = (quantity, accepted, workTypeId = "A") => ({
 });
 const position = (fields) => ({
   measures: Object.entries(fields).map(([key, value]) => ({ key, value })),
+});
+test("WH profile recognizes versioned equipment drafts only in their workspace", () => {
+  const d = { role: "WH", draftKey: "scoped" };
+  const loan = { id: randomUUID(), version: 2 };
+  const tool = {
+    assetId: randomUUID(),
+    locationId: randomUUID(),
+    technicalVersion: 0,
+    version: 3,
+  };
+  const move = { ...loan, direction: "RETURN", number: "A-1", checks: [{}] };
+  const suffix = (key) => key.slice(d.draftKey.length + 1);
+  const request = { kind: "REQUEST_RETURN", loan };
+  const early = suffix(equipmentKey(d, request));
+  const service = suffix(equipmentKey(d, { kind: "REPORT_FAULT", tool }));
+  const mismatch = suffix(movementKey(d, { kind: "REPORT_MISMATCH", move }));
+  const dispatch = suffix(dispatchKey(d, loan, { holdId: randomUUID() }));
+  for (const key of [early, service, mismatch]) {
+    assert.ok(matchesDraft("equipment", key));
+    assert.ok(!matchesDraft("equipment", key + ":untrusted"));
+    assert.ok(!matchesDraft("tools", key));
+  }
+  assert.ok(matchesDraft("issue", dispatch));
+  assert.ok(!matchesDraft("equipment", dispatch));
+  assert.ok(
+    matchesDraft(
+      "quarantine",
+      "REPORT_CASE:" + tool.locationId + "/" + randomUUID() + "/",
+    ),
+  );
+  assert.ok(!matchesDraft("equipment", "REQUEST_RETURN:untrusted:2"));
+  assert.equal(equipmentKey({ ...d, role: "BRG" }, request), undefined);
 });
 test("OPS-20: free and reserved do not count a hold twice, including at high precision", () => {
   const row = position({

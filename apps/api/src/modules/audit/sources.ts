@@ -43,7 +43,7 @@ WITH base AS MATERIALIZED (
       WHEN a.family='inventory' THEN 'POST'
       ELSE coalesce(st.kind,cat.kind,a.verb) END action,
  coalesce(a.state,a.outcome,sd.kind) state,
- coalesce(a.family='stock' OR a.outcome='EXCESS' OR a.verb IN ('LOSS','DAMAGED','REFUSE','REPORT_FAULT','QUARANTINE_ASSET','REJECT_EXTENSION')
+ coalesce(a.family='stock' OR a.outcome='EXCESS' OR a.verb IN ('LOSS','DAMAGED','REFUSE','REPORT_MISMATCH','REPORT_FAULT','QUARANTINE_ASSET','REJECT_EXTENSION')
  OR a.state IN ('REVIEW','REJECTED','NEEDS_REVISION') OR ae.obstacle IS NOT NULL OR wr.returned>0 OR extra.id IS NOT NULL OR decision.id IS NOT NULL
  OR p.kind='REJECT_CLOSURE' OR se.id IS NOT NULL AND EXISTS (
  SELECT 1 FROM supply_event old WHERE old.tenant_id=a.t AND old.request_id=a.s AND old.version<=a.version AND old.state='REVIEW')
@@ -54,10 +54,10 @@ WITH base AS MATERIALIZED (
  concat_ws(' ',pr.name,origin_site.name,destination_site.name,CASE WHEN x.kind='project' THEN resource.label END) sites,
  concat_ws(' ',br.label,crew.label,recipient_crew.label,sender_crew.label,destination_crew.label,CASE WHEN x.kind='crew' THEN resource.label END) crews,
  origin_site.id<>destination_site.id AS intersite,
- coalesce(sd.document,dx.document,ext.document,cs.document,cm.document,sc.document,sc0.document,
+ coalesce(sd.document,dx.document,ext.document,early_issue.document,mismatch.document,cs.document,cm.document,sc.document,sc0.document,
  cnt.document,st.document,inv.reference,es.document,wt.label,crew.label,material.name) document,
  coalesce(x.payload->>'reason',p.detail->>'reason',w.reason,wr.reason,extra.reason,decision.reason,ae.obstacle,se.reason,
- sd.reason,ext.reason,cs.reason,cm.reason,sc.reason,sc0.reason,cnt.reason,st.reason,es.reason,ce.reason) reason,
+ sd.reason,ext.reason,early.reason,mismatch.reason,cs.reason,cm.reason,sc.reason,sc0.reason,cnt.reason,st.reason,es.reason,ce.reason) reason,
  coalesce(CASE WHEN sd.kind IN ('GOOD','DAMAGED','LOSS') THEN trim_scale(transit.shipped-delivered.prior)::text || ' ' || mu.symbol END,p.detail->>'oldName',CASE WHEN p.kind='ASSIGN_FOREMAN' THEN p.detail->>'prior' END,wp.snapshot->>'label',prev.quantity::text || ' ' || unit.symbol,
  CASE WHEN xp.id IS NOT NULL THEN xp.payload->>'active' END) "before",
  coalesce(p.detail->>'name',CASE WHEN p.kind='ASSIGN_FOREMAN' THEN p.detail->>'next' END,w.snapshot->>'label',rev.quantity::text || ' ' || unit.symbol,
@@ -100,8 +100,11 @@ WITH base AS MATERIALIZED (
  LEFT JOIN supply_transfer transit ON (transit.tenant_id,transit.id)=(a.t,sd.dispatch_id)
  LEFT JOIN LATERAL (SELECT coalesce(sum(d.quantity),0) prior FROM supply_delivery d WHERE d.tenant_id=a.t AND d.dispatch_id=sd.dispatch_id AND d.version<sd.version AND d.kind IN ('GOOD','DAMAGED','LOSS')) delivered ON sd.id IS NOT NULL
  LEFT JOIN supply_external ext ON a.operation='transfer.EXTERNAL' AND (ext.tenant_id,ext.id)=(a.t,a.f)
+ LEFT JOIN equipment_return_check mismatch ON a.operation='custody.REPORT_MISMATCH' AND (mismatch.tenant_id,mismatch.id)=(a.t,a.f)
+ LEFT JOIN equipment_return_request early ON a.operation='equipment.REQUEST_RETURN' AND (early.tenant_id,early.id)=(a.t,a.f)
+ LEFT JOIN equipment_issue early_issue ON (early_issue.tenant_id,early_issue.id)=(early.tenant_id,early.loan_id)
  LEFT JOIN custody_step cs ON a.family='custody' AND (cs.tenant_id,cs.id)=(a.t,a.f)
- LEFT JOIN custody_move cm ON a.family='custody' AND (cm.tenant_id,cm.id)=(a.t,coalesce(cs.move_id,a.f))
+ LEFT JOIN custody_move cm ON a.family='custody' AND (cm.tenant_id,cm.id)=(a.t,coalesce(cs.move_id,mismatch.move_id,a.f))
  LEFT JOIN stock_case_event sc ON a.family='stock' AND (sc.tenant_id,sc.id)=(a.t,a.f)
  LEFT JOIN stock_case sc0 ON a.family='stock' AND (sc0.tenant_id,sc0.id)=(a.t,coalesce(sc.case_id,a.f))
  LEFT JOIN count_event cnt ON a.family='storage' AND (cnt.tenant_id,cnt.id)=(a.t,a.f)
@@ -112,10 +115,10 @@ WITH base AS MATERIALIZED (
  LEFT JOIN consumption_event ce ON a.family='consumption' AND (ce.tenant_id,ce.id)=(a.t,a.f)
  LEFT JOIN inventory_fact move ON (move.tenant_id,move.id)=(a.t,coalesce(sd.fact_id,hold.fact_id,ext.fact_id,cs.fact_id,ce.fact_id))
  LEFT JOIN consumption_report cr ON a.family='consumption' AND (cr.tenant_id,cr.id)=(a.t,a.s)
- LEFT JOIN catalog_material material ON (material.tenant_id,material.id)=(a.t,coalesce(move.material_id,sl.material_id,cr.material_id,sc0.material_id))
+ LEFT JOIN catalog_material material ON (material.tenant_id,material.id)=(a.t,coalesce(move.material_id,early_issue.material_id,sl.material_id,cr.material_id,sc0.material_id))
  LEFT JOIN catalog_measurement_unit mu ON (mu.tenant_id,mu.id)=(a.t,material.unit_id)
  LEFT JOIN inventory_fact initial_hold ON (initial_hold.tenant_id,initial_hold.id)=(a.t,cm.hold_id)
- LEFT JOIN stock_location source_place ON (source_place.tenant_id,source_place.id)=(a.t,coalesce(initial_hold.from_id,cr.location_id,sc0.location_id,cnt.location_id,move.from_id))
+ LEFT JOIN stock_location source_place ON (source_place.tenant_id,source_place.id)=(a.t,coalesce(initial_hold.from_id,early_issue.location_id,cr.location_id,sc0.location_id,cnt.location_id,move.from_id))
  LEFT JOIN stock_location destination_place ON (destination_place.tenant_id,destination_place.id)=(a.t,coalesce(cm.target_id,move.to_id))
  LEFT JOIN project origin_site ON (origin_site.tenant_id,origin_site.id)=(a.t,source_place.project_id)
  LEFT JOIN project destination_site ON (destination_site.tenant_id,destination_site.id)=(a.t,destination_place.project_id)

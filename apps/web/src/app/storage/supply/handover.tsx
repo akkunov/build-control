@@ -129,6 +129,7 @@ export function Handover(props: {
   useEffect(() => {
     function hash() {
       const key = location.hash.slice(1);
+      saved(key === "drafts");
       setTab([...tabs, "journal", "archive"].includes(key) ? key : "outgoing");
       clear();
     }

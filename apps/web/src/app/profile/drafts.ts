@@ -2,6 +2,7 @@ import { reportKey } from "../brigades/queue";
 import { access } from "../login/auth-request";
 import { supplyHref, type SupplyView } from "../../widgets/shell/supply-routes";
 import { taskLink, type Profile } from "./model";
+import { matchesDraft } from "../storage/transfers/draft-keys";
 
 export type Draft = {
   key: string;
@@ -62,7 +63,7 @@ export function localDrafts(p: Profile): Draft[] | null {
     }
     const views =
       role === "WH"
-        ? (["transfers", "quarantine", "equipment"] as const)
+        ? (["issue", "transfers", "quarantine", "equipment"] as const)
         : (["tools"] as const);
     for (const view of views) {
       const prefix = base("supply-" + view);
@@ -71,9 +72,7 @@ export function localDrafts(p: Profile): Draft[] | null {
           key !== prefix &&
           !(
             key.startsWith(prefix + ":") &&
-            /^(PREPARE|REPORT_CASE|MISSING|REQUEST_EXTENSION:[a-f0-9-]{36}:\d+)$/.test(
-              key.slice(prefix.length + 1),
-            )
+            matchesDraft(view, key.slice(prefix.length + 1))
           )
         )
           continue;

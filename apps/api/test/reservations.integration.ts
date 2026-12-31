@@ -1,3 +1,5 @@
+import { directorJournal } from "../src/modules/audit/journal.js";
+import { readAudit } from "../src/modules/audit/service.js";
 import { readPowers } from "../src/modules/access/powers.js";
 import { downloadAttachment } from "../src/modules/attachments/service.js";
 import { resolveAttachmentParent } from "../src/modules/attachments/parent.js";
@@ -577,6 +579,28 @@ export async function exerciseReservations(
   );
   const transfer = (data: object, actor: Member = brg) =>
     writeTransfers(db, actor, data);
+  async function verifyReturnAudit(
+    action: "REQUEST_RETURN" | "REPORT_MISMATCH",
+    sourceId: string,
+    document: string,
+    reason: string,
+  ) {
+    const log = await directorJournal(db, dir, {
+      tenantId,
+      mode: "page",
+      query: document,
+    });
+    const documents = await readAudit(db, dir, { tenantId, action, sourceId });
+    const entries = log.events.filter((e) => e.action === action);
+    assert.equal(entries.length, 1);
+    assert.equal(documents.total, 1);
+    assert.equal(entries[0]?.id, documents.events[0]?.id);
+    for (const entry of [...entries, ...documents.events]) {
+      assert.equal(entry.document, document);
+      assert.equal(entry.reason, reason);
+      assert.equal(entry.deviation, action === "REPORT_MISMATCH");
+    }
+  }
   const hold = full?.holds[0];
   assert.ok(hold && full);
   const issue = { ...send(hold.holdId, full.version, "300"), lineId: other };
@@ -2015,6 +2039,12 @@ export async function exerciseReservations(
       });
       const receipt = await transfer(early, wh);
       assert.deepEqual(await transfer(early, wh), receipt);
+      await verifyReturnAudit(
+        "REQUEST_RETURN",
+        issuedTool.id,
+        early.document,
+        early.reason,
+      );
       await assert.rejects(transfer({ ...early, ...key() }, wh), {
         status: 409,
       });
@@ -2284,6 +2314,12 @@ export async function exerciseReservations(
       });
       const mismatch = await transfer(wrong, wh);
       assert.deepEqual(await transfer(wrong, wh), mismatch);
+      await verifyReturnAudit(
+        "REPORT_MISMATCH",
+        returning.id,
+        wrong.document,
+        wrong.reason,
+      );
       await assert.rejects(
         transfer({ ...checked, check: { ...checked.check, revision: 0 } }, wh),
         { status: 409 },
