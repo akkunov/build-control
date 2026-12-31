@@ -1186,7 +1186,15 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     assert.equal(await owner.prisma.authSession.count(), 0);
 
     t.diagnostic("stage: isolated identity administration and recovery");
-    const settings = { origin, secret: randomBytes(32).toString("hex") };
+    const settings = {
+      origin: "https://127.0.0.1:7443",
+      secret: randomBytes(32).toString("hex"),
+    };
+    // A non-local administrator origin must never enable the QA password flow.
+    await assert.rejects(
+      createIdentityLifecycle(identityDatabase.prisma, { ...settings, origin }),
+      IdentityDenied,
+    );
     const lifecycle = await createIdentityLifecycle(
       identityDatabase.prisma,
       settings,
@@ -1195,7 +1203,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
       createIdentityLifecycle(authDatabase.prisma, settings),
       IdentityDenied,
     );
-    const trusted = new Headers({ origin });
+    const trusted = new Headers({ origin: settings.origin });
     const newEmail = "lifecycle-qa@example.invalid";
     const registration = {
       email: newEmail,
@@ -1219,7 +1227,10 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     });
     const adminCookie = issuedAdmin.split(";")[0];
     assert.ok(adminCookie);
-    const headers = new Headers({ origin, cookie: adminCookie });
+    const headers = new Headers({
+      origin: settings.origin,
+      cookie: adminCookie,
+    });
     assert.equal(await owner.prisma.authAdminSession.count(), 1);
     assert.equal(await owner.prisma.authSession.count(), 0);
     assert.equal(
@@ -1322,7 +1333,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     );
     await assert.rejects(
       lifecycle.revokeUserSessions(
-        new Headers({ origin, cookie: businessCookie }),
+        new Headers({ origin: settings.origin, cookie: businessCookie }),
         { userId: created.userId },
       ),
       { code: "DENIED" },
