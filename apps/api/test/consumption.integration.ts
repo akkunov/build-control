@@ -122,6 +122,9 @@ export async function exerciseConsumption(
     (await send([item], actor))[0];
   assert.ok(row("999").disputed);
   assert.equal((await one(verify("999")))?.ok, false);
+  assert.deepEqual(await snapshot(), ["285", "148", "137", "60", "88", "0"]);
+  assert.equal((await list()).find((r) => r.id === row("999").id)?.posted, "0");
+  console.log("AT-24 disputed 999, no posting or stock change PASS");
   assert.equal((await one(verify("10"), brg))?.ok, false);
   assert.equal((await send([verify("10")], eng, foreign))[0]?.ok, false);
   const partial = verify("10", "5");
@@ -151,13 +154,37 @@ export async function exerciseConsumption(
   }
   assert.deepEqual(await one(partial), first);
   assert.deepEqual(await snapshot(), ["280", "143", "137", "60", "83", "5"]);
-  const batch = [verify("3"), verify("10"), verify("999", "-5"), verify("5")];
+  console.log(
+    "AT-19/20 allocated expense 5 of 10, free 137, replay unchanged PASS",
+  );
+  // One stale report between two valid ones. Verify each receipt against
+  // its report and check the committed quantities again after replay.
+  const mixed = [verify("3", "1"), verify("10", "5"), verify("5", "2")];
+  const reviewed = await send(mixed);
+  assert.deepEqual(
+    reviewed.map((r) => [r.reportId, r.ok ? r.result.remaining : r.code]),
+    [
+      [row("3").id, "2"],
+      [row("10").id, "VERSION_CONFLICT"],
+      [row("5").id, "3"],
+    ],
+  );
+  assert.deepEqual(await send(mixed), reviewed);
+  assert.deepEqual(await snapshot(), ["277", "140", "137", "60", "80", "8"]);
+  console.log("AT-21 two posted, one VERSION_CONFLICT, replay unchanged PASS");
+  const batch = [
+    verify("3", "2", 2),
+    verify("10"),
+    verify("999", "-5"),
+    verify("5", "3", 2),
+  ];
   const results = await send(batch);
   assert.deepEqual(
     results.map((x) => x.ok),
     [true, false, false, true],
   );
   assert.deepEqual(await send(batch), results);
+  assert.deepEqual(await snapshot(), ["272", "135", "137", "60", "75", "13"]);
   const race = await Promise.all([
     one(verify("10", "5", 2)),
     one(verify("10", "5", 2)),
@@ -166,6 +193,8 @@ export async function exerciseConsumption(
   const over = await one(verify("20"));
   assert.ok(over?.ok);
   assert.equal(over.result.excess, "18");
+  const beforeDecision = await snapshot();
+  assert.deepEqual(beforeDecision, ["247", "110", "137", "60", "50", "38"]);
   const resolve = {
     kind: "RESOLVE",
     reportId: row("20").id,
@@ -177,6 +206,8 @@ export async function exerciseConsumption(
   assert.equal((await one(resolve, dir))?.ok, true);
   const actual = await snapshot();
   assert.deepEqual(actual, ["247", "110", "137", "60", "50", "38"]);
+  assert.deepEqual(actual, beforeDecision);
+  console.log("AT-23 excess 18, consumed 38 before and after decision PASS");
   await writeBrigade(db, eng, {
     ...base,
     kind: "REVIEW",
@@ -189,6 +220,7 @@ export async function exerciseConsumption(
     commandKey: randomUUID(),
   });
   assert.deepEqual(await snapshot(), actual);
+  console.log("AT-06 zero work accepted, consumed 38 unchanged PASS");
   const correction = await writeBrigade(db, brg, {
     ...submit,
     expectedVersion: work.version + 1,

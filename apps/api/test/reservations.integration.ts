@@ -743,6 +743,7 @@ export async function exerciseReservations(
   assert.equal(partial.partial, true);
   assert.equal((await board())?.shortage, "200");
   assert.deepEqual(await stock(), ["1000", "1000", "0", 1]);
+  console.log("AT-13 partial reserve 700 of 900, shortage 200 PASS");
   await post(release(partial.holdId, 2, "700"));
   const send = (holdId: string, expectedVersion: number, quantity: string) => ({
     ...key(),
@@ -805,6 +806,9 @@ export async function exerciseReservations(
     (r) => r.id === view?.requestId,
   );
   assert.equal(director?.lines[0]?.transit, "150");
+  console.log(
+    "AT-14 dispatch before expiry, release after expiry, transit 150 PASS",
+  );
   assert.ok(director?.lines[0]?.holds.length);
   assert.ok(
     director.lines[0].holds.every(
@@ -995,6 +999,9 @@ export async function exerciseReservations(
   const excess = await transfer(good(1, "21"));
   assert.equal(excess.outcome, "EXCESS");
   assert.equal((await inspect()).remaining, "20");
+  console.log(
+    "AT-15/16 received 280 of 300 once, excess 21 blocked, transit 20 PASS",
+  );
   const cancellation = {
     ...key(),
     kind: "CANCEL",
@@ -1015,6 +1022,7 @@ export async function exerciseReservations(
   );
   assert.equal(canceled?.lines[0]?.transit, "150");
   assert.equal((await inspect()).remaining, "20");
+  console.log("AT-17 cancellation preserves transit 150 and 20 PASS");
   const race2 = await Promise.allSettled([
     transfer(good(2, "5")),
     transfer(good(2, "5")),

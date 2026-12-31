@@ -390,6 +390,7 @@ export async function checkCabinetStability(sessions, origin, tenant) {
         role,
         "no writes or unexpected console errors, expected network errors",
         expectedErrors.length,
+        "PASS",
       );
     } catch (error) {
       console.error(

@@ -3,10 +3,14 @@ import { once } from "node:events";
 import { createConnection, createServer } from "node:net";
 import { setTimeout } from "node:timers/promises";
 
-export async function run(command, args, { env = process.env, input } = {}) {
+export async function run(
+  command,
+  args,
+  { env = process.env, input, output = "inherit" } = {},
+) {
   const child = spawn(command, args, {
     env,
-    stdio: [input === undefined ? "inherit" : "pipe", "inherit", "inherit"],
+    stdio: [input === undefined ? "inherit" : "pipe", output, output],
     windowsHide: true,
   });
   const closed = once(child, "close");

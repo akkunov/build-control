@@ -6,7 +6,7 @@
 
 1. Сверить Git SHA с [отчётом](../reviews/DEV-12.4.md) и сообщением о публикации. Проверить чистоту дерева, наличие Git LFS, Node и pnpm по package.json, Docker Desktop с Linux-контейнерами, Chromium для Playwright, OpenSSL и локального антивируса. Не подключать рабочую БД, не использовать настоящие учётные данные. В Windows для QA применяется OpenSSL из Git. Не задавать FOUNDATION_PG_BIN для теста восстановления.
 2. Из корня выполнить `git lfs fsck`, `pnpm install --frozen-lockfile`, `pnpm db:generate`, `pnpm build`, `pnpm build:storybook`. Установка с --offline возможна при заполненном кеше. Запустить lint, typecheck, test, test:smoke, format:check, локальные браузерные наборы и аудит по отчёту. Ошибка любой обязательной проверки останавливает допуск.
-3. Для повторной проверки 48 AT запустить блок в PowerShell 7. Каждый раз создаётся новый каталог. Не копировать журналы других версий, не передавать их внешним сервисам. При изменении исходников начать заново.
+3. Начиная с ROLE-PILOT-21 для повторной проверки 48 AT запустить блок в PowerShell 7. Каждый раз создаётся новый каталог. Не копировать журналы других версий, не передавать их внешним сервисам. При изменении исходников начать заново.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -17,18 +17,15 @@ $env:HOME_SHOTS = (Resolve-Path "$d/visual").Path
 $env:STORAGE_SCREENSHOTS = $env:HOME_SHOTS
 pnpm run test:pilot $d --stamp
 if ($LASTEXITCODE) { throw 'source snapshot' }
-foreach ($test in 'integration','auth:e2e','auth:manual','access:e2e','lifecycle','assurance') {
-  $arguments = @('run', "test:$test")
-  if ($test -eq 'integration') { $arguments = @('test:integration') }
-  $name = ('pnpm_' + ($arguments -join '_')).Replace(':','-')
-  pnpm @arguments *> "$d/$name.log"
-  $code = $LASTEXITCODE
-  "$name $code" | Add-Content "$d/results.txt"
-  if ($code) { throw $name }
+foreach ($test in 'unit','integration','auth:e2e','auth:manual','access:e2e','lifecycle','assurance') {
+  pnpm run test:pilot $d --run $test
+  if ($LASTEXITCODE) { throw $test }
 }
 pnpm run test:pilot $d
 if ($LASTEXITCODE) { throw 'AT evidence' }
 ```
+
+Сборщик запускает семь команд из `scripts/pilot-checks.mjs`. В `results.txt` он записывает код успешного завершения, хеш исходников и SHA-256 исходных байтов журнала. Ошибка сохраняет журнал без отметки об успехе. Повтор в том же каталоге запрещён. Для повторной сверки готового комплекта достаточно последней команды без `--run`. Файлы `AT-01-48.md` и `pilot-evidence.json` содержат критерии, результаты и номера строк. Старый формат RC-1 проверяется на соответствующей исходной версии.
 
 Сопоставить вывод с [матрицей](TRACEABILITY.md), просмотреть снимки, ошибки и предупреждения. Проверка сравнивает локальные хеши исходников, коды, размеры выборок и маркеры. Подлинность файлов подтверждает оператор, имеющий доступ к стенду. Одинаковые хеши журналов между запусками не ожидаются из-за времени и случайных идентификаторов.
 

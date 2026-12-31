@@ -1,12 +1,12 @@
-# Матрица трассировки BUS-05 → задачи → локальные доказательства RC-1
+# Матрица трассировки BUS-05 → задачи → локальные доказательства
 
-DEV-12.4 · LOCAL_PASS означает проверку локального приложения. [Отчёт и границы](../reviews/DEV-12.4.md). Маркеры в последнем столбце проверяет scripts/pilot-evidence.mjs. Для AT-32 см. также scripts/director-demo.mjs (afterWork.loans), для AT-48 обязательны все 32 сочетания.
+LOCAL_PASS означает проверку локального приложения. [Исходный отчёт RC-1](../reviews/DEV-12.4.md) · [повторная проверка этапа 21](../reviews/ROLE-PILOT-21.md). Последний столбец содержит основные маркеры. `scripts/pilot-evidence.mjs` также проверяет дополнительные журналы, все шаги LC-01–15, 32 сочетания ролей, 64 восстановления сети, 8 обзоров и 12 вариантов закрытия. Для каждого AT сборщик сохраняет все совпадения с номерами строк в `pilot-evidence.json` и `AT-01-48.md`.
 
 | AT | Критерий BUS-05 | Ожидание BUS-05 | Задачи | Статус | Команда | Маркеры журнала |
 |---|---|---|---|---|---|---|
 | AT-01 | Создание объекта и назначение ролей | Области проверяются сервером | DEV-04.1, DEV-04.3, DEV-05.1 | LOCAL_PASS | pnpm run test:access:e2e | DIR-02/03 HTTPS, DIR-15 HTTPS |
 | AT-02 | Чужой tenant/объект/бригада, прямой API и экспорт | Доступ запрещён, данные не утекли | DEV-04.1, DEV-04.2, DEV-04.3, DEV-04.5, DEV-05.1, DEV-08.2, DEV-11.2, DEV-11.3, DEV-12.3 | LOCAL_PASS | pnpm test:integration | RBAC tenant, scope, OPS-20 AT-02/47 |
-| AT-03 | Назначения сверх плана | Блок без новой согласованной ревизии | DEV-05.2, DEV-05.3 | LOCAL_PASS | pnpm test:integration | OPS-03: concurrent 60 + 60 / 100, independent plan revision |
+| AT-03 | Назначения сверх плана | Блок без новой согласованной ревизии | DEV-05.2, DEV-05.3 | LOCAL_PASS | pnpm test:integration | OPS-03: concurrent 60 + 60 / 100, OPS-02/06: critical hold, verified closure and independent plan revision |
 | AT-04 | Сдача 100, принятие 80, исправление 20 | 100 принято, не 120 | DEV-07.2, DEV-07.3 | LOCAL_PASS | pnpm run test:lifecycle | LC-07 700/80/20/0/200/0/0/80, LC-08 700/60/20/0/220/0/0/100 |
 | AT-05 | Повтор принятия той же строки/сегмента | Дубль заблокирован | DEV-07.2, DEV-07.3 | LOCAL_PASS | pnpm test:integration | OPS-05: race, replay, unique segment |
 | AT-06 | Технический отказ при расходе | Подтверждённый расход не возвращён | DEV-07.2, DEV-09.6 | LOCAL_PASS | pnpm test:integration | OPS-14 AT-06/19/20/21/22/23/24 |
@@ -35,8 +35,8 @@ DEV-12.4 · LOCAL_PASS означает проверку локального п
 | AT-29 | Повторное проведение корректировки | Дублирование исключено | DEV-09.8 | LOCAL_PASS | pnpm test:integration | OPS-17 AT-26/29/38/39 |
 | AT-30 | Смена ответственного | Сверка, передача, история | DEV-05.3, DEV-08.2, DEV-09.7 | LOCAL_PASS | pnpm test:integration | AT-30: both crew histories, AT-30: 60 minus 10 |
 | AT-31 | Индивидуальный инструмент выдан дважды | Второй переход запрещён | DEV-10.1 | LOCAL_PASS | pnpm test:integration | OPS-18 AT-31 |
-| AT-32 | Завершение работы с инструментом | Инструмент остаётся на учёте | DEV-10.1 | LOCAL_PASS | pnpm run test:auth:manual | Director demo PASS: 10 projects |
-| AT-33 | Поломка, ремонт, проверка | Выдача блокируется до пригодности | DEV-10.2 | LOCAL_PASS | pnpm test:integration | OPS-18 AT-33 overdue, fault |
+| AT-32 | Завершение работы с инструментом | Инструмент остаётся на учёте | DEV-10.1 | LOCAL_PASS | pnpm run test:auth:manual | OPS-18 AT-32 HTTPS full acceptance 5/5, tool remains with borrower |
+| AT-33 | Поломка, ремонт, проверка | Выдача блокируется до пригодности | DEV-10.2 | LOCAL_PASS | pnpm test:integration | OPS-18 AT-33 overdue, fault, quarantine, repair, inspection, rollback, restoration and independent write-off |
 | AT-34 | Начальные остатки импортированы повторно | Дубль заблокирован | DEV-08.3, DEV-11.1 | LOCAL_PASS | pnpm test:integration | OPS-19 AT-34/35/36/38/39 |
 | AT-35 | Полная инвентаризация, часть не проверена | Закрытие запрещено | DEV-11.1 | LOCAL_PASS | pnpm test:integration | OPS-19 AT-34/35/36/38/39 |
 | AT-36 | Конкурентное движение в проверяемой позиции | Блокировка или новый снимок | DEV-11.1, DEV-12.3 | LOCAL_PASS | pnpm test:integration | OPS-19 AT-34/35/36/38/39 |
@@ -44,11 +44,11 @@ DEV-12.4 · LOCAL_PASS означает проверку локального п
 | AT-38 | Излишек найден в другой зоне | Сверка передачи, не автоматический приход | DEV-09.8, DEV-11.1 | LOCAL_PASS | pnpm test:integration | OPS-17 AT-26/29/38/39, OPS-17 duplicate surplus |
 | AT-39 | Необъяснённый излишек | Недоступен до подтверждённой корректировки | DEV-09.8, DEV-11.1 | LOCAL_PASS | pnpm test:integration | OPS-17 AT-26/29/38/39, OPS-17 duplicate surplus |
 | AT-40 | Отчёты и восстановление проекций | Исходные факты и итоги совпадают | DEV-08.3, DEV-11.2 | LOCAL_PASS | pnpm test:integration | OPS-20 AT-02/40 |
-| AT-41 | Нулевой объём/разные единицы | Нет ложного 100% или суммы единиц | DEV-05.2, DEV-06.1, DEV-11.2 | LOCAL_PASS | pnpm test:integration | OPS-20 AT-41, OPS-20 R04 |
+| AT-41 | Нулевой объём/разные единицы | Нет ложного 100% или суммы единиц | DEV-05.2, DEV-06.1, DEV-11.2 | LOCAL_PASS | pnpm test:integration | OPS-20 AT-41 totals separated by material and unit, OPS-20 R04 verified and unposted quantities, zero allowance |
 | AT-42 | Закрытие объекта с транзитом/спором | Список блокеров, закрытие запрещено | DEV-11.4 | LOCAL_PASS | pnpm test:integration | OPS-22 AT-42 TRANSIT, OPS-22 AT-42 REQUEST, OPS-22 AT-42 EXCEPTION |
 | AT-43 | Сквозной LC-01–15 | Сумма 1 000, инструмент 1, 100 м² принято | DEV-11.4, DEV-12.2 | LOCAL_PASS | pnpm run test:lifecycle | LC-14 0/0/0/0/220/10/770/100, LC-15 AT-43 AT-46 |
 | AT-44 | Повтор команды, другой payload | Идентичный повтор безопасен, другой — 409 | DEV-04.4, DEV-08.3, DEV-12.3 | LOCAL_PASS | pnpm run test:assurance | AT-44 concurrent CREATE x4 + changed payload 409 |
-| AT-45 | Офлайн-черновик и конфликт версий | Нет проведения без сервера, конфликт виден | DEV-07.1, DEV-12.3 | LOCAL_PASS | pnpm run test:access:e2e | AT-45: offline draft |
+| AT-45 | Офлайн-черновик и конфликт версий | Нет проведения без сервера, конфликт виден | DEV-07.1, DEV-12.3 | LOCAL_PASS | pnpm run test:access:e2e | AT-45: offline draft, conflict, confirmed retry, foreman review and attachment |
 | AT-46 | Любая операционная команда | Нет начисления, денег, финансовой проводки | DEV-12.2 | LOCAL_PASS | pnpm run test:lifecycle | LC-14 0/0/0/0/220/10/770/100, LC-15 AT-43 AT-46 |
 | AT-47 | Сбой уведомления/экспорта | Факты сохранены, повтор задачи безопасен | DEV-04.4, DEV-11.3, DEV-12.3 | LOCAL_PASS | pnpm test:integration | OPS-20 AT-02/47, OPS-21 AT-09/47 |
 | AT-48 | Роли, темы, RU/KY и размеры | Доступность, правильные строки и навигация | DEV-02.1, DEV-02.2, DEV-02.3, DEV-02.4, DEV-02.5, DEV-03.1, DEV-04.2, DEV-12.1 | LOCAL_PASS | pnpm run test:auth:e2e | AT-48-DIR-ru-light-390 |
