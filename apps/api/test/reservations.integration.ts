@@ -480,7 +480,25 @@ export async function exerciseReservations(
       { value: string }[]
     >`SELECT trim_scale(physical)::text AS value FROM inventory_balance WHERE tenant_id=${tenantId}::uuid AND location_id=${a}::uuid AND material_id=${materialId}::uuid`;
     assert.equal(balance?.value, "9.5");
-    await countAs(run("ABORT_COUNT", 22));
+    // A lock created before the upgrade has no record of the reserved quantity.
+    const legacy = randomUUID();
+    await owner.$executeRaw`WITH old_lock AS (
+      INSERT INTO count_event(tenant_id,warehouse_id,id,version,session_id,location_id,actor_id,kind,document,reason)
+      SELECT tenant_id,warehouse_id,${legacy}::uuid,23,session_id,location_id,actor_id,'LOCK_ZONE','QA-legacy','QA'
+      FROM count_event WHERE tenant_id=${tenantId}::uuid AND warehouse_id=${w}::uuid AND version=21
+      RETURNING tenant_id,id,location_id)
+      INSERT INTO count_line(tenant_id,event_id,material_id,asset_id,stock_version,expected,pending)
+      SELECT l.tenant_id,l.id,b.material_id,b.asset_id,b.version,b.physical,0
+      FROM old_lock l JOIN inventory_balance b USING(tenant_id,location_id)`;
+    await countAs(submitCount(23, a, measured("9.5")));
+    const historic = (await session(w)).zones.find((z) => z.locationId === a)
+      ?.lines[0];
+    assert.deepEqual(
+      [historic?.expected, historic?.reserved, historic?.free],
+      ["9.5", null, null],
+    );
+    console.log("ROLE-INVENTORY-15 legacy lock preserves unknown reserve PASS");
+    await countAs(run("ABORT_COUNT", 24));
     console.log(
       "ROLE-INVENTORY-15 measurement-bound act, wrong quantity, stale version, scope, repeated report, no automatic receipt PASS",
     );

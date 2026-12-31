@@ -298,7 +298,8 @@ async function saveLines(
     invalid();
   const n =
     await tx.$executeRaw`INSERT INTO count_line(tenant_id,event_id,material_id,asset_id,stock_version,expected,pending,actual,held,finding_note,checked_number)
- SELECT ${t}::uuid,${id}::uuid,v."materialId",v."assetId",coalesce(x.stock_version,0),coalesce(x.expected,0),coalesce(x.pending,0),v.actual::numeric,coalesce(x.held,0),v."findingNote",v."checkedNumber" FROM ${values}
+ SELECT ${t}::uuid,${id}::uuid,v."materialId",v."assetId",coalesce(x.stock_version,0),coalesce(x.expected,0),coalesce(x.pending,0),v.actual::numeric,
+ CASE WHEN x.event_id IS NULL THEN 0 ELSE x.held END,v."findingNote",v."checkedNumber" FROM ${values}
  LEFT JOIN count_line x ON x.tenant_id=${t}::uuid AND x.event_id=${snapshot}::uuid AND x.material_id=v."materialId" AND v."assetId" IS NOT DISTINCT FROM x.asset_id ON CONFLICT DO NOTHING`;
   if (n !== d.lines.length) conflict();
   if (d.lines.some((line) => line.assetId || line.foundNumber)) {
