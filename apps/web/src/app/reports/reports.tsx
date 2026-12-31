@@ -196,9 +196,11 @@ export function Reports({
                 </div>
               )}
               {view === "detail" && d.row && <Detail m={m} a={a} row={d.row} />}
-              {view === "export" && (
+              {view === "export" && d.selected && (
                 <ExportView
                   m={m}
+                  selected={d.selected.page.rows}
+                  state={d.state}
                   a={a}
                   progress={d.progress}
                   format={d.format}

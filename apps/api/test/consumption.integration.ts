@@ -85,6 +85,21 @@ export async function exerciseConsumption(
   const work = await writeBrigade(db, brg, submit);
   assert.deepEqual(await writeBrigade(db, brg, submit), work);
   assert.deepEqual(await snapshot(), ["285", "148", "137", "60", "88", "0"]);
+  const balanceQuery = {
+    tenantId,
+    report: "R02",
+    locationId: source.location,
+    materialId: source.material,
+  };
+  const crew = await readReports(db, eng, balanceQuery);
+  assert.deepEqual(
+    crew.rows[0]?.measures
+      .filter((m) =>
+        ["physical", "free", "allocated", "pending"].includes(m.key),
+      )
+      .map((m) => m.value),
+    ["285", "137", "148", "88"],
+  );
   const list = async () =>
     (await readConsumption(db, dir, { tenantId, assignmentId })).reports;
   const reports = await list();
@@ -243,6 +258,17 @@ export async function exerciseConsumption(
     r.documents.some((doc) => doc.id === repeat.id),
   );
   assert.equal(returned?.status, "RETURNED");
+  assert.equal(
+    returned.measures.find((m) => m.key === "deviationPercent")?.value,
+    null,
+  );
+  assert.deepEqual(
+    await readReports(db, eng, { ...balanceQuery, asOf: crew.asOf }),
+    crew,
+  );
+  console.log(
+    "ROLE-REPORTS-16 R02 historical work holds include pending, R04 zero denominator PASS",
+  );
   assert.equal(returned.measures.find((m) => m.key === "posted")?.value, "0");
   assert.equal(
     returned.measures.find((m) => m.key === "allowance")?.value,

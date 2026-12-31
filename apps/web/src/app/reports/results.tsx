@@ -11,11 +11,12 @@ import { Heading, Panel, columns } from "../brigades/index/panels";
 import { RowLink } from "../brigades/index/chooser";
 import { supplyHref } from "../../widgets/shell/supply-routes";
 import { Search, Pager, Picker } from "../work/controls";
-import { join, matches } from "../work/labels";
+import { join } from "../work/labels";
 import { displayDate } from "../date-field";
 import { Action, Back, Note, Stock, icons, type Props } from "./catalog";
 import {
   initial,
+  matchingRows,
   amount,
   flagged,
   metric,
@@ -188,28 +189,9 @@ function Table({ m, a, rows, start }: { rows: Row[]; start: number } & Props) {
 }
 type ListProps = Props & { state: ListState; set: (v: ListState) => void };
 export function Results({ m, a, state, set }: ListProps) {
-  const { l, w, code, dir, query, page, area, locations, projects } = m;
+  const { l, w, code, dir, query, page, area, projects } = m;
   const { search, quick, offset, expanded } = state;
-  const rows = page.rows.filter((r) => {
-    const x = locations.get(r.locationId);
-    return (
-      (!quick || flagged(r, code, dir)) &&
-      (!search ||
-        matches(
-          search,
-          r.material,
-          r.asset,
-          r.description,
-          r.holder,
-          x?.warehouse,
-          x?.brigade,
-          x?.name,
-          x?.project,
-          m.text(r.status),
-          ...r.documents.map((d) => d.ref),
-        ))
-    );
-  });
+  const rows = matchingRows(m, state);
   const size = dir ? 12 : 8,
     start = offset < rows.length ? offset : 0;
   const filters = () => a.show("filters");
@@ -329,7 +311,7 @@ export function Results({ m, a, state, set }: ListProps) {
         action={
           <button
             data-export=""
-            disabled={!page.rows.length}
+            disabled={!(wh ? rows.length : page.rows.length)}
             className={c.headingAction}
             onClick={() => a.show("export")}
           >

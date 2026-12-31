@@ -14,8 +14,13 @@ export async function processExport(
   if (!job) return;
   try {
     const bytes = await generate(job.format, sheet.parse(job.snapshot));
-    if (!bytes.length || bytes.length > 16 * 1024 * 1024)
-      throw Error("export size");
+    if (!bytes.length) throw Error("empty export");
+    if (bytes.length > 16 * 1024 * 1024) {
+      // Generating the same frozen sheet again cannot reduce its size.
+      await db.$executeRaw`UPDATE report_job SET too_large=true,snapshot=NULL
+        WHERE tenant_id=${t}::uuid AND id=${id}::uuid AND snapshot IS NOT NULL AND expires_at>clock_timestamp()`;
+      return;
+    }
     await db.$executeRaw`UPDATE report_job SET content=${bytes},snapshot=NULL WHERE tenant_id=${t}::uuid AND id=${id}::uuid AND expires_at>clock_timestamp() AND snapshot IS NOT NULL AND failures<3`;
   } catch {
     const [updated] = await db.$queryRaw<

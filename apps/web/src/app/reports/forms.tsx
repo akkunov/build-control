@@ -15,6 +15,8 @@ import {
   period,
   amount,
   metric,
+  positive,
+  type ListState,
   type Row,
   type Format,
 } from "./model";
@@ -25,7 +27,7 @@ import c from "./reports.module.css";
 
 export function Filters({ m, a }: Props) {
   const { l, w, page, projects, query } = m;
-  const [form, set] = useState(query);
+  const [form, set] = useState<typeof query>({ ...query, asOf: undefined });
   const { report, projectId, warehouseId, from, through } = form;
   const [version, reset] = useState(0);
   const warehouses = new Map<string, string>(),
@@ -160,9 +162,35 @@ export function Filters({ m, a }: Props) {
               <DateField
                 name="through"
                 value={through}
-                onValue={(v) => set({ ...form, through: v || undefined })}
+                onValue={(v) =>
+                  set({
+                    ...form,
+                    through: v || undefined,
+                    throughTime: v ? form.throughTime : undefined,
+                  })
+                }
               />
             </label>
+            {query.viewRole === "WH" && through && (
+              <label>
+                {l.cutTime}
+                <input
+                  name="throughTime"
+                  type="time"
+                  step="1"
+                  value={form.throughTime ?? ""}
+                  onChange={(e) => {
+                    const time = e.target.value;
+                    set({
+                      ...form,
+                      throughTime:
+                        time.length === 5 ? time + ":00" : time || undefined,
+                    });
+                  }}
+                />
+                <small>{l.endDay}</small>
+              </label>
+            )}
             {invalid && <p role="alert">{l.rangeError}</p>}
           </div>
           <button type="submit" className={s.primary} disabled={invalid}>
@@ -203,6 +231,10 @@ export function Detail({ m, a, row }: Props & { row: Row }) {
   const { l, code, text } = m,
     x = m.locations.get(row.locationId);
   const description = row.description ? text(row.description) : null;
+  const attempts = row.documents.filter(
+    (doc) => doc.kind === "COUNT_ZONE" && doc.quantity !== null,
+  );
+  const wh = m.query.viewRole === "WH";
   return (
     <div id="report-detail">
       <Back title={l.back} run={a.back} />
@@ -226,6 +258,12 @@ export function Detail({ m, a, row }: Props & { row: Row }) {
                   row.date && displayDate(row.date),
                 ],
                 [l.unit, row.unit],
+                [
+                  l.inspectionDue,
+                  code === "R06" && row.inspectionDue
+                    ? displayDate(row.inspectionDue)
+                    : null,
+                ],
               ]}
             />
             <Facts
@@ -233,13 +271,30 @@ export function Detail({ m, a, row }: Props & { row: Row }) {
                 l[key],
                 value === null
                   ? l.missing
-                  : amount(value) +
-                    (key === "revision" || key === "rate"
+                  : (["deviationPercent", "deviation"].includes(key) &&
+                    positive(value)
+                      ? "+"
+                      : "") +
+                    amount(value) +
+                    (key === "revision" ||
+                    key === "rate" ||
+                    key === "deviationPercent"
                       ? ""
                       : " " + row.unit),
               ])}
             />
           </Panel>
+          {wh && code === "R05" && attempts.length > 1 && (
+            <Panel title={l.attempts}>
+              <Facts
+                rows={attempts.map((doc, index) => [
+                  join(String(index + 1), doc.at),
+                  amount(doc.quantity) + " " + row.unit,
+                ])}
+              />
+              <p className={c.paragraph}>{l.attemptNote}</p>
+            </Panel>
+          )}
           <Panel title={join(l.docs, String(row.documents.length))}>
             {row.documents.map((doc, index) => (
               <details key={doc.id + index} className={c.document}>
@@ -270,6 +325,22 @@ export function Detail({ m, a, row }: Props & { row: Row }) {
         </>,
         <>
           <Note title={l.check}>{l.guide[code]}</Note>
+          {wh && code === "R02" && positive(metric(row, "pending")) && (
+            <Note title={l.pending}>{l.heldInfo}</Note>
+          )}
+          {wh &&
+            code === "R06" &&
+            (row.returnOverdue || !positive(metric(row, "usable"))) && (
+              <Note
+                title={row.returnOverdue ? l.returnOverdue : l.serviceBlock}
+              >
+                {join(
+                  row.date && displayDate(row.date),
+                  text(row.status),
+                  row.inspectionDue && displayDate(row.inspectionDue),
+                )}
+              </Note>
+            )}
           {code === "R01" && metric(row, "free") !== undefined && (
             <button
               className={s.primary}
@@ -281,6 +352,8 @@ export function Detail({ m, a, row }: Props & { row: Row }) {
                   locationId: row.locationId,
                   materialId: row.materialId,
                   through: m.query.through,
+                  throughTime: m.query.throughTime,
+                  asOf: m.page.asOf,
                 })
               }
             >
@@ -296,20 +369,27 @@ export function Detail({ m, a, row }: Props & { row: Row }) {
 
 export function ExportView({
   m,
+  selected,
+  state,
   a,
   progress,
   format,
   start,
   again,
 }: Props & {
+  selected: Row[];
+  state: ListState;
   progress: DeliveryState | undefined;
   format: Format | undefined;
   start: (v: Format) => void;
   again: () => void;
 }) {
   const { l, page } = m;
+  const wh = m.query.viewRole === "WH",
+    first = selected[0];
   const ready = progress === "ready",
     changed = progress === "changed",
+    tooLarge = progress === "tooLarge",
     failed = progress === "exhausted" || progress === "expiredFile",
     check = progress === "waitingFile";
   return (
@@ -324,10 +404,14 @@ export function ExportView({
         <>
           {progress && (
             <Note title={format === "EXCEL" ? l.excel : l.print}>
-              <span role={changed || failed ? "alert" : "status"}>
+              <span role={changed || failed || tooLarge ? "alert" : "status"}>
                 {l[progress]}
               </span>{" "}
-              {ready ? l.sent : changed || failed || check ? "" : l.stay}
+              {ready
+                ? l.sent
+                : changed || failed || tooLarge || check
+                  ? ""
+                  : l.stay}
             </Note>
           )}
           <Panel title={l.params}>
@@ -336,11 +420,27 @@ export function ExportView({
                 [l.timeOf, page.localTime],
                 [l.zone, l.time],
                 [l.area, m.area],
-                [l.filters, m.filters],
-                [l.rows, page.rows.length],
+                [
+                  l.filters,
+                  join(m.filters, wh && state.quick ? l.quick[m.code] : null),
+                ],
+                [l.lookup, wh ? state.search.trim() : null],
+                [wh ? l.selectedRows : l.rows, selected.length],
               ]}
             />
           </Panel>
+          {wh && first && (
+            <Panel title={l.firstRow}>
+              <Facts
+                rows={[
+                  [l.material, join(first.material, first.asset)],
+                  [l.location, m.locations.get(first.locationId)?.name],
+                  [l.status, m.text(first.status)],
+                  [l.unit, first.unit],
+                ]}
+              />
+            </Panel>
+          )}
           {ready ? (
             <>
               <button className={s.primary} onClick={a.back}>
@@ -350,6 +450,10 @@ export function ExportView({
                 {l.again}
               </button>
             </>
+          ) : tooLarge ? (
+            <button className={s.primary} onClick={() => a.show("filters")}>
+              {l.change}
+            </button>
           ) : changed ? (
             <button onClick={() => a.run(m.query)}>{l.run}</button>
           ) : (failed || check) && format ? (
@@ -388,6 +492,7 @@ export function ExportView({
         </>,
         <>
           <Note title={l.contents}>{l.included}</Note>
+          {wh && <Note title={l.formats}>{l.limits}</Note>}
           {!progress && (
             <>
               <div className={list.panel}>

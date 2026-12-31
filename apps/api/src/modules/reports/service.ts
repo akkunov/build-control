@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
 import { reportsPage, reportsQuery } from "@build-control/contracts/access";
 import { CommandError } from "../../common/command.js";
@@ -25,6 +26,11 @@ export async function readReports(
       (!["R03", "R04", "R05"].includes(d.report) ||
         (d.through && d.from > d.through))) ||
     (d.movement && d.report !== "R03") ||
+    (d.throughTime && !d.through) ||
+    (d.snapshot && !d.asOf) ||
+    (d.selection &&
+      (!d.snapshot ||
+        d.selection.some((index, i, all) => index <= (all[i - 1] ?? -1)))) ||
     (d.export && !d.asOf)
   )
     invalid();
@@ -43,7 +49,9 @@ export async function readReports(
       const [clock] = await tx.$queryRaw<
         { asOf: string; localTime: string; day: string }[]
       >`SELECT to_char(stamp AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "asOf",to_char(stamp AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI:SS') AS "localTime",(stamp AT TIME ZONE 'Asia/Bishkek')::date::text AS day
- FROM (SELECT least(transaction_timestamp(),${d.asOf ?? null}::timestamptz,((${d.through ?? null}::date+1)::timestamp AT TIME ZONE 'Asia/Bishkek')-interval '1 microsecond') stamp) q`;
+ FROM (SELECT least(transaction_timestamp(),${d.asOf ?? null}::timestamptz,
+ ((${d.through ?? null}::date+coalesce(${d.throughTime ?? null}::time,time '23:59:59')) AT TIME ZONE 'Asia/Bishkek')
+ +interval '1 second'-interval '1 microsecond') stamp) q`;
       if (!clock || (d.from && d.from > clock.day)) invalid();
       const cutoff = sql`${clock.asOf}::timestamptz`,
         start = sql`coalesce(${d.from ?? null}::date::timestamp AT TIME ZONE 'Asia/Bishkek','-infinity'::timestamptz)`;
@@ -101,13 +109,15 @@ export async function readReports(
       const movementDoc = sql`jsonb_build_object('id',r.document_id,'ref',r.ref,'kind',r.action,'at',${at},'quantity',r.quantity::text,'note',r.route)`;
       let query: Prisma.Sql;
       if (d.report === "R03") {
-        query = sql`${base}${facts} SELECT ${fields},r.asset_id::text asset,r.action status,r.route description,${at} date,jsonb_build_array(${metric("quantity", sql`r.quantity`)}) measures,jsonb_build_array(${movementDoc}) documents
+        query = sql`${base}${facts} SELECT ${fields},coalesce(asset.inventory_number,r.asset_id::text) asset,r.action status,r.route description,${at} date,jsonb_build_array(${metric("quantity", sql`r.quantity`)}) measures,jsonb_build_array(${movementDoc}) documents
  FROM facts r JOIN places a ON a.id=coalesce((SELECT id FROM places WHERE id=r.to_id),r.from_id) ${catalog}
+ LEFT JOIN equipment_asset asset ON asset.tenant_id=r.tenant_id AND asset.asset_id=r.asset_id AND asset.registered_at<=${cutoff}
  WHERE r.posted_at>=${start} AND (${d.movement ?? null}::text IS NULL OR r.action=${d.movement ?? null}) ORDER BY r.posted_at DESC,r.id`;
       } else if (d.report === "R04") {
         query = sql`${base} SELECT ${fields},null::text asset,concat_ws(' · ',work.label,x.segment,work_unit.symbol) description,${stamp(sql`r.created_at`)} date,
  CASE WHEN r.quantity>q.posted+q.released THEN 'PENDING' WHEN q.posted=0 THEN 'RETURNED' ELSE 'POSTED' END status,
- jsonb_build_array(${metric("declared", sql`r.quantity`)},${metric("posted", sql`q.posted`)},${metric("pending", sql`r.quantity-q.posted-q.released`)},${metric("returned", sql`q.released`)},${metric("allowance", sql`r.allowance`)},${metric("deviation", sql`q.posted-r.allowance`)},${metric("revision", sql`n.revision::numeric`)},${metric("rate", sql`n.rate`)} ) measures,
+ jsonb_build_array(${metric("declared", sql`r.quantity`)},${metric("posted", sql`q.posted`)},${metric("pending", sql`r.quantity-q.posted-q.released`)},${metric("returned", sql`q.released`)},${metric("allowance", sql`r.allowance`)},${metric("deviation", sql`q.posted-r.allowance`)},
+ ${metric("deviationPercent", sql`round(100*(q.posted-r.allowance)/nullif(r.allowance,0),2)`)},${metric("revision", sql`n.revision::numeric`)},${metric("rate", sql`n.rate`)} ) measures,
  jsonb_build_array(jsonb_build_object('id',r.id,'ref',r.submission_id,'kind','DECLARED','at',${stamp(sql`r.created_at`)},'quantity',r.quantity::text,'note',r.reason))||q.docs documents
  FROM consumption_report r JOIN places a ON a.tenant_id=r.tenant_id AND a.id=r.location_id ${catalog}
  JOIN project_assignment x ON x.tenant_id=r.tenant_id AND x.id=r.assignment_id AND x.project_id=r.project_id
@@ -122,11 +132,15 @@ export async function readReports(
  WHERE r.created_at BETWEEN ${start} AND ${cutoff} AND (${material} IS NULL OR r.material_id=${material}) ORDER BY r.created_at DESC,r.id`;
       } else if (d.report === "R05") {
         query = sql`${base}, attempts AS (SELECT DISTINCT ON(e.session_id,e.location_id) e.* FROM count_event e JOIN places a ON a.tenant_id=e.tenant_id AND a.id=e.location_id WHERE e.created_at<=${cutoff} AND e.kind='COUNT_ZONE' ORDER BY e.session_id,e.location_id,e.version DESC)
- SELECT ${fields},r.asset_id::text asset,s.document description,${stamp(sql`e.created_at`)} date,
+ SELECT ${fields},coalesce(asset.inventory_number,r.asset_id::text) asset,s.document description,${stamp(sql`e.created_at`)} date,
  CASE WHEN fin.kind='ABORT_COUNT' THEN 'ABORTED' WHEN fin.kind='CONFIRM_COUNT' THEN 'CONFIRMED' WHEN r.actual<>r.expected AND s.mode<>'OPENING' THEN 'RECONCILING' ELSE 'PENDING' END status,
- jsonb_build_array(${metric("expected", sql`r.expected`)},${metric("actual", sql`r.actual`)},${metric("deviation", sql`r.actual-r.expected`)},${metric("pending", sql`r.pending`)}) measures,
- (SELECT jsonb_agg(jsonb_build_object('id',v.id,'ref',v.document,'kind',v.kind,'at',${stamp(sql`v.created_at`)},'quantity',y.actual::text,'note',v.reason) ORDER BY v.version) FROM count_event v LEFT JOIN count_line y ON y.tenant_id=v.tenant_id AND y.event_id=v.id AND y.material_id=r.material_id AND y.asset_id IS NOT DISTINCT FROM r.asset_id WHERE v.tenant_id=e.tenant_id AND v.session_id=e.session_id AND (v.location_id IS NULL OR v.location_id=e.location_id) AND v.created_at<=${cutoff}) documents
+ jsonb_build_array(${metric("expected", sql`r.expected`)},${metric("actual", sql`r.actual`)},${metric("deviation", sql`r.actual-r.expected`)},${metric("pending", sql`r.pending`)},${metric("reserved", sql`r.held`)}) measures,
+ (SELECT jsonb_agg(jsonb_build_object('id',v.id,'ref',v.document,'kind',v.kind,'at',${stamp(sql`v.created_at`)},'quantity',y.actual::text,'note',coalesce(y.finding_note,v.reason)) ORDER BY v.version) FROM count_event v LEFT JOIN count_line y ON y.tenant_id=v.tenant_id AND y.event_id=v.id AND y.material_id=r.material_id AND y.asset_id IS NOT DISTINCT FROM r.asset_id WHERE v.tenant_id=e.tenant_id AND v.session_id=e.session_id AND (v.location_id IS NULL OR v.location_id=e.location_id) AND v.created_at<=${cutoff})
+ ||coalesce((SELECT jsonb_agg(jsonb_build_object('id',sc.id,'ref',sc.document,'kind',sc.category,'at',${stamp(sql`sc.created_at`)},'quantity',sc.quantity::text,'note',null) ORDER BY sc.created_at,sc.id)
+ FROM stock_case sc WHERE sc.tenant_id=e.tenant_id AND sc.measurement_id=e.id AND sc.location_id=e.location_id
+ AND sc.material_id=r.material_id AND sc.asset_id IS NOT DISTINCT FROM r.asset_id AND sc.created_at<=${cutoff}),'[]') documents
  FROM attempts e JOIN count_line r ON r.tenant_id=e.tenant_id AND r.event_id=e.id JOIN places a ON a.id=e.location_id ${catalog}
+ LEFT JOIN equipment_asset asset ON asset.tenant_id=r.tenant_id AND asset.asset_id=r.asset_id AND asset.registered_at<=${cutoff}
  JOIN count_event s ON s.tenant_id=e.tenant_id AND s.id=e.session_id LEFT JOIN count_event fin ON fin.tenant_id=s.tenant_id AND fin.session_id=s.id AND fin.kind IN ('CONFIRM_COUNT','ABORT_COUNT') AND fin.created_at<=${cutoff}
  WHERE e.created_at>=${start} AND (${material} IS NULL OR r.material_id=${material}) ORDER BY e.created_at DESC,e.id,c.id,r.asset_id`;
       } else {
@@ -139,17 +153,23 @@ export async function readReports(
               : sql`c.usage_type='RETURNABLE'`;
         query = sql`${base}${facts}, totals AS (
  SELECT l.location_id,l.material_id,l.asset_id,sum(l.physical) physical,sum(l.held) held,coalesce(sum(l.held) FILTER(WHERE reservation.id IS NOT NULL),0) reserved,
+ coalesce(sum(l.held) FILTER(WHERE allocation.id IS NOT NULL),0) allocated,
+ coalesce(sum(l.held) FILTER(WHERE allocation.kind='EXPENSE'),0) pending,
  jsonb_agg(${movementDoc} ORDER BY r.posted_at DESC,r.id) docs
  FROM facts r JOIN inventory_legs l ON l.tenant_id=r.tenant_id AND l.id=r.id JOIN places a ON a.id=l.location_id
  LEFT JOIN supply_reservation_event reservation ON reservation.tenant_id=l.tenant_id AND reservation.fact_id=l.id
+ LEFT JOIN brigade_allocation allocation ON allocation.tenant_id=l.tenant_id AND allocation.hold_id=coalesce(r.hold_id,r.id)
  GROUP BY l.location_id,l.material_id,l.asset_id HAVING sum(l.physical)>0)
  SELECT ${fields},coalesce(asset.inventory_number,r.asset_id::text) asset,a.kind description,
  CASE WHEN tech.due<${clock.day}::date THEN 'OVERDUE_CHECK' WHEN tech.condition IS NOT NULL THEN tech.condition WHEN a.kind IN ('SERVICE','QUARANTINE','TRANSIT') THEN a.kind ELSE 'POSTED' END status,
- loans.due::text date,
+ loans.due::text date, tech.due::text AS "inspectionDue",coalesce(loans.due<${clock.day}::date,false) AS "returnOverdue",
  jsonb_build_array(${metric("physical", sql`r.physical`)},${metric("usable", sql`q.usable`)},${metric("held", sql`r.held`)},${metric("free", sql`greatest(0,q.usable-r.held)`)})||
  CASE WHEN ${d.report === "R01"} THEN jsonb_build_array(${metric("reserved", sql`r.reserved`)}) ELSE '[]'::jsonb END||
+ CASE WHEN ${d.report === "R02"} THEN jsonb_build_array(${metric("allocated", sql`r.allocated`)},${metric("pending", sql`r.pending`)}) ELSE '[]'::jsonb END||
  CASE WHEN ${equipment} THEN jsonb_build_array(${metric("loan", sql`loans.loan`)}) ELSE '[]'::jsonb END measures,
- r.docs||loans.docs||CASE WHEN tech.id IS NULL THEN '[]'::jsonb ELSE jsonb_build_array(jsonb_build_object('id',tech.id,'ref',tech.document,'kind',tech.kind,'at',${stamp(sql`tech.created_at`)},'quantity',null,'note',tech.reason)) END documents
+ r.docs||loans.docs||coalesce((SELECT jsonb_agg(jsonb_build_object('id',h.id,'ref',h.document,'kind',h.kind,'at',${stamp(sql`h.created_at`)},'quantity',null,'note',h.reason) ORDER BY h.version DESC)
+ FROM equipment_service_event h JOIN visible authorized ON authorized.tenant_id=h.tenant_id AND authorized.id=h.location_id
+ WHERE h.tenant_id=a.tenant_id AND h.asset_id=r.asset_id AND h.created_at<=${cutoff} AND (${equipment} OR h.id=tech.id)),'[]') documents
  FROM totals r JOIN places a ON a.id=r.location_id ${catalog}
  LEFT JOIN equipment_asset asset ON asset.tenant_id=a.tenant_id AND asset.asset_id=r.asset_id AND asset.registered_at<=${cutoff}
  LEFT JOIN LATERAL (SELECT * FROM equipment_service_event e WHERE e.tenant_id=a.tenant_id AND e.asset_id=r.asset_id AND e.created_at<=${cutoff} ORDER BY e.version DESC LIMIT 1)tech ON true
@@ -163,7 +183,7 @@ export async function readReports(
  WHERE ${group} ORDER BY a.warehouse,a.name,a.id,c.name,c.id,r.asset_id`;
       }
       const rows = await tx.$queryRaw(query);
-      return reportsPage.parse({
+      const page = reportsPage.parse({
         report: d.report,
         asOf: clock.asOf,
         localTime: clock.localTime,
@@ -172,6 +192,16 @@ export async function readReports(
         materials,
         rows,
       });
+      // Indexes refer to the complete ordered snapshot, never to unchecked client rows.
+      const snapshot = createHash("sha256")
+        .update(JSON.stringify(page))
+        .digest("hex");
+      if (d.snapshot && d.snapshot !== snapshot)
+        throw new CommandError(409, "VERSION_CONFLICT");
+      if (d.selection) {
+        page.rows = d.selection.map((index) => page.rows[index] ?? invalid());
+      }
+      return { ...page, snapshot };
     },
     { isolationLevel: "RepeatableRead" },
   );

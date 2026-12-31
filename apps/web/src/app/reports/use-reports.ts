@@ -5,6 +5,7 @@ import { copy } from "./labels";
 import {
   codes,
   initial,
+  selectedResult,
   type Code,
   type Role,
   type View,
@@ -96,6 +97,10 @@ export function useReports(language: Language) {
     [format, setFormat] = useState<Format>();
   const [denied, block] = useState(false);
   const section = useRef<HTMLElement>(null);
+  const selected =
+    view === "export" && data?.result
+      ? selectedResult(data.result, state, language)
+      : undefined;
   const exportKey = useRef("");
   const scope = data?.scope,
     role = scope?.role,
@@ -125,7 +130,12 @@ export function useReports(language: Language) {
       choose(undefined);
       block(true);
       fail(l.denied);
-    } else fail(message);
+    } else
+      fail(
+        e instanceof AuthInterruption && e.state === "offline"
+          ? l.noNetwork
+          : message,
+      );
   }
   async function load(target: Target, write = false) {
     const signal = start();
@@ -204,7 +214,7 @@ export function useReports(language: Language) {
     }
   }, [view, data]);
   async function download(kind: Format) {
-    if (!data?.result || busy) return;
+    if (!selected || busy || !selected.page.rows.length) return;
     // Reuse the idempotency key when an acknowledgement or a poll was lost.
     const resume = kind === format && exportKey.current;
     const signal = start();
@@ -215,7 +225,7 @@ export function useReports(language: Language) {
       await resolve({ tenant, role }, actor.current, signal);
       signal.throwIfAborted();
       const status = await exportFile(
-        data.result,
+        selected,
         kind,
         exportKey.current,
         language,
@@ -250,13 +260,50 @@ export function useReports(language: Language) {
     remember([...previous, view]);
     change(next);
   };
+  async function inspectRow(row: Row) {
+    if (busy || !data?.result) return;
+    if (role !== "WH") {
+      choose(row);
+      show("detail");
+      return;
+    }
+    const { page, query } = data.result;
+    const index = page.rows.indexOf(row);
+    if (index < 0 || !page.snapshot) return fail(l.unavailableDoc);
+    const signal = start();
+    try {
+      await resolve({ tenant, role }, actor.current, signal);
+      signal.throwIfAborted();
+      const reply = await access.queryReports(
+        {
+          ...query,
+          asOf: page.asOf,
+          snapshot: page.snapshot,
+          selection: [index],
+        },
+        signal,
+      );
+      signal.throwIfAborted();
+      if (!reply.ok && reply.status === 409) return fail(l.unavailableDoc);
+      const fresh = unwrap(reply);
+      if (
+        fresh.snapshot !== page.snapshot ||
+        fresh.rows.length !== 1 ||
+        !fresh.rows[0]
+      )
+        return fail(l.unavailableDoc);
+      choose(fresh.rows[0]);
+      show("detail");
+    } catch (error) {
+      if (!signal.aborted) problem(error, l.unavailableDoc);
+    } finally {
+      if (!signal.aborted) wait(false);
+    }
+  }
   const actions: Actions = {
     open,
     show,
-    select: (row) => {
-      choose(row);
-      show("detail");
-    },
+    select: (row) => void inspectRow(row),
     back: () => {
       if (view === "export") {
         active.current?.abort();
@@ -270,6 +317,7 @@ export function useReports(language: Language) {
   };
   return {
     data,
+    selected,
     scope,
     role,
     tenant,

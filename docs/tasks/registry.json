@@ -1179,6 +1179,16 @@
       "deliverable": "Слепой лист, резерв в снимке, проверка номеров, находки, сверка движений, разбор по акту и проверка потерянного ответа.",
       "gate": "WAREHOUSE-INVENTORY-01. Проверки из docs/reviews/ROLE-INVENTORY-15.md, PostgreSQL, HTTPS, RU/KY, обе темы и обе роли.",
       "status": "ACCEPTED"
+    },
+    {
+      "id": "ROLE-REPORTS-16",
+      "title": "Кладовщик. Складские отчёты и сверка выгрузки со срезом",
+      "depends_on": ["DEV-11.2", "DEV-11.3", "ROLE-REPORTS-07", "ROLE-EQUIPMENT-14", "ROLE-INVENTORY-15"],
+      "ops": ["OPS-20"],
+      "acceptance": ["AT-02", "AT-40", "AT-41", "AT-45", "AT-47", "AT-48"],
+      "deliverable": "Отчёты R01–R06 по назначенным местам, срезы по Бишкеку, документы, сроки и выгрузка PDF/XLSX.",
+      "gate": "WAREHOUSE-REPORTS-01. PostgreSQL, HTTPS, RU/KY, обе темы, проверка области и выгрузок по docs/reviews/ROLE-REPORTS-16.md.",
+      "status": "IN_PROGRESS"
     }
   ]
 }

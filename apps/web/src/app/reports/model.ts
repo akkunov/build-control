@@ -1,7 +1,8 @@
 import type { access } from "../login/auth-request";
 import type { InboxPage } from "../inbox/inbox";
 import { displayDate } from "../date-field";
-import { workLabels, join, type Language } from "../work/labels";
+import { workLabels, join, matches, type Language } from "../work/labels";
+import { flagged } from "./measures";
 import { copy, type Labels } from "./labels";
 export { amount, metric, positive, flagged, splitStock } from "./measures";
 export type Query = Parameters<typeof access.queryReports>[0];
@@ -86,7 +87,14 @@ export function info({ page, query }: Result, language: Language) {
     l.anyPlace;
   const range = join(
     query.from && l.from + " " + displayDate(query.from),
-    query.through && l.through + " " + displayDate(query.through),
+    query.through &&
+      [
+        query.throughTime ? l.cutoff : l.through,
+        displayDate(query.through),
+        query.throughTime,
+      ]
+        .filter(Boolean)
+        .join(" "),
   );
   const filters = join(
     range,
@@ -109,7 +117,11 @@ export function info({ page, query }: Result, language: Language) {
     language,
     dir: query.viewRole === "DIR",
     title: join(code, l[code]),
-    subtitle: join(code, stamp(page.asOf, language), l.time),
+    subtitle: join(
+      code,
+      query.throughTime ? page.localTime : stamp(page.asOf, language),
+      l.time,
+    ),
     text: (key: string) => label(l, key),
   };
 }
@@ -126,6 +138,48 @@ export const initial: ListState = {
   offset: 0,
   expanded: false,
 };
+export function matchingRows(m: Model, { search, quick }: ListState) {
+  if (!search.trim() && !quick) return m.page.rows;
+  return m.page.rows.filter((r) => {
+    const x = m.locations.get(r.locationId);
+    return (
+      (!quick || flagged(r, m.code, m.dir)) &&
+      (!search ||
+        matches(
+          search,
+          r.material,
+          r.asset,
+          r.description,
+          r.holder,
+          x?.warehouse,
+          x?.brigade,
+          x?.name,
+          x?.project,
+          m.text(r.status),
+          ...r.documents.map((d) => d.ref),
+        ))
+    );
+  });
+}
+// Use the full ordered selection across pages. Search text never leaves the tab.
+export function selectedResult(
+  result: Result,
+  state: ListState,
+  language: Language,
+): Result {
+  if (result.query.viewRole !== "WH") return result;
+  const { page, query } = result;
+  const rows = matchingRows(info(result, language), state);
+  const visible = new Set(rows);
+  const selection =
+    rows.length === page.rows.length
+      ? undefined
+      : page.rows.flatMap((row, index) => (visible.has(row) ? [index] : []));
+  return {
+    query: { ...query, snapshot: page.snapshot, selection },
+    page: { ...page, rows },
+  };
+}
 export type Actions = {
   run: (q: Query) => void;
   open: (code?: Code) => void;

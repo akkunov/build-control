@@ -25,6 +25,12 @@ export const reportsQuery = z.strictObject({
   materialId: id.optional(),
   from: day.optional(),
   through: day.optional(),
+  throughTime: z.iso.time({ precision: 0 }).optional(),
+  snapshot: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
+  selection: z.array(z.int().nonnegative()).min(1).optional(),
   movement: movement.optional(),
   asOf: z.iso
     .datetime()
@@ -34,6 +40,10 @@ export const reportsQuery = z.strictObject({
 });
 const option = z.strictObject({ id, name: z.string() });
 export const reportsPage = z.strictObject({
+  snapshot: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
   report,
   asOf: z.string(),
   localTime: z.string(),
@@ -55,6 +65,8 @@ export const reportsPage = z.strictObject({
       material: z.string(),
       unit: z.string(),
       asset: z.string().nullable(),
+      inspectionDue: day.nullable().optional(),
+      returnOverdue: z.boolean().optional(),
       holder: z.string(),
       measures: z.array(
         z.strictObject({
@@ -62,6 +74,8 @@ export const reportsPage = z.strictObject({
             "physical",
             "usable",
             "reserved",
+            "allocated",
+            "deviationPercent",
             "held",
             "free",
             "quantity",
@@ -324,7 +338,14 @@ export const deliveryResponse = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("EXPORT"), id, version: z.literal(1) }),
   z.strictObject({
     action: z.literal("DOWNLOAD"),
-    state: z.enum(["WAITING", "RETRY", "READY", "FAILED", "EXPIRED"]),
+    state: z.enum([
+      "WAITING",
+      "RETRY",
+      "READY",
+      "FAILED",
+      "EXPIRED",
+      "TOO_LARGE",
+    ]),
     format,
     content: z.string().nullable(),
   }),
@@ -398,6 +419,12 @@ const ru = {
   usable: "Пригодно",
   held: "Удержано",
   reserved: "В том числе резерв",
+  allocated: "Под работу, включая расход на проверке",
+  deviationPercent: "Отклонение, % (до сотых)",
+  inspectionDue: "Срок осмотра",
+  returnOverdue: "Возврат просрочен",
+  SHORTAGE: "Акт о недостаче",
+  SURPLUS: "Акт об излишке",
   free: "Свободно",
   quantity: "Количество",
   declared: "Заявлено",
@@ -509,6 +536,12 @@ const ky: typeof ru = {
   usable: "Жарактуу",
   held: "Кармап турганы",
   reserved: "Анын ичинде резерв",
+  allocated: "Ишке бөлүнгөн, анын ичинде текшерүүдөгү чыгым",
+  deviationPercent: "Айырма, % (жүздүккө чейин)",
+  inspectionDue: "Кароо мөөнөтү",
+  returnOverdue: "Кайтаруу мөөнөтү өттү",
+  SHORTAGE: "Жетишпестик актысы",
+  SURPLUS: "Ашыкча калдык актысы",
   free: "Бош",
   quantity: "Саны",
   declared: "Билдирилди",

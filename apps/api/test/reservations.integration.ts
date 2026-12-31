@@ -480,6 +480,29 @@ export async function exerciseReservations(
       { value: string }[]
     >`SELECT trim_scale(physical)::text AS value FROM inventory_balance WHERE tenant_id=${tenantId}::uuid AND location_id=${a}::uuid AND material_id=${materialId}::uuid`;
     assert.equal(balance?.value, "9.5");
+    const reportWithAct = await readReports(db, wh, {
+      tenantId,
+      viewRole: "WH",
+      report: "R05",
+      locationId: a,
+      materialId,
+    });
+    const reported = reportWithAct.rows.find((row) =>
+      row.documents.some((doc) => doc.id === measurement.id),
+    );
+    assert.equal(
+      reported?.documents.filter(
+        (doc) => doc.kind === "SURPLUS" && doc.ref === act.document,
+      ).length,
+      1,
+    );
+    assert.equal(
+      reported?.measures.find((m) => m.key === "reserved")?.value,
+      "0",
+    );
+    console.log(
+      "ROLE-REPORTS-16 R05 last attempt, reserve and linked surplus act PASS",
+    );
     // A lock created before the upgrade has no record of the reserved quantity.
     const legacy = randomUUID();
     await owner.$executeRaw`WITH old_lock AS (
@@ -2335,6 +2358,11 @@ export async function exerciseReservations(
       materialId: equipmentId,
     });
     assert.equal(registryReport.rows[0]?.date, approved.due);
+    assert.equal(registryReport.rows[0]?.returnOverdue, false);
+    assert.ok("inspectionDue" in registryReport.rows[0]);
+    console.log(
+      "ROLE-REPORTS-16 R06 independent inspection and return fields PASS",
+    );
     assert.equal(
       registryReport.rows[0]?.measures.find((m) => m.key === "loan")?.value,
       quantity,

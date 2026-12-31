@@ -1,5 +1,6 @@
 import { readReports } from "../src/modules/reports/service.js";
 import { delivery } from "../src/modules/delivery/service.js";
+import { projectSheet } from "../src/modules/delivery/render.js";
 import { dispatch } from "../src/modules/delivery/worker.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -312,6 +313,47 @@ export async function exerciseInventory(
   await assert.rejects(readReports(db, wh, { ...frozen, viewRole: "DIR" }), {
     status: 403,
   });
+  const selection = {
+    ...frozen,
+    viewRole: "WH" as const,
+    report: "R01" as const,
+    snapshot: scoped.snapshot,
+    selection: [0],
+  };
+  const single = await readReports(db, wh, selection);
+  assert.deepEqual(single.rows, [scoped.rows[0]]);
+  for (const indexes of [[], [0, 0], [1, 0], [-1], [scoped.rows.length]]) {
+    await assert.rejects(
+      readReports(db, wh, { ...selection, selection: indexes }),
+      { status: 422 },
+    );
+  }
+  const old = { ...selection, snapshot: "0".repeat(64) };
+  await assert.rejects(readReports(db, wh, old), { status: 409 });
+  await assert.rejects(
+    readReports(db, wh, { ...selection, snapshot: undefined }),
+    { status: 422 },
+  );
+  const point = {
+    tenantId,
+    report: "R03",
+    through: "2020-02-29",
+    throughTime: "15:41:20",
+  };
+  const exact = await readReports(db, wh, point);
+  assert.equal(exact.asOf, "2020-02-29T09:41:20.999999Z");
+  assert.equal(exact.localTime, "29.02.2020 15:41:20");
+  assert.equal(exact.rows.length, 0);
+  await assert.rejects(readReports(db, wh, { ...point, through: undefined }), {
+    status: 422,
+  });
+  await assert.rejects(
+    readReports(db, wh, { ...point, throughTime: "24:00:00" }),
+    { status: 422 },
+  );
+  console.log(
+    "ROLE-REPORTS-16 scoped row selection, changed snapshot and Bishkek second boundary PASS",
+  );
   let download: object | undefined;
   if (worker) {
     const cmd = {
@@ -322,9 +364,25 @@ export async function exerciseInventory(
       format: "XLSX",
       language: "ru",
     };
-    const queued = await delivery(db, wh, cmd);
+    await assert.rejects(delivery(db, wh, { ...cmd, query: old }), {
+      status: 409,
+    });
+    const queued = await delivery(db, wh, { ...cmd, query: selection });
     assert.equal(queued.action, "EXPORT");
-    assert.deepEqual(await delivery(db, wh, cmd), queued);
+    assert.deepEqual(
+      await delivery(db, wh, { ...cmd, query: selection }),
+      queued,
+    );
+    const [stored] = await owner.$queryRaw<
+      { snapshot: unknown }[]
+    >`SELECT snapshot FROM report_job WHERE id=${queued.id}::uuid`;
+    const sheet = projectSheet(single, selection, "ru");
+    assert.equal(sheet.rows.length, 1);
+    assert.deepEqual(stored?.snapshot, sheet);
+    assert.doesNotMatch(
+      JSON.stringify(sheet),
+      /[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}/i,
+    );
     download = { tenantId, action: "DOWNLOAD", jobId: queued.id };
     await assert.rejects(delivery(db, dir, download), { status: 403 });
     await assert.rejects(delivery(db, wh, { ...download, tenantId: foreign }), {
@@ -353,6 +411,28 @@ export async function exerciseInventory(
     assert.equal(ready.state, "READY");
     assert.ok(ready.content?.startsWith("UEs"));
     assert.deepEqual(await delivery(db, wh, download), ready);
+    const large = await delivery(db, wh, { ...cmd, commandKey: randomUUID() });
+    assert.equal(large.action, "EXPORT");
+    assert.equal(
+      await dispatch(worker, db, "delivery.EXPORT", async () =>
+        Buffer.alloc(16 * 1024 * 1024 + 1),
+      ),
+      "delivered",
+    );
+    const refused = await delivery(db, wh, {
+      tenantId,
+      action: "DOWNLOAD",
+      jobId: large.id,
+    });
+    assert.ok(
+      refused.action === "DOWNLOAD" &&
+        refused.state === "TOO_LARGE" &&
+        refused.content === null,
+    );
+    assert.equal(await dispatch(worker, db, "delivery.EXPORT"), "empty");
+    console.log(
+      "ROLE-REPORTS-16 selected file projection, rejected stale export and 16 MiB limit PASS",
+    );
     const other = await delivery(db, wh, {
       ...cmd,
       commandKey: randomUUID(),

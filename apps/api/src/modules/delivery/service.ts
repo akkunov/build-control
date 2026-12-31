@@ -54,8 +54,9 @@ export async function delivery(
         expired: boolean;
         failures: number;
         ready: boolean;
+        too_large: boolean;
       }[]
-    >`SELECT query,locale,digest,format,expires_at<=clock_timestamp() expired,failures,content IS NOT NULL ready FROM report_job WHERE tenant_id=${t}::uuid AND actor_id=${user}::uuid AND id=${d.jobId}::uuid`;
+    >`SELECT query,locale,digest,format,expires_at<=clock_timestamp() expired,failures,too_large,content IS NOT NULL ready FROM report_job WHERE tenant_id=${t}::uuid AND actor_id=${user}::uuid AND id=${d.jobId}::uuid`;
     if (!job) deny();
     const query = reportsQuery.parse(job.query);
     if (query.tenantId !== t) deny();
@@ -64,13 +65,15 @@ export async function delivery(
     if (digest(projectSheet(current, query, job.locale)) !== job.digest) deny();
     const state = job.expired
       ? "EXPIRED"
-      : job.ready
-        ? "READY"
-        : job.failures >= 3
-          ? "FAILED"
-          : job.failures
-            ? "RETRY"
-            : "WAITING";
+      : job.too_large
+        ? "TOO_LARGE"
+        : job.ready
+          ? "READY"
+          : job.failures >= 3
+            ? "FAILED"
+            : job.failures
+              ? "RETRY"
+              : "WAITING";
     let content: string | null = null;
     if (state === "READY") {
       const [file] = await db.$queryRaw<

@@ -32,7 +32,9 @@ export function projectSheet(
   );
   const filters = [
     q.from && l.from + " " + q.from,
-    q.through && l.through + " " + q.through,
+    q.through &&
+      [l.through, q.through, q.throughTime].filter(Boolean).join(" "),
+    q.selection && l.rows + " " + p.rows.length,
     q.movement && label(q.movement),
     q.projectId &&
       p.locations.find((x) => x.projectId === q.projectId)?.project,
@@ -66,7 +68,12 @@ export function projectSheet(
         r.unit,
         places.get(r.locationId) ?? "",
         Array.from(
-          new Set([label(r.status), r.description && label(r.description)]),
+          new Set([
+            label(r.status),
+            r.description && label(r.description),
+            r.returnOverdue && l.returnOverdue,
+            r.inspectionDue && l.inspectionDue + " " + r.inspectionDue,
+          ]),
         )
           .filter(Boolean)
           .join(" · "),
