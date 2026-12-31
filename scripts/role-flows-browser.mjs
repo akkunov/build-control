@@ -57,6 +57,16 @@ async function followDispatch(page, origin, tenant, role, language) {
       tab,
   );
   await link.press("Enter");
+  if (role === "BRG") {
+    assert.ok(row.detail);
+    const supply = page.locator('[data-supply="supplies"][data-ready=true]');
+    await supply
+      .locator('[data-shipment="' + row.id + '"]')
+      .waitFor({ state: "attached" });
+    assert.ok(
+      (await supply.locator("h1 + p").first().innerText()).includes(row.detail),
+    );
+  }
   return row.id;
 }
 
@@ -127,6 +137,13 @@ async function checkDispatch(
       capture,
     );
     assert.ok(await shipment.isVisible());
+    if (role !== "DIR" && width < 768) {
+      const label = summary.locator(":scope > span:nth-child(2)");
+      assert.ok(
+        await label.evaluate((el) => el.clientWidth >= 120),
+        tag + " cramped label at " + width,
+      );
+    }
   }
   if (role === "BRG" && language === "ru" && theme === "light") {
     const missing = randomUUID();

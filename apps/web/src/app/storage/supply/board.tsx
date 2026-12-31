@@ -219,13 +219,23 @@ function StockBoard({
     hour: "2-digit",
     minute: "2-digit",
   }).format(d.stamp);
+  const recipient =
+    tab === "deliveries"
+      ? d.shipping?.transfers.find((x) => x.id === documentId)?.recipient
+      : tab === "orders"
+        ? d.orders?.requests.find((x) => x.id === documentId)?.recipient
+        : undefined;
+  const crews = new Map(d.orders?.choices?.map((x) => [x.recipientId, x.crew]));
   const site = wh
     ? (d.stock?.warehouses.find((x) => x.id === filter)?.name ??
       (d.stock?.warehouses.length === 1
         ? d.stock.warehouses[0]?.name
         : l.allStores))
     : role === "BRG"
-      ? (d.orders?.choices?.[0]?.crew ?? d.name)
+      ? (recipient ??
+        (crews.size > 1
+          ? w.allCrews
+          : (d.orders?.choices?.[0]?.crew ?? d.name)))
       : l.mySites;
   const locations = new Map<string, string>();
   if (view === "catalog") {
