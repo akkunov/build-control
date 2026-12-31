@@ -106,6 +106,15 @@ async function checkDispatch(
     await card.locator("[data-command=GOOD]").count(),
     role === "BRG" ? 1 : 0,
   );
+  assert.ok((await page.title()).trim());
+  assert.equal(
+    await page.locator("nextjs-portal [data-nextjs-dialog-overlay]").count(),
+    0,
+  );
+  assert.equal(
+    await page.locator("html").getAttribute("lang"),
+    language + "-KG",
+  );
   assert.equal(await page.locator("html").getAttribute("data-theme"), theme);
   const tag = [role, "dispatch", language, theme].join("-");
   for (const width of [320, 390, 768, 1440]) {
@@ -166,6 +175,8 @@ export async function checkRoleFlows(contexts, origin, tenant) {
       await page.addInitScript({ path: axe });
       for (const language of ["ru", "ky"])
         for (const theme of ["light", "dark"]) {
+          // Reopening the same fragment can reuse the previous HTML document.
+          await page.goto("about:blank");
           await context.addCookies([
             { name: "bc-language", value: language, url: origin },
             { name: "bc-theme", value: theme, url: origin },
