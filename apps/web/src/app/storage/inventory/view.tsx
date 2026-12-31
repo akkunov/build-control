@@ -95,6 +95,8 @@ function Plan({ m, show, select }: Parts) {
         ) : (
           <>
             <strong>{l.empty}</strong>
+            {count.history.find((e) => e.kind === "CONFIRM_COUNT")
+              ?.closureCurrent === false && <p>{l.again}</p>}
             <p>
               {count.due
                 ? c.due + " · " + displayDay(count.due, m.language)

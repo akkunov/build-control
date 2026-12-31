@@ -200,6 +200,7 @@ export const storagePage = z.strictObject({
           sessionId: id.nullable(),
           mode: z.string().nullable(),
           lines: z.array(countLine).optional(),
+          closureCurrent: z.boolean().nullable().optional(),
           kind: z.string(),
           document: z.string(),
           actor: z.string(),

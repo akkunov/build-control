@@ -9,7 +9,7 @@ import { writeProject, readProjects } from "../src/modules/projects/service.js";
 import { delivery } from "../src/modules/delivery/service.js";
 import { writePlan } from "../src/modules/projects/plans.js";
 import { writeBrigade } from "../src/modules/projects/brigades.js";
-import { writeStorage } from "../src/modules/storage/service.js";
+import { readStorage, writeStorage } from "../src/modules/storage/service.js";
 import { writeCatalog } from "../src/modules/catalog/service.js";
 import { postInventory } from "../src/modules/inventory/ledger.js";
 type Member = Identity & { membershipId: string };
@@ -250,12 +250,29 @@ export async function exerciseClosure(
     { materialId: material, actual: a, assetId: null },
     { materialId: tool, actual: b, assetId: null },
   ];
+  const confirmations = async () =>
+    (
+      await readStorage(db, wh, {
+        tenantId,
+        viewRole: "WH",
+        countDetails: true,
+      })
+    ).counts
+      .find((x) => x.warehouseId === w)
+      ?.history.filter((e) => e.kind === "CONFIRM_COUNT")
+      .map((e) => e.closureCurrent);
   await count(measured("770", "1"));
+  assert.deepEqual(await confirmations(), [true]);
   await check("STOCK", "ASSET");
   await post("MOVE", material, "770", site, central, 3);
   await post("MOVE", tool, "1", site, central, 1);
   await check("COUNT");
+  assert.deepEqual(await confirmations(), [false]);
   await count(measured("0", "0"));
+  assert.deepEqual(await confirmations(), [true, false]);
+  console.log(
+    "ROLE-INVENTORY-15 closure confirmation invalidated by transfer and renewed by full count PASS",
+  );
   assert.equal((await read()).closure?.state, "READY_TO_CLOSE");
   await assert.rejects(writeProject(db, eng, close), { status: 403 });
   await assert.rejects(writeProject(db, dir, { ...close, tenantId: foreign }), {

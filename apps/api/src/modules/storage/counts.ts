@@ -105,7 +105,16 @@ export async function readCounts(
     ) AS details,`
     : Prisma.empty;
   const attempts = details
-    ? Prisma.sql`,'lines',CASE WHEN e.kind='COUNT_ZONE' THEN ${sheet(Prisma.sql`e.tenant_id`, Prisma.sql`e.id`)} ELSE '[]'::jsonb END`
+    ? Prisma.sql`,'lines',CASE WHEN e.kind='COUNT_ZONE' THEN ${sheet(Prisma.sql`e.tenant_id`, Prisma.sql`e.id`)} ELSE '[]'::jsonb END,
+      'closureCurrent', CASE WHEN e.kind='CONFIRM_COUNT' THEN (
+        SELECT CASE WHEN EXISTS(SELECT 1 FROM count_event later WHERE later.tenant_id=e.tenant_id
+          AND later.warehouse_id=e.warehouse_id AND later.kind='START_COUNT' AND later.version>e.version)
+          THEN false ELSE NOT EXISTS(SELECT 1 FROM project_blockers(w.tenant_id,w.project_id) b
+            WHERE b.category='COUNT' AND b.source=w.id) END
+        FROM storage_warehouse w JOIN count_event started ON started.tenant_id=w.tenant_id
+          AND started.warehouse_id=w.id AND started.id=e.session_id AND started.mode='CLOSURE'
+        WHERE w.tenant_id=e.tenant_id AND w.id=e.warehouse_id AND w.project_id IS NOT NULL)
+      END`
     : Prisma.empty;
   const counts = await tx.$queryRaw<
     { canCount: boolean; warehouseId: string }[]

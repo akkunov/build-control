@@ -125,6 +125,7 @@ export function Timeline({
           </strong>
           <small>{[e.at, e.actor, e.document].join(" · ")}</small>
           <p>{e.reason}</p>
+          {e.closureCurrent === false && <strong>{m.l.superseded}</strong>}
           {e.kind === "COUNT_ZONE" && (
             <strong>
               {m.l.attempt} ·{" "}
@@ -199,13 +200,15 @@ export function Journal({ m }: { m: Context }) {
           const end = events[0]!,
             start = events[events.length - 1]!;
           const status =
-            end.kind === "ABORT_COUNT"
-              ? l.aborted
-              : end.kind === "CONFIRM_COUNT"
-                ? l.confirmed
-                : !start.sessionId
-                  ? l.schedule
-                  : l.ongoing;
+            end.closureCurrent === false
+              ? l.superseded
+              : end.kind === "ABORT_COUNT"
+                ? l.aborted
+                : end.kind === "CONFIRM_COUNT"
+                  ? l.confirmed
+                  : !start.sessionId
+                    ? l.schedule
+                    : l.ongoing;
           return (
             <Entry
               key={id}
@@ -226,11 +229,13 @@ export function Journal({ m }: { m: Context }) {
               }
               value={status}
               tone={
-                end.kind === "CONFIRM_COUNT"
-                  ? "ok"
-                  : end.kind === "ABORT_COUNT"
-                    ? "plain"
-                    : "blue"
+                end.closureCurrent === false
+                  ? "warn"
+                  : end.kind === "CONFIRM_COUNT"
+                    ? "ok"
+                    : end.kind === "ABORT_COUNT"
+                      ? "plain"
+                      : "blue"
               }
             >
               <Timeline

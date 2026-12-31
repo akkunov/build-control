@@ -317,19 +317,29 @@ export async function checkInventory(options) {
     assert.equal(await wh.form.locator("[name=confirmed]").isChecked(), false);
     assert.equal(await field.inputValue(), "7");
     await wh.sample("not-recorded");
-    let posted;
-    await wh.page.route(
-      endpoint,
-      async (route) => {
-        keys.push(route.request().postDataJSON().commandKey);
-        const actual = await route.fetch();
-        posted = actual.status();
-        await route.abort();
-      },
-      { times: 1 },
+    // Use the browser's pinned TLS connection. Drop only the delivered response,
+    // leaving a genuine server-side write and an independently observable 200.
+    await wh.page.evaluate(() => {
+      const send = window.fetch;
+      window.fetch = async (...args) => {
+        const url = args[0] instanceof Request ? args[0].url : String(args[0]);
+        if (!url.endsWith("/projects/storage/command"))
+          return send.apply(window, args);
+        window.fetch = send;
+        const result = await send.apply(window, args);
+        await result.arrayBuffer();
+        throw new TypeError("QA: response lost");
+      };
+    });
+    const committed = wh.page.waitForResponse(
+      (r) =>
+        r.url().endsWith("/projects/storage/command") &&
+        r.request().method() === "POST",
     );
     await press();
-    assert.equal(posted, 200);
+    const posted = await committed;
+    assert.equal(posted.status(), 200);
+    keys.push(posted.request().postDataJSON().commandKey);
     assert.equal(keys.length, 2);
     assert.equal(keys[0], keys[1]);
     await wh.button("Проверить запись").click();

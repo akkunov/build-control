@@ -1,3 +1,4 @@
+import { readSheet } from "./sheet";
 import { useState } from "react";
 import { Dialog } from "../supply/dialog";
 import { Receipt, pendingKey } from "./receipt";
@@ -7,7 +8,6 @@ import { Timeline } from "./records";
 import {
   displayDay,
   modes,
-  readSheet,
   type Context,
   type Place,
   type Popup,
@@ -31,19 +31,21 @@ function Drafts({ m, show, close }: Props) {
   }
   if (!draft) return <p>{l.noDraft}</p>;
   const pending = pendingKey(m);
-  if (pending && !missing)
-    return (
-      <Receipt
-        m={m}
-        commandKey={pending}
-        done={() => window.location.reload()}
-        absent={() => mark(true)}
-      />
-    );
   return (
     <>
       {draft === "stale" ? (
-        <p>{l.stale}</p>
+        <>
+          {pending && !missing && !removing ? (
+            <Receipt
+              m={m}
+              commandKey={pending}
+              done={() => window.location.reload()}
+              absent={() => mark(true)}
+            />
+          ) : (
+            <p>{l.stale}</p>
+          )}
+        </>
       ) : (
         <>
           <strong>
@@ -58,11 +60,11 @@ function Drafts({ m, show, close }: Props) {
               draft.values.length + draft.extra.length,
             )}
           </p>
-          {missing && <p role="status">{l.noReceipt}</p>}
+          {pending && <p role="status">{l.awaitingReply}</p>}
           <small>{l.local}</small>
           {!removing && (
             <button onClick={() => show("COUNT_ZONE", m.active)}>
-              {l.open}
+              {pending ? l.lookup : l.open}
             </button>
           )}
         </>

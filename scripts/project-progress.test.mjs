@@ -3,8 +3,143 @@ import {
   inspection,
 } from "../apps/web/src/app/storage/supply/quantities.ts";
 import test from "node:test";
+import {
+  identities,
+  measurements,
+  readSheet,
+} from "../apps/web/src/app/storage/inventory/sheet.ts";
+import { inventoryLabels } from "../apps/web/src/app/storage/inventory/labels.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+function inventoryFixture(language = "ru") {
+  const assetId = randomUUID(),
+    materialId = randomUUID();
+  const lines = [
+    {
+      materialId: randomUUID(),
+      assetId: null,
+      name: "Цемент",
+      unit: "меш.",
+      scale: 0,
+      number: null,
+    },
+    {
+      materialId,
+      assetId,
+      name: "Дрель",
+      unit: "шт.",
+      scale: 0,
+      number: "КОМ-123",
+    },
+  ];
+  return {
+    l: inventoryLabels[language],
+    active: { lines },
+    key: randomUUID(),
+    stamp: "count:zone:3",
+    canWork: true,
+    stock: {
+      countMaterials: [
+        {
+          id: materialId,
+          individual: true,
+          name: "Дрель",
+          scale: 0,
+          unit: "шт.",
+        },
+        {
+          id: randomUUID(),
+          individual: false,
+          name: "Грунтовка",
+          unit: "л",
+          scale: 3,
+        },
+      ],
+    },
+  };
+}
+test("WH sheets keep explicit zero and exact quantities and reject missing or fractional bags", () => {
+  const m = inventoryFixture(),
+    f = { values: ["0", "0"], extra: [] };
+  assert.deepEqual(
+    measurements(m, f).map((x) => x.actual),
+    ["0", "0"],
+  );
+  for (const v of ["", "0.5", "-1", "2e2"])
+    assert.equal(typeof measurements(m, { ...f, values: [v, "0"] }), "string");
+  const extra = {
+    material: m.stock.countMaterials[1].id,
+    asset: "",
+    actual: "92345678912345678,125",
+    note: " У двери ",
+  };
+  const output = measurements(m, { ...f, extra: [extra] }).at(-1);
+  assert.equal(output.actual, "92345678912345678.125");
+  assert.equal(output.findingNote, "У двери");
+  assert.equal(
+    typeof measurements(m, { ...f, extra: [{ ...extra, actual: "0" }] }),
+    "string",
+  );
+});
+test("WH sheets check a tool number and kit, detecting duplicates in both languages", () => {
+  for (const language of ["ru", "ky"]) {
+    const m = inventoryFixture(language),
+      f = {
+        values: ["1", "1"],
+        extra: [],
+        serials: ["", "ком-123"],
+        kits: [false, true],
+      };
+    assert.equal(measurements(m, f)[1].checkedNumber, "ком-123");
+    assert.ok(measurements(m, { ...f, kits: [] }).includes(m.l.wrongNumber));
+    assert.ok(
+      measurements(m, { ...f, serials: ["", "ДРУГОЙ"] }).includes(
+        m.l.wrongNumber,
+      ),
+    );
+    const extra = {
+      material: m.stock.countMaterials[0].id,
+      actual: "1",
+      asset: " КОМ-123 ",
+    };
+    assert.equal(measurements(m, { ...f, extra: [extra] }), m.l.duplicate);
+    const found = measurements(m, {
+      ...f,
+      extra: [{ ...extra, asset: "КОМ-456" }],
+    })[2];
+    assert.equal(found.foundNumber, "КОМ-456");
+    assert.equal(found.assetId, null);
+  }
+});
+test("WH drafts never shift measurements after reordering, accepting stale versions or losing scope", () => {
+  const m = inventoryFixture();
+  const draft = {
+    stamp: m.stamp,
+    rows: identities(m),
+    values: ["2", "0"],
+    extra: [],
+    doc: "QA",
+    reason: "QA",
+  };
+  const stored = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  Object.defineProperty(globalThis, "sessionStorage", {
+    configurable: true,
+    value: { getItem: (key) => (key === m.key ? JSON.stringify(draft) : null) },
+  });
+  try {
+    assert.deepEqual(readSheet(m).values, ["2", "0"]);
+    assert.equal(readSheet({ ...m, stamp: "count:zone:4" }), "stale");
+    assert.equal(readSheet({ ...m, canWork: false }), "stale");
+    assert.equal(
+      readSheet({ ...m, active: { lines: m.active.lines.toReversed() } }),
+      "stale",
+    );
+    assert.equal(readSheet({ ...m, key: randomUUID() }), null);
+  } finally {
+    if (stored) Object.defineProperty(globalThis, "sessionStorage", stored);
+    else delete globalThis.sessionStorage;
+  }
+});
 import {
   dispatchKey,
   equipmentKey,
