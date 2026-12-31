@@ -17,6 +17,29 @@ export const resolveAttachmentParent: ResolveParent = async (
 ) => {
   // Registration, revocation and assignment changes share the tenant lock.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${tenantId}::uuid::text,67812))`;
+  if (parent.kind === "stockCase") {
+    // Bind evidence to a warehouse act, never to a location or a parent supplied by the browser alone.
+    const [act] = await tx.$queryRaw<
+      { warehouse: string; canAttach: boolean }[]
+    >`SELECT l.warehouse_id AS warehouse,
+      (s.reporter_id=${_identity.actorId}::uuid AND s.stage='OPEN' AND l.active AND l.successor_id IS NULL
+       AND (l.project_id IS NULL OR p.status='ACTIVE')) IS TRUE AS "canAttach"
+      FROM stock_case_state s JOIN stock_location l ON l.tenant_id=s.tenant_id AND l.id=s.location_id
+      LEFT JOIN project p ON p.tenant_id=l.tenant_id AND p.id=l.project_id
+      WHERE s.tenant_id=${tenantId}::uuid AND s.id=${parent.id}::uuid
+        AND l.kind IN ('ZONE','TEMP','QUARANTINE') FOR SHARE OF l`;
+    if (!act || (operation === "upload" && !act.canAttach)) return null;
+    return {
+      action: "reportLoss",
+      intent: "execute",
+      facts: {
+        tenantId,
+        scopes: [{ tenantId, kind: "warehouse", id: act.warehouse }],
+        conditions: new Set(),
+        explicitlyDenied: false,
+      },
+    };
+  }
   if (parent.kind === "defect") {
     const [row] = await tx.$queryRaw<
       { project: string; crew: string; leader: boolean; canUpload: boolean }[]

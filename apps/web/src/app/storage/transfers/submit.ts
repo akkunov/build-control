@@ -47,6 +47,14 @@ export function buildCommand(
         ...base,
         kind: op.kind,
         locationId: p.locationId,
+        ...(d.view === "quarantine" &&
+        category === "DAMAGE" &&
+        p.kind !== "QUARANTINE" &&
+        !p.assetId
+          ? {
+              isolation: { locationId: v.zone ?? "", confirmed: true as const },
+            }
+          : {}),
         category,
         evidence: v.evidence ?? "",
       };

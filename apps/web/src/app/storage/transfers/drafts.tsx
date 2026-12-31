@@ -4,7 +4,7 @@ import { icon_save, icon_trash_2 } from "@build-control/ui/icons";
 import { workLabels } from "../../work/labels";
 import { type Operation as SupplyOp } from "../supply/commands";
 import { dispatchKey, movementKey } from "./draft-keys";
-import { moveActions } from "./model";
+import { positionId, moveActions } from "./model";
 import { readDraft } from "../supply/editor";
 import {
   extensionDraftKey,
@@ -59,6 +59,21 @@ function listDrafts(
     l.lostTool,
     open({ kind: "REPORT_CASE", missing: true }),
   );
+  if (d.view === "quarantine") {
+    const start = prefix + "REPORT_CASE:";
+    for (const key of Object.keys(sessionStorage)) {
+      if (!key.startsWith(start)) continue;
+      const p = data.stockOptions?.find((x) => start + positionId(x) === key);
+      const version = readDraft(key)?.positionVersion;
+      add(
+        key,
+        l.REPORT_CASE,
+        p && String(p.version) === version
+          ? open({ kind: "REPORT_CASE", position: p })
+          : undefined,
+      );
+    }
+  }
   if (d.view === "issue" || d.view === "transfers") {
     const active = new Map<string, () => void>();
     for (const move of data.movements) {

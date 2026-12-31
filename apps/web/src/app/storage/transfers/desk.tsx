@@ -42,11 +42,12 @@ import { supplyLabels } from "../supply/labels";
 import { subscribeWidth } from "../supply/search";
 import { Dialog } from "../supply/dialog";
 import { Editor } from "../supply/editor";
+import { quarantineLabels } from "./quarantine-labels";
 import { Drafts } from "./drafts";
 import { DeskFilters } from "./filters";
 import styles from "./desk.module.css";
 import { amount, type Supply } from "../supply/use-supply";
-import { Numbers } from "../supply/lists";
+import { Entry, Numbers } from "../supply/lists";
 import { transferLabels, type Copy } from "./labels";
 import {
   toolActions,
@@ -148,11 +149,13 @@ function Side({
   view,
   select,
   action,
+  showCases,
 }: {
   m: Model;
   view: TransferView;
   select: (tab: string) => void;
   action: () => void;
+  showCases: () => void;
 }) {
   const { l, s: t, d, data } = m;
   const urls = (v: TransferView | "issue" | "supplies") =>
@@ -343,20 +346,13 @@ function Side({
   if (view === "quarantine")
     return (
       <>
-        <div className={styles.note}>
-          <Icon decorative icon={icon_info} size={20} />
-          <div>
-            <strong>{l.why}</strong>
-            <p>{l.explain}</p>
-          </div>
-        </div>
         <Panel title={l.quick}>
           <RowLink
             title={l.restrictions}
             icon={icon_shield_check}
             href={urls("equipment") + "#inspections"}
           />
-          {button(l.caseStatus, () => select("control"), icon_clock)}
+          {button(l.caseStatus, showCases, icon_clock)}
           {button(
             l.findDoc,
             () => {
@@ -370,7 +366,7 @@ function Side({
             icon_search,
           )}
         </Panel>
-        <Panel title={t.stock}>
+        <Panel title={t.wh}>
           <RowLink
             icon={icon_arrow_left_right}
             title={l.receiving}
@@ -378,12 +374,21 @@ function Side({
           />
           <RowLink
             icon={icon_truck}
-            title={t.movements}
+            title={supplyTitle(m.language, "transfers")}
             href={urls("transfers")}
           />
           {button(l.isolatedStock, () => select("stock"), icon_boxes)}
           {drafts}
         </Panel>
+        <div className={styles.guide}>
+          <Entry
+            title={quarantineLabels[m.language].guide}
+            icon={icon_clipboard_check}
+          >
+            <p>{quarantineLabels[m.language].steps}</p>
+            {button(l.refresh, () => location.reload(), icon_refresh_cw)}
+          </Entry>
+        </div>
       </>
     );
   const check = data.equipment.find(
@@ -553,7 +558,7 @@ export function Desk(props: Props & { view: TransferView }) {
       {view === "transfers" || tab === "handover" ? (
         <Movements m={m} tab={tab} />
       ) : view === "quarantine" ? (
-        <Cases m={m} tab={tab} />
+        <Cases m={m} tab={tab} clear={() => reset(tab)} />
       ) : (
         <Equipment m={m} tab={tab} />
       )}
@@ -601,7 +606,17 @@ export function Desk(props: Props & { view: TransferView }) {
       {crew && !extensions && bar}
       {columns(
         main,
-        <Side m={m} view={view} select={select} action={action} />,
+        <Side
+          m={m}
+          view={view}
+          select={select}
+          action={action}
+          showCases={() => {
+            select("control");
+            refine({ subject: "cases" });
+            toggle(true);
+          }}
+        />,
       )}
       {form}
       {editor && (

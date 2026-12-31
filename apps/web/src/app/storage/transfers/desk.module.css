@@ -95,3 +95,10 @@
     grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
   }
 }
+
+.guide {
+  overflow: hidden;
+  border: 1px solid var(--bc-border-default);
+  border-radius: 14px;
+  background: var(--bc-surface-card);
+}

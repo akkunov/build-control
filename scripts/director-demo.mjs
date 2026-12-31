@@ -1175,6 +1175,19 @@ export async function seedDirectorDemo(
                                   material: stock.materialId,
                                   transit: transit.id,
                                 });
+                                const { checkQuarantine } =
+                                  await import("./role-quarantine-browser.mjs");
+                                await checkQuarantine({
+                                  keeper: store,
+                                  worker,
+                                  director,
+                                  origin,
+                                  tenantId,
+                                  post,
+                                  location: loc.id,
+                                  material: stock.materialId,
+                                  zone: quarantine.id,
+                                });
                               } finally {
                                 await worker.close();
                                 await store.close();

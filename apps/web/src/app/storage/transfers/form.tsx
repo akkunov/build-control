@@ -19,6 +19,12 @@ import {
   type Model,
 } from "./model";
 import { handover } from "../supply/handover-labels";
+import { quarantineLabels } from "./quarantine-labels";
+import {
+  inspectPosition,
+  InspectionPreview,
+  DecisionPreview,
+} from "./inspection";
 import { movementKey } from "./draft-keys";
 import { checkAmount, inspection } from "../supply/quantities";
 import { buildCommand } from "./submit";
@@ -40,26 +46,34 @@ export function OperationForm({
   const choices = positions(d, op);
   const h = handover[m.language],
     warehouse = d.role === "WH";
+  const inspect = d.view === "quarantine" && kind === "REPORT_CASE";
+  const q = quarantineLabels[m.language];
   const [pending, recheck] = useState(false);
   const step =
     warehouse &&
     "move" in op &&
     (op.kind === "ACCEPT" || op.kind === "SHIP" || op.kind === "ISOLATE");
+  const retryable =
+    step || inspect || ("record" in op && d.view === "quarantine");
   const loan = op.kind === "PREPARE" ? op.loan : undefined;
   const fixed = loan || (op.kind === "REPORT_CASE" && op.position);
   const draft =
-    !fixed &&
-    (kind === "PREPARE" ||
-      kind === "REPORT_CASE" ||
-      kind === "REQUEST_EXTENSION" ||
-      step);
-  const draftKey = step
-    ? movementKey(d, op)
-    : op.kind === "REQUEST_EXTENSION"
-      ? extensionDraftKey(d, op.loan)
-      : d.draftKey +
-        ":" +
-        (op.kind === "REPORT_CASE" && op.missing ? "MISSING" : kind);
+    inspect ||
+    (!fixed &&
+      (kind === "PREPARE" ||
+        kind === "REPORT_CASE" ||
+        kind === "REQUEST_EXTENSION" ||
+        step));
+  const draftKey =
+    inspect && op.kind === "REPORT_CASE" && op.position
+      ? d.draftKey + ":REPORT_CASE:" + positionId(op.position)
+      : step
+        ? movementKey(d, op)
+        : op.kind === "REQUEST_EXTENSION"
+          ? extensionDraftKey(d, op.loan)
+          : d.draftKey +
+            ":" +
+            (op.kind === "REPORT_CASE" && op.missing ? "MISSING" : kind);
   const [v, set] = useState<Fields>(() => {
     if (op.kind === "REPORT_CASE" && op.missing)
       return {
@@ -67,6 +81,15 @@ export function OperationForm({
         category: "SHORTAGE",
         confirmed: "false",
       };
+    if (inspect) {
+      const position = op.kind === "REPORT_CASE" ? op.position : undefined;
+      return {
+        category: "DAMAGE",
+        ...readDraft(draftKey),
+        ...(position ? { source: positionId(position) } : {}),
+        confirmed: "false",
+      };
+    }
     if (fixed && choices[0])
       return { source: positionId(choices[0]), loan: loan?.id ?? "" };
     if ("move" in op && op.initialQuantity)
@@ -104,7 +127,9 @@ export function OperationForm({
       : null;
   const errorKey = check?.error ?? receipt?.error;
   const allDamaged = !!(receipt?.good && !positive(receipt.good));
-  const blocked = !!errorKey || allDamaged;
+  const examined = inspect && p ? inspectPosition(p, v, m.language) : null;
+  const blocked =
+    !!errorKey || allDamaged || !!examined?.blocked || !!(inspect && !p);
   function change(name: string, value: string) {
     if (pending) return;
     if (name !== "confirmed") key.current = "";
@@ -116,14 +141,23 @@ export function OperationForm({
             transit: "",
             loan: "",
             quantity: "",
-            category: op.kind === "REPORT_CASE" && op.missing ? "SHORTAGE" : "",
+            category:
+              op.kind === "REPORT_CASE" && op.missing
+                ? "SHORTAGE"
+                : inspect
+                  ? "DAMAGE"
+                  : "",
+            zone: "",
+            positionVersion: "",
             due: "",
           }
-        : name === "target"
-          ? { transit: "", due: "" }
-          : name === "resolution"
-            ? { target: "", original: "" }
-            : {};
+        : name === "category"
+          ? { zone: "" }
+          : name === "target"
+            ? { transit: "", due: "" }
+            : name === "resolution"
+              ? { target: "", original: "" }
+              : {};
     set({ ...v, ...reset, confirmed: "false", [name]: value });
   }
   function field(name: string, label: string, type = "text") {
@@ -168,7 +202,13 @@ export function OperationForm({
     try {
       sessionStorage.setItem(
         draftKey,
-        JSON.stringify({ ...v, confirmed: "false" }),
+        JSON.stringify({
+          ...v,
+          ...(inspect && p
+            ? { positionVersion: v.positionVersion || String(p.version) }
+            : {}),
+          confirmed: "false",
+        }),
       );
       close();
     } catch {
@@ -204,14 +244,21 @@ export function OperationForm({
       const result = await access.writeTransfers(cmd, abort.signal);
       if (abort.signal.aborted) return;
       if (!result.ok) {
-        if (step) recheck(result.status >= 500);
+        if (retryable) recheck(result.status >= 500);
+        if (
+          d.view === "quarantine" &&
+          (result.status === 401 || result.status === 403)
+        ) {
+          location.reload();
+          return;
+        }
         tell(
           result.status === 403 || result.status === 401
             ? l.denied
             : result.status === 409
               ? l.stale
               : result.status >= 500
-                ? step
+                ? retryable
                   ? h.pending
                   : t.failed
                 : l.invalid,
@@ -263,7 +310,16 @@ export function OperationForm({
         location.hash !== "#extensions"
       )
         window.history.pushState(null, "", "#extensions");
-      done();
+      if (inspect) window.history.replaceState(null, "", "#control");
+      done(
+        inspect
+          ? q.registered
+          : kind === "POST_CASE"
+            ? q.released
+            : kind === "CLOSE_CASE"
+              ? q.done
+              : undefined,
+      );
     } catch (error) {
       if (!abort.signal.aborted) {
         if (
@@ -271,11 +327,15 @@ export function OperationForm({
           (error.state === "denied" || error.state === "expired")
         ) {
           recheck(false);
+          if (d.view === "quarantine") {
+            location.reload();
+            return;
+          }
           tell(l.denied);
           return;
         }
-        if (step) recheck(true);
-        tell(navigator.onLine ? (step ? h.pending : t.failed) : l.offline);
+        if (retryable) recheck(true);
+        tell(navigator.onLine ? (retryable ? h.pending : t.failed) : l.offline);
       }
     } finally {
       if (!abort.signal.aborted) wait(false);
@@ -288,7 +348,7 @@ export function OperationForm({
     <form data-transfer-form={kind} className={css.editor} onSubmit={submit}>
       <fieldset disabled={busy}>
         <div className={s.spread}>
-          <h2>{l[kind]}</h2>
+          <h2>{inspect ? q.caseFile : l[kind]}</h2>
           <button type="button" onClick={close}>
             {t.close}
           </button>
@@ -355,10 +415,10 @@ export function OperationForm({
                 )}
                 {op.kind === "REPORT_CASE" && (
                   <>
-                    <p>{l.explain}</p>
+                    {!inspect && <p>{l.explain}</p>}
                     {pick(
                       "category",
-                      l.type,
+                      inspect ? q.type : l.type,
                       categories
                         .filter((x) =>
                           op.missing
@@ -369,10 +429,12 @@ export function OperationForm({
                     )}
                   </>
                 )}
+                {examined?.isolate && p && pick("zone", q.sendTo, p.isolation)}
                 {field(
                   "quantity",
                   [t.qty, p?.unit].filter(Boolean).join(" · "),
                 )}
+                {inspect && p && <InspectionPreview m={m} p={p} values={v} />}
               </>
             )}
             {"move" in op && (
@@ -488,8 +550,18 @@ export function OperationForm({
                 )}
               </>
             )}
+            {"record" in op &&
+              ["INVESTIGATE", "APPROVE", "POST_CASE"].includes(kind) && (
+                <DecisionPreview
+                  m={m}
+                  record={op.record}
+                  resolution={v.resolution}
+                  target={v.target}
+                />
+              )}
             {(kind === "REPORT_CASE" || kind === "INVESTIGATE") &&
-              field("evidence", l.evidence)}
+              field("evidence", inspect ? q.notes : l.evidence)}
+            {inspect && <small>{q.first}</small>}
             {"tool" in op && (
               <>
                 <p>
@@ -598,14 +670,18 @@ export function OperationForm({
               <button type="submit" disabled={blocked} className={s.primary}>
                 {pending
                   ? h.retry
-                  : receipt?.good && !allDamaged
-                    ? h.take +
-                      " · " +
-                      amount(
-                        receipt.good,
-                        op.kind === "ACCEPT" ? op.move.unit : "",
-                      )
-                    : l[kind]}
+                  : inspect
+                    ? examined?.isolate
+                      ? q.isolate
+                      : q.open
+                    : receipt?.good && !allDamaged
+                      ? h.take +
+                        " · " +
+                        amount(
+                          receipt.good,
+                          op.kind === "ACCEPT" ? op.move.unit : "",
+                        )
+                      : l[kind]}
               </button>
             </div>
           </>

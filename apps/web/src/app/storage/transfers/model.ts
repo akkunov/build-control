@@ -7,6 +7,7 @@ import type { Labels } from "../supply/labels";
 
 export type Selection = Partial<
   Record<
+    | "subject"
     | "direction"
     | "route"
     | "state"
@@ -151,7 +152,9 @@ export function resolutions(r: Dispute): NonNullable<Dispute["resolution"]>[] {
   switch (r.category) {
     case "DAMAGE":
       return r.inQuarantine
-        ? [r.individual ? "WRITE_OFF" : "RELOCATE", "DISMISS"]
+        ? r.individual
+          ? ["WRITE_OFF", "DISMISS"]
+          : ["RELOCATE", "WRITE_OFF", "DISMISS"]
         : ["QUARANTINE", "DISMISS"];
     case "SHORTAGE":
       return ["FOUND", "RELOCATE", "WRITE_OFF"];

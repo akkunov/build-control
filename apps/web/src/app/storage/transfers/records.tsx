@@ -1,3 +1,9 @@
+import { Icon } from "@build-control/ui";
+import { icon_info } from "@build-control/ui/icons";
+import { Evidence } from "./evidence";
+import { quarantineLabels } from "./quarantine-labels";
+import qc from "./quarantine.module.css";
+import { subtractVolume } from "../../projects/progress";
 import {
   ShipmentEntry,
   shipmentStatus,
@@ -38,6 +44,7 @@ import {
   positionId,
   toolActions,
   type Model,
+  type Dispute,
   type Operation,
   type Tool,
   type Loan,
@@ -708,10 +715,31 @@ function ToolHistory({ m, tools }: { m: Model; tools: Tool[] }) {
   );
 }
 
-export function Cases({ m, tab }: { m: Model; tab: string }) {
+export function Cases({
+  m,
+  tab,
+  clear,
+}: {
+  m: Model;
+  tab: string;
+  clear?: () => void;
+}) {
   const { l, s: t, d, data, selection: f = {} } = m;
+  const [uploads, remember] = useState<Record<string, Dispute["attachments"]>>(
+    {},
+  );
+  const journal = d.view === "quarantine",
+    q = quarantineLabels[m.language];
+  const filtered = !!(m.q || m.onlyAction || Object.values(f).some(Boolean));
+  const onDay = (day: string) =>
+    (!f.start || day >= f.start) && (!f.end || day <= f.end);
   const tools = data.equipment.filter(
     (x) =>
+      f.subject !== "cases" &&
+      ((!f.start && !f.end) ||
+        x.serviceHistory.some((e) =>
+          onDay(e.at.slice(0, 10).split(".").reverse().join("-")),
+        )) &&
       (x.blocked ||
         x.kind === "QUARANTINE" ||
         x.inspectionOverdue ||
@@ -720,14 +748,28 @@ export function Cases({ m, tab }: { m: Model; tab: string }) {
   );
   const cases = data.cases.filter(
     (x) =>
+      f.subject !== "tools" &&
+      onDay(x.createdDay) &&
       matches(
         m.q,
         x.material,
         x.document,
         x.holder,
+        x.number,
+        x.source,
+        x.reporter,
+        x.evidence,
+        x.assignedReviewer,
+        x.investigator,
+        x.target,
         x.location,
         x.reason,
-        ...x.history.map((e) => e.document),
+        ...x.history.flatMap((e) => [
+          e.document,
+          e.actor,
+          e.reason,
+          e.evidence,
+        ]),
       ) &&
       matches(m.filter, x.location) &&
       (!f.place || f.place === x.location) &&
@@ -736,19 +778,65 @@ export function Cases({ m, tab }: { m: Model; tab: string }) {
       (!f.holder ||
         [x.holder, x.assignedReviewer, x.investigator].includes(f.holder)) &&
       (!m.onlyAction || caseActions(x, d.role).length) &&
-      (tab === "disputes" || (x.stage === "CLOSED") === (tab === "history")),
+      (tab === "disputes" ||
+        (journal && tab === "history") ||
+        (x.stage === "CLOSED") === (tab === "history")),
   );
   const positions = (data.stockOptions ?? []).filter(
     (x) =>
       x.kind === "QUARANTINE" &&
+      (!m.onlyAction ||
+        (!x.counting && positive(subtractVolume(x.physical, x.held) ?? "0"))) &&
       (!f.place || f.place === x.location) &&
       matches(m.q, x.name, x.number, x.location),
   );
+  const docs =
+    tab === "stock" && !m.onlyAction && !f.place
+      ? data.movements.filter(
+          (x) =>
+            positive(x.damaged) &&
+            matches(
+              m.q,
+              x.document,
+              x.material,
+              x.from,
+              x.to,
+              ...x.events.map((e) => e.document),
+            ),
+        )
+      : [];
+  const receipts =
+    tab === "stock" && !m.onlyAction && !f.place
+      ? data.transfers.filter(
+          (x) =>
+            positive(x.damaged) &&
+            matches(
+              m.q,
+              x.document,
+              x.material,
+              x.project,
+              x.recipient,
+              ...x.events.map((e) => e.document),
+            ),
+        )
+      : [];
+  if (journal && f.start && f.end && f.start > f.end) return null;
+  const noEntries =
+    tab === "stock"
+      ? !positions.length && !docs.length && !receipts.length
+      : !cases.length && (tab === "history" || !tools.length);
+  if (journal && filtered && noEntries)
+    return (
+      <div className={qc.empty} role="status">
+        <strong>{q.noResults}</strong>
+        <button onClick={clear}>{q.reset}</button>
+      </div>
+    );
   return (
     <>
       {tab !== "stock" && (
         <Records
-          title={tab === "history" ? l.history : l.waitingCases}
+          title={tab === "history" ? q.log : l.waitingCases}
           l={t}
           rows={[
             ...(tab === "history"
@@ -762,7 +850,7 @@ export function Cases({ m, tab }: { m: Model; tab: string }) {
                     ? icon_triangle_alert
                     : icon_clipboard_list
                 }
-                title={join(x.document, x.material)}
+                title={join(x.document, x.number, x.material)}
                 sub={join(
                   l[x.category],
                   x.location,
@@ -777,7 +865,41 @@ export function Cases({ m, tab }: { m: Model; tab: string }) {
                       : "warn"
                 }
               >
-                <p>{join(x.reporter, x.reason, x.evidence)}</p>
+                <p>{join(x.createdAt, x.reporter, x.reason, x.evidence)}</p>
+                {x.source && (
+                  <p>
+                    {q.origin} · {x.source} → {x.location}
+                  </p>
+                )}
+                <Numbers
+                  items={[
+                    [q.holder, x.holder],
+                    [q.review, x.assignedReviewer ?? x.investigator ?? "—"],
+                    [l.type, l[x.category]],
+                  ]}
+                />
+                {x.stage === "OPEN" && x.category === "SHORTAGE" && (
+                  <small>{q.shortage}</small>
+                )}
+                {x.stage === "RESOLUTION_APPROVED" && (
+                  <small>{q.reviewOnly}</small>
+                )}
+                {x.resolution === "WRITE_OFF" &&
+                  ["RESOLVED", "CLOSED"].includes(x.stage) && (
+                    <small>{q.loss}</small>
+                  )}
+                <Evidence
+                  m={m}
+                  record={x}
+                  files={
+                    x.canAttach
+                      ? (uploads[x.id] ?? x.attachments)
+                      : x.attachments
+                  }
+                  onSaved={(files) =>
+                    remember((previous) => ({ ...previous, [x.id]: files }))
+                  }
+                />
                 <p>
                   {join(
                     x.investigator,
@@ -805,6 +927,46 @@ export function Cases({ m, tab }: { m: Model; tab: string }) {
           ]}
         />
       )}
+      {journal && tab === "control" && (
+        <div className={styles.note}>
+          <Icon decorative icon={icon_info} size={20} />
+          <div>
+            <strong>{l.why}</strong>
+            <p>{q.reason}</p>
+          </div>
+        </div>
+      )}
+      {!!(docs.length + receipts.length) && (
+        <>
+          <Records
+            l={t}
+            title={q.stockDocs}
+            rows={[
+              ...docs.map((x) => (
+                <Entry
+                  icon={icon_boxes}
+                  key={x.id}
+                  title={join(x.document, x.material)}
+                  sub={routeName(x)}
+                  value={amount(x.damaged, x.unit)}
+                  tone="warn"
+                >
+                  <MoveInfo m={m} x={x} />
+                </Entry>
+              )),
+              ...receipts.map((x) => (
+                <ShipmentEntry
+                  key={x.id}
+                  x={x}
+                  language={m.language}
+                  warehouse={warehouseFor(m, x.warehouseId)}
+                />
+              )),
+            ]}
+          />
+          <small>{q.stockHelp}</small>
+        </>
+      )}
       {tab === "stock" && (
         <Records
           l={t}
@@ -817,7 +979,27 @@ export function Cases({ m, tab }: { m: Model; tab: string }) {
               value={amount(x.physical, x.unit)}
               tone="warn"
             >
-              <Commands m={m} items={[{ kind: "REPORT_CASE", position: x }]} />
+              <Numbers
+                items={[
+                  [q.current, amount(x.physical, x.unit)],
+                  [q.disputed, amount(x.held, x.unit)],
+                  [
+                    q.reviewable,
+                    amount(subtractVolume(x.physical, x.held) ?? "0", x.unit),
+                  ],
+                ]}
+              />
+              {x.assetId && <small>{q.tool}</small>}
+              {x.counting ? (
+                <p role="status">{q.count}</p>
+              ) : (
+                positive(subtractVolume(x.physical, x.held) ?? "0") && (
+                  <Commands
+                    m={m}
+                    items={[{ kind: "REPORT_CASE", position: x }]}
+                  />
+                )
+              )}
             </Entry>
           ))}
         />

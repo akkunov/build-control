@@ -5,8 +5,8 @@ import { subtractVolume } from "../apps/web/src/app/projects/progress.ts";
 import { inspect } from "./role-materials-browser.mjs";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-async function capture(page, name) {
-  if (!process.env.WH_SHOTS) return;
+async function capture(page, name, folder) {
+  if (!folder) return;
   const size = page.viewportSize();
   const dialog = page.locator("dialog[open]");
   const extra = (await dialog.count())
@@ -21,12 +21,15 @@ async function capture(page, name) {
   try {
     if (extra)
       await page.setViewportSize({ ...size, height: size.height + extra });
-    await page.screenshot({ path: join(process.env.WH_SHOTS, name + ".png") });
+    await page.screenshot({ path: join(folder, name + ".png") });
   } finally {
     if (extra) await page.setViewportSize(size);
   }
 }
-async function exercise(ctx, origin, tenant, run) {
+export async function exercise(ctx, origin, tenant, run, quarantine = false) {
+  const folder = quarantine
+    ? process.env.QUARANTINE_SHOTS
+    : process.env.WH_SHOTS;
   assert.match(origin, /^https:\/\/127\.0\.0\.1:\d+$/);
   const saved = (await ctx.cookies(origin)).filter((c) =>
     ["bc-language", "bc-theme"].includes(c.name),
@@ -67,9 +70,11 @@ async function exercise(ctx, origin, tenant, run) {
     );
   };
   const shot = async (name, widths = [390, 1440]) => {
-    console.log("ROLE-WAREHOUSE-12", name);
+    console.log(quarantine ? "ROLE-QUARANTINE-13" : "ROLE-WAREHOUSE-12", name);
     for (const width of widths)
-      await inspect(page, panel, name, width, true, capture);
+      await inspect(page, panel, name, width, true, (p, tag) =>
+        capture(p, tag, folder),
+      );
   };
   try {
     const result = await run({ page, panel, open, shot });
@@ -88,15 +93,15 @@ async function exercise(ctx, origin, tenant, run) {
       page.url().split("?")[0],
       e.message.slice(0, 840),
     );
-    await capture(page, "failed-" + run.name);
+    await capture(page, "failed-" + run.name, folder);
     throw e;
   } finally {
     await page.close();
     await ctx.addCookies(saved);
   }
 }
-const field = (form, key) => form.locator('[name="' + key + '"]');
-async function commit(page, form, kind) {
+export const field = (form, key) => form.locator('[name="' + key + '"]');
+export async function commit(page, form, kind) {
   await field(form, "confirmed").check();
   const [response] = await Promise.all([
     page.waitForResponse((r) =>

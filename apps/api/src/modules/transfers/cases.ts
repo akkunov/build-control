@@ -74,6 +74,7 @@ export async function readCases(
       )
     : Prisma.sql`false`;
   const dir = roles.some((m) => m.role === "DIR");
+  const evidence = roles.some((m) => m.role === "WH" || m.role === "DIR");
   const investigation = local.length
     ? Prisma.join(
         local.map(
@@ -85,9 +86,19 @@ export async function readCases(
     : Prisma.sql`false`;
   const open = Prisma.sql`(s.stage='OPEN' AND ((s.reviewer_id IS NULL AND (${dir} OR (${reviewer}))) OR (${investigation})))`;
   return tx.$queryRaw`SELECT s.id,s.category,s.document,s.reason,s.evidence,s.quantity::text,s.stage,s.version,s.resolution,s.original_id AS "originalId",
+ (s.created_at AT TIME ZONE 'Asia/Bishkek')::date::text AS "createdDay",
+ to_char(s.created_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI') AS "createdAt",
+ eq.inventory_number AS number,
+ (SELECT src.name FROM inventory_fact h JOIN inventory_fact f ON f.tenant_id=h.tenant_id AND f.document_id=h.document_id AND f.kind='MOVE'
+    JOIN stock_location src ON src.tenant_id=f.tenant_id AND src.id=f.from_id
+    WHERE h.tenant_id=s.tenant_id AND h.id=s.hold_id AND f.to_id=s.location_id AND f.material_id=s.material_id AND src.warehouse_id=a.warehouse_id LIMIT 1) AS source,
+ (${evidence} AND a.kind IN ('ZONE','TEMP','QUARANTINE') AND s.stage='OPEN' AND s.reporter_id=${actor}::uuid AND a.active AND a.successor_id IS NULL AND (a.project_id IS NULL OR p.status='ACTIVE')) AS "canAttach",
+ coalesce((SELECT jsonb_agg(jsonb_build_object('id',f.id,'mediaType',f.media_type) ORDER BY f.id)
+ FROM clean_attachment_content f WHERE ${evidence} AND f.tenant_id=s.tenant_id AND f.parent_kind='stockCase' AND f.parent_id=s.id),'[]') AS attachments,
  ${open} AS "canInvestigate",a.kind='QUARANTINE' AS "inQuarantine",s.asset_id IS NOT NULL AS individual,
  coalesce((SELECT jsonb_agg(jsonb_build_object('id',q.id,'name',q.name) ORDER BY q.name,q.id)
- FROM stock_location q WHERE ${open} AND q.tenant_id=a.tenant_id AND q.warehouse_id=a.warehouse_id AND q.active AND q.id<>a.id AND
+ FROM stock_location q WHERE ${open} AND q.tenant_id=a.tenant_id AND q.warehouse_id=a.warehouse_id AND q.active AND q.successor_id IS NULL AND q.id<>a.id
+ AND NOT EXISTS (SELECT 1 FROM count_zone z WHERE z.tenant_id=q.tenant_id AND z.location_id=q.id AND z.step='LOCK_ZONE') AND
  ((s.category='DAMAGE' AND a.kind<>'QUARANTINE' AND q.kind='QUARANTINE') OR
  ((s.category='SHORTAGE' OR (s.category='DAMAGE' AND a.kind='QUARANTINE' AND s.asset_id IS NULL))
   AND a.kind<>'BRIGADE' AND q.kind IN ('ZONE','TEMP') AND a.holder_id=q.holder_id AND q.project_id IS NOT DISTINCT FROM a.project_id))),'[]') AS destinations,
@@ -102,6 +113,7 @@ export async function readCases(
  FROM stock_case_state s JOIN stock_location a ON a.tenant_id=s.tenant_id AND a.id=s.location_id
  JOIN iam_membership current_holder ON current_holder.tenant_id=a.tenant_id AND current_holder.id=a.holder_id
  LEFT JOIN iam_membership designated ON designated.tenant_id=s.tenant_id AND designated.id=s.reviewer_id LEFT JOIN iam_user assigned ON assigned.id=designated.user_id LEFT JOIN project p ON p.tenant_id=a.tenant_id AND p.id=a.project_id
+ LEFT JOIN equipment_asset eq ON eq.tenant_id=s.tenant_id AND eq.asset_id=s.asset_id
  LEFT JOIN stock_location b ON b.tenant_id=s.tenant_id AND b.id=s.target_id
  JOIN catalog_material c ON c.tenant_id=s.tenant_id AND c.id=s.material_id
  JOIN catalog_measurement_unit u ON u.tenant_id=s.tenant_id AND u.id=s.unit_id
@@ -119,6 +131,7 @@ export function writeCase(
   const t = d.tenantId,
     user = actor.actorId,
     id = d.kind === "REPORT_CASE" ? randomUUID() : d.caseId;
+  const isolation = d.kind === "REPORT_CASE" ? d.isolation : undefined;
   let prior: Case | undefined, holder: string;
   return executeCommand(db, {
     tenantId: t,
@@ -159,6 +172,7 @@ export function writeCase(
       }
       for (const member of roles) {
         if (d.kind === "ASSIGN_REVIEWER" && member.role !== "DIR") continue;
+        if (isolation && member.role !== "WH") continue;
         if (
           d.kind === "INVESTIGATE" &&
           prior?.reviewerId &&
@@ -176,6 +190,7 @@ export function writeCase(
         >`SELECT m.user_id AS holder FROM stock_location a JOIN iam_membership m ON m.tenant_id=a.tenant_id AND m.id=a.holder_id
  WHERE a.tenant_id=${t}::uuid AND a.id=${location}::uuid AND (${scope(member, "a")})`;
         if (!a) continue;
+        if (isolation && a.holder !== user) continue;
         holder = a.holder;
         if (d.kind === "INVESTIGATE" && prior?.reviewerId && holder === user)
           deny();
@@ -218,7 +233,9 @@ export function writeCase(
         invalid();
       const unitId = material.unitId;
       const target =
-        d.kind === "INVESTIGATE" ? d.targetId : (s?.targetId ?? null);
+        d.kind === "INVESTIGATE"
+          ? d.targetId
+          : (isolation?.locationId ?? s?.targetId ?? null);
       const locations = await tx.$queryRaw<
         {
           id: string;
@@ -226,8 +243,9 @@ export function writeCase(
           warehouse: string;
           project: string | null;
           holder: string;
+          pending: boolean;
         }[]
-      >`SELECT a.id,a.kind,a.warehouse_id AS warehouse,a.project_id AS project,m.user_id AS holder FROM stock_location a JOIN iam_membership m ON m.tenant_id=a.tenant_id AND m.id=a.holder_id WHERE a.tenant_id=${t}::uuid AND a.active AND a.id IN (${locationId}::uuid,${target}::uuid) ORDER BY a.id FOR UPDATE OF a`;
+      >`SELECT a.id,a.kind,a.successor_id IS NOT NULL AS pending,a.warehouse_id AS warehouse,a.project_id AS project,m.user_id AS holder FROM stock_location a JOIN iam_membership m ON m.tenant_id=a.tenant_id AND m.id=a.holder_id WHERE a.tenant_id=${t}::uuid AND a.active AND a.id IN (${locationId}::uuid,${target}::uuid) ORDER BY a.id FOR UPDATE OF a`;
       const a = locations.find((l) => l.id === locationId),
         b = locations.find((l) => l.id === target);
       if (
@@ -299,12 +317,41 @@ export function writeCase(
           >`SELECT 1 FROM stock_case_state WHERE tenant_id=${t}::uuid AND location_id=${locationId}::uuid AND material_id=${materialId}::uuid AND asset_id IS NOT DISTINCT FROM ${assetId}::uuid AND category='SURPLUS' AND stage NOT IN ('RESOLVED','CLOSED')`;
           if (open) conflict();
         }
-        const hold =
-          category === "SURPLUS"
-            ? null
-            : ((await post([{ ...line, kind: "HOLD" }]))[0]?.factId ?? null);
+        let caseLocation = locationId;
+        let hold: string | null = null;
+        if (isolation) {
+          if (
+            category !== "DAMAGE" ||
+            assetId ||
+            !["ZONE", "TEMP"].includes(a.kind) ||
+            !b ||
+            b.kind !== "QUARANTINE" ||
+            b.warehouse !== a.warehouse ||
+            b.holder !== user ||
+            a.project !== b.project
+          )
+            invalid();
+          if (a.pending || b.pending) conflict();
+          // The damaged quantity is held at the destination. Moving and opening the case are atomic.
+          const isolated = await balance(b.id);
+          const facts = await post([
+            { ...line, kind: "MOVE", to: b.id, toVersion: isolated },
+            {
+              ...line,
+              lineId: randomUUID(),
+              kind: "HOLD",
+              from: b.id,
+              fromVersion: isolated + 1,
+            },
+          ]);
+          caseLocation = b.id;
+          hold = facts[1]?.factId ?? null;
+          if (!hold) conflict();
+        } else if (category !== "SURPLUS") {
+          hold = (await post([{ ...line, kind: "HOLD" }]))[0]?.factId ?? null;
+        }
         if (
-          !(await tx.$executeRaw`INSERT INTO stock_case(tenant_id,id,location_id,material_id,unit_id,asset_id,category,quantity,reporter_id,holder_id,document,reason,evidence,hold_id) VALUES(${t}::uuid,${id}::uuid,${locationId}::uuid,${materialId}::uuid,${unitId}::uuid,${assetId}::uuid,${category},${quantity}::numeric,${user}::uuid,${holder}::uuid,${d.document},${d.reason},${d.evidence},${hold}::uuid) ON CONFLICT DO NOTHING`)
+          !(await tx.$executeRaw`INSERT INTO stock_case(tenant_id,id,location_id,material_id,unit_id,asset_id,category,quantity,reporter_id,holder_id,document,reason,evidence,hold_id) VALUES(${t}::uuid,${id}::uuid,${caseLocation}::uuid,${materialId}::uuid,${unitId}::uuid,${assetId}::uuid,${category},${quantity}::numeric,${user}::uuid,${holder}::uuid,${d.document},${d.reason},${d.evidence},${hold}::uuid) ON CONFLICT DO NOTHING`)
         )
           conflict();
       } else {
@@ -335,7 +382,7 @@ export function writeCase(
               a.kind === "QUARANTINE"
                 ? assetId
                   ? ["WRITE_OFF", "DISMISS"]
-                  : ["RELOCATE", "DISMISS"]
+                  : ["RELOCATE", "WRITE_OFF", "DISMISS"]
                 : ["QUARANTINE", "DISMISS"],
             DOCUMENT: ["REVERSE", "DISMISS"],
           };
@@ -368,6 +415,8 @@ export function writeCase(
           (proposal || d.kind === "POST_CASE") &&
           (!b ||
             a.id === b.id ||
+            a.pending ||
+            b.pending ||
             a.warehouse !== b.warehouse ||
             (choice === "QUARANTINE"
               ? b.kind !== "QUARANTINE"

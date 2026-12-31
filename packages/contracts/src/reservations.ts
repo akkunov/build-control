@@ -102,6 +102,9 @@ export const caseCommand = z.discriminatedUnion("kind", [
   z.strictObject({
     ...moveKey,
     kind: z.literal("REPORT_CASE"),
+    isolation: z
+      .strictObject({ locationId: id, confirmed: z.literal(true) })
+      .optional(),
     category: caseType,
     locationId: id,
     materialId: id,
@@ -304,6 +307,9 @@ export const transfersPage = z.strictObject({
         location: z.string(),
         kind: z.string(),
         physical: quantity,
+        held: z.string(),
+        counting: z.boolean(),
+        isolation: z.array(placeOption),
         available: z.string(),
         version: z.int().positive(),
         returnable: z.boolean(),
@@ -431,6 +437,12 @@ export const transfersPage = z.strictObject({
     z.strictObject({
       id,
       category: caseType,
+      createdDay: z.iso.date(),
+      createdAt: z.string(),
+      source: z.string().nullable(),
+      number: z.string().nullable(),
+      attachments: z.array(z.strictObject({ id, mediaType: z.string() })),
+      canAttach: z.boolean(),
       document,
       reason,
       evidence: reason,

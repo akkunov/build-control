@@ -1,3 +1,4 @@
+import { quarantineLabels } from "./quarantine-labels";
 import { shipmentRoute, shipmentStatus } from "../supply/shipment";
 import { handover } from "../supply/handover-labels";
 import type { TransferView } from "../../../widgets/shell/supply-routes";
@@ -89,6 +90,7 @@ export function DeskFilters({
   reset: () => void;
 }) {
   const { data, l, language, selection: f = {}, s: t } = m;
+  const gu = quarantineLabels[language];
   const shipments = view === "transfers" ? data.transfers : [];
   const journal = view === "transfers" || tab === "handover";
   const quarantine = view === "quarantine";
@@ -183,6 +185,11 @@ export function DeskFilters({
           </>
         ) : quarantine ? (
           <>
+            {tab === "control" &&
+              pick("subject", gu.all, [
+                ["cases", gu.reports],
+                ["tools", gu.tools],
+              ])}
             {pick("place", l.anyPlace, options(places.map((x) => x.location)))}
             {tab !== "stock" && (
               <>
@@ -198,7 +205,7 @@ export function DeskFilters({
                     ? [["blocked", l.checkStock] as [string, string]]
                     : []),
                   ...Array.from(new Set(data.cases.map((x) => x.stage)))
-                    .filter((x) => (x === "CLOSED") === (tab === "history"))
+                    .filter((x) => tab === "history" || x !== "CLOSED")
                     .map((k): [string, string] => [k, l[k]]),
                 ])}
                 {pick(
@@ -213,6 +220,10 @@ export function DeskFilters({
                     ...data.equipment.map((x) => x.holder),
                   ]),
                 )}
+                <div className={styles.period}>
+                  {date("start", l.fromDay)}
+                  {date("end", l.throughDay)}
+                </div>
               </>
             )}
           </>
