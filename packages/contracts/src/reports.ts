@@ -124,6 +124,12 @@ const noticeKey = {
     "RETURN_REQUEST",
     "LATE_RETURN",
     "COUNT",
+    "COUNT_ACTIVE",
+    "RESERVE",
+    "INCOMING",
+    "OUTGOING",
+    "DISPATCH",
+    "ESCALATED",
     "EXPENSE",
   ]),
   version: z.int().positive(),
@@ -273,6 +279,7 @@ export const deliveryRequest = z.discriminatedUnion("action", [
     action: z.literal("READ"),
     viewAs: cabinet.optional(),
     commandKey: id,
+    additional: z.array(z.strictObject(noticeKey)).min(1).optional(),
     ...noticeKey,
   }),
   z.strictObject({
@@ -294,6 +301,7 @@ export const deliveryResponse = z.discriminatedUnion("action", [
   z.strictObject({
     action: z.literal("INBOX"),
     director: z.boolean(),
+    asOf: z.iso.datetime().optional(),
     home: homeSnapshot.optional(),
     closures: z
       .array(
@@ -324,6 +332,19 @@ export const deliveryResponse = z.discriminatedUnion("action", [
         project: z.string().nullable().optional(),
         projectId: id.nullable().optional(),
         warehouseId: id.nullable().optional(),
+        warehouse: z.string().nullable().optional(),
+        context: z
+          .strictObject({
+            document: z.string().optional(),
+            quantity: amount.optional(),
+            unit: z.string().optional(),
+            reserved: amount.optional(),
+            shortage: amount.optional(),
+            total: amount.optional(),
+            expiresAt: z.iso.datetime().optional(),
+          })
+          .nullable()
+          .optional(),
         subject: z.string(),
         read: z.boolean(),
         urgent: z.boolean(),

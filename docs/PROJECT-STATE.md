@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 31.12.2026 · [ROLE-NOTIFICATIONS-17](reviews/ROLE-NOTIFICATIONS-17.md) · IN_PROGRESS. Этап 16 опубликован в [ветке отчётов](https://github.com/akkunov/build-control/commit/0aad37db5491b2fb8395c80f8e5639335c9f0aa5). SHA сверен. Ветка `codex/role-notifications-17` создана локально на этой базе.
+
 > 31.12.2026 · [ROLE-REPORTS-16](reviews/ROLE-REPORTS-16.md) · ACCEPTED. Владелец принял `d3413b2dadaf8e847f59d35f65e9d952a26d810b` и поручил опубликовать `codex/role-reports-16` и завершить этап 17. [Галерея и выгрузки](../.foundation-cache/role-stage16/review/index.html) · [Проверки](../.foundation-cache/role-stage16/checkpoint.txt).
 
 > 31.12.2026 · [ROLE-INVENTORY-15](reviews/ROLE-INVENTORY-15.md) · ACCEPTED. Владелец принял `28e4b20e486a06532296f9122dfabdc96feffade` и поручил опубликовать ветку `codex/role-inventory-15` и выполнить этап 16. [Контрольная точка](../.foundation-cache/role-stage15/checkpoint.txt). Проверены контрольные суммы 3687 локальных файлов. Статус ROLE-PROFILES-13 остаётся отдельным.

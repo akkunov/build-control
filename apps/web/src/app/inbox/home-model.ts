@@ -362,7 +362,18 @@ export function overviewModel(
   const issue = reservations.map(supplyRow);
   const control = [
     ...notices
-      .filter((n) => n.kind !== "CASE" && n.kind !== "RESOLVED")
+      .filter(
+        (n) =>
+          ![
+            "CASE",
+            "RESOLVED",
+            "ESCALATED",
+            "INCOMING",
+            "OUTGOING",
+            "DISPATCH",
+            "RESERVE",
+          ].includes(n.kind),
+      )
       .map(noticeRow),
     ...supply.filter((s) => s.kind === "CASE").map(supplyRow),
   ];

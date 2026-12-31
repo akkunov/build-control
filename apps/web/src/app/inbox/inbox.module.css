@@ -111,6 +111,20 @@ button.exceptionFilter[aria-pressed="true"] {
 .shortcuts a:hover {
   border-color: var(--bc-action-link);
 }
+.shortcuts a[data-new] {
+  position: relative;
+}
+.shortcuts a[data-new]::after {
+  content: "";
+  position: absolute;
+  background: var(--bc-action-primary);
+  border: 2px solid var(--bc-surface-card);
+  border-radius: 50%;
+  top: 5px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+}
 
 .homePage {
   font:

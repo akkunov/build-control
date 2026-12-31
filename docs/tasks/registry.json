@@ -1189,6 +1189,16 @@
       "deliverable": "Отчёты R01–R06 по назначенным местам, срезы по Бишкеку, документы, сроки и выгрузка PDF/XLSX.",
       "gate": "WAREHOUSE-REPORTS-01. Срезы PostgreSQL, права и 12 выгрузок R01–R06 через HTTPS, RU/KY, обе темы. Проверки и ограничения в docs/reviews/ROLE-REPORTS-16.md. Принято владельцем на d3413b2.",
       "status": "ACCEPTED"
+    },
+    {
+      "id": "ROLE-NOTIFICATIONS-17",
+      "title": "Кладовщик. Уведомления, фильтры и личные отметки",
+      "depends_on": ["DEV-04.3", "DEV-04.4", "DEV-11.3", "ROLE-ALERTS-08", "ROLE-WAREHOUSE-12", "ROLE-QUARANTINE-13", "ROLE-EQUIPMENT-14", "ROLE-INVENTORY-15", "ROLE-REPORTS-16"],
+      "ops": ["OPS-18", "OPS-19", "OPS-21"],
+      "acceptance": ["AT-02", "AT-09", "AT-45", "AT-47", "AT-48"],
+      "deliverable": "Оперативная лента по назначенным складам, поиск, переходы к основаниям и подтверждение прочтения конкретных версий.",
+      "gate": "WAREHOUSE-NOTIFICATIONS-01. Область, смена версии, повторы и восстановление связи, HTTPS, PostgreSQL и RU/KY. См. docs/reviews/ROLE-NOTIFICATIONS-17.md.",
+      "status": "IN_PROGRESS"
     }
   ]
 }

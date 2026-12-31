@@ -98,6 +98,27 @@ export async function delivery(
     d.action === "EXPORT"
       ? projectSheet(await readReports(db, actor, d.query), d.query, d.language)
       : null;
+  // Only explicit, versioned rows from the displayed WH selection are eligible.
+  // Sorting the write set also avoids deadlocks between overlapping selections.
+  const targets =
+    d.action === "READ"
+      ? [
+          {
+            caseId: d.caseId,
+            kind: d.kind,
+            version: d.version,
+            overdue: d.overdue,
+          },
+          ...(d.additional ?? []),
+        ]
+      : [];
+  if (
+    d.action === "READ" &&
+    d.additional &&
+    (d.viewAs !== "WH" ||
+      new Set(targets.map((n) => n.kind + n.caseId)).size !== targets.length)
+  )
+    invalid();
   const id = randomUUID();
   return executeCommand(db, {
     tenantId: t,
@@ -113,22 +134,25 @@ export async function delivery(
       const roles = await memberships(tx, actor, t);
       if (d.action === "READ") {
         const view = await inbox(tx, actor, t, d.viewAs);
-        if (
-          !view.items.some(
-            (n) =>
-              n.caseId === d.caseId &&
-              n.kind === d.kind &&
-              n.version === d.version &&
-              n.overdue === d.overdue,
+        const current = new Map(view.items.map((n) => [n.kind + n.caseId, n]));
+        for (const target of targets) {
+          const n = current.get(target.kind + target.caseId);
+          if (
+            !n ||
+            n.version !== target.version ||
+            n.overdue !== target.overdue
           )
-        )
-          deny();
+            deny();
+        }
       }
       return d.action === "READ" && d.viewAs ? d.viewAs : roles[0]!.role;
     },
     apply: async (tx) => {
       if (d.action === "READ") {
-        await tx.$executeRaw`INSERT INTO notice_read(tenant_id,actor_id,case_id,kind,version,overdue,id) VALUES(${t}::uuid,${user}::uuid,${d.caseId}::uuid,${d.kind},${d.version}::int,${d.overdue},${id}::uuid) ON CONFLICT DO NOTHING`;
+        await tx.$executeRaw`INSERT INTO notice_read(tenant_id,actor_id,case_id,kind,version,overdue,id)
+          SELECT ${t}::uuid,${user}::uuid,"caseId",kind,version,overdue,gen_random_uuid()
+          FROM jsonb_to_recordset(${JSON.stringify(targets)}::jsonb) AS n("caseId" uuid,kind text,version int,overdue boolean)
+          ORDER BY "caseId",kind,version,overdue ON CONFLICT DO NOTHING`;
         const [read] = await tx.$queryRaw<
           { id: string }[]
         >`SELECT id FROM notice_read WHERE tenant_id=${t}::uuid AND actor_id=${user}::uuid AND case_id=${d.caseId}::uuid AND kind=${d.kind} AND version=${d.version}::int AND overdue=${d.overdue}`;

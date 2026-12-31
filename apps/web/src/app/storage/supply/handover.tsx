@@ -132,6 +132,11 @@ export function Handover(props: {
       saved(key === "drafts");
       setTab([...tabs, "journal", "archive"].includes(key) ? key : "outgoing");
       clear();
+      if (key === "transit" && d.role === "WH") {
+        const id = new URLSearchParams(location.search).get("document");
+        const match = d.shipping?.transfers.find((x) => x.id === id);
+        if (match) search(match.document);
+      }
     }
     hash();
     window.addEventListener("hashchange", hash);
@@ -140,7 +145,7 @@ export function Handover(props: {
       window.removeEventListener("hashchange", hash);
       window.removeEventListener("popstate", hash);
     };
-  }, []);
+  }, [d.role, d.shipping]);
   if (!state) return null;
   const { m, form } = state,
     { s: l, l: t, data } = m,

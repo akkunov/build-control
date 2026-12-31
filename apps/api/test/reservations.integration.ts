@@ -164,6 +164,17 @@ export async function exerciseReservations(
   });
   const post = (data: object) => writeReservations(db, wh, data);
   const initial = reserve(0, "300");
+  const keeperInbox = async () => {
+    const response = await delivery(db, wh, {
+      tenantId,
+      action: "INBOX",
+      viewAs: "WH",
+    });
+    assert.equal(response.action, "INBOX");
+    assert.ok(response.asOf);
+    return response.items.filter((n) => n.warehouseId === warehouseId);
+  };
+  assert.deepEqual(await keeperInbox(), []);
   await assert.rejects(post(initial), { status: 403 });
   const grantResult = await changeAssignment(db, dir, grant);
   await assert.rejects(post({ ...initial, tenantId: foreign }), {
@@ -576,7 +587,71 @@ export async function exerciseReservations(
     await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_reservation_fail`;
   }
   assert.deepEqual(await stock(), ["1000", "0", "1000", 1]);
+  const unread = (await keeperInbox()).filter((n) => n.kind === "RESERVE");
+  const a = unread.find((n) => n.caseId === lineId),
+    b = unread.find((n) => n.caseId === other);
+  assert.ok(a && b && !a.read && !b.read);
+  assert.equal(a.warehouse, "QA holds");
+  assert.equal(a.context?.shortage, "1200");
+  const stamp = ({
+    caseId,
+    kind,
+    version,
+    overdue,
+  }: (typeof unread)[number]) => ({ caseId, kind, version, overdue });
+  const batch = {
+    ...key(),
+    action: "READ",
+    viewAs: "WH",
+    ...stamp(a),
+    additional: [stamp(b)],
+  };
+  const read = (data: object) => delivery(db, wh, data);
+  await assert.rejects(read({ ...batch, viewAs: "DIR" }), { status: 422 });
+  await assert.rejects(read({ ...batch, tenantId: foreign }), { status: 403 });
+  await assert.rejects(read({ ...batch, additional: [stamp(a)] }), {
+    status: 422,
+  });
+  await assert.rejects(
+    read({ ...batch, additional: [{ ...stamp(b), version: b.version + 1 }] }),
+    { status: 403 },
+  );
+  await assert.rejects(
+    read({ ...batch, additional: [{ ...stamp(b), caseId: randomUUID() }] }),
+    { status: 403 },
+  );
+  assert.ok(
+    (await keeperInbox())
+      .filter((n) => n.kind === "RESERVE")
+      .every((n) => !n.read),
+  );
+  const [saved, retried] = await Promise.all([read(batch), read(batch)]);
+  assert.deepEqual(saved, retried);
+  assert.deepEqual(await read(batch), saved);
+  await assert.rejects(
+    read({ ...batch, ...stamp(b), additional: [stamp(a)] }),
+    { code: "KEY_CONFLICT" },
+  );
+  const receipts = await owner.$queryRaw<
+    { count: number }[]
+  >`SELECT count(*)::int AS count FROM command_audit a JOIN command_outbox o ON o.event_id=a.id
+     WHERE a.tenant_id=${tenantId}::uuid AND a.operation='delivery.READ' AND a.command_key=${batch.commandKey}::uuid`;
+  assert.equal(receipts[0]?.count, 1);
+  assert.equal(
+    (await keeperInbox()).filter((n) => n.kind === "RESERVE" && n.read).length,
+    2,
+  );
   const held = await post(initial);
+  const updated = await keeperInbox(),
+    changed = updated.find((n) => n.caseId === lineId);
+  assert.ok(changed && !changed.read && changed.version > a.version);
+  assert.equal(changed.context?.reserved, "300");
+  assert.equal(changed.context?.shortage, "900");
+  assert.ok(updated.find((n) => n.caseId === other)?.read);
+  await assert.rejects(read(batch), { status: 403 });
+  console.log(
+    "ROLE-NOTIFICATIONS-17 scoped batch, stale selection, two reads, one audit/outbox and changed reservation PASS",
+  );
   assert.deepEqual(await post(initial), held);
   await assert.rejects(post({ ...initial, quantity: "100" }), {
     code: "KEY_CONFLICT",
@@ -586,6 +661,11 @@ export async function exerciseReservations(
     const run = (kind: string, v: number, data: object = {}) =>
       countAs(count(warehouseId, kind, v, data));
     await run("START_COUNT", 0, { mode: "PERIODIC" });
+    assert.ok(
+      (await keeperInbox()).some(
+        (n) => n.kind === "COUNT_ACTIVE" && n.caseId === warehouseId,
+      ),
+    );
     await run("LOCK_ZONE", 1, { locationId });
     const row = async () =>
       (await session(warehouseId)).zones.find(
@@ -2965,6 +3045,11 @@ export async function exerciseReservations(
     expectedVersion: grantResult.version,
   });
   await assert.rejects(readPhoto(wh, photoCase), { status: 404 });
+  assert.deepEqual(await keeperInbox(), []);
+  await assert.rejects(read(batch), { status: 403 });
+  console.log(
+    "ROLE-NOTIFICATIONS-17 revoked warehouse omitted and replay denied PASS",
+  );
   assert.equal((await readPhoto(dir, photoCase)).media_type, "image/png");
   console.log(
     "ROLE-QUARANTINE-13 cross-parent, blocked file, role and assignment revocation PASS",

@@ -12,6 +12,10 @@ import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import type { DirectorConfig } from "../../widgets/shell/director";
 import { access, AuthInterruption, readSession } from "../login/auth-request";
 import styles from "./inbox.module.css";
+import { WarehouseFeed } from "./warehouse-feed";
+import { warehouseLabels, type Feedback } from "./warehouse-copy";
+import { receiptStatus, stamp, type Mark, noticeId } from "./warehouse-events";
+import work from "../work/work.module.css";
 import s from "../catalog/catalog.module.css";
 import { supplyHref, supplySections } from "../../widgets/shell/supply-routes";
 import {
@@ -27,7 +31,7 @@ export type InboxPage = Extract<
   Extract<Awaited<ReturnType<typeof access.delivery>>, { ok: true }>["data"],
   { action: "INBOX" }
 >;
-const copy = {
+export const copy = {
   ru: {
     title: "Уведомления",
     search: "Поиск по уведомлениям",
@@ -67,6 +71,12 @@ const copy = {
     RETURN_REQUEST: "Просьба вернуть раньше",
     LATE_RETURN: "Возврат оборудования",
     COUNT: "Инвентаризация",
+    COUNT_ACTIVE: "Инвентаризация идёт",
+    RESERVE: "Заявка на материалы",
+    INCOMING: "Ожидает приёмки",
+    OUTGOING: "Перемещение в пути",
+    DISPATCH: "Выдача в пути",
+    ESCALATED: "У директора на рассмотрении",
     EXPENSE: "Перерасход",
     open: "Открыть раздел",
   },
@@ -109,6 +119,12 @@ const copy = {
     RETURN_REQUEST: "Эрте кайтаруу өтүнүчү",
     LATE_RETURN: "Жабдууну кайтаруу",
     COUNT: "Инвентаризация",
+    COUNT_ACTIVE: "Инвентаризация жүрүп жатат",
+    RESERVE: "Материалдарга өтүнмө",
+    INCOMING: "Кабыл алууну күтөт",
+    OUTGOING: "Өткөрүлүп жаткан жүк жолдо",
+    DISPATCH: "Берилген жүк жолдо",
+    ESCALATED: "Директор карап жатат",
     EXPENSE: "Ашыкча чыгым",
     open: "Бөлүмдү ачуу",
   },
@@ -135,6 +151,10 @@ export function Inbox({
     [tenant, setTenant] = useState(""),
     [failed, setFailed] = useState(false),
     [busy, setBusy] = useState(false);
+  const pendingRead = useRef<Mark | null>(null);
+  const [feedback, feedbackTo] = useState<Feedback>();
+  const [problem, problemTo] = useState<"denied" | "offline" | "failure">();
+  const warehouse = !home && role === "WH";
   const director = page?.director && role === "DIR";
   const queue = !home && director && exceptions;
   const scoped = (path: string) =>
@@ -153,11 +173,16 @@ export function Inbox({
     active = useRef<AbortController | null>(null);
   async function refresh(
     org: string,
-    item?: InboxPage["items"][number],
+    item?: Notice | Notice[],
     silent = false,
     requestedRole?: Role,
   ) {
     if (silent && active.current) return;
+    if (requestedRole || (org && org !== tenant)) {
+      pendingRead.current = null;
+      feedbackTo(undefined);
+      problemTo(undefined);
+    }
     active.current?.abort();
     const controller = new AbortController();
     active.current = controller;
@@ -178,7 +203,7 @@ export function Inbox({
         !session.actor ||
         (actor.current && actor.current !== session.actor)
       )
-        throw Error();
+        throw new AuthInterruption("denied");
       actor.current = session.actor;
       setOwner(session.actor);
       setInitials(
@@ -201,7 +226,8 @@ export function Inbox({
         org ||
         new URLSearchParams(window.location.search).get("tenant") ||
         ids[0];
-      if (!tenantId || !ids.includes(tenantId)) throw Error();
+      if (!tenantId || !ids.includes(tenantId))
+        throw new AuthInterruption("denied");
       const permitted: Role[] = [];
       if (session.directorTenants?.includes(tenantId)) permitted.push("DIR");
       for (const key of ["ENG", "BRG"] as const)
@@ -212,20 +238,19 @@ export function Inbox({
         )
           permitted.push(key);
       if (session.warehouseTenants?.includes(tenantId)) permitted.push("WH");
-      if (!permitted.length) throw Error();
+      if (!permitted.length) throw new AuthInterruption("denied");
       setOrgs(ids);
       setTenant(tenantId);
       const requested =
         requestedRole ??
-        (org
-          ? org === tenant
-            ? selected
-            : undefined
-          : new URLSearchParams(window.location.search).get("role"));
+        (org && org !== tenant
+          ? undefined
+          : (selected ??
+            new URLSearchParams(window.location.search).get("role")));
       const chosen = requested
         ? permitted.find((r) => r === requested)
         : permitted[0];
-      if (!chosen) throw Error();
+      if (!chosen) throw new AuthInterruption("denied");
       selectReportScope(session.actor, tenantId);
       if (!home && (org !== tenant || selected !== chosen)) {
         const url = scopedInbox(tenantId, chosen);
@@ -235,26 +260,41 @@ export function Inbox({
         notify(false);
       }
       if (item) {
-        const { caseId, kind, overdue, version } = item;
+        const rows = (Array.isArray(item) ? item : [item]).map(stamp);
+        const [first, ...additional] = rows;
+        if (!first) throw Error();
+        const previous = pendingRead.current;
+        const commandKey =
+          previous?.tenant === tenantId &&
+          JSON.stringify(previous.rows) === JSON.stringify(rows)
+            ? previous.key
+            : crypto.randomUUID();
+        if (chosen === "WH") {
+          pendingRead.current = { tenant: tenantId, key: commandKey, rows };
+          feedbackTo("checking");
+        }
         try {
           const marked = await access.delivery(
             {
               action: "READ",
               viewAs: chosen,
               tenantId,
-              caseId,
-              kind,
-              overdue,
-              version,
-              commandKey: crypto.randomUUID(),
+              ...first,
+              ...(additional.length ? { additional } : {}),
+              commandKey,
             },
             signal,
           );
           signal.throwIfAborted();
           if (!marked.ok && marked.status !== 403) throw Error();
         } catch (error) {
-          // The case can disappear before READ. Refresh only the current role's list.
-          if (!(error instanceof AuthInterruption && error.state === "denied"))
+          signal.throwIfAborted();
+          // A lost response does not tell us whether the transaction committed.
+          // Reconcile with a fresh scoped list. Never queue an offline write.
+          if (
+            chosen !== "WH" &&
+            !(error instanceof AuthInterruption && error.state === "denied")
+          )
             throw error;
         }
       }
@@ -269,12 +309,38 @@ export function Inbox({
       signal.throwIfAborted();
       if (!r.ok || r.data.action !== "INBOX") throw Error();
       if (home && r.data.home?.role !== chosen) throw Error();
+      const pending = pendingRead.current;
+      if (chosen === "WH" && pending?.tenant === tenantId) {
+        const result = receiptStatus(r.data.items, pending.rows);
+        feedbackTo(
+          result === "saved" && pending.rows.length > 1 ? "marked" : result,
+        );
+        if (result !== "pending") pendingRead.current = null;
+      } else if (
+        !silent &&
+        page &&
+        chosen === "WH" &&
+        org === tenant &&
+        !requestedRole
+      )
+        feedbackTo("refreshed");
+      problemTo(undefined);
       setSelected(chosen);
       setRoles(permitted);
       setPage(r.data);
       setFailed(false);
-    } catch {
+    } catch (error) {
       if (!signal.aborted) {
+        const denied =
+          error instanceof AuthInterruption &&
+          (error.state === "denied" || error.state === "expired");
+        if (denied) {
+          pendingRead.current = null;
+          feedbackTo(undefined);
+        }
+        problemTo(
+          denied ? "denied" : !navigator.onLine ? "offline" : "failure",
+        );
         setPage(undefined);
         setFailed(true);
       }
@@ -295,9 +361,13 @@ export function Inbox({
     };
     const timer = setInterval(poll, 15000);
     window.addEventListener("focus", poll);
+    window.addEventListener("online", poll);
+    document.addEventListener("visibilitychange", poll);
     return () => {
       clearInterval(timer);
       window.removeEventListener("focus", poll);
+      window.removeEventListener("online", poll);
+      document.removeEventListener("visibilitychange", poll);
     };
   }, [tenant, selected]);
   useEffect(() => {
@@ -355,7 +425,14 @@ export function Inbox({
           nav.DIR
         ) : role ? (
           <div className={styles.shortcuts}>
-            <Link prefetch={false} aria-label={l.title} href={scoped("inbox")}>
+            <Link
+              prefetch={false}
+              aria-label={l.title}
+              href={scoped("inbox") + (role === "WH" ? "#quick" : "")}
+              data-new={
+                (role === "WH" && page?.items.some((n) => !n.read)) || undefined
+              }
+            >
               <Icon icon={icon_bell} decorative size={20} />
             </Link>
             <Link
@@ -424,72 +501,80 @@ export function Inbox({
       <article
         data-notices={!home ? role : undefined}
         className={[
-          home && page ? styles.homePage : s.page,
+          home && page
+            ? styles.homePage
+            : warehouse && page
+              ? work.page
+              : s.page,
           director ? styles.directorPage : "",
         ].join(" ")}
       >
-        <div className={s.top}>
-          {(!home || !page) && (
-            <h1>{queue ? h.exceptions : home ? h.home : l.title}</h1>
-          )}
-          {roles.length > 1 && (
-            <label>
-              {h.role}
-              <select
-                value={role}
-                disabled={busy}
-                onChange={(e) => {
-                  setQuery("");
-                  void refresh(
-                    tenant,
-                    undefined,
-                    false,
-                    roles.find((x) => x === e.target.value),
-                  );
-                }}
-              >
-                {roles.map((r) => (
-                  <option key={r} value={r}>
-                    {h[r]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <div className={s.actions}>
-            {orgs.length > 1 && (
+        {(!warehouse || !page || roles.length > 1 || orgs.length > 1) && (
+          <div className={s.top}>
+            {((!home && !warehouse) || !page) && (
+              <h1>{queue ? h.exceptions : home ? h.home : l.title}</h1>
+            )}
+            {roles.length > 1 && (
               <label>
-                {l.org}
+                {h.role}
                 <select
+                  value={role}
                   disabled={busy}
-                  value={tenant}
                   onChange={(e) => {
                     setQuery("");
-                    setPage(undefined);
-                    void refresh(e.target.value);
+                    void refresh(
+                      tenant,
+                      undefined,
+                      false,
+                      roles.find((x) => x === e.target.value),
+                    );
                   }}
                 >
-                  {orgs.map((id, i) => (
-                    <option key={id} value={id}>
-                      {l.org} {i + 1}
+                  {roles.map((r) => (
+                    <option key={r} value={r}>
+                      {h[r]}
                     </option>
                   ))}
                 </select>
               </label>
             )}
-            {!(home && page && !failed) && (
-              <button disabled={busy} onClick={() => void refresh(tenant)}>
-                {l.refresh}
-              </button>
-            )}
+            <div className={s.actions}>
+              {orgs.length > 1 && (
+                <label>
+                  {l.org}
+                  <select
+                    disabled={busy}
+                    value={tenant}
+                    onChange={(e) => {
+                      setQuery("");
+                      setPage(undefined);
+                      void refresh(e.target.value);
+                    }}
+                  >
+                    {orgs.map((id, i) => (
+                      <option key={id} value={id}>
+                        {l.org} {i + 1}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {!((home || warehouse) && page && !failed) && (
+                <button disabled={busy} onClick={() => void refresh(tenant)}>
+                  {l.refresh}
+                </button>
+              )}
+            </div>
           </div>
-        </div>
+        )}
         <div role="status">
           {failed
-            ? l.fail
+            ? !home && problem
+              ? warehouseLabels[language][problem]
+              : l.fail
             : !page
               ? l.loading
-              : !home && !page.items.length
+              : !home && !warehouse && !page.items.length
                 ? l.empty
                 : null}
         </div>
@@ -513,6 +598,19 @@ export function Inbox({
             actor={owner}
           />
         )}
+        {warehouse && page && (
+          <WarehouseFeed
+            key={tenant + role}
+            page={page}
+            language={language}
+            labels={l}
+            tenant={tenant}
+            busy={busy}
+            feedback={feedback}
+            refresh={() => void refresh(tenant)}
+            mark={(items) => void refresh(tenant, items)}
+          />
+        )}
         {!home && page?.closures && (role === "ENG" || role === "WH") && (
           <StaffClosing
             key={"closing-" + tenant + role}
@@ -527,7 +625,7 @@ export function Inbox({
         {!home && answered && (
           <p role="status">{queueLabels[language].answered}</p>
         )}
-        {!home && page && role && (
+        {!home && !warehouse && page && role && (
           <NoticeCenter
             exceptions={exceptions}
             toggle={toggle}
@@ -555,7 +653,6 @@ export function Inbox({
   );
 }
 type Notice = InboxPage["items"][number];
-const noticeId = (n: Notice) => "notice-" + n.kind + n.caseId;
 const scopedInbox = (tenant: string, role: Role) =>
   "/inbox?tenant=" + tenant + (role === "DIR" ? "" : "&role=" + role);
 function destination(n: Notice, role: Role, tenant: string) {

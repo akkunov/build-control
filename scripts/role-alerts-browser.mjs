@@ -190,6 +190,9 @@ export async function checkRoleAlerts(contexts, origin, tenant) {
           const panel = main.locator('[data-notices="' + role + '"]');
           await panel.waitFor();
           await sample(panel, "inbox");
+          if (role === "WH" && (await panel.locator("[data-filter]").count())) {
+            await panel.locator("[data-filter]").click();
+          }
           const search = panel.getByRole("searchbox");
           if (await search.count()) {
             await search.fill("no-such-alert-999");
@@ -270,6 +273,11 @@ export async function checkRoleAlerts(contexts, origin, tenant) {
     }
   }
   assert.deepEqual(errors, []);
+  if (contexts.WH) {
+    const { checkWarehouseNotices } =
+      await import("./role-warehouse-notices.mjs");
+    await checkWarehouseNotices(contexts.WH, origin, tenant);
+  }
   console.log(
     "OPS-21 queue filters and links, role inbox, keyboard and axe PASS",
   );

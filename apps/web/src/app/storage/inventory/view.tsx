@@ -367,6 +367,16 @@ export function Inventory({
     t = supplyLabels[language];
   const key = d.draftKey + ":inventory-house";
   const [selected, choose] = useState(() => {
+    const source =
+      typeof window === "undefined"
+        ? null
+        : new URLSearchParams(window.location.search).get("document");
+    if (
+      d.role === "WH" &&
+      source &&
+      stock?.counts.some((x) => x.warehouseId === source)
+    )
+      return source;
     try {
       return sessionStorage.getItem(key);
     } catch {

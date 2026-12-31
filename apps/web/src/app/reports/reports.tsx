@@ -67,7 +67,7 @@ export function Reports({
             <Link
               prefetch={false}
               aria-label={w.notices}
-              href={"/inbox" + suffix}
+              href={"/inbox" + suffix + (role === "WH" ? "#quick" : "")}
             >
               <Icon icon={icon_bell} decorative size={20} />
             </Link>

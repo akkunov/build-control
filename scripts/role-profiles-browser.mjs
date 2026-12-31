@@ -164,7 +164,9 @@ export async function checkProfiles(sessions, origin, tenant) {
         await open();
         await shot("empty");
         await page.goto(origin + "/home?tenant=" + tenant);
-        await page.locator('header a[href$="#quick"]:visible').click();
+        await page
+          .locator('header a[href^="/profile?"][href$="#quick"]:visible')
+          .click();
         await ready("quick");
         await shot("quick");
         await press(labels.ru.full, "overview");

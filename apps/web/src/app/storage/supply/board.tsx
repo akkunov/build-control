@@ -145,12 +145,21 @@ function StockBoard({
         select(key);
         const id = new URLSearchParams(location.search).get("document");
         if (id && /^[a-f0-9-]{36}$/.test(id) && d.role === "ENG") search(id);
+        if (
+          id &&
+          d.role === "WH" &&
+          d.view === "reserve" &&
+          key === "requests"
+        ) {
+          const line = d.holds.find((x) => x.id === id);
+          if (line) search(line.requestId.slice(0, 8));
+        }
       }
     }
     hash();
     window.addEventListener("hashchange", hash);
     return () => window.removeEventListener("hashchange", hash);
-  }, [tabs, d.role, d.draftKey, d.view]);
+  }, [tabs, d.role, d.draftKey, d.view, d.holds]);
   const m = {
     d,
     l,

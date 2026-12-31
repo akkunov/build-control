@@ -72,7 +72,11 @@ export function SupplyWorkspace({
       preferences={
         d && !dir ? (
           <div className={s.row}>
-            <Link prefetch={false} aria-label={l.notices} href={d.inbox}>
+            <Link
+              prefetch={false}
+              aria-label={l.notices}
+              href={d.inbox + (role === "WH" ? "#quick" : "")}
+            >
               <Icon icon={icon_bell} decorative size={20} />
             </Link>
             <Link

@@ -11,6 +11,102 @@ import {
 import { inventoryLabels } from "../apps/web/src/app/storage/inventory/labels.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import {
+  onTab,
+  receiptStatus,
+  searchNotices,
+  stamp,
+} from "../apps/web/src/app/inbox/warehouse-events.ts";
+
+test("Warehouse receipts require all the displayed versions, including the overdue flag", () => {
+  const count = {
+    kind: "COUNT",
+    caseId: randomUUID(),
+    version: 1,
+    overdue: false,
+    read: true,
+  };
+  const equipment = {
+    ...count,
+    kind: "SAFETY",
+    caseId: randomUUID(),
+    urgent: true,
+  };
+  const requested = [count, equipment].map(stamp);
+  assert.equal(receiptStatus([equipment, count], requested), "saved");
+  assert.equal(
+    receiptStatus([count, { ...equipment, read: false }], requested),
+    "pending",
+  );
+  assert.equal(receiptStatus([count], requested), "changed");
+  for (const change of [
+    { version: 2 },
+    { overdue: true },
+    { caseId: randomUUID() },
+    { kind: "COUNT_ACTIVE" },
+  ]) {
+    assert.equal(
+      receiptStatus(
+        [
+          { ...equipment, read: false },
+          { ...count, ...change },
+        ],
+        requested,
+      ),
+      "changed",
+    );
+  }
+});
+
+test("Reading a safety warning keeps it actionable and does not turn transit into a task", () => {
+  const read = { read: true, urgent: true, kind: "SAFETY" };
+  assert.equal(onTab(read, "read"), true);
+  assert.equal(onTab(read, "unread"), false);
+  assert.equal(onTab(read, "action"), true);
+  const outgoing = {
+    read: false,
+    urgent: false,
+    overdue: false,
+    kind: "OUTGOING",
+  };
+  assert.equal(onTab(outgoing, "action"), false);
+  assert.equal(onTab(outgoing, "unread"), true);
+  assert.equal(onTab({ ...outgoing, kind: "INCOMING" }, "action"), true);
+  assert.equal(
+    onTab({ ...outgoing, kind: "DISPATCH", overdue: true }, "action"),
+    true,
+  );
+});
+
+test("Warehouse search intersects location, project, kind, risk and localized document text", () => {
+  const event = {
+    warehouseId: randomUUID(),
+    projectId: randomUUID(),
+    kind: "CASE",
+    urgent: false,
+    context: { document: "АКТ-027" },
+  };
+  const items = [
+    event,
+    { ...event, warehouseId: randomUUID() },
+    { ...event, projectId: randomUUID() },
+    { ...event, kind: "COUNT" },
+  ];
+  const query = {
+    warehouse: event.warehouseId,
+    project: event.projectId,
+    kind: event.kind,
+    risks: false,
+    search: "  акт-027 ",
+  };
+  const find = (patch) =>
+    searchNotices(items, { ...query, ...patch }, () => "Карантин");
+  assert.deepEqual(find({}), [event]);
+  assert.deepEqual(find({ risks: true }), []);
+  assert.deepEqual(find({ search: "карантин" }), [event]);
+  assert.deepEqual(find({ search: "АКТ-999" }), []);
+});
+
 function inventoryFixture(language = "ru") {
   const assetId = randomUUID(),
     materialId = randomUUID();

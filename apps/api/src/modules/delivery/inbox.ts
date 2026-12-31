@@ -6,6 +6,7 @@ import { CommandError } from "../../common/command.js";
 import type { Role } from "../access/matrix.js";
 import { closureList, closureNotices } from "../projects/closure.js";
 import { home } from "./home.js";
+import { warehouseNotices } from "./warehouse-notices.js";
 type Tx = Prisma.TransactionClient;
 export async function inbox(
   tx: Tx,
@@ -31,10 +32,11 @@ export async function inbox(
       )
     : Prisma.sql`false`;
   const engineer = roles.some((m) => m.role === "ENG");
+  const keeper = viewAs === "WH";
   const items =
     await tx.$queryRaw`WITH places AS (SELECT a.*,(${reviewer}) reviewer FROM stock_location a WHERE a.tenant_id=${t}::uuid AND a.active AND (${allowed})),
  signals AS (SELECT * FROM notice_signal WHERE tenant_id=${t}::uuid),
- notices(case_id,kind,version,overdue,urgent,subject,project_id,warehouse_id,due) AS (
+ initial(case_id,kind,version,overdue,urgent,subject,project_id,warehouse_id,due) AS (
  SELECT r.id,'DEMAND',e.version,coalesce((e.evidence->>'replyBy')::date,r.due)<(now() AT TIME ZONE 'Asia/Bishkek')::date,false,
  CASE WHEN e.evidence->>'replyBy' IS NULL THEN p.name ELSE concat_ws(' · ',p.name,b.label,e.reason) END,r.project_id,r.warehouse_id,coalesce((e.evidence->>'replyBy')::date,r.due)
  FROM supply_request r JOIN supply_current e ON e.tenant_id=r.tenant_id AND e.request_id=r.id JOIN project p ON p.tenant_id=r.tenant_id AND p.id=r.project_id
@@ -85,14 +87,25 @@ export async function inbox(
  FROM consumption_balance r JOIN places a ON a.tenant_id=r.tenant_id AND a.id=r.location_id JOIN catalog_material m ON m.tenant_id=r.tenant_id AND m.id=r.material_id
  WHERE ${director} AND r.remaining=0 AND r.excess>0 AND NOT r.resolved AND r.author_id<>${actor.actorId}::uuid AND NOT EXISTS(SELECT 1 FROM consumption_event e WHERE e.tenant_id=r.tenant_id AND e.report_id=r.id AND e.actor_id=${actor.actorId}::uuid)
  ${closureNotices(t, actor.actorId, roles)}
+ ), notices AS (SELECT initial.*,NULL::jsonb context FROM initial
+ ${keeper ? warehouseNotices(t, member.id) : Prisma.empty}
  )
- SELECT n.case_id AS "caseId",n.kind,n.version,n.overdue,n.urgent,n.subject,${viewAs ? Prisma.sql`n.project_id AS "projectId",n.warehouse_id AS "warehouseId",n.due::text AS due,p.name AS project,` : Prisma.empty}r.id IS NOT NULL AS read
- FROM notices n LEFT JOIN project p ON p.tenant_id=${t}::uuid AND p.id=n.project_id LEFT JOIN notice_read r ON r.tenant_id=${t}::uuid AND r.actor_id=${actor.actorId}::uuid AND r.kind=n.kind AND r.case_id=n.case_id AND r.version=n.version AND r.overdue=n.overdue
+ SELECT n.case_id AS "caseId",n.kind,n.version,n.overdue,n.urgent,n.subject,${viewAs ? Prisma.sql`n.project_id AS "projectId",n.warehouse_id AS "warehouseId",n.due::text AS due,p.name AS project,` : Prisma.empty}${keeper ? Prisma.sql`w.name AS warehouse,n.context,` : Prisma.empty}r.id IS NOT NULL AS read
+ FROM notices n ${keeper ? Prisma.sql`LEFT JOIN storage_warehouse w ON w.tenant_id=${t}::uuid AND w.id=n.warehouse_id` : Prisma.empty} LEFT JOIN project p ON p.tenant_id=${t}::uuid AND p.id=n.project_id LEFT JOIN notice_read r ON r.tenant_id=${t}::uuid AND r.actor_id=${actor.actorId}::uuid AND r.kind=n.kind AND r.case_id=n.case_id AND r.version=n.version AND r.overdue=n.overdue
  ORDER BY n.urgent DESC,n.overdue DESC,r.id IS NOT NULL,n.kind,n.case_id`;
   return deliveryResponse.options[0].parse({
     action: "INBOX",
     director,
     items,
+    ...(keeper
+      ? {
+          asOf: (
+            await tx.$queryRaw<
+              { at: Date }[]
+            >`SELECT transaction_timestamp() AS at`
+          )[0]?.at.toISOString(),
+        }
+      : {}),
     ...(viewAs &&
     ((viewAs === "DIR" && withHome) ||
       ((viewAs === "WH" || viewAs === "ENG") && !withHome))

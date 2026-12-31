@@ -587,6 +587,22 @@ export function Desk(props: Props & { view: TransferView }) {
           ? key
           : tabs[0],
       );
+      const id = new URLSearchParams(location.search).get("document");
+      if (id && d.role === "WH" && d.shipping) {
+        // Resolve identifiers against the authorized register, never URL text.
+        const data = d.shipping;
+        const document =
+          view === "quarantine"
+            ? data.cases.find((x) => x.id === id)?.document
+            : view === "transfers"
+              ? data.movements.find((x) => x.id === id)?.document
+              : view === "equipment" && key === "loans"
+                ? data.loans.find((x) => x.id === id)?.document
+                : view === "equipment" && key === "inspections"
+                  ? data.equipment.find((x) => x.assetId === id)?.number
+                  : undefined;
+        if (document) search(document);
+      }
     }
     hash();
     window.addEventListener("hashchange", hash);
@@ -595,7 +611,7 @@ export function Desk(props: Props & { view: TransferView }) {
       window.removeEventListener("hashchange", hash);
       window.removeEventListener("popstate", hash);
     };
-  }, [tabs, view]);
+  }, [tabs, view, d.role, d.shipping]);
   const state = useTransferModel(props, q, "", onlyAction);
   if (!state) return null;
   const m = { ...state.m, selection },
