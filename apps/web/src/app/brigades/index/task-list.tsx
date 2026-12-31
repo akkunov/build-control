@@ -1,3 +1,4 @@
+import { inspectionFor } from "../../work/review-links";
 import { useState } from "react";
 import Link from "next/link";
 import { Badge, Empty, Pager, Tabs } from "../../work/controls";
@@ -14,9 +15,7 @@ function TaskCard({ m, t }: { m: Model; t: Task }) {
   const mine = m.data.role === "BRG",
     review = !mine && waiting(t);
   const status = taskStatus(t, l, m.today);
-  const check = t.checks.find(
-    (v) => v.kind === "ACCEPT" || v.kind === "EXPENSE",
-  );
+  const check = inspectionFor(t);
   const action = t.completed
     ? l.audit
     : mine && waiting(t)
@@ -46,7 +45,10 @@ function TaskCard({ m, t }: { m: Model; t: Task }) {
         <small>
           {join(!mine ? t.crew : null, l.until + " " + m.day(t.deadline))}
         </small>
-        <Link prefetch={false} href={links.task(t, review)}>
+        <Link
+          prefetch={false}
+          href={review && check ? links.check(t, check) : links.task(t)}
+        >
           {action} ›
         </Link>
       </div>

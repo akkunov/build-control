@@ -166,7 +166,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
             /^\/storage\?tenant=[0-9a-f-]{36}&source=[0-9a-f-]{36}$/.test(
               webPath,
             ) ||
-            /^\/storage\?tenant=[0-9a-f-]{36}&view=(?:reserve|issue|transfers|quarantine|equipment|inventory)&document=[0-9a-f-]{36}$/.test(
+            /^\/storage\?tenant=[0-9a-f-]{36}&view=(?:reserve|issue|transfers|quarantine|equipment|inventory|supplies|tools)&document=[0-9a-f-]{36}$/.test(
               webPath,
             ) ||
             /^\/access\?view=history&tenant=[0-9a-f-]{36}$/.test(webPath) ||

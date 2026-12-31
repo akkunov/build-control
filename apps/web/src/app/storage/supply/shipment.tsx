@@ -1,5 +1,8 @@
+import type { ReactNode } from "react";
 import { icon_truck } from "@build-control/ui/icons";
 import { subtractVolume } from "../../projects/progress";
+import { shipmentStatus } from "./shipment-balance";
+export { shipmentStatus } from "./shipment-balance";
 import { type Language } from "../../work/labels";
 import { Entry, Numbers } from "./lists";
 import { handover } from "./handover-labels";
@@ -21,16 +24,6 @@ function eventName(kind: Shipment["events"][number]["kind"], lang: Language) {
       return handover[lang].delivery;
   }
 }
-export function shipmentStatus(x: Shipment) {
-  if (positive(x.remaining)) return positive(x.received) ? "partial" : "travel";
-  return positive(x.lost)
-    ? "shipmentLoss"
-    : positive(x.damaged)
-      ? positive(subtractVolume(x.received, x.damaged) ?? "0")
-        ? "partialIsolation"
-        : "damaged"
-      : "accepted";
-}
 export function shipmentRoute(x: Shipment, warehouse: string) {
   return warehouse + " → " + x.project + " · " + x.recipient;
 }
@@ -38,18 +31,17 @@ export function ShipmentEntry({
   x,
   language,
   warehouse,
+  children,
 }: {
   x: Shipment;
   language: Language;
   warehouse?: string;
+  children?: ReactNode;
 }) {
-  const h = handover[language],
-    t = transferLabels[language];
+  const t = transferLabels[language];
   const open = positive(x.remaining),
     damaged = positive(x.damaged),
     lost = positive(x.lost);
-  // A delivery includes damaged goods in received. Custody movements count them separately.
-  const usable = subtractVolume(x.received, x.damaged);
   const qty = (n: string) => amount(n, x.unit);
   return (
     <Entry
@@ -64,6 +56,24 @@ export function ShipmentEntry({
       value={t[shipmentStatus(x)]}
       tone={lost || damaged ? "warn" : open ? "blue" : "ok"}
     >
+      <ShipmentDetails x={x} language={language} />
+      {children}
+    </Entry>
+  );
+}
+export function ShipmentDetails({
+  x,
+  language,
+}: {
+  x: Shipment;
+  language: Language;
+}) {
+  const h = handover[language];
+  const qty = (n: string) => amount(n, x.unit);
+  // Received includes isolated goods for a dispatch, but not for a custody move.
+  const usable = subtractVolume(x.received, x.damaged);
+  return (
+    <div data-shipment={x.id}>
       <p>
         {[formatDay(x.createdDay, language), x.carrier ?? h.noCarrier].join(
           " · ",
@@ -93,6 +103,6 @@ export function ShipmentEntry({
             .join(" · ")}
         </small>
       ))}
-    </Entry>
+    </div>
   );
 }

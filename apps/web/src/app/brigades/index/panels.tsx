@@ -132,8 +132,9 @@ export function AvailablePlans({ m, site }: { m: Model; site: string }) {
 }
 
 export function Reviews({ m, crews = false }: { m: Model; crews?: boolean }) {
-  const { links, l, active } = m;
-  const items = active.flatMap((t) =>
+  const { links, l, tasks } = m;
+  // An expense may still need review after technical acceptance.
+  const items = tasks.flatMap((t) =>
     t.checks.filter((k) => k.kind !== "EXTRA").map((check) => ({ t, check })),
   );
   return (
@@ -160,7 +161,7 @@ export function Reviews({ m, crews = false }: { m: Model; crews?: boolean }) {
             t.project,
             check.name ?? m.work(t),
           )}
-          href={links.task(t, true)}
+          href={links.check(t, check)}
           value={quantity(check.quantity, check.unit)}
         />
       ))}

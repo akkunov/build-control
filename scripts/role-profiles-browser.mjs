@@ -2,34 +2,13 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
-import { inspect } from "./role-materials-browser.mjs";
+import { capturePage, inspect } from "./role-materials-browser.mjs";
 import { labels } from "../apps/web/src/app/profile/labels.ts";
 import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
 const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 export { exercise as exerciseProfile, profile as profilePage };
-async function capture(page, name) {
-  if (!process.env.PROFILE_SHOTS) return;
-  const size = page.viewportSize();
-  const more = await page.locator("main").evaluate((el) => {
-    el.scrollTop = 0;
-    document.activeElement?.blur();
-    return Math.max(
-      0,
-      el.scrollHeight - el.clientHeight,
-      document.documentElement.scrollHeight - innerHeight,
-    );
-  });
-  try {
-    if (more)
-      await page.setViewportSize({ ...size, height: size.height + more });
-    await page.mouse.move(0, 0);
-    await page.screenshot({
-      path: join(process.env.PROFILE_SHOTS, name + ".png"),
-    });
-  } finally {
-    if (more) await page.setViewportSize(size);
-  }
-}
+const capture = (page, name) =>
+  capturePage(page, name, process.env.PROFILE_SHOTS);
 function profile(page, origin, tenant, role) {
   const url = origin + "/profile?tenant=" + tenant + "&role=" + role;
   const panel = page.locator("[data-profile-view]");

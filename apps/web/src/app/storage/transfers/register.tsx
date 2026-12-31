@@ -5,6 +5,8 @@ import {
   icon_wrench,
   icon_chevron_right,
 } from "@build-control/ui/icons";
+import { ShipmentDetails, shipmentStatus } from "../supply/shipment";
+import { shipmentFilter } from "../supply/shipment-balance";
 import { matches } from "../../work/labels";
 import { Badge } from "../../work/controls";
 import { amount, positive } from "../supply/use-supply";
@@ -95,7 +97,7 @@ function transfers(m: Model, filter: string): Row[] {
   );
   return [
     ...moves.map((x) => ({
-      key: x.id,
+      key: "move:" + x.id,
       title: x.material,
       sub: x.document,
       address: x.from + " → " + x.to,
@@ -108,42 +110,27 @@ function transfers(m: Model, filter: string): Row[] {
       .filter(
         (x) =>
           !m.onlyAction &&
-          matches(m.q, x.document, x.material, x.project, x.recipient) &&
+          matches(
+            m.q,
+            x.document,
+            x.material,
+            x.project,
+            x.recipient,
+            ...x.events.map((e) => e.document),
+          ) &&
           matches(m.filter, x.project) &&
-          (!filter ||
-            (filter === "travel"
-              ? positive(x.remaining)
-              : filter === "accepted" && positive(x.received))),
+          shipmentFilter(x, filter),
       )
       .map((x) => ({
-        key: x.id,
+        key: "shipment:" + x.id,
         title: x.material,
         sub: x.document + " · " + l.shipping,
         address: x.recipient,
         detail: x.project,
         value: amount(x.shipped, x.unit),
-        status: positive(x.remaining)
-          ? l.travel
-          : positive(x.damaged)
-            ? l.damaged
-            : positive(x.lost)
-              ? l.SHORTAGE
-              : l.arrived,
+        status: l[shipmentStatus(x)],
         warn: positive(x.damaged) || positive(x.lost),
-        body: (
-          <>
-            <p>
-              {l.accepted} · {amount(x.received, x.unit)} · {l.damaged} ·{" "}
-              {amount(x.damaged, x.unit)} · {l.SHORTAGE} ·{" "}
-              {amount(x.lost, x.unit)}
-            </p>
-            {x.events.map((e, i) => (
-              <small key={i}>
-                {e.document} · {amount(e.quantity, x.unit)} · {e.reason}
-              </small>
-            ))}
-          </>
-        ),
+        body: <ShipmentDetails x={x} language={m.language} />,
       })),
   ];
 }

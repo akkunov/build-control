@@ -2,6 +2,7 @@ type Line = {
   quantity: string;
   accepted?: string | null | undefined;
   workTypeId: string;
+  unit?: string;
 };
 function scaled(value: string, digits: number) {
   const [whole = "", part = ""] = value.split(".");
@@ -68,7 +69,12 @@ export function measure(lines: readonly Line[]) {
   const first = lines[0];
   if (
     !first ||
-    lines.some((x) => x.workTypeId !== first.workTypeId || x.accepted == null)
+    lines.some(
+      (x) =>
+        x.workTypeId !== first.workTypeId ||
+        x.unit !== first.unit ||
+        x.accepted == null,
+    )
   )
     return null;
   let digits = 0;

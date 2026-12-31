@@ -1366,6 +1366,10 @@ export async function exerciseAccess(
       historyPage.lines.map((item) => item.quantity),
       ["60.01", "100.01"],
     );
+    assert.deepEqual(
+      historyPage.lines.map((item) => item.deadline),
+      [change.deadline, approval.deadline],
+    );
     assert.ok(historyPage.lines.every((line) => line.accepted === null));
     const balances = await readPlan(auth, director, scope);
     assert.equal(
@@ -1374,6 +1378,29 @@ export async function exerciseAccess(
     );
     console.log(
       "AT-41: current accepted quantity isolated from revision history PASS",
+    );
+    const otherLine = balances.lines.find((item) => item.id === line);
+    assert.ok(otherLine);
+    const reschedule = {
+      ...corrected,
+      deadline: "2027-04-03",
+      expectedVersion: 2,
+      commandKey: randomUUID(),
+    };
+    assert.equal((await writePlan(auth, director, reschedule)).version, 3);
+    const afterReschedule = await readPlan(auth, director, scope);
+    const rescheduled = afterReschedule.lines.find(
+      (item) => item.id === savedPlan.id,
+    );
+    assert.equal(rescheduled?.deadline, reschedule.deadline);
+    assert.equal(rescheduled?.accepted, "60.01");
+    assert.equal(rescheduled?.quantity, corrected.quantity);
+    assert.deepEqual(
+      afterReschedule.lines.find((item) => item.id === line),
+      otherLine,
+    );
+    console.log(
+      "ROLE-FLOWS-19 deadline-only revision preserves accepted volume and the other line PASS",
     );
     await assert.rejects(readPlan(auth, eng, scope), { status: 404 });
     const changesB = await readB();
@@ -2113,6 +2140,8 @@ export async function exerciseAccess(
       BigInt(beforeExtra.quantity) + BigInt(5),
     );
     assert.equal(updatedPlan.accepted, "40");
+    assert.equal(updatedPlan.accepted, beforeExtra.accepted);
+    assert.equal(updatedPlan.deadline, beforeExtra.deadline);
     assert.equal((await reviewSnapshot()).quantity, "45");
     const more = await writeBrigade(auth, eng, {
       ...extraCmd,

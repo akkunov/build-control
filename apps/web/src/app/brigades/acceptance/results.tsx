@@ -4,7 +4,12 @@ import { useState } from "react";
 import { DateField, DateLanguage, displayDate } from "../../date-field";
 import { Tabs, Pager, Empty, Picker } from "../../work/controls";
 import { join, ratio } from "../../work/labels";
-import { measure, progressWidth, sumVolume } from "../../projects/progress";
+import {
+  measure,
+  progressWidth,
+  sumVolume,
+  subtractVolume,
+} from "../../projects/progress";
 import { RowLink } from "../index/chooser";
 import { Heading, Panel, columns } from "../index/panels";
 import { quantity, groupBy, taskStatus } from "../index/model";
@@ -102,14 +107,74 @@ function OpenTask({ t, m }: { t: Task; m: Workspace }) {
     />
   );
 }
-function totals(lines: (Plan | Task)[], bySite: boolean) {
+function CurrentVolume({
+  m,
+  line,
+  limited,
+}: {
+  m: Workspace;
+  line: Plan | Task;
+  limited: boolean;
+}) {
+  const { l, copy: w } = m;
+  const mine = "crewId" in line;
+  const tasks = mine ? [line] : (m.byLine.get(line.id) ?? []);
+  const pending = sumVolume(
+    tasks.flatMap((t) =>
+      t.checks
+        .filter((x) => x.kind === "ACCEPT" && x.unit === line.unit)
+        .map((x) => x.quantity),
+    ),
+  );
+  const dated = sumVolume(
+    tasks.flatMap((t) =>
+      (m.byTask.get(t.id) ?? []).flatMap((r) =>
+        r.decision ? [r.decision.accepted] : [],
+      ),
+    ),
+  );
+  const undated = subtractVolume(line.accepted, dated);
+  const left = subtractVolume(line.quantity, line.accepted);
+  const row = (label: string, n: string) => (
+    <div>
+      <small>{label}</small>
+      <strong>{quantity(n, line.unit)}</strong>
+    </div>
+  );
+  return (
+    <div data-current-volume={line.id}>
+      <h4>{w.current}</h4>
+      <div className={a.values}>
+        {limited && row(l.volume, line.accepted)}
+        {undated && positive(undated) && row(w.undated, undated)}
+        {left !== null && row(w.toAccept, left)}
+        {row(l.checking, pending)}
+        {!mine && row(l.available, line.remaining)}
+        <div>
+          <small>{mine ? w.taskDue : w.planDue}</small>
+          <strong>{m.day(line.deadline)}</strong>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function totals(
+  lines: (Plan | Task)[],
+  bySite: boolean,
+  forPeriod: (line: Plan | Task) => Plan | Task,
+) {
   return Array.from(
     groupBy(lines, (line) =>
       [line.projectId, line.workTypeId, line.unit, bySite ? line.id : ""].join(
         "/",
       ),
     ),
-    ([id, group]) => ({ id, line: group[0]!, value: measure(group) }),
+    ([id, group]) => ({
+      id,
+      line: group[0]!,
+      value: measure(group.map(forPeriod)),
+    }),
   );
 }
 export function Results({ m }: { m: Workspace }) {
@@ -149,7 +214,7 @@ export function Results({ m }: { m: Workspace }) {
     };
   }
   const lines: (Plan | Task)[] = mine ? tasks : m.data.plans.filter(atSite);
-  const rows = totals(lines.map(forPeriod), bySite).filter(
+  const rows = totals(lines, bySite, forPeriod).filter(
     ({ value }) => value && (!mine || bySite || positive(value.accepted)),
   );
   const work = tasks
@@ -336,6 +401,9 @@ export function Results({ m }: { m: Workspace }) {
                           </small>
                           <strong>{value.percent.replace("%", " %")}</strong>
                         </div>
+                        {bySite && (
+                          <CurrentVolume m={m} line={line} limited={limited} />
+                        )}
                         {bySite &&
                           ("crewId" in line ? (
                             <RowLink

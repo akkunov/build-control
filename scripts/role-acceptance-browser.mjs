@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { capturePage } from "./role-materials-browser.mjs";
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const roles = {
   ENG: ["acceptance", "defects"],
@@ -39,7 +40,9 @@ async function inspect(page, panel, tag, width, deep) {
     };
   });
   const name = tag + "-" + width;
-  await shot(page, name);
+  if (tag.includes("-volume-"))
+    await capturePage(page, name, process.env.ACCEPTANCE_SHOTS);
+  else await shot(page, name);
   if (tag.includes("ru-light"))
     console.log("Acceptance geometry", name, JSON.stringify(geometry));
   assert.ok(
@@ -87,6 +90,13 @@ async function testActions(page, panel, view, url) {
     await panel.getByRole("textbox").first().fill("01.01.2020");
     await panel.getByRole("textbox").first().blur();
     await panel.getByText("Принято за период", { exact: true }).waitFor();
+    const current = panel.locator("[data-current-volume]");
+    await current.first().waitFor();
+    assert.equal(
+      await current.count(),
+      await panel.locator("[data-volume]").count(),
+    );
+    await capture(view + "-volume");
     await panel
       .getByRole("button", { name: "За всё время", exact: true })
       .click();

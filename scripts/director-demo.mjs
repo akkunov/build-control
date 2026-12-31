@@ -1143,6 +1143,18 @@ export async function seedDirectorDemo(
                             origin,
                             tenantId,
                           );
+                          const { checkRoleFlows } =
+                            await import("./role-flows-browser.mjs");
+                          await checkRoleFlows(
+                            {
+                              DIR: director,
+                              WH: warehouseUser,
+                              ENG: reviewer,
+                              BRG: crew,
+                            },
+                            origin,
+                            tenantId,
+                          );
                           const { checkRoleReports } =
                             await import("./role-reports-browser.mjs");
                           await checkRoleReports(

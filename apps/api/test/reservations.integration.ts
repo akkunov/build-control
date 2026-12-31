@@ -1034,6 +1034,47 @@ export async function exerciseReservations(
     reason: "QA",
   });
   assert.equal((await inspect()).remaining, "10");
+  // Refusals, over-delivery attempts and retries must not inflate the receipt.
+  async function compareDispatch(expected: string[]) {
+    for (const [actor, viewRole] of [
+      [wh, "WH"],
+      [brg, "BRG"],
+      [eng, "ENG"],
+      [dir, "DIR"],
+    ] as const) {
+      const page = await readTransfers(db, actor, { tenantId, viewRole });
+      const rows = page.transfers.filter((t) => t.id === dispatchId);
+      assert.deepEqual(
+        rows.map((t) => [
+          t.shipped,
+          t.received,
+          t.damaged,
+          t.remaining,
+          t.lost,
+        ]),
+        [expected],
+        viewRole,
+      );
+      const feed = await delivery(db, actor, {
+        tenantId,
+        action: "INBOX",
+        home: viewRole,
+      });
+      assert.equal(feed.action, "INBOX");
+      assert.ok(feed.home);
+      const cards = feed.home.supply.filter(
+        (r) => r.id === dispatchId && r.source === "DISPATCH",
+      );
+      assert.deepEqual(
+        cards.map((x) => [x.kind, x.quantity]),
+        viewRole === "DIR" || expected[3] === "0"
+          ? []
+          : [["TRANSIT", expected[3]]],
+        viewRole,
+      );
+    }
+  }
+  await compareDispatch(["300", "290", "5", "10", "0"]);
   const loss = {
     ...event(5),
     kind: "LOSS",
@@ -1043,6 +1084,10 @@ export async function exerciseReservations(
   };
   await assert.rejects(transfer(loss), { status: 403 });
   await transfer(loss, dir);
+  await compareDispatch(["300", "290", "5", "0", "10"]);
+  console.log(
+    "ROLE-FLOWS-19 four scoped dispatch journals and open transit after split, refusal and loss PASS",
+  );
   await blocked("EXCEPTION");
   const final = await inspect();
   assert.deepEqual(
@@ -1552,6 +1597,19 @@ export async function exerciseReservations(
   );
   assert.ok(receivingMove.isolation.some((x) => x.id === bad));
   assert.equal(receivingMove.direction, "RETURN");
+  for (const [actor, role, kind] of [
+    [brg, "BRG", "TRANSIT"],
+    [wh, "WH", "RECEIVE"],
+  ] as const) {
+    const movement = (await supply(actor, role)).find(
+      (r) => r.id === prepared.id && r.source === "MOVEMENT",
+    );
+    assert.equal(movement?.kind, kind);
+    assert.equal(movement.quantity, "30");
+  }
+  console.log(
+    "ROLE-FLOWS-19 return is outgoing for the crew and incoming for the warehouse PASS",
+  );
   const arrival = await incomingNotices();
   assert.equal(
     (await keeperProfile()).find((e) => e.caseId === prepared.id)?.kind,

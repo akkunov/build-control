@@ -3,16 +3,13 @@ import { SearchBar } from "../supply/search";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Icon } from "@build-control/ui";
-import {
-  icon_chevron_right,
-  icon_settings,
-  icon_truck,
-} from "@build-control/ui/icons";
+import { icon_chevron_right, icon_settings } from "@build-control/ui/icons";
 import { Heading, columns, Panel } from "../../brigades/index/panels";
 import { Search, Picker, Filters } from "../../work/controls";
 import { matches, workLabels } from "../../work/labels";
-import { Records, Entry, type Screen } from "../supply/lists";
-import { amount, positive } from "../supply/use-supply";
+import { ShipmentEntry } from "../supply/shipment";
+import { Records, type Screen } from "../supply/lists";
+import { positive } from "../supply/use-supply";
 import { Journal } from "../supply/warehouse";
 import { Cases, Movements, Equipment } from "./records";
 import { Register } from "./register";
@@ -57,39 +54,7 @@ function Deliveries({ m }: { m: Model }) {
         rows={rows
           .filter((x) => positive(x.remaining) === pending)
           .map((x) => (
-            <Entry
-              icon={icon_truck}
-              key={x.id}
-              title={x.material + " · " + amount(x.shipped, x.unit)}
-              sub={[x.document, x.project, x.recipient].join(" · ")}
-              value={
-                pending
-                  ? l.travel
-                  : positive(x.damaged)
-                    ? l.damaged
-                    : positive(x.lost)
-                      ? l.SHORTAGE
-                      : l.arrived
-              }
-              tone={
-                pending
-                  ? "blue"
-                  : positive(x.damaged) || positive(x.lost)
-                    ? "warn"
-                    : "ok"
-              }
-            >
-              <p>
-                {l.accepted} · {amount(x.received, x.unit)} · {l.damaged} ·{" "}
-                {amount(x.damaged, x.unit)} · {t.left} ·{" "}
-                {amount(x.remaining, x.unit)}
-              </p>
-              {x.events.map((e, i) => (
-                <small key={i}>
-                  {e.document} · {amount(e.quantity, x.unit)} · {e.reason}
-                </small>
-              ))}
-            </Entry>
+            <ShipmentEntry key={x.id} x={x} language={m.language} />
           ))}
       />
     );

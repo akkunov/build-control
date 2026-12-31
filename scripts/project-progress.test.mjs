@@ -11,6 +11,15 @@ import {
 import { inventoryLabels } from "../apps/web/src/app/storage/inventory/labels.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import {
+  shipmentFilter,
+  shipmentStatus,
+} from "../apps/web/src/app/storage/supply/shipment-balance.ts";
+import { supplyDocumentHref } from "../apps/web/src/app/storage/supply-document.ts";
+import {
+  inspectionFor,
+  reviewHref,
+} from "../apps/web/src/app/work/review-links.ts";
 import { shiftDocuments } from "../apps/web/src/app/profile/shift.ts";
 import {
   onTab,
@@ -112,7 +121,14 @@ test("The warehouse shift resolves a document by assignment, register and ID, ne
   const warehouseId = randomUUID(),
     id = randomUUID(),
     projectId = randomUUID();
-  const item = { id, warehouseId, projectId, kind: "ISSUE", document: "Акт 9" };
+  const item = {
+    id,
+    warehouseId,
+    projectId,
+    source: "REQUEST",
+    kind: "ISSUE",
+    document: "Акт 9",
+  };
   const reservation = {
     warehouseId,
     projectId,
@@ -153,8 +169,14 @@ test("The warehouse shift distinguishes outgoing custody from dispatch and inbou
   const events = ["INCOMING", "OUTGOING", "DISPATCH", "ESCALATED", "CASE"].map(
     (kind) => ({ warehouseId, kind, caseId: randomUUID() }),
   );
+  events[2].caseId = events[1].caseId;
   const items = ["RECEIVE", "TRANSIT", "TRANSIT", "CASE", "CASE"].map(
-    (kind, i) => ({ warehouseId, id: events[i].caseId, kind }),
+    (kind, i) => ({
+      warehouseId,
+      id: events[i].caseId,
+      kind,
+      source: ["MOVEMENT", "MOVEMENT", "DISPATCH", "CASE", "CASE"][i],
+    }),
   );
   const shift = shiftDocuments(items, [...events].reverse(), { warehouseId });
   assert.deepEqual(
@@ -672,4 +694,88 @@ test("WH: quantities respect unit precision and retain all digits", () => {
     checkAmount("9007199254740993.875", "9007199254740994", unit).left,
     "0.125",
   );
+});
+
+test("FLOWS 1-4 and 8: partial acceptance, the correction, plan changes and retained work stay distinct", () => {
+  const wall = { workTypeId: randomUUID(), unit: "м²", quantity: "240" };
+  const progress = (values) =>
+    measure([{ ...wall, accepted: sumVolume(values) }]);
+  assert.equal(progress(["100", "60"]).accepted, "160");
+  assert.equal(progress(["100", "60", "20"]).percent, "75%");
+  assert.equal(progress(["100"]).percent, "41,6%");
+  assert.equal(
+    measure([{ ...wall, quantity: "264", accepted: "100" }]).percent,
+    "37,8%",
+  );
+  assert.equal(
+    measure([
+      { ...wall, accepted: "100" },
+      { ...wall, unit: "шт", accepted: "16" },
+    ]),
+    null,
+  );
+  assert.equal(subtractVolume("60", sumVolume(["10", "5"])), "45");
+  assert.equal(
+    measure([
+      { ...wall, quantity: "15", accepted: "10" },
+      { ...wall, quantity: "45", accepted: "0" },
+    ]).accepted,
+    "10",
+  );
+});
+test("FLOWS 5: an isolated receipt is part of the received amount and incomplete deliveries remain in transit", () => {
+  const row = { received: "8.000000", damaged: "1", remaining: "2", lost: "0" };
+  assert.equal(subtractVolume(row.received, row.damaged), "7");
+  assert.equal(shipmentStatus(row), "partial");
+  assert.equal(shipmentFilter(row, "travel"), true);
+  assert.equal(shipmentFilter(row, "accepted"), false);
+  const closed = { ...row, remaining: "0", received: "10" };
+  assert.equal(shipmentStatus(closed), "partialIsolation");
+  assert.equal(shipmentFilter(closed, "accepted"), true);
+  assert.equal(shipmentStatus({ ...closed, damaged: "10" }), "damaged");
+  assert.equal(shipmentStatus({ ...closed, lost: "2" }), "shipmentLoss");
+  assert.equal(shipmentFilter({ ...closed, lost: "2" }, "accepted"), false);
+  assert.equal(
+    shipmentStatus({ ...closed, received: "0.000002", damaged: "0.000001" }),
+    "partialIsolation",
+  );
+});
+test("FLOWS 6: a pending expense cannot send the crew to technical acceptance", () => {
+  const tenant = randomUUID(),
+    report = { kind: "EXPENSE", id: randomUUID() },
+    work = { kind: "ACCEPT", id: randomUUID() };
+  assert.equal(inspectionFor({ checks: [report] }), undefined);
+  assert.equal(inspectionFor({ checks: [report, work] }), work);
+  const link = reviewHref(tenant, report);
+  assert.ok(link.includes("&view=expense&document=" + report.id + "#verify"));
+  assert.ok(
+    reviewHref(tenant, { ...report, kind: "CLARIFY" }).endsWith("#clarify"),
+  );
+  assert.ok(
+    reviewHref(tenant, work).endsWith("&view=acceptance#inspect-" + work.id),
+  );
+  assert.equal(reviewHref(tenant, { ...work, kind: "EXTRA" }), undefined);
+});
+test("FLOWS 7 and 10: route returns and issues to the correct role register even for equal IDs", () => {
+  const tenant = randomUUID(),
+    id = randomUUID();
+  for (const [role, source, view, tab] of [
+    ["WH", "MOVEMENT", "transfers", "moves"],
+    ["WH", "DISPATCH", "issue", "transit"],
+    ["BRG", "MOVEMENT", "tools", "handover"],
+    ["BRG", "DISPATCH", "supplies", "deliveries"],
+    ["ENG", "DISPATCH", "materials", "dispatch"],
+    ["ENG", "REQUEST", "materials", "requests"],
+    ["BRG", "REQUEST", "supplies", "orders"],
+    ["WH", "REQUEST", "reserve", "requests"],
+  ]) {
+    const url = new URL(
+      supplyDocumentHref(tenant, role, { id, source }),
+      "https://example.invalid",
+    );
+    assert.equal(url.searchParams.get("tenant"), tenant);
+    assert.equal(url.searchParams.get("document"), id);
+    assert.equal(url.searchParams.get("view"), view);
+    assert.equal(url.hash, "#" + tab);
+  }
 });

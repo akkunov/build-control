@@ -19,11 +19,12 @@ import { Materials, Side } from "./materials";
 import { Orders, Reservations } from "./orders";
 import { Dialog } from "./dialog";
 import { Desk, JournalSection } from "../transfers/desk";
+import { useDocumentSearch } from "../use-document-search";
 import { Inventory } from "../inventory/view";
 import { Editor, readDraft } from "./editor";
 import { supplyLabels, type Labels } from "./labels";
 import type { Operation } from "./commands";
-import { positive, type Supply } from "./use-supply";
+import { positive, type Supply, type Shipment } from "./use-supply";
 import { Entry, Records, type Screen } from "./lists";
 import s from "../../work/work.module.css";
 import c from "../../brigades/index/lists.module.css";
@@ -107,8 +108,8 @@ function StockBoard({
     dir = role === "DIR";
   const tabs = groups[view],
     title = supplyTitle(language, view);
+  const { q, search, locate, documentId } = useDocumentSearch();
   const [tab, setTab] = useState<string>(tabs[0]),
-    [q, search] = useState(""),
     [filter, change] = useState(""),
     [show, toggle] = useState(false),
     [sort, order] = useState(false),
@@ -133,7 +134,9 @@ function StockBoard({
   }
   useEffect(() => {
     function hash() {
-      const key = location.hash.slice(1);
+      const raw = location.hash.slice(1);
+      const key =
+        raw === "dispatch" && view === "materials" ? "movements" : raw;
       if (
         key === "draft" &&
         d.role === "BRG" &&
@@ -144,7 +147,23 @@ function StockBoard({
       if (tabs.some((t) => t === key)) {
         select(key);
         const id = new URLSearchParams(location.search).get("document");
-        if (id && /^[a-f0-9-]{36}$/.test(id) && d.role === "ENG") search(id);
+        if (id && /^[a-f0-9-]{36}$/.test(id)) {
+          if (
+            (d.role === "BRG" && key === "deliveries") ||
+            (view === "materials" && raw === "dispatch")
+          ) {
+            locate(
+              id,
+              d.shipping?.transfers.find((x) => x.id === id)?.document,
+            );
+          } else if (
+            (d.role === "BRG" && key === "orders") ||
+            (d.role === "ENG" && key === "requests")
+          ) {
+            locate(id, id.slice(0, 8));
+          } else if (view === "expense") locate(id, id.slice(0, 8));
+          else if (d.role === "ENG") search(id);
+        }
         if (
           id &&
           d.role === "WH" &&
@@ -152,14 +171,24 @@ function StockBoard({
           key === "requests"
         ) {
           const line = d.holds.find((x) => x.id === id);
-          if (line) search(line.requestId.slice(0, 8));
+          locate(id, line?.requestId.slice(0, 8));
         }
       }
     }
     hash();
     window.addEventListener("hashchange", hash);
     return () => window.removeEventListener("hashchange", hash);
-  }, [tabs, d.role, d.draftKey, d.view, d.holds]);
+  }, [
+    tabs,
+    d.role,
+    d.draftKey,
+    d.view,
+    d.holds,
+    d.shipping,
+    view,
+    locate,
+    search,
+  ]);
   const m = {
     d,
     l,
@@ -176,9 +205,10 @@ function StockBoard({
     day,
     open,
     select,
-    viewDelivery: (document: string) => {
+    documentId,
+    viewDelivery: (shipment: Shipment) => {
       select("deliveries");
-      search(document);
+      locate(shipment.id, shipment.document);
     },
     expense,
   };
@@ -323,7 +353,7 @@ function StockBoard({
   )
     return (
       <JournalSection
-        key={tab}
+        key={tab + (documentId ?? "")}
         d={d}
         language={language}
         done={done}

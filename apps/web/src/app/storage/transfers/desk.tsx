@@ -1,3 +1,4 @@
+import { useDocumentSearch } from "../use-document-search";
 import { handover } from "../supply/handover-labels";
 import { RoleJournal, type JournalProps } from "./journal";
 import Link from "next/link";
@@ -127,11 +128,16 @@ export function useTransferModel(
 }
 export function JournalSection(props: Props & JournalProps) {
   const [linkedLoan] = useState(() =>
-    props.d.role === "ENG" && typeof window !== "undefined"
+    props.d.role === "ENG" &&
+    !props.source.documentId &&
+    typeof window !== "undefined"
       ? new URLSearchParams(location.search).get("document")
       : null,
   );
-  const [q, search] = useState(linkedLoan ?? ""),
+  const [linkedShipment, focus] = useState(props.source.documentId);
+  const [q, search] = useState(
+      linkedLoan ?? (linkedShipment ? props.source.q : ""),
+    ),
     [filter, choose] = useState(""),
     [only, limit] = useState(false);
   const state = useTransferModel(props, q, filter, only);
@@ -141,8 +147,24 @@ export function JournalSection(props: Props & JournalProps) {
       <RoleJournal
         {...props}
         initial={linkedLoan ? "loans" : props.initial}
-        m={state.m}
-        search={search}
+        m={
+          linkedShipment
+            ? {
+                ...state.m,
+                data: {
+                  ...state.m.data,
+                  movements: [],
+                  transfers: state.m.data.transfers.filter(
+                    (x) => x.id === linkedShipment,
+                  ),
+                },
+              }
+            : state.m
+        }
+        search={(value) => {
+          focus(undefined);
+          search(value);
+        }}
         choose={choose}
         limit={limit}
       />
@@ -554,8 +576,8 @@ export function Desk(props: Props & { view: TransferView }) {
   const { view, d, language, done } = props;
   const tabs = tabsByView[view],
     crew = view === "tools";
+  const { q, documentId, search, locate } = useDocumentSearch();
   const [tab, setTab] = useState<string>(tabs[0]),
-    [q, search] = useState(""),
     [show, toggle] = useState(false),
     [selection, refine] = useState<Selection>({}),
     [onlyAction, only] = useState(false),
@@ -588,7 +610,14 @@ export function Desk(props: Props & { view: TransferView }) {
           : tabs[0],
       );
       const id = new URLSearchParams(location.search).get("document");
-      if (id && d.role === "WH" && d.shipping) {
+      if (
+        id &&
+        d.shipping &&
+        ((view === "tools" && key === "handover") ||
+          (view === "transfers" && key === "moves"))
+      ) {
+        locate(id, d.shipping.movements.find((x) => x.id === id)?.document);
+      } else if (id && d.role === "WH" && d.shipping) {
         // Resolve identifiers against the authorized register, never URL text.
         const data = d.shipping;
         const document =
@@ -611,10 +640,24 @@ export function Desk(props: Props & { view: TransferView }) {
       window.removeEventListener("hashchange", hash);
       window.removeEventListener("popstate", hash);
     };
-  }, [tabs, view, d.role, d.shipping]);
+  }, [tabs, view, d.role, d.shipping, locate, search]);
   const state = useTransferModel(props, q, "", onlyAction);
   if (!state) return null;
-  const m = { ...state.m, selection },
+  const m = {
+      ...state.m,
+      selection,
+      ...(documentId
+        ? {
+            data: {
+              ...state.m.data,
+              movements: state.m.data.movements.filter(
+                (x) => x.id === documentId,
+              ),
+              transfers: [],
+            },
+          }
+        : {}),
+    },
     { form } = state,
     { l, s: t } = m,
     w = workLabels[language];

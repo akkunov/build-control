@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 31.12.2026 · [ROLE-FLOWS-19](reviews/ROLE-FLOWS-19.md) · IN_PROGRESS. Ветка `codex/role-flows-19` от [опубликованного этапа 18](https://github.com/akkunov/build-control/commit/6e555de40c17f974c834c0e5f0fb7781574ba82a). Сверка десяти сквозных сценариев четырёх кабинетов. Шаги и ограничения собраны в отчёте.
+
 > 31.12.2026 · [ROLE-PROFILE-18](reviews/ROLE-PROFILE-18.md) · ACCEPTED. Владелец принял `c3d10e319778d2e142a78ddba403b9d06bb3db6c` и поручил опубликовать ветку `codex/role-profile-18` и завершить этап 19. Сверены 3 237 файлов и 80 локальных ссылок. [Галерея](../.foundation-cache/role-stage18/review/index.html) · [Контрольная точка](../.foundation-cache/role-stage18/checkpoint.txt). Статус ROLE-PROFILES-13 без изменений.
 
 > 31.12.2026 · [ROLE-PROFILE-18](reviews/ROLE-PROFILE-18.md) · IN_REVIEW. Этап 17 опубликован на [6e38081](https://github.com/akkunov/build-control/commit/6e38081bc4cf832576474f2350eed60b2f8c3436). Локальная ветка `codex/role-profile-18`, код `524fa3dd7155e876298134db698f425f75d36af9`. Профиль кладовщика, документы смены, передача склада, личные отметки и сверка черновика замера. 97 тестов, PostgreSQL, LC-01–15, восстановление и три прогона HTTPS прошли. Замечания по масштабу 125 %, инструментам разработки и истории другой ветки в отчёте. [Галерея](../.foundation-cache/role-stage18/review/index.html) · [Контрольная точка](../.foundation-cache/role-stage18/checkpoint.txt). Следующий шаг — приёмка владельцем. Внешний CI не запускался. Статус ROLE-PROFILES-13 без изменений.

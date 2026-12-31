@@ -202,9 +202,9 @@ export function ExpenseCard({
       }
       hint={m.copy.separateReport}
       href={
-        (m.mine
-          ? m.links.board + "&crew=" + t.crewId
-          : m.links.project(t.projectId)) + "#consumption"
+        m.mine
+          ? m.links.board + "&crew=" + t.crewId + "#consumption"
+          : m.links.check(t, check)
       }
       label={m.copy.checkExpense}
     />

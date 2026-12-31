@@ -59,7 +59,7 @@ function Documents({ c, items }: { c: Context; items: Item[] }) {
     <Group title={l.documents}>
       {items.map((i) => (
         <Row
-          key={i.kind + i.id}
+          key={i.source + i.kind + i.id}
           title={[i.document, i.name].filter(Boolean).join(" · ")}
           tag={l[i.kind]}
           icon="doc"

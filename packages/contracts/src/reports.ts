@@ -232,6 +232,7 @@ export const workIndex = z.strictObject({
 });
 const supply = z.strictObject({
   id,
+  source: z.enum(["REQUEST", "DISPATCH", "MOVEMENT", "CASE"]),
   kind: z.enum([
     "REVIEW",
     "NEEDS_REVISION",

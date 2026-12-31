@@ -47,7 +47,7 @@ export function ShiftList({
     <Group title={c.l.documents + " · " + documents.length}>
       {documents.map(({ item, event }) => (
         <Row
-          key={item.kind + item.id}
+          key={item.source + item.kind + item.id}
           title={
             event?.kind === "RESERVE"
               ? event.subject

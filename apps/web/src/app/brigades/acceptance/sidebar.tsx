@@ -83,7 +83,7 @@ export function Sidebar({
               title={check.name ?? w.expense}
               description={join(w.separateReport, task.segment)}
               value={quantity(check.quantity, check.unit)}
-              href={links.project(task.projectId) + "#consumption"}
+              href={links.check(task, check)}
             />
           ))}
         </Panel>

@@ -1,5 +1,6 @@
 import { formatInputDate } from "@build-control/i18n/formatters";
 import { workLabels, type Language, type Copy } from "../../work/labels";
+import { inspectionFor, reviewHref } from "../../work/review-links";
 import { workHref, type WorkView } from "../../../widgets/shell/work-routes";
 import type { Task, Snapshot, Plan } from "./use-work-index";
 
@@ -17,8 +18,7 @@ export const available = (p: Plan) => /[1-9]/.test(p.remaining);
 export const needsReply = (t: Task) =>
   !t.completed &&
   (!!t.obstacle || t.defects > 0 || t.checks.some((c) => c.kind === "CLARIFY"));
-export const waiting = (t: Task) =>
-  t.checks.some((c) => c.kind === "ACCEPT" || c.kind === "EXPENSE");
+export const waiting = (t: Task) => !!inspectionFor(t);
 export const extra = (t: Task) => t.checks.some((c) => c.kind === "EXTRA");
 export const soonest = (a: Task, b: Task) =>
   a.deadline.localeCompare(b.deadline);
@@ -104,6 +104,8 @@ export function workModel(data: Snapshot, language: Language) {
     byProject: groupBy(tasks, (t) => t.projectId),
     byLine: groupBy(tasks, (t) => t.lineId),
     links: {
+      check: (t: Task, check: Task["checks"][number]) =>
+        role === "ENG" ? (reviewHref(tenant, check) ?? task(t)) : task(t),
       board,
       project,
       task,

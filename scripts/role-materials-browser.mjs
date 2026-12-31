@@ -54,6 +54,29 @@ const shot = async (page, tag) => {
       path: join(process.env.SUPPLY_SHOTS, tag + ".png"),
     });
 };
+export async function capturePage(page, name, directory) {
+  if (!directory) return;
+  const size = page.viewportSize();
+  const more = await page.locator("main").evaluate((el) => {
+    el.scrollTop = 0;
+    document.activeElement?.blur();
+    return Math.max(
+      0,
+      el.scrollHeight - el.clientHeight,
+      document.documentElement.scrollHeight - innerHeight,
+    );
+  });
+  try {
+    if (more)
+      await page.setViewportSize({ ...size, height: size.height + more });
+    await page.mouse.move(0, 0);
+    await page.screenshot({
+      path: join(directory, name + ".png"),
+    });
+  } finally {
+    if (more) await page.setViewportSize(size);
+  }
+}
 export async function inspect(page, panel, tag, width, deep, capture = shot) {
   await page.setViewportSize({ width, height: width === 390 ? 900 : 960 });
   const geometry = await panel.evaluate(async (el) => {

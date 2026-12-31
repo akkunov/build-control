@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
+import { capturePage } from "./role-materials-browser.mjs";
 
 // Run before the demo sessions close. These are the same projects and stock
 // that were just created through the application, with a separate login per role.
@@ -118,12 +119,58 @@ export async function checkPopulatedHome(context, origin, role) {
           );
           if (language === "ru" && theme === "light") {
             const row = rows.first();
-            const id = (await row.getAttribute("href"))
-              .split("#")
-              .at(-1)
-              .replace("review-", "task-");
-            await row.click();
-            await page.locator("#" + id).waitFor();
+            const href = await row.getAttribute("href");
+            const id = href.split("#").at(-1);
+            if (role === "ENG") {
+              assert.match(href, /&view=acceptance#inspect-/);
+              assert.ok(
+                scoped.some((task) =>
+                  task.checks.some(
+                    (c) => c.kind === "ACCEPT" && id === "inspect-" + c.id,
+                  ),
+                ),
+              );
+              await row.press("Enter");
+              await page
+                .locator('[data-inspection="' + id.slice(8) + '"]')
+                .waitFor();
+              await capturePage(
+                page,
+                "ENG-inspect-ru-light-1440",
+                process.env.FLOW_SHOTS,
+              );
+              const expense = checks.find(
+                (c) => c.kind === "EXPENSE" && c.quantity === "3",
+              );
+              await page.goto(origin + "/home");
+              await panel.locator("dt button").nth(1).click();
+              const link = panel.locator(
+                '[data-expanded] a[href*="&view=expense&document=' +
+                  expense.id +
+                  '#verify"]',
+              );
+              await link.press("Enter");
+              const card = page.locator('[data-expense="' + expense.id + '"]');
+              await card.waitFor();
+              assert.equal(await page.locator("[data-expense]").count(), 1);
+              assert.match(
+                await card.locator("small").first().innerText(),
+                /5\s+г.*3\s+г/,
+              );
+              await capturePage(
+                page,
+                "ENG-expense-ru-light-1440",
+                process.env.FLOW_SHOTS,
+              );
+              console.log(
+                "ROLE-FLOWS-19 ENG inspection and expense open independently, posted 5 pending 3 PASS",
+              );
+            } else {
+              await row.click();
+              await page
+                .locator("#" + id.replace("review-", "task-"))
+                .waitFor();
+            }
           }
         }
         console.log(

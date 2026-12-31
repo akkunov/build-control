@@ -3,7 +3,7 @@ import { Icon } from "@build-control/ui";
 import { icon_chevron_right, icon_package } from "@build-control/ui/icons";
 import { Panel } from "../../brigades/index/panels";
 import { Badge } from "../../work/controls";
-import type { Supply } from "./use-supply";
+import type { Supply, Shipment } from "./use-supply";
 import type { Labels } from "./labels";
 import type { Operation } from "./commands";
 import type { Language } from "../../work/labels";
@@ -25,7 +25,8 @@ export type Screen = {
   sort: boolean;
   open: (op: Operation) => void;
   select: (k: string) => void;
-  viewDelivery: (document: string) => void;
+  documentId?: string | undefined;
+  viewDelivery: (shipment: Shipment) => void;
   expense: (id: string) => void;
 };
 export function Records({

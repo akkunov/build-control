@@ -23,6 +23,7 @@ export function Expenses({ m }: { m: Screen }) {
   const rows = d.reports.filter((r) => {
     const x = d.orders?.choices?.find((x) => x.assignmentId === r.assignmentId);
     return (
+      (!m.documentId || m.documentId === r.id) &&
       (!filter || filter === x?.project) &&
       matches(
         q,
@@ -68,7 +69,7 @@ export function Expenses({ m }: { m: Screen }) {
           (a) => a.assignmentId === x.assignmentId,
         );
         return (
-          <article key={x.id} className={css.card}>
+          <article data-expense={x.id} key={x.id} className={css.card}>
             <div className={s.spread}>
               <h3>{x.material}</h3>
               <Badge tone="blue">{amount(x.quantity, x.unit)}</Badge>

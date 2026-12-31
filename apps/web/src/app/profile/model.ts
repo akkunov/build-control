@@ -10,6 +10,7 @@ import { workLabels, type Language } from "../work/labels";
 import { stamp } from "../local-stamp";
 import type { access } from "../login/auth-request";
 import { labels } from "./labels";
+import { supplyDocumentHref } from "../storage/supply-document";
 import type { Draft } from "./drafts";
 
 type Result = Awaited<ReturnType<typeof access.delivery>>;
@@ -138,19 +139,7 @@ export function model(
     if (r.projectId && r.project) sites.set(r.projectId, r.project);
   const totals = new Map(profile.assignments.map((a) => [a.id, a]));
   const stock = (view: SupplyView) => supplyHref(tenant, view);
-  const supplyLink = (item: Item) =>
-    !wh
-      ? stock("supplies") +
-        (item.kind === "TRANSIT" || item.kind === "RECEIVE"
-          ? "#deliveries"
-          : "#orders")
-      : item.kind === "RECEIVE"
-        ? stock("transfers") + "#moves"
-        : item.kind === "ISSUE"
-          ? stock("reserve") + "#requests"
-          : item.kind === "TRANSIT"
-            ? stock("issue") + "#transit"
-            : stock("quarantine");
+  const supplyLink = (item: Item) => supplyDocumentHref(tenant, role, item);
   const assigned =
     resources.length === 1 && resources[0]
       ? resources[0].name

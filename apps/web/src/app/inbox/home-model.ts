@@ -1,3 +1,5 @@
+import { reviewHref } from "../work/review-links";
+import { supplyDocumentHref } from "../storage/supply-document";
 import { supplyHref } from "../../widgets/shell/supply-routes";
 import type { InboxPage } from "./inbox";
 import type { homeLabels } from "./overview";
@@ -288,12 +290,13 @@ export function overviewModel(
           icon: extra ? "reply" : expense ? "boxes" : "accept",
           tone: extra && t.deadline < today ? "error" : "normal",
           target:
+            (eng ? reviewHref(tenant, check) : undefined) ??
             href +
-            (expense
-              ? "#consumption"
-              : kind === "ACCEPT"
-                ? "#review-" + t.id
-                : "#task-" + t.id),
+              (expense
+                ? "#consumption"
+                : kind === "ACCEPT"
+                  ? "#review-" + t.id
+                  : "#task-" + t.id),
         };
       });
   }
@@ -319,11 +322,13 @@ export function overviewModel(
       : intake
         ? c.return
         : travel && crew
-          ? c.receive
+          ? v.source === "MOVEMENT"
+            ? c.transit
+            : c.receive
           : "";
     const detail = join(v.document, v.project, v.detail, quantity);
     return {
-      key: v.kind + v.id,
+      key: v.source + v.kind + v.id,
       title: join(label, v.name),
       description: detail,
       badge: deadline(v.due),
@@ -337,24 +342,7 @@ export function overviewModel(
               ? "report"
               : "alert",
       tone: v.due && v.due < today ? "error" : "normal",
-      target:
-        wh && v.kind === "CASE"
-          ? supplyHref(tenant, "quarantine")
-          : wh && (dispatch || intake || travel)
-            ? supplyHref(tenant, "issue") +
-              "#" +
-              (intake ? "receive" : travel ? "transit" : "outgoing")
-            : wh && v.warehouseId
-              ? warehouseLink(v.warehouseId)
-              : request && dir
-                ? url("requests")
-                : crew
-                  ? supplyHref(tenant, "supplies") +
-                    (request ? "#orders" : "#deliveries")
-                  : eng
-                    ? supplyHref(tenant, "materials") +
-                      (request ? "#requests" : "#movements")
-                    : supplyHref(tenant, wh ? "stock" : "warehouse"),
+      target: dir ? url("requests") : supplyDocumentHref(tenant, role, v),
     };
   }
   const travel = shipments.filter((v) => v.kind === "TRANSIT").map(supplyRow);

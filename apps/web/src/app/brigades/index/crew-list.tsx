@@ -1,3 +1,4 @@
+import { inspectionFor } from "../../work/review-links";
 import { useState } from "react";
 import Link from "next/link";
 import { Avatar, Badge, Empty, Pager, Tabs } from "../../work/controls";
@@ -20,9 +21,7 @@ function CrewCard({ m, crew, tasks }: { m: Model; crew: Crew; tasks: Task[] }) {
   const { links, l } = m;
   const current = tasks.filter((t) => !t.completed);
   const target = current.find(waiting) ?? current.find(m.problem) ?? current[0];
-  const check = target?.checks.find(
-    (v) => v.kind === "ACCEPT" || v.kind === "EXPENSE",
-  );
+  const check = target && inspectionFor(target);
   const sites = Array.from(new Set(tasks.map((t) => t.project)));
   return (
     <article className={s.box}>
@@ -56,7 +55,10 @@ function CrewCard({ m, crew, tasks }: { m: Model; crew: Crew; tasks: Task[] }) {
           ))}
         </Chooser>
         {target && (
-          <Link href={links.task(target, !!check)} prefetch={false}>
+          <Link
+            href={check ? links.check(target, check) : links.task(target)}
+            prefetch={false}
+          >
             {check
               ? l.check + " " + quantity(check.quantity, check.unit)
               : (target.obstacle ?? m.work(target))}{" "}

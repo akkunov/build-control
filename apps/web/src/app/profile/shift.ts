@@ -45,7 +45,17 @@ export function shiftDocuments(
   for (const event of events) {
     if (!event.warehouseId || !matches(event)) continue;
     const kind = source[event.kind];
-    if (kind) links.set(event.warehouseId + kind + event.caseId, event);
+    if (kind) {
+      const source =
+        event.kind === "DISPATCH"
+          ? "DISPATCH"
+          : event.kind === "OUTGOING" || event.kind === "INCOMING"
+            ? "MOVEMENT"
+            : event.kind === "RESERVE"
+              ? "REQUEST"
+              : "CASE";
+      links.set(event.warehouseId + source + kind + event.caseId, event);
+    }
     if (
       control.has(event.kind) &&
       includes(
@@ -59,7 +69,7 @@ export function shiftDocuments(
   }
   const documents = items.filter(matches).flatMap((item) => {
     const event = item.warehouseId
-      ? links.get(item.warehouseId + item.kind + item.id)
+      ? links.get(item.warehouseId + item.source + item.kind + item.id)
       : undefined;
     return includes(
       item.name,

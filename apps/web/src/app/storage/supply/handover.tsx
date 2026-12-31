@@ -1,3 +1,4 @@
+import { useDocumentSearch } from "../use-document-search";
 import { useEffect, useState } from "react";
 import { Icon } from "@build-control/ui";
 import {
@@ -101,8 +102,8 @@ export function Handover(props: {
   done: (notice?: string) => void;
 }) {
   const { d, language, done } = props;
+  const { q, documentId, search, locate } = useDocumentSearch();
   const [tab, setTab] = useState<string>("outgoing"),
-    [q, search] = useState(""),
     [show, toggle] = useState(false),
     [store, chooseStore] = useState(""),
     [project, site] = useState(""),
@@ -135,7 +136,7 @@ export function Handover(props: {
       if (key === "transit" && d.role === "WH") {
         const id = new URLSearchParams(location.search).get("document");
         const match = d.shipping?.transfers.find((x) => x.id === id);
-        if (match) search(match.document);
+        if (id) locate(id, match?.document);
       }
     }
     hash();
@@ -145,7 +146,7 @@ export function Handover(props: {
       window.removeEventListener("hashchange", hash);
       window.removeEventListener("popstate", hash);
     };
-  }, [d.role, d.shipping]);
+  }, [d.role, d.shipping, locate, search]);
   if (!state) return null;
   const { m, form } = state,
     { s: l, l: t, data } = m,
@@ -188,31 +189,34 @@ export function Handover(props: {
               ...x.holds.map((p) => p.location),
             ),
         );
-  const inbound = data.movements.filter(
-    (x) =>
-      (archive
-        ? !isOpen(x)
-        : journal
-          ? isOpen(x)
-          : x.canReceive && isOpen(x)) &&
-      (!store || x.warehouseIds.includes(store)) &&
-      (!kind || kind === x.direction) &&
-      fits(x.createdDay, x.fromProject, x.toProject) &&
-      matches(
-        q,
-        x.document,
-        x.material,
-        x.from,
-        x.to,
-        x.reason,
-        ...x.events.map((e) => e.document),
-      ),
-  );
+  const inbound = documentId
+    ? []
+    : data.movements.filter(
+        (x) =>
+          (archive
+            ? !isOpen(x)
+            : journal
+              ? isOpen(x)
+              : x.canReceive && isOpen(x)) &&
+          (!store || x.warehouseIds.includes(store)) &&
+          (!kind || kind === x.direction) &&
+          fits(x.createdDay, x.fromProject, x.toProject) &&
+          matches(
+            q,
+            x.document,
+            x.material,
+            x.from,
+            x.to,
+            x.reason,
+            ...x.events.map((e) => e.document),
+          ),
+      );
   const shipped =
     kind && kind !== "delivery"
       ? []
       : data.transfers.filter(
           (x) =>
+            (!documentId || x.id === documentId) &&
             (!store || x.warehouseId === store) &&
             positive(x.remaining) !== archive &&
             fits(x.createdDay, x.project) &&

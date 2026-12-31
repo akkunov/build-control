@@ -2,6 +2,8 @@ import { formatDay } from "../transfers/model";
 import { matches } from "../../work/labels";
 import { positive, amount, ref } from "./use-supply";
 import { Commands, Numbers, Records, Entry, type Screen } from "./lists";
+import { ShipmentEntry, shipmentStatus } from "./shipment";
+import { transferLabels } from "../transfers/labels";
 import { Badge } from "../../work/controls";
 import c from "../../brigades/index/lists.module.css";
 import s from "../../work/work.module.css";
@@ -11,6 +13,7 @@ export function Orders({ m }: { m: Screen }) {
   const { d, l, q, filter } = m;
   const rows = (d.orders?.requests ?? []).filter(
     (x) =>
+      (!m.documentId || m.documentId === x.id) &&
       (!filter || x.project === filter) &&
       matches(
         q,
@@ -89,11 +92,15 @@ export function Orders({ m }: { m: Screen }) {
 export function Reservations({
   m,
 }: {
-  m: Pick<Screen, "d" | "l" | "q" | "tab" | "language" | "open" | "filter">;
+  m: Pick<
+    Screen,
+    "d" | "l" | "q" | "tab" | "language" | "open" | "filter" | "documentId"
+  >;
 }) {
   const { d, l, q, tab, filter } = m;
   const rows = d.holds.filter(
     (a) =>
+      (!m.documentId || m.documentId === a.id) &&
       (!filter || filter === a.warehouseId) &&
       matches(
         q,
@@ -197,6 +204,7 @@ export function Deliveries({
   const { d, l, q, filter } = m;
   const rows = (d.shipping?.transfers ?? []).filter(
     (a) =>
+      (!m.documentId || m.documentId === a.id) &&
       (!pending || positive(a.remaining)) &&
       (!filter ||
         (d.role === "WH"
@@ -231,7 +239,11 @@ export function Deliveries({
               <h3>
                 {a.material} · {a.document}
               </h3>
-              <Badge tone="blue">{l.transit}</Badge>
+              <Badge
+                tone={positive(a.damaged) || positive(a.lost) ? "warn" : "blue"}
+              >
+                {transferLabels[m.language][shipmentStatus(a)]}
+              </Badge>
             </div>
             <p>
               {[a.project, a.recipient, amount(a.shipped, a.unit)].join(" · ")}
@@ -240,10 +252,7 @@ export function Deliveries({
               <small>
                 {l.left} {amount(a.remaining, a.unit)}
               </small>
-              <button
-                className={s.link}
-                onClick={() => m.viewDelivery(a.document)}
-              >
+              <button className={s.link} onClick={() => m.viewDelivery(a)}>
                 {l.checkDelivery} ›
               </button>
             </div>
@@ -256,25 +265,7 @@ export function Deliveries({
       l={l}
       title={l.deliveries}
       rows={rows.map((a) => (
-        <Entry
-          key={a.id}
-          title={a.material + " · " + a.document}
-          sub={[a.project, a.recipient, amount(a.shipped, a.unit)].join(" · ")}
-          active={positive(a.remaining)}
-          value={positive(a.remaining) ? l.transit : l.received}
-        >
-          <Numbers
-            items={[
-              [l.sent, a.shipped],
-              [l.received, a.received],
-              [l.left, a.remaining],
-            ]}
-          />
-          {a.events.map((e) => (
-            <p key={e.id}>
-              {e.document} · {amount(e.quantity, a.unit)} {e.reason}
-            </p>
-          ))}
+        <ShipmentEntry key={a.id} x={a} language={m.language}>
           {d.role === "BRG" && positive(a.remaining) && (
             <Commands
               m={m}
@@ -285,7 +276,7 @@ export function Deliveries({
               ]}
             />
           )}
-        </Entry>
+        </ShipmentEntry>
       ))}
     />
   );
