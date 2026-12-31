@@ -18,7 +18,7 @@ import {
   icon_log_in,
 } from "@build-control/ui/icons";
 import { Brand } from "./auth-frame";
-import { AuthInterruption, localHttps, readSession } from "./auth-request";
+import { AuthInterruption, trustedHttps, readSession } from "./auth-request";
 import styles from "./auth-boundary.module.css";
 
 type State = AuthInterruption["state"] | "checking" | "connected";
@@ -101,7 +101,7 @@ export function AuthBoundary({
     }
   }, [admin, report]);
   useEffect(() => {
-    if (!localHttps()) return;
+    if (!trustedHttps(admin)) return;
     function disconnect() {
       probe.current?.abort();
       probe.current = null;
@@ -113,7 +113,7 @@ export function AuthBoundary({
       window.removeEventListener("offline", disconnect);
       probe.current?.abort();
     };
-  }, []);
+  }, [admin]);
   useEffect(() => {
     if (state !== "offline" && state !== "unreachable") return;
     function reconnect() {

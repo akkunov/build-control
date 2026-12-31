@@ -1,5 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { personalRecovery } from "@build-control/contracts/auth";
+import { clearChallenge, type createAdminFactor } from "./admin-factor.js";
 import {
   IdentityDenied,
   type createIdentityLifecycle,
@@ -7,17 +10,26 @@ import {
 
 type Lifecycle = Awaited<ReturnType<typeof createIdentityLifecycle>>;
 
-export function createAdminHttp(lifecycle: Lifecycle, origin: string) {
+export function createAdminHttp(
+  lifecycle: Lifecycle,
+  origin: string,
+  domain?: {
+    factor: Awaited<ReturnType<typeof createAdminFactor>>;
+    recoveryOrigin: string;
+  },
+) {
   function respond(res: ServerResponse, status: number, body: object) {
     res.statusCode = status;
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("X-Correlation-Id", randomUUID());
     res.end(JSON.stringify(body));
   }
 
   type Operation =
     | "login"
+    | "verify-totp"
     | "session"
     | "directory"
     | "create-user"
@@ -34,15 +46,18 @@ export function createAdminHttp(lifecycle: Lifecycle, origin: string) {
     res: ServerResponse,
     body: unknown,
   ) {
+    const expectedOrigin =
+      domain && operation === "redeem" ? domain.recoveryOrigin : origin;
     if (
-      req.headers.origin !== origin ||
+      req.headers.origin !== expectedOrigin ||
+      (domain && req.headers.host !== new URL(expectedOrigin).host) ||
       !/^application\/json(?:;\s*charset=utf-8)?$/i.test(
         req.headers["content-type"] ?? "",
       )
     ) {
       return respond(res, 403, { error: "FORBIDDEN" });
     }
-    const headers = new Headers({ origin });
+    const headers = new Headers({ origin: expectedOrigin });
     if (req.headers.cookie) headers.set("cookie", req.headers.cookie);
     if (
       (operation === "session" || operation === "logout") &&
@@ -51,6 +66,12 @@ export function createAdminHttp(lifecycle: Lifecycle, origin: string) {
       return respond(res, 400, { error: "INVALID_REQUEST" });
     }
     try {
+      if (
+        domain &&
+        operation === "issue-recovery" &&
+        !personalRecovery.safeParse(body).success
+      )
+        return respond(res, 400, { error: "INVALID_REQUEST" });
       if (operation === "create-user") {
         const attestation = z
           .looseObject({ verified: z.literal(true) })
@@ -83,8 +104,18 @@ export function createAdminHttp(lifecycle: Lifecycle, origin: string) {
       }
       switch (operation) {
         case "login": {
+          if (domain) {
+            res.setHeader("Set-Cookie", await domain.factor.begin(body));
+            return respond(res, 202, { status: "MFA_REQUIRED" });
+          }
           const cookie = await lifecycle.login(headers, body);
           res.setHeader("Set-Cookie", cookie);
+          return respond(res, 200, { authenticated: true });
+        }
+        case "verify-totp": {
+          if (!domain) return respond(res, 404, { error: "NOT_FOUND" });
+          const session = await domain.factor.finish(headers, body);
+          res.setHeader("Set-Cookie", [session, clearChallenge]);
           return respond(res, 200, { authenticated: true });
         }
         case "session":
@@ -133,7 +164,11 @@ export function createAdminHttp(lifecycle: Lifecycle, origin: string) {
         }
         return respond(
           res,
-          operation === "login" || operation === "session" ? 401 : 403,
+          operation === "login" ||
+            operation === "session" ||
+            operation === "verify-totp"
+            ? 401
+            : 403,
           { error: "DENIED" },
         );
       }

@@ -1,13 +1,10 @@
 import type { PrismaClient } from "../generated/prisma/client.js";
 
-// Fail closed before mounting the opt-in local routes. Neither pool may
-// authenticate as a migration owner or a privileged database role.
-export async function verifyLocalAuthRoles(
-  runtime: PrismaClient,
-  auth: PrismaClient,
+export async function verifyDatabaseRole(
+  db: PrismaClient,
+  role: "foundation_runtime" | "foundation_auth",
 ) {
-  async function verify(db: PrismaClient, role: string) {
-    const result = await db.$queryRaw<{ allowed: boolean }[]>`
+  const result = await db.$queryRaw<{ allowed: boolean }[]>`
       SELECT EXISTS (
         SELECT 1 FROM pg_roles
         WHERE rolname = current_user AND rolname = ${role}
@@ -16,12 +13,17 @@ export async function verifyLocalAuthRoles(
             OR rolreplication OR rolbypassrls)
       ) AS allowed
     `;
-    if (result[0]?.allowed !== true) {
-      throw new Error("Local auth database role rejected");
-    }
+  if (result[0]?.allowed !== true) {
+    throw new Error("Local auth database role rejected");
   }
-  await verify(runtime, "foundation_runtime");
-  await verify(auth, "foundation_auth");
+}
+// Neither pool may authenticate as a migration owner or privileged role.
+export async function verifyLocalAuthRoles(
+  runtime: PrismaClient,
+  auth: PrismaClient,
+) {
+  await verifyDatabaseRole(runtime, "foundation_runtime");
+  await verifyDatabaseRole(auth, "foundation_auth");
   const grants = await auth.$queryRaw<{ allowed: boolean }[]>`
     SELECT
       has_table_privilege(current_user, 'ba_user', 'SELECT')
@@ -56,6 +58,8 @@ export async function verifyLocalAuthRoles(
         'public.bc_replace_own_password(uuid,text,text,text)',
         'EXECUTE'
       )
+      AND NOT has_table_privilege(current_user,'auth_admin_factor','SELECT')
+      AND NOT has_table_privilege(current_user,'auth_admin_challenge','SELECT')
       AND NOT has_table_privilege(current_user, 'ba_admin_session', 'SELECT')
       AND NOT has_table_privilege(current_user, 'auth_recovery_code', 'SELECT')
       AND NOT has_table_privilege(current_user, 'auth_admin_event', 'INSERT')

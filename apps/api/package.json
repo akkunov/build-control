@@ -11,11 +11,14 @@
     "db:generate": "prisma generate --config prisma.config.ts",
     "db:migrate:deploy": "prisma migrate deploy --config prisma.config.ts",
     "test:access:db": "tsc -p tsconfig.test.json && node --test dist-test/test/access.browser-fixture.js",
+    "test:domain:db": "tsc -p tsconfig.test.json && node --test dist-test/test/domain.integration.js",
+    "admin:factor": "node dist/bootstrap/admin-factor.js",
     "test:db": "tsc -p tsconfig.test.json && node --test dist-test/test/postgres.integration.js"
   },
   "dependencies": {
     "@build-control/contracts": "workspace:*",
     "@better-auth/prisma-adapter": "1.7.30",
+    "@better-auth/utils": "0.5.2",
     "@nestjs/common": "11.2.12",
     "@nestjs/core": "11.2.12",
     "@nestjs/platform-express": "11.2.12",

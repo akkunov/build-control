@@ -5,8 +5,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuthGuard } from "../login/auth-boundary";
 import {
   adminRequest as request,
+  domainAuth,
   readSession,
-  localHttps as httpsLocal,
+  trustedHttps,
 } from "../login/auth-request";
 import styles from "./admin.module.css";
 import { PasswordInput } from "../login/password-input";
@@ -16,6 +17,13 @@ export type AdminLabels = Record<
   | "title"
   | "description"
   | "localOnly"
+  | "protectedAccess"
+  | "otp"
+  | "otpHelp"
+  | "otpError"
+  | "verifyOtp"
+  | "personal"
+  | "handoff"
   | "users"
   | "organizations"
   | "organization"
@@ -171,9 +179,11 @@ function RoleFields({
 }
 
 export function AdminPanel({
+  configured,
   labels,
   presentation,
 }: {
+  configured: boolean;
   labels: AdminLabels;
   presentation: Omit<AuthFrameProps, "children">;
 }) {
@@ -184,6 +194,8 @@ export function AdminPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [challenge, setChallenge] = useState(false);
+  const [personal, setPersonal] = useState(false);
   const [recovery, setRecovery] = useState(false);
   const [code, setCode] = useState("");
   const [selected, setSelected] = useState("");
@@ -222,8 +234,25 @@ export function AdminPanel({
     return () => active.current?.abort();
   }, [report]);
 
+  useEffect(() => {
+    if (!configured || !code) return;
+    const hide = () => setCode("");
+    if (document.hidden) {
+      hide();
+      return;
+    }
+    const timer = window.setTimeout(hide, 60000);
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", hide);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("pagehide", hide);
+    };
+  }, [code, configured]);
+
   async function run(operation: (signal: AbortSignal) => Promise<void>) {
-    if (active.current || !httpsLocal()) return;
+    if (active.current || !trustedHttps(true)) return;
     const controller = new AbortController();
     active.current = controller;
     setBusy(true);
@@ -261,6 +290,7 @@ export function AdminPanel({
     setSelected("");
     setEditRoles([]);
     setConfirmed(false);
+    setPersonal(false);
   }
 
   function submitAuthentication(event: FormEvent<HTMLFormElement>) {
@@ -268,27 +298,32 @@ export function AdminPanel({
     if (session !== "anonymous" || busy) return;
     const form = event.currentTarget;
     const fields = new FormData(form);
-    const body = recovery
-      ? {
-          code: String(fields.get("code") ?? ""),
-          password: String(fields.get("password") ?? ""),
-        }
-      : {
-          email: String(fields.get("email") ?? ""),
-          password: String(fields.get("password") ?? ""),
-        };
+    const email = String(fields.get("email") ?? "");
+    const code = String(fields.get(challenge ? "otp" : "code") ?? "");
+    const password = String(fields.get("password") ?? "");
     form.reset();
     void run(async (signal) => {
-      const response = await request(
-        recovery ? "redeem" : "login",
-        body,
-        signal,
-      );
+      const response = configured
+        ? challenge
+          ? await domainAuth.verify({ code }, signal)
+          : await domainAuth.login({ email, password }, signal)
+        : recovery
+          ? await request("redeem", { code, password }, signal)
+          : await request("login", { email, password }, signal);
       if (!response.ok) {
-        if (!signal.aborted) setError(failure(response.status));
+        if (!signal.aborted)
+          setError(
+            challenge && response.status === 401
+              ? labels.otpError
+              : failure(response.status),
+          );
         return;
       }
       if (signal.aborted) return;
+      if (configured && !challenge) {
+        setChallenge(true);
+        return;
+      }
       if (recovery) {
         setRecovery(false);
         setNotice(labels.recoveryDone);
@@ -297,7 +332,10 @@ export function AdminPanel({
       if ((await sessionStatus(signal)) !== "admin")
         throw new Error("Session unavailable");
       await refresh({}, signal);
-      if (!signal.aborted) setSession("admin");
+      if (!signal.aborted) {
+        setChallenge(false);
+        setSession("admin");
+      }
     });
   }
 
@@ -337,6 +375,8 @@ export function AdminPanel({
     operation: "set-roles" | "deactivate" | "revoke-user" | "issue-recovery",
   ) {
     if (!user || !user.active || !confirmed) return;
+    const handoff = configured && operation === "issue-recovery";
+    if (handoff && !personal) return;
     if (operation === "set-roles" && (!query.tenantId || !editRoles.length))
       return;
     const body =
@@ -347,14 +387,24 @@ export function AdminPanel({
             roles: editRoles,
             confirmed: true,
           }
-        : { userId: user.id, confirmed: true };
+        : {
+            userId: user.id,
+            confirmed: true,
+          };
+    setPersonal(false);
     void run(async (signal) => {
-      const response = await request(operation, body, signal);
+      const response = handoff
+        ? await domainAuth.issue(
+            { userId: user.id, confirmed: true, verified: true },
+            signal,
+          )
+        : await request(operation, body, signal);
       if (!response.ok) {
         if (!signal.aborted) setError(failure(response.status));
         return;
       }
-      const value: unknown = await response.json();
+      const value: unknown =
+        "data" in response ? response.data : await response.json();
       if (signal.aborted) return;
       if (operation === "issue-recovery") {
         if (!record(value) || typeof value.code !== "string")
@@ -371,20 +421,40 @@ export function AdminPanel({
     return (
       <AuthFrame {...presentation}>
         <section className={styles.signIn}>
-          <p className={styles.context}>{labels.title}</p>
+          {!configured && <p className={styles.context}>{labels.title}</p>}
           <h2
             className={
               recovery ? "bc-type-auth-heading-section" : styles.srOnly
             }
           >
-            {recovery ? labels.recover : labels.submit}
+            {challenge
+              ? labels.verifyOtp
+              : recovery
+                ? labels.recover
+                : labels.submit}
           </h2>
           <form
             className={styles.form}
             method="post"
             onSubmit={submitAuthentication}
           >
-            {recovery ? (
+            {challenge ? (
+              <>
+                <p>{labels.otpHelp}</p>
+                <Input
+                  key="otp"
+                  name="otp"
+                  label={labels.otp}
+                  required
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  minLength={6}
+                  maxLength={6}
+                  disabled={disabled}
+                />
+              </>
+            ) : recovery ? (
               <Input
                 key="code"
                 name="code"
@@ -408,34 +478,43 @@ export function AdminPanel({
                 disabled={disabled}
               />
             )}
-            <PasswordInput
-              showLabel={labels.showPassword}
-              hideLabel={labels.hidePassword}
-              placeholder={labels.passwordPlaceholder}
-              key={busy ? "pending" : recovery ? "new" : "current"}
-              name="password"
-              label={recovery ? labels.newPassword : labels.password}
-              autoComplete={recovery ? "new-password" : "current-password"}
-              minLength={12}
-              maxLength={128}
-              required
-              disabled={disabled}
-            />
+            {!challenge && (
+              <PasswordInput
+                showLabel={labels.showPassword}
+                hideLabel={labels.hidePassword}
+                placeholder={labels.passwordPlaceholder}
+                key={busy ? "pending" : recovery ? "new" : "current"}
+                name="password"
+                label={recovery ? labels.newPassword : labels.password}
+                autoComplete={recovery ? "new-password" : "current-password"}
+                minLength={12}
+                maxLength={128}
+                required
+                disabled={disabled}
+              />
+            )}
             <Button type="submit" loading={busy} disabled={disabled}>
-              {recovery ? labels.recover : labels.submit}
+              {challenge
+                ? labels.verifyOtp
+                : recovery
+                  ? labels.recover
+                  : labels.submit}
             </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={disabled}
-              onClick={() => {
-                setRecovery(!recovery);
-                setNotice("");
-                setError("");
-              }}
-            >
-              {recovery ? labels.back : labels.recover}
-            </Button>
+            {(!configured || challenge) && (
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={disabled}
+                onClick={() => {
+                  if (challenge) setChallenge(false);
+                  else setRecovery(!recovery);
+                  setNotice("");
+                  setError("");
+                }}
+              >
+                {challenge || recovery ? labels.back : labels.recover}
+              </Button>
+            )}
             {session === "checking" && <p role="status">{labels.checking}</p>}
             {session === "insecure" && (
               <p role="status">{labels.httpsRequired}</p>
@@ -455,7 +534,11 @@ export function AdminPanel({
             {notice && <p role="status">{notice}</p>}
             {error && <p role="alert">{error}</p>}
           </form>
-          <p className={styles.localNote}>{labels.localOnly}</p>
+          {(!configured || !challenge) && (
+            <p className={styles.localNote}>
+              {configured ? labels.protectedAccess : labels.localOnly}
+            </p>
+          )}
         </section>
       </AuthFrame>
     );
@@ -467,7 +550,9 @@ export function AdminPanel({
         <div className={styles.preferences}>{presentation.preferences}</div>
       </header>
       <p>{labels.description}</p>
-      <p role="note">{labels.localOnly}</p>
+      <p role="note">
+        {configured ? labels.protectedAccess : labels.localOnly}
+      </p>
       <div className={styles.actions}>
         <Button
           variant="secondary"
@@ -492,6 +577,7 @@ export function AdminPanel({
                 setCreateRoles([]);
                 setVerified(false);
                 setConfirmed(false);
+                setPersonal(false);
                 setSession("anonymous");
               }
             })
@@ -504,7 +590,7 @@ export function AdminPanel({
       {error && <p role="alert">{error}</p>}
       {code && (
         <section className={styles.card}>
-          <p>{labels.codeNotice}</p>
+          <p>{configured ? labels.handoff : labels.codeNotice}</p>
           <Input label={labels.code} value={code} readOnly autoComplete="off" />
           <Button variant="secondary" onClick={() => setCode("")}>
             {labels.clearCode}
@@ -579,6 +665,7 @@ export function AdminPanel({
                     setSelected(item.id);
                     setEditRoles(item.roles);
                     setConfirmed(false);
+                    setPersonal(false);
                     setCode("");
                   }}
                 >
@@ -689,9 +776,20 @@ export function AdminPanel({
               >
                 {labels.roleChange}
               </Button>
+              {configured && (
+                <label className={styles.checkbox}>
+                  <input
+                    type="checkbox"
+                    checked={personal}
+                    disabled={busy}
+                    onChange={(event) => setPersonal(event.target.checked)}
+                  />
+                  {labels.personal}
+                </label>
+              )}
               <Button
                 variant="secondary"
-                disabled={busy || !confirmed}
+                disabled={busy || !confirmed || (configured && !personal)}
                 onClick={() => mutate("issue-recovery")}
               >
                 {labels.issue}

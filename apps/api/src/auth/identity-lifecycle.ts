@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
+import { redeemCode } from "@build-control/contracts/auth";
 import { z } from "zod";
 import type { Prisma, PrismaClient } from "../generated/prisma/client.js";
 import { createBetterAuth } from "./better-auth.js";
@@ -187,12 +188,16 @@ async function issueCode(tx: Tx, secret: string, userId: string) {
   return code;
 }
 
-// Internal facade, not mounted in Nest/bootstrap. Public exposure requires
-// separate HTTPS origin, MFA, safe code delivery and adversarial HTTP QA.
+// Only the disposable loopback fixture may use password-only administration.
 export async function createIdentityLifecycle(
   db: PrismaClient,
-  settings: { origin: string; secret: string },
+  settings: { origin: string; secret: string; recoveryOrigin?: string },
 ) {
+  if (
+    !settings.recoveryOrigin &&
+    !["localhost", "127.0.0.1"].includes(new URL(settings.origin).hostname)
+  )
+    throw new IdentityDenied("DENIED");
   await verifyIdentityRole(db);
   const auth = createBetterAuth(db, { ...settings, admin: true });
   const allowLogin = createLoginLimiter(db, settings.secret, "admin");
@@ -233,6 +238,9 @@ export async function createIdentityLifecycle(
         SELECT EXISTS (SELECT 1 FROM "ba_admin_session"
           WHERE "id" = ${current.session.id}
             AND "user_id" = ${current.user.id}::uuid
+            AND (${Boolean(settings.recoveryOrigin)} = false OR EXISTS (
+              SELECT 1 FROM auth_admin_factor f WHERE f.generation=ba_admin_session.factor_generation AND f.user_id=ba_admin_session.user_id
+            ))
             AND "expires_at" > clock_timestamp()) AS valid
       `;
       if (!admin || valid[0]?.valid !== true)
@@ -307,6 +315,7 @@ export async function createIdentityLifecycle(
     },
     async login(headers: Headers, input: unknown) {
       trusted(headers);
+      if (settings.recoveryOrigin) throw new IdentityDenied("DENIED");
       const data = parse(z.strictObject({ email, password }), input);
       if (!(await allowLogin(data.email))) throw new IdentityDenied("LIMITED");
       const response = await auth.handler(
@@ -349,6 +358,8 @@ export async function createIdentityLifecycle(
         await assign(tx, { ...data, userId });
         const code = await issueCode(tx, settings.secret, userId);
         await audit(tx, actor, userId, "USER_CREATED", data.tenantId);
+        if (settings.recoveryOrigin)
+          await audit(tx, actor, userId, "PERSONAL_RECOVERY_ISSUED");
         return { userId, code };
       });
     },
@@ -384,20 +395,29 @@ export async function createIdentityLifecycle(
       });
     },
     async issueRecovery(headers: Headers, input: unknown) {
-      const data = parse(target, input);
+      const data = settings.recoveryOrigin
+        ? parse(target.extend({ verified: z.literal(true) }), input)
+        : parse(target, input);
       return command(headers, async (tx, actor) => {
         await lockedTarget(tx, data.userId);
         const code = await issueCode(tx, settings.secret, data.userId);
-        await audit(tx, actor, data.userId, "RECOVERY_ISSUED");
+        await audit(
+          tx,
+          actor,
+          data.userId,
+          settings.recoveryOrigin
+            ? "PERSONAL_RECOVERY_ISSUED"
+            : "RECOVERY_ISSUED",
+        );
         return { code };
       });
     },
     async redeem(headers: Headers, input: unknown) {
-      trusted(headers);
-      const data = parse(
-        z.strictObject({ code: z.string().regex(/^[a-f0-9]{64}$/), password }),
-        input,
-      );
+      if (
+        headers.get("origin") !== (settings.recoveryOrigin ?? settings.origin)
+      )
+        throw new IdentityDenied("DENIED");
+      const data = parse(redeemCode, input);
       const key = digest(settings.secret, data.code);
       if (!(await allowRecovery(key))) throw new IdentityDenied("LIMITED");
       const hashed = await hashPassword(data.password);
@@ -412,7 +432,7 @@ export async function createIdentityLifecycle(
           DELETE FROM "auth_recovery_code"
           WHERE "digest" = ${key}
             AND "user_id" = ${candidate.userId}::uuid
-            AND "expires_at" > CURRENT_TIMESTAMP
+            AND "expires_at" > clock_timestamp()
           RETURNING "user_id"
         `;
         if (consumed.length !== 1) throw new IdentityDenied("DENIED");
@@ -433,6 +453,8 @@ export async function createIdentityLifecycle(
     },
     async logout(headers: Headers) {
       return command(headers, async (tx, actor) => {
+        if (settings.recoveryOrigin)
+          await tx.$executeRaw`DELETE FROM auth_admin_challenge WHERE generation IN (SELECT generation FROM auth_admin_factor WHERE user_id=${actor}::uuid)`;
         await tx.authAdminSession.deleteMany({ where: { userId: actor } });
         await audit(tx, actor, actor, "ADMIN_SESSIONS_REVOKED");
       });

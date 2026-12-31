@@ -1,3 +1,4 @@
+import { domainOrigins } from "@build-control/contracts/auth";
 import { CabinetLayout } from "../widgets/shell/shell";
 import { DateLanguage } from "./date-field";
 import type { Metadata } from "next";
@@ -32,8 +33,14 @@ export default async function RootLayout({
   const preference = parseThemePreference(
     (await cookies()).get(themePreferenceCookie)?.value,
   );
+  const domains = domainOrigins(
+    process.env.BC_BUSINESS_ORIGIN,
+    process.env.BC_ADMIN_ORIGIN,
+  );
   return (
     <html
+      data-business-origin={domains?.business}
+      data-admin-origin={domains?.admin}
       lang={localeByLanguage[await requestLanguage()]}
       data-theme={resolveTheme(preference, false)}
       data-theme-preference={preference}

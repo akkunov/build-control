@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./auth": "./src/auth-client.ts",
     "./attachments": "./src/attachment-client.ts",
     "./access": "./src/access-client.ts"
   },

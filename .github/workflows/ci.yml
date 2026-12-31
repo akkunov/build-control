@@ -354,6 +354,8 @@ jobs:
       - *attachment-scan
       - name: Verify real PostgreSQL and HTTPS auth matrix
         run: pnpm test:auth:e2e
+      - name: Verify configured HTTPS origins, administrator TOTP and personal recovery
+        run: pnpm test:domain
       - name: Verify manual stand employee and administrator login
         run: pnpm test:auth:manual
       - name: Verify DIR-15 shell, RBAC and delegation with PostgreSQL and HTTPS

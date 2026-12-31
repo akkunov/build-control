@@ -1,5 +1,6 @@
 "use client";
 
+import { EmployeeRecovery } from "./employee-recovery";
 import Link from "next/link";
 import { Button, Input } from "@build-control/ui";
 import { FeedbackMessage } from "@build-control/ui/overlay";
@@ -8,7 +9,7 @@ import styles from "./login.module.css";
 import { PasswordInput } from "./password-input";
 
 import {
-  localHttps,
+  trustedHttps,
   readSession,
   request,
   type Session,
@@ -25,6 +26,12 @@ type ErrorKey =
   | "passwordMismatch";
 export type LoginLabels = Record<
   | ErrorKey
+  | "recover"
+  | "recoveryHelp"
+  | "code"
+  | "back"
+  | "recoveryDone"
+  | "badRecovery"
   | "checking"
   | "email"
   | "emailPlaceholder"
@@ -58,7 +65,15 @@ export type LoginLabels = Record<
   string
 >;
 
-export function LoginForm({ labels }: { labels: LoginLabels }) {
+export function LoginForm({
+  labels,
+  configured,
+}: {
+  labels: LoginLabels;
+  configured: boolean;
+}) {
+  const [recovering, setRecovering] = useState(false);
+  const [recovered, setRecovered] = useState(false);
   const [session, setSession] = useState<Session>({ kind: "checking" });
   const report = useAuthGuard(session.kind === "authenticated");
   const [error, setError] = useState<ErrorKey | null>(null);
@@ -95,12 +110,13 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
   async function operate(
     operation: "login" | "logout" | "revoke-all" | "retry",
   ) {
-    if (active.current || !localHttps()) return;
+    if (active.current || !trustedHttps()) return;
     const controller = new AbortController();
     active.current = controller;
     setBusy(true);
     setError(null);
     setPasswordChanged(false);
+    setRecovered(false);
     try {
       if (operation === "login") {
         if (!email.current || !password.current) return;
@@ -156,7 +172,7 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
 
   async function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (session.kind !== "authenticated" || active.current || !localHttps()) {
+    if (session.kind !== "authenticated" || active.current || !trustedHttps()) {
       return;
     }
     const form = event.currentTarget;
@@ -344,6 +360,17 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
     );
   }
 
+  if (configured && session.kind === "anonymous" && recovering) {
+    return (
+      <EmployeeRecovery
+        labels={labels}
+        onClose={(success) => {
+          setRecovering(false);
+          setRecovered(success);
+        }}
+      />
+    );
+  }
   const disabled = session.kind !== "anonymous" || busy;
   return (
     <form className={styles.form} method="post" noValidate onSubmit={submit}>
@@ -401,6 +428,21 @@ export function LoginForm({ labels }: { labels: LoginLabels }) {
       <Button type="submit" disabled={disabled} loading={busy}>
         {labels.submit}
       </Button>
+      {configured && session.kind === "anonymous" && (
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={busy}
+          onClick={() => {
+            setError(null);
+            setRecovering(true);
+            setPasswordChanged(false);
+          }}
+        >
+          {labels.recover}
+        </Button>
+      )}
+      {recovered && <p role="status">{labels.recoveryDone}</p>}
       {passwordChanged && <p role="status">{labels.passwordChanged}</p>}
       {session.kind === "checking" && <p role="status">{labels.checking}</p>}
       {session.kind === "insecure" && (

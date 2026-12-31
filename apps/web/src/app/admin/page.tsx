@@ -20,6 +20,13 @@ export default async function AdminPage() {
   const labels: AdminLabels = {
     title: await admin("title"),
     description: await admin("description"),
+    protectedAccess: await admin("protectedAccess"),
+    otp: await admin("otp"),
+    otpHelp: await admin("otpHelp"),
+    otpError: await admin("otpError"),
+    verifyOtp: await admin("verifyOtp"),
+    personal: await admin("personal"),
+    handoff: await admin("handoff"),
     localOnly: await admin("localOnly"),
     users: await admin("users"),
     organizations: await admin("organizations"),
@@ -83,16 +90,21 @@ export default async function AdminPage() {
     eyebrow: await auth("eyebrow"),
     heroTitle: await auth("heroTitle"),
     heroDescription: await auth("heroDescription"),
-    help: await auth("help"),
+    help: process.env.BC_ADMIN_ORIGIN
+      ? await admin("deviceHelp")
+      : await auth("help"),
     footer: await auth("footer"),
   };
   return (
     <AuthShell admin>
       <AdminPanel
+        configured={Boolean(process.env.BC_ADMIN_ORIGIN)}
         labels={labels}
         presentation={{
           title: await auth("title"),
-          description: await auth("description"),
+          description: process.env.BC_ADMIN_ORIGIN
+            ? await admin("title")
+            : await auth("description"),
           labels: frameLabels,
           preferences: (
             <>

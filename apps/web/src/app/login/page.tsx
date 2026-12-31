@@ -16,7 +16,14 @@ export default async function LoginPage() {
   const auth = await getTranslator(language, "auth");
   const common = await getTranslator(language, "common");
   const design = await getTranslator(language, "design");
+  const admin = await getTranslator(language, "admin");
   const labels: LoginLabels = {
+    recover: await admin("recover"),
+    recoveryHelp: await admin("recoveryHelp"),
+    code: await admin("code"),
+    back: await admin("back"),
+    recoveryDone: await admin("recoveryDone"),
+    badRecovery: await admin("badRecovery"),
     emailPlaceholder: await auth("emailPlaceholder"),
     passwordPlaceholder: await auth("passwordPlaceholder"),
     showPassword: await auth("showPassword"),
@@ -67,7 +74,9 @@ export default async function LoginPage() {
     eyebrow: await auth("eyebrow"),
     heroTitle: await auth("heroTitle"),
     heroDescription: await auth("heroDescription"),
-    help: await auth("help"),
+    help: process.env.BC_BUSINESS_ORIGIN
+      ? await admin("employeeHelp")
+      : await auth("help"),
     footer: await auth("footer"),
   };
   return (
@@ -97,7 +106,10 @@ export default async function LoginPage() {
           </>
         }
       >
-        <LoginForm labels={labels} />
+        <LoginForm
+          configured={Boolean(process.env.BC_BUSINESS_ORIGIN)}
+          labels={labels}
+        />
       </AuthFrame>
     </AuthShell>
   );

@@ -1,3 +1,4 @@
+import { domainAuthClient } from "@build-control/api-client/auth";
 import { clearReports } from "../brigades/queue";
 import { accessClient } from "@build-control/api-client/access";
 type Operation =
@@ -14,7 +15,13 @@ type AdminOperation =
   | "redeem"
   | "logout";
 
-export function localHttps() {
+export function trustedHttps(admin = false) {
+  const { businessOrigin, adminOrigin } = document.documentElement.dataset;
+  if (businessOrigin || adminOrigin)
+    return (
+      location.protocol === "https:" &&
+      location.origin === (admin ? adminOrigin : businessOrigin)
+    );
   return (
     location.protocol === "https:" &&
     (location.hostname === "localhost" || location.hostname === "127.0.0.1")
@@ -30,7 +37,10 @@ export class AuthInterruption extends Error {
 }
 
 async function send(path: string, signal: AbortSignal, body?: object) {
-  if (!localHttps()) throw new Error("HTTPS required");
+  const privileged =
+    path.startsWith("/api/v1/admin-auth/") &&
+    path !== "/api/v1/admin-auth/redeem";
+  if (!trustedHttps(privileged)) throw new Error("HTTPS required");
   if (!navigator.onLine) throw new AuthInterruption("offline");
   const response = await fetch(path, {
     method: body ? "POST" : "GET",
@@ -71,6 +81,7 @@ async function send(path: string, signal: AbortSignal, body?: object) {
   return response;
 }
 
+export const domainAuth = domainAuthClient(send);
 export const access = accessClient(send);
 
 // Only use for cabinet snapshots. A connection can come back before the
@@ -144,7 +155,7 @@ export async function readSession(
   signal: AbortSignal,
   admin = false,
 ): Promise<Session> {
-  if (!localHttps()) return { kind: "insecure" };
+  if (!trustedHttps(admin)) return { kind: "insecure" };
   const response = await (admin
     ? adminRequest("session", {}, signal)
     : request("session", signal));

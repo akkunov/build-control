@@ -202,13 +202,7 @@ let stopApi;
 let stopWeb;
 let scanner;
 let proxy;
-try {
-  if (process.env.FOUNDATION_PG_BIN)
-    await startNative(resolve(process.env.FOUNDATION_PG_BIN));
-  else await startDocker();
-
-  await runPnpm(["db:migrate:deploy"], { env });
-  await runPnpm(["db:migrate:deploy"], { env });
+async function runExistingSuite() {
   // The DB fixture uploads files before the browser starts.
   if (
     (browserQa || env.ATTACHMENT_REQUIRE_SCAN_TEST === "1") &&
@@ -369,6 +363,18 @@ try {
     await check("ready", 503, "unavailable");
     await check("live", 200, "ok");
   }
+}
+try {
+  if (process.env.FOUNDATION_PG_BIN)
+    await startNative(resolve(process.env.FOUNDATION_PG_BIN));
+  else await startDocker();
+
+  await runPnpm(["db:migrate:deploy"], { env });
+  await runPnpm(["db:migrate:deploy"], { env });
+  if (process.argv.includes("--domain")) {
+    const { testDomain } = await import("./domain-browser.mjs");
+    await testDomain(env, await findOpenSSL());
+  } else await runExistingSuite();
 } finally {
   try {
     await proxy?.close();
