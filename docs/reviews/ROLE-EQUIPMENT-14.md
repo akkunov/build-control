@@ -1,8 +1,8 @@
 # ROLE-EQUIPMENT-14 — инструменты склада
 
-**IN_REVIEW** · 31.12.2026 · Локальная ветка `codex/role-equipment-14`. Проверенный код `ca2412b5190f4cb7f1e2d5ce78249de3669d2438`.
+**ACCEPTED** · 31.12.2026 · [Решение владельца](../specifications/APPROVALS.md) на [85fe146](https://github.com/akkunov/build-control/commit/85fe1464bccb67bef24d5e9b9fe6404145e582d3) · Ветка `codex/role-equipment-14`. Проверенный код `ca2412b5190f4cb7f1e2d5ce78249de3669d2438`.
 
-Этап готов к приёмке владельцем. [Галерея](../../.foundation-cache/role-stage14/manual2/index.html) · [Архив](../../.foundation-cache/role-stage14/ROLE-EQUIPMENT-14-manual2.zip) · [Команды и коды выхода](../../.foundation-cache/role-stage14/results.tsv) · [Девять критериев приёмки и строки логов](../../.foundation-cache/role-stage14/logs/trace.log).
+Этап принят владельцем. [Галерея](../../.foundation-cache/role-stage14/manual2/index.html) · [Архив](../../.foundation-cache/role-stage14/ROLE-EQUIPMENT-14-manual2.zip) · [Команды и коды выхода](../../.foundation-cache/role-stage14/results.tsv) · [Девять критериев приёмки и строки логов](../../.foundation-cache/role-stage14/logs/trace.log).
 
 ## Объединение веток
 
@@ -99,4 +99,4 @@ Windows, Node.js 24.24.0, pnpm 12.28.0, Next.js 16.5.1, Chromium через Play
 
 Локальные критерии WAREHOUSE-TOOLS-01 выполнены. В [сводке](../../.foundation-cache/role-stage14/results.tsv) 54 успешные команды на указанных выше версиях. Сохранены также логи первых попыток. Оба родителя входят в историю, `git diff --check` относительно каждого прошёл. [Контрольная точка](../../.foundation-cache/role-stage14/checkpoint.txt) содержит итоговый SHA с документацией и ссылку на контрольные суммы.
 
-Следующий шаг — приёмка ROLE-EQUIPMENT-14 владельцем. ROLE-PROFILES-13 остаётся на отдельном рассмотрении. Работа над следующим пакетом не начата.
+Владелец принял ROLE-EQUIPMENT-14, поручил опубликовать изменения и выполнить этап 15. ROLE-PROFILES-13 остаётся на отдельном рассмотрении.
