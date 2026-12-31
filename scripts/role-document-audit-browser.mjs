@@ -106,7 +106,10 @@ export async function checkAudit(sessions, origin, tenantId) {
         };
         const sample = lang === "ru" && theme === "light";
         const load = async () => {
-          await page.goto(url + "#documents");
+          // Reload the shell after changing language/theme cookies, then switch
+          // views using the same link as the director.
+          await page.goto(url);
+          await panel.locator('a[href="#documents"]').click();
           await event.waitFor();
         };
         await load();
