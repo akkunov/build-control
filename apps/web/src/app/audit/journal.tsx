@@ -153,9 +153,7 @@ export function Journal({ ctx }: { ctx: Context }) {
           <div className={s.head + " " + a.title}>
             <div>
               <h1>{l.title}</h1>
-              <p>
-                {l.sub} · <a href="#events">{l.eventsView}</a>
-              </p>
+              <p>{l.sub}</p>
             </div>
             {download}
           </div>
@@ -336,6 +334,7 @@ export function Journal({ ctx }: { ctx: Context }) {
           </Link>
         </Hint>
       )}
+      <a href="#events">{l.eventsView}</a>
     </>
   );
 }

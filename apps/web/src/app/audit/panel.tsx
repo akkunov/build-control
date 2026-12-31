@@ -289,10 +289,7 @@ function EventPanel({
         <div className={s.head} data-heading="">
           <div>
             <h1>{l.audit}</h1>
-            <p>
-              {areas ? l.by + " · " + l.zone : l.subtitle} ·{" "}
-              <a href="#documents">{l.documentsView}</a>
-            </p>
+            <p>{areas ? l.by + " · " + l.zone : l.subtitle}</p>
           </div>
           {!areas && data.total > 0 && (
             <button
@@ -427,6 +424,7 @@ function EventPanel({
             {l.refresh}
           </button>
         </div>
+        <a href="#documents">{l.documentsView}</a>
       </>
     );
   }
