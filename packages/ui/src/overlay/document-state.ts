@@ -41,10 +41,15 @@ export function acquireScrollLock(document: Document): () => void {
       value: style.getPropertyValue(name),
       priority: style.getPropertyPriority(name),
     }));
-    const gutter = Math.max(0, view.innerWidth - root.clientWidth);
+    // clientWidth rounds to whole CSS pixels. At fractional display scales
+    // compensate only the space actually released, including stable gutters.
+    const before = root.getBoundingClientRect().width;
     const padding = view.getComputedStyle(root).paddingRight;
     style.setProperty("overflow-x", "hidden", "important");
     style.setProperty("overflow-y", "hidden", "important");
+    const gutter =
+      (root.getBoundingClientRect().width - before) /
+      (root.currentCSSZoom || 1);
     if (gutter > 0) {
       style.setProperty(
         "padding-right",
