@@ -1054,6 +1054,18 @@ export async function seedDirectorDemo(
                             previous: day(15),
                             loanId: assignedTool.id,
                           });
+                          const { checkEquipment } =
+                            await import("./role-equipment-browser.mjs");
+                          await checkEquipment({
+                            keeper: warehouseUser,
+                            worker: crew,
+                            origin,
+                            tenantId,
+                            post,
+                            assetId,
+                            siteId: site.id,
+                            holderId: loc.holderId,
+                          });
                         }
                         const checkTool = {
                           assetId,
@@ -1187,6 +1199,15 @@ export async function seedDirectorDemo(
                                   location: loc.id,
                                   material: stock.materialId,
                                   zone: quarantine.id,
+                                });
+                                const { checkIntake } =
+                                  await import("./role-equipment-browser.mjs");
+                                await checkIntake({
+                                  keeper: store,
+                                  origin,
+                                  tenantId,
+                                  location: loc.id,
+                                  post,
                                 });
                               } finally {
                                 await worker.close();

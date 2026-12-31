@@ -1995,6 +1995,57 @@ export async function exerciseReservations(
       transfer({ ...extend, returnDue: issuedTool.due }, eng),
       { status: 422 },
     );
+    if (individual) {
+      const early = {
+        ...extend,
+        ...key(),
+        kind: "REQUEST_RETURN",
+        returnDue: "2099-12-25",
+        document: issuedTool.document,
+      };
+      await assert.rejects(transfer(early), { status: 403 });
+      await assert.rejects(transfer(early, dir), { status: 403 });
+      await assert.rejects(
+        transfer({ ...early, returnDue: issuedTool.due }, wh),
+        { status: 422 },
+      );
+      await assert.rejects(transfer({ ...early, document: "unrelated" }, wh), {
+        status: 422,
+      });
+      const receipt = await transfer(early, wh);
+      assert.deepEqual(await transfer(early, wh), receipt);
+      await assert.rejects(transfer({ ...early, ...key() }, wh), {
+        status: 409,
+      });
+      const shown = (
+        await readTransfers(db, brg, { tenantId, viewRole: "BRG" })
+      ).loans.find((l) => l.id === issuedTool.id);
+      assert.equal(shown?.earlyReturns.length, 1);
+      assert.equal(shown?.earlyReturns[0]?.requested, early.returnDue);
+      assert.equal(shown?.earlyReturns[0]?.current, true);
+      assert.equal(shown?.due, issuedTool.due);
+      assert.equal(shown?.version, issuedTool.version);
+      assert.equal(shown?.remaining, quantity);
+      const messages = async (actor: Member) => {
+        const data = await delivery(db, actor, { tenantId, action: "INBOX" });
+        assert.equal(data.action, "INBOX");
+        return data.items.filter(
+          (x) => x.kind === "RETURN_REQUEST" && x.caseId === receipt.id,
+        );
+      };
+      const [notice] = await messages(brg);
+      assert.ok(notice && !notice.read);
+      assert.equal((await messages(otherLeader)).length, 0);
+      await delivery(db, brg, {
+        ...key(),
+        action: "READ",
+        caseId: receipt.id,
+        kind: notice.kind,
+        version: notice.version,
+        overdue: notice.overdue,
+      });
+      assert.equal((await messages(brg))[0]?.read, true);
+    }
     const ask = { ...extend, ...key(), kind: "REQUEST_EXTENSION" };
     await assert.rejects(transfer(ask, wh), { status: 403 });
     await assert.rejects(transfer(ask, otherLeader), { status: 403 });
@@ -2048,6 +2099,7 @@ export async function exerciseReservations(
     const changed = await loan();
     assert.equal(changed.due, extend.returnDue);
     assert.equal(changed.originalDue, issuedTool.due);
+    if (individual) assert.equal(changed.earlyReturns[0]?.current, false);
     assert.equal(changed.extensions.length, 1);
     const askAgain = {
       ...ask,
@@ -2190,8 +2242,69 @@ export async function exerciseReservations(
       ...step(returning.id, "ACCEPT", individual ? 2 : 3),
       quantity: individual ? "1" : "2",
     };
-    await transfer(acceptedBack, wh);
-    await transfer(acceptedBack, wh);
+    const checked = {
+      ...acceptedBack,
+      check: { observed: " drill-101 ", kitComplete: true, revision: 2 },
+    };
+    const inspections = async () =>
+      (await registry()).movements.find((m) => m.id === returning.id)?.checks;
+    if (individual) {
+      const wrong = {
+        ...step(returning.id, "REPORT_MISMATCH", 2),
+        issue: "NUMBER",
+        revision: 0,
+        observed: "DRILL-9",
+      };
+      await assert.rejects(transfer(wrong), { status: 403 });
+      await assert.rejects(transfer(acceptedBack, wh), { status: 422 });
+      await assert.rejects(
+        transfer(
+          {
+            ...checked,
+            check: { ...checked.check, revision: 0, observed: wrong.observed },
+          },
+          wh,
+        ),
+        { status: 422 },
+      );
+      await assert.rejects(transfer({ ...wrong, observed: "DRILL-101" }, wh), {
+        status: 422,
+      });
+      const mismatch = await transfer(wrong, wh);
+      assert.deepEqual(await transfer(wrong, wh), mismatch);
+      await assert.rejects(
+        transfer({ ...checked, check: { ...checked.check, revision: 0 } }, wh),
+        { status: 409 },
+      );
+      await transfer(
+        {
+          ...wrong,
+          ...key(),
+          observed: "DRILL-101",
+          issue: "KIT",
+          revision: 1,
+        },
+        wh,
+      );
+      assert.equal((await inspections())?.length, 2);
+      assert.equal((await loan()).remaining, "1");
+      assert.equal((await loan()).returning, "1");
+      assert.equal((await positions())[0]?.kind, "TRANSIT");
+    }
+    const closing = individual ? checked : acceptedBack;
+    const completed = await transfer(closing, wh);
+    assert.deepEqual(await transfer(closing, wh), completed);
+    if (individual) {
+      console.log(
+        "ROLE-EQUIPMENT-14 scoped request, inbox, term, mismatch, kit, replay and stale check PASS",
+      );
+      assert.equal(completed.version, 3);
+      assert.deepEqual((await inspections())?.map((c) => c.outcome).sort(), [
+        "ACCEPT",
+        "KIT",
+        "NUMBER",
+      ]);
+    }
     assert.equal((await loan()).remaining, "0");
     assert.equal((await loan()).returning, "0");
     assert.deepEqual(
@@ -2434,6 +2547,10 @@ export async function exerciseReservations(
           ?.serviceHistory.length,
         12,
       );
+      const archive = (await registry()).retiredEquipment.find(
+        (x) => x.assetId === assetId,
+      );
+      assert.ok(archive?.history.some((e) => e.document === intake.document));
       assert.equal((await positions()).length, 0);
       console.log(
         "OPS-18 AT-33 overdue, fault, quarantine, repair, inspection, rollback, restoration and independent write-off PASS",
@@ -2481,6 +2598,52 @@ export async function exerciseReservations(
       assert.equal(restored?.number, "LEGACY-101");
       assert.equal(restored?.physical, "1");
       assert.equal(restored?.history.length, 1);
+      const batch = {
+        ...intake,
+        ...key(),
+        assetId: randomUUID(),
+        inventoryNumber: "DRILL-411",
+        quantity: "2",
+        document: randomUUID(),
+        additionalAssets: [
+          { inventoryNumber: "DRILL-412", kit: "Case and handle" },
+        ],
+      };
+      await assert.rejects(transfer({ ...batch, quantity: "3" }, wh), {
+        status: 422,
+      });
+      for (const number of [" drill-411 ", " ＤＲＩＬＬ-101 "]) {
+        await assert.rejects(
+          transfer(
+            {
+              ...batch,
+              additionalAssets: [{ inventoryNumber: number, kit: "Case" }],
+            },
+            wh,
+          ),
+          { status: 409 },
+        );
+        assert.ok(
+          !(await positions()).some((x) => x.assetId === batch.assetId),
+        );
+      }
+      const received = await transfer(batch, wh);
+      assert.equal(received.quantity, "2");
+      assert.deepEqual(await transfer(batch, wh), received);
+      const pair = (await positions()).filter((x) =>
+        x.history.some((e) => e.document === batch.document),
+      );
+      assert.equal(new Set(pair.map((x) => x.assetId)).size, 2);
+      assert.deepEqual(pair.map((x) => x.number).sort(), [
+        "DRILL-411",
+        "DRILL-412",
+      ]);
+      assert.ok(
+        pair.every((x) => x.physical === "1" && x.history.length === 1),
+      );
+      console.log(
+        "ROLE-EQUIPMENT-14 two numbered tools on one receipt, conflict rollback, archive and replay PASS",
+      );
       console.log(
         "OPS-18 registered opening stock without duplicate receipt and voided draft return PASS",
       );

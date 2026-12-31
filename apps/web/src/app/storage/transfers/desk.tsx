@@ -42,6 +42,7 @@ import { supplyLabels } from "../supply/labels";
 import { subscribeWidth } from "../supply/search";
 import { Dialog } from "../supply/dialog";
 import { Editor } from "../supply/editor";
+import { equipmentLabels } from "./equipment-labels";
 import { quarantineLabels } from "./quarantine-labels";
 import { Drafts } from "./drafts";
 import { DeskFilters } from "./filters";
@@ -150,12 +151,16 @@ function Side({
   select,
   action,
   showCases,
+  tab,
+  viewFilter,
 }: {
   m: Model;
   view: TransferView;
   select: (tab: string) => void;
   action: () => void;
   showCases: () => void;
+  tab: string;
+  viewFilter: (filter: Selection) => void;
 }) {
   const { l, s: t, d, data } = m;
   const urls = (v: TransferView | "issue" | "supplies") =>
@@ -391,20 +396,123 @@ function Side({
         </div>
       </>
     );
+  const ready = d.holds.find(
+    (line) =>
+      line.returnable &&
+      line.holds.some(
+        (hold) => hold.state === "ACTIVE" || hold.state === "PARTIAL_USED",
+      ),
+  );
+  const eq = equipmentLabels[m.language];
+  if (tab === "loans")
+    return (
+      <>
+        <Panel title={eq.group}>
+          {button(
+            eq.person,
+            () => viewFilter({ group: "holder" }),
+            icon_clipboard_check,
+          )}
+          {button(
+            eq.project,
+            () => viewFilter({ group: "project" }),
+            icon_house,
+          )}
+          {button(eq.overdue, () => viewFilter({ due: "expired" }), icon_clock)}
+        </Panel>
+        <Panel title={eq.moving}>
+          {button(
+            eq.incoming,
+            () => viewFilter({ group: "incoming" }),
+            icon_package,
+          )}
+          <RowLink
+            icon={icon_clipboard_check}
+            title={l.issue}
+            href={urls("issue") + "#outgoing"}
+          />
+          {button(l.history, () => select("history"), icon_history)}
+          {drafts}
+        </Panel>
+        <div className={styles.note}>
+          <Icon icon={icon_info} decorative size={20} />
+          <div>
+            <strong>{l.deadline}</strong>
+            <p>{eq.dueInfo}</p>
+          </div>
+        </div>
+      </>
+    );
+  if (tab === "inspections")
+    return (
+      <>
+        <Panel title={eq.condition}>
+          {button(
+            eq.restrictions,
+            () => viewFilter({ state: "blocked" }),
+            icon_shield_check,
+          )}
+          {button(
+            eq.dates,
+            () => viewFilter({ group: "inspectionDates" }),
+            icon_clock,
+          )}
+          {button(
+            eq.serviceFiles,
+            () => viewFilter({ group: "serviceFiles" }),
+            icon_file_text,
+          )}
+          <RowLink
+            icon={icon_history}
+            title={eq.acts}
+            href={urls("quarantine") + "#history"}
+          />
+        </Panel>
+        <div className={styles.note + " " + styles.warning}>
+          <Icon icon={icon_triangle_alert} decorative size={20} />
+          <div>
+            <strong>{l.check}</strong>
+            <p>{eq.safety}</p>
+          </div>
+        </div>
+        <Panel title={l.quick}>
+          <RowLink
+            icon={icon_shield_check}
+            title={l.QUARANTINE}
+            href={urls("quarantine")}
+          />
+          {drafts}
+        </Panel>
+      </>
+    );
   const check = data.equipment.find(
-    (x) => x.canInspect || x.blocked || x.inspectionOverdue,
+    (x) =>
+      x.assetId &&
+      x.kind !== "TRANSIT" &&
+      (x.canInspect || x.blocked || x.inspectionOverdue),
   );
   return (
     <>
       <Panel title={l.tasks}>
-        {next && loanEntry(m, next)}
+        {ready && (
+          <RowLink
+            icon={icon_clipboard_check}
+            title={[
+              ready.name,
+              ready.recipient,
+              ready.individual ? eq.verifyKit : eq.outgoing,
+            ].join(" · ")}
+            href={urls("issue") + "#outgoing"}
+          />
+        )}
+        {!ready && next && loanEntry(m, next)}
         {check &&
           button(
             check.name + " · " + l.check,
             () => select("inspections"),
             icon_clipboard_check,
           )}
-        {!check && !next && <p className={css.empty}>{t.noRows}</p>}
+        {!ready && !check && !next && <p className={css.empty}>{t.noRows}</p>}
       </Panel>
       <Panel title={l.quick}>
         <RowLink
@@ -415,7 +523,7 @@ function Side({
         <RowLink
           icon={icon_package}
           title={l.checkReturn}
-          href={urls("transfers") + "#mine"}
+          href={urls("equipment") + "#loans"}
         />
         {drafts}
         <RowLink
@@ -443,7 +551,7 @@ export function Desk(props: Props & { view: TransferView }) {
     [show, toggle] = useState(false),
     [selection, refine] = useState<Selection>({}),
     [onlyAction, only] = useState(false),
-    [editor, edit] = useState(false);
+    [editor, edit] = useState<"choose" | "fault" | "receipt" | null>(null);
   const small = useSyncExternalStore(
     subscribeWidth,
     () => window.matchMedia("(max-width: 767px)").matches,
@@ -503,17 +611,26 @@ export function Desk(props: Props & { view: TransferView }) {
         ? l.moveHistory
         : l.toolHistory
       : supplyTitle(language, view);
-  const label = crew
-    ? l.askTool
-    : view === "transfers"
-      ? l.PREPARE
-      : view === "quarantine"
-        ? l.isolate
-        : l.register;
+  const eq = equipmentLabels[language];
+  const label =
+    view === "equipment" && tab === "loans"
+      ? eq.outgoing
+      : view === "equipment" && tab === "inspections"
+        ? l.REPORT_FAULT
+        : crew
+          ? l.askTool
+          : view === "transfers"
+            ? l.PREPARE
+            : view === "quarantine"
+              ? l.isolate
+              : l.register;
   function action() {
     if (view === "transfers") m.open({ kind: "PREPARE" });
     else if (view === "quarantine") m.open({ kind: "REPORT_CASE" });
-    else edit(true);
+    else if (view === "equipment" && tab === "loans")
+      location.assign(supplyHref(d.tenantId, "issue") + "#outgoing");
+    else if (view === "equipment" && tab === "inspections") edit("fault");
+    else edit(crew ? "receipt" : "choose");
   }
   const bar = (
     <div className={css.tabs}>
@@ -575,7 +692,17 @@ export function Desk(props: Props & { view: TransferView }) {
       )}
     </>
   );
-  const close = () => edit(false);
+  const close = () => edit(null);
+  const choices =
+    editor === "choose" || editor === "fault"
+      ? m.data.equipment.flatMap((x) =>
+          toolActions(d, x).filter(
+            (o) =>
+              o.kind ===
+              (editor === "choose" ? "REGISTER_ASSET" : "REPORT_FAULT"),
+          ),
+        )
+      : [];
   return (
     <>
       {history || extensions ? (
@@ -610,7 +737,15 @@ export function Desk(props: Props & { view: TransferView }) {
           m={m}
           view={view}
           select={select}
-          action={action}
+          tab={tab}
+          viewFilter={(filter) => {
+            reset(tab);
+            refine(filter);
+            document
+              .querySelector("[data-supply] h1")
+              ?.scrollIntoView({ block: "start" });
+          }}
+          action={view === "equipment" ? () => edit("receipt") : action}
           showCases={() => {
             select("control");
             refine({ subject: "cases" });
@@ -619,8 +754,59 @@ export function Desk(props: Props & { view: TransferView }) {
         />,
       )}
       {form}
-      {editor && (
+      {(editor === "choose" || editor === "fault") && (
         <Dialog title={label} close={close}>
+          <div className={css.editor} data-equipment-chooser={editor}>
+            <div className={s.spread}>
+              <h2>{label}</h2>
+              <button onClick={close}>{t.close}</button>
+            </div>
+            {editor === "choose" && (
+              <>
+                <p>{eq.identify}</p>
+                <button
+                  className={s.primary}
+                  data-equipment-receipt=""
+                  onClick={() => edit("receipt")}
+                >
+                  {eq.external}
+                </button>
+                <button
+                  data-equipment-group=""
+                  onClick={() => {
+                    close();
+                    select("assets");
+                    refine({ tracking: "grouped" });
+                    toggle(true);
+                  }}
+                >
+                  {l.grouped}
+                </button>
+                <h3>{l.REGISTER_ASSET}</h3>
+              </>
+            )}
+            {!choices.length && <p>{l.none}</p>}
+            {choices.map(
+              (op) =>
+                "tool" in op && (
+                  <button
+                    key={op.tool.assetId}
+                    onClick={() => {
+                      close();
+                      m.open(op);
+                    }}
+                  >
+                    {[op.tool.name, op.tool.number, op.tool.location]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </button>
+                ),
+            )}
+          </div>
+        </Dialog>
+      )}
+      {editor === "receipt" && (
+        <Dialog title={crew ? l.askTool : l.register} close={close}>
           <Editor
             op={crew ? { kind: "SUBMIT" } : { kind: "EXTERNAL" }}
             d={d}

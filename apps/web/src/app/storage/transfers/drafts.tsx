@@ -3,8 +3,8 @@ import { Icon } from "@build-control/ui";
 import { icon_save, icon_trash_2 } from "@build-control/ui/icons";
 import { workLabels } from "../../work/labels";
 import { type Operation as SupplyOp } from "../supply/commands";
-import { dispatchKey, movementKey } from "./draft-keys";
-import { positionId, moveActions } from "./model";
+import { dispatchKey, movementKey, equipmentKey } from "./draft-keys";
+import { positionId, moveActions, toolActions } from "./model";
 import { readDraft } from "../supply/editor";
 import {
   extensionDraftKey,
@@ -74,11 +74,20 @@ function listDrafts(
       );
     }
   }
-  if (d.view === "issue" || d.view === "transfers") {
+  if (d.view === "issue" || d.view === "transfers" || d.view === "equipment") {
     const active = new Map<string, () => void>();
     for (const move of data.movements) {
       for (const op of moveActions(move)) {
         if ("move" in op) active.set(movementKey(d, op), open(op));
+      }
+    }
+    if (d.view === "equipment") {
+      for (const op of [
+        ...data.equipment.flatMap((x) => toolActions(d, x)),
+        ...data.loans.flatMap((x) => loanActions(d, x)),
+      ]) {
+        const key = equipmentKey(d, op);
+        if (key) active.set(key, open(op));
       }
     }
     if (dispatch)
@@ -93,6 +102,16 @@ function listDrafts(
       if (!key.startsWith(prefix)) continue;
       const kind = key.slice(prefix.length).split(":")[0];
       if (
+        (d.view === "equipment" &&
+          (kind === "REQUEST_RETURN" ||
+            kind === "REGISTER_ASSET" ||
+            kind === "REPORT_FAULT" ||
+            kind === "INSPECT_ASSET" ||
+            kind === "SEND_SERVICE" ||
+            kind === "RETURN_SERVICE" ||
+            kind === "RESTORE_ASSET" ||
+            kind === "QUARANTINE_ASSET")) ||
+        kind === "REPORT_MISMATCH" ||
         kind === "ACCEPT" ||
         kind === "ISOLATE" ||
         kind === "SHIP" ||

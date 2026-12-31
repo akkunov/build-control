@@ -1,3 +1,8 @@
+import {
+  normalizeInventoryNumber,
+  maxReceiptAssets,
+} from "@build-control/contracts/access";
+import { equipmentLabels } from "../transfers/equipment-labels";
 import { AuthInterruption } from "../../login/auth-request";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
@@ -5,6 +10,7 @@ import {
   eligible,
   options,
   sendCommand,
+  receiptAssets,
   type Operation,
   type Fields,
 } from "./commands";
@@ -94,7 +100,23 @@ export function Editor({
     op.kind === "DISPATCH" && op.hold.assetId
       ? d.shipping?.equipment.find((x) => x.assetId === op.hold.assetId)
       : undefined;
-  const blocked = !!(available?.blocked || available?.inspectionOverdue);
+  const numbered = kind === "EXTERNAL" && material?.individual;
+  const eq = equipmentLabels[lang],
+    items = numbered ? receiptAssets(v) : [];
+  const numbers = items
+    .map((item) => normalizeInventoryNumber(item.inventoryNumber))
+    .filter(Boolean);
+  const repeated = numbers.length !== new Set(numbers).size;
+  const duplicate =
+    repeated ||
+    numbers.some(
+      (n) =>
+        d.shipping?.equipment.some((x) => x.number === n) ||
+        d.shipping?.retiredEquipment.some((x) => x.number === n),
+    );
+  const blocked =
+    duplicate || !!(available?.blocked || available?.inspectionOverdue);
+  const retryable = dispatch || kind === "EXTERNAL";
   function change(name: string, value: string) {
     if (pending) return;
     retry.current = null;
@@ -102,11 +124,18 @@ export function Editor({
     set((old) => ({
       ...old,
       confirmed: "false",
-      ...(name === "need"
-        ? { warehouse: "" }
-        : name === "location"
-          ? { asset: "" }
-          : {}),
+      ...(name === "material"
+        ? { instances: "1", inventory: "", kit: "", quantity: "" }
+        : name === "instances"
+          ? {
+              ["inventory" + String(Math.max(Number(value), items.length))]: "",
+              ["kit" + String(Math.max(Number(value), items.length))]: "",
+            }
+          : name === "need"
+            ? { warehouse: "" }
+            : name === "location"
+              ? { asset: "" }
+              : {}),
       [name]: value,
     }));
   }
@@ -118,7 +147,7 @@ export function Editor({
           name={name}
           required={required}
           type={type}
-          maxLength={name === "reason" ? 500 : 160}
+          maxLength={name === "reason" || name.startsWith("kit") ? 500 : 160}
           inputMode={name === "quantity" ? "decimal" : undefined}
           value={v[name] ?? ""}
           onChange={(e) => change(name, e.target.value)}
@@ -188,7 +217,7 @@ export function Editor({
       );
       if (abort.signal.aborted) return;
       if (!result.ok) {
-        if (dispatch) {
+        if (retryable) {
           recheck(result.status >= 500);
           tell(
             result.status === 403 || result.status === 401
@@ -219,7 +248,7 @@ export function Editor({
         tell(t.denied);
         return;
       }
-      if (dispatch) {
+      if (retryable) {
         recheck(true);
         tell(h.pending);
       } else tell(l.failed);
@@ -305,10 +334,49 @@ export function Editor({
                     (x) => x.active && (d.view !== "equipment" || x.returnable),
                   ) ?? [],
                 )}
-                {material?.individual && (
+                {numbered && (
                   <>
-                    {field("inventory", l.inventory)}
-                    {field("kit", l.kit)}
+                    {items.map((_, i) => {
+                      const suffix = i ? String(i + 1) : "";
+                      return (
+                        <div className={css.editor} key={i}>
+                          <strong>
+                            {material.name} · {i + 1}
+                          </strong>
+                          {field("inventory" + suffix, l.inventory)}
+                          {field("kit" + suffix, l.kit)}
+                        </div>
+                      );
+                    })}
+                    {duplicate && (
+                      <p role="alert">
+                        {repeated ? eq.repeated : eq.duplicate}
+                      </p>
+                    )}
+                    <small>{eq.oneReceipt}</small>
+                    <div className={s.actions}>
+                      {items.length < maxReceiptAssets && (
+                        <button
+                          type="button"
+                          data-receipt-add=""
+                          onClick={() =>
+                            change("instances", String(items.length + 1))
+                          }
+                        >
+                          {eq.add}
+                        </button>
+                      )}
+                      {items.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            change("instances", String(items.length - 1))
+                          }
+                        >
+                          {eq.remove}
+                        </button>
+                      )}
+                    </div>
                   </>
                 )}
               </>
@@ -364,8 +432,14 @@ export function Editor({
                 {field("expires", l.expires, "datetime-local")}
               </>
             )}
-            {!("order" in op) &&
-              field("quantity", l.qty + (unit ? " · " + unit : ""))}
+            {numbered ? (
+              <strong>
+                {l.qty} · {amount(String(items.length), unit)}
+              </strong>
+            ) : (
+              !("order" in op) &&
+              field("quantity", l.qty + (unit ? " · " + unit : ""))
+            )}
             {("move" in op ||
               "shipment" in op ||
               kind === "EXTERNAL" ||

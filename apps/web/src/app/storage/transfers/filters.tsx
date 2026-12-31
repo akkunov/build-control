@@ -1,3 +1,4 @@
+import { subtractVolume } from "../../projects/progress";
 import { quarantineLabels } from "./quarantine-labels";
 import { shipmentRoute, shipmentStatus } from "../supply/shipment";
 import { handover } from "../supply/handover-labels";
@@ -57,7 +58,9 @@ export function matchesEquipment(m: Model, x: Tool) {
         : f.state === "free"
           ? ["ZONE", "TEMP"].includes(x.kind) &&
             !blocked(x) &&
-            !positive(x.held)
+            !x.counting &&
+            (!x.assetId || !!x.number) &&
+            positive(subtractVolume(x.physical, x.held) ?? "0")
           : f.state === x.kind))
   );
 }

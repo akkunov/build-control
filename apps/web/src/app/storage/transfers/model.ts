@@ -7,6 +7,7 @@ import type { Labels } from "../supply/labels";
 
 export type Selection = Partial<
   Record<
+    | "group"
     | "subject"
     | "direction"
     | "route"
@@ -32,7 +33,13 @@ export type Position = NonNullable<Data["stockOptions"]>[number];
 export type Operation =
   | { kind: "PREPARE"; loan?: Loan }
   | {
-      kind: "AUTHORIZE" | "VOID" | "SHIP" | "ACCEPT" | "ISOLATE";
+      kind:
+        | "AUTHORIZE"
+        | "VOID"
+        | "SHIP"
+        | "ACCEPT"
+        | "ISOLATE"
+        | "REPORT_MISMATCH";
       move: Move;
       initialQuantity?: string;
       acceptedPart?: boolean;
@@ -60,7 +67,7 @@ export type Operation =
         | "RESTORE_ASSET";
       tool: Tool;
     }
-  | { kind: "EXTEND_LOAN" | "REQUEST_EXTENSION"; loan: Loan }
+  | { kind: "EXTEND_LOAN" | "REQUEST_EXTENSION" | "REQUEST_RETURN"; loan: Loan }
   | {
       kind: "APPROVE_EXTENSION" | "REJECT_EXTENSION";
       loan: Loan;
@@ -109,6 +116,8 @@ export function moveActions(move: Move): Operation[] {
   if (move.canSend) a.push({ kind: "SHIP", move });
   if (move.canCancel) a.push({ kind: "VOID", move });
   if (move.canReceive) {
+    if (move.direction === "RETURN" && move.number)
+      a.push({ kind: "REPORT_MISMATCH", move });
     if (!move.quarantineOnly) a.push({ kind: "ACCEPT", move });
     if (move.isolation.length) a.push({ kind: "ISOLATE", move });
   }
@@ -184,7 +193,12 @@ export function toolActions(d: Supply, tool: Tool): Operation[] {
   const a: Operation[] = [];
   if (!tool.assetId || tool.kind === "TRANSIT") return a;
   if (!tool.number) {
-    if (d.role === "WH") a.push({ kind: "REGISTER_ASSET", tool });
+    if (
+      d.role === "WH" &&
+      !tool.counting &&
+      ["ZONE", "TEMP", "QUARANTINE"].includes(tool.kind)
+    )
+      a.push({ kind: "REGISTER_ASSET", tool });
     return a;
   }
   if (tool.condition !== "FAULT" && tool.kind !== "SERVICE")
@@ -207,6 +221,8 @@ export function toolActions(d: Supply, tool: Tool): Operation[] {
 }
 export function loanActions(d: Supply, loan: Loan): Operation[] {
   if (!positive(loan.remaining) || positive(loan.returning)) return [];
+  if (d.role === "WH" && loan.canRequestReturn)
+    return [{ kind: "REQUEST_RETURN", loan }];
   const request = loan.requests.find((x) => x.status === "PENDING");
   if (d.role === "ENG" && loan.canExtend) {
     if (!request) return [{ kind: "EXTEND_LOAN", loan }];

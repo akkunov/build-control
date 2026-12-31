@@ -43,6 +43,13 @@
   align-items: center;
   gap: 10px;
 }
+.warning {
+  background: var(--bc-feedback-warning-bg);
+}
+.warning > svg,
+.warning strong {
+  color: var(--bc-feedback-warning-text);
+}
 .note > svg,
 .note strong {
   color: var(--bc-action-link);

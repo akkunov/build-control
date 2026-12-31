@@ -27,9 +27,12 @@ async function capture(page, name, folder) {
   }
 }
 export async function exercise(ctx, origin, tenant, run, quarantine = false) {
-  const folder = quarantine
-    ? process.env.QUARANTINE_SHOTS
-    : process.env.WH_SHOTS;
+  const folder =
+    quarantine === "equipment"
+      ? process.env.EQUIPMENT_SHOTS
+      : quarantine
+        ? process.env.QUARANTINE_SHOTS
+        : process.env.WH_SHOTS;
   assert.match(origin, /^https:\/\/127\.0\.0\.1:\d+$/);
   const saved = (await ctx.cookies(origin)).filter((c) =>
     ["bc-language", "bc-theme"].includes(c.name),
@@ -70,7 +73,14 @@ export async function exercise(ctx, origin, tenant, run, quarantine = false) {
     );
   };
   const shot = async (name, widths = [390, 1440]) => {
-    console.log(quarantine ? "ROLE-QUARANTINE-13" : "ROLE-WAREHOUSE-12", name);
+    console.log(
+      quarantine === "equipment"
+        ? "ROLE-EQUIPMENT-14"
+        : quarantine
+          ? "ROLE-QUARANTINE-13"
+          : "ROLE-WAREHOUSE-12",
+      name,
+    );
     for (const width of widths)
       await inspect(page, panel, name, width, true, (p, tag) =>
         capture(p, tag, folder),

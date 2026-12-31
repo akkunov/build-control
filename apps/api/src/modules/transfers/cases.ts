@@ -395,7 +395,7 @@ export function writeCase(
           if (d.originalId) {
             const [origin] = await tx.$queryRaw<
               unknown[]
-            >`SELECT 1 FROM inventory_fact f JOIN supply_external x ON x.tenant_id=f.tenant_id AND x.fact_id=f.id WHERE f.tenant_id=${t}::uuid AND f.id=${d.originalId}::uuid AND f.kind='RECEIPT' AND f.to_id=${locationId}::uuid AND f.material_id=${materialId}::uuid AND f.asset_id IS NOT DISTINCT FROM ${assetId}::uuid AND f.quantity>=${quantity}::numeric+coalesce((SELECT sum(quantity) FROM inventory_fact WHERE tenant_id=f.tenant_id AND correction_of=f.id),0)`;
+            >`SELECT 1 FROM inventory_fact f JOIN inventory_fact first_line ON first_line.tenant_id=f.tenant_id AND first_line.document_id=f.document_id JOIN supply_external x ON x.tenant_id=first_line.tenant_id AND x.fact_id=first_line.id WHERE f.tenant_id=${t}::uuid AND f.id=${d.originalId}::uuid AND f.kind='RECEIPT' AND f.to_id=${locationId}::uuid AND f.material_id=${materialId}::uuid AND f.asset_id IS NOT DISTINCT FROM ${assetId}::uuid AND f.quantity>=${quantity}::numeric+coalesce((SELECT sum(quantity) FROM inventory_fact WHERE tenant_id=f.tenant_id AND correction_of=f.id),0)`;
             if (!origin) invalid();
           }
         } else if (d.kind === "DECIDE_CASE") {

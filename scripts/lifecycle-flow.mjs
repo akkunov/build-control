@@ -456,7 +456,13 @@ export async function exercise(send, read, uuid, page, origin, tenant, roles) {
       expectedVersion: sent.version,
     };
     await transfer(sender, accept, 403);
-    await transfer(recipient, accept);
+    if (loanId && m.assetId) {
+      await transfer(recipient, accept, 422);
+      await transfer(recipient, {
+        ...accept,
+        check: { observed: "INV-00128", kitComplete: true, revision: 0 },
+      });
+    } else await transfer(recipient, accept);
   }
   await move(cement, "30", crew, site, brg, wh);
   await checkpoint("LC-09", [730, 30, 20, 0, 220, 0, 0, 100]);

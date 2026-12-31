@@ -1065,7 +1065,40 @@
       ],
       "deliverable": "Изоляция по акту, контроль дел, отбор и история, частичный возврат из изолированного запаса, закрытые материалы осмотра.",
       "gate": "WAREHOUSE-QUARANTINE-01. Остатки, роли, независимое решение, повтор, PostgreSQL, HTTPS, RU/KY, светлая и тёмная темы, мобильная и настольная ширина. См. docs/reviews/ROLE-QUARANTINE-13.md",
-      "status": "IN_REVIEW"
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "ROLE-EQUIPMENT-14",
+      "title": "Кладовщик. Учёт инструментов, выдачи, проверка возврата и допуск",
+      "depends_on": [
+        "DEV-10.1",
+        "DEV-10.2",
+        "ROLE-TRANSFERS-05",
+        "ROLE-WAREHOUSE-12",
+        "ROLE-QUARANTINE-13"
+      ],
+      "ops": [
+        "OPS-11",
+        "OPS-12",
+        "OPS-15",
+        "OPS-17",
+        "OPS-18",
+        "OPS-19"
+      ],
+      "acceptance": [
+        "AT-02",
+        "AT-25",
+        "AT-26",
+        "AT-31",
+        "AT-32",
+        "AT-33",
+        "AT-44",
+        "AT-45",
+        "AT-48"
+      ],
+      "deliverable": "Журнал, карточки, сроки, сверка инструмента, регистрация по номеру, история и черновики.",
+      "gate": "WAREHOUSE-TOOLS-01. Раздельный учёт экземпляров и количества, срок и ответственный, ограничения выдачи, права, повторы. PostgreSQL, HTTPS, RU/KY и обе темы. См. docs/reviews/ROLE-EQUIPMENT-14.md",
+      "status": "IN_PROGRESS"
     }
   ]
 }

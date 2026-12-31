@@ -1,5 +1,5 @@
 import { writeMaintenance } from "./maintenance.js";
-import { extendLoan, readEquipment, registerAsset } from "./equipment.js";
+import { handleLoan, readEquipment, registerAsset } from "./equipment.js";
 import { readCases, writeCase } from "./cases.js";
 import { stockOptions } from "./routing.js";
 import { readMoves, writeMove } from "./custody.js";
@@ -106,12 +106,13 @@ export async function writeTransfers(
   )
     return writeMaintenance(db, actor, d, correlationId);
   if (
+    d.kind === "REQUEST_RETURN" ||
     d.kind === "EXTEND_LOAN" ||
     d.kind === "REQUEST_EXTENSION" ||
     d.kind === "APPROVE_EXTENSION" ||
     d.kind === "REJECT_EXTENSION"
   )
-    return extendLoan(db, actor, d, correlationId);
+    return handleLoan(db, actor, d, correlationId);
   if ("caseId" in d || d.kind === "REPORT_CASE")
     return writeCase(db, actor, d, correlationId);
   if ("moveId" in d || d.kind === "PREPARE")
@@ -153,32 +154,49 @@ export async function writeTransfers(
             }),
           };
         }
+        const additional = d.additionalAssets ?? [];
+        if (
+          additional.length &&
+          (!d.assetId ||
+            !d.inventoryNumber ||
+            !d.kit ||
+            d.expectedVersion !== 0 ||
+            d.quantity !== String(1 + additional.length))
+        )
+          invalid();
+        const items = [
+          d,
+          ...additional.map((asset) => ({
+            ...d,
+            ...asset,
+            assetId: randomUUID(),
+          })),
+        ];
         const doc = inventoryDocument.parse({
           tenantId: t,
           commandKey: d.commandKey,
           sourceId: id,
           reference: d.document,
           effectiveAt: new Date().toISOString(),
-          lines: [
-            {
-              lineId: randomUUID(),
-              kind: "RECEIPT",
-              materialId: d.materialId,
-              unitId: d.unitId,
-              assetId: d.assetId,
-              quantity: d.quantity,
-              from: null,
-              to: d.locationId,
-              fromVersion: 0,
-              toVersion: d.expectedVersion,
-              reason: d.reason,
-            },
-          ],
+          lines: items.map((item) => ({
+            lineId: randomUUID(),
+            kind: "RECEIPT",
+            materialId: d.materialId,
+            unitId: d.unitId,
+            assetId: item.assetId,
+            quantity: additional.length ? "1" : d.quantity,
+            from: null,
+            to: d.locationId,
+            fromVersion: 0,
+            toVersion: d.expectedVersion,
+            reason: d.reason,
+          })),
         });
         const fact = (await recordInventory(tx, actor, doc, correlationId))
           .result.lines[0]?.factId;
         if (!fact) invalid();
-        await registerAsset(tx, actor.actorId, d);
+        // One supplier document anchors every line. A conflicting number rolls back the entire receipt.
+        for (const item of items) await registerAsset(tx, actor.actorId, item);
         if (
           !(await tx.$executeRaw`INSERT INTO supply_external(tenant_id,id,supplier,document,reason,fact_id) VALUES(${t}::uuid,${id}::uuid,${d.supplier},${d.document},${d.reason},${fact}::uuid) ON CONFLICT DO NOTHING`)
         )

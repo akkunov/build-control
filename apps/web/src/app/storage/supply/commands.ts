@@ -1,3 +1,4 @@
+import { maxReceiptAssets } from "@build-control/contracts/access";
 import { access } from "../../login/auth-request";
 import type { Supply, Line, Order, Shipment } from "./use-supply";
 export type Operation =
@@ -12,6 +13,24 @@ export type Operation =
   | { kind: "CHECK" | "RETURN" | "REJECT" | "CONFIRM" | "CANCEL"; order: Order }
   | { kind: "GOOD" | "DAMAGED" | "REFUSE"; shipment: Shipment };
 export type Fields = Record<string, string>;
+export function receiptAssets(v: Fields) {
+  const size = Number(v.instances);
+  return Array.from(
+    {
+      length:
+        Number.isInteger(size) && size > 1 && size <= maxReceiptAssets
+          ? size
+          : 1,
+    },
+    (_, i) => {
+      const suffix = i ? String(i + 1) : "";
+      return {
+        inventoryNumber: v["inventory" + suffix] ?? "",
+        kit: v["kit" + suffix] ?? "",
+      };
+    },
+  );
+}
 export const choiceKey = (r: { assignmentId: string; needId: string }) =>
   r.assignmentId + "/" + r.needId;
 export function options(d: Supply) {
@@ -88,6 +107,7 @@ export function sendCommand(
     case "EXTERNAL": {
       const m = d.stock?.catalog?.find((x) => x.id === v.material && x.active);
       if (!m) throw Error();
+      const items = receiptAssets(v);
       const balance = d.stock?.balances.find(
         (x) => x.locationId === locationId && x.materialId === m.id,
       );
@@ -99,7 +119,7 @@ export function sendCommand(
           materialId: m.id,
           unitId: m.unitId,
           expectedVersion: m.individual ? 0 : (balance?.stockVersion ?? 0),
-          quantity: q,
+          quantity: m.individual ? String(items.length) : q,
           document,
           reason,
           supplier: v.supplier ?? "",
@@ -107,6 +127,9 @@ export function sendCommand(
           ...(m.individual
             ? {
                 assetId: asset,
+                ...(items.length > 1
+                  ? { additionalAssets: items.slice(1) }
+                  : {}),
                 inventoryNumber: v.inventory ?? "",
                 kit: v.kit ?? "",
               }
