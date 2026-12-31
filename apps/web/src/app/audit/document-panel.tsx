@@ -270,7 +270,7 @@ export function AuditPanel({
       }
     >
       <DateLanguage.Provider value={lang}>
-        <article className={s.page + " " + a.audit} data-audit="">
+        <article className={s.page + " " + a.audit} data-audit="documents">
           {current && current.tenants.length > 1 && (
             <label>
               {l.tenant}

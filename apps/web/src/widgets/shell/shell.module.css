@@ -537,7 +537,7 @@
       [data-closure],
       [data-object-result],
       [data-settings],
-      [data-audit]
+      [data-audit="documents"]
     ) {
     padding-block-start: 30px;
   }
