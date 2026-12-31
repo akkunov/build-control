@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 31.12.2026 · [ROLE-FLOWS-19](reviews/ROLE-FLOWS-19.md) · ACCEPTED. Владелец принял `217fed3b566c0aab425268ebd85cad7d09332617` и поручил опубликовать `codex/role-flows-19` и завершить этап 20. Повторно сверены 9 346 контрольных сумм, 86 ссылок и 122 снимка. [Галерея](../.foundation-cache/role-stage19/review/index.html) · [Контрольная точка](../.foundation-cache/role-stage19/checkpoint.txt).
+
 > 31.12.2026 · [ROLE-FLOWS-19](reviews/ROLE-FLOWS-19.md) · IN_REVIEW. `codex/role-flows-19` от [этапа 18 на GitHub](https://github.com/akkunov/build-control/commit/6e555de40c17f974c834c0e5f0fb7781574ba82a). Код `29e7960fdceba0a69f4ef0c324ecf4b57c420d93`. Сверены 10 сценариев, 4 кабинета и 64 варианта поставки. 101 тест, PostgreSQL, LC-01–15 с восстановлением, сборка, smoke, auth3, access3 и manual5 прошли. Прежние сбои профилей, замечания аудита и отличие при 125 % описаны в отчёте. [Галерея](../.foundation-cache/role-stage19/review/index.html) и [итоговый SHA](../.foundation-cache/role-stage19/checkpoint.txt) локальные. Внешний CI не запускался. Ожидается приёмка владельцем, этап 19 не опубликован.
 
 > 31.12.2026 · [ROLE-PROFILE-18](reviews/ROLE-PROFILE-18.md) · ACCEPTED. Владелец принял `c3d10e319778d2e142a78ddba403b9d06bb3db6c` и поручил опубликовать ветку `codex/role-profile-18` и завершить этап 19. Сверены 3 237 файлов и 80 локальных ссылок. [Галерея](../.foundation-cache/role-stage18/review/index.html) · [Контрольная точка](../.foundation-cache/role-stage18/checkpoint.txt). Статус ROLE-PROFILES-13 без изменений.

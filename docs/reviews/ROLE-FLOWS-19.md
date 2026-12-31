@@ -1,6 +1,8 @@
 # ROLE-FLOWS-19 — сквозные сценарии четырёх кабинетов
 
-**IN_REVIEW** · 31.12.2026 · `codex/role-flows-19` от [6e555de](https://github.com/akkunov/build-control/commit/6e555de40c17f974c834c0e5f0fb7781574ba82a).
+**ACCEPTED** · 31.12.2026 · `codex/role-flows-19` от [6e555de](https://github.com/akkunov/build-control/commit/6e555de40c17f974c834c0e5f0fb7781574ba82a).
+
+31.12.2026 [владелец принял этап 19](../specifications/APPROVALS.md) на `217fed3b566c0aab425268ebd85cad7d09332617` и поручил опубликовать изменения на GitHub, затем завершить этап 20. Перед публикацией сверены 9 346 контрольных сумм, 86 ссылок и 122 снимка. Ниже сохранены результаты на момент передачи на приёмку.
 
 Выполнены десять сценариев. [Галерея по ролям и сценариям](../../.foundation-cache/role-stage19/review/index.html) · [Архив для просмотра без сервера](../../.foundation-cache/role-stage19/ROLE-FLOWS-19-manual5.zip) · [Привязка к строкам логов](../../.foundation-cache/role-stage19/logs/trace.log). Проверенный код `29e7960fdceba0a69f4ef0c324ecf4b57c420d93`. Приёмка владельцем и публикация этапа 19 ожидаются.
 
