@@ -1,6 +1,8 @@
 # ROLE-PROFILE-18 — профиль кладовщика
 
-**IN_REVIEW** · 31.12.2026 · `codex/role-profile-18` от [6e38081](https://github.com/akkunov/build-control/commit/6e38081bc4cf832576474f2350eed60b2f8c3436).
+**ACCEPTED** · 31.12.2026 · `codex/role-profile-18` от [6e38081](https://github.com/akkunov/build-control/commit/6e38081bc4cf832576474f2350eed60b2f8c3436).
+
+31.12.2026 [владелец принял этап 18](../specifications/APPROVALS.md) на `c3d10e319778d2e142a78ddba403b9d06bb3db6c` и поручил опубликовать изменения на GitHub, затем завершить этап 19. Перед публикацией повторно проверены 3 237 контрольных сумм, 80 локальных ссылок и 109 снимков. Ниже приведены результаты на момент передачи на приёмку.
 
 ## Границы и план
 
