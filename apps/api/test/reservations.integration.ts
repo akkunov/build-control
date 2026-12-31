@@ -164,7 +164,7 @@ export async function exerciseReservations(
   });
   const post = (data: object) => writeReservations(db, wh, data);
   const initial = reserve(0, "300");
-  const keeperInbox = async () => {
+  const keeperInbox = async (warehouse = warehouseId) => {
     const response = await delivery(db, wh, {
       tenantId,
       action: "INBOX",
@@ -172,7 +172,7 @@ export async function exerciseReservations(
     });
     assert.equal(response.action, "INBOX");
     assert.ok(response.asOf);
-    return response.items.filter((n) => n.warehouseId === warehouseId);
+    return response.items.filter((n) => n.warehouseId === warehouse);
   };
   assert.deepEqual(await keeperInbox(), []);
   await assert.rejects(post(initial), { status: 403 });
@@ -1496,6 +1496,9 @@ export async function exerciseReservations(
   };
   assert.deepEqual((await amounts())[0], ["35", "30"]);
   assert.equal((await journal()).approval, "NONE");
+  const incomingNotices = async () =>
+    (await keeperInbox()).filter((n) => n.caseId === prepared.id);
+  assert.deepEqual(await incomingNotices(), []);
   await assert.rejects(transfer(action("SHIP", 1), wh), { status: 403 });
   const ship = action("SHIP", 1);
   const shipped = await transfer(ship);
@@ -1511,6 +1514,11 @@ export async function exerciseReservations(
   );
   assert.ok(receivingMove.isolation.some((x) => x.id === bad));
   assert.equal(receivingMove.direction, "RETURN");
+  const arrival = await incomingNotices();
+  assert.equal(arrival.length, 1);
+  assert.equal(arrival[0]?.kind, "INCOMING");
+  assert.equal(arrival[0]?.context?.quantity, "30");
+  assert.equal(arrival[0]?.context?.document, prepare.document);
   assert.ok(receivingMove.warehouseIds.length > 0);
   assert.deepEqual((await journal()).warehouseIds, []);
   assert.equal(receivingMove.individual, false);
@@ -1524,6 +1532,11 @@ export async function exerciseReservations(
   ]);
   assert.equal(acceptRace.filter((x) => x.status === "fulfilled").length, 1);
   assert.equal((await journal()).remaining, "5");
+  const afterReceipt = await incomingNotices();
+  assert.equal(afterReceipt.length, 1);
+  assert.equal(afterReceipt[0]?.context?.quantity, "5");
+  assert.equal(afterReceipt[0]?.context?.total, "30");
+  assert.notEqual(afterReceipt[0]?.version, arrival[0]?.version);
   await assert.rejects(
     transfer(
       { ...action("ISOLATE", 3), quantity: "5", quarantineId: extra },
@@ -1533,6 +1546,7 @@ export async function exerciseReservations(
   );
   const isolate = { ...action("ISOLATE", 3), quantity: "5", quarantineId: bad };
   await transfer(isolate, wh);
+  assert.deepEqual(await incomingNotices(), []);
   assert.deepEqual(await amounts(), [
     ["5", "0"],
     ["0", "0"],
@@ -1717,8 +1731,20 @@ export async function exerciseReservations(
     status: 403,
   });
   await transfer(step(crossId, "AUTHORIZE", 1), dir);
+  const outgoing = async () =>
+    (await keeperInbox(senderWarehouse)).filter((n) => n.caseId === crossId);
+  assert.deepEqual(await outgoing(), []);
   await transfer(step(crossId, "SHIP", 2), wh);
+  const dispatched = await outgoing();
+  assert.equal(dispatched.length, 1);
+  assert.equal(dispatched[0]?.kind, "OUTGOING");
+  assert.equal(dispatched[0]?.context?.document, cross.document);
+  assert.equal(dispatched[0]?.context?.quantity, "1");
   await transfer({ ...step(crossId, "ACCEPT", 3), quantity: "1" });
+  assert.deepEqual(await outgoing(), []);
+  console.log(
+    "ROLE-NOTIFICATIONS-17 shipped only, incoming 30 to 5, isolation, outgoing closed on acceptance PASS",
+  );
   assert.equal((await current()).physical, "286");
   const [fulfilled] = await db.$queryRaw<
     { received: string }[]
