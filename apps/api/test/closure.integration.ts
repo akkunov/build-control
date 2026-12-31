@@ -289,6 +289,8 @@ export async function exerciseClosure(
       tenantId,
     });
     assert.equal(result.action, "INBOX");
+    assert.equal(result.actorId, user.actorId);
+    assert.equal(result.tenantId, tenantId);
     return result;
   };
   const review = (

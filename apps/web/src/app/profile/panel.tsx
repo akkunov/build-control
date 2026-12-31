@@ -5,7 +5,7 @@ import { Icon } from "@build-control/ui";
 import { icon_bell } from "@build-control/ui/icons";
 import { ApplicationShell } from "../../widgets/shell/shell";
 import { supplySections } from "../../widgets/shell/supply-routes";
-import { access, readSession, AuthInterruption } from "../login/auth-request";
+import { access, readCabinet, AuthInterruption } from "../login/auth-request";
 import { selectReportScope, clearReports } from "../brigades/queue";
 import { workSections, accountHref } from "../work/sections";
 import { workLabels } from "../work/labels";
@@ -65,78 +65,81 @@ export function ProfilePanel(props: Props) {
         return;
       }
       try {
-        const user = await readSession(signal);
-        signal.throwIfAborted();
-        if (user.kind === "unavailable") throw Error();
-        if (user.kind !== "authenticated" || !user.actor) {
-          finish("expired");
-          return;
-        }
-        if (actor.current && user.actor !== actor.current) {
-          finish("different");
-          return;
-        }
-        actor.current = user.actor;
-        const requested = new URLSearchParams(location.search);
-        const scopes = [
-          ...(user.workScopes ?? []).filter((m) => m.role === "BRG"),
-          ...(user.warehouseTenants ?? []).map((tenantId) => ({
-            tenantId,
-            role: "WH",
-          })),
-        ];
-        const scope = scopes.find(
-          (m) =>
-            (!requested.has("tenant") ||
-              m.tenantId === requested.get("tenant")) &&
-            (!requested.has("role") || m.role === requested.get("role")),
-        );
-        if (!scope || (scope.role !== "WH" && scope.role !== "BRG")) {
-          finish("denied");
-          return;
-        }
-        const { role, tenantId } = scope;
-        const result = await access.delivery(
-          { action: "PROFILE", tenantId, role },
-          signal,
-        );
-        signal.throwIfAborted();
-        if (!result.ok) {
-          if (result.status === 401 || result.status === 403) {
-            finish(result.status === 401 ? "expired" : "denied");
+        await readCabinet(signal, async (user) => {
+          if (user.kind === "unavailable") throw Error();
+          if (user.kind !== "authenticated" || !user.actor) {
+            finish("expired");
             return;
           }
-          throw Error();
-        }
-        const p = result.data;
-        if (
-          p.action !== "PROFILE" ||
-          p.tenantId !== tenantId ||
-          p.home.role !== role
-        )
-          throw Error();
-        if (p.actorId !== user.actor) {
-          finish("different");
-          return;
-        }
-        selectReportScope(p.actorId, tenantId);
-        const revision = JSON.stringify([
-          role,
-          tenantId,
-          p.home.resources,
-          p.home.tasks.map((t) => [t.id, t.crewId, t.projectId]),
-        ]);
-        if (previous.current && previous.current !== revision) {
-          stack.current = [];
-          show(initial);
-          tell("changed");
-        } else tell(notice);
-        previous.current = revision;
-        set(p);
+          if (actor.current && user.actor !== actor.current) {
+            finish("different");
+            return;
+          }
+          actor.current = user.actor;
+          const requested = new URLSearchParams(location.search);
+          const scopes = [
+            ...(user.workScopes ?? []).filter((m) => m.role === "BRG"),
+            ...(user.warehouseTenants ?? []).map((tenantId) => ({
+              tenantId,
+              role: "WH",
+            })),
+          ];
+          const scope = scopes.find(
+            (m) =>
+              (!requested.has("tenant") ||
+                m.tenantId === requested.get("tenant")) &&
+              (!requested.has("role") || m.role === requested.get("role")),
+          );
+          if (!scope || (scope.role !== "WH" && scope.role !== "BRG")) {
+            finish("denied");
+            return;
+          }
+          const { role, tenantId } = scope;
+          const result = await access.delivery(
+            { action: "PROFILE", tenantId, role },
+            signal,
+          );
+          signal.throwIfAborted();
+          if (!result.ok) {
+            if (result.status === 401 || result.status === 403) {
+              finish(result.status === 401 ? "expired" : "denied");
+              return;
+            }
+            throw Error();
+          }
+          const p = result.data;
+          if (
+            p.action !== "PROFILE" ||
+            p.tenantId !== tenantId ||
+            p.home.role !== role
+          )
+            throw Error();
+          if (p.actorId !== user.actor) {
+            finish("different");
+            return;
+          }
+          selectReportScope(p.actorId, tenantId);
+          const revision = JSON.stringify([
+            role,
+            tenantId,
+            p.home.resources,
+            p.home.tasks.map((t) => [t.id, t.crewId, t.projectId]),
+          ]);
+          if (previous.current && previous.current !== revision) {
+            stack.current = [];
+            show(initial);
+            tell("changed");
+          } else tell(notice);
+          previous.current = revision;
+          set(p);
+        });
       } catch (error) {
         if (signal.aborted) return;
-        if (error instanceof AuthInterruption && error.state === "denied")
-          finish("denied");
+        if (
+          error instanceof AuthInterruption &&
+          (error.state === "denied" || error.state === "expired")
+        )
+          finish(error.state);
         else set(navigator.onLine ? "error" : "offline");
       }
     },
@@ -144,7 +147,11 @@ export function ProfilePanel(props: Props) {
   );
   useEffect(() => {
     function hide() {
-      if (terminal.current || locked.current) return;
+      if (terminal.current) return;
+      if (locked.current) {
+        if (!navigator.onLine) finish("unknown");
+        return;
+      }
       controller.current?.abort();
       set(navigator.onLine ? "loading" : "offline");
     }
@@ -173,7 +180,7 @@ export function ProfilePanel(props: Props) {
       window.removeEventListener("online", online);
       window.removeEventListener("offline", hide);
     };
-  }, [load]);
+  }, [finish, load]);
   const profile = typeof state === "string" ? null : state;
   const active = profile ? place.view : state;
   useEffect(() => {

@@ -14,7 +14,8 @@ import { supplySections } from "../../widgets/shell/supply-routes";
 import { workSections } from "../work/sections";
 import { workLabels } from "../work/labels";
 import { Avatar } from "../work/controls";
-import { access, readSession, AuthInterruption } from "../login/auth-request";
+import { access, readCabinet, AuthInterruption } from "../login/auth-request";
+import { clearReports } from "../brigades/queue";
 import { copy } from "./labels";
 import { request, type View, type Context } from "./model";
 import { Workspace } from "./workspace";
@@ -65,48 +66,48 @@ export function PowersPanel({
         set("offline");
         return;
       }
-      const session = await readSession(signal);
-      signal.throwIfAborted();
-      if (session.kind === "unavailable") throw Error("Session unavailable");
-      if (
-        session.kind !== "authenticated" ||
-        !session.actor ||
-        (actor.current && session.actor !== actor.current)
-      )
-        throw new AuthInterruption("denied");
-      actor.current = session.actor;
-      const tenants = (session.workScopes ?? [])
-        .filter((m) => m.role === "ENG")
-        .map((m) => m.tenantId);
-      const id = tenant.current || tenants[0];
-      if (!id || !tenants.includes(id)) throw new AuthInterruption("denied");
-      tenant.current = id;
-      const result = await access.powers(request(v, id), signal);
-      signal.throwIfAborted();
-      if (!result.ok) {
-        if ([401, 403].includes(result.status))
+      await readCabinet(signal, async (session) => {
+        if (session.kind === "unavailable") throw Error("Session unavailable");
+        if (session.kind !== "authenticated" || !session.actor)
           throw new AuthInterruption("denied");
-        if (result.status === 404) {
-          set("gone");
-          return;
+        if (actor.current && session.actor !== actor.current) {
+          clearReports();
+          throw new AuthInterruption("denied");
         }
-        throw Error("Powers unavailable");
-      }
-      const data = result.data;
-      const revision = JSON.stringify([
-        data.version,
-        data.documents.map((d) => [d.id, d.version, d.status]),
-        data.projects.map((p) => [p.id, p.additional, p.acceptDenied]),
-      ]);
-      const changed = !!previous.current && revision !== previous.current;
-      previous.current = revision;
-      set({
-        view: v,
-        tenant: id,
-        name: session.displayName,
-        tenants,
-        data,
-        changed,
+        actor.current = session.actor;
+        const tenants = (session.workScopes ?? [])
+          .filter((m) => m.role === "ENG")
+          .map((m) => m.tenantId);
+        const id = tenant.current || tenants[0];
+        if (!id || !tenants.includes(id)) throw new AuthInterruption("denied");
+        tenant.current = id;
+        const result = await access.powers(request(v, id), signal);
+        signal.throwIfAborted();
+        if (!result.ok) {
+          if ([401, 403].includes(result.status))
+            throw new AuthInterruption("denied");
+          if (result.status === 404) {
+            set("gone");
+            return;
+          }
+          throw Error("Powers unavailable");
+        }
+        const data = result.data;
+        const revision = JSON.stringify([
+          data.version,
+          data.documents.map((d) => [d.id, d.version, d.status]),
+          data.projects.map((p) => [p.id, p.additional, p.acceptDenied]),
+        ]);
+        const changed = !!previous.current && revision !== previous.current;
+        previous.current = revision;
+        set({
+          view: v,
+          tenant: id,
+          name: session.displayName,
+          tenants,
+          data,
+          changed,
+        });
       });
     } catch (e) {
       if (signal.aborted) return;

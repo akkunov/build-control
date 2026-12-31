@@ -4,7 +4,13 @@ import Link from "next/link";
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { Assignment } from "@build-control/contracts/access";
 import type { AccessLabels } from "@build-control/i18n/messages";
-import { access, readSession, AuthInterruption } from "../login/auth-request";
+import {
+  access,
+  readCabinet,
+  readSession,
+  AuthInterruption,
+} from "../login/auth-request";
+import { clearReports } from "../brigades/queue";
 import { DateLanguage } from "../date-field";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import { settingsLabels } from "./labels";
@@ -51,6 +57,7 @@ export function DirectoryPanel({
   const l = { ...labels, ...settingsLabels[language] };
   const [state, setState] = useState<Status | Loaded>("loading");
   const active = useRef<AbortController | null>(null),
+    actor = useRef(""),
     selected = useRef("");
   const load = useCallback(
     async (preferred: string, previous?: { actor: string; change: Change }) => {
@@ -61,33 +68,43 @@ export function DirectoryPanel({
       selected.current = preferred;
       setState("loading");
       try {
-        const session = await readSession(signal);
-        signal.throwIfAborted();
-        if (
-          session.kind !== "authenticated" ||
-          !session.actor ||
-          !session.directorTenants?.length ||
-          (previous && session.actor !== previous.actor)
-        ) {
-          setState(session.kind === "unavailable" ? "error" : "forbidden");
-          return;
-        }
-        const tenants = session.directorTenants,
-          tenant = preferred || tenants[0]!;
-        if (!tenants.includes(tenant)) {
-          setState("forbidden");
-          return;
-        }
-        selected.current = tenant;
-        const data = await loadRecords(tenant, signal);
-        if (!signal.aborted)
-          setState({
-            actor: session.actor,
-            tenant,
-            tenants,
-            data,
-            ...(previous ? { change: previous.change } : {}),
-          });
+        await readCabinet(signal, async (session) => {
+          if (
+            session.kind === "authenticated" &&
+            actor.current &&
+            session.actor !== actor.current
+          ) {
+            clearReports();
+            setState("forbidden");
+            return;
+          }
+          if (
+            session.kind !== "authenticated" ||
+            !session.actor ||
+            !session.directorTenants?.length ||
+            (previous && session.actor !== previous.actor)
+          ) {
+            setState(session.kind === "unavailable" ? "error" : "forbidden");
+            return;
+          }
+          actor.current = session.actor;
+          const tenants = session.directorTenants,
+            tenant = preferred || tenants[0];
+          if (!tenant || !tenants.includes(tenant)) {
+            setState("forbidden");
+            return;
+          }
+          selected.current = tenant;
+          const data = await loadRecords(tenant, signal);
+          if (!signal.aborted)
+            setState({
+              actor: session.actor,
+              tenant,
+              tenants,
+              data,
+              ...(previous ? { change: previous.change } : {}),
+            });
+        });
       } catch (e) {
         if (!signal.aborted) setState(failed(e));
       }
@@ -111,14 +128,21 @@ export function DirectoryPanel({
       if (document.hidden) clear();
       else refresh();
     }
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) visibility();
+    }
     refresh();
     window.addEventListener("offline", clear);
     window.addEventListener("online", refresh);
+    window.addEventListener("pagehide", clear);
+    window.addEventListener("pageshow", restore);
     document.addEventListener("visibilitychange", visibility);
     return () => {
       active.current?.abort();
       window.removeEventListener("offline", clear);
       window.removeEventListener("online", refresh);
+      window.removeEventListener("pagehide", clear);
+      window.removeEventListener("pageshow", restore);
       document.removeEventListener("visibilitychange", visibility);
     };
   }, [load]);

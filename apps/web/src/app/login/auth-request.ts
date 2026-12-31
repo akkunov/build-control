@@ -47,7 +47,21 @@ async function send(path: string, signal: AbortSignal, body?: object) {
   }).catch(() => {
     throw new AuthInterruption(navigator.onLine ? "unreachable" : "offline");
   });
-  if (response.status === 401) clearReports();
+  if (response.status === 401) {
+    clearReports();
+    if (
+      body &&
+      "action" in body &&
+      (body.action === "PROFILE" || body.action === "INBOX")
+    ) {
+      await response.body?.cancel().catch(() => undefined);
+      throw new AuthInterruption("expired");
+    }
+  }
+  if (response.status === 502 || response.status === 504) {
+    await response.body?.cancel().catch(() => undefined);
+    throw new AuthInterruption("unreachable");
+  }
   if (response.status === 403) {
     // Finish the response before the boundary unmounts and aborts the form.
     // No server details are passed to the view.
@@ -58,6 +72,33 @@ async function send(path: string, signal: AbortSignal, body?: object) {
 }
 
 export const access = accessClient(send);
+
+// Only use for cabinet snapshots. A connection can come back before the
+// gateway is ready. Restart from the session, never from a cached principal.
+export async function readCabinet<T>(
+  signal: AbortSignal,
+  query: (session: Session) => Promise<T>,
+): Promise<T> {
+  const read = async () => {
+    signal.throwIfAborted();
+    const session = await readSession(signal);
+    signal.throwIfAborted();
+    return query(session);
+  };
+  try {
+    return await read();
+  } catch (error) {
+    signal.throwIfAborted();
+    if (
+      !(error instanceof AuthInterruption) ||
+      error.state !== "unreachable" ||
+      !navigator.onLine
+    )
+      throw error;
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 250));
+    return read();
+  }
+}
 
 export function request(
   operation: Operation,

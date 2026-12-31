@@ -95,6 +95,8 @@ export async function inbox(
  ORDER BY n.urgent DESC,n.overdue DESC,r.id IS NOT NULL,n.kind,n.case_id`;
   return deliveryResponse.options[0].parse({
     action: "INBOX",
+    actorId: actor.actorId,
+    tenantId: t,
     director,
     items,
     ...(keeper

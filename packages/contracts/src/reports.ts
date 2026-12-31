@@ -327,6 +327,8 @@ const noticeItems = z.array(
 export const deliveryResponse = z.discriminatedUnion("action", [
   z.strictObject({
     action: z.literal("INBOX"),
+    actorId: id,
+    tenantId: id,
     director: z.boolean(),
     asOf: z.iso.datetime().optional(),
     home: homeSnapshot.optional(),
