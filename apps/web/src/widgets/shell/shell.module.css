@@ -282,6 +282,15 @@
   }
 }
 
+@media (max-width: 360px) {
+  .bottom:has(> details:nth-child(4)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(44px, max-content);
+  }
+  .bottom > .link {
+    padding-inline: var(--bc-space-2);
+  }
+}
+
 .tools,
 .account {
   display: flex;

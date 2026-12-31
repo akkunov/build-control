@@ -136,8 +136,12 @@
   width: 19%;
   text-overflow: ellipsis;
 }
-.toolbar .filters {
+.toolbar .filters,
+:global([data-supply]) .filters {
   flex-shrink: 0;
+}
+:global([data-supply]) .filters span {
+  white-space: nowrap;
 }
 .search {
   flex: 1;
