@@ -1,3 +1,4 @@
+import { formatInputDate } from "@build-control/i18n/formatters";
 import type { Language } from "../../work/labels";
 import type { Supply } from "../supply/use-supply";
 import { positive } from "../supply/use-supply";
@@ -6,6 +7,9 @@ import type { Labels } from "../supply/labels";
 
 export type Selection = Partial<
   Record<
+    | "group"
+    | "subject"
+    | "direction"
     | "route"
     | "state"
     | "project"
@@ -28,7 +32,18 @@ export type Position = NonNullable<Data["stockOptions"]>[number];
 
 export type Operation =
   | { kind: "PREPARE"; loan?: Loan }
-  | { kind: "AUTHORIZE" | "VOID" | "SHIP" | "ACCEPT" | "ISOLATE"; move: Move }
+  | {
+      kind:
+        | "AUTHORIZE"
+        | "VOID"
+        | "SHIP"
+        | "ACCEPT"
+        | "ISOLATE"
+        | "REPORT_MISMATCH";
+      move: Move;
+      initialQuantity?: string;
+      acceptedPart?: boolean;
+    }
   | { kind: "REPORT_CASE"; position?: Position; missing?: boolean }
   | {
       kind:
@@ -52,7 +67,7 @@ export type Operation =
         | "RESTORE_ASSET";
       tool: Tool;
     }
-  | { kind: "EXTEND_LOAN" | "REQUEST_EXTENSION"; loan: Loan }
+  | { kind: "EXTEND_LOAN" | "REQUEST_EXTENSION" | "REQUEST_RETURN"; loan: Loan }
   | {
       kind: "APPROVE_EXTENSION" | "REJECT_EXTENSION";
       loan: Loan;
@@ -101,6 +116,8 @@ export function moveActions(move: Move): Operation[] {
   if (move.canSend) a.push({ kind: "SHIP", move });
   if (move.canCancel) a.push({ kind: "VOID", move });
   if (move.canReceive) {
+    if (move.direction === "RETURN" && move.number)
+      a.push({ kind: "REPORT_MISMATCH", move });
     if (!move.quarantineOnly) a.push({ kind: "ACCEPT", move });
     if (move.isolation.length) a.push({ kind: "ISOLATE", move });
   }
@@ -111,7 +128,12 @@ export function moveState(l: Copy, x: Move) {
 }
 export function moveStatus(x: Move) {
   if (x.canceled) return "canceled";
-  if (!isOpen(x)) return positive(x.damaged) ? "damaged" : "accepted";
+  if (!isOpen(x))
+    return positive(x.damaged)
+      ? positive(x.received)
+        ? "partialIsolation"
+        : "damaged"
+      : "accepted";
   if (positive(x.received) || positive(x.damaged)) return "partial";
   if (x.shipped)
     return x.canReceive
@@ -139,7 +161,9 @@ export function resolutions(r: Dispute): NonNullable<Dispute["resolution"]>[] {
   switch (r.category) {
     case "DAMAGE":
       return r.inQuarantine
-        ? [r.individual ? "WRITE_OFF" : "RELOCATE", "DISMISS"]
+        ? r.individual
+          ? ["WRITE_OFF", "DISMISS"]
+          : ["RELOCATE", "WRITE_OFF", "DISMISS"]
         : ["QUARANTINE", "DISMISS"];
     case "SHORTAGE":
       return ["FOUND", "RELOCATE", "WRITE_OFF"];
@@ -169,7 +193,12 @@ export function toolActions(d: Supply, tool: Tool): Operation[] {
   const a: Operation[] = [];
   if (!tool.assetId || tool.kind === "TRANSIT") return a;
   if (!tool.number) {
-    if (d.role === "WH") a.push({ kind: "REGISTER_ASSET", tool });
+    if (
+      d.role === "WH" &&
+      !tool.counting &&
+      ["ZONE", "TEMP", "QUARANTINE"].includes(tool.kind)
+    )
+      a.push({ kind: "REGISTER_ASSET", tool });
     return a;
   }
   if (tool.condition !== "FAULT" && tool.kind !== "SERVICE")
@@ -192,6 +221,8 @@ export function toolActions(d: Supply, tool: Tool): Operation[] {
 }
 export function loanActions(d: Supply, loan: Loan): Operation[] {
   if (!positive(loan.remaining) || positive(loan.returning)) return [];
+  if (d.role === "WH" && loan.canRequestReturn)
+    return [{ kind: "REQUEST_RETURN", loan }];
   const request = loan.requests.find((x) => x.status === "PENDING");
   if (d.role === "ENG" && loan.canExtend) {
     if (!request) return [{ kind: "EXTEND_LOAN", loan }];
@@ -232,10 +263,34 @@ export function positions(d: Supply, op: Operation) {
           p.assetId === loan.assetId)),
   );
 }
-export const formatDay = (day: string, language: Language) =>
-  new Intl.DateTimeFormat(language + "-KG", {
+const timeZone = "Asia/Bishkek";
+export function formatDay(day: string, language: Language) {
+  if (language === "ky") return formatInputDate(language, new Date(day));
+  return new Intl.DateTimeFormat("ru-KG", {
     day: "numeric",
     month: "short",
     year: "numeric",
-    timeZone: "Asia/Bishkek",
+    timeZone,
   }).format(new Date(day + "T00:00:00+06:00"));
+}
+export function journalStamp(at: Date, language: Language) {
+  const clock = {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  } as const;
+  if (language === "ky") {
+    const day = new Intl.DateTimeFormat("sv-SE", { timeZone }).format(at);
+    return (
+      formatDay(day, language) +
+      " · " +
+      new Intl.DateTimeFormat("ky-KG", clock).format(at)
+    );
+  }
+  return new Intl.DateTimeFormat("ru-KG", {
+    ...clock,
+    day: "numeric",
+    month: "long",
+  }).format(at);
+}

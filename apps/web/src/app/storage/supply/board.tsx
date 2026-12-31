@@ -10,6 +10,7 @@ import {
 } from "../../../widgets/shell/supply-routes";
 import { ConsumptionPanel } from "../../brigades/consumption";
 import { Heading, columns } from "../../brigades/index/panels";
+import { Handover } from "./handover";
 import { SearchBar } from "./search";
 import { Picker, Filters, Tabs } from "../../work/controls";
 import { workLabels, type Language } from "../../work/labels";
@@ -34,11 +35,13 @@ const groups = {
   catalog: ["positions", "categories", "units"],
   receipts: ["incoming", "drafts", "posted"],
   reserve: ["requests", "reserves", "history"],
-  issue: ["outgoing", "receive", "transit"],
   supplies: ["supplies", "deliveries", "orders"],
   materials: ["overview", "requests", "movements"],
   expense: ["verify", "clarify", "history"],
-} as const satisfies Record<StockView, readonly (keyof Labels)[]>;
+} as const satisfies Record<
+  Exclude<StockView, "issue">,
+  readonly (keyof Labels)[]
+>;
 function Results({ m }: { m: Screen }) {
   const { d, tab, l } = m;
   if (d.role === "ENG" || d.role === "BRG") return <Materials m={m} />;
@@ -69,18 +72,19 @@ function Results({ m }: { m: Screen }) {
   }
   if (d.role === "DIR" && tab === "requests") return <Orders m={m} />;
   if (tab === "journal") return <Journal m={m} />;
-  if (d.view === "reserve" || tab === "outgoing") return <Reservations m={m} />;
+  if (d.view === "reserve") return <Reservations m={m} />;
   return <WarehouseList m={m} />;
 }
 type BoardProps = {
   d: Supply;
   language: Language;
-  done: () => void;
+  done: (notice?: string) => void;
   refresh: () => void;
   initialPlaces: boolean;
 };
 export function Board(props: BoardProps) {
   const view = props.d.view;
+  if (view === "issue") return <Handover {...props} />;
   if (view === "inventory") return <Inventory {...props} />;
   return isTransferView(view) ? (
     <Desk {...props} view={view} />
@@ -95,7 +99,7 @@ function StockBoard({
   done,
   refresh,
   initialPlaces,
-}: BoardProps & { view: StockView }) {
+}: BoardProps & { view: Exclude<StockView, "issue"> }) {
   const { role } = d,
     l = supplyLabels[language],
     w = workLabels[language],
@@ -226,15 +230,6 @@ function StockBoard({
           >
             {l.replenish}
           </Link>
-        );
-      case "issue":
-        return (
-          <button
-            aria-pressed={tab === "journal"}
-            onClick={() => select(tab === "journal" ? tabs[0] : "journal")}
-          >
-            {l.log}
-          </button>
         );
       case "stock":
         return (

@@ -16,6 +16,7 @@ import {
 import { readRequests, writeRequests } from "../modules/requests/service.js";
 import { readNorms, writeNorms } from "../modules/norms/service.js";
 import { delivery } from "../modules/delivery/service.js";
+import { auditResponse } from "../modules/audit/document-export.js";
 import { readReports } from "../modules/reports/service.js";
 import { readStorage, writeStorage } from "../modules/storage/service.js";
 import { readCatalog, writeCatalog } from "../modules/catalog/service.js";
@@ -65,7 +66,7 @@ const attachmentMedia = z.enum(["image/jpeg", "image/png", "application/pdf"]);
 const attachmentId = z.uuid().toLowerCase();
 const parentPath = z.object({
   tenantId: attachmentId,
-  kind: z.enum(["submission", "defect", "variance", "assignment"]),
+  kind: z.enum(["submission", "defect", "variance", "assignment", "stockCase"]),
   parentId: attachmentId,
 });
 const cookieName = "__Secure-build-control.session_token";
@@ -298,6 +299,7 @@ export function createAuthHttp(
         | "norms"
         | "normsCommand"
         | "delivery"
+        | "audit"
         | "reports"
         | "storage"
         | "storageCommand"
@@ -391,6 +393,8 @@ export function createAuthHttp(
           );
         if (operation === "delivery")
           return respond(res, 200, await delivery(db, id, body, correlationId));
+        if (operation === "audit")
+          return respond(res, 200, await auditResponse(db, id, body));
         if (operation === "reports")
           return respond(res, 200, await readReports(db, id, body));
         if (operation === "storage")

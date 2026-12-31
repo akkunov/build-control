@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
+import { useSyncExternalStore } from "react";
+import { AuditPanel as DocumentPanel } from "./document-panel";
 import Link from "next/link";
 import { Icon } from "@build-control/ui";
 import { icon_download } from "@build-control/ui/icons";
@@ -38,7 +40,23 @@ type Ready = {
   view: View;
 };
 type Status = "loading" | "error" | "forbidden" | "offline" | "missing";
-export function AuditPanel({
+
+function subscribe(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
+function documentsView() {
+  return /^#(?:documents$|(?:entry|history|source)=)/.test(location.hash);
+}
+
+export function AuditPanel(props: Parameters<typeof EventPanel>[0]) {
+  const documents = useSyncExternalStore(subscribe, documentsView, () => null);
+  if (documents === null) return null;
+  return documents ? <DocumentPanel {...props} /> : <EventPanel {...props} />;
+}
+
+function EventPanel({
   language,
   labels,
   shellLabels,
@@ -271,7 +289,10 @@ export function AuditPanel({
         <div className={s.head} data-heading="">
           <div>
             <h1>{l.audit}</h1>
-            <p>{areas ? l.by + " · " + l.zone : l.subtitle}</p>
+            <p>
+              {areas ? l.by + " · " + l.zone : l.subtitle} ·{" "}
+              <a href="#documents">{l.documentsView}</a>
+            </p>
           </div>
           {!areas && data.total > 0 && (
             <button

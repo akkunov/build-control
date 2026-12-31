@@ -977,13 +977,16 @@
       "id": "ROLE-AUDIT-11",
       "title": "Общий журнал событий директора",
       "depends_on": [
-        "ROLE-SETTINGS-10",
         "DEV-04.3",
         "DEV-04.4",
         "DEV-11.1",
-        "DEV-11.2"
+        "DEV-11.2",
+        "ROLE-ALERTS-08",
+        "ROLE-REPORTS-07",
+        "ROLE-SETTINGS-10"
       ],
       "ops": [
+        "OPS-01",
         "OPS-20",
         "OPS-21"
       ],
@@ -991,10 +994,11 @@
         "AT-02",
         "AT-44",
         "AT-46",
+        "AT-47",
         "AT-48"
       ],
-      "deliverable": "Журнал событий, карточка и связанные действия, отклонения, разделы, фильтры и выгрузка по доступной области.",
-      "gate": "См. docs/reviews/ROLE-AUDIT-11.md. PostgreSQL, изоляция и повтор, OpenAPI, HTTPS, RU/KY, обе темы, доступность и сверка с Аудитом 1.0.",
+      "deliverable": "Журнал событий, карточка и связанные действия, отклонения, разделы, фильтры и выгрузка по доступной области. Журнал по семи разделам с отбором по исполнителю и сотруднику, карточка, хронология документа, отклонения, выгрузка XLSX и PDF по времени среза.",
+      "gate": "См. docs/reviews/ROLE-AUDIT-11.md. PostgreSQL, изоляция и повтор, OpenAPI, HTTPS, RU/KY, обе темы, доступность и сверка с Аудитом 1.0. Аудит 1.0 в Figma. PostgreSQL, раздельные роли, HTTPS, RU/KY, темы, 390 и 1440, контроль доступа и выгрузки всех страниц. См. docs/reviews/ROLE-AUDIT-11-warehouse.md",
       "status": "ACCEPTED"
     },
     {
@@ -1058,6 +1062,106 @@
       "deliverable": "Ролевые профили, назначения и переходы, настройки, черновики, смена пароля и выход с проверкой сеанса.",
       "gate": "Профиль 1.0 BRG и WH, RU/KY, обе темы, PostgreSQL, HTTPS, изоляция, отзыв, доступность и восстановление. См. docs/reviews/ROLE-PROFILES-13.md",
       "status": "IN_REVIEW"
+    },
+    {
+      "id": "ROLE-WAREHOUSE-12",
+      "title": "Кладовщик. Выдача и приём, перемещения между складами",
+      "depends_on": [
+        "DEV-09.6",
+        "ROLE-MATERIALS-04",
+        "ROLE-TRANSFERS-05",
+        "ROLE-INVENTORY-06"
+      ],
+      "ops": [
+        "OPS-11",
+        "OPS-12",
+        "OPS-15",
+        "OPS-17",
+        "OPS-18"
+      ],
+      "acceptance": [
+        "AT-02",
+        "AT-14",
+        "AT-15",
+        "AT-16",
+        "AT-17",
+        "AT-22",
+        "AT-25",
+        "AT-26",
+        "AT-44",
+        "AT-45",
+        "AT-48"
+      ],
+      "deliverable": "Сборка по резерву, журнал и архив передач, поиск и фильтры, проверка количества, черновики, отдельное подтверждение приёмки и изоляции.",
+      "gate": "Карты WAREHOUSE-ISSUE-01 и WAREHOUSE-TRANSFERS-01. Роли, PostgreSQL, HTTPS, восстановление после обрыва сети, RU/KY, обе темы, 390 и 1440. См. docs/reviews/ROLE-WAREHOUSE-12.md",
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "ROLE-QUARANTINE-13",
+      "title": "Кладовщик. Карантин, материалы осмотра и история решений",
+      "depends_on": [
+        "DEV-04.5",
+        "DEV-09.8",
+        "ROLE-TRANSFERS-05",
+        "ROLE-INVENTORY-06",
+        "ROLE-WAREHOUSE-12"
+      ],
+      "ops": [
+        "OPS-11",
+        "OPS-12",
+        "OPS-15",
+        "OPS-17",
+        "OPS-18",
+        "OPS-19"
+      ],
+      "acceptance": [
+        "AT-02",
+        "AT-25",
+        "AT-26",
+        "AT-27",
+        "AT-28",
+        "AT-29",
+        "AT-33",
+        "AT-44",
+        "AT-45",
+        "AT-48"
+      ],
+      "deliverable": "Изоляция по акту, контроль дел, отбор и история, частичный возврат из изолированного запаса, закрытые материалы осмотра.",
+      "gate": "WAREHOUSE-QUARANTINE-01. Остатки, роли, независимое решение, повтор, PostgreSQL, HTTPS, RU/KY, светлая и тёмная темы, мобильная и настольная ширина. См. docs/reviews/ROLE-QUARANTINE-13.md",
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "ROLE-EQUIPMENT-14",
+      "title": "Кладовщик. Учёт инструментов, выдачи, проверка возврата и допуск",
+      "depends_on": [
+        "DEV-10.1",
+        "DEV-10.2",
+        "ROLE-TRANSFERS-05",
+        "ROLE-WAREHOUSE-12",
+        "ROLE-QUARANTINE-13"
+      ],
+      "ops": [
+        "OPS-11",
+        "OPS-12",
+        "OPS-15",
+        "OPS-17",
+        "OPS-18",
+        "OPS-19"
+      ],
+      "acceptance": [
+        "AT-02",
+        "AT-25",
+        "AT-26",
+        "AT-31",
+        "AT-32",
+        "AT-33",
+        "AT-44",
+        "AT-45",
+        "AT-48"
+      ],
+      "deliverable": "Журнал, карточки, сроки, сверка инструмента, регистрация по номеру, история и черновики.",
+      "gate": "WAREHOUSE-TOOLS-01. Раздельный учёт экземпляров и количества, срок и ответственный, ограничения выдачи, права, повторы. PostgreSQL, HTTPS, RU/KY и обе темы. См. docs/reviews/ROLE-EQUIPMENT-14.md",
+      "status": "IN_PROGRESS"
     }
   ]
 }

@@ -110,7 +110,13 @@ export function Numbers({ items }: { items: [string, string][] }) {
     </dl>
   );
 }
-export function Commands({ m, items }: { m: Screen; items: Operation[] }) {
+export function Commands({
+  m,
+  items,
+}: {
+  m: Pick<Screen, "l" | "open">;
+  items: Operation[];
+}) {
   return (
     <div className={s.actions}>
       {items.map((op) => (

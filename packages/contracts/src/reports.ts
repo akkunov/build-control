@@ -107,6 +107,7 @@ const noticeKey = {
     "RESOLVED",
     "SAFETY",
     "INSPECTION",
+    "RETURN_REQUEST",
     "LATE_RETURN",
     "COUNT",
     "EXPENSE",

@@ -8,10 +8,10 @@
     "./reservations": "./src/reservations.ts",
     "./requests": "./src/requests.ts",
     "./norms": "./src/norms.ts",
+    "./audit": "./src/audit.ts",
     "./reports": "./src/reports.ts",
     "./storage": "./src/storage.ts",
     "./catalog": "./src/catalog.ts",
-    "./audit": "./src/audit.ts",
     "./access": "./src/access.ts"
   },
   "dependencies": {

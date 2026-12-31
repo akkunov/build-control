@@ -8,7 +8,7 @@ import { readAttachment, scanAttachment, type MediaType } from "./content.js";
 import { z } from "zod";
 
 export type AttachmentParent = {
-  kind: "submission" | "defect" | "variance" | "assignment";
+  kind: "submission" | "defect" | "variance" | "assignment" | "stockCase";
   id: string;
 };
 

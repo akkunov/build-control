@@ -67,6 +67,12 @@ export async function inbox(
  JOIN catalog_material m ON m.tenant_id=b.tenant_id AND m.id=b.material_id
  WHERE b.physical>0 AND (tech.condition IN ('FAULT','FAILED') OR tech.overdue)
  UNION ALL
+ SELECT r.id,'RETURN_REQUEST',r.loan_version,false,false,concat_ws(' · ',m.name,e.inventory_number,l.document,r.reason),a.project_id,a.warehouse_id,r.requested
+ FROM equipment_return_message r JOIN equipment_loan l ON l.tenant_id=r.tenant_id AND l.id=r.loan_id
+ JOIN places a ON a.tenant_id=l.tenant_id AND a.id=l.location_id JOIN catalog_material m ON m.tenant_id=l.tenant_id AND m.id=l.material_id
+ LEFT JOIN equipment_asset e ON e.tenant_id=l.tenant_id AND e.asset_id=l.asset_id
+ WHERE r.current_request AND a.holder_id=${member.id}::uuid AND ${roles.some((m) => m.role === "BRG")}
+ UNION ALL
  SELECT l.id,'LATE_RETURN',l.version,true,false,concat_ws(' · ',a.name,m.name,l.document),a.project_id,a.warehouse_id,l.due
  FROM equipment_loan l JOIN places a ON a.tenant_id=l.tenant_id AND a.id=l.location_id JOIN catalog_material m ON m.tenant_id=l.tenant_id AND m.id=l.material_id
  WHERE (a.reviewer OR a.holder_id=${member.id}::uuid) AND l.remaining>0 AND l.due<(now() AT TIME ZONE 'Asia/Bishkek')::date

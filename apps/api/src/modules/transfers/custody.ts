@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { z } from "zod";
 import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
 import {
+  normalizeInventoryNumber,
   type custodyCommand,
   transfersReceipt,
 } from "@build-control/contracts/access";
@@ -27,7 +28,7 @@ function conflict(): never {
 
 export function scope(
   m: { role: Member["role"]; id: string | Prisma.Sql },
-  alias: "a" | "b",
+  alias: "a" | "b" | "src" | "dst" | "loc",
 ) {
   const l = Prisma.raw(alias);
   switch (m.role) {
@@ -48,6 +49,14 @@ export async function readMoves(tx: Tx, t: string, roles: Member[]) {
   const grants = roles.map(
     (m) => Prisma.sql`(${scope(m, "a")} OR ${scope(m, "b")})`,
   );
+  const warehouses = roles.filter((m) => m.role === "WH");
+  const warehouseAt = (alias: "a" | "b") =>
+    warehouses.length
+      ? Prisma.sql`CASE WHEN ${Prisma.join(
+          warehouses.map((m) => scope(m, alias)),
+          " OR ",
+        )} THEN ${Prisma.raw(alias)}.warehouse_id END`
+      : Prisma.sql`NULL::uuid`;
   const receivers = roles.map(
     (m) =>
       Prisma.sql`(s.recipient_id=b.holder_id AND b.holder_id=${m.id}::uuid AND ((b.brigade_id IS NULL AND ${m.role}::text='WH') OR (b.brigade_id IS NOT NULL AND ${m.role}::text='BRG')) AND ${scope(m, "b")})`,
@@ -63,15 +72,26 @@ export async function readMoves(tx: Tx, t: string, roles: Member[]) {
   );
   return tx.$queryRaw`SELECT s.id,s.document,s.reason,s.version,concat_ws(' · ',pa.name,a.name) AS "from",concat_ws(' · ',pb.name,b.name) AS "to",x.request_id AS "requestId",x.shortage::text AS shortage,c.name AS material,u.symbol AS unit,s.quantity::text,s.received::text,s.damaged::text,s.remaining::text,s.approval,s.approved,s.shipped,s.canceled,(s.shipped AND s.remaining>0 AND NOT s.canceled AND (${Prisma.join(receivers, " OR ")})) AS "canReceive",
  (s.created_at AT TIME ZONE 'Asia/Bishkek')::date::text AS "createdDay",
- pa.name AS "fromProject",pb.name AS "toProject",
+ pa.name AS "fromProject",pb.name AS "toProject",u.scale,
+ c.usage_type='RETURNABLE' AS returnable,asset.inventory_number AS number,asset.kit,
+ coalesce((SELECT jsonb_agg(jsonb_build_object('revision',r.revision,'observed',r.observed,'outcome',r.outcome,'document',r.document,
+ 'reason',r.reason,'actor',actor.display_name,'at',to_char(r.recorded_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI')) ORDER BY r.revision)
+ FROM equipment_return_check r JOIN iam_user actor ON actor.id=r.actor_id WHERE r.tenant_id=s.tenant_id AND r.move_id=s.id),'[]') AS checks,
+ array_remove(ARRAY[${warehouseAt("a")},${warehouseAt("b")}],NULL) AS "warehouseIds",s.asset_id IS NOT NULL AS individual,
+ CASE WHEN a.kind='BRIGADE' AND b.kind='BRIGADE' THEN 'CREWS'
+      WHEN a.kind='BRIGADE' THEN 'RETURN'
+      WHEN b.kind='BRIGADE' THEN 'ISSUE'
+      WHEN a.kind='SERVICE' OR b.kind='SERVICE' THEN 'SERVICE'
+      ELSE 'STORES' END AS direction,
  EXISTS(SELECT 1 FROM equipment_condition ec WHERE ec.tenant_id=s.tenant_id AND ec.asset_id=s.asset_id AND ec.blocked) AS "quarantineOnly",
  (${prepared}) AS "canCancel", (${prepared} AND (s.approved OR s.approval='NONE')) AS "canSend",
  coalesce((SELECT jsonb_agg(jsonb_build_object('id',q.id,'name',q.name) ORDER BY q.name,q.id)
    FROM stock_location q WHERE q.tenant_id=b.tenant_id AND q.warehouse_id=b.warehouse_id AND q.kind='QUARANTINE'
    AND q.active AND s.shipped AND NOT s.canceled AND s.remaining>0 AND (${Prisma.join(receivers, " OR ")})),'[]') AS isolation,
  (NOT s.approved AND (s.line_id IS NULL OR coalesce(x.state='APPROVED' AND x.shortage>=s.quantity,false)) AND NOT s.shipped AND NOT s.canceled AND (${Prisma.join(approvals, " OR ")})) AS "canApprove",
- coalesce((SELECT jsonb_agg(jsonb_build_object('kind',e.kind,'reason',e.reason,'document',e.document,'quantity',f.quantity::text) ORDER BY e.version) FROM custody_step e LEFT JOIN inventory_fact f ON f.tenant_id=e.tenant_id AND f.id=e.fact_id WHERE e.tenant_id=s.tenant_id AND e.move_id=s.id),'[]') AS events
+ coalesce((SELECT jsonb_agg(jsonb_build_object('kind',e.kind,'at',to_char(e.created_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI'),'reason',e.reason,'document',e.document,'quantity',f.quantity::text) ORDER BY e.version) FROM custody_step e LEFT JOIN inventory_fact f ON f.tenant_id=e.tenant_id AND f.id=e.fact_id WHERE e.tenant_id=s.tenant_id AND e.move_id=s.id),'[]') AS events
  ${join}
+ LEFT JOIN equipment_asset asset ON asset.tenant_id=s.tenant_id AND asset.asset_id=s.asset_id AND asset.material_id=s.material_id
  LEFT JOIN project pa ON pa.tenant_id=s.tenant_id AND pa.id=a.project_id
  LEFT JOIN project pb ON pb.tenant_id=s.tenant_id AND pb.id=b.project_id
  LEFT JOIN supply_reservable x ON x.tenant_id=s.tenant_id AND x.id=s.line_id AND ${roles.some((m) => m.role === "DIR")}
@@ -152,7 +172,10 @@ export function writeMove(
       const cross =
         a.project !== null && b.project !== null && a.project !== b.project;
       approval = cross ? "DIR" : a.brigade && b.brigade ? "ENG" : "NONE";
-      const receiving = d.kind === "ACCEPT" || d.kind === "ISOLATE",
+      const receiving =
+          d.kind === "ACCEPT" ||
+          d.kind === "ISOLATE" ||
+          d.kind === "REPORT_MISMATCH",
         side = receiving ? b : a;
       const role =
         d.kind === "AUTHORIZE" ? approval : side.brigade ? "BRG" : "WH";
@@ -202,7 +225,13 @@ export function writeMove(
       )
         conflict();
       if (d.kind === "SHIP" && approval !== "NONE" && !m?.approved) denied();
-      if (m && m.shipped !== (d.kind === "ACCEPT" || d.kind === "ISOLATE"))
+      if (
+        m &&
+        m.shipped !==
+          (d.kind === "ACCEPT" ||
+            d.kind === "ISOLATE" ||
+            d.kind === "REPORT_MISMATCH")
+      )
         conflict();
       const q = "quantity" in d ? d.quantity : route.quantity;
       if (m && new Prisma.Decimal(q).gt(m.remaining)) invalid();
@@ -299,6 +328,50 @@ export function writeMove(
       }
       const eventId = randomUUID(),
         version = (m?.version ?? 0) + 1;
+      if (
+        d.kind === "ACCEPT" ||
+        d.kind === "ISOLATE" ||
+        d.kind === "REPORT_MISMATCH"
+      ) {
+        const required =
+          mat.returnable && route.assetId && from.brigade && !to.brigade;
+        const submitted = d.kind === "REPORT_MISMATCH" ? d : d.check;
+        if (!required && submitted) invalid();
+        if (required) {
+          if (!submitted) invalid();
+          const [asset] = await tx.$queryRaw<
+            { number: string; revision: number }[]
+          >`
+             SELECT e.inventory_number AS number, coalesce((SELECT max(c.revision) FROM equipment_return_check c WHERE c.tenant_id=e.tenant_id AND c.move_id=${id}::uuid),0) AS revision
+             FROM equipment_asset e JOIN equipment_return b ON b.tenant_id=e.tenant_id AND b.move_id=${id}::uuid
+             WHERE e.tenant_id=${t}::uuid AND e.material_id=${route.materialId}::uuid AND e.asset_id=${route.assetId}::uuid`;
+          if (!asset) conflict();
+          checkVersion(asset.revision, submitted.revision);
+          const observed = normalizeInventoryNumber(submitted.observed);
+          const outcome = d.kind === "REPORT_MISMATCH" ? d.issue : d.kind;
+          if (
+            !observed ||
+            observed.length > 160 ||
+            (asset.number !== observed) !== (outcome === "NUMBER")
+          )
+            invalid();
+          const next = asset.revision + 1;
+          await tx.$executeRaw`INSERT INTO equipment_return_check(tenant_id,id,move_id,revision,outcome,observed,document,reason,actor_id)
+            VALUES(${t}::uuid,${eventId}::uuid,${id}::uuid,${next}::integer,${outcome},${observed},${d.document},${d.reason},${actor.actorId}::uuid)`;
+          // A mismatch records a separate inspection, without advancing custody or receiving a unit.
+          if (d.kind === "REPORT_MISMATCH")
+            return {
+              factId: eventId,
+              result: transfersReceipt.parse({
+                id,
+                version: next,
+                outcome: d.kind,
+                quantity: q,
+              }),
+            };
+        }
+        if (d.kind === "REPORT_MISMATCH") invalid();
+      }
       const balances = await tx.$queryRaw<
         { id: string; version: number }[]
       >`SELECT location_id AS id,version FROM inventory_balance WHERE tenant_id=${t}::uuid AND material_id=${route.materialId}::uuid AND asset_id IS NOT DISTINCT FROM ${route.assetId}::uuid AND location_id IN (${from.id}::uuid,${to.id}::uuid,${route.transitId}::uuid,${quarantine}::uuid)`;

@@ -255,7 +255,6 @@ export async function recordInventory(
       from &&
       !(
         purpose === "CASE" &&
-        (l.assetId || material.usage === "CONSUMABLE") &&
         from.kind === "QUARANTINE" &&
         l.kind === "HOLD"
       ) &&

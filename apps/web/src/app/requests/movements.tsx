@@ -268,8 +268,8 @@ export function Movements({
                       href={
                         "/audit?tenant=" +
                         encodeURIComponent(tenantId) +
-                        "&q=" +
-                        encodeURIComponent(r.id)
+                        "#source=" +
+                        r.id
                       }
                     >
                       {l.audit}

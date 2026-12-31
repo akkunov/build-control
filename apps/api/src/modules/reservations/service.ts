@@ -48,7 +48,7 @@ export async function readReservations(
       const wh = (await memberships(tx, actor, t)).find((m) => m.role === "WH");
       if (!wh) deny();
       const lines =
-        await tx.$queryRaw`SELECT b.id,p.name AS project,c.label AS recipient,r.due::text,m.tracking_mode='INDIVIDUAL' AS individual,m.usage_type='RETURNABLE' AS returnable,b.request_id AS "requestId",r.warehouse_id AS "warehouseId",b.material_id AS "materialId",b.unit_id AS "unitId",m.name,u.symbol AS unit,b.version,b.quantity::text,b.outstanding::text,b.reserved::text,b.shortage::text,${holdList}
+        await tx.$queryRaw`SELECT b.id,p.name AS project,c.label AS recipient,r.due::text,u.scale,(r.submitted_at AT TIME ZONE 'Asia/Bishkek')::date::text AS "createdDay",m.tracking_mode='INDIVIDUAL' AS individual,m.usage_type='RETURNABLE' AS returnable,b.request_id AS "requestId",r.warehouse_id AS "warehouseId",b.material_id AS "materialId",b.unit_id AS "unitId",m.name,u.symbol AS unit,b.version,b.quantity::text,b.outstanding::text,b.reserved::text,b.shortage::text,${holdProjection(true)}
  FROM supply_reservable b JOIN supply_request r ON r.tenant_id=b.tenant_id AND r.id=b.request_id
  JOIN project p ON p.tenant_id=r.tenant_id AND p.id=r.project_id JOIN project_brigade c ON c.tenant_id=r.tenant_id AND c.id=r.recipient_id JOIN catalog_material m ON m.tenant_id=b.tenant_id AND m.id=b.material_id JOIN catalog_measurement_unit u ON u.tenant_id=m.tenant_id AND u.id=m.unit_id
  WHERE r.tenant_id=${t}::uuid AND b.state='APPROVED' AND ${scope(wh.id)} ORDER BY r.due,b.id`;
@@ -57,8 +57,14 @@ export async function readReservations(
     { isolationLevel: "RepeatableRead" },
   );
 }
-export const holdList = Prisma.sql`coalesce((SELECT jsonb_agg(jsonb_build_object('holdId',h.hold_id,'location',s.name,'remaining',trim_scale(h.remaining)::text,'dispatched',trim_scale(h.dispatched)::text,'expiresAt',to_char(h.expires_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),'state',CASE WHEN h.expired THEN 'EXPIRED' WHEN h.remaining=0 AND h.dispatched=h.original THEN 'USED' WHEN h.remaining=0 THEN 'RELEASED' WHEN h.expires_at<=clock_timestamp() THEN 'DUE' WHEN h.dispatched>0 THEN 'PARTIAL_USED' ELSE 'ACTIVE' END) ORDER BY h.expires_at,h.hold_id)
+function holdProjection(warehouse: boolean) {
+  const source = warehouse
+    ? Prisma.sql`'locationId',s.id,'assetId',h.asset_id,`
+    : Prisma.empty;
+  return Prisma.sql`coalesce((SELECT jsonb_agg(jsonb_build_object('holdId',h.hold_id,'location',s.name,${source}'remaining',trim_scale(h.remaining)::text,'dispatched',trim_scale(h.dispatched)::text,'expiresAt',to_char(h.expires_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),'state',CASE WHEN h.expired THEN 'EXPIRED' WHEN h.remaining=0 AND h.dispatched=h.original THEN 'USED' WHEN h.remaining=0 THEN 'RELEASED' WHEN h.expires_at<=clock_timestamp() THEN 'DUE' WHEN h.dispatched>0 THEN 'PARTIAL_USED' ELSE 'ACTIVE' END) ORDER BY h.expires_at,h.hold_id)
  FROM supply_hold h JOIN stock_location s ON s.tenant_id=h.tenant_id AND s.id=h.location_id WHERE h.tenant_id=b.tenant_id AND h.line_id=b.id),'[]'::jsonb) AS holds`;
+}
+export const holdList = holdProjection(false);
 
 // Reconcile due holds with a live warehouse session. Each release is a separately
 // auditable command. A concurrent winner forces a fresh read of the line.

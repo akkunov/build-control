@@ -103,7 +103,7 @@ async function load(view: SupplyView, tenant: string, signal: AbortSignal) {
     draftKey: reportKey(
       session.actor,
       tenantId,
-      isTransferView(view) || view === "inventory"
+      isTransferView(view) || view === "issue" || view === "inventory"
         ? "supply-" + view
         : "supply",
       role,

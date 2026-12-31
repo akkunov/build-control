@@ -57,6 +57,15 @@ const moveKey = {
   reason,
 };
 const step = { ...moveKey, moveId: id, confirmed: z.literal(true) };
+export const maxReceiptAssets = 50;
+export function normalizeInventoryNumber(value: string) {
+  return value.normalize("NFKC").trim().replace(/\s+/gu, " ").toUpperCase();
+}
+const checkedReturn = z.strictObject({
+  observed: document,
+  kitComplete: z.literal(true),
+  revision: key.expectedVersion,
+});
 export const custodyCommand = z.discriminatedUnion("kind", [
   z.strictObject({
     ...moveKey,
@@ -74,10 +83,23 @@ export const custodyCommand = z.discriminatedUnion("kind", [
   z.strictObject({ ...step, kind: z.literal("AUTHORIZE") }),
   z.strictObject({ ...step, kind: z.literal("VOID") }),
   z.strictObject({ ...step, kind: z.literal("SHIP") }),
-  z.strictObject({ ...step, kind: z.literal("ACCEPT"), quantity }),
+  z.strictObject({
+    ...step,
+    kind: z.literal("ACCEPT"),
+    quantity,
+    check: checkedReturn.optional(),
+  }),
+  z.strictObject({
+    ...step,
+    kind: z.literal("REPORT_MISMATCH"),
+    observed: document,
+    revision: key.expectedVersion,
+    issue: z.enum(["NUMBER", "KIT"]),
+  }),
   z.strictObject({
     ...step,
     kind: z.literal("ISOLATE"),
+    check: checkedReturn.optional(),
     quantity,
     quarantineId: id,
   }),
@@ -102,6 +124,9 @@ export const caseCommand = z.discriminatedUnion("kind", [
   z.strictObject({
     ...moveKey,
     kind: z.literal("REPORT_CASE"),
+    isolation: z
+      .strictObject({ locationId: id, confirmed: z.literal(true) })
+      .optional(),
     category: caseType,
     locationId: id,
     materialId: id,
@@ -173,6 +198,11 @@ export const transfersCommand = z.discriminatedUnion("kind", [
   ...caseCommand.options,
   z.strictObject({
     ...loanCommand,
+    kind: z.literal("REQUEST_RETURN"),
+    returnDue: inspectionDate,
+  }),
+  z.strictObject({
+    ...loanCommand,
     kind: z.literal("EXTEND_LOAN"),
     returnDue: inspectionDate,
   }),
@@ -205,6 +235,11 @@ export const transfersCommand = z.discriminatedUnion("kind", [
   }),
   z.strictObject({
     kind: z.literal("EXTERNAL"),
+    additionalAssets: z
+      .array(z.strictObject({ inventoryNumber: document, kit: reason }))
+      .min(1)
+      .max(maxReceiptAssets - 1)
+      .optional(),
     inventoryNumber: document.optional(),
     kit: reason.optional(),
     tenantId: id,
@@ -268,6 +303,8 @@ export const transfersReceipt = z.strictObject({
     "SEND_SERVICE",
     "RETURN_SERVICE",
     "RESTORE_ASSET",
+    "REQUEST_RETURN",
+    "REPORT_MISMATCH",
     "EXTEND_LOAN",
     "REQUEST_EXTENSION",
     "APPROVE_EXTENSION",
@@ -290,6 +327,16 @@ export const transfersQuery = z.strictObject({
   tenantId: id,
 });
 const placeOption = z.strictObject({ id, name: z.string() });
+const movementHistory = z.array(
+  z.strictObject({
+    document: z.string(),
+    at: z.string(),
+    kind: z.string(),
+    from: z.string().nullable(),
+    to: z.string().nullable(),
+    quantity: z.string(),
+  }),
+);
 export const transfersPage = z.strictObject({
   stockOptions: z
     .array(
@@ -299,10 +346,14 @@ export const transfersPage = z.strictObject({
         assetId: id.nullable(),
         name: z.string(),
         unit: z.string(),
+        scale: z.int().nonnegative(),
         number: z.string().nullable(),
         location: z.string(),
         kind: z.string(),
         physical: quantity,
+        held: z.string(),
+        counting: z.boolean(),
+        isolation: z.array(placeOption),
         available: z.string(),
         version: z.int().positive(),
         returnable: z.boolean(),
@@ -328,6 +379,8 @@ export const transfersPage = z.strictObject({
       location: z.string(),
       at: z.string(),
       serviceHistory,
+      history: movementHistory,
+      unit: z.string(),
     }),
   ),
   equipment: z.array(
@@ -339,6 +392,8 @@ export const transfersPage = z.strictObject({
       kit: reason.nullable(),
       inspectors: z.array(z.strictObject({ id, name: z.string() })),
       canInspect: z.boolean(),
+      crew: z.string().nullable(),
+      counting: z.boolean(),
       canService: z.boolean(),
       technicalVersion: z.int().nonnegative(),
       condition: z
@@ -366,16 +421,7 @@ export const transfersPage = z.strictObject({
       physical: quantity,
       held: z.string(),
       version: z.int().positive(),
-      history: z.array(
-        z.strictObject({
-          document: z.string(),
-          at: z.string(),
-          kind: z.string(),
-          from: z.string().nullable(),
-          to: z.string().nullable(),
-          quantity: z.string(),
-        }),
-      ),
+      history: movementHistory,
     }),
   ),
   loans: z.array(
@@ -398,6 +444,20 @@ export const transfersPage = z.strictObject({
       overdue: z.boolean(),
       version: z.int().positive(),
       originalDue: z.iso.date(),
+      kit: reason.nullable(),
+      crew: z.string().nullable(),
+      today: z.iso.date(),
+      canRequestReturn: z.boolean(),
+      earlyReturns: z.array(
+        z.strictObject({
+          requested: z.iso.date(),
+          planned: z.iso.date(),
+          reason,
+          actor: z.string(),
+          at: z.string(),
+          current: z.boolean(),
+        }),
+      ),
       canRequestExtension: z.boolean(),
       canExtend: z.boolean(),
       requests: z.array(
@@ -430,6 +490,12 @@ export const transfersPage = z.strictObject({
     z.strictObject({
       id,
       category: caseType,
+      createdDay: z.iso.date(),
+      createdAt: z.string(),
+      source: z.string().nullable(),
+      number: z.string().nullable(),
+      attachments: z.array(z.strictObject({ id, mediaType: z.string() })),
+      canAttach: z.boolean(),
       document,
       reason,
       evidence: reason,
@@ -490,6 +556,10 @@ export const transfersPage = z.strictObject({
       version: key.expectedVersion,
       from: z.string(),
       to: z.string(),
+      scale: z.int().nonnegative(),
+      individual: z.boolean(),
+      direction: z.enum(["CREWS", "RETURN", "ISSUE", "SERVICE", "STORES"]),
+      warehouseIds: z.array(id),
       fromProject: z.string().nullable(),
       toProject: z.string().nullable(),
       createdDay: z.iso.date(),
@@ -508,11 +578,26 @@ export const transfersPage = z.strictObject({
       canApprove: z.boolean(),
       canReceive: z.boolean(),
       canSend: z.boolean(),
+      returnable: z.boolean(),
+      number: document.nullable(),
+      kit: reason.nullable(),
+      checks: z.array(
+        z.strictObject({
+          revision: z.int().positive(),
+          outcome: z.enum(["NUMBER", "KIT", "ACCEPT", "ISOLATE"]),
+          document,
+          observed: document,
+          reason,
+          actor: z.string(),
+          at: z.string(),
+        }),
+      ),
       quarantineOnly: z.boolean(),
       canCancel: z.boolean(),
       isolation: z.array(placeOption),
       events: z.array(
         z.strictObject({
+          at: z.string(),
           kind: z.enum(["AUTHORIZE", "VOID", "SHIP", "ACCEPT", "ISOLATE"]),
           document,
           reason,
@@ -525,6 +610,8 @@ export const transfersPage = z.strictObject({
     z.strictObject({
       id,
       lineId: id,
+      warehouseId: id.nullable(),
+      createdDay: z.iso.date(),
       material: z.string(),
       unit: z.string(),
       project: z.string(),
@@ -547,6 +634,7 @@ export const transfersPage = z.strictObject({
       events: z.array(
         z.strictObject({
           id,
+          at: z.string(),
           kind: transfersReceipt.shape.outcome,
           quantity,
           document,
@@ -586,6 +674,8 @@ export const reservationsPage = z.strictObject({
       project: z.string(),
       recipient: z.string(),
       due: z.string(),
+      scale: z.int().nonnegative(),
+      createdDay: z.iso.date(),
       returnable: z.boolean(),
       individual: z.boolean(),
       requestId: id,
@@ -599,7 +689,9 @@ export const reservationsPage = z.strictObject({
       outstanding: z.string(),
       reserved: z.string(),
       shortage: z.string(),
-      holds: z.array(holdDetail),
+      holds: z.array(
+        holdDetail.extend({ locationId: id, assetId: id.nullable() }),
+      ),
     }),
   ),
 });

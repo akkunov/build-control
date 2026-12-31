@@ -6,6 +6,7 @@ export function labelsFor(language: "ru" | "ky", nav: AccessLabels) {
   return {
     ...nav,
     ...copy,
+    documentsView: t("По документам", "Документтер боюнча"),
     subtitle: t("Кто и что изменил", "Ким эмнени өзгөрттү") + " · " + copy.zone,
     list: t("Журнал событий", "Окуялар журналы"),
     short: t("Журнал", "Журнал"),

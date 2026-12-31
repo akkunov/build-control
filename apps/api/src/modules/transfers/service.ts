@@ -1,5 +1,5 @@
 import { writeMaintenance } from "./maintenance.js";
-import { extendLoan, readEquipment, registerAsset } from "./equipment.js";
+import { handleLoan, readEquipment, registerAsset } from "./equipment.js";
 import { readCases, writeCase } from "./cases.js";
 import { stockOptions } from "./routing.js";
 import { readMoves, writeMove } from "./custody.js";
@@ -63,13 +63,13 @@ export async function readTransfers(
 
       if (!roles.length) deny();
       const transfers =
-        await tx.$queryRaw`SELECT s.id,m.name AS material,u.symbol AS unit,p.name AS project,b.label AS recipient,
+        await tx.$queryRaw`SELECT s.id,m.name AS material,u.symbol AS unit,CASE WHEN ${role === "WH"} THEN r.warehouse_id END AS "warehouseId",(dispatch.recorded_at AT TIME ZONE 'Asia/Bishkek')::date::text AS "createdDay",p.name AS project,b.label AS recipient,
  coalesce((SELECT jsonb_agg(jsonb_build_object('id',x.id,'name',x.name,'damaged',x.kind='QUARANTINE') ORDER BY x.name,x.id)
  FROM stock_location x WHERE ${role === "BRG"} AND x.tenant_id=r.tenant_id AND x.active AND
  ((x.kind='BRIGADE' AND x.project_id=r.project_id AND x.brigade_id=b.id AND x.holder_id=b.leader_id) OR (x.kind='QUARANTINE' AND x.warehouse_id=r.warehouse_id))),'[]') AS destinations,
  s.line_id AS "lineId",s.document,s.sender_id AS "senderId",s.recipient_id AS "recipientId",s.carrier,s.transit_id AS "transitId",s.version,s.shipped::text,s.remaining::text,s.received::text,s.damaged::text,s.lost::text,(s.lost-s.decided)::text AS pending,
-coalesce((SELECT jsonb_agg(jsonb_build_object('id',e.id,'kind',e.kind,'quantity',e.quantity::text,'document',e.document,'reason',e.reason) ORDER BY e.version) FROM supply_delivery e WHERE e.tenant_id=s.tenant_id AND e.dispatch_id=s.id),'[]') AS events
-${source} JOIN project p ON p.tenant_id=r.tenant_id AND p.id=r.project_id JOIN catalog_material m ON m.tenant_id=s.tenant_id AND m.id=s.material_id JOIN catalog_measurement_unit u ON u.tenant_id=s.tenant_id AND u.id=s.unit_id WHERE s.tenant_id=${t}::uuid AND (${Prisma.join(
+coalesce((SELECT jsonb_agg(jsonb_build_object('id',e.id,'kind',e.kind,'at',to_char(e.created_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI'),'quantity',e.quantity::text,'document',e.document,'reason',e.reason) ORDER BY e.version) FROM supply_delivery e WHERE e.tenant_id=s.tenant_id AND e.dispatch_id=s.id),'[]') AS events
+${source} JOIN supply_reservation_event dispatch ON dispatch.tenant_id=s.tenant_id AND dispatch.id=s.id JOIN project p ON p.tenant_id=r.tenant_id AND p.id=r.project_id JOIN catalog_material m ON m.tenant_id=s.tenant_id AND m.id=s.material_id JOIN catalog_measurement_unit u ON u.tenant_id=s.tenant_id AND u.id=s.unit_id WHERE s.tenant_id=${t}::uuid AND (${Prisma.join(
           roles.map((m) => scope(m.role, m.id)),
           " OR ",
         )}) ORDER BY s.id`;
@@ -106,12 +106,13 @@ export async function writeTransfers(
   )
     return writeMaintenance(db, actor, d, correlationId);
   if (
+    d.kind === "REQUEST_RETURN" ||
     d.kind === "EXTEND_LOAN" ||
     d.kind === "REQUEST_EXTENSION" ||
     d.kind === "APPROVE_EXTENSION" ||
     d.kind === "REJECT_EXTENSION"
   )
-    return extendLoan(db, actor, d, correlationId);
+    return handleLoan(db, actor, d, correlationId);
   if ("caseId" in d || d.kind === "REPORT_CASE")
     return writeCase(db, actor, d, correlationId);
   if ("moveId" in d || d.kind === "PREPARE")
@@ -153,32 +154,49 @@ export async function writeTransfers(
             }),
           };
         }
+        const additional = d.additionalAssets ?? [];
+        if (
+          additional.length &&
+          (!d.assetId ||
+            !d.inventoryNumber ||
+            !d.kit ||
+            d.expectedVersion !== 0 ||
+            d.quantity !== String(1 + additional.length))
+        )
+          invalid();
+        const items = [
+          d,
+          ...additional.map((asset) => ({
+            ...d,
+            ...asset,
+            assetId: randomUUID(),
+          })),
+        ];
         const doc = inventoryDocument.parse({
           tenantId: t,
           commandKey: d.commandKey,
           sourceId: id,
           reference: d.document,
           effectiveAt: new Date().toISOString(),
-          lines: [
-            {
-              lineId: randomUUID(),
-              kind: "RECEIPT",
-              materialId: d.materialId,
-              unitId: d.unitId,
-              assetId: d.assetId,
-              quantity: d.quantity,
-              from: null,
-              to: d.locationId,
-              fromVersion: 0,
-              toVersion: d.expectedVersion,
-              reason: d.reason,
-            },
-          ],
+          lines: items.map((item) => ({
+            lineId: randomUUID(),
+            kind: "RECEIPT",
+            materialId: d.materialId,
+            unitId: d.unitId,
+            assetId: item.assetId,
+            quantity: additional.length ? "1" : d.quantity,
+            from: null,
+            to: d.locationId,
+            fromVersion: 0,
+            toVersion: d.expectedVersion,
+            reason: d.reason,
+          })),
         });
         const fact = (await recordInventory(tx, actor, doc, correlationId))
           .result.lines[0]?.factId;
         if (!fact) invalid();
-        await registerAsset(tx, actor.actorId, d);
+        // One supplier document anchors every line. A conflicting number rolls back the entire receipt.
+        for (const item of items) await registerAsset(tx, actor.actorId, item);
         if (
           !(await tx.$executeRaw`INSERT INTO supply_external(tenant_id,id,supplier,document,reason,fact_id) VALUES(${t}::uuid,${id}::uuid,${d.supplier},${d.document},${d.reason},${fact}::uuid) ON CONFLICT DO NOTHING`)
         )

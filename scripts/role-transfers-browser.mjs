@@ -74,6 +74,8 @@ async function exercise(page, panel, view, section) {
   await page.setViewportSize({ width: 390, height: 900 });
   const cta = panel.locator("[data-transfer-cta]");
   await cta.click();
+  if (view === "equipment")
+    await panel.locator("[data-equipment-receipt]").click();
   const dialog = panel.locator("dialog[open]"),
     form = dialog.locator("form");
   await form.waitFor();
@@ -584,8 +586,11 @@ export async function checkFaultReturn({
       await form.locator("[name=target]").selectOption(location + "/");
       await form.locator("[name=transit]").selectOption(transit);
     }
-    if (kind === "ISOLATE")
+    if (kind === "ISOLATE") {
       await form.locator("[name=target]").selectOption(quarantine);
+      await form.locator("[name=observed]").fill("INS-0101");
+      await form.locator("[name=kitComplete]").check();
+    }
     if (kind === "PREPARE" || kind === "ISOLATE")
       await form.locator("[name=quantity]").fill("1");
     await form.locator("[name=document]").fill("QA-TOOL-" + kind);
@@ -632,6 +637,8 @@ export async function checkFaultReturn({
     await area(source).locator("[data-filter=handover]").click();
     const sent = await step(source, "SHIP");
     assert.equal(sent.version, prepared.version + 1);
+    const { checkReturn } = await import("./role-equipment-browser.mjs");
+    await checkReturn(warehouseUser, origin, tenantId, quarantine);
     await recipient.goto(base + "transfers#mine");
     const received = await step(recipient, "ISOLATE");
     assert.equal(received.version, sent.version + 1);
@@ -642,8 +649,28 @@ export async function checkFaultReturn({
       .first()
       .waitFor();
     await capture(recipient, "fault-received-390");
+    // The completed handover retains the scanned number and both checks.
+    // The source tab is still showing the pre-receipt snapshot. Changing a
+    // hash alone does not fetch the other user's write.
     await source.reload();
-    await area(source).locator("[data-tabs]").waitFor();
+    await area(source).locator("[data-filter=history]").click();
+    await area(source)
+      .locator("[data-filter=history][aria-pressed=true]")
+      .waitFor();
+    const movement = area(source)
+      .locator("details")
+      .filter({ hasText: "QA-TOOL-PREPARE" })
+      .filter({ hasText: "QA-CHECK-NUMBER" })
+      .first();
+    await movement.locator("summary").click();
+    assert.match(await movement.innerText(), /INS-9999/);
+    assert.match(await movement.innerText(), /INS-0101/);
+    assert.match(await movement.innerText(), /QA-TOOL-ISOLATE/);
+    assert.equal(await movement.locator("[data-command]").count(), 0);
+    await area(source).locator("[data-filter=own]").click();
+    await area(source)
+      .locator("[data-filter=own][aria-pressed=true]")
+      .waitFor();
     assert.equal(
       await area(source)
         .locator("details")

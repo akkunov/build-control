@@ -27,8 +27,15 @@ export async function stockOptions(
     " OR ",
   );
   return tx.$queryRaw`SELECT a.id AS "locationId",x.material_id AS "materialId",x.asset_id AS "assetId",
- m.name,u.symbol AS unit,e.inventory_number AS number,concat_ws(' · ',p.name,w.name,a.name) AS location,a.kind,
- x.physical::text,(CASE WHEN (coalesce(ec.blocked,false) AND a.kind<>'BRIGADE') OR a.kind='QUARANTINE' THEN 0 ELSE x.physical-x.held END)::text AS available,
+ m.name,u.symbol AS unit,u.scale,e.inventory_number AS number,concat_ws(' · ',p.name,w.name,a.name) AS location,a.kind,
+ x.physical::text,x.held::text,
+ EXISTS(SELECT 1 FROM count_zone z WHERE z.tenant_id=a.tenant_id AND z.location_id=a.id AND z.step='LOCK_ZONE') AS counting,
+ coalesce((SELECT jsonb_agg(jsonb_build_object('id',q.id,'name',q.name) ORDER BY q.name,q.id)
+   FROM stock_location q WHERE a.kind IN ('ZONE','TEMP') AND x.asset_id IS NULL
+   AND q.tenant_id=a.tenant_id AND q.warehouse_id=a.warehouse_id AND q.holder_id=a.holder_id AND q.project_id IS NOT DISTINCT FROM a.project_id
+   AND q.kind='QUARANTINE' AND q.active AND q.successor_id IS NULL
+   AND NOT EXISTS(SELECT 1 FROM count_zone z WHERE z.tenant_id=q.tenant_id AND z.location_id=q.id AND z.step='LOCK_ZONE')),'[]') AS isolation,
+ (CASE WHEN (coalesce(ec.blocked,false) AND a.kind<>'BRIGADE') OR a.kind='QUARANTINE' THEN 0 ELSE x.physical-x.held END)::text AS available,
  x.version,m.usage_type='RETURNABLE' AS returnable,coalesce(dest.options,'[]') AS targets
  FROM stock_location a JOIN inventory_balance x ON x.tenant_id=a.tenant_id AND x.location_id=a.id AND x.physical>0
  JOIN catalog_material m ON m.tenant_id=x.tenant_id AND m.id=x.material_id

@@ -25,6 +25,16 @@ export function sumVolume(values: readonly string[]) {
     digits,
   ).replace(",", ".");
 }
+// Both quantities must use the same unit. A negative remainder indicates excess.
+export function subtractVolume(total: string, part: string) {
+  const digits = Math.max(
+    total.split(".")[1]?.length ?? 0,
+    part.split(".")[1]?.length ?? 0,
+  );
+  const left = scaled(total, digits) - scaled(part, digits);
+  return left < BigInt(0) ? null : format(left, digits).replace(",", ".");
+}
+
 // A partial review must leave a strictly positive amount to correct.
 export function returnedVolume(quantity: string, accepted: string) {
   if (!/^(0|[1-9][0-9]*)([.][0-9]+)?$/.test(accepted)) return null;

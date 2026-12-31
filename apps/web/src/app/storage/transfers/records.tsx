@@ -1,3 +1,15 @@
+import { Icon } from "@build-control/ui";
+import { icon_info } from "@build-control/ui/icons";
+import { Evidence } from "./evidence";
+import { quarantineLabels } from "./quarantine-labels";
+import qc from "./quarantine.module.css";
+import { subtractVolume, sumVolume } from "../../projects/progress";
+import {
+  ShipmentEntry,
+  shipmentStatus,
+  shipmentRoute,
+} from "../supply/shipment";
+import { handover } from "../supply/handover-labels";
 import { useState } from "react";
 import styles from "./desk.module.css";
 import {
@@ -17,6 +29,7 @@ import {
   matchesEquipment,
   matchesLoan,
   routeName,
+  warehouseFor,
 } from "./filters";
 import {
   caseActions,
@@ -31,10 +44,13 @@ import {
   positionId,
   toolActions,
   type Model,
+  type Dispute,
   type Operation,
   type Tool,
   type Loan,
 } from "./model";
+
+import { equipmentLabels } from "./equipment-labels";
 
 const join = (...xs: (string | null | undefined)[]) =>
   xs.filter(Boolean).join(" · ");
@@ -58,20 +74,67 @@ export function MoveInfo({
   x: Model["data"]["movements"][number];
 }) {
   const { l, s: t } = m;
+  const h = handover[m.language],
+    eq = equipmentLabels[m.language];
   return (
     <>
       <p>{join(formatDay(x.createdDay, m.language), x.reason)}</p>
+      <h3>
+        {h[x.direction]} · {x.document}
+      </h3>
+      <p>
+        {x.from} → {x.to}
+      </p>
       <Numbers
         items={[
-          [l.accepted, amount(x.received, x.unit)],
+          [x.shipped ? h.sent : t.qty, amount(x.quantity, x.unit)],
+          [h.good, amount(x.received, x.unit)],
           [l.damaged, amount(x.damaged, x.unit)],
-          [t.left, amount(x.remaining, x.unit)],
+          ...(isOpen(x)
+            ? [
+                [
+                  x.shipped ? h.remaining : t.left,
+                  amount(x.remaining, x.unit),
+                ] as [string, string],
+              ]
+            : []),
         ]}
       />
+      {x.shipped &&
+        isOpen(x) &&
+        (positive(x.received) || positive(x.damaged)) && (
+          <small>
+            {h.late} · {amount(x.remaining, x.unit)}
+          </small>
+        )}
+      {x.number && <p>{join(x.number, x.kit)}</p>}
+      {!!x.checks.length && (
+        <div className={styles.history}>
+          <h3>{eq.checks}</h3>
+          {x.checks.map((c) => (
+            <div key={c.revision}>
+              <strong>
+                {join(
+                  c.outcome === "ACCEPT"
+                    ? eq.accepted
+                    : c.outcome === "ISOLATE"
+                      ? eq.isolated
+                      : eq[c.outcome],
+                  c.observed,
+                )}
+              </strong>
+              <small>{join(c.at, c.actor, c.document)}</small>
+              <p>{c.reason}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      {x.events.length > 0 && <h3>{h.result}</h3>}
       {x.events.map((e, i) => (
         <small key={i}>
           {join(
-            l[e.kind],
+            e.at,
+            h[e.kind],
             e.document,
             e.quantity ? amount(e.quantity, x.unit) : null,
             e.reason,
@@ -84,10 +147,25 @@ export function MoveInfo({
 }
 function ExtensionHistory({ loan, m }: { loan: Loan; m: Model }) {
   const { l, language } = m;
-  if (!loan.requests.length) return null;
+  const eq = equipmentLabels[language];
+  if (!loan.requests.length && !loan.earlyReturns.length) return null;
   return (
     <div className={styles.history}>
-      <h3>{l.extensionHistory}</h3>
+      {loan.earlyReturns.map((r, i) => (
+        <div key={i} data-early-return={r.current ? "active" : "past"}>
+          <strong>
+            {join(
+              r.current ? eq.early : eq.past,
+              formatDay(r.requested, language),
+            )}
+          </strong>
+          <small>
+            {join(r.at, r.actor, l.deadline, formatDay(r.planned, language))}
+          </small>
+          <p>{r.reason}</p>
+        </div>
+      ))}
+      {!!loan.requests.length && <h3>{l.extensionHistory}</h3>}
       {loan.requests.map((r) => (
         <div key={r.id} data-review={r.status}>
           <strong>
@@ -115,6 +193,13 @@ export function ToolInfo({
   loan: Loan | undefined;
 }) {
   const { d, language, l, s: t } = m;
+  const eq = equipmentLabels[language];
+  const group =
+    !x.assetId && d.role === "WH"
+      ? m.data.equipment.filter(
+          (y) => y.materialId === x.materialId && !y.assetId,
+        )
+      : [];
   return (
     <>
       <Numbers
@@ -124,6 +209,37 @@ export function ToolInfo({
           [t.held, amount(x.held, x.unit)],
         ]}
       />
+      {(x.number || x.crew || x.project) && (
+        <p>{join(x.number, x.kit, x.project, x.crew)}</p>
+      )}
+      {x.counting && <p>{eq.counting}</p>}
+      {!!group.length && (
+        <div className={styles.history}>
+          <h3>{eq.locations}</h3>
+          {group.map((y) => (
+            <div key={y.locationId}>
+              <strong>
+                {join(y.location, y.crew, amount(y.physical, y.unit))}
+              </strong>
+              <small>
+                {join(
+                  y.holder,
+                  positive(y.held)
+                    ? t.held + " " + amount(y.held, y.unit)
+                    : null,
+                  y.counting ? eq.counting : null,
+                )}
+              </small>
+            </div>
+          ))}
+          <strong>
+            {join(
+              eq.total,
+              amount(sumVolume(group.map((y) => y.physical)), x.unit),
+            )}
+          </strong>
+        </div>
+      )}
       {x.condition && (
         <p>
           {join(
@@ -179,19 +295,26 @@ export function ToolInfo({
     </>
   );
 }
-export function Movements({ m, tab }: { m: Model; tab: string }) {
-  const { l, s: t, data, selection: f = {} } = m;
-  const rows = data.movements.filter(
+export function visibleMoves(m: Model) {
+  const { data, selection: f = {} } = m;
+  return data.movements.filter(
     (x) =>
       matches(
         m.q,
         x.material,
+        x.number,
+        x.kit,
+        ...x.checks.flatMap((c) => [c.document, c.observed, c.reason]),
         x.document,
+        x.reason,
+        x.fromProject,
+        x.toProject,
         x.from,
         x.to,
         ...x.events.map((e) => e.document),
       ) &&
       matches(m.filter, x.from, x.to) &&
+      (!f.direction || x.direction === f.direction) &&
       (!f.route || routeName(x) === f.route) &&
       (!f.state || moveStatus(x) === f.state) &&
       (!f.project ||
@@ -201,6 +324,33 @@ export function Movements({ m, tab }: { m: Model; tab: string }) {
       (!f.end || x.createdDay <= f.end) &&
       (!m.onlyAction || moveActions(x).length),
   );
+}
+export function Movements({ m, tab }: { m: Model; tab: string }) {
+  const { l, s: t } = m;
+  const rows = visibleMoves(m);
+  const f = m.selection ?? {};
+  const shipments =
+    m.d.view === "transfers" && !m.onlyAction && tab !== "mine"
+      ? m.data.transfers.filter((x) => {
+          const route = shipmentRoute(x, warehouseFor(m, x.warehouseId));
+          return (
+            (!f.direction || f.direction === "ISSUE") &&
+            (!f.route || f.route === route) &&
+            (!f.state || f.state === shipmentStatus(x)) &&
+            (!f.project || f.project === x.project) &&
+            (!f.start || x.createdDay >= f.start) &&
+            (!f.end || x.createdDay <= f.end) &&
+            matches(
+              m.q,
+              x.document,
+              x.material,
+              x.carrier,
+              route,
+              ...x.events.map((e) => e.document),
+            )
+          );
+        })
+      : [];
   function group(open: boolean) {
     const visible = rows.filter(
       (x) =>
@@ -212,36 +362,48 @@ export function Movements({ m, tab }: { m: Model; tab: string }) {
       <Records
         l={t}
         title={open ? l.open : l.completed}
-        rows={visible.map((x) => (
-          <Entry
-            key={x.id}
-            icon={icon_arrow_left_right}
-            title={join(x.document, x.material)}
-            sub={join(
-              routeName(x),
-              amount(x.quantity, x.unit),
-              open && (positive(x.damaged) || positive(x.received))
-                ? t.left + " " + amount(x.remaining, x.unit)
-                : null,
-            )}
-            value={moveState(l, x)}
-            tone={
-              x.canceled
-                ? "plain"
-                : !open
-                  ? positive(x.damaged)
-                    ? "warn"
-                    : "ok"
-                  : x.canReceive
-                    ? "blue"
-                    : x.shipped
-                      ? "plain"
-                      : "warn"
-            }
-          >
-            <MoveInfo m={m} x={x} />
-          </Entry>
-        ))}
+        rows={[
+          ...visible.map((x) => (
+            <Entry
+              key={x.id}
+              icon={icon_arrow_left_right}
+              title={join(x.document, x.material)}
+              sub={join(
+                routeName(x),
+                amount(x.quantity, x.unit),
+                open && (positive(x.damaged) || positive(x.received))
+                  ? t.left + " " + amount(x.remaining, x.unit)
+                  : null,
+              )}
+              value={moveState(l, x)}
+              tone={
+                x.canceled
+                  ? "plain"
+                  : !open
+                    ? positive(x.damaged)
+                      ? "warn"
+                      : "ok"
+                    : x.canReceive
+                      ? "blue"
+                      : x.shipped
+                        ? "plain"
+                        : "warn"
+              }
+            >
+              <MoveInfo m={m} x={x} />
+            </Entry>
+          )),
+          ...shipments
+            .filter((x) => positive(x.remaining) === open)
+            .map((x) => (
+              <ShipmentEntry
+                x={x}
+                key={"dispatch-" + x.id}
+                language={m.language}
+                warehouse={warehouseFor(m, x.warehouseId)}
+              />
+            )),
+        ]}
       />
     );
   }
@@ -261,6 +423,8 @@ export function matchesTool(m: Model, x: Tool) {
       x.name,
       x.number,
       x.kit,
+      x.crew,
+      x.project,
       x.holder,
       x.location,
       x.inspector,
@@ -281,8 +445,10 @@ function toolEntry(m: Model, x: Tool, control = false) {
     o.requests.some((r) => r.status === "PENDING"),
   );
   const blocked = isBlocked(x);
-  const status =
-    x.kind === "SERVICE"
+  const free = subtractVolume(x.physical, x.held);
+  const status = x.counting
+    ? equipmentLabels[language].counting
+    : x.kind === "SERVICE"
       ? l.withdraw
       : x.kind === "TRANSIT"
         ? l.travel
@@ -297,7 +463,9 @@ function toolEntry(m: Model, x: Tool, control = false) {
                   ? due
                   : l.atCrew
                 : positive(x.held)
-                  ? t.held
+                  ? free && positive(free)
+                    ? join(l.free, amount(free, x.unit))
+                    : t.held
                   : x.assetId
                     ? l.free
                     : join(l.free, amount(x.physical, x.unit));
@@ -308,16 +476,20 @@ function toolEntry(m: Model, x: Tool, control = false) {
       title={control ? join(x.number, x.name) : x.name}
       sub={join(
         control ? null : x.number,
-        x.location,
-        x.kit ?? (!x.assetId ? l.grouped : null),
+        x.crew ?? x.location,
+        control && x.inspectionDue
+          ? join(l.inspectDue, formatDay(x.inspectionDue, language))
+          : loan && d.role === "WH"
+            ? null
+            : (x.kit ?? (!x.assetId ? l.grouped : null)),
         d.role === "BRG" ? null : due,
         pending ? l.PENDING : null,
       )}
       value={status}
       tone={
-        blocked || loan?.overdue
+        x.counting || blocked || loan?.overdue
           ? "warn"
-          : loan
+          : loan || x.kind === "TRANSIT"
             ? "blue"
             : positive(x.held)
               ? "plain"
@@ -336,26 +508,58 @@ export function upcoming(m: Model) {
 export function loanEntry(m: Model, x: Loan, reminder = false) {
   const { l, d, language } = m;
   const active = positive(x.remaining);
-  const review = x.requests[0];
+  const compact = d.view === "equipment" && active;
+  const review = x.requests[0],
+    eq = equipmentLabels[language];
+  const days = (Date.parse(x.due) - Date.parse(x.today)) / 86400000;
+  const forms = { one: "день", few: "дня", many: "дней" };
+  const plural = new Intl.PluralRules("ru").select(days);
+  const dueIn =
+    days === 0
+      ? eq.today
+      : days < 0
+        ? l.expired
+        : days +
+          " " +
+          (language === "ky"
+            ? "күн"
+            : plural === "one" || plural === "few"
+              ? forms[plural]
+              : forms.many);
+  const deadline =
+    days === 0
+      ? eq.today
+      : join(days < 0 ? eq.late : eq.left, String(Math.abs(days)));
   return (
     <Entry
       key={x.id}
       icon={reminder ? icon_circle_alert : icon_wrench}
       title={
-        reminder
+        reminder || compact
           ? join(l.due + " " + formatDay(x.due, language), x.name)
           : join(x.name, x.number)
       }
       sub={
         reminder
           ? l.loanHelp
-          : join(
-              x.document,
-              x.holder,
-              x.location,
-              amount(x.remaining, x.unit),
-              review && l[review.status],
-            )
+          : compact
+            ? join(
+                x.number ?? amount(x.remaining, x.unit),
+                x.project ?? x.location,
+                x.holder,
+                x.earlyReturns.some((r) => r.current) ? eq.early : null,
+              )
+            : join(
+                x.document,
+                x.crew,
+                x.project,
+                x.holder,
+                x.location,
+                amount(x.remaining, x.unit),
+                x.earlyReturns.some((r) => r.current)
+                  ? eq.early
+                  : review && l[review.status],
+              )
       }
       tone={!active ? "ok" : x.overdue ? "error" : "blue"}
       value={
@@ -367,10 +571,16 @@ export function loanEntry(m: Model, x: Loan, reminder = false) {
               ? l.expired
               : positive(x.returning)
                 ? l.returning
-                : l.due + " " + formatDay(x.due, language)
+                : compact
+                  ? dueIn
+                  : l.due + " " + formatDay(x.due, language)
       }
     >
-      {reminder && <p>{join(x.number, x.document, x.location, x.holder)}</p>}
+      {(reminder || compact) && (
+        <p>{join(x.number, x.document, x.crew, x.location, x.holder)}</p>
+      )}
+      {active && <strong>{deadline}</strong>}
+      <p>{join(x.kit, m.s.qty, amount(x.quantity, x.unit))}</p>
       {x.extensions.length > 0 && (
         <p>{join(l.originalDue, formatDay(x.originalDue, language))}</p>
       )}
@@ -396,10 +606,117 @@ export function loanEntry(m: Model, x: Loan, reminder = false) {
 }
 export function Equipment({ m, tab }: { m: Model; tab: string }) {
   const { l, s: t, data, d } = m;
-  const [bySite, group] = useState(false);
-  if (tab === "loans" || tab === "history" || tab === "extensions")
+  const [bySite, setBySite] = useState(false);
+  const returns =
+    d.role === "WH" && (tab === "loans" || tab === "history")
+      ? data.movements.filter(
+          (x) =>
+            x.returnable &&
+            x.direction === "RETURN" &&
+            (tab === "history" ? !!x.checks.length : x.canReceive) &&
+            (!m.onlyAction || x.canReceive) &&
+            (!m.selection?.tracking ||
+              (m.selection.tracking === "numbered") === x.individual) &&
+            (!m.selection?.project ||
+              [x.fromProject, x.toProject].includes(m.selection.project)) &&
+            (!m.selection?.place ||
+              [x.from, x.to].includes(m.selection.place)) &&
+            !m.selection?.holder &&
+            !m.selection?.due &&
+            !m.selection?.route &&
+            matches(
+              m.q,
+              x.document,
+              x.from,
+              x.to,
+              x.material,
+              x.number,
+              x.kit,
+              ...x.checks.flatMap((c) => [c.observed, c.document, c.reason]),
+            ),
+        )
+      : [];
+  const eq = equipmentLabels[m.language],
+    group = m.selection?.group;
+  if (tab === "loans" || tab === "history" || tab === "extensions") {
+    const heading =
+      tab === "extensions" && d.role === "ENG"
+        ? l.extensionHistory
+        : tab === "loans"
+          ? d.role === "WH"
+            ? eq.toStore
+            : l.loans
+          : l.issued;
+    const loans = data.loans
+      .filter(
+        (x) =>
+          (tab !== "loans" || d.role !== "WH" || positive(x.remaining)) &&
+          (tab !== "extensions" ||
+            (d.role === "ENG"
+              ? x.requests.some((r) => r.canDecide)
+              : x.requests.length > 0)) &&
+          matchesLoan(m.selection ?? {}, x) &&
+          !m.selection?.route &&
+          matches(
+            m.q,
+            x.name,
+            x.number,
+            x.crew,
+            x.id,
+            x.kit,
+            x.project,
+            ...x.earlyReturns.flatMap((r) => [r.reason, r.actor]),
+            x.holder,
+            x.location,
+            x.document,
+            ...x.extensions.map((e) => e.document),
+            ...x.requests.flatMap((r) => [
+              r.reason,
+              r.actor,
+              r.reviewer,
+              r.decisionReason,
+            ]),
+          ) &&
+          matches(m.filter, x.location) &&
+          (!m.onlyAction || loanActions(d, x).length),
+      )
+      .sort((a, b) =>
+        d.role === "WH" && tab === "loans"
+          ? a.due.localeCompare(b.due)
+          : Number(b.requests.some((r) => r.status === "PENDING")) -
+            Number(a.requests.some((r) => r.status === "PENDING")),
+      );
+    const groups = groupBy(loans, (x) =>
+      group === "holder"
+        ? x.holder
+        : group === "project"
+          ? (x.project ?? x.location)
+          : heading,
+    );
     return (
       <>
+        {(!!returns.length || group === "incoming") && (
+          <Records
+            title={group === "incoming" ? eq.incoming : eq.returns}
+            l={t}
+            rows={returns.map((x) => (
+              <Entry
+                key={x.id}
+                icon={icon_arrow_left_right}
+                title={join(x.material, x.number)}
+                sub={join(
+                  x.document,
+                  routeName(x),
+                  amount(x.remaining, x.unit),
+                )}
+                value={moveState(l, x)}
+                tone={x.canReceive ? "blue" : "plain"}
+              >
+                <MoveInfo m={m} x={x} />
+              </Entry>
+            ))}
+          />
+        )}
         {tab === "history" &&
           !m.onlyAction &&
           !m.selection?.route &&
@@ -409,53 +726,45 @@ export function Equipment({ m, tab }: { m: Model; tab: string }) {
               tools={data.equipment.filter((x) => matchesEquipment(m, x))}
             />
           )}
-        <Records
-          title={
-            tab === "extensions" && d.role === "ENG"
-              ? l.extensionHistory
-              : tab === "loans"
-                ? l.loans
-                : l.issued
-          }
-          l={t}
-          rows={data.loans
-            .filter(
-              (x) =>
-                (tab !== "extensions" ||
-                  (d.role === "ENG"
-                    ? x.requests.some((r) => r.canDecide)
-                    : x.requests.length > 0)) &&
-                matchesLoan(m.selection ?? {}, x) &&
-                !m.selection?.route &&
-                matches(
-                  m.q,
-                  x.name,
-                  x.number,
-                  x.holder,
-                  x.location,
-                  x.id,
-                  x.document,
-                  ...x.extensions.map((e) => e.document),
-                  ...x.requests.flatMap((r) => [
-                    r.reason,
-                    r.actor,
-                    r.reviewer,
-                    r.decisionReason,
-                  ]),
-                ) &&
-                matches(m.filter, x.location) &&
-                (!m.onlyAction || loanActions(d, x).length),
-            )
-            .sort(
-              (a, b) =>
-                Number(b.requests.some((r) => r.status === "PENDING")) -
-                Number(a.requests.some((r) => r.status === "PENDING")),
-            )
-            .map((x) => loanEntry(m, x))}
-        />
+        {group !== "incoming" &&
+          Array.from(groups, ([title, rows]) => (
+            <Records
+              key={title}
+              title={title}
+              l={t}
+              rows={rows.map((x) => loanEntry(m, x))}
+            />
+          ))}
+        {group !== "incoming" && !groups.size && (
+          <Records title={heading} l={t} rows={[]} />
+        )}
       </>
     );
+  }
   const tools = data.equipment.filter((x) => matchesTool(m, x));
+  if (
+    tab === "inspections" &&
+    (group === "inspectionDates" || group === "serviceFiles")
+  ) {
+    const dates = group === "inspectionDates";
+    return (
+      <Records
+        title={dates ? eq.dates : eq.serviceFiles}
+        l={t}
+        rows={tools
+          .filter(
+            (x) =>
+              x.assetId && (dates ? x.inspectionDue : x.serviceHistory.length),
+          )
+          .sort((a, b) =>
+            dates
+              ? (a.inspectionDue ?? "").localeCompare(b.inspectionDue ?? "")
+              : a.name.localeCompare(b.name, m.language),
+          )
+          .map((x) => toolEntry(m, x, true))}
+      />
+    );
+  }
   if (tab === "inspections")
     return (
       <>
@@ -478,8 +787,15 @@ export function Equipment({ m, tab }: { m: Model; tab: string }) {
               rows={data.retiredEquipment
                 .filter(
                   (x) =>
-                    matches(m.q, x.document, x.name, x.number, x.location) &&
-                    matches(m.filter, x.location),
+                    matches(
+                      m.q,
+                      x.document,
+                      x.name,
+                      x.number,
+                      x.location,
+                      ...x.history.map((e) => e.document),
+                      ...x.serviceHistory.map((e) => e.document),
+                    ) && matches(m.filter, x.location),
                 )
                 .map((x) => (
                   <Entry
@@ -488,6 +804,18 @@ export function Equipment({ m, tab }: { m: Model; tab: string }) {
                     sub={join(x.at, x.document, x.location)}
                   >
                     <p>{x.reason}</p>
+                    {x.history.map((e, i) => (
+                      <small key={i}>
+                        {join(
+                          e.at,
+                          e.document,
+                          e.from && e.to
+                            ? e.from + " → " + e.to
+                            : (e.to ?? e.from),
+                          amount(e.quantity, x.unit),
+                        )}
+                      </small>
+                    ))}
                     {x.serviceHistory.map((e, i) => (
                       <small key={i}>
                         {join(e.at, e.document, e.actor, e.reason)}
@@ -512,7 +840,7 @@ export function Equipment({ m, tab }: { m: Model; tab: string }) {
           <button
             className={s.link}
             data-sort-tools=""
-            onClick={() => group(false)}
+            onClick={() => setBySite(false)}
           >
             {l.byName}
           </button>
@@ -537,7 +865,7 @@ export function Equipment({ m, tab }: { m: Model; tab: string }) {
           <button
             className={s.link}
             data-sort-tools=""
-            onClick={() => group(!bySite)}
+            onClick={() => setBySite(!bySite)}
           >
             {bySite ? l.byName : l.bySite}
           </button>
@@ -635,10 +963,31 @@ function ToolHistory({ m, tools }: { m: Model; tools: Tool[] }) {
   );
 }
 
-export function Cases({ m, tab }: { m: Model; tab: string }) {
+export function Cases({
+  m,
+  tab,
+  clear,
+}: {
+  m: Model;
+  tab: string;
+  clear?: () => void;
+}) {
   const { l, s: t, d, data, selection: f = {} } = m;
+  const [uploads, remember] = useState<Record<string, Dispute["attachments"]>>(
+    {},
+  );
+  const journal = d.view === "quarantine",
+    q = quarantineLabels[m.language];
+  const filtered = !!(m.q || m.onlyAction || Object.values(f).some(Boolean));
+  const onDay = (day: string) =>
+    (!f.start || day >= f.start) && (!f.end || day <= f.end);
   const tools = data.equipment.filter(
     (x) =>
+      f.subject !== "cases" &&
+      ((!f.start && !f.end) ||
+        x.serviceHistory.some((e) =>
+          onDay(e.at.slice(0, 10).split(".").reverse().join("-")),
+        )) &&
       (x.blocked ||
         x.kind === "QUARANTINE" ||
         x.inspectionOverdue ||
@@ -647,14 +996,28 @@ export function Cases({ m, tab }: { m: Model; tab: string }) {
   );
   const cases = data.cases.filter(
     (x) =>
+      f.subject !== "tools" &&
+      onDay(x.createdDay) &&
       matches(
         m.q,
         x.material,
         x.document,
         x.holder,
+        x.number,
+        x.source,
+        x.reporter,
+        x.evidence,
+        x.assignedReviewer,
+        x.investigator,
+        x.target,
         x.location,
         x.reason,
-        ...x.history.map((e) => e.document),
+        ...x.history.flatMap((e) => [
+          e.document,
+          e.actor,
+          e.reason,
+          e.evidence,
+        ]),
       ) &&
       matches(m.filter, x.location) &&
       (!f.place || f.place === x.location) &&
@@ -663,19 +1026,65 @@ export function Cases({ m, tab }: { m: Model; tab: string }) {
       (!f.holder ||
         [x.holder, x.assignedReviewer, x.investigator].includes(f.holder)) &&
       (!m.onlyAction || caseActions(x, d.role).length) &&
-      (tab === "disputes" || (x.stage === "CLOSED") === (tab === "history")),
+      (tab === "disputes" ||
+        (journal && tab === "history") ||
+        (x.stage === "CLOSED") === (tab === "history")),
   );
   const positions = (data.stockOptions ?? []).filter(
     (x) =>
       x.kind === "QUARANTINE" &&
+      (!m.onlyAction ||
+        (!x.counting && positive(subtractVolume(x.physical, x.held) ?? "0"))) &&
       (!f.place || f.place === x.location) &&
       matches(m.q, x.name, x.number, x.location),
   );
+  const docs =
+    tab === "stock" && !m.onlyAction && !f.place
+      ? data.movements.filter(
+          (x) =>
+            positive(x.damaged) &&
+            matches(
+              m.q,
+              x.document,
+              x.material,
+              x.from,
+              x.to,
+              ...x.events.map((e) => e.document),
+            ),
+        )
+      : [];
+  const receipts =
+    tab === "stock" && !m.onlyAction && !f.place
+      ? data.transfers.filter(
+          (x) =>
+            positive(x.damaged) &&
+            matches(
+              m.q,
+              x.document,
+              x.material,
+              x.project,
+              x.recipient,
+              ...x.events.map((e) => e.document),
+            ),
+        )
+      : [];
+  if (journal && f.start && f.end && f.start > f.end) return null;
+  const noEntries =
+    tab === "stock"
+      ? !positions.length && !docs.length && !receipts.length
+      : !cases.length && (tab === "history" || !tools.length);
+  if (journal && filtered && noEntries)
+    return (
+      <div className={qc.empty} role="status">
+        <strong>{q.noResults}</strong>
+        <button onClick={clear}>{q.reset}</button>
+      </div>
+    );
   return (
     <>
       {tab !== "stock" && (
         <Records
-          title={tab === "history" ? l.history : l.waitingCases}
+          title={tab === "history" ? q.log : l.waitingCases}
           l={t}
           rows={[
             ...(tab === "history"
@@ -689,7 +1098,7 @@ export function Cases({ m, tab }: { m: Model; tab: string }) {
                     ? icon_triangle_alert
                     : icon_clipboard_list
                 }
-                title={join(x.document, x.material)}
+                title={join(x.document, x.number, x.material)}
                 sub={join(
                   l[x.category],
                   x.location,
@@ -704,7 +1113,41 @@ export function Cases({ m, tab }: { m: Model; tab: string }) {
                       : "warn"
                 }
               >
-                <p>{join(x.reporter, x.reason, x.evidence)}</p>
+                <p>{join(x.createdAt, x.reporter, x.reason, x.evidence)}</p>
+                {x.source && (
+                  <p>
+                    {q.origin} · {x.source} → {x.location}
+                  </p>
+                )}
+                <Numbers
+                  items={[
+                    [q.holder, x.holder],
+                    [q.review, x.assignedReviewer ?? x.investigator ?? "—"],
+                    [l.type, l[x.category]],
+                  ]}
+                />
+                {x.stage === "OPEN" && x.category === "SHORTAGE" && (
+                  <small>{q.shortage}</small>
+                )}
+                {x.stage === "RESOLUTION_APPROVED" && (
+                  <small>{q.reviewOnly}</small>
+                )}
+                {x.resolution === "WRITE_OFF" &&
+                  ["RESOLVED", "CLOSED"].includes(x.stage) && (
+                    <small>{q.loss}</small>
+                  )}
+                <Evidence
+                  m={m}
+                  record={x}
+                  files={
+                    x.canAttach
+                      ? (uploads[x.id] ?? x.attachments)
+                      : x.attachments
+                  }
+                  onSaved={(files) =>
+                    remember((previous) => ({ ...previous, [x.id]: files }))
+                  }
+                />
                 <p>
                   {join(
                     x.investigator,
@@ -732,6 +1175,46 @@ export function Cases({ m, tab }: { m: Model; tab: string }) {
           ]}
         />
       )}
+      {journal && tab === "control" && (
+        <div className={styles.note}>
+          <Icon decorative icon={icon_info} size={20} />
+          <div>
+            <strong>{l.why}</strong>
+            <p>{q.reason}</p>
+          </div>
+        </div>
+      )}
+      {!!(docs.length + receipts.length) && (
+        <>
+          <Records
+            l={t}
+            title={q.stockDocs}
+            rows={[
+              ...docs.map((x) => (
+                <Entry
+                  icon={icon_boxes}
+                  key={x.id}
+                  title={join(x.document, x.material)}
+                  sub={routeName(x)}
+                  value={amount(x.damaged, x.unit)}
+                  tone="warn"
+                >
+                  <MoveInfo m={m} x={x} />
+                </Entry>
+              )),
+              ...receipts.map((x) => (
+                <ShipmentEntry
+                  key={x.id}
+                  x={x}
+                  language={m.language}
+                  warehouse={warehouseFor(m, x.warehouseId)}
+                />
+              )),
+            ]}
+          />
+          <small>{q.stockHelp}</small>
+        </>
+      )}
       {tab === "stock" && (
         <Records
           l={t}
@@ -744,7 +1227,27 @@ export function Cases({ m, tab }: { m: Model; tab: string }) {
               value={amount(x.physical, x.unit)}
               tone="warn"
             >
-              <Commands m={m} items={[{ kind: "REPORT_CASE", position: x }]} />
+              <Numbers
+                items={[
+                  [q.current, amount(x.physical, x.unit)],
+                  [q.disputed, amount(x.held, x.unit)],
+                  [
+                    q.reviewable,
+                    amount(subtractVolume(x.physical, x.held) ?? "0", x.unit),
+                  ],
+                ]}
+              />
+              {x.assetId && <small>{q.tool}</small>}
+              {x.counting ? (
+                <p role="status">{q.count}</p>
+              ) : (
+                positive(subtractVolume(x.physical, x.held) ?? "0") && (
+                  <Commands
+                    m={m}
+                    items={[{ kind: "REPORT_CASE", position: x }]}
+                  />
+                )
+              )}
             </Entry>
           ))}
         />

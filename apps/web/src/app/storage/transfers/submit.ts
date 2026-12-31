@@ -47,6 +47,14 @@ export function buildCommand(
         ...base,
         kind: op.kind,
         locationId: p.locationId,
+        ...(d.view === "quarantine" &&
+        category === "DAMAGE" &&
+        p.kind !== "QUARANTINE" &&
+        !p.assetId
+          ? {
+              isolation: { locationId: v.zone ?? "", confirmed: true as const },
+            }
+          : {}),
         category,
         evidence: v.evidence ?? "",
       };
@@ -74,9 +82,34 @@ export function buildCommand(
       expectedVersion: op.move.version,
       confirmed: true as const,
     };
+    const revision = op.move.checks.length,
+      observed = v.observed ?? "";
+    if (op.kind === "REPORT_MISMATCH")
+      return {
+        ...base,
+        kind: op.kind,
+        revision,
+        observed,
+        issue: v.issue === "KIT" ? "KIT" : "NUMBER",
+      };
+    const verify =
+      op.move.direction === "RETURN" &&
+      op.move.number &&
+      (op.kind === "ACCEPT" || op.kind === "ISOLATE");
+    if (verify && v.kitComplete !== "true") throw Error();
+    const verified = verify
+      ? { check: { observed, revision, kitComplete: true as const } }
+      : {};
     if (op.kind === "ISOLATE")
-      return { ...base, kind: op.kind, quantity, quarantineId: v.target ?? "" };
-    if (op.kind === "ACCEPT") return { ...base, kind: op.kind, quantity };
+      return {
+        ...base,
+        ...verified,
+        kind: op.kind,
+        quantity,
+        quarantineId: v.target ?? "",
+      };
+    if (op.kind === "ACCEPT")
+      return { ...base, ...verified, kind: op.kind, quantity };
     return { ...base, kind: op.kind };
   }
   if ("record" in op) {
@@ -121,7 +154,9 @@ export function buildCommand(
     return {
       ...common,
       document:
-        op.kind === "REQUEST_EXTENSION" ? op.loan.document : common.document,
+        op.kind === "REQUEST_EXTENSION" || op.kind === "REQUEST_RETURN"
+          ? op.loan.document
+          : common.document,
       kind: op.kind,
       loanId: op.loan.id,
       expectedVersion: op.loan.version,

@@ -420,21 +420,25 @@ export async function seedDirectorDemo(
                       l.type === "TRANSIT" && l.warehouseId === warehouse.id,
                   );
                   const route = "projects/transfers/command";
-                  const sent = await post(
-                    route,
-                    {
-                      kind: "DISPATCH",
-                      document: "QA-OUT",
-                      carrier: null,
-                      confirmed: true,
-                      lineId: line.id,
-                      holdId: held.holdId,
-                      quantity: "40",
-                      transitId: transit.id,
-                      expectedVersion: held.version,
-                    },
-                    sender,
-                  );
+                  const sent = duringThirdProject
+                    ? await (
+                        await import("./role-warehouse-browser.mjs")
+                      ).dispatch(sender, origin, tenantId, line, held, transit)
+                    : await post(
+                        route,
+                        {
+                          kind: "DISPATCH",
+                          document: "QA-OUT",
+                          carrier: null,
+                          confirmed: true,
+                          lineId: line.id,
+                          holdId: held.holdId,
+                          quantity: "40",
+                          transitId: transit.id,
+                          expectedVersion: held.version,
+                        },
+                        sender,
+                      );
                   const site = await post("projects/storage/command", {
                     kind: "WAREHOUSE",
                     name: "QA площадка",
@@ -708,17 +712,6 @@ export async function seedDirectorDemo(
                         );
                         if (duringThirdProject)
                           await checkPopulatedHome(warehouseUser, origin, "WH");
-                        const accepted = await post(
-                          route,
-                          {
-                            ...next,
-                            kind: "ACCEPT",
-                            quantity: "1",
-                            document: "QA-ACCEPT-302",
-                            expectedVersion: shipped.version,
-                          },
-                          warehouseUser,
-                        );
                         const quarantine = await post(
                           "projects/storage/command",
                           {
@@ -730,19 +723,42 @@ export async function seedDirectorDemo(
                             brigadeId: null,
                           },
                         );
-                        await post(
-                          route,
-                          {
-                            ...next,
-                            kind: "ISOLATE",
-                            quarantineId: quarantine.id,
-                            document: "QA-ISOLATE-302",
-                            quantity: "1",
-                            reason: "Повреждена упаковка",
-                            expectedVersion: accepted.version,
-                          },
-                          warehouseUser,
-                        );
+                        if (duringThirdProject) {
+                          const { receive } =
+                            await import("./role-warehouse-browser.mjs");
+                          await receive(
+                            warehouseUser,
+                            origin,
+                            tenantId,
+                            quarantine.id,
+                            shipped.version,
+                          );
+                        } else {
+                          const accepted = await post(
+                            route,
+                            {
+                              ...next,
+                              kind: "ACCEPT",
+                              quantity: "1",
+                              document: "QA-ACCEPT-302",
+                              expectedVersion: shipped.version,
+                            },
+                            warehouseUser,
+                          );
+                          await post(
+                            route,
+                            {
+                              ...next,
+                              kind: "ISOLATE",
+                              quarantineId: quarantine.id,
+                              document: "QA-ISOLATE-302",
+                              quantity: "1",
+                              reason: "Повреждена упаковка",
+                              expectedVersion: accepted.version,
+                            },
+                            warehouseUser,
+                          );
+                        }
                         const countZone = await post(
                           "projects/storage/command",
                           {
@@ -1057,6 +1073,18 @@ export async function seedDirectorDemo(
                             previous: day(15),
                             loanId: assignedTool.id,
                           });
+                          const { checkEquipment } =
+                            await import("./role-equipment-browser.mjs");
+                          await checkEquipment({
+                            keeper: warehouseUser,
+                            worker: crew,
+                            origin,
+                            tenantId,
+                            post,
+                            assetId,
+                            siteId: site.id,
+                            holderId: loc.holderId,
+                          });
                         }
                         const checkTool = {
                           assetId,
@@ -1090,6 +1118,9 @@ export async function seedDirectorDemo(
                         if (duringThirdProject) {
                           const { checkTransfers, checkFaultReturn } =
                             await import("./role-transfers-browser.mjs");
+                          const { checkWarehouse } =
+                            await import("./role-warehouse-browser.mjs");
+                          await checkWarehouse(warehouseUser, origin, tenantId);
                           await checkTransfers(
                             {
                               DIR: director,
@@ -1158,6 +1189,44 @@ export async function seedDirectorDemo(
                                   tenantId,
                                   holderId: loc.holderId,
                                   materialId: stock.materialId,
+                                });
+                                const { prepareMovement } =
+                                  await import("./role-warehouse-browser.mjs");
+                                await prepareMovement({
+                                  keeper: store,
+                                  origin,
+                                  tenantId,
+                                  post,
+                                  recipient: directory.members.find(
+                                    (x) =>
+                                      x.label === "QA Central" &&
+                                      x.role === "WH",
+                                  ),
+                                  location: loc.id,
+                                  material: stock.materialId,
+                                  transit: transit.id,
+                                });
+                                const { checkQuarantine } =
+                                  await import("./role-quarantine-browser.mjs");
+                                await checkQuarantine({
+                                  keeper: store,
+                                  worker,
+                                  director,
+                                  origin,
+                                  tenantId,
+                                  post,
+                                  location: loc.id,
+                                  material: stock.materialId,
+                                  zone: quarantine.id,
+                                });
+                                const { checkIntake } =
+                                  await import("./role-equipment-browser.mjs");
+                                await checkIntake({
+                                  keeper: store,
+                                  origin,
+                                  tenantId,
+                                  location: loc.id,
+                                  post,
                                 });
                               } finally {
                                 await worker.close();

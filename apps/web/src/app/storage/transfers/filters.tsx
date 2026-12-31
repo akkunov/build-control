@@ -1,3 +1,7 @@
+import { subtractVolume } from "../../projects/progress";
+import { quarantineLabels } from "./quarantine-labels";
+import { shipmentRoute, shipmentStatus } from "../supply/shipment";
+import { handover } from "../supply/handover-labels";
 import type { TransferView } from "../../../widgets/shell/supply-routes";
 import { Picker } from "../../work/controls";
 import { workLabels } from "../../work/labels";
@@ -54,11 +58,16 @@ export function matchesEquipment(m: Model, x: Tool) {
         : f.state === "free"
           ? ["ZONE", "TEMP"].includes(x.kind) &&
             !blocked(x) &&
-            !positive(x.held)
+            !x.counting &&
+            (!x.assetId || !!x.number) &&
+            positive(subtractVolume(x.physical, x.held) ?? "0")
           : f.state === x.kind))
   );
 }
 
+export function warehouseFor(m: Model, id: string | null) {
+  return m.d.stock?.warehouses.find((w) => w.id === id)?.name ?? m.s.wh;
+}
 export function routeName(x: { from: string; to: string }) {
   return x.from + " → " + x.to;
 }
@@ -84,6 +93,8 @@ export function DeskFilters({
   reset: () => void;
 }) {
   const { data, l, language, selection: f = {}, s: t } = m;
+  const gu = quarantineLabels[language];
+  const shipments = view === "transfers" ? data.transfers : [];
   const journal = view === "transfers" || tab === "handover";
   const quarantine = view === "quarantine";
   const loans = tab === "loans" || tab === "history" || tab === "extensions";
@@ -131,21 +142,44 @@ export function DeskFilters({
       <div className={[styles.choices, css.date].join(" ")}>
         {journal ? (
           <>
-            {pick("route", l.anyRoute, options(data.movements.map(routeName)))}
+            {view === "transfers" &&
+              pick(
+                "direction",
+                handover[language].directions,
+                Array.from(
+                  new Set([
+                    ...data.movements.map((x) => x.direction),
+                    ...shipments.map(() => "ISSUE" as const),
+                  ]),
+                ).map((key) => [key, handover[language][key]]),
+              )}
+            {pick(
+              "route",
+              l.anyRoute,
+              options([
+                ...data.movements.map(routeName),
+                ...shipments.map((x) =>
+                  shipmentRoute(x, warehouseFor(m, x.warehouseId)),
+                ),
+              ]),
+            )}
             {pick(
               "state",
               l.allMoves,
-              Array.from(new Set(data.movements.map(moveStatus))).map((key) => [
-                key,
-                l[key],
-              ]),
+              Array.from(
+                new Set([
+                  ...data.movements.map(moveStatus),
+                  ...shipments.map(shipmentStatus),
+                ]),
+              ).map((key) => [key, l[key]]),
             )}
             {pick(
               "project",
               t.allSites,
-              options(
-                data.movements.flatMap((x) => [x.fromProject, x.toProject]),
-              ),
+              options([
+                ...data.movements.flatMap((x) => [x.fromProject, x.toProject]),
+                ...shipments.map((x) => x.project),
+              ]),
             )}
             <div className={styles.period}>
               {date("start", l.fromDay)}
@@ -154,6 +188,11 @@ export function DeskFilters({
           </>
         ) : quarantine ? (
           <>
+            {tab === "control" &&
+              pick("subject", gu.all, [
+                ["cases", gu.reports],
+                ["tools", gu.tools],
+              ])}
             {pick("place", l.anyPlace, options(places.map((x) => x.location)))}
             {tab !== "stock" && (
               <>
@@ -169,7 +208,7 @@ export function DeskFilters({
                     ? [["blocked", l.checkStock] as [string, string]]
                     : []),
                   ...Array.from(new Set(data.cases.map((x) => x.stage)))
-                    .filter((x) => (x === "CLOSED") === (tab === "history"))
+                    .filter((x) => tab === "history" || x !== "CLOSED")
                     .map((k): [string, string] => [k, l[k]]),
                 ])}
                 {pick(
@@ -184,6 +223,10 @@ export function DeskFilters({
                     ...data.equipment.map((x) => x.holder),
                   ]),
                 )}
+                <div className={styles.period}>
+                  {date("start", l.fromDay)}
+                  {date("end", l.throughDay)}
+                </div>
               </>
             )}
           </>
