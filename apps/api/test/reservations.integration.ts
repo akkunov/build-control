@@ -2638,6 +2638,21 @@ export async function exerciseReservations(
         transfer({ ...registration, expectedVersion: 2 }, wh),
         { status: 409 },
       );
+      const countVersion = (await session(warehouseId)).version;
+      const area = { locationId: extra };
+      await countAs(
+        count(warehouseId, "START_COUNT", countVersion, { mode: "DISPUTE" }),
+      );
+      await countAs(count(warehouseId, "LOCK_ZONE", countVersion + 1, area));
+      await assert.rejects(transfer(registration, wh), { status: 409 });
+      assert.equal(
+        (await positions()).find((x) => x.assetId === historicalAsset)?.number,
+        null,
+      );
+      await countAs(
+        count(warehouseId, "INTERRUPT_ZONE", countVersion + 2, area),
+      );
+      await countAs(count(warehouseId, "ABORT_COUNT", countVersion + 3));
       const registered = await transfer(registration, wh);
       assert.deepEqual(await transfer(registration, wh), registered);
       const restored = (await positions()).find(
@@ -2646,6 +2661,9 @@ export async function exerciseReservations(
       assert.equal(restored?.number, "LEGACY-101");
       assert.equal(restored?.physical, "1");
       assert.equal(restored?.history.length, 1);
+      console.log(
+        "ROLE-EQUIPMENT-14 zone lock blocks registration; retry after unlock preserves one asset PASS",
+      );
       const batch = {
         ...intake,
         ...key(),
