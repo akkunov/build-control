@@ -1,3 +1,4 @@
+import { formatInputDate } from "@build-control/i18n/formatters";
 import type { Language } from "../../work/labels";
 import type { Supply } from "../supply/use-supply";
 import { positive } from "../supply/use-supply";
@@ -6,6 +7,7 @@ import type { Labels } from "../supply/labels";
 
 export type Selection = Partial<
   Record<
+    | "direction"
     | "route"
     | "state"
     | "project"
@@ -28,7 +30,12 @@ export type Position = NonNullable<Data["stockOptions"]>[number];
 
 export type Operation =
   | { kind: "PREPARE"; loan?: Loan }
-  | { kind: "AUTHORIZE" | "VOID" | "SHIP" | "ACCEPT" | "ISOLATE"; move: Move }
+  | {
+      kind: "AUTHORIZE" | "VOID" | "SHIP" | "ACCEPT" | "ISOLATE";
+      move: Move;
+      initialQuantity?: string;
+      acceptedPart?: boolean;
+    }
   | { kind: "REPORT_CASE"; position?: Position; missing?: boolean }
   | {
       kind:
@@ -111,7 +118,12 @@ export function moveState(l: Copy, x: Move) {
 }
 export function moveStatus(x: Move) {
   if (x.canceled) return "canceled";
-  if (!isOpen(x)) return positive(x.damaged) ? "damaged" : "accepted";
+  if (!isOpen(x))
+    return positive(x.damaged)
+      ? positive(x.received)
+        ? "partialIsolation"
+        : "damaged"
+      : "accepted";
   if (positive(x.received) || positive(x.damaged)) return "partial";
   if (x.shipped)
     return x.canReceive
@@ -232,10 +244,34 @@ export function positions(d: Supply, op: Operation) {
           p.assetId === loan.assetId)),
   );
 }
-export const formatDay = (day: string, language: Language) =>
-  new Intl.DateTimeFormat(language + "-KG", {
+const timeZone = "Asia/Bishkek";
+export function formatDay(day: string, language: Language) {
+  if (language === "ky") return formatInputDate(language, new Date(day));
+  return new Intl.DateTimeFormat("ru-KG", {
     day: "numeric",
     month: "short",
     year: "numeric",
-    timeZone: "Asia/Bishkek",
+    timeZone,
   }).format(new Date(day + "T00:00:00+06:00"));
+}
+export function journalStamp(at: Date, language: Language) {
+  const clock = {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  } as const;
+  if (language === "ky") {
+    const day = new Intl.DateTimeFormat("sv-SE", { timeZone }).format(at);
+    return (
+      formatDay(day, language) +
+      " · " +
+      new Intl.DateTimeFormat("ky-KG", clock).format(at)
+    );
+  }
+  return new Intl.DateTimeFormat("ru-KG", {
+    ...clock,
+    day: "numeric",
+    month: "long",
+  }).format(at);
+}

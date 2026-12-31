@@ -299,6 +299,7 @@ export const transfersPage = z.strictObject({
         assetId: id.nullable(),
         name: z.string(),
         unit: z.string(),
+        scale: z.int().nonnegative(),
         number: z.string().nullable(),
         location: z.string(),
         kind: z.string(),
@@ -490,6 +491,10 @@ export const transfersPage = z.strictObject({
       version: key.expectedVersion,
       from: z.string(),
       to: z.string(),
+      scale: z.int().nonnegative(),
+      individual: z.boolean(),
+      direction: z.enum(["CREWS", "RETURN", "ISSUE", "SERVICE", "STORES"]),
+      warehouseIds: z.array(id),
       fromProject: z.string().nullable(),
       toProject: z.string().nullable(),
       createdDay: z.iso.date(),
@@ -513,6 +518,7 @@ export const transfersPage = z.strictObject({
       isolation: z.array(placeOption),
       events: z.array(
         z.strictObject({
+          at: z.string(),
           kind: z.enum(["AUTHORIZE", "VOID", "SHIP", "ACCEPT", "ISOLATE"]),
           document,
           reason,
@@ -525,6 +531,8 @@ export const transfersPage = z.strictObject({
     z.strictObject({
       id,
       lineId: id,
+      warehouseId: id.nullable(),
+      createdDay: z.iso.date(),
       material: z.string(),
       unit: z.string(),
       project: z.string(),
@@ -547,6 +555,7 @@ export const transfersPage = z.strictObject({
       events: z.array(
         z.strictObject({
           id,
+          at: z.string(),
           kind: transfersReceipt.shape.outcome,
           quantity,
           document,
@@ -586,6 +595,8 @@ export const reservationsPage = z.strictObject({
       project: z.string(),
       recipient: z.string(),
       due: z.string(),
+      scale: z.int().nonnegative(),
+      createdDay: z.iso.date(),
       returnable: z.boolean(),
       individual: z.boolean(),
       requestId: id,
@@ -599,7 +610,9 @@ export const reservationsPage = z.strictObject({
       outstanding: z.string(),
       reserved: z.string(),
       shortage: z.string(),
-      holds: z.array(holdDetail),
+      holds: z.array(
+        holdDetail.extend({ locationId: id, assetId: id.nullable() }),
+      ),
     }),
   ),
 });

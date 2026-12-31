@@ -1,3 +1,4 @@
+import { formatDay } from "../transfers/model";
 import { matches } from "../../work/labels";
 import { positive, amount, ref } from "./use-supply";
 import { Commands, Numbers, Records, Entry, type Screen } from "./lists";
@@ -85,7 +86,11 @@ export function Orders({ m }: { m: Screen }) {
   );
 }
 
-export function Reservations({ m }: { m: Screen }) {
+export function Reservations({
+  m,
+}: {
+  m: Pick<Screen, "d" | "l" | "q" | "tab" | "language" | "open" | "filter">;
+}) {
   const { d, l, q, tab, filter } = m;
   const rows = d.holds.filter(
     (a) =>
@@ -118,8 +123,16 @@ export function Reservations({ m }: { m: Screen }) {
         <Entry
           key={line.id}
           title={ref(line.requestId) + " · " + line.name}
-          value={line.reserved + " / " + line.quantity}
-          sub={[line.project, line.recipient, line.due].join(" · ")}
+          value={
+            amount(line.reserved, "").trim() +
+            " / " +
+            amount(line.quantity, line.unit)
+          }
+          sub={[
+            line.project,
+            line.recipient,
+            formatDay(line.due, m.language),
+          ].join(" · ")}
           active={positive(line.reserved)}
         >
           <h3>
@@ -141,7 +154,13 @@ export function Reservations({ m }: { m: Screen }) {
                 {hold.location} · {l[hold.state]}
               </strong>
               <small>
-                {l.expiresAt} · {hold.expiresAt}
+                {l.expiresAt} ·{" "}
+                {new Intl.DateTimeFormat([m.language + "-KG", "ru-KG"], {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                  timeZone: "Asia/Bishkek",
+                  hourCycle: "h23",
+                }).format(new Date(hold.expiresAt))}
               </small>
               <Numbers
                 items={[

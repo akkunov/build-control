@@ -501,10 +501,20 @@ export async function exerciseReservations(
     "EXPIRED",
   );
   assert.equal(view?.shortage, "1050");
+  assert.ok(view);
+  assert.match(view.createdDay, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(view.holds.every((h) => h.locationId && h.assetId === null));
+  assert.ok(Number.isInteger(view.scale));
   const director = (await readRequests(db, dir, { tenantId })).requests.find(
     (r) => r.id === view?.requestId,
   );
   assert.equal(director?.lines[0]?.transit, "150");
+  assert.ok(director?.lines[0]?.holds.length);
+  assert.ok(
+    director.lines[0].holds.every(
+      (h) => !("locationId" in h) && !("assetId" in h),
+    ),
+  );
   const concurrent = await Promise.allSettled(
     [1, 2].map(() => post({ ...reserve(0, "300"), lineId: other })),
   );
@@ -593,6 +603,15 @@ export async function exerciseReservations(
   await blocked("REQUEST");
   assert.deepEqual(await transfer(issue, wh), sent);
   const dispatchId = sent.id;
+  const whDispatch = (
+    await readTransfers(db, wh, { tenantId, viewRole: "WH" })
+  ).transfers.find((x) => x.id === sent.id);
+  assert.equal(whDispatch?.warehouseId, full.warehouseId);
+  assert.match(whDispatch?.createdDay ?? "", /^\d{4}-\d{2}-\d{2}$/);
+  const otherView = (
+    await readTransfers(db, brg, { tenantId, viewRole: "BRG" })
+  ).transfers.find((x) => x.id === sent.id);
+  assert.equal(otherView?.warehouseId, null);
   const inspect = async () => {
     const row = (await readTransfers(db, brg, { tenantId })).transfers.find(
       (v) => v.id === dispatchId,
@@ -1211,6 +1230,11 @@ export async function exerciseReservations(
       !receivingMove.canCancel,
   );
   assert.ok(receivingMove.isolation.some((x) => x.id === bad));
+  assert.equal(receivingMove.direction, "RETURN");
+  assert.ok(receivingMove.warehouseIds.length > 0);
+  assert.deepEqual((await journal()).warehouseIds, []);
+  assert.equal(receivingMove.individual, false);
+  assert.match(receivingMove.createdDay, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal((await journal()).isolation.length, 0);
   const accept = { ...action("ACCEPT", 2), quantity: "25" };
   await assert.rejects(transfer(accept), { status: 403 });
@@ -1238,6 +1262,21 @@ export async function exerciseReservations(
   assert.equal((await journal()).remaining, "0");
   assert.equal((await journal()).damaged, "5");
   assert.equal((await journal()).events.length, 3);
+  const completed = await journal();
+  assert.deepEqual(
+    [completed.received, completed.damaged, completed.remaining],
+    ["25", "5", "0"],
+  );
+  assert.deepEqual(
+    completed.events.map((e) => e.kind),
+    ["SHIP", "ACCEPT", "ISOLATE"],
+  );
+  assert.ok(
+    completed.events.every((e) =>
+      /^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}$/.test(e.at),
+    ),
+  );
+  assert.equal(completed.canReceive, false);
   await assert.rejects(db.$executeRaw`DELETE FROM custody_step`, /42501/);
   console.log(
     "OPS-15 AT-25/26/30: return 30 = 25 accepted + 5 quarantined, race and journal PASS",

@@ -48,6 +48,14 @@ export async function readMoves(tx: Tx, t: string, roles: Member[]) {
   const grants = roles.map(
     (m) => Prisma.sql`(${scope(m, "a")} OR ${scope(m, "b")})`,
   );
+  const warehouses = roles.filter((m) => m.role === "WH");
+  const warehouseAt = (alias: "a" | "b") =>
+    warehouses.length
+      ? Prisma.sql`CASE WHEN ${Prisma.join(
+          warehouses.map((m) => scope(m, alias)),
+          " OR ",
+        )} THEN ${Prisma.raw(alias)}.warehouse_id END`
+      : Prisma.sql`NULL::uuid`;
   const receivers = roles.map(
     (m) =>
       Prisma.sql`(s.recipient_id=b.holder_id AND b.holder_id=${m.id}::uuid AND ((b.brigade_id IS NULL AND ${m.role}::text='WH') OR (b.brigade_id IS NOT NULL AND ${m.role}::text='BRG')) AND ${scope(m, "b")})`,
@@ -63,14 +71,20 @@ export async function readMoves(tx: Tx, t: string, roles: Member[]) {
   );
   return tx.$queryRaw`SELECT s.id,s.document,s.reason,s.version,concat_ws(' · ',pa.name,a.name) AS "from",concat_ws(' · ',pb.name,b.name) AS "to",x.request_id AS "requestId",x.shortage::text AS shortage,c.name AS material,u.symbol AS unit,s.quantity::text,s.received::text,s.damaged::text,s.remaining::text,s.approval,s.approved,s.shipped,s.canceled,(s.shipped AND s.remaining>0 AND NOT s.canceled AND (${Prisma.join(receivers, " OR ")})) AS "canReceive",
  (s.created_at AT TIME ZONE 'Asia/Bishkek')::date::text AS "createdDay",
- pa.name AS "fromProject",pb.name AS "toProject",
+ pa.name AS "fromProject",pb.name AS "toProject",u.scale,
+ array_remove(ARRAY[${warehouseAt("a")},${warehouseAt("b")}],NULL) AS "warehouseIds",s.asset_id IS NOT NULL AS individual,
+ CASE WHEN a.kind='BRIGADE' AND b.kind='BRIGADE' THEN 'CREWS'
+      WHEN a.kind='BRIGADE' THEN 'RETURN'
+      WHEN b.kind='BRIGADE' THEN 'ISSUE'
+      WHEN a.kind='SERVICE' OR b.kind='SERVICE' THEN 'SERVICE'
+      ELSE 'STORES' END AS direction,
  EXISTS(SELECT 1 FROM equipment_condition ec WHERE ec.tenant_id=s.tenant_id AND ec.asset_id=s.asset_id AND ec.blocked) AS "quarantineOnly",
  (${prepared}) AS "canCancel", (${prepared} AND (s.approved OR s.approval='NONE')) AS "canSend",
  coalesce((SELECT jsonb_agg(jsonb_build_object('id',q.id,'name',q.name) ORDER BY q.name,q.id)
    FROM stock_location q WHERE q.tenant_id=b.tenant_id AND q.warehouse_id=b.warehouse_id AND q.kind='QUARANTINE'
    AND q.active AND s.shipped AND NOT s.canceled AND s.remaining>0 AND (${Prisma.join(receivers, " OR ")})),'[]') AS isolation,
  (NOT s.approved AND (s.line_id IS NULL OR coalesce(x.state='APPROVED' AND x.shortage>=s.quantity,false)) AND NOT s.shipped AND NOT s.canceled AND (${Prisma.join(approvals, " OR ")})) AS "canApprove",
- coalesce((SELECT jsonb_agg(jsonb_build_object('kind',e.kind,'reason',e.reason,'document',e.document,'quantity',f.quantity::text) ORDER BY e.version) FROM custody_step e LEFT JOIN inventory_fact f ON f.tenant_id=e.tenant_id AND f.id=e.fact_id WHERE e.tenant_id=s.tenant_id AND e.move_id=s.id),'[]') AS events
+ coalesce((SELECT jsonb_agg(jsonb_build_object('kind',e.kind,'at',to_char(e.created_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY HH24:MI'),'reason',e.reason,'document',e.document,'quantity',f.quantity::text) ORDER BY e.version) FROM custody_step e LEFT JOIN inventory_fact f ON f.tenant_id=e.tenant_id AND f.id=e.fact_id WHERE e.tenant_id=s.tenant_id AND e.move_id=s.id),'[]') AS events
  ${join}
  LEFT JOIN project pa ON pa.tenant_id=s.tenant_id AND pa.id=a.project_id
  LEFT JOIN project pb ON pb.tenant_id=s.tenant_id AND pb.id=b.project_id

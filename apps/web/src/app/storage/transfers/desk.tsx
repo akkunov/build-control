@@ -1,3 +1,4 @@
+import { handover } from "../supply/handover-labels";
 import { RoleJournal, type JournalProps } from "./journal";
 import Link from "next/link";
 import {
@@ -52,17 +53,26 @@ import {
   loanActions,
   indexLoans,
   formatDay,
+  journalStamp,
   type Operation,
   type Selection,
   type Model,
 } from "./model";
 import { OperationForm } from "./form";
-import { Cases, Equipment, Movements, upcoming, loanEntry } from "./records";
+import {
+  Cases,
+  Equipment,
+  Movements,
+  visibleMoves,
+  upcoming,
+  loanEntry,
+  MoveInfo,
+} from "./records";
 import css from "../supply/supply.module.css";
 import s from "../../work/work.module.css";
 import c from "../../brigades/index/lists.module.css";
 
-type Props = { d: Supply; language: Language; done: () => void };
+type Props = { d: Supply; language: Language; done: (notice?: string) => void };
 const tabsByView = {
   transfers: ["moves", "mine", "travel"],
   quarantine: ["control", "stock", "history"],
@@ -75,7 +85,7 @@ const searchByView = {
   equipment: ["toolSearch", "toolShort"],
   tools: ["crewSearch", "crewShort"],
 } as const;
-function useModel(
+export function useTransferModel(
   { d, language, done }: Props,
   q: string,
   filter: string,
@@ -99,12 +109,16 @@ function useModel(
     language,
     onlyAction,
   };
-  const close = () => open(undefined);
+  const close = () => {
+    if (op && "move" in op && op.acceptedPart)
+      done(handover[language].incomplete);
+    else open(undefined);
+  };
   return {
     m,
     form: op && (
       <Dialog close={close} title={l[op.kind]}>
-        <OperationForm m={m} op={op} close={close} done={done} />
+        <OperationForm key={op.kind} m={m} op={op} close={close} done={done} />
       </Dialog>
     ),
   };
@@ -113,7 +127,7 @@ export function JournalSection(props: Props & JournalProps) {
   const [q, search] = useState(""),
     [filter, choose] = useState(""),
     [only, limit] = useState(false);
-  const state = useModel(props, q, filter, only);
+  const state = useTransferModel(props, q, filter, only);
   if (!state) return null;
   return (
     <>
@@ -144,7 +158,11 @@ function Side({
   const urls = (v: TransferView | "issue" | "supplies") =>
     supplyHref(d.tenantId, v);
   const next = upcoming(m)[0];
-  const incoming = data.movements.find((x) => x.canReceive);
+  const incoming =
+    view === "transfers"
+      ? visibleMoves(m).find((x) => x.canReceive)
+      : undefined;
+  const [review, reviewing] = useState(false);
   function button(
     title: string,
     click: () => void,
@@ -275,6 +293,24 @@ function Side({
     return (
       <>
         <Panel title={l.inbox}>
+          {review && incoming && (
+            <Dialog title={incoming.document} close={() => reviewing(false)}>
+              <h2>
+                {incoming.document} · {incoming.material}
+              </h2>
+              <MoveInfo
+                m={{
+                  ...m,
+                  open: (op) => {
+                    reviewing(false);
+                    m.open(op);
+                  },
+                }}
+                x={incoming}
+              />
+              <button onClick={() => reviewing(false)}>{t.close}</button>
+            </Dialog>
+          )}
           {incoming ? (
             <>
               <Numbers
@@ -283,7 +319,7 @@ function Side({
                   [l.to, incoming.to],
                 ]}
               />
-              <button className={s.primary} onClick={() => select("mine")}>
+              <button className={s.primary} onClick={() => reviewing(true)}>
                 {l.review} · {amount(incoming.remaining, incoming.unit)} ·{" "}
                 {incoming.document}
               </button>
@@ -439,28 +475,19 @@ export function Desk(props: Props & { view: TransferView }) {
       window.removeEventListener("popstate", hash);
     };
   }, [tabs, view]);
-  const state = useModel(props, q, "", onlyAction);
+  const state = useTransferModel(props, q, "", onlyAction);
   if (!state) return null;
   const m = { ...state.m, selection },
     { form } = state,
     { l, s: t } = m,
     w = workLabels[language];
-  const choices = d.orders?.choices;
-  const first = choices?.[0];
+  // The tool journal covers every assigned crew, even those with no open requests.
   const site = crew
-    ? choices?.some((option) => option.recipientId !== first?.recipientId)
-      ? w.allCrews
-      : (first?.crew ?? d.name)
+    ? w.allCrews
     : d.stock?.warehouses.length === 1
       ? d.stock.warehouses[0]?.name
       : t.allStores;
-  const stamp = new Intl.DateTimeFormat(language + "-KG", {
-    timeZone: "Asia/Bishkek",
-    day: "numeric",
-    month: "long",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(d.stamp);
+  const stamp = journalStamp(d.stamp, language);
   const history =
     tab === "history" && (view === "transfers" || view === "equipment");
   const extensions = crew && tab === "extensions";

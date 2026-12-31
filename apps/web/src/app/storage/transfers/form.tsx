@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { access } from "../../login/auth-request";
+import { access, AuthInterruption } from "../../login/auth-request";
 import { readDraft } from "../supply/editor";
 import type { Fields } from "../supply/commands";
 import { amount, positive, ref } from "../supply/use-supply";
@@ -18,6 +18,9 @@ import {
   type Operation,
   type Model,
 } from "./model";
+import { handover } from "../supply/handover-labels";
+import { movementKey } from "./draft-keys";
+import { checkAmount, inspection } from "../supply/quantities";
 import { buildCommand } from "./submit";
 
 type Option = { id: string; name: string };
@@ -30,20 +33,29 @@ export function OperationForm({
   m: Model;
   op: Operation;
   close: () => void;
-  done: () => void;
+  done: (notice?: string) => void;
 }) {
   const { l, d, s: t, data } = m,
     { kind } = op;
   const choices = positions(d, op);
+  const h = handover[m.language],
+    warehouse = d.role === "WH";
+  const [pending, recheck] = useState(false);
+  const step =
+    warehouse &&
+    "move" in op &&
+    (op.kind === "ACCEPT" || op.kind === "SHIP" || op.kind === "ISOLATE");
   const loan = op.kind === "PREPARE" ? op.loan : undefined;
   const fixed = loan || (op.kind === "REPORT_CASE" && op.position);
   const draft =
     !fixed &&
     (kind === "PREPARE" ||
       kind === "REPORT_CASE" ||
-      kind === "REQUEST_EXTENSION");
-  const draftKey =
-    op.kind === "REQUEST_EXTENSION"
+      kind === "REQUEST_EXTENSION" ||
+      step);
+  const draftKey = step
+    ? movementKey(d, op)
+    : op.kind === "REQUEST_EXTENSION"
       ? extensionDraftKey(d, op.loan)
       : d.draftKey +
         ":" +
@@ -57,6 +69,8 @@ export function OperationForm({
       };
     if (fixed && choices[0])
       return { source: positionId(choices[0]), loan: loan?.id ?? "" };
+    if ("move" in op && op.initialQuantity)
+      return { quantity: op.initialQuantity, confirmed: "false" };
     if (draft) return { ...readDraft(draftKey), confirmed: "false" };
     return {};
   });
@@ -75,7 +89,24 @@ export function OperationForm({
       positive(x.remaining) &&
       (!loan || x.id === loan.id),
   );
+  const check =
+    kind === "PREPARE" && p && warehouse
+      ? checkAmount(v.quantity ?? "", p.available, {
+          ...p,
+          individual: !!p.assetId,
+        })
+      : op.kind === "ISOLATE" && warehouse
+        ? checkAmount(v.quantity ?? "", op.move.remaining, op.move)
+        : null;
+  const receipt =
+    op.kind === "ACCEPT" && warehouse
+      ? inspection(v.quantity ?? "", v.damaged ?? "0", op.move)
+      : null;
+  const errorKey = check?.error ?? receipt?.error;
+  const allDamaged = !!(receipt?.good && !positive(receipt.good));
+  const blocked = !!errorKey || allDamaged;
   function change(name: string, value: string) {
+    if (pending) return;
     if (name !== "confirmed") key.current = "";
     tell("");
     const reset =
@@ -100,10 +131,12 @@ export function OperationForm({
       <label>
         {label}
         <input
-          required
+          required={name !== "damaged"}
           name={name}
           type={type}
-          inputMode={name === "quantity" ? "decimal" : undefined}
+          inputMode={
+            name === "quantity" || name === "damaged" ? "decimal" : undefined
+          }
           maxLength={["document", "number"].includes(name) ? 160 : 500}
           value={v[name] ?? ""}
           onChange={(e) => change(name, e.target.value)}
@@ -144,7 +177,7 @@ export function OperationForm({
   }
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (busy || v.confirmed !== "true") return;
+    if (busy || blocked || v.confirmed !== "true") return;
     if (!navigator.onLine) {
       tell(l.offline);
       return;
@@ -162,17 +195,25 @@ export function OperationForm({
     controller.current = abort;
     try {
       key.current ||= crypto.randomUUID();
-      const cmd = buildCommand(d, op, v, key.current);
+      const cmd = buildCommand(
+        d,
+        op,
+        receipt?.good ? { ...v, quantity: receipt.good } : v,
+        key.current,
+      );
       const result = await access.writeTransfers(cmd, abort.signal);
       if (abort.signal.aborted) return;
       if (!result.ok) {
+        if (step) recheck(result.status >= 500);
         tell(
           result.status === 403 || result.status === 401
             ? l.denied
             : result.status === 409
               ? l.stale
               : result.status >= 500
-                ? t.failed
+                ? step
+                  ? h.pending
+                  : t.failed
                 : l.invalid,
         );
         return;
@@ -184,14 +225,58 @@ export function OperationForm({
           /* Server confirmed the write. */
         }
       if (
+        op.kind === "ACCEPT" &&
+        receipt?.damaged &&
+        positive(receipt.damaged)
+      ) {
+        // Never apply the second command automatically. Require a fresh role, version and confirmation.
+        const fresh = await access
+          .queryTransfers(
+            { tenantId: d.tenantId, viewRole: "WH" },
+            abort.signal,
+          )
+          .catch(() => null);
+        if (abort.signal.aborted) return;
+        const move = fresh?.ok
+          ? fresh.data.movements.find((x) => x.id === op.move.id)
+          : undefined;
+        if (
+          move &&
+          move.version === result.data.version &&
+          move.canReceive &&
+          move.isolation.length
+        ) {
+          m.open({
+            kind: "ISOLATE",
+            move,
+            initialQuantity: receipt.damaged,
+            acceptedPart: true,
+          });
+          return;
+        }
+        done(h.incomplete);
+        return;
+      }
+      if (
         op.kind === "REQUEST_EXTENSION" &&
         d.view === "tools" &&
         location.hash !== "#extensions"
       )
         window.history.pushState(null, "", "#extensions");
       done();
-    } catch {
-      if (!abort.signal.aborted) tell(navigator.onLine ? t.failed : l.offline);
+    } catch (error) {
+      if (!abort.signal.aborted) {
+        if (
+          error instanceof AuthInterruption &&
+          (error.state === "denied" || error.state === "expired")
+        ) {
+          recheck(false);
+          tell(l.denied);
+          return;
+        }
+        if (step) recheck(true);
+        tell(navigator.onLine ? (step ? h.pending : t.failed) : l.offline);
+      }
     } finally {
       if (!abort.signal.aborted) wait(false);
     }
@@ -299,8 +384,84 @@ export function OperationForm({
                 {kind === "ISOLATE" &&
                   pick("target", l.QUARANTINE, op.move.isolation)}
                 {(kind === "ISOLATE" || kind === "ACCEPT") &&
-                  field("quantity", t.qty + " · " + op.move.unit)}
+                  field(
+                    "quantity",
+                    (receipt ? h.arrived : t.qty) + " · " + op.move.unit,
+                  )}
+                {receipt && (
+                  <>
+                    {field("damaged", h.damaged + " · " + op.move.unit)}
+                    {receipt.good && (
+                      <div data-receipt-split="">
+                        <Numbers
+                          items={[
+                            [h.take, amount(receipt.good, op.move.unit)],
+                            [
+                              h.separated,
+                              amount(receipt.damaged, op.move.unit),
+                            ],
+                            [h.rest, amount(receipt.remaining, op.move.unit)],
+                          ]}
+                        />
+                        {positive(receipt.damaged) && (
+                          <small>
+                            {op.move.isolation.length ? h.split : h.noIsolation}
+                          </small>
+                        )}
+                        {allDamaged && (
+                          <>
+                            <p>{h.noGood}</p>
+                            {op.move.isolation.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  m.open({
+                                    kind: "ISOLATE",
+                                    move: op.move,
+                                    initialQuantity: receipt.damaged,
+                                  })
+                                }
+                              >
+                                {h.isolateNext}
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+                {kind === "ISOLATE" && op.acceptedPart && (
+                  <p role="status">
+                    {h.good} · {amount(op.move.received, op.move.unit)}.{" "}
+                    {h.isolateNext}
+                  </p>
+                )}
+                {kind === "ISOLATE" && check?.left && (
+                  <p>
+                    {h.rest} · {amount(check.left, op.move.unit)}
+                  </p>
+                )}
+                {kind === "SHIP" && <p>{h.inTransit}</p>}
               </>
+            )}
+            {errorKey && v.quantity && <p role="alert">{h[errorKey]}</p>}
+            {kind === "PREPARE" && p && check?.value && (
+              <div data-preview="">
+                <Numbers
+                  items={[
+                    [t.physical, amount(p.physical, p.unit)],
+                    [h.current, amount(p.available, p.unit)],
+                    [h.leftFree, amount(check.left, p.unit)],
+                  ]}
+                />
+                {target && (
+                  <p>
+                    {p.location} → {target.name}
+                  </p>
+                )}
+                <small>{h.afterHold}</small>
+              </div>
             )}
             {"record" in op && (
               <>
@@ -429,13 +590,22 @@ export function OperationForm({
             </label>
             {error && <p role="alert">{error}</p>}
             <div className={s.actions}>
-              {draft && (
+              {draft && !pending && (
                 <button type="button" onClick={save}>
                   {t.save}
                 </button>
               )}
-              <button type="submit" className={s.primary}>
-                {l[kind]}
+              <button type="submit" disabled={blocked} className={s.primary}>
+                {pending
+                  ? h.retry
+                  : receipt?.good && !allDamaged
+                    ? h.take +
+                      " · " +
+                      amount(
+                        receipt.good,
+                        op.kind === "ACCEPT" ? op.move.unit : "",
+                      )
+                    : l[kind]}
               </button>
             </div>
           </>

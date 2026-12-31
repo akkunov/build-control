@@ -1,3 +1,9 @@
+import {
+  ShipmentEntry,
+  shipmentStatus,
+  shipmentRoute,
+} from "../supply/shipment";
+import { handover } from "../supply/handover-labels";
 import { useState } from "react";
 import styles from "./desk.module.css";
 import {
@@ -17,6 +23,7 @@ import {
   matchesEquipment,
   matchesLoan,
   routeName,
+  warehouseFor,
 } from "./filters";
 import {
   caseActions,
@@ -58,20 +65,44 @@ export function MoveInfo({
   x: Model["data"]["movements"][number];
 }) {
   const { l, s: t } = m;
+  const h = handover[m.language];
   return (
     <>
       <p>{join(formatDay(x.createdDay, m.language), x.reason)}</p>
+      <h3>
+        {h[x.direction]} · {x.document}
+      </h3>
+      <p>
+        {x.from} → {x.to}
+      </p>
       <Numbers
         items={[
-          [l.accepted, amount(x.received, x.unit)],
+          [x.shipped ? h.sent : t.qty, amount(x.quantity, x.unit)],
+          [h.good, amount(x.received, x.unit)],
           [l.damaged, amount(x.damaged, x.unit)],
-          [t.left, amount(x.remaining, x.unit)],
+          ...(isOpen(x)
+            ? [
+                [
+                  x.shipped ? h.remaining : t.left,
+                  amount(x.remaining, x.unit),
+                ] as [string, string],
+              ]
+            : []),
         ]}
       />
+      {x.shipped &&
+        isOpen(x) &&
+        (positive(x.received) || positive(x.damaged)) && (
+          <small>
+            {h.late} · {amount(x.remaining, x.unit)}
+          </small>
+        )}
+      {x.events.length > 0 && <h3>{h.result}</h3>}
       {x.events.map((e, i) => (
         <small key={i}>
           {join(
-            l[e.kind],
+            e.at,
+            h[e.kind],
             e.document,
             e.quantity ? amount(e.quantity, x.unit) : null,
             e.reason,
@@ -179,19 +210,23 @@ export function ToolInfo({
     </>
   );
 }
-export function Movements({ m, tab }: { m: Model; tab: string }) {
-  const { l, s: t, data, selection: f = {} } = m;
-  const rows = data.movements.filter(
+export function visibleMoves(m: Model) {
+  const { data, selection: f = {} } = m;
+  return data.movements.filter(
     (x) =>
       matches(
         m.q,
         x.material,
         x.document,
+        x.reason,
+        x.fromProject,
+        x.toProject,
         x.from,
         x.to,
         ...x.events.map((e) => e.document),
       ) &&
       matches(m.filter, x.from, x.to) &&
+      (!f.direction || x.direction === f.direction) &&
       (!f.route || routeName(x) === f.route) &&
       (!f.state || moveStatus(x) === f.state) &&
       (!f.project ||
@@ -201,6 +236,33 @@ export function Movements({ m, tab }: { m: Model; tab: string }) {
       (!f.end || x.createdDay <= f.end) &&
       (!m.onlyAction || moveActions(x).length),
   );
+}
+export function Movements({ m, tab }: { m: Model; tab: string }) {
+  const { l, s: t } = m;
+  const rows = visibleMoves(m);
+  const f = m.selection ?? {};
+  const shipments =
+    m.d.view === "transfers" && !m.onlyAction && tab !== "mine"
+      ? m.data.transfers.filter((x) => {
+          const route = shipmentRoute(x, warehouseFor(m, x.warehouseId));
+          return (
+            (!f.direction || f.direction === "ISSUE") &&
+            (!f.route || f.route === route) &&
+            (!f.state || f.state === shipmentStatus(x)) &&
+            (!f.project || f.project === x.project) &&
+            (!f.start || x.createdDay >= f.start) &&
+            (!f.end || x.createdDay <= f.end) &&
+            matches(
+              m.q,
+              x.document,
+              x.material,
+              x.carrier,
+              route,
+              ...x.events.map((e) => e.document),
+            )
+          );
+        })
+      : [];
   function group(open: boolean) {
     const visible = rows.filter(
       (x) =>
@@ -212,36 +274,48 @@ export function Movements({ m, tab }: { m: Model; tab: string }) {
       <Records
         l={t}
         title={open ? l.open : l.completed}
-        rows={visible.map((x) => (
-          <Entry
-            key={x.id}
-            icon={icon_arrow_left_right}
-            title={join(x.document, x.material)}
-            sub={join(
-              routeName(x),
-              amount(x.quantity, x.unit),
-              open && (positive(x.damaged) || positive(x.received))
-                ? t.left + " " + amount(x.remaining, x.unit)
-                : null,
-            )}
-            value={moveState(l, x)}
-            tone={
-              x.canceled
-                ? "plain"
-                : !open
-                  ? positive(x.damaged)
-                    ? "warn"
-                    : "ok"
-                  : x.canReceive
-                    ? "blue"
-                    : x.shipped
-                      ? "plain"
-                      : "warn"
-            }
-          >
-            <MoveInfo m={m} x={x} />
-          </Entry>
-        ))}
+        rows={[
+          ...visible.map((x) => (
+            <Entry
+              key={x.id}
+              icon={icon_arrow_left_right}
+              title={join(x.document, x.material)}
+              sub={join(
+                routeName(x),
+                amount(x.quantity, x.unit),
+                open && (positive(x.damaged) || positive(x.received))
+                  ? t.left + " " + amount(x.remaining, x.unit)
+                  : null,
+              )}
+              value={moveState(l, x)}
+              tone={
+                x.canceled
+                  ? "plain"
+                  : !open
+                    ? positive(x.damaged)
+                      ? "warn"
+                      : "ok"
+                    : x.canReceive
+                      ? "blue"
+                      : x.shipped
+                        ? "plain"
+                        : "warn"
+              }
+            >
+              <MoveInfo m={m} x={x} />
+            </Entry>
+          )),
+          ...shipments
+            .filter((x) => positive(x.remaining) === open)
+            .map((x) => (
+              <ShipmentEntry
+                x={x}
+                key={"dispatch-" + x.id}
+                language={m.language}
+                warehouse={warehouseFor(m, x.warehouseId)}
+              />
+            )),
+        ]}
       />
     );
   }

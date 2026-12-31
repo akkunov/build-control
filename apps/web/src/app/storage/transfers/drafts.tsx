@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Icon } from "@build-control/ui";
 import { icon_save, icon_trash_2 } from "@build-control/ui/icons";
 import { workLabels } from "../../work/labels";
+import { type Operation as SupplyOp } from "../supply/commands";
+import { dispatchKey, movementKey } from "./draft-keys";
+import { moveActions } from "./model";
 import { readDraft } from "../supply/editor";
 import {
   extensionDraftKey,
@@ -14,7 +17,12 @@ import styles from "./desk.module.css";
 
 type Draft = { key: string; title: string; resume?: () => void };
 
-function listDrafts(m: Model, action: () => void, close: () => void) {
+function listDrafts(
+  m: Model,
+  action: (() => void) | undefined,
+  close: () => void,
+  dispatch?: (op: SupplyOp) => void,
+) {
   const { d, l, data } = m;
   const prefix = d.draftKey + ":";
   const entries: Draft[] = [];
@@ -37,7 +45,8 @@ function listDrafts(m: Model, action: () => void, close: () => void) {
         : {}),
     });
   }
-  add(d.draftKey, d.view === "tools" ? l.askTool : l.register, action);
+  if (d.view !== "issue")
+    add(d.draftKey, d.view === "tools" ? l.askTool : l.register, action);
   const open = (op: Operation) => () => m.open(op);
   add(
     prefix + "PREPARE",
@@ -50,6 +59,33 @@ function listDrafts(m: Model, action: () => void, close: () => void) {
     l.lostTool,
     open({ kind: "REPORT_CASE", missing: true }),
   );
+  if (d.view === "issue" || d.view === "transfers") {
+    const active = new Map<string, () => void>();
+    for (const move of data.movements) {
+      for (const op of moveActions(move)) {
+        if ("move" in op) active.set(movementKey(d, op), open(op));
+      }
+    }
+    if (dispatch)
+      for (const line of d.holds)
+        for (const hold of line.holds) {
+          if (hold.state === "ACTIVE" || hold.state === "PARTIAL_USED")
+            active.set(dispatchKey(d, line, hold), () =>
+              dispatch({ kind: "DISPATCH", line, hold }),
+            );
+        }
+    for (const key of Object.keys(sessionStorage)) {
+      if (!key.startsWith(prefix)) continue;
+      const kind = key.slice(prefix.length).split(":")[0];
+      if (
+        kind === "ACCEPT" ||
+        kind === "ISOLATE" ||
+        kind === "SHIP" ||
+        kind === "DISPATCH"
+      )
+        add(key, kind === "DISPATCH" ? m.s.DISPATCH : l[kind], active.get(key));
+    }
+  }
   if (d.view === "tools") {
     for (const key of Object.keys(sessionStorage)) {
       if (!key.startsWith(prefix + "REQUEST_EXTENSION:")) continue;
@@ -72,9 +108,11 @@ export function Drafts({
   m,
   action,
   close,
+  dispatch,
 }: {
   m: Model;
-  action: () => void;
+  action?: () => void;
+  dispatch?: (op: SupplyOp) => void;
   close: () => void;
 }) {
   const { l, language } = m;
@@ -82,7 +120,7 @@ export function Drafts({
   const [notice, tell] = useState("");
   let items: Draft[];
   try {
-    items = listDrafts(m, action, close);
+    items = listDrafts(m, action, close, dispatch);
   } catch {
     return <p role="alert">{l.removeFailed}</p>;
   }

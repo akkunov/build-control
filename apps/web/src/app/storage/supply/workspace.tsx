@@ -102,9 +102,9 @@ export function SupplyWorkspace({
                 resumePlaces(true);
                 retry();
               }}
-              done={() => {
+              done={(message?: string) => {
                 resumePlaces(false);
-                notify(supplyLabels[language].done);
+                notify(message ?? supplyLabels[language].done);
                 retry();
               }}
             />

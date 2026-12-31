@@ -1,3 +1,4 @@
+import { AuthInterruption } from "../../login/auth-request";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   choiceKey,
@@ -7,7 +8,14 @@ import {
   type Operation,
   type Fields,
 } from "./commands";
-import type { Supply } from "./use-supply";
+import { amount, type Supply } from "./use-supply";
+import { dispatchKey } from "../transfers/draft-keys";
+import { handover } from "./handover-labels";
+import { supplyLabels } from "./labels";
+import { transferLabels } from "../transfers/labels";
+import { Numbers } from "./lists";
+import { checkAmount } from "./quantities";
+import { subtractVolume } from "../../projects/progress";
 import type { Labels } from "./labels";
 import s from "../../work/work.module.css";
 import css from "./supply.module.css";
@@ -37,12 +45,18 @@ export function Editor({
   done: () => void;
 }) {
   const { kind } = op,
-    draft = kind === "EXTERNAL" || kind === "SUBMIT";
+    dispatch = op.kind === "DISPATCH" && d.view === "issue",
+    draft = kind === "EXTERNAL" || kind === "SUBMIT" || dispatch,
+    draftKey = dispatch ? dispatchKey(d, op.line, op.hold) : d.draftKey;
+  const lang = l === supplyLabels.ky ? "ky" : "ru";
+  const h = handover[lang],
+    t = transferLabels[lang];
+  const [pending, recheck] = useState(false);
   const [v, set] = useState<Fields>(() =>
       op.kind === "EXTERNAL" && op.material
         ? { material: op.material }
         : draft
-          ? (readDraft(d.draftKey) ?? {})
+          ? { ...readDraft(draftKey), confirmed: "false" }
           : {},
     ),
     [busy, wait] = useState(false),
@@ -61,7 +75,28 @@ export function Editor({
           (x) => x.damaged === (kind === "DAMAGED"),
         )
       : eligible(d, op);
+  const check =
+    op.kind === "DISPATCH"
+      ? checkAmount(v.quantity ?? "", op.hold.remaining, op.line)
+      : null;
+  const placeBalance = dispatch
+    ? d.stock?.balances.find(
+        (b) =>
+          b.materialId === op.line.materialId &&
+          b.locationId === op.hold.locationId,
+      )
+    : null;
+  const physical =
+    placeBalance && check?.value
+      ? subtractVolume(placeBalance.physical, check.value)
+      : null;
+  const available =
+    op.kind === "DISPATCH" && op.hold.assetId
+      ? d.shipping?.equipment.find((x) => x.assetId === op.hold.assetId)
+      : undefined;
+  const blocked = !!(available?.blocked || available?.inspectionOverdue);
   function change(name: string, value: string) {
+    if (pending) return;
     retry.current = null;
     tell("");
     set((old) => ({
@@ -118,7 +153,7 @@ export function Editor({
   function save() {
     try {
       sessionStorage.setItem(
-        d.draftKey,
+        draftKey,
         JSON.stringify({ ...v, confirmed: "false" }),
       );
       close();
@@ -128,11 +163,14 @@ export function Editor({
   }
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || blocked || check?.error || v.confirmed !== "true") return;
     wait(true);
     tell("");
     try {
-      if (!navigator.onLine) throw Error();
+      if (!navigator.onLine) {
+        tell(t.offline);
+        return;
+      }
       const attempt = retry.current ?? {
         key: crypto.randomUUID(),
         asset: crypto.randomUUID(),
@@ -149,16 +187,42 @@ export function Editor({
         abort.signal,
       );
       if (abort.signal.aborted) return;
-      if (!result.ok) throw Error();
+      if (!result.ok) {
+        if (dispatch) {
+          recheck(result.status >= 500);
+          tell(
+            result.status === 403 || result.status === 401
+              ? t.denied
+              : result.status === 409
+                ? h.updated
+                : result.status >= 500
+                  ? h.pending
+                  : t.invalid,
+          );
+          return;
+        }
+        throw Error();
+      }
       if (draft)
         try {
-          sessionStorage.removeItem(d.draftKey);
+          sessionStorage.removeItem(draftKey);
         } catch {
           /* The server has already committed this document. */
         }
       done();
-    } catch {
-      tell(l.failed);
+    } catch (error) {
+      if (
+        error instanceof AuthInterruption &&
+        (error.state === "denied" || error.state === "expired")
+      ) {
+        recheck(false);
+        tell(t.denied);
+        return;
+      }
+      if (dispatch) {
+        recheck(true);
+        tell(h.pending);
+      } else tell(l.failed);
     } finally {
       wait(false);
     }
@@ -249,6 +313,29 @@ export function Editor({
                 )}
               </>
             )}
+            {dispatch && (
+              <>
+                <Numbers
+                  items={[
+                    [h.place, op.hold.location],
+                    [h.pieces, amount(op.hold.remaining, op.line.unit)],
+                    [l.sent, amount(op.hold.dispatched, op.line.unit)],
+                  ]}
+                />
+                {available && (
+                  <p>
+                    {[
+                      available.number,
+                      available.kit,
+                      available.condition ? t[available.condition] : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                )}
+                {blocked && <p role="alert">{t.blocked}</p>}
+              </>
+            )}
             {place &&
               select(
                 "location",
@@ -292,6 +379,39 @@ export function Editor({
             )}
             {!["GOOD", "RESERVE", "DISPATCH"].includes(kind) &&
               field("reason", l.reason)}
+            {check?.error && v.quantity && (
+              <p role="alert">
+                {h[check.error]} ·{" "}
+                {op.kind === "DISPATCH" &&
+                  amount(op.hold.remaining, op.line.unit)}
+              </p>
+            )}
+            {dispatch && check?.value && (
+              <section data-preview="">
+                <h3>{h.next}</h3>
+                <p>
+                  {op.hold.location} → {op.line.project} · {op.line.recipient}
+                </p>
+                <p>
+                  {h.deliveryBy} · {v.carrier?.trim() || h.noCarrier}
+                </p>
+                <Numbers
+                  items={[
+                    [l.transit, amount(check.value, op.line.unit)],
+                    [h.leftHeld, amount(check.left, op.line.unit)],
+                    ...(physical === null
+                      ? []
+                      : [
+                          [h.leftStock, amount(physical, op.line.unit)] as [
+                            string,
+                            string,
+                          ],
+                        ]),
+                  ]}
+                />
+                <small>{h.inTransit}</small>
+              </section>
+            )}
             <label className={css.confirm}>
               <input
                 type="checkbox"
@@ -299,20 +419,24 @@ export function Editor({
                 required
                 checked={v.confirmed === "true"}
                 onChange={(e) =>
-                  set({ ...v, confirmed: String(e.target.checked) })
+                  !pending && set({ ...v, confirmed: String(e.target.checked) })
                 }
               />
               {l.confirm}
             </label>
             {error && <p role="alert">{error}</p>}
             <div className={s.actions}>
-              {draft && (
+              {draft && !pending && (
                 <button type="button" onClick={save}>
                   {l.save}
                 </button>
               )}
-              <button type="submit" className={s.primary}>
-                {l[kind]}
+              <button
+                type="submit"
+                disabled={blocked || !!check?.error}
+                className={s.primary}
+              >
+                {pending ? h.retry : l[kind]}
               </button>
             </div>
           </>

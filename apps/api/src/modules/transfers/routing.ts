@@ -27,7 +27,7 @@ export async function stockOptions(
     " OR ",
   );
   return tx.$queryRaw`SELECT a.id AS "locationId",x.material_id AS "materialId",x.asset_id AS "assetId",
- m.name,u.symbol AS unit,e.inventory_number AS number,concat_ws(' · ',p.name,w.name,a.name) AS location,a.kind,
+ m.name,u.symbol AS unit,u.scale,e.inventory_number AS number,concat_ws(' · ',p.name,w.name,a.name) AS location,a.kind,
  x.physical::text,(CASE WHEN (coalesce(ec.blocked,false) AND a.kind<>'BRIGADE') OR a.kind='QUARANTINE' THEN 0 ELSE x.physical-x.held END)::text AS available,
  x.version,m.usage_type='RETURNABLE' AS returnable,coalesce(dest.options,'[]') AS targets
  FROM stock_location a JOIN inventory_balance x ON x.tenant_id=a.tenant_id AND x.location_id=a.id AND x.physical>0

@@ -1,7 +1,12 @@
+import {
+  checkAmount,
+  inspection,
+} from "../apps/web/src/app/storage/supply/quantities.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { splitStock, flagged } from "../apps/web/src/app/reports/measures.ts";
 import {
+  subtractVolume,
   measure,
   phase,
   progressWidth,
@@ -233,4 +238,67 @@ test("OPS-21: local resolution stays separate from independent review and a dire
   );
   assert.equal(result.history[0].date, "2026-12-31");
   assert.match(result.history[0].href, /source=independent&group=EXCEPTION/);
+});
+
+test("WH 016/037: partial issue keeps 4 held and 18 physically present", () => {
+  const basis = { unit: "меш.", scale: 0, individual: false };
+  assert.deepEqual(checkAmount("8", "12", basis), { value: "8", left: "4" });
+  assert.equal(subtractVolume("26", "8"), "18");
+  assert.equal(subtractVolume("26", "12"), "14");
+  assert.equal(subtractVolume("26", "20"), "6");
+  assert.equal(checkAmount("13", "12", basis).error, "excess");
+  for (const raw of ["0", "-1", "+1", "1e1", "6.5", "6,5", "0.0", "00.1", " "])
+    assert.equal(checkAmount(raw, "14", basis).error, "invalid");
+});
+test("WH 050/067: delivered, good, isolated and outstanding quantities do not overlap", () => {
+  const move = { unit: "меш.", scale: 0, individual: false, remaining: "10" };
+  assert.deepEqual(inspection("9", "1", move), {
+    good: "8",
+    damaged: "1",
+    remaining: "1",
+  });
+  assert.deepEqual(inspection("8", "1", move), {
+    good: "7",
+    damaged: "1",
+    remaining: "2",
+  });
+  assert.deepEqual(inspection("10", "", move), {
+    good: "10",
+    damaged: "0",
+    remaining: "0",
+  });
+  assert.deepEqual(inspection("1", "1", move), {
+    good: "0",
+    damaged: "1",
+    remaining: "9",
+  });
+  assert.equal(inspection("9", "10", move).error, "invalidDamage");
+  assert.equal(inspection("11", "", move).error, "excess");
+  assert.equal(
+    inspection("2", "0", { ...move, remaining: "1" }).error,
+    "excess",
+  );
+  assert.equal(subtractVolume("290", "5"), "285");
+});
+test("WH: quantities respect unit precision and retain all digits", () => {
+  const unit = { unit: "л", scale: 3, individual: false };
+  assert.deepEqual(inspection("5,6", "0,125", { ...unit, remaining: "6" }), {
+    good: "5.475",
+    damaged: "0.125",
+    remaining: "0.4",
+  });
+  assert.equal(checkAmount("1.0001", "2", unit).error, "invalid");
+  for (const symbol of ["шт", "шт.", "даана"])
+    assert.equal(
+      checkAmount("0.1", "2", { ...unit, unit: symbol }).error,
+      "invalid",
+    );
+  assert.equal(
+    checkAmount("0.5", "1", { ...unit, individual: true }).error,
+    "invalid",
+  );
+  assert.equal(
+    checkAmount("9007199254740993.875", "9007199254740994", unit).left,
+    "0.125",
+  );
 });
