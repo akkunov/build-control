@@ -4,6 +4,7 @@ import {
   checkRetry,
   checkOffline,
 } from "./role-settings-browser.mjs";
+import { checkAudit } from "./role-audit-browser.mjs";
 import { settingsLabels } from "../apps/web/src/app/access/labels.ts";
 import { captureDirector } from "./director-capture.mjs";
 import { randomUUID } from "node:crypto";
@@ -341,9 +342,15 @@ export async function testAccessBrowser(browser, origin, password) {
           if (width === 390) {
             await more.click();
             await director
-              .locator('main + nav a[href="/access"]:visible')
+              .locator(
+                `main + nav a[href="/access?tenant=${tenantId}"]:visible`,
+              )
               .waitFor();
           }
+          await director
+            .locator(`nav a[href="/audit?tenant=${tenantId}"]:visible`)
+            .first()
+            .waitFor();
           const menu = director.getByRole("navigation").filter({
             has: director.getByRole("link", {
               name:
@@ -1796,6 +1803,7 @@ export async function testAccessBrowser(browser, origin, password) {
       (await projectRequest(leader, boardRoute, crewScope)).status,
       403,
     );
+    await checkAudit(sessions, origin, tenantId);
     console.log(
       "OPS-03 HTTPS: director, engineer, leader, warehouse, history and revocation PASS",
     );

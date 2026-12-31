@@ -1,3 +1,5 @@
+import { auditResponse, auditSheet } from "../src/modules/audit/export.js";
+import { readAudit } from "../src/modules/audit/service.js";
 import { exerciseClosure } from "./closure.integration.js";
 import { exerciseConsumption } from "./consumption.integration.js";
 import { exerciseRequests } from "./requests.integration.js";
@@ -382,6 +384,65 @@ export async function exerciseAccess(
     { status: 404 },
   );
   assert.equal((await directory(auth, director, tenantId)).history.length, 3);
+  for (const user of [
+    eng,
+    brg,
+    wh,
+    { ...director, sessionId: eng.sessionId },
+  ]) {
+    await assert.rejects(readAudit(auth, user, { tenantId }), { status: 403 });
+  }
+  const settings = await readAudit(auth, director, {
+    tenantId,
+    targetId: eng.actorId,
+  });
+  const latest = settings.events[0];
+  assert.ok(latest);
+  assert.equal(settings.total, 3);
+  assert.equal(latest.role, "DIR");
+  assert.equal(latest.action, "REVOKE");
+  assert.equal(latest.before, "true");
+  assert.equal(latest.after, "false");
+  assert.equal(latest.target?.id, eng.actorId);
+  const { asOf } = settings;
+  for (const filters of [
+    {},
+    { entryId: latest.id },
+    { historyOf: latest.id },
+    { export: "PDF", asOf },
+  ]) {
+    await assert.rejects(
+      readAudit(auth, director, { tenantId: foreign, ...filters }),
+      { status: 403 },
+    );
+    await assert.rejects(readAudit(auth, wh, { tenantId, ...filters }), {
+      status: 403,
+    });
+  }
+  const log = (filters: object) =>
+    readAudit(auth, director, { tenantId, ...filters });
+  await assert.rejects(log({ entryId: randomUUID() }), { status: 404 });
+  await assert.rejects(log({ from: "2026-12-28", through: "2026-12-27" }), {
+    status: 422,
+  });
+  await assert.rejects(log({ export: "EXCEL" }), { status: 422 });
+  await assert.rejects(log({ actorRole: "DIR" }), { status: 422 });
+  assert.deepEqual(
+    (await log({ historyOf: latest.id })).events.map((e) => e.action),
+    ["GRANT", "POLICY", "REVOKE"],
+  );
+  assert.equal(
+    (await log({ actorId: eng.actorId, section: "SETTINGS" })).total,
+    0,
+  );
+  assert.equal(
+    (await log({ search: latest.id, role: "DIR", action: "REVOKE" })).total,
+    1,
+  );
+  assert.equal((await log({ entryId: latest.id })).events[0]?.id, latest.id);
+  console.log(
+    "Audit: scope, role, actor/target, history, detail, invalid filters PASS",
+  );
   for (const [actor, role, kind] of [
     [brg, "BRG", "crew"],
     [wh, "WH", "warehouse"],
@@ -1911,6 +1972,97 @@ export async function exerciseAccess(
     );
   }
 
+  const initial = await log({});
+  const second = await log({ asOf: initial.asOf, page: 2 });
+  const all = await log({ asOf: initial.asOf, export: "EXCEL" });
+  assert.ok(all.total > 5);
+  assert.equal(all.total, all.events.length);
+  assert.equal(new Set(all.events.map((e) => e.id)).size, all.total);
+  assert.deepEqual(
+    [...initial.events, ...second.events],
+    all.events.slice(0, 10),
+  );
+  assert.equal((await log({ asOf, export: "PDF" })).total, settings.total);
+  assert.doesNotMatch(
+    JSON.stringify(all),
+    /commandKey|request_hash|policies|attachment\.upload|@example|correlation_id|sessionId/,
+  );
+  if (!password) {
+    assert.equal(all.sections.length, 7);
+    const incoming = all.events.filter(
+      (e) => e.document === "EXT-1" && e.action === "EXTERNAL",
+    );
+    assert.equal(incoming.length, 1, "retried receipt is one event");
+    assert.equal(incoming[0]?.after, "15");
+    assert.ok(incoming[0]?.subject);
+    const isolated = all.events.find(
+      (e) => e.operation === "custody.ISOLATE" && e.after === "5",
+    );
+    assert.ok(isolated?.deviation);
+    const movement = await log({ historyOf: isolated.id });
+    assert.deepEqual(
+      movement.events.map((e) => [e.action, e.after]),
+      [
+        ["PREPARE", "30"],
+        ["SHIP", "30"],
+        ["ACCEPT", "25"],
+        ["ISOLATE", "5"],
+      ],
+    );
+    assert.equal((await log({ sourceId: isolated.sourceId })).total, 4);
+    const accepted = all.events.find((e) => e.action === "APPROVE_EXTENSION");
+    assert.ok(
+      accepted?.before && accepted.after && accepted.after > accepted.before,
+    );
+    const rejected = all.events.find((e) => e.action === "REJECT_EXTENSION");
+    assert.ok(rejected?.before && rejected.before === rejected.after);
+    assert.ok(
+      all.events.some((e) => e.action === "COUNT_ZONE" && e.counts.length > 0),
+    );
+    const day = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Asia/Bishkek",
+    }).format(new Date(isolated.time));
+    assert.equal(
+      (await log({ from: day, through: day, search: isolated.id })).total,
+      1,
+    );
+    console.log(
+      "Audit: receipt replay, 30 shipped, 25 received, 5 isolated, count, extension decisions and local day PASS",
+    );
+  }
+  const team = all.brigades.at(0);
+  if (team) {
+    const crew = await log({ brigadeId: team.id });
+    assert.ok(
+      crew.events.length && crew.events.every((e) => e.brigade?.id === team.id),
+    );
+  }
+  for (const value of [initial, all]) {
+    const report = JSON.stringify(auditSheet(value, "ru"));
+    for (const event of value.events) {
+      assert.ok(!report.includes(event.actor.id) && !report.includes(event.id));
+    }
+  }
+  const excel = await auditResponse(auth, director, {
+    tenantId,
+    export: "EXCEL",
+    asOf,
+    language: "ky",
+  });
+  assert.deepEqual(excel.events, []);
+  assert.equal(
+    Buffer.from(excel.file ?? "", "base64")
+      .subarray(0, 2)
+      .toString(),
+    "PK",
+  );
+  const deviations = await log({ asOf: initial.asOf, deviations: true });
+  assert.equal(deviations.total, initial.deviations);
+  console.log(
+    "Audit: snapshot, unique pages, export and deviations PASS",
+    all.total,
+    all.sections,
+  );
   if (password && process.env.FOUNDATION_TEST_INVENTORY_FIXTURE === "1")
     await exerciseInventory(
       owner,

@@ -542,11 +542,7 @@ export function overviewModel(
     ? [
         link(c.crews, "crew", url("brigades") + "&view=teams"),
         link(c.supplies, "stock", supplyHref(tenant, "warehouse")),
-        link(
-          c.history,
-          "history",
-          "/access?view=history&tenant=" + encodeURIComponent(tenant),
-        ),
+        link(c.history, "history", url("audit")),
       ]
     : eng
       ? [

@@ -25,6 +25,8 @@ import {
   normsReceipt,
   deliveryRequest,
   deliveryResponse,
+  auditQuery,
+  auditPage,
   reportsQuery,
   reportsPage,
   storageQuery,
@@ -231,6 +233,17 @@ export class AuthController {
     @Body() body: unknown,
   ) {
     return this.auth.access(req, res, body, "delivery");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(auditQuery) })
+  @ApiOkResponse({ schema: projectSchema(auditPage) })
+  @Post("projects/audit/query")
+  audit(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "audit");
   }
   @accessErrors()
   @ApiBody({ schema: projectSchema(reportsQuery) })

@@ -189,12 +189,7 @@ export function Overview({
     ],
     [menu.reports, "R01–R06", menu.reports, url("reports")],
     [l.settings, menu.permissions, l.people, url("access")],
-    [
-      menu.audit,
-      menu.history,
-      menu.history,
-      "/access?view=history&tenant=" + encodeURIComponent(tenant),
-    ],
+    [menu.audit, menu.history, menu.history, url("audit")],
   ] as const;
   const now = new Date(snapshot.asOf);
   const date = formatInputDate(

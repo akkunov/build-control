@@ -168,16 +168,18 @@ export function DirectoryPanel({
   return (
     <ApplicationShell
       pending={state === "loading"}
-      director={current ? { language, nav: labels } : undefined}
+      director={
+        current ? { language, nav: labels, tenant: current.tenant } : undefined
+      }
       labels={shellLabels}
-      active={historyView ? "audit" : "settings"}
+      active="settings"
       roleLabel={l.settings}
       preferences={null}
       entries={
         current
           ? [
               { key: "settings", label: l.settings, href: "/access" },
-              { key: "audit", label: l.history, href: "/access?view=history" },
+              { key: "audit", label: l.history, href: "/audit" },
               { key: "profile", label: l.account, href: "/login" },
             ]
           : [{ key: "profile", label: l.account, href: "/login" }]

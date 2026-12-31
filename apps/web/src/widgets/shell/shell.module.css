@@ -484,7 +484,8 @@
     [data-notices],
     [data-closure],
     [data-object-result],
-    [data-settings]
+    [data-settings],
+    [data-audit]
   ) {
     grid-template-rows: minmax(56px, auto) minmax(0, 1fr) auto;
   }
@@ -497,7 +498,8 @@
       [data-notices],
       [data-closure],
       [data-object-result],
-      [data-settings]
+      [data-settings],
+      [data-audit]
     )
     .header {
     padding-block: 3px;
@@ -514,7 +516,8 @@
       [data-notices],
       [data-closure],
       [data-object-result],
-      [data-settings]
+      [data-settings],
+      [data-audit]
     ) {
     padding-block-start: 26px;
   }
@@ -530,7 +533,8 @@
       [data-notices],
       [data-closure],
       [data-object-result],
-      [data-settings]
+      [data-settings],
+      [data-audit]
     ) {
     padding-block-start: 30px;
   }

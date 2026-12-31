@@ -42,6 +42,7 @@ const authRoutes = new Map([
   ["/api/v1/auth/projects/norms/query", "POST"],
   ["/api/v1/auth/projects/norms/command", "POST"],
   ["/api/v1/auth/projects/delivery", "POST"],
+  ["/api/v1/auth/projects/audit/query", "POST"],
   ["/api/v1/auth/projects/reports/query", "POST"],
   ["/api/v1/auth/projects/storage/query", "POST"],
   ["/api/v1/auth/projects/storage/command", "POST"],
@@ -168,7 +169,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
             /^\/brigades\?(?:tenant=[0-9a-f-]{36}&)?view=(?:journal|work|teams|sites|jobs|crews|mine|acceptance|defects|results|submissions|progress)$/.test(
               webPath,
             ) ||
-            /^\/(?:home|access|reports|inbox|catalog|storage|brigades|requests|projects)\?tenant=[0-9a-f-]{36}$/.test(
+            /^\/(?:home|access|audit|reports|inbox|catalog|storage|brigades|requests|projects)\?tenant=[0-9a-f-]{36}$/.test(
               webPath,
             ) ||
             /^\/projects\?tenant=[0-9a-f-]{36}&status=CLOSED$/.test(webPath) ||
@@ -188,6 +189,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
             "/storage",
             "/home",
             "/inbox",
+            "/audit",
             "/reports",
             "/projects",
             "/brigades",

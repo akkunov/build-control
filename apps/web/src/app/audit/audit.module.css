@@ -1,0 +1,421 @@
+.audit .tabs {
+  gap: 22px;
+}
+.controls {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) 17.7% 15.6%;
+}
+.short {
+  display: none;
+}
+.search {
+  position: relative;
+}
+.audit .search input {
+  padding-inline-start: 44px;
+}
+.audit .search button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--muted);
+}
+.audit .search svg {
+  width: 19px;
+  height: 19px;
+}
+.audit .drop {
+  display: flex;
+  justify-content: space-between;
+  border-color: var(--bc-control-field-border);
+  font-weight: 450;
+  padding-inline: 14px;
+}
+.audit .drop svg {
+  width: 14px;
+  height: 14px;
+  transform: rotate(180deg);
+  color: var(--muted);
+}
+.block,
+.list,
+.facts,
+.author,
+.change {
+  margin: 0;
+  background: var(--card);
+  border: var(--line);
+  border-radius: 14px;
+  padding: 0;
+}
+.audit .block {
+  overflow: hidden;
+  min-inline-size: 0;
+}
+.audit .block :is(button, .source) {
+  border: none;
+  border-radius: 0;
+  width: 100%;
+  min-height: 76px;
+  text-align: start;
+  padding: 15px 18px;
+  color: inherit;
+  font-weight: 400;
+}
+.audit .block .source {
+  justify-content: space-between;
+}
+.block :is(button, .source) > svg,
+.event > svg {
+  width: 16px;
+  height: 18px;
+  color: var(--accent);
+}
+.audit .block :is(button, .source):not(:first-child),
+.list li + li,
+.facts > div + div {
+  border-top: var(--line);
+}
+.audit .block :is(button, .source):hover,
+.audit .event:hover {
+  background: var(--tint);
+}
+.audit .block :is(button, .source):focus-visible,
+.audit .event:focus-visible {
+  outline-offset: -3px;
+}
+.columns,
+.audit .event {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 8.6fr 30.7fr 18.6fr 18.5fr 15.6fr 24px;
+  gap: 14px;
+  padding: 12px 20px;
+  width: 100%;
+}
+.columns {
+  font-size: 13px;
+  line-height: 19px;
+  min-height: 45px;
+  color: var(--muted);
+  background: var(--bc-surface-canvas);
+  border-radius: 14px 14px 0 0;
+  border-bottom: var(--line);
+  font-weight: 500;
+}
+.audit .event {
+  text-align: start;
+  font-weight: 400;
+  min-height: 74px;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+.list li:last-child .event {
+  border-radius: 0 0 14px 14px;
+}
+.event time,
+.event .where,
+.event .what,
+.event .who > span:last-child {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 19px;
+}
+.event :is(.where, .what, .who) > span:not([aria-hidden]) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.event b {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--bc-text-primary);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.who,
+.author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.author {
+  padding: 18px;
+  gap: 12px;
+  min-height: 76px;
+}
+.who > span:first-child {
+  width: 34px;
+  height: 34px;
+  font-size: 12px;
+}
+.audit .badge[data-tone="normal"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.paging {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+  margin-top: -4px;
+}
+.paging button {
+  min-width: 135px;
+}
+.paging svg {
+  width: 14px;
+  height: 14px;
+}
+.paging [data-prev] {
+  grid-column: 1;
+  justify-self: start;
+}
+.paging small {
+  grid-column: 2;
+  text-align: center;
+}
+.paging [data-next] {
+  grid-column: 3;
+  justify-self: end;
+}
+.facts > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 29% 1fr;
+  gap: 12px;
+  min-height: 50px;
+  padding: 10px 18px;
+}
+.facts dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  font-weight: 500;
+}
+.audit .facts button {
+  min-height: 28px;
+  padding: 0;
+}
+.change {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 22px 1fr;
+  gap: 18px;
+  min-height: 84px;
+  padding: 18px;
+}
+.change span:last-child,
+.audit .help summary {
+  color: var(--accent);
+}
+.change b {
+  margin-top: 4px;
+  font-size: 16px;
+}
+.change svg {
+  color: var(--muted);
+}
+.audit .help summary {
+  text-align: center;
+  padding: 10px;
+  font-weight: 550;
+}
+.help p {
+  padding: 14px;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--bc-surface-canvas);
+  border-radius: 12px;
+  padding: 14px 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.foot b {
+  color: var(--bc-text-primary);
+}
+@container (max-width: 820px) {
+  .columns {
+    display: none;
+  }
+  .controls {
+    grid-template-columns: 1fr 160px 132px;
+  }
+  .audit .event {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto auto;
+    row-gap: 7px;
+    column-gap: 8px;
+    padding: 14px;
+    min-height: 154px;
+  }
+  .audit .event time {
+    grid-row: 1;
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  .event time b {
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 13px;
+  }
+  .event time span:after,
+  .where b:after,
+  .who b:after {
+    content: " · ";
+  }
+  .badge {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .audit .event > svg {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    align-self: start;
+    margin-top: 2px;
+  }
+  .audit .event .what {
+    grid-column: 1/-1;
+    grid-row: 2;
+    padding-right: 24px;
+    gap: 8px;
+    color: var(--bc-text-primary);
+  }
+  .event :is(.where, .who),
+  .event .who > span:last-child {
+    display: block;
+  }
+  .event :is(.where, .who) {
+    grid-column: 1/-1;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 19px;
+  }
+  .audit .event .where {
+    grid-row: 3;
+  }
+  .audit .event .who {
+    grid-row: 4;
+  }
+  .audit .event .who > span:first-child {
+    display: none;
+  }
+  .audit .event :is(.where, .who) b {
+    display: inline;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 19px;
+    color: inherit;
+  }
+  .event :is(.where, .who) b:after {
+    white-space: pre;
+  }
+  .audit .event .what b {
+    white-space: normal;
+  }
+  .event :is(.where, .who),
+  .event .what > span {
+    overflow: hidden;
+    max-width: 100%;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+@container (max-width:580px) {
+  .audit .title {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .audit .search input::placeholder {
+    color: transparent;
+  }
+  .search input:placeholder-shown + .short {
+    display: block;
+    position: absolute;
+    left: 44px;
+    right: 26px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    top: 12px;
+    pointer-events: none;
+    color: var(--muted);
+  }
+  .audit .tabs {
+    margin-top: -4px;
+  }
+  .audit .controls {
+    margin-top: -3px;
+  }
+  .audit .tabs {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .audit .tabs button {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .controls {
+    grid-template-columns: 0.92fr 1fr;
+  }
+  .search {
+    grid-column: 1/-1;
+  }
+  .audit .drop {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .audit .event {
+    min-height: 162px;
+    row-gap: 6px;
+  }
+  .paging button {
+    min-width: 0;
+    padding-inline: 10px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .paging small span {
+    display: none;
+  }
+  .paging {
+    gap: 6px;
+  }
+  .facts > div {
+    grid-template-columns: 35% 1fr;
+    padding: 12px;
+  }
+  .change {
+    gap: 10px;
+    padding: 14px;
+  }
+  .change b {
+    font-size: 14px;
+  }
+  .author,
+  .foot {
+    padding: 14px;
+  }
+}
