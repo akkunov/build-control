@@ -468,7 +468,7 @@ function Quick({ c }: { c: Context }) {
               <Row title={w.results} icon="chart" to={work("results")} />
             )}
             {wh ? (
-              <Row title={w.notices} icon="bell" to={inbox} />
+              <Row title={w.notices} icon="bell" detail={c.unread} to={inbox} />
             ) : (
               <Row title={caption("tools")} icon="tools" to={stock("tools")} />
             )}

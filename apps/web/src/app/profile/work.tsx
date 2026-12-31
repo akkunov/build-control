@@ -3,6 +3,8 @@ import { quantity } from "../brigades/index/model";
 import { taskLink, type Context, type Item, type Task } from "./model";
 import { Columns, Group, Note, Row } from "./parts";
 import { Rules } from "./warehouse-guide";
+import { shiftDocuments } from "./shift";
+import { ShiftChecks, ShiftList } from "./shift-documents";
 import s from "./profile.module.css";
 
 function Jobs({ c, items }: { c: Context; items: Task[] }) {
@@ -94,12 +96,25 @@ function Warehouse({ c }: { c: Context }) {
   const [house, choose] = useState("");
   const [project, select] = useState("");
   const [kind, filter] = useState<Item["kind"]>();
+  const [search, find] = useState("");
   const selected = view === "resource" ? id : house;
   const site = view === "project" ? id : project;
-  const byHouse = selected
-    ? supply.filter((i) => i.warehouseId === selected)
-    : supply;
-  const filtered = site ? byHouse.filter((i) => i.projectId === site) : byHouse;
+  const events = c.profile.warehouseEvents ?? [];
+  const { documents, controls } = shiftDocuments(supply, events, {
+    warehouseId: selected,
+    projectId: site,
+    search,
+  });
+  const visible = kind
+    ? documents.filter(({ item }) => item.kind === kind)
+    : documents;
+  const active = search || kind || house || project;
+  function reset() {
+    choose("");
+    select("");
+    find("");
+    filter(undefined);
+  }
   const shift = ["RECEIVE", "ISSUE", "TRANSIT", "CASE"] as const;
   const summary = (
     <div className={s.card}>
@@ -110,7 +125,7 @@ function Warehouse({ c }: { c: Context }) {
             aria-pressed={kind === k}
             onClick={() => filter(k === kind ? undefined : k)}
           >
-            <b>{filtered.filter((i) => i.kind === k).length}</b>
+            <b>{documents.filter(({ item }) => item.kind === k).length}</b>
             {l[k]}
           </button>
         ))}
@@ -193,9 +208,8 @@ function Warehouse({ c }: { c: Context }) {
         main={
           <>
             {summary}
-            {kind && (
-              <Documents c={c} items={supply.filter((i) => i.kind === kind)} />
-            )}
+            {kind && <ShiftList c={c} documents={visible} />}
+            {!kind && <ShiftChecks c={c} events={controls} />}
             {resources.length ? (
               places
             ) : (
@@ -225,11 +239,15 @@ function Warehouse({ c }: { c: Context }) {
       c={c}
       main={
         <>
-          <div className={s.filters}>
+          <div className={s.filters} data-shift-filters>
             {view !== "resource" && (
               <label>
                 {l.warehouse}
-                <select value={house} onChange={(e) => choose(e.target.value)}>
+                <select
+                  data-scope="warehouse"
+                  value={house}
+                  onChange={(e) => choose(e.target.value)}
+                >
                   <option value="">{l.allPlaces}</option>
                   {resources.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -243,6 +261,7 @@ function Warehouse({ c }: { c: Context }) {
               <label>
                 {l.bySite}
                 <select
+                  data-scope="project"
                   value={project}
                   onChange={(e) => select(e.target.value)}
                 >
@@ -255,12 +274,27 @@ function Warehouse({ c }: { c: Context }) {
                 </select>
               </label>
             )}
+            <label className={s.search}>
+              {l.shiftSearch}
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => find(e.target.value)}
+              />
+            </label>
           </div>
           {summary}
-          <Documents
-            c={c}
-            items={kind ? filtered.filter((i) => i.kind === kind) : filtered}
-          />
+          {active && (
+            <button className={s.button} data-reset onClick={reset}>
+              {l.filterReset}
+            </button>
+          )}
+          {!kind && <ShiftChecks c={c} events={controls} />}
+          {!visible.length && (kind || !controls.length) && active ? (
+            <Note title={l.noMatches}>{l.noMatchesHint}</Note>
+          ) : visible.length || !controls.length ? (
+            <ShiftList c={c} documents={visible} />
+          ) : null}
           <button className={s.button} onClick={refresh}>
             {l.retry}
           </button>

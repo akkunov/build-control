@@ -3,6 +3,7 @@ import { access } from "../login/auth-request";
 import { supplyHref, type SupplyView } from "../../widgets/shell/supply-routes";
 import { taskLink, type Profile } from "./model";
 import { matchesDraft } from "../storage/transfers/draft-keys";
+import { readSheet } from "../storage/inventory/sheet";
 
 export type Draft = {
   key: string;
@@ -57,7 +58,10 @@ export function localDrafts(p: Profile): Draft[] | null {
           view: "inventory",
           blocked: !grant,
           ...(grant ? { scope: grant.name } : {}),
-          href: supplyHref(tenant, "inventory"),
+          href:
+            supplyHref(tenant, "inventory") +
+            "&document=" +
+            encodeURIComponent(house),
         });
       }
     }
@@ -121,24 +125,25 @@ export async function checkDraft(
   signal.throwIfAborted();
   if (!result.ok) throw Error();
   const stock = result.data;
-  const fields: unknown = JSON.parse(sessionStorage.getItem(d.key) ?? "null");
-  if (!fields || typeof fields !== "object" || Array.isArray(fields))
-    return { status: "draftGone" };
   if (d.view === "inventory") {
     const count = stock.counts.find((c) => c.warehouseId === d.house);
     if (!count?.canCount || !count.details?.active)
       return { status: "draftGone" };
     const active = count.zones.find((x) => x.stage === "COUNTING");
-    return {
-      status:
-        active &&
-        "stamp" in fields &&
-        fields.stamp ===
-          [count.sessionId, active.locationId, count.version].join(":")
-          ? "ready"
-          : "draftConflict",
-    };
+    const sheet = readSheet({
+      key: d.key,
+      active,
+      stamp: [count.sessionId, active?.locationId, count.version].join(":"),
+      canWork: count.canCount,
+    });
+    if (!sheet) return { status: "draftGone" };
+    return sheet === "stale"
+      ? { status: "draftConflict" }
+      : { status: "ready", document: sheet.doc || count.document || undefined };
   }
+  const fields: unknown = JSON.parse(sessionStorage.getItem(d.key) ?? "null");
+  if (!fields || typeof fields !== "object" || Array.isArray(fields))
+    return { status: "draftGone" };
   const values = new Map(
     Object.entries(fields)
       .filter(([, value]) => typeof value === "string")

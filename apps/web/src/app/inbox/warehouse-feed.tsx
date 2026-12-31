@@ -1,4 +1,4 @@
-import { supplyHref } from "../../widgets/shell/supply-routes";
+import { warehouseTarget } from "../storage/warehouse-target";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@build-control/ui";
@@ -86,38 +86,6 @@ function overdueDays(now: string, due: string) {
     day: "2-digit",
   }).format(new Date(now));
   return (Date.parse(day) - Date.parse(due)) / 86400000;
-}
-
-function warehouseTarget(n: Notice, tenant: string) {
-  const href = (view: Parameters<typeof supplyHref>[1], hash: string) =>
-    supplyHref(tenant, view) +
-    "&document=" +
-    encodeURIComponent(n.caseId) +
-    hash;
-  switch (n.kind) {
-    case "CLOSURE":
-      return "#closing-" + n.caseId;
-    case "COUNT":
-    case "COUNT_ACTIVE":
-      return href("inventory", "");
-    case "CASE":
-    case "ESCALATED":
-      return href("quarantine", "#control");
-    case "RESERVE":
-      return href("reserve", "#requests");
-    case "INCOMING":
-    case "OUTGOING":
-      return href("transfers", "#moves");
-    case "DISPATCH":
-      return href("issue", "#transit");
-    case "SAFETY":
-    case "INSPECTION":
-      return href("equipment", "#inspections");
-    case "LATE_RETURN":
-      return href("equipment", "#loans");
-    default:
-      return;
-  }
 }
 
 function EventInfo({
@@ -227,9 +195,10 @@ export function WarehouseFeed({
   const { items, asOf } = page,
     l = warehouseLabels[language];
   const [query, set] = useState(defaults);
-  const [tab, choose] = useState<Tab>(() =>
-    location.hash === "#unread" ? "unread" : "all",
-  );
+  const [tab, choose] = useState<Tab>(() => {
+    const initial = location.hash.slice(1);
+    return isTab(initial) ? initial : "all";
+  });
   const [expanded, toggle] = useState(() => location.hash === "#unread");
   const [shown, show] = useState(12);
   const [hash, select] = useState(() => location.hash.slice(1));
@@ -284,9 +253,11 @@ export function WarehouseFeed({
       select(location.hash.slice(1));
       confirm(undefined);
       remember(undefined);
-      if (location.hash === "#unread") {
-        choose("unread");
-        toggle(true);
+      const target = location.hash.slice(1);
+      if (isTab(target)) {
+        choose(target);
+        show(12);
+        toggle(target === "unread");
         set(defaults);
       }
     }
@@ -311,7 +282,7 @@ export function WarehouseFeed({
     const fromDialog = !!confirmation;
     confirm(undefined);
     remember(undefined);
-    if (!fromDialog) go(tab === "unread" ? "unread" : "");
+    if (!fromDialog) go(tab === "all" ? "" : tab);
     requestAnimationFrame(() => {
       if (last.current?.isConnected) last.current.focus();
       else heading.current?.focus();
@@ -331,7 +302,7 @@ export function WarehouseFeed({
   function change(t: Tab) {
     choose(t);
     show(12);
-    go(t === "unread" ? "unread" : "");
+    go(t === "all" ? "" : t);
   }
   function clear() {
     set(defaults);

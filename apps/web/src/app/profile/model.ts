@@ -129,7 +129,12 @@ export function model(
     roleName = wh ? l.wh : l.brg;
   const suffix = "?tenant=" + encodeURIComponent(tenant) + "&role=" + role;
   const sites = new Map<string, string>();
-  for (const r of [...resources, ...tasks, ...supply])
+  for (const r of [
+    ...resources,
+    ...tasks,
+    ...supply,
+    ...(profile.warehouseEvents ?? []),
+  ])
     if (r.projectId && r.project) sites.set(r.projectId, r.project);
   const totals = new Map(profile.assignments.map((a) => [a.id, a]));
   const stock = (view: SupplyView) => supplyHref(tenant, view);
@@ -140,9 +145,9 @@ export function model(
           ? "#deliveries"
           : "#orders")
       : item.kind === "RECEIVE"
-        ? stock("receipts")
+        ? stock("transfers") + "#moves"
         : item.kind === "ISSUE"
-          ? stock("issue")
+          ? stock("reserve") + "#requests"
           : item.kind === "TRANSIT"
             ? stock("issue") + "#transit"
             : stock("quarantine");

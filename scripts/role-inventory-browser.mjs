@@ -261,6 +261,9 @@ export async function checkInventory(options) {
     assert.match(await wh.dialog.innerText(), /Заполнено позиций · 0 из 1/);
     await wh.sample("draft-zero");
     await wh.escape();
+    const { checkProfileSheet } = await import("./role-warehouse-profile.mjs");
+    await checkProfileSheet(wh.page, origin, tenantId, id);
+    await wh.visit();
     await wh.next();
     await field.fill("7");
     await wh.form.locator("[name=confirmed]").check();

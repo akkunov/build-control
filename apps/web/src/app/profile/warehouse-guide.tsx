@@ -1,4 +1,6 @@
 import type { Context } from "./model";
+import { shiftDocuments } from "./shift";
+import { ShiftChecks } from "./shift-documents";
 import type { SupplyView } from "../../widgets/shell/supply-routes";
 import { Columns, Group, Note, Pair, Row, type Glyph } from "./parts";
 
@@ -240,11 +242,39 @@ export function Rules({ c }: { c: Context }) {
         }
       />
     );
+  const handover =
+    entry.id === "handover"
+      ? c.resources.map((warehouse) => ({
+          warehouse,
+          ...shiftDocuments(c.supply, c.profile.warehouseEvents ?? [], {
+            warehouseId: warehouse.id,
+          }),
+        }))
+      : [];
   return (
     <Columns
       c={c}
       main={
         <>
+          {handover.length > 0 && (
+            <Group title={l.beforeHandover}>
+              {handover.map(({ warehouse, documents, controls }) => (
+                <Row
+                  key={warehouse.id}
+                  title={warehouse.name}
+                  icon="warehouse"
+                  detail={[
+                    l.documents + " · " + documents.length,
+                    l.checks + " · " + controls.length,
+                  ].join(" · ")}
+                  to={() => go("resource", warehouse.id)}
+                />
+              ))}
+            </Group>
+          )}
+          {entry.id === "handover" && (
+            <ShiftChecks c={c} events={handover.flatMap((h) => h.controls)} />
+          )}
           <Group title={copy.forRole}>
             <Pair title={l.warehouse}>{assigned}</Pair>
             {copy.rule[entry.id].map(([name, value]) => (

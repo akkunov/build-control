@@ -11,6 +11,7 @@ import {
 import { inventoryLabels } from "../apps/web/src/app/storage/inventory/labels.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { shiftDocuments } from "../apps/web/src/app/profile/shift.ts";
 import {
   onTab,
   receiptStatus,
@@ -105,6 +106,94 @@ test("Warehouse search intersects location, project, kind, risk and localized do
   assert.deepEqual(find({ risks: true }), []);
   assert.deepEqual(find({ search: "карантин" }), [event]);
   assert.deepEqual(find({ search: "АКТ-999" }), []);
+});
+
+test("The warehouse shift resolves a document by assignment, register and ID, never the printed number", () => {
+  const warehouseId = randomUUID(),
+    id = randomUUID(),
+    projectId = randomUUID();
+  const item = { id, warehouseId, projectId, kind: "ISSUE", document: "Акт 9" };
+  const reservation = {
+    warehouseId,
+    projectId,
+    kind: "RESERVE",
+    caseId: id,
+    subject: "Заявка № 3911",
+  };
+  const events = [
+    reservation,
+    { ...reservation, warehouseId: randomUUID() },
+    { ...reservation, caseId: randomUUID() },
+    { ...reservation, kind: "ESCALATED" },
+  ];
+  const { documents } = shiftDocuments([item], events, {});
+  assert.deepEqual(documents, [{ item, event: reservation }]);
+  assert.equal(
+    shiftDocuments([item], events, { search: " 3911 " }).documents.length,
+    1,
+  );
+  assert.equal(
+    shiftDocuments([item], events, { warehouseId: randomUUID() }).documents
+      .length,
+    0,
+  );
+  assert.equal(
+    shiftDocuments([item], events, { projectId: randomUUID() }).documents
+      .length,
+    0,
+  );
+  assert.equal(
+    shiftDocuments([item], events.slice(1), {}).documents[0].event,
+    undefined,
+  );
+});
+
+test("The warehouse shift distinguishes outgoing custody from dispatch and inbound receipt", () => {
+  const warehouseId = randomUUID();
+  const events = ["INCOMING", "OUTGOING", "DISPATCH", "ESCALATED", "CASE"].map(
+    (kind) => ({ warehouseId, kind, caseId: randomUUID() }),
+  );
+  const items = ["RECEIVE", "TRANSIT", "TRANSIT", "CASE", "CASE"].map(
+    (kind, i) => ({ warehouseId, id: events[i].caseId, kind }),
+  );
+  const shift = shiftDocuments(items, [...events].reverse(), { warehouseId });
+  assert.deepEqual(
+    shift.documents.map((row) => row.event),
+    events,
+  );
+  assert.deepEqual(shift.controls, []);
+});
+
+test("Inspection and count controls remain visible after reading and honor both location filters", () => {
+  const warehouseId = randomUUID(),
+    projectId = randomUUID();
+  const inspection = {
+    warehouseId,
+    projectId,
+    caseId: randomUUID(),
+    kind: "SAFETY",
+    read: true,
+    subject: "Дрель ИНВ-14",
+  };
+  const count = {
+    warehouseId,
+    caseId: randomUUID(),
+    kind: "COUNT_ACTIVE",
+    context: { document: "СВ-042" },
+  };
+  const events = [
+    inspection,
+    count,
+    { ...inspection, warehouseId: randomUUID() },
+    { ...inspection, kind: "CLOSURE", warehouseId: null },
+  ];
+  const find = (query) =>
+    shiftDocuments([], events, { warehouseId, ...query }).controls;
+  assert.deepEqual(find({}), [inspection, count]);
+  assert.deepEqual(find({ projectId }), [inspection]);
+  assert.deepEqual(find({ search: "инв-14" }), [inspection]);
+  assert.deepEqual(find({ search: "св-042" }), [count]);
+  assert.deepEqual(find({ search: "св-042", projectId }), []);
 });
 
 function inventoryFixture(language = "ru") {

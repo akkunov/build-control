@@ -393,6 +393,19 @@
 .status {
   max-width: 540px;
 }
+.actions a[data-unread="true"] {
+  position: relative;
+}
+.actions a[data-unread="true"]::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: var(--bc-action-link);
+}
 .filters {
   display: flex;
   gap: 10px;
@@ -405,6 +418,7 @@
   flex: 1 1 150px;
 }
 .filters select,
+.filters input,
 .control select {
   width: 100%;
   min-height: 44px;
@@ -412,6 +426,13 @@
   border: 1px solid var(--bc-control-field-border);
   border-radius: 9px;
   padding: 8px 12px;
+}
+.filters label.search {
+  flex-basis: 100%;
+}
+.filters input {
+  color: inherit;
+  font: inherit;
 }
 @container (max-width:860px) {
   .columns {

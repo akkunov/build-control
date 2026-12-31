@@ -6,6 +6,7 @@ import { inspect } from "./role-materials-browser.mjs";
 import { labels } from "../apps/web/src/app/profile/labels.ts";
 import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
 const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+export { exercise as exerciseProfile, profile as profilePage };
 async function capture(page, name) {
   if (!process.env.PROFILE_SHOTS) return;
   const size = page.viewportSize();

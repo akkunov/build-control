@@ -174,7 +174,33 @@ export async function exerciseReservations(
     assert.ok(response.asOf);
     return response.items.filter((n) => n.warehouseId === warehouse);
   };
+  const keeperProfile = async (warehouse = warehouseId) => {
+    const profile = await delivery(db, wh, {
+      tenantId,
+      action: "PROFILE",
+      role: "WH",
+    });
+    assert.equal(profile.action, "PROFILE");
+    assert.ok(profile.warehouseEvents);
+    const grants = new Set(profile.home.resources.map((x) => x.id));
+    assert.ok(
+      profile.warehouseEvents.every(
+        (e) =>
+          e.kind === "CLOSURE" || (e.warehouseId && grants.has(e.warehouseId)),
+      ),
+    );
+    assert.equal(
+      profile.unread,
+      profile.warehouseEvents.filter((e) => !e.read).length,
+    );
+    const events = profile.warehouseEvents.filter(
+      (e) => e.warehouseId === warehouse,
+    );
+    assert.deepEqual(events, await keeperInbox(warehouse));
+    return events;
+  };
   assert.deepEqual(await keeperInbox(), []);
+  assert.deepEqual(await keeperProfile(), []);
   await assert.rejects(post(initial), { status: 403 });
   const grantResult = await changeAssignment(db, dir, grant);
   await assert.rejects(post({ ...initial, tenantId: foreign }), {
@@ -591,6 +617,10 @@ export async function exerciseReservations(
   const a = unread.find((n) => n.caseId === lineId),
     b = unread.find((n) => n.caseId === other);
   assert.ok(a && b && !a.read && !b.read);
+  assert.equal(
+    (await keeperProfile()).find((e) => e.caseId === lineId)?.read,
+    false,
+  );
   assert.equal(a.warehouse, "QA holds");
   assert.equal(a.context?.shortage, "1200");
   const stamp = ({
@@ -647,6 +677,9 @@ export async function exerciseReservations(
   assert.ok(changed && !changed.read && changed.version > a.version);
   assert.equal(changed.context?.reserved, "300");
   assert.equal(changed.context?.shortage, "900");
+  const shift = await keeperProfile();
+  assert.ok(shift.find((e) => e.caseId === lineId)?.context?.expiresAt);
+  assert.equal(shift.find((e) => e.caseId === other)?.read, true);
   assert.ok(updated.find((n) => n.caseId === other)?.read);
   await assert.rejects(read(batch), { status: 403 });
   console.log(
@@ -661,6 +694,11 @@ export async function exerciseReservations(
     const run = (kind: string, v: number, data: object = {}) =>
       countAs(count(warehouseId, kind, v, data));
     await run("START_COUNT", 0, { mode: "PERIODIC" });
+    assert.ok(
+      (await keeperProfile()).some(
+        (e) => e.kind === "COUNT_ACTIVE" && e.caseId === warehouseId,
+      ),
+    );
     assert.ok(
       (await keeperInbox()).some(
         (n) => n.kind === "COUNT_ACTIVE" && n.caseId === warehouseId,
@@ -1515,6 +1553,10 @@ export async function exerciseReservations(
   assert.ok(receivingMove.isolation.some((x) => x.id === bad));
   assert.equal(receivingMove.direction, "RETURN");
   const arrival = await incomingNotices();
+  assert.equal(
+    (await keeperProfile()).find((e) => e.caseId === prepared.id)?.kind,
+    "INCOMING",
+  );
   assert.equal(arrival.length, 1);
   assert.equal(arrival[0]?.kind, "INCOMING");
   assert.equal(arrival[0]?.context?.quantity, "30");
@@ -1736,6 +1778,11 @@ export async function exerciseReservations(
   assert.deepEqual(await outgoing(), []);
   await transfer(step(crossId, "SHIP", 2), wh);
   const dispatched = await outgoing();
+  assert.equal(
+    (await keeperProfile(senderWarehouse)).find((e) => e.caseId === crossId)
+      ?.kind,
+    "OUTGOING",
+  );
   assert.equal(dispatched.length, 1);
   assert.equal(dispatched[0]?.kind, "OUTGOING");
   assert.equal(dispatched[0]?.context?.document, cross.document);
@@ -3072,6 +3119,10 @@ export async function exerciseReservations(
   });
   await assert.rejects(readPhoto(wh, photoCase), { status: 404 });
   assert.deepEqual(await keeperInbox(), []);
+  assert.deepEqual(await keeperProfile(), []);
+  console.log(
+    "ROLE-PROFILE-18 WH scoped shift, partial reservation and expiry, read version, inventory, both directions and revocation PASS",
+  );
   await assert.rejects(read(batch), { status: 403 });
   console.log(
     "ROLE-NOTIFICATIONS-17 revoked warehouse omitted and replay denied PASS",

@@ -124,6 +124,7 @@ export async function exerciseAccess(
     assert.ok(!JSON.stringify(profile).includes("example.invalid"));
     assert.deepEqual(profile.home.resources, []);
     assert.deepEqual(profile.assignments, []);
+    assert.deepEqual(profile.warehouseEvents, role === "WH" ? [] : undefined);
     for (const invalid of [
       director,
       eng,

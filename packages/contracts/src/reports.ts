@@ -297,6 +297,32 @@ export const deliveryRequest = z.discriminatedUnion("action", [
     role: z.enum(["BRG", "WH"]),
   }),
 ]);
+const noticeItems = z.array(
+  z.strictObject({
+    ...noticeKey,
+    due: day.nullable().optional(),
+    project: z.string().nullable().optional(),
+    projectId: id.nullable().optional(),
+    warehouseId: id.nullable().optional(),
+    warehouse: z.string().nullable().optional(),
+    context: z
+      .strictObject({
+        document: z.string().optional(),
+        quantity: amount.optional(),
+        unit: z.string().optional(),
+        reserved: amount.optional(),
+        shortage: amount.optional(),
+        total: amount.optional(),
+        expiresAt: z.iso.datetime().optional(),
+      })
+      .nullable()
+      .optional(),
+    subject: z.string(),
+    read: z.boolean(),
+    urgent: z.boolean(),
+  }),
+);
+
 export const deliveryResponse = z.discriminatedUnion("action", [
   z.strictObject({
     action: z.literal("INBOX"),
@@ -325,31 +351,7 @@ export const deliveryResponse = z.discriminatedUnion("action", [
         }),
       )
       .optional(),
-    items: z.array(
-      z.strictObject({
-        ...noticeKey,
-        due: day.nullable().optional(),
-        project: z.string().nullable().optional(),
-        projectId: id.nullable().optional(),
-        warehouseId: id.nullable().optional(),
-        warehouse: z.string().nullable().optional(),
-        context: z
-          .strictObject({
-            document: z.string().optional(),
-            quantity: amount.optional(),
-            unit: z.string().optional(),
-            reserved: amount.optional(),
-            shortage: amount.optional(),
-            total: amount.optional(),
-            expiresAt: z.iso.datetime().optional(),
-          })
-          .nullable()
-          .optional(),
-        subject: z.string(),
-        read: z.boolean(),
-        urgent: z.boolean(),
-      }),
-    ),
+    items: noticeItems,
   }),
   z.strictObject({
     action: z.literal("READ"),
@@ -378,6 +380,7 @@ export const deliveryResponse = z.discriminatedUnion("action", [
     name: z.string(),
     maskedEmail: z.string().regex(/^.{1}•••@•••\.(?:[a-z]{2,3}|••)$/u),
     unread: z.int().nonnegative(),
+    warehouseEvents: noticeItems.optional(),
     home: homeSnapshot.extend({ role: z.enum(["BRG", "WH"]) }),
     assignments: z.array(
       z.strictObject({

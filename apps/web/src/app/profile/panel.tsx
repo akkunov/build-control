@@ -254,7 +254,12 @@ export function ProfilePanel(props: Props) {
       preferences={
         ctx ? (
           <div className={s.actions}>
-            <Link href={ctx.inbox} prefetch={false} aria-label={w.notices}>
+            <Link
+              href={ctx.inbox + (ctx.wh ? "#quick" : "")}
+              prefetch={false}
+              data-unread={ctx.wh && ctx.profile.unread > 0}
+              aria-label={ctx.wh ? w.notices + " · " + ctx.unread : w.notices}
+            >
               <Icon icon={icon_bell} size={20} decorative />
             </Link>
             <button

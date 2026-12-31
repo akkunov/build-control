@@ -4,6 +4,8 @@ import { ThemeControl } from "../theme-control";
 import { LanguageControl } from "../language-control";
 import { checkDraft, selectSheet, type Check, type Draft } from "./drafts";
 import type { Context } from "./model";
+import { warehouseLabels } from "../inbox/warehouse-copy";
+import { needsAction } from "../inbox/warehouse-events";
 import { Columns, Group, Note, Pair, Row } from "./parts";
 import s from "./profile.module.css";
 
@@ -205,8 +207,36 @@ export function Preferences({ c }: { c: Context }) {
                 icon="bell"
                 to={c.inbox + "#unread"}
               />
+              {wh && c.profile.warehouseEvents && (
+                <>
+                  <Row
+                    title={warehouseLabels[language].action}
+                    tag={String(
+                      c.profile.warehouseEvents.filter(needsAction).length,
+                    )}
+                    icon="shift"
+                    to={c.inbox + "#action"}
+                  />
+                  <Row
+                    title={warehouseLabels[language].read}
+                    tag={String(
+                      c.profile.warehouseEvents.filter((n) => n.read).length,
+                    )}
+                    icon="doc"
+                    to={c.inbox + "#read"}
+                  />
+                </>
+              )}
               <Row title={l.openInbox} icon="doc" to={c.inbox} />
             </Group>
+            {wh && c.profile.warehouseEvents?.some((n) => n.urgent) && (
+              <Note title={warehouseLabels[language].urgent} warn>
+                {warehouseLabels[language].warning}
+              </Note>
+            )}
+            {wh && (
+              <Row title={l.shift} icon="warehouse" to={() => go("shift")} />
+            )}
             <Note title={w.notices}>{l.eventHint}</Note>
           </>
         }
@@ -360,7 +390,9 @@ function DraftPreview({ c, d }: { c: Context; d: Draft }) {
               }
             }}
           >
-            {l.continue}
+            {check.status === "draftConflict" && view !== "submissions"
+              ? c.caption(view)
+              : l.continue}
           </Link>
         )
       )}

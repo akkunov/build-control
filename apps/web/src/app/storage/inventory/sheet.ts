@@ -15,9 +15,10 @@ export type Fields = {
   doc: string;
   reason: string;
 };
-export const identities = (m: Context) =>
+type SheetContext = Pick<Context, "active" | "key" | "stamp" | "canWork">;
+export const identities = (m: Pick<Context, "active">) =>
   m.active?.lines.map((x) => [x.materialId, x.assetId].join("/")) ?? [];
-export function readSheet(m: Context): Fields | "stale" | null {
+export function readSheet(m: SheetContext): Fields | "stale" | null {
   const value = sessionStorage.getItem(m.key);
   if (!value) return null;
   const data: unknown = JSON.parse(value);

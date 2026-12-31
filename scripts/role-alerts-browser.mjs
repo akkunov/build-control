@@ -277,6 +277,9 @@ export async function checkRoleAlerts(contexts, origin, tenant) {
     const { checkWarehouseNotices } =
       await import("./role-warehouse-notices.mjs");
     await checkWarehouseNotices(contexts.WH, origin, tenant);
+    const { checkWarehouseProfile } =
+      await import("./role-warehouse-profile.mjs");
+    await checkWarehouseProfile(contexts.WH, origin, tenant);
   }
   console.log(
     "OPS-21 queue filters and links, role inbox, keyboard and axe PASS",

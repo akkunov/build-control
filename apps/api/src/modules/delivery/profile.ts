@@ -46,6 +46,8 @@ export async function readProfile(
         (${Prisma.join(home.tasks.map((t) => Prisma.sql`(${t.projectId}::uuid,${t.crewId}::uuid,${t.id}::uuid)`))})
       ORDER BY x.id`)
       : [];
+  // Include the authorized inbox snapshot, including project-level closure
+  // messages. The profile must show the same personal counts as the inbox.
   return deliveryResponse.options[4].parse({
     action: "PROFILE",
     actorId: actor.actorId,
@@ -54,6 +56,7 @@ export async function readProfile(
     organization: user.organization,
     maskedEmail: mask(user.email),
     home,
+    ...(role === "WH" ? { warehouseEvents: items } : {}),
     assignments,
     unread: items.filter((item) => !item.read).length,
   });
