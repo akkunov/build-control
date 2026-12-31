@@ -14,6 +14,7 @@ import { supplyHref } from "../../../widgets/shell/supply-routes";
 import { Panel } from "../../brigades/index/panels";
 import { Search, Picker, Filters } from "../../work/controls";
 import { matches, workLabels } from "../../work/labels";
+import { Discrepancy } from "./discrepancy";
 import { Entry, Records } from "../supply/lists";
 import { amount, positive } from "../supply/use-supply";
 import {
@@ -33,12 +34,14 @@ export function Comparison({
   m,
   lines,
   opening,
+  zone,
 }: {
   m: Context;
   lines: Line[];
   opening: boolean;
+  zone?: Place;
 }) {
-  const { c } = m;
+  const { c, l } = m;
   return (
     <>
       {lines.map((x) =>
@@ -53,19 +56,49 @@ export function Comparison({
             <p>
               {c.actual} · {amount(x.actual, x.unit)}
             </p>
+            {x.findingNote && (
+              <p>
+                {l.where} · {x.findingNote}
+              </p>
+            )}
+            {x.checkedNumber && (
+              <p>
+                {l.checkKit} · {x.checkedNumber} · {x.kit}
+              </p>
+            )}
+            {x.caseDocument && (
+              <strong>
+                {l.caseFrom} · {x.caseDocument}
+              </strong>
+            )}
             {!opening && x.expected !== null && x.difference !== null && (
               <>
                 <p>
                   {c.expected} · {amount(x.expected, x.unit)}
                 </p>
+                {x.reserved && x.free !== null && positive(x.reserved) && (
+                  <div className={styles.breakdown} data-count-reservation="">
+                    <span>
+                      {l.free} · {amount(x.free, x.unit)}
+                    </span>
+                    <span>
+                      {l.held} · {amount(x.reserved, x.unit)}
+                    </span>
+                    <small>{l.noNewQty}</small>
+                  </div>
+                )}
                 <p data-difference={x.difference}>
                   {c.diff} · {amount(x.difference, x.unit)}
                 </p>
+                {positive(x.difference) && (
+                  <p>{positive(x.expected) ? l.extraQuantity : l.findZero}</p>
+                )}
                 {x.pending && positive(x.pending) && (
                   <small>
                     {c.pending} · {amount(x.pending, x.unit)}
                   </small>
                 )}
+                {zone && <Discrepancy m={m} zone={zone} line={x} />}
               </>
             )}
           </div>
@@ -92,6 +125,22 @@ export function Timeline({
           </strong>
           <small>{[e.at, e.actor, e.document].join(" · ")}</small>
           <p>{e.reason}</p>
+          {e.kind === "COUNT_ZONE" && (
+            <strong>
+              {m.l.attempt} ·{" "}
+              {
+                events.filter(
+                  (other) =>
+                    other.kind === "COUNT_ZONE" &&
+                    other.locationId === e.locationId &&
+                    other.version <= e.version,
+                ).length
+              }
+            </strong>
+          )}
+          {e.kind === "COUNT_ZONE" && e.lines?.length === 0 && (
+            <p>{m.l.emptyVerified}</p>
+          )}
           {e.lines && <Comparison m={m} lines={e.lines} opening={opening} />}
         </li>
       ))}
@@ -118,7 +167,12 @@ export function Journal({ m }: { m: Context }) {
         e.reason,
         e.actor,
         e.at,
-        ...(e.lines ?? []).map((x) => x.name),
+        ...(e.lines ?? []).flatMap((x) => [
+          x.name,
+          x.number,
+          x.caseDocument,
+          x.findingNote,
+        ]),
       ),
     ),
   );
@@ -223,14 +277,30 @@ export function Zone({ m, x, show }: { m: Context; x: Place; show: Show }) {
               : "plain"
       }
     >
-      {x.stage === "RECOUNT" && <p>{l.recount}</p>}
-      {x.stage === "RECONCILING" && <p>{c.help}</p>}
+      {x.stage === "RECOUNT" && (
+        <>
+          <p>{l.recount}</p>
+          <p>{l.newSnapshot}</p>
+        </>
+      )}
+      {x.stage === "COUNTED" && !x.lines.length && <p>{l.emptyVerified}</p>}
+      {x.stage === "RECONCILING" && (
+        <>
+          <p>{c.help}</p>
+          <p>{l.noTotal}</p>
+        </>
+      )}
       {waiting ? (
         <p>
           {l.hidden} · {l.lock}
         </p>
       ) : (
-        <Comparison m={m} lines={x.lines} opening={count.mode === "OPENING"} />
+        <Comparison
+          m={m}
+          zone={x}
+          lines={x.lines}
+          opening={count.mode === "OPENING"}
+        />
       )}
       {canWork && active && !waiting && <small>{l.other}</small>}
       <div className={s.actions}>
@@ -252,6 +322,9 @@ export function Zone({ m, x, show }: { m: Context; x: Place; show: Show }) {
             </button>
           </>
         )}
+        {count.details?.changes.some(
+          (change) => change.locationId === x.locationId,
+        ) && <button onClick={() => show("changes", x)}>{l.checkMoves}</button>}
         {problem && (
           <Link
             className={s.action}

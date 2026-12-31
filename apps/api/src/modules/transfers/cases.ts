@@ -171,6 +171,8 @@ export function writeCase(
         if (!candidate || candidate.user_id !== profile.user_id) deny();
       }
       for (const member of roles) {
+        if (d.kind === "REPORT_CASE" && d.measurementId && member.role !== "WH")
+          continue;
         if (d.kind === "ASSIGN_REVIEWER" && member.role !== "DIR") continue;
         if (isolation && member.role !== "WH") continue;
         if (
@@ -305,6 +307,19 @@ export function writeCase(
         ).result.lines;
       if (d.kind === "REPORT_CASE") {
         checkVersion(start, d.expectedVersion);
+        if (d.measurementId) {
+          if (isolation || !["SHORTAGE", "SURPLUS"].includes(category))
+            invalid();
+          // Only an outstanding difference on the latest sheet can be referred.
+          // The location, actor scope and live balance version were checked above.
+          const [basis] = await tx.$queryRaw<unknown[]>`SELECT 1
+            FROM count_zone z JOIN count_line x ON x.tenant_id=z.tenant_id AND x.event_id=z.event_id
+            WHERE z.tenant_id=${t}::uuid AND z.location_id=${locationId}::uuid AND z.stage='RECONCILING'
+              AND z.event_id=${d.measurementId}::uuid AND x.material_id=${materialId}::uuid
+              AND x.asset_id IS NOT DISTINCT FROM ${assetId}::uuid AND x.stock_version=${start}::int
+              AND x.actual-x.expected=${quantity}::numeric * (CASE WHEN ${category}::text='SHORTAGE' THEN -1 ELSE 1 END)`;
+          if (!basis) conflict();
+        }
         if (category === "SHORTAGE") {
           const [pending] = await tx.$queryRaw<
             unknown[]
@@ -351,7 +366,7 @@ export function writeCase(
           hold = (await post([{ ...line, kind: "HOLD" }]))[0]?.factId ?? null;
         }
         if (
-          !(await tx.$executeRaw`INSERT INTO stock_case(tenant_id,id,location_id,material_id,unit_id,asset_id,category,quantity,reporter_id,holder_id,document,reason,evidence,hold_id) VALUES(${t}::uuid,${id}::uuid,${caseLocation}::uuid,${materialId}::uuid,${unitId}::uuid,${assetId}::uuid,${category},${quantity}::numeric,${user}::uuid,${holder}::uuid,${d.document},${d.reason},${d.evidence},${hold}::uuid) ON CONFLICT DO NOTHING`)
+          !(await tx.$executeRaw`INSERT INTO stock_case(tenant_id,id,location_id,material_id,unit_id,asset_id,category,quantity,reporter_id,holder_id,document,reason,evidence,hold_id,measurement_id) VALUES(${t}::uuid,${id}::uuid,${caseLocation}::uuid,${materialId}::uuid,${unitId}::uuid,${assetId}::uuid,${category},${quantity}::numeric,${user}::uuid,${holder}::uuid,${d.document},${d.reason},${d.evidence},${hold}::uuid,${d.measurementId ?? null}::uuid) ON CONFLICT DO NOTHING`)
         )
           conflict();
       } else {

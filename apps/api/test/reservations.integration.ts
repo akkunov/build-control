@@ -237,7 +237,14 @@ export async function exerciseReservations(
       countAs(submitCount(3, a, [...measured("1"), ...measured("2")])),
       { status: 409 },
     );
-    await countAs(submitCount(3, a, measured("8.5")));
+    await countAs(
+      run("COUNT_ZONE", 3, {
+        locationId: a,
+        lines: [
+          { materialId, assetId: null, actual: "8.5", findingNote: "Box A" },
+        ],
+      }),
+    );
     await assert.rejects(countAs(run("CONFIRM_COUNT", 4), dir), {
       status: 409,
     });
@@ -276,6 +283,15 @@ export async function exerciseReservations(
     assert.equal(check?.details?.canOpen, false);
     const blank = check?.zones.find((x) => x.locationId === a)?.lines[0];
     assert.ok(blank);
+    assert.deepEqual(
+      [blank.reserved, blank.free, blank.stockVersion, blank.findingNote],
+      [null, null, null, null],
+    );
+    assert.equal(
+      check?.history.find((e) => e.lines?.length)?.lines?.[0]?.findingNote,
+      "Box A",
+    );
+    assert.deepEqual(check?.details?.changes, []);
     assert.deepEqual(
       [blank.expected, blank.actual, blank.difference, blank.pending],
       [null, null, null, null],
@@ -318,8 +334,53 @@ export async function exerciseReservations(
     await assert.rejects(receive(a, 1), { status: 409 });
     await receive(b, 0);
     await assert.rejects(countAs(submitCount(11, a, [])), { status: 409 });
-    await countAs(submitCount(11, a, measured("8.5")));
+    const attempt = submitCount(11, a, measured("8.5"));
+    const probe = {
+      ...detail,
+      countProbe: { warehouseId: w, commandKey: attempt.commandKey },
+    };
+    const lookup = async () =>
+      (await readStorage(db, wh, probe)).counts.find(
+        (x) => x.warehouseId === w,
+      );
+    assert.equal((await lookup())?.details?.recordedVersion, null);
+    await assert.rejects(readStorage(db, dir, { ...probe, viewRole: "DIR" }), {
+      status: 403,
+    });
+    await assert.rejects(
+      readStorage(db, wh, {
+        ...probe,
+        countProbe: { ...probe.countProbe, warehouseId: randomUUID() },
+      }),
+      { status: 403 },
+    );
+    const receipt = await countAs(attempt);
+    assert.deepEqual(await countAs(attempt), receipt);
+    assert.equal((await lookup())?.details?.recordedVersion, 12);
+    await assert.rejects(countAs({ ...attempt, lines: measured("8") }), {
+      status: 409,
+    });
     await receive(a, 1);
+    const changed = await lookup();
+    assert.deepEqual(
+      changed?.details?.changes.map((x) => [
+        x.locationId,
+        x.physical,
+        x.held,
+        x.document,
+      ]),
+      [
+        [a, "1", "0", "QA"],
+        ...(active.locationId === b ? [[b, "1", "0", "QA"]] : []),
+      ],
+    );
+    assert.equal(
+      changed?.zones.find((x) => x.locationId === a)?.lines[0]?.free,
+      "8.5",
+    );
+    console.log(
+      "ROLE-INVENTORY-15 blind snapshot, movement, scoped receipt and safe replay PASS",
+    );
     assert.equal(
       (await session(w)).zones.find((x) => x.locationId === a)?.stage,
       "RECOUNT",
@@ -333,6 +394,10 @@ export async function exerciseReservations(
     await assert.rejects(countAs(run("CONFIRM_COUNT", 14), dir), {
       status: 409,
     });
+    const unconfirmed = (await session(w)).zones.find(
+      (x) => x.locationId === b,
+    )?.measurementId;
+    assert.ok(unconfirmed);
     await countAs(lock(14, b));
     await countAs(submitCount(15, b, measured("1")));
     const reviewed = (
@@ -373,6 +438,52 @@ export async function exerciseReservations(
     );
     assert.notEqual((await session(w)).due, "2026-12-01");
     assert.equal((await session(w)).sessionId, null);
+    await countAs(run("START_COUNT", 19, { mode: "DISPUTE" }));
+    await countAs(lock(20, a));
+    const measurement = await countAs(submitCount(21, a, measured("10.5")));
+    const act = {
+      ...key(),
+      kind: "REPORT_CASE",
+      category: "SURPLUS",
+      measurementId: measurement.id,
+      locationId: a,
+      materialId,
+      assetId: null,
+      expectedVersion: 2,
+      quantity: "1",
+      document: randomUUID(),
+      reason: "QA",
+      evidence: "Double checked",
+    };
+    const report = (values: object, member = wh) =>
+      writeTransfers(db, member, values);
+    await assert.rejects(report(act, dir), { status: 403 });
+    for (const override of [
+      { quantity: "2" },
+      { category: "SHORTAGE" },
+      { measurementId: unconfirmed },
+      { expectedVersion: 1 },
+    ])
+      await assert.rejects(report({ ...act, ...override }), { status: 409 });
+    const result = await report(act);
+    assert.deepEqual(await report(act), result);
+    await assert.rejects(report({ ...act, ...key(), document: randomUUID() }), {
+      status: 409,
+    });
+    const withCase = await lookup();
+    assert.equal(withCase?.details?.cases[0]?.document, act.document);
+    assert.equal(
+      withCase?.zones.find((x) => x.locationId === a)?.lines[0]?.caseDocument,
+      act.document,
+    );
+    const [balance] = await db.$queryRaw<
+      { value: string }[]
+    >`SELECT trim_scale(physical)::text AS value FROM inventory_balance WHERE tenant_id=${tenantId}::uuid AND location_id=${a}::uuid AND material_id=${materialId}::uuid`;
+    assert.equal(balance?.value, "9.5");
+    await countAs(run("ABORT_COUNT", 22));
+    console.log(
+      "ROLE-INVENTORY-15 measurement-bound act, wrong quantity, stale version, scope, repeated report, no automatic receipt PASS",
+    );
     console.log(
       "OPS-19 AT-34/35/36/38/39 opening, rollback, race, blind zones, separate attempts, intervening movement, surplus and recurring schedule PASS",
     );
@@ -430,6 +541,27 @@ export async function exerciseReservations(
     code: "KEY_CONFLICT",
   });
   assert.deepEqual(await stock(), ["1000", "300", "700", 1]);
+  {
+    const run = (kind: string, v: number, data: object = {}) =>
+      countAs(count(warehouseId, kind, v, data));
+    await run("START_COUNT", 0, { mode: "PERIODIC" });
+    await run("LOCK_ZONE", 1, { locationId });
+    const row = async () =>
+      (await session(warehouseId)).zones.find(
+        (x) => x.locationId === locationId,
+      )?.lines[0];
+    assert.equal((await row())?.reserved, null);
+    await run("COUNT_ZONE", 2, { locationId, lines: measured("1000") });
+    const x = await row();
+    assert.deepEqual(
+      [x?.expected, x?.reserved, x?.free, x?.difference],
+      ["1000", "300", "700", "0"],
+    );
+    await run("ABORT_COUNT", 3);
+    console.log(
+      "ROLE-INVENTORY-15 physical 1000 includes 300 reserved, 700 free PASS",
+    );
+  }
   const release = (
     holdId: string,
     expectedVersion: number,
@@ -2661,6 +2793,55 @@ export async function exerciseReservations(
       assert.equal(restored?.number, "LEGACY-101");
       assert.equal(restored?.physical, "1");
       assert.equal(restored?.history.length, 1);
+      {
+        const otherPlace = (
+          await storage({
+            kind: "LOCATION",
+            type: "TEMP",
+            warehouseId,
+            brigadeId: null,
+            name: "Serial QA",
+          })
+        ).id;
+        const v = (await session(warehouseId)).version;
+        const send = (kind: string, step: number, data: object = {}) =>
+          countAs(count(warehouseId, kind, v + step, data));
+        await send("START_COUNT", 0, { mode: "DISPUTE" });
+        await send("LOCK_ZONE", 1, area);
+        const others = await db.$queryRaw<
+          { materialId: string; assetId: string | null; actual: string }[]
+        >`SELECT material_id AS "materialId",asset_id AS "assetId",physical::text AS actual FROM inventory_balance WHERE tenant_id=${tenantId}::uuid AND location_id=${extra}::uuid AND asset_id IS DISTINCT FROM ${historicalAsset}::uuid`;
+        const position = {
+          materialId: equipmentId,
+          assetId: historicalAsset,
+          actual: "1",
+        };
+        const checked = (checkedNumber: string) =>
+          send("COUNT_ZONE", 2, {
+            ...area,
+            lines: [...others, { ...position, checkedNumber }],
+          });
+        await assert.rejects(checked("OTHER-101"), { status: 422 });
+        await checked("LEGACY-101");
+        const counted = (await session(warehouseId)).zones
+          .find((x) => x.locationId === extra)
+          ?.lines.find((l) => l.assetId === historicalAsset);
+        assert.equal(counted?.checkedNumber, "LEGACY-101");
+        assert.equal(counted?.kit, "Case");
+        await send("LOCK_ZONE", 3, { locationId: otherPlace });
+        const findNumber = (foundNumber: string) =>
+          send("COUNT_ZONE", 4, {
+            locationId: otherPlace,
+            lines: [{ ...position, assetId: null, foundNumber }],
+          });
+        await assert.rejects(findNumber("unknown"), { status: 422 });
+        await assert.rejects(findNumber("legacy-101"), { status: 409 });
+        await send("INTERRUPT_ZONE", 4, { locationId: otherPlace });
+        await send("ABORT_COUNT", 5);
+        console.log(
+          "ROLE-INVENTORY-15 serial and kit, unknown number and duplicate across locations PASS",
+        );
+      }
       console.log(
         "ROLE-EQUIPMENT-14 zone lock blocks registration; retry after unlock preserves one asset PASS",
       );

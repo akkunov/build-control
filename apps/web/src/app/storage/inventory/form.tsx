@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { access } from "../../login/auth-request";
 import { DateField } from "../../date-field";
+import { Receipt, pendingKey } from "./receipt";
 import { Comparison } from "./records";
 import {
+  identities,
   measurements,
   modes,
   readSheet,
@@ -27,6 +29,7 @@ function Sheet({
   change: (values: Partial<Fields>) => void;
 }) {
   const { active, stock, l, c, progress } = m;
+  const [removing, ask] = useState("");
   if (!active) return null;
   const update = (x: Extra, patch: Partial<Extra>) =>
     change({
@@ -48,23 +51,70 @@ function Sheet({
         </small>
       </div>
       {active.lines.map((x, i) => (
-        <label key={x.materialId + (x.assetId ?? "")}>
-          {[x.name, x.number ?? x.assetId, x.unit].filter(Boolean).join(" · ")}
-          <input
-            inputMode="decimal"
-            name={"quantity" + i}
-            required
-            maxLength={128}
-            value={f.values[i] ?? ""}
-            onChange={(e) =>
-              change({
-                values: f.values.map((v, index) =>
-                  i === index ? e.target.value : v,
-                ),
-              })
-            }
-          />
-        </label>
+        <div className={styles.line} key={x.materialId + (x.assetId ?? "")}>
+          <label>
+            {[x.name, x.number ?? x.assetId, x.unit]
+              .filter(Boolean)
+              .join(" · ")}
+            <input
+              inputMode="decimal"
+              name={"quantity" + i}
+              required
+              maxLength={128}
+              value={f.values[i] ?? ""}
+              onChange={(e) =>
+                change({
+                  values: f.values.map((v, index) =>
+                    i === index ? e.target.value : v,
+                  ),
+                })
+              }
+            />
+          </label>
+          {x.number && /[1-9]/.test(f.values[i] ?? "") && (
+            <>
+              <p>
+                {l.kit} · {x.kit}
+              </p>
+              <label>
+                {l.verify}
+                <input
+                  name={"serial" + i}
+                  required
+                  maxLength={160}
+                  autoComplete="off"
+                  value={f.serials?.[i] ?? ""}
+                  onChange={(e) =>
+                    change({
+                      serials: active.lines.map((_, j) =>
+                        j === i ? e.target.value : (f.serials?.[j] ?? ""),
+                      ),
+                      kits: active.lines.map(
+                        (_, j) => j !== i && !!f.kits?.[j],
+                      ),
+                    })
+                  }
+                />
+              </label>
+              <label className={css.confirm}>
+                <input
+                  type="checkbox"
+                  required
+                  name={"kit" + i}
+                  checked={!!f.kits?.[i]}
+                  onChange={(e) =>
+                    change({
+                      kits: active.lines.map((_, j) =>
+                        j === i ? e.target.checked : !!f.kits?.[j],
+                      ),
+                    })
+                  }
+                />
+                {l.checkKit}
+              </label>
+            </>
+          )}
+        </div>
       ))}
       {!active.lines.length && !f.extra.length && <p>{l.emptyPlace}</p>}
       {f.extra.map((row, i) => {
@@ -100,8 +150,10 @@ function Sheet({
             </label>
             {material?.individual && (
               <label>
-                {l.asset}
+                {l.foundSerial}
                 <input
+                  name={"asset" + i}
+                  maxLength={160}
                   required
                   value={row.asset}
                   onChange={(e) => update(row, { asset: e.target.value })}
@@ -119,14 +171,38 @@ function Sheet({
                 onChange={(e) => update(row, { actual: e.target.value })}
               />
             </label>
-            <button
-              type="button"
-              onClick={() =>
-                change({ extra: f.extra.filter((x) => x.id !== row.id) })
-              }
-            >
-              {c.remove}
-            </button>
+            <label>
+              {l.where}
+              <input
+                name={"where" + i}
+                value={row.note ?? ""}
+                maxLength={500}
+                onChange={(e) => update(row, { note: e.target.value })}
+              />
+            </label>
+            {removing === row.id ? (
+              <>
+                <p role="status">{l.removeFinding}</p>
+                <div className={s.actions}>
+                  <button type="button" onClick={() => ask("")}>
+                    {l.keep}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      ask("");
+                      change({ extra: f.extra.filter((x) => x.id !== row.id) });
+                    }}
+                  >
+                    {c.remove}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <button type="button" onClick={() => ask(row.id)}>
+                {c.remove}
+              </button>
+            )}
           </div>
         );
       })}
@@ -143,6 +219,12 @@ function Sheet({
       >
         {c.add}
       </button>
+      {f.extra.length > 0 && (
+        <details className={styles.results}>
+          <summary>{l.noCatalog}</summary>
+          <div>{l.noCatalogHint}</div>
+        </details>
+      )}
     </>
   );
 }
@@ -179,8 +261,32 @@ export function Form({ m, action, zone, close, done, saved }: Props) {
     [confirmed, confirm] = useState(false),
     [conflict, stale] = useState(false);
   const [mode, select] = useState<(typeof modes)[number]>("PERIODIC");
+  const [pending, probe] = useState(() =>
+    sheet && draft && draft !== "stale" ? pendingKey(m) : "",
+  );
   const request = useRef<AbortController | null>(null),
-    key = useRef("");
+    key = useRef(pending);
+  function uncertain() {
+    if (!sheet) {
+      tell(l.unknown);
+      return;
+    }
+    probe(key.current);
+    confirm(false);
+    try {
+      sessionStorage.setItem(
+        m.key,
+        JSON.stringify({
+          ...f,
+          stamp: m.stamp,
+          rows: identities(m),
+          pending: key.current,
+        }),
+      );
+    } catch {
+      tell(t.noDraft);
+    }
+  }
   useEffect(() => () => request.current?.abort(), []);
   function change(patch: Partial<Fields>) {
     set((prev) => ({ ...prev, ...patch }));
@@ -190,7 +296,10 @@ export function Form({ m, action, zone, close, done, saved }: Props) {
   }
   function save() {
     try {
-      sessionStorage.setItem(m.key, JSON.stringify({ ...f, stamp: m.stamp }));
+      sessionStorage.setItem(
+        m.key,
+        JSON.stringify({ ...f, stamp: m.stamp, rows: identities(m) }),
+      );
       saved();
     } catch {
       tell(t.noDraft);
@@ -237,7 +346,7 @@ export function Form({ m, action, zone, close, done, saved }: Props) {
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!confirmed || busy || conflict) return;
+    if (!confirmed || busy || conflict || pending) return;
     const cmd = command(new FormData(event.currentTarget));
     if (typeof cmd === "string") {
       tell(cmd);
@@ -255,6 +364,10 @@ export function Form({ m, action, zone, close, done, saved }: Props) {
       const result = await access.writeStorage(cmd, controller.signal);
       if (controller.signal.aborted) return;
       if (!result.ok) {
+        if (result.status >= 500 || result.status === 0) {
+          uncertain();
+          return;
+        }
         const denied = result.status === 403 || result.status === 401;
         stale(denied || result.status === 409);
         tell(
@@ -262,8 +375,8 @@ export function Form({ m, action, zone, close, done, saved }: Props) {
             ? l.denied
             : result.status === 409
               ? l.conflict
-              : result.status >= 500
-                ? l.unknown
+              : sheet && f.extra.some((x) => x.asset)
+                ? l.chooseUnknown
                 : l.rejected,
         );
         return;
@@ -276,7 +389,7 @@ export function Form({ m, action, zone, close, done, saved }: Props) {
         }
       done();
     } catch {
-      if (!controller.signal.aborted) tell(l.unknown);
+      if (!controller.signal.aborted) uncertain();
     } finally {
       if (!controller.signal.aborted) wait(false);
     }
@@ -293,6 +406,28 @@ export function Form({ m, action, zone, close, done, saved }: Props) {
             : action === "START_COUNT"
               ? l.start
               : "";
+  if (pending)
+    return (
+      <div className={css.editor}>
+        <div className={styles.dialogTitle}>
+          <h2>{l.input}</h2>
+          <button type="button" onClick={close}>
+            {t.close}
+          </button>
+        </div>
+        <Receipt
+          m={m}
+          commandKey={pending}
+          done={done}
+          absent={() => {
+            probe("");
+            tell(l.noReceipt);
+            confirm(false);
+          }}
+        />
+        {error && <p role="alert">{error}</p>}
+      </div>
+    );
   return (
     <form className={css.editor} data-count-form={action} onSubmit={submit}>
       <fieldset disabled={busy}>
@@ -374,6 +509,9 @@ export function Form({ m, action, zone, close, done, saved }: Props) {
             </select>
           </label>
         )}
+        {action === "START_COUNT" && !count.details?.canOpen && (
+          <small>{l.closedEarlier}</small>
+        )}
         {draft && (
           <p role="status">{draft === "stale" ? l.stale : l.restored}</p>
         )}
@@ -406,7 +544,9 @@ export function Form({ m, action, zone, close, done, saved }: Props) {
             checked={confirmed}
             onChange={(e) => confirm(e.target.checked)}
           />
-          {c.confirm}
+          {sheet && !m.active?.lines.length && !f.extra.length
+            ? l.emptyConfirm
+            : c.confirm}
         </label>
         {error && <p role="alert">{error}</p>}
         {sheet && <small>{l.local}</small>}

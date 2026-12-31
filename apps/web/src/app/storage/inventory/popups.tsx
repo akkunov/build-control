@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Dialog } from "../supply/dialog";
+import { Receipt, pendingKey } from "./receipt";
+import { amount } from "../supply/use-supply";
 import { Form } from "./form";
 import { Timeline } from "./records";
 import {
@@ -17,6 +19,7 @@ import styles from "./inventory.module.css";
 
 type Props = { m: Context; show: Show; close: () => void };
 function Drafts({ m, show, close }: Props) {
+  const [missing, mark] = useState(false);
   const [removing, ask] = useState(false),
     [error, tell] = useState("");
   const { l, t } = m;
@@ -27,6 +30,16 @@ function Drafts({ m, show, close }: Props) {
     return <p role="alert">{t.noDraft}</p>;
   }
   if (!draft) return <p>{l.noDraft}</p>;
+  const pending = pendingKey(m);
+  if (pending && !missing)
+    return (
+      <Receipt
+        m={m}
+        commandKey={pending}
+        done={() => window.location.reload()}
+        absent={() => mark(true)}
+      />
+    );
   return (
     <>
       {draft === "stale" ? (
@@ -36,6 +49,16 @@ function Drafts({ m, show, close }: Props) {
           <strong>
             {m.active?.name} · {draft.doc}
           </strong>
+          <p>
+            {l.filled} ·{" "}
+            {m.progress(
+              [...draft.values, ...draft.extra.map((x) => x.actual)].filter(
+                (x) => x.trim(),
+              ).length,
+              draft.values.length + draft.extra.length,
+            )}
+          </p>
+          {missing && <p role="status">{l.noReceipt}</p>}
           <small>{l.local}</small>
           {!removing && (
             <button onClick={() => show("COUNT_ZONE", m.active)}>
@@ -117,6 +140,46 @@ export function PopupView(
   const { count, house, current, pending, l, c, progress } = m;
   const content = () => {
     switch (action) {
+      case "changes": {
+        const changes = (count.details?.changes ?? []).filter(
+          (row) => !zone || row.locationId === zone.locationId,
+        );
+        return (
+          <>
+            <strong>
+              {[count.document, zone?.name].filter(Boolean).join(" · ")}
+            </strong>
+            <p>{l.changesHint}</p>
+            {changes.length === 0 ? (
+              <p>{l.noMovements}</p>
+            ) : (
+              <ol className={styles.timeline}>
+                {changes.map((x, index) => (
+                  <li key={index}>
+                    <strong>
+                      {[x.document, x.material, x.number]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </strong>
+                    <small>
+                      {x.at} · {x.location}
+                    </small>
+                    <p>
+                      {l.physical} · {amount(x.physical, x.unit)}
+                    </p>
+                    {x.held !== "0" && (
+                      <span>
+                        {l.held} · {amount(x.held, x.unit)}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
+            <p className={styles.note}>{l.newSnapshot}</p>
+          </>
+        );
+      }
       case "schedule":
         return <Schedule {...props} />;
       case "drafts":
@@ -182,6 +245,17 @@ export function PopupView(
                 {l.pendingCases} · {count.details.unresolved}
               </strong>
             )}
+            {count.details?.cases.map((x, i) => (
+              <div className={styles.line} key={i}>
+                <strong>
+                  {l[x.category]} · {x.document}
+                </strong>
+                <span>
+                  {x.location} · {x.material}
+                </span>
+              </div>
+            ))}
+            <button onClick={() => show("changes")}>{l.afterLock}</button>
             {m.ready && <p>{l.noBlockers}</p>}
             <p>{l.independent}</p>
             {m.canConfirm && (
@@ -200,21 +274,23 @@ export function PopupView(
   };
   const body = content();
   const title =
-    action === "schedule"
-      ? l.schedule
-      : action === "participants"
-        ? l.scope
-        : action === "events"
-          ? l.events
-          : action === "kinds"
-            ? l.kinds
-            : action === "drafts"
-              ? l.drafts
-              : action === "blockers"
-                ? l.blockers
-                : action === "COUNT_ZONE"
-                  ? l.input
-                  : c[action];
+    action === "changes"
+      ? l.afterLock
+      : action === "schedule"
+        ? l.schedule
+        : action === "participants"
+          ? l.scope
+          : action === "events"
+            ? l.events
+            : action === "kinds"
+              ? l.kinds
+              : action === "drafts"
+                ? l.drafts
+                : action === "blockers"
+                  ? l.blockers
+                  : action === "COUNT_ZONE"
+                    ? l.input
+                    : c[action];
   return (
     <Dialog title={title} close={close}>
       {body ? (
@@ -226,6 +302,7 @@ export function PopupView(
           {body}
         </div>
       ) : (
+        action !== "changes" &&
         action !== "schedule" &&
         action !== "participants" &&
         action !== "kinds" &&

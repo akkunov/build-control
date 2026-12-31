@@ -58,6 +58,11 @@ export async function readStorage(
         membershipId = roles[0]?.id;
       if (!membershipId) denied();
       if (parsed.data.countDetails && role !== "WH" && role !== "DIR") denied();
+      if (
+        parsed.data.countProbe &&
+        (!parsed.data.countDetails || role !== "WH")
+      )
+        denied();
       if (!director && !roles.some((r) => r.role === "BRG" || r.role === "WH"))
         denied();
       const allowed = director ? Prisma.sql`TRUE` : scoped(membershipId, role);
@@ -75,7 +80,7 @@ export async function readStorage(
 FROM storage_warehouse w LEFT JOIN project p ON p.tenant_id=w.tenant_id AND p.id=w.project_id
 JOIN iam_membership m ON m.tenant_id=w.tenant_id AND m.id=w.manager_id JOIN iam_user u ON u.id=m.user_id
 WHERE w.tenant_id=${t}::uuid AND (${director} OR EXISTS(SELECT 1 FROM stock_location l WHERE l.tenant_id=w.tenant_id AND l.warehouse_id=w.id AND ${allowed}) OR EXISTS(SELECT 1 FROM access_assignment a WHERE a.tenant_id=w.tenant_id AND a.resource_id=w.id AND a.kind='warehouse' AND a.active AND a.role='WH' AND a.membership_id=${membershipId}::uuid)) ORDER BY w.name,w.id`;
-      // The counting screen does not need a balance, movement or reservation snapshot.
+      // The blind counting sheet never receives the general balance snapshot.
       if (role === "WH" && parsed.data.countDetails) {
         return storagePage.parse({
           ...(await readCounts(
@@ -86,6 +91,7 @@ WHERE w.tenant_id=${t}::uuid AND (${director} OR EXISTS(SELECT 1 FROM stock_loca
             false,
             true,
             true,
+            parsed.data.countProbe,
           )),
           director,
           membershipId,

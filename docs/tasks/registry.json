@@ -1162,6 +1162,23 @@
       "deliverable": "Журнал, карточки, сроки, сверка инструмента, регистрация по номеру, история и черновики.",
       "gate": "WAREHOUSE-TOOLS-01. Раздельный учёт экземпляров и количества, срок и ответственный, ограничения выдачи, права, повторы. PostgreSQL, HTTPS, RU/KY и обе темы. См. docs/reviews/ROLE-EQUIPMENT-14.md",
       "status": "ACCEPTED"
+    },
+    {
+      "id": "ROLE-INVENTORY-15",
+      "title": "Кладовщик. Сверка мест, находки, движения и акты инвентаризации",
+      "depends_on": [
+        "DEV-11.1",
+        "DEV-11.2",
+        "DEV-11.4",
+        "ROLE-INVENTORY-06",
+        "ROLE-QUARANTINE-13",
+        "ROLE-EQUIPMENT-14"
+      ],
+      "ops": ["OPS-17", "OPS-18", "OPS-19"],
+      "acceptance": ["AT-02", "AT-31", "AT-34", "AT-35", "AT-36", "AT-37", "AT-38", "AT-39", "AT-44", "AT-45", "AT-48"],
+      "deliverable": "Слепой лист, резерв в снимке, проверка номеров, находки, сверка движений, разбор по акту и проверка потерянного ответа.",
+      "gate": "WAREHOUSE-INVENTORY-01. Проверки из docs/reviews/ROLE-INVENTORY-15.md, PostgreSQL, HTTPS, RU/KY, обе темы и обе роли.",
+      "status": "IN_PROGRESS"
     }
   ]
 }

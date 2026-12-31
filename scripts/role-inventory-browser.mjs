@@ -237,6 +237,7 @@ export async function checkInventory(options) {
   try {
     await wh.visit();
     await wh.sample("empty");
+    await wh.sample("compact", 320);
     await wh.button("График").click();
     await wh.dialog.waitFor();
     await wh.sample("schedule");
@@ -254,9 +255,26 @@ export async function checkInventory(options) {
     assert.match(await wh.form.innerText(), /По учёту скрыто/);
     assert.doesNotMatch(await wh.form.innerText(), /По учёту ·/);
     await wh.sample("blind");
+    await wh.button("Сохранить черновик").click();
+    await wh.dialog.waitFor({ state: "hidden" });
+    await wh.button("Черновики").click();
+    assert.match(await wh.dialog.innerText(), /Заполнено позиций · 0 из 1/);
+    await wh.sample("draft-zero");
+    await wh.escape();
+    await wh.next();
     await field.fill("7");
     await wh.form.locator("[name=confirmed]").check();
-    await wh.button("Сохранить черновик").click();
+    await keeper.setOffline(true);
+    try {
+      await wh.button("Сохранить черновик").click();
+      await wh.dialog.waitFor({ state: "hidden" });
+      await wh.button("Черновики").click();
+      assert.match(await wh.dialog.innerText(), /Заполнено позиций · 1 из 1/);
+      await wh.sample("draft-one");
+      await wh.escape();
+    } finally {
+      await keeper.setOffline(false);
+    }
     await wh.dialog.waitFor({ state: "hidden" });
     await wh.next();
     assert.equal(await field.inputValue(), "7");
@@ -272,7 +290,66 @@ export async function checkInventory(options) {
     await wh.form.getByRole("alert").waitFor();
     assert.match(await wh.form.innerText(), /уже в листе/);
     await wh.button("Убрать").click();
-    await wh.submit("COUNT_ZONE");
+    await wh.sample("remove-finding");
+    await wh.button("Убрать").click();
+    // Lose the first request before the server, then drop the response after commit.
+    // The two read-only probes must give different answers for the same command key.
+    const endpoint = "**/projects/storage/command";
+    const keys = [];
+    const press = async () => {
+      await wh.form.locator("[name=confirmed]").check();
+      await wh.form.locator("button[type=submit]").click();
+      await wh.dialog.locator("[data-count-receipt]").waitFor();
+    };
+    await wh.page.route(
+      endpoint,
+      async (route) => {
+        keys.push(route.request().postDataJSON().commandKey);
+        await route.abort();
+      },
+      { times: 1 },
+    );
+    await press();
+    await wh.sample("uncertain");
+    await wh.button("Проверить запись").click();
+    await wh.form.getByRole("alert").waitFor();
+    assert.match(await wh.form.innerText(), /Запись не найдена/);
+    assert.equal(await wh.form.locator("[name=confirmed]").isChecked(), false);
+    assert.equal(await field.inputValue(), "7");
+    await wh.sample("not-recorded");
+    let posted;
+    await wh.page.route(
+      endpoint,
+      async (route) => {
+        keys.push(route.request().postDataJSON().commandKey);
+        const actual = await route.fetch();
+        posted = actual.status();
+        await route.abort();
+      },
+      { times: 1 },
+    );
+    await press();
+    assert.equal(posted, 200);
+    assert.equal(keys.length, 2);
+    assert.equal(keys[0], keys[1]);
+    await wh.button("Проверить запись").click();
+    await wh.dialog.locator('[data-difference="-1"]').waitFor();
+    assert.match(await wh.dialog.innerText(), /Запись найдена/);
+    await wh.sample("recorded");
+    await wh.dialog
+      .getByRole("button", { name: "Обновить данные", exact: true })
+      .click();
+    await wh.dialog.waitFor({ state: "hidden" });
+    await wh.body.waitFor();
+    await wh.button("Сверить движения").click();
+    await wh.dialog
+      .getByText("Движения между снимками", { exact: true })
+      .waitFor();
+    await wh.sample("changes", 1440);
+    await wh.escape();
+    console.log(
+      "ROLE-INVENTORY-15 HTTPS offline drafts, before and after commit response loss, same key, read-only verification PASS",
+    );
     const first = wh.body.locator("summary").filter({ hasText: "Зона А" });
     await first.click();
     await wh.body.locator('[data-difference="-1"]').first().waitFor();
@@ -386,6 +463,50 @@ export async function checkInventory(options) {
     await wh.tab("journal");
     assert.match(await wh.body.innerText(), /Отменена/);
     await wh.sample("aborted");
+    await wh.tab("plan");
+    await wh.button("Начать проверку").click();
+    await wh.form.locator("[name=mode]").selectOption("DISPUTE");
+    await wh.submit("START_COUNT", "ИНВ-022");
+    await wh.next();
+    await wh.submit("LOCK_ZONE", "ИНВ-022");
+    await wh.next();
+    await field.fill("9");
+    await wh.submit("COUNT_ZONE", "ИНВ-022");
+    await first.click();
+    await wh.body.locator('[data-difference="1"]').first().waitFor();
+    assert.match(await wh.body.innerText(), /Больше, чем по учёту/);
+    await wh.body.locator("[data-report-difference]").first().click();
+    const act = wh.dialog.locator("[data-inventory-act]");
+    await act.locator("[name=document]").fill("АКТ-022");
+    await act.locator("[name=reason]").fill("Контрольный замер");
+    await act.locator("[name=evidence]").fill("Лист ИНВ-022");
+    await act.locator("[name=confirmed]").check();
+    await wh.sample("surplus-act");
+    const sent = wh.page.waitForResponse(
+      (r) =>
+        r.request().method() === "POST" &&
+        r.request().postData()?.includes("REPORT_CASE"),
+    );
+    await act.locator("button[type=submit]").click();
+    assert.equal((await sent).status(), 200);
+    await wh.dialog.waitFor({ state: "hidden" });
+    await wh.body.waitFor();
+    await wh.button("Что мешает завершить").click();
+    await wh.dialog
+      .getByText(/АКТ-022/)
+      .first()
+      .waitFor();
+    await wh.sample("open-case", 1440);
+    await wh.escape();
+    await first.click();
+    assert.equal(await wh.body.locator("[data-report-difference]").count(), 0);
+    assert.match(await wh.body.innerText(), /Акт по замеру · АКТ-022/);
+    await wh.sample("referred", 390);
+    await wh.button("Отменить проверку").click();
+    await wh.submit("ABORT_COUNT", "ИНВ-022");
+    console.log(
+      "ROLE-INVENTORY-15 HTTPS surplus act, source and open case PASS",
+    );
     assert.deepEqual(errors, []);
     console.log(
       "ROLE-INVENTORY-06 WH/DIR blind draft, discrepancy, recount, journal, empty locations and independent confirmation PASS",

@@ -28,6 +28,14 @@
 .dialogTitle button {
   white-space: nowrap;
 }
+.breakdown {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bc-surface-subtle);
+  overflow-wrap: anywhere;
+}
 .results {
   border: 1px solid var(--bc-border-default);
   border-radius: 12px;

@@ -4,6 +4,7 @@ const id = z.uuid(),
 export const storageQuery = z.strictObject({
   viewRole: z.enum(["DIR", "BRG", "WH"]).optional(),
   countDetails: z.boolean().optional(),
+  countProbe: z.strictObject({ warehouseId: id, commandKey: id }).optional(),
   tenantId: id,
 });
 const key = { tenantId: id, commandKey: id },
@@ -53,6 +54,9 @@ export const countCommand = z.discriminatedUnion("kind", [
       z.strictObject({
         materialId: id,
         assetId: id.nullable(),
+        findingNote: z.string().trim().min(1).max(500).optional(),
+        checkedNumber: name.optional(),
+        foundNumber: name.optional(),
         actual: z
           .string()
           .max(128)
@@ -108,6 +112,13 @@ const countLine = z.strictObject({
   materialId: id,
   assetId: id.nullable(),
   number: z.string().nullable(),
+  kit: z.string().nullable(),
+  checkedNumber: z.string().nullable(),
+  findingNote: z.string().nullable(),
+  reserved: z.string().nullable(),
+  free: z.string().nullable(),
+  stockVersion: z.int().nonnegative().nullable(),
+  caseDocument: z.string().nullable(),
   name: z.string(),
   unit: z.string(),
   scale: z.int().nonnegative(),
@@ -148,6 +159,28 @@ export const storagePage = z.strictObject({
           canOpen: z.boolean(),
           places: z.int().nonnegative(),
           unresolved: z.int().nonnegative(),
+          recordedVersion: z.int().positive().nullable(),
+          cases: z.array(
+            z.strictObject({
+              document: z.string(),
+              location: z.string(),
+              material: z.string(),
+              category: z.enum(["SHORTAGE", "SURPLUS", "DAMAGE", "DOCUMENT"]),
+            }),
+          ),
+          changes: z.array(
+            z.strictObject({
+              locationId: id,
+              location: z.string(),
+              material: z.string(),
+              unit: z.string(),
+              number: z.string().nullable(),
+              document: z.string(),
+              at: z.string(),
+              physical: z.string(),
+              held: z.string(),
+            }),
+          ),
         })
         .optional(),
       zones: z.array(
@@ -155,6 +188,7 @@ export const storagePage = z.strictObject({
           locationId: id,
           name: z.string(),
           type,
+          measurementId: id.nullable(),
           stage: z.string(),
           lines: z.array(countLine),
         }),

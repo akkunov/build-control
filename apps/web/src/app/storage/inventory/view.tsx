@@ -51,7 +51,7 @@ function movements(d: Supply) {
     : supplyHref(d.tenantId, "warehouse") + "#movements";
 }
 function Plan({ m, show, select }: Parts) {
-  const { count, l, c, completed, pending, d, next } = m;
+  const { count, l, c, completed, pending, next } = m;
   const first = next
     ? [next, ...pending.filter((x) => x !== next)].slice(0, 2)
     : [];
@@ -131,10 +131,10 @@ function Plan({ m, show, select }: Parts) {
             </Panel>
           )}
           <Panel title={l.before}>
-            <RowLink
+            <Row
               icon={icon_arrow_left_right}
               title={l.checkMoves}
-              href={movements(d)}
+              run={() => show("changes")}
             />
             <Row
               icon={icon_clipboard_list}
@@ -258,10 +258,10 @@ function Side({
         <>
           <div className={list.panel}>
             <Row icon={icon_map_pin} title={l.refreshPlaces} run={refresh} />
-            <RowLink
+            <Row
               icon={icon_arrow_left_right}
               title={l.checkMoves}
-              href={movements(d)}
+              run={() => show("changes")}
             />
             <Row
               icon={icon_clipboard_list}

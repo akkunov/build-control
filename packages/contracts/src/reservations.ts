@@ -124,6 +124,7 @@ export const caseCommand = z.discriminatedUnion("kind", [
   z.strictObject({
     ...moveKey,
     kind: z.literal("REPORT_CASE"),
+    measurementId: id.optional(),
     isolation: z
       .strictObject({ locationId: id, confirmed: z.literal(true) })
       .optional(),
