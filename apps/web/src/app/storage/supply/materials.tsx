@@ -8,6 +8,7 @@ import {
 import { matches, workLabels } from "../../work/labels";
 import { workHref } from "../../../widgets/shell/work-routes";
 import { supplyHref } from "../../../widgets/shell/supply-routes";
+import { supplyDocumentHref } from "../supply-document";
 import { Records, Entry, type Screen } from "./lists";
 import { amount, positive, ref } from "./use-supply";
 import { Deliveries, Orders } from "./orders";
@@ -91,7 +92,9 @@ export function Expenses({ m }: { m: Screen }) {
   );
 }
 function Positions({ m }: { m: Screen }) {
-  const { d, l, q, filter } = m;
+  const { d, l, filter } = m;
+  // The linked report ID scopes the expense list, not the stock register.
+  const q = m.documentId ? "" : m.q;
   const numbers = new Map(
     d.shipping?.equipment.flatMap((item) =>
       item.assetId && item.number ? [[item.assetId, item.number] as const] : [],
@@ -194,7 +197,7 @@ export function Side({ m }: { m: Screen }) {
   const { d, l } = m;
   const links = (d.shipping?.transfers ?? [])
     .filter((x) =>
-      m.q && d.view === "materials"
+      m.q && !m.documentId && d.view === "materials"
         ? matches(
             m.q,
             x.document,
@@ -216,7 +219,10 @@ export function Side({ m }: { m: Screen }) {
           <DocumentLink
             request
             key={x.id}
-            href={supplyHref(d.tenantId, "reserve")}
+            href={supplyDocumentHref(d.tenantId, "WH", {
+              source: "REQUEST",
+              id: x.id,
+            })}
             title={[
               l.held,
               x.reserved,
@@ -230,7 +236,10 @@ export function Side({ m }: { m: Screen }) {
           wh ? (
             <DocumentLink
               key={x.id}
-              href={supplyHref(d.tenantId, "issue") + "#transit"}
+              href={supplyDocumentHref(d.tenantId, "WH", {
+                source: "DISPATCH",
+                id: x.id,
+              })}
               title={[x.material, l.transit].join(" · ")}
               description={[
                 x.document,
@@ -241,14 +250,11 @@ export function Side({ m }: { m: Screen }) {
           ) : (
             <RowLink
               key={x.id}
-              href={
-                supplyHref(
-                  d.tenantId,
-                  d.role === "ENG" ? "materials" : "supplies",
-                ) +
-                "#" +
-                (d.role === "ENG" ? "movements" : "deliveries")
-              }
+              href={supplyDocumentHref(
+                d.tenantId,
+                d.role === "ENG" ? "ENG" : "BRG",
+                { source: "DISPATCH", id: x.id },
+              )}
               title={x.document + " · " + x.material}
               description={x.project}
               value={amount(x.remaining, x.unit)}

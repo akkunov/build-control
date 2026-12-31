@@ -6,9 +6,9 @@ import { SupplyWorkspace } from "./supply/workspace";
 export default async function StoragePage({
   searchParams,
 }: {
-  searchParams: Promise<{ tenant?: string; view?: string }>;
+  searchParams: Promise<{ tenant?: string; view?: string; document?: string }>;
 }) {
-  const { tenant = "", view } = await searchParams;
+  const { tenant = "", view, document: selected } = await searchParams;
   const language = await requestLanguage();
   const a = await getTranslator(language, "accessibility");
   const { settings, projects, account, DIR } = await accessLabels(language);
@@ -26,7 +26,7 @@ export default async function StoragePage({
   };
   return isSupplyView(view) ? (
     <SupplyWorkspace
-      key={tenant + view}
+      key={[tenant, view, selected].join("/")}
       tenant={tenant}
       view={view}
       {...props}

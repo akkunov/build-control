@@ -162,6 +162,31 @@ export async function checkPopulatedHome(context, origin, role) {
                 "ENG-expense-ru-light-1440",
                 process.env.FLOW_SHOTS,
               );
+              const stock = page
+                .locator("[data-supply=expense] summary")
+                .filter({ hasText: "Цемент М400" });
+              await stock.first().waitFor();
+              assert.match(await stock.first().innerText(), /23\s+г/);
+              const outbound = supply.find(
+                (s) => s.source === "DISPATCH" && s.document === "QA-OUT",
+              );
+              assert.ok(outbound);
+              const delivery = page.locator(
+                '[data-supply=expense] a[href*="document=' +
+                  outbound.id +
+                  '#dispatch"]',
+              );
+              await delivery.press("Enter");
+              await page
+                .locator(
+                  '[data-supply=materials] [data-shipment="' +
+                    outbound.id +
+                    '"]',
+                )
+                .waitFor({ state: "attached" });
+              console.log(
+                "ROLE-FLOWS-19 ENG stock 23 after posting 5 of 28, related shipment opens by ID PASS",
+              );
               console.log(
                 "ROLE-FLOWS-19 ENG inspection and expense open independently, posted 5 pending 3 PASS",
               );
