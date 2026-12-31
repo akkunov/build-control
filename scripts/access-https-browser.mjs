@@ -127,6 +127,9 @@ export async function testAccessBrowser(browser, origin, password) {
           .memberships[0].tenantId,
     );
     await (
+      await import("./role-stability-browser.mjs")
+    ).checkCabinetStability(sessions, origin, tenantId);
+    await (
       await import("./role-profiles-browser.mjs")
     ).checkProfiles(sessions, origin, tenantId);
     async function resources(context) {

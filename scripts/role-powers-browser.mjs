@@ -190,9 +190,20 @@ export async function checkPowers(sessions, origin, tenantId) {
               .getByText("Нужно согласование", { exact: true })
               .waitFor();
             await shot("above");
-            await page.route(path, (r) => r.abort("failed"), { times: 1 });
+            // One lost response recovers automatically. Two consecutive
+            // failures must still expose the explicit retry control.
+            let failures = 0;
+            await page.route(
+              path,
+              (r) => {
+                failures++;
+                return r.abort("failed");
+              },
+              { times: 2 },
+            );
             await page.reload();
             await ready("error");
+            assert.equal(failures, 2);
             await shot("retry");
             await root.getByRole("button", { name: ru.access.retry }).click();
             await ready("projects");

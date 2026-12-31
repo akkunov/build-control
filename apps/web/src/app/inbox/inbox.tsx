@@ -152,7 +152,7 @@ export function Inbox({
   const [query, setQuery] = useState("");
   const role = selected && roles.includes(selected) ? selected : roles[0];
   const l = copy[language],
-    [page, setPage] = useState<InboxPage>(),
+    [snapshot, setPage] = useState<InboxPage>(),
     [orgs, setOrgs] = useState<string[]>([]),
     [tenant, setTenant] = useState(""),
     [busy, setBusy] = useState(false);
@@ -160,6 +160,7 @@ export function Inbox({
   const [feedback, feedbackTo] = useState<Feedback>();
   const [problem, problemTo] = useState<"denied" | "offline" | "failure">();
   const failed = !!problem;
+  const page = role ? snapshot : undefined;
   const warehouse = !home && role === "WH";
   const director = page?.director && role === "DIR";
   const queue = !home && director && exceptions;
@@ -178,7 +179,13 @@ export function Inbox({
   const actor = useRef(""),
     active = useRef<AbortController | null>(null);
   function conceal(reason?: "offline" | "denied" | "failure") {
-    setPage(undefined);
+    // Keep the mounted closure editor for an existing local draft only.
+    // The feed and navigation require a newly verified session and role.
+    setPage((last) =>
+      reason === "offline" && !home && last?.closures
+        ? { ...last, items: [] }
+        : undefined,
+    );
     setRoles([]);
     setOrgs([]);
     setInitials("");
@@ -656,17 +663,20 @@ export function Inbox({
             mark={(items) => void refresh(tenant, items)}
           />
         )}
-        {!home && page?.closures && (role === "ENG" || role === "WH") && (
-          <StaffClosing
-            key={"closing-" + tenant + role}
-            projects={page.closures}
-            tenant={tenant}
-            actor={owner}
-            language={language}
-            role={role}
-            refresh={() => void refresh(tenant)}
-          />
-        )}
+        {!home &&
+          snapshot?.closures &&
+          (selected === "ENG" || selected === "WH") && (
+            <StaffClosing
+              key={"closing-" + snapshot.tenantId + selected}
+              projects={snapshot.closures}
+              draftOnly={!page}
+              tenant={snapshot.tenantId}
+              actor={snapshot.actorId}
+              language={language}
+              role={selected}
+              refresh={() => void refresh(tenant)}
+            />
+          )}
         {!home && answered && (
           <p role="status">{queueLabels[language].answered}</p>
         )}

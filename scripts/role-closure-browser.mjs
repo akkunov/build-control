@@ -116,9 +116,21 @@ export async function closureFlow({
       },
     );
     if (tag === "eng-request") {
+      let commands = 0;
+      actor.on("request", (r) => {
+        if (r.url().endsWith("/projects/command")) commands++;
+      });
       await actor.context().setOffline(true);
       try {
         await actor.waitForFunction(() => !navigator.onLine);
+        await actor.locator('[data-cabinet="offline"]').waitFor();
+        assert.equal(
+          await actor.locator("[data-staff-closing] select").count(),
+          0,
+        );
+        await form.locator("textarea").fill(reason + " ");
+        assert.equal(await form.locator("textarea").inputValue(), reason + " ");
+        await form.locator("textarea").fill(reason);
         await form.locator("button[type=submit]").click();
         await form
           .getByRole("alert")
@@ -129,6 +141,9 @@ export async function closureFlow({
         await actor.context().setOffline(false);
       }
       await actor.waitForFunction(() => navigator.onLine);
+      await actor.locator('[data-cabinet="ready"]').waitFor();
+      assert.equal(await form.locator("textarea").inputValue(), reason);
+      assert.equal(commands, 0);
     }
     await command(actor, form.locator('button[type="submit"]'));
     await actor

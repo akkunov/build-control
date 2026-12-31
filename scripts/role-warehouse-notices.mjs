@@ -319,6 +319,11 @@ export async function checkWarehouseNotices(context, origin, tenant, fixture) {
         return response;
       };
     }, endpoint);
+    let receiptAttempts = 0;
+    page.on("request", (r) => {
+      if (r.url().endsWith(endpoint) && r.postDataJSON().action === "READ")
+        receiptAttempts++;
+    });
     const written = request("READ");
     await dialog.locator("[data-confirm]").click();
     await list.locator("[data-batch]:disabled").waitFor();
@@ -352,18 +357,20 @@ export async function checkWarehouseNotices(context, origin, tenant, fixture) {
     await tab("all").click();
     await context.setOffline(true);
     try {
-      await list.locator("[data-reload]").click();
-      await page
-        .getByRole("main")
-        .getByText(/Нет подключения/)
-        .waitFor();
-      assert.equal(await panel.locator("[data-event]").count(), 0);
+      // The feed must disappear on disconnect, before any user interaction.
+      const offline = page.locator('[data-cabinet="offline"]');
+      await offline.getByText(/Нет подключения/).waitFor();
+      assert.equal(await page.locator("[data-event]").count(), 0);
+      await offline.getByRole("button", { name: "Обновить" }).click();
+      await offline.getByText(/Нет подключения/).waitFor();
+      assert.equal(await page.locator("[data-event]").count(), 0);
       await shot(page, "wh-offline-ru-light-1440");
     } finally {
       await context.setOffline(false);
     }
     await ready();
     assert.equal(await list.locator("[data-batch]").isDisabled(), true);
+    assert.equal(receiptAttempts, 1);
     await page.goto(base + "#notice-COUNT00000000-0000-4000-a000-000000000000");
     await detail
       .getByText(/Событие изменилось/)

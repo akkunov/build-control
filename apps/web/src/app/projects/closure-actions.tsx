@@ -317,14 +317,20 @@ export function StaffClosing({
   language,
   role,
   projects,
+  draftOnly,
   refresh,
-}: Omit<ActionContext, "project"> & { role: Origin; projects: List }) {
+}: Omit<ActionContext, "project"> & {
+  role: Origin;
+  projects: List;
+  draftOnly: boolean;
+}) {
   const l = closureLabels[language];
   const [selected, select] = useState("");
   const [result, sent] = useState("");
   const box = useRef<HTMLDetailsElement>(null);
   const choice = projects.find((r) => r.id === selected);
   useEffect(() => {
+    if (draftOnly) return;
     const open = () => {
       const hash = location.hash.slice(1);
       if (!hash.startsWith("closing-") || !box.current) return;
@@ -337,40 +343,44 @@ export function StaffClosing({
     open();
     window.addEventListener("hashchange", open);
     return () => window.removeEventListener("hashchange", open);
-  }, []);
+  }, [draftOnly]);
   const answering = choice?.kind === "ASK_CLOSURE";
   const submitted =
     choice?.kind === "REQUEST_CLOSURE" || choice?.kind === "ANSWER_CLOSURE";
+  if (draftOnly && (!choice || submitted || choice.kind === "CLOSE_PROJECT"))
+    return null;
   if (!projects.length && !result && !selected) return null;
   return (
     <details ref={box} data-staff-closing="" className={s.staff}>
       <summary>{l.title}</summary>
       <div className={s.stack}>
-        <label className={s.field}>
-          {l.subject}
-          <select
-            value={selected}
-            onChange={(e) => {
-              select(e.target.value);
-              sent("");
-            }}
-          >
-            <option value="">
-              {l.subject} · {projects.length}
-            </option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-                {p.kind === "ASK_CLOSURE" ? " · " + l.received : ""}
+        {!draftOnly && (
+          <label className={s.field}>
+            {l.subject}
+            <select
+              value={selected}
+              onChange={(e) => {
+                select(e.target.value);
+                sent("");
+              }}
+            >
+              <option value="">
+                {l.subject} · {projects.length}
               </option>
-            ))}
-          </select>
-        </label>
-        {result && <p role="status">{result}</p>}
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                  {p.kind === "ASK_CLOSURE" ? " · " + l.received : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!draftOnly && result && <p role="status">{result}</p>}
         {selected && !choice && <p role="status">{l.denied}</p>}
         {choice && (
           <>
-            {choice.kind && (
+            {!draftOnly && choice.kind && (
               <p className={s.note}>
                 {choice.kind === "CLOSE_PROJECT"
                   ? l.closed
