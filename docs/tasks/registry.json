@@ -1187,8 +1187,8 @@
       "ops": ["OPS-20"],
       "acceptance": ["AT-02", "AT-40", "AT-41", "AT-45", "AT-47", "AT-48"],
       "deliverable": "Отчёты R01–R06 по назначенным местам, срезы по Бишкеку, документы, сроки и выгрузка PDF/XLSX.",
-      "gate": "WAREHOUSE-REPORTS-01. Срезы PostgreSQL, права и 12 выгрузок R01–R06 через HTTPS, RU/KY, обе темы. Проверки и ограничения в docs/reviews/ROLE-REPORTS-16.md. Ожидает приёмки владельцем.",
-      "status": "IN_REVIEW"
+      "gate": "WAREHOUSE-REPORTS-01. Срезы PostgreSQL, права и 12 выгрузок R01–R06 через HTTPS, RU/KY, обе темы. Проверки и ограничения в docs/reviews/ROLE-REPORTS-16.md. Принято владельцем на d3413b2.",
+      "status": "ACCEPTED"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # ROLE-REPORTS-16 — отчёты кладовщика
 
-**IN_REVIEW** · 31.12.2026 · Локальная ветка `codex/role-reports-16` от [9b3f72e](https://github.com/akkunov/build-control/commit/9b3f72e795509e67d4de2fd003fefe6e2a7819fc).
+**ACCEPTED** · 31.12.2026 · [Решение владельца](../specifications/APPROVALS.md) на [d3413b2](https://github.com/akkunov/build-control/commit/d3413b2dadaf8e847f59d35f65e9d952a26d810b) · Ветка `codex/role-reports-16` от [9b3f72e](https://github.com/akkunov/build-control/commit/9b3f72e795509e67d4de2fd003fefe6e2a7819fc).
 
 ## Границы и план
 
@@ -73,4 +73,4 @@
 - `pnpm audit --prod --json` без находок, `pnpm audit --audit-level high` прошёл. [Полный аудит](../../.foundation-cache/role-stage16/logs/setup-pnpm_audit_--json.log) вернул 1. В зависимостях разработки 9 замечаний средней и одно низкой степени. Затронуты `@hono/node-server`, `@isaacs/nonrecursive-glob-match`, `hono`, `minimatch` и `valibot`.
 - [Gitleaks 8.30.1](../../.foundation-cache/role-stage16/securityFinal.txt). Изменения от `9b3f72e`, история HEAD и синтетическая проверка сканера чисты. По всем refs код 1. [Сверка](../../.foundation-cache/role-stage16/historyFinal.txt) подтвердила пять известных ID Figma из `feb016ea` вне истории HEAD. При применении ранее сохранённых исключений из `e54d551e` код 0. Конфигурация репозитория не менялась.
 - Отдельный внешний CI для этапа 16, физический телефон, проверка KY носителем и полное попиксельное сравнение с Figma — NOT_RUN. Мобильные размеры проверены в Chromium. Прохождение отдельных сценариев и совпадение геометрии блоков не подтверждают визуальную приёмку всего раздела.
-- Ветка этапа 15 опубликована с `[skip ci]`. GitHub вернул тот же SHA `9b3f72e795509e67d4de2fd003fefe6e2a7819fc`. Этап 16 сохранён локально. PR, слияния с main и развёртывания не было. Следующий шаг — приёмка этапа 16 владельцем. Уведомления и профиль в этот пакет не входят.
+- Ветка этапа 15 опубликована с `[skip ci]`. GitHub вернул тот же SHA `9b3f72e795509e67d4de2fd003fefe6e2a7819fc`. Этап 16 принят. Авторизована публикация ветки. PR, слияния с main и развёртывания не было. Уведомления и профиль в этот пакет не входят.
