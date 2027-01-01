@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 01.01.2027 · ROLE-CONSOLIDATED-REPLENISHMENT-29 · IN_PROGRESS. [Ветка этапа 28 опубликована](https://github.com/akkunov/build-control/commit/c8ca8e2e7ae6321f126309a7363a0cd5e64c59bf) с фиксацией приёмки. SHA на GitHub совпал с локальным, Actions не запускались, main без изменений. Этап 29 выполняется в локальной ветке `codex/role-consolidated-replenishment-29`. Далее расчёт по организации, единый проект заявки и проверки. Пилот закрыт.
+
 > 01.01.2027 · [ROLE-MATERIAL-SHORTAGE-28](reviews/ROLE-MATERIAL-SHORTAGE-28.md) · ACCEPTED. Этап принят на `0082e1b388507996b83ce6400724ef26920a1d52`. Перед публикацией повторно сверены 5 126 файлов свидетельств и 48 приёмочных сценариев. Владелец поручил опубликовать ветку и согласовал объединение потребностей объектов в этапе 29.
 
 > 01.01.2027 · [ROLE-MATERIAL-SHORTAGE-28](reviews/ROLE-MATERIAL-SHORTAGE-28.md) · IN_REVIEW. Локальная ветка `codex/role-material-shortage-28` от [публикации этапа 27](https://github.com/akkunov/build-control/commit/a2bffb3f9048ca7c2591226a89669afbb6163d69). Удалённый SHA совпал с локальным, 0 запусков Actions, main без изменений. Проверенный код этапа 28 `f4a6a3b21d31633b2285389dd306c41bdb46a3a4`.
