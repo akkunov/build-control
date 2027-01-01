@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { testSupplier } from "./supplier-browser.mjs";
+import { testFulfillment } from "./fulfillment-browser.mjs";
 import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
 
 // A second signed-in browser records genuine stock on the disposable stand.
@@ -267,8 +268,18 @@ export async function testConsolidation({
           combined: true,
         });
       }
+    const finish = await testFulfillment({
+      page,
+      wh,
+      tenantId,
+      origin,
+      post,
+      axe,
+      matrix,
+      plaster,
+      central,
+    });
     await open("ru", "light");
-    await receive(plaster, central, "80", "QA29-4", 1);
     await button("Обновить").click();
     await draft.getByRole("status").waitFor();
     await matrix("ru", "light", "combinedStale", draft);
@@ -305,6 +316,7 @@ export async function testConsolidation({
     console.log(
       "Stage 29 HTTPS: two sessions, registry filters, 280 planned, site 20, common 180 once, shortage 80, covered items excluded, replay, receipt, stale draft and withdrawal PASS",
     );
+    await finish();
   } finally {
     await context.close();
   }

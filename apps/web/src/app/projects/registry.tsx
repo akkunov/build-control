@@ -22,6 +22,7 @@ import type { Project, FormProps } from "./projects";
 import w from "../work/work.module.css";
 import s from "./registry.module.css";
 import { consolidatedLabels } from "./consolidated-labels";
+import { fulfillmentLabels } from "./fulfillment-labels";
 
 type Props = Pick<FormProps, "l" | "people" | "director"> & {
   language: Language;
@@ -29,6 +30,7 @@ type Props = Pick<FormProps, "l" | "people" | "director"> & {
   open: (id: string, board?: boolean) => void;
   create: () => void;
   consolidate: () => void;
+  journal: () => void;
 };
 const size = 6;
 export function Registry({
@@ -40,6 +42,7 @@ export function Registry({
   director,
   create,
   consolidate,
+  journal,
 }: Props) {
   const copy = workLabels[language];
   const params = useSearchParams();
@@ -100,6 +103,9 @@ export function Registry({
         <div className={w.actions}>
           <button type="button" onClick={consolidate}>
             {consolidatedLabels[language].open}
+          </button>
+          <button type="button" onClick={journal}>
+            {fulfillmentLabels[language].journal}
           </button>
           <button className={w.primary} onClick={create}>
             + {l.create}

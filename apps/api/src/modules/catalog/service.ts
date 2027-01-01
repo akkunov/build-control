@@ -135,7 +135,8 @@ FROM catalog_measurement_unit WHERE tenant_id=${t}::uuid AND id=${data.unitId}::
           if (!data.active) {
             const [ref] = await tx.$queryRaw<
               { kind: string }[]
-            >`SELECT kind FROM catalog_material_reference WHERE tenant_id=${t}::uuid AND material_id=${id}::uuid LIMIT 1`;
+            >`SELECT kind FROM catalog_material_reference WHERE tenant_id=${t}::uuid AND material_id=${id}::uuid
+            UNION ALL SELECT 'REPLENISHMENT' FROM replenishment_pending WHERE tenant_id=${t}::uuid AND material_id=${id}::uuid LIMIT 1`;
             if (ref) throw new CommandError(409, "NODE_IN_USE");
           }
           await tx.$executeRaw`UPDATE catalog_material SET active=${data.active},version=version+1 WHERE tenant_id=${t}::uuid AND id=${id}::uuid`;

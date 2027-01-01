@@ -162,6 +162,7 @@ export async function testPlanNeeds(page, origin, browser, password) {
     await page.addScriptTag({ path: axe });
   }
   async function matrix(lang, theme, state, anchor = panel) {
+    const page = anchor.page();
     for (const width of [320, 390, 768, 1440]) {
       const id = [state, lang, theme, width].join("-");
       await page.setViewportSize({ width, height: width < 500 ? 844 : 960 });

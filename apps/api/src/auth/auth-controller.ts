@@ -27,6 +27,10 @@ import {
   replenishmentReceipt,
   consolidatedQuery,
   consolidatedCommand,
+  fulfillmentQuery,
+  fulfillmentPage,
+  trackingCommand,
+  trackingReceipt,
   consolidatedPage,
   normsQuery,
   normsCommand,
@@ -272,6 +276,28 @@ export class AuthController {
     @Body() body: unknown,
   ) {
     return this.auth.access(req, res, body, "consolidatedCommand");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(fulfillmentQuery) })
+  @ApiOkResponse({ schema: projectSchema(fulfillmentPage) })
+  @Post("projects/norms/fulfillment")
+  fulfillment(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "fulfillment");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(trackingCommand) })
+  @ApiOkResponse({ schema: projectSchema(trackingReceipt) })
+  @Post("projects/norms/fulfillment/start")
+  startTracking(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "startTracking");
   }
   @accessErrors()
   @ApiBody({ schema: projectSchema(normsQuery) })

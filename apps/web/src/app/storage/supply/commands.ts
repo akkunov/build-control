@@ -2,7 +2,11 @@ import { maxReceiptAssets } from "@build-control/contracts/access";
 import { access } from "../../login/auth-request";
 import type { Supply, Line, Order, Shipment } from "./use-supply";
 export type Operation =
-  | { kind: "EXTERNAL"; material?: string }
+  | {
+      kind: "EXTERNAL";
+      material?: string;
+      receipt?: { warehouse: string; location: string; fulfillment: string };
+    }
   | { kind: "SUBMIT" }
   | {
       kind: "ACCEPT";
@@ -13,6 +17,21 @@ export type Operation =
   | { kind: "CHECK" | "RETURN" | "REJECT" | "CONFIRM" | "CANCEL"; order: Order }
   | { kind: "GOOD" | "DAMAGED" | "REFUSE"; shipment: Shipment };
 export type Fields = Record<string, string>;
+export function orderChoices(d: Supply, v: Fields) {
+  const place = d.stock?.locations.find(
+    (a) => a.active && a.id === v.location && ["ZONE", "TEMP"].includes(a.type),
+  );
+  return (d.shipping?.fulfillments ?? []).filter(
+    (r) =>
+      r.materialId === v.material &&
+      r.warehouseId === (v.location ? place?.warehouseId : v.warehouse),
+  );
+}
+export function selectedOrder(d: Supply, v: Fields) {
+  return orderChoices(d, v).find(
+    (r) => r.revisionId + "/" + r.version === v.fulfillment,
+  );
+}
 export function receiptAssets(v: Fields) {
   const size = Number(v.instances);
   return Array.from(
@@ -105,6 +124,8 @@ export function sendCommand(
       );
     }
     case "EXTERNAL": {
+      const order = selectedOrder(d, v);
+      if (v.fulfillment && !order) throw Error();
       const m = d.stock?.catalog?.find((x) => x.id === v.material && x.active);
       if (!m) throw Error();
       const items = receiptAssets(v);
@@ -115,6 +136,14 @@ export function sendCommand(
         {
           ...base,
           kind: "EXTERNAL",
+          ...(order
+            ? {
+                fulfillment: {
+                  revisionId: order.revisionId,
+                  version: order.version,
+                },
+              }
+            : {}),
           locationId,
           materialId: m.id,
           unitId: m.unitId,

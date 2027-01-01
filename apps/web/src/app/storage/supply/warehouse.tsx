@@ -8,6 +8,76 @@ import { amount, positive } from "./use-supply";
 import { Commands, Records, Entry, type Screen } from "./lists";
 import { Deliveries } from "./orders";
 import css from "./supply.module.css";
+import { fulfillmentLabels } from "../../projects/fulfillment-labels";
+
+export function ExpectedSupplies({ m }: { m: Screen }) {
+  const { d, filter, q, language } = m,
+    l = fulfillmentLabels[language];
+  const assigned = d.shipping?.fulfillments;
+  if (!assigned?.length || !d.stock) return null;
+  const catalog = new Map(d.stock.catalog?.map((x) => [x.id, x]));
+  const stores = new Map(d.stock.warehouses.map((w) => [w.id, w.name]));
+  const rows = assigned.flatMap((line) => {
+    const material = catalog.get(line.materialId);
+    const store = stores.get(line.warehouseId);
+    const scope = line.project ?? l.allSites;
+    if (
+      !material?.active ||
+      !store ||
+      (filter && filter !== line.warehouseId) ||
+      !matches(q, material.name, store, scope)
+    )
+      return [];
+    const places =
+      d.stock?.locations.filter(
+        (p) =>
+          p.active &&
+          p.warehouseId === line.warehouseId &&
+          ["TEMP", "ZONE"].includes(p.type),
+      ) ?? [];
+    return [
+      <Entry
+        key={line.revisionId + line.materialId}
+        title={material.name}
+        sub={scope + " · " + l.version + " " + line.revision + " · " + store}
+        value={amount(line.remaining, material.unit)}
+      >
+        <button
+          type="button"
+          data-expected={line.materialId}
+          disabled={!places.length}
+          aria-label={
+            l.receive +
+            " · " +
+            material.name +
+            " · " +
+            scope +
+            " · " +
+            line.revision
+          }
+          onClick={() =>
+            m.open({
+              kind: "EXTERNAL",
+              material: line.materialId,
+              receipt: {
+                warehouse: line.warehouseId,
+                location: places.length === 1 ? (places[0]?.id ?? "") : "",
+                fulfillment: line.revisionId + "/" + line.version,
+              },
+            })
+          }
+        >
+          {l.receive}
+        </button>
+      </Entry>,
+    ];
+  });
+  return rows.length ? (
+    <div data-expected-list="">
+      <Records l={m.l} title={l.remaining} rows={rows} />
+    </div>
+  ) : null;
+}
 
 export function Stock({ m }: { m: Screen }) {
   const { d, q, l, filter, sort, held } = m;

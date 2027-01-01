@@ -3,6 +3,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Registry } from "./registry";
 import { Consolidated } from "./consolidated";
+import { FulfillmentJournal } from "./fulfillment";
 import w from "../work/work.module.css";
 import { useCallback, useEffect, useState, useRef } from "react";
 import type { ProjectLabels, AccessLabels } from "@build-control/i18n/messages";
@@ -88,7 +89,9 @@ export function Projects({
   const [created, setCreated] = useState("");
   const [matrix, setMatrix] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [combined, consolidate] = useState(false);
+  const [combined, consolidate] = useState<false | "overview" | "journal">(
+    false,
+  );
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
   const denyConsolidation = useCallback(() => {
@@ -410,7 +413,16 @@ export function Projects({
                 </select>
               </label>
             )}
-            {combined ? (
+            {combined === "journal" ? (
+              <FulfillmentJournal
+                tenantId={data.tenant}
+                key={data.tenant}
+                language={language}
+                lock={setBusy}
+                onBack={() => go(data.tenant)}
+                onDenied={denyConsolidation}
+              />
+            ) : combined ? (
               <Consolidated
                 tenantId={data.tenant}
                 key={data.tenant}
@@ -599,7 +611,8 @@ export function Projects({
               </>
             ) : (
               <Registry
-                consolidate={() => consolidate(true)}
+                consolidate={() => consolidate("overview")}
+                journal={() => consolidate("journal")}
                 create={() => setCreating(true)}
                 {...props}
                 rows={data.rows}

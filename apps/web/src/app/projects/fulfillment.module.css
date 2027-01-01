@@ -1,0 +1,47 @@
+.order {
+  border: 1px solid var(--bc-border-default);
+  border-radius: 12px;
+  margin: 0 0 14px;
+  padding: 0 16px;
+}
+.order[open] {
+  padding-bottom: 16px;
+}
+.order > summary {
+  padding: 14px 0;
+  cursor: pointer;
+}
+.header {
+  display: inline-flex;
+  width: calc(100% - 24px);
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  vertical-align: top;
+  margin-bottom: 6px;
+}
+.state {
+  font-weight: 600;
+  color: var(--bc-action-link);
+}
+.progress,
+.order > summary > span + span {
+  display: block;
+}
+.progress {
+  font-weight: 600;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.order select {
+  min-height: 44px;
+}
+@container (max-width:480px) {
+  .order {
+    padding-inline: 10px;
+  }
+  .header {
+    display: inline-grid;
+  }
+}

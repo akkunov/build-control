@@ -7,6 +7,8 @@ import { AuthInterruption } from "../../login/auth-request";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   choiceKey,
+  orderChoices,
+  selectedOrder,
   eligible,
   options,
   sendCommand,
@@ -25,6 +27,7 @@ import { subtractVolume } from "../../projects/progress";
 import type { Labels } from "./labels";
 import s from "../../work/work.module.css";
 import css from "./supply.module.css";
+import { fulfillmentLabels } from "../../projects/fulfillment-labels";
 
 export function readDraft(key: string): Fields | null {
   try {
@@ -60,7 +63,7 @@ export function Editor({
   const [pending, recheck] = useState(false);
   const [v, set] = useState<Fields>(() =>
       op.kind === "EXTERNAL" && op.material
-        ? { material: op.material }
+        ? { material: op.material, ...op.receipt }
         : draft
           ? { ...readDraft(draftKey), confirmed: "false" }
           : {},
@@ -80,7 +83,12 @@ export function Editor({
       ? op.shipment.destinations.filter(
           (x) => x.damaged === (kind === "DAMAGED"),
         )
-      : eligible(d, op);
+      : eligible(d, op).filter(
+          (x) =>
+            kind !== "EXTERNAL" ||
+            !v.warehouse ||
+            (x.warehouseId === v.warehouse && x.type !== "QUARANTINE"),
+        );
   const check =
     op.kind === "DISPATCH"
       ? checkAmount(v.quantity ?? "", op.hold.remaining, op.line)
@@ -114,8 +122,23 @@ export function Editor({
         d.shipping?.equipment.some((x) => x.number === n) ||
         d.shipping?.retiredEquipment.some((x) => x.number === n),
     );
+  const f = fulfillmentLabels[lang];
+  const offers = kind === "EXTERNAL" ? orderChoices(d, v) : [];
+  const selection = kind === "EXTERNAL" ? selectedOrder(d, v) : undefined;
+  const staleOrder = kind === "EXTERNAL" && !!v.fulfillment && !selection;
+  const incoming = numbered ? String(items.length) : v.quantity;
+  const accepted =
+    selection && material && incoming
+      ? checkAmount(incoming, selection.remaining, {
+          ...material,
+          scale: selection.scale,
+        })
+      : null;
   const blocked =
-    duplicate || !!(available?.blocked || available?.inspectionOverdue);
+    duplicate ||
+    staleOrder ||
+    !!accepted?.error ||
+    !!(available?.blocked || available?.inspectionOverdue);
   const retryable = dispatch || kind === "EXTERNAL";
   function change(name: string, value: string) {
     if (pending) return;
@@ -125,7 +148,13 @@ export function Editor({
       ...old,
       confirmed: "false",
       ...(name === "material"
-        ? { instances: "1", inventory: "", kit: "", quantity: "" }
+        ? {
+            instances: "1",
+            inventory: "",
+            kit: "",
+            quantity: "",
+            fulfillment: "",
+          }
         : name === "instances"
           ? {
               ["inventory" + String(Math.max(Number(value), items.length))]: "",
@@ -414,6 +443,51 @@ export function Editor({
                     : l.target,
                 targets,
               )}
+            {(offers.length > 0 || staleOrder) && (
+              <div data-receiving="">
+                <label>
+                  {f.binding}
+                  <select
+                    name="fulfillment"
+                    value={v.fulfillment ?? ""}
+                    onChange={(e) => change("fulfillment", e.target.value)}
+                  >
+                    <option value="">{f.unlinked}</option>
+                    {staleOrder && (
+                      <option value={v.fulfillment} disabled>
+                        {f.updated}
+                      </option>
+                    )}
+                    {offers.map((o) => (
+                      <option
+                        key={o.revisionId}
+                        value={o.revisionId + "/" + o.version}
+                      >
+                        {o.project ?? f.allSites} · {f.version} {o.revision} ·{" "}
+                        {amount(o.remaining, unit)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {staleOrder && <p role="alert">{f.updated}</p>}
+                {selection && (
+                  <p role="status">
+                    {f.remaining} · {amount(selection.remaining, unit)}
+                    {accepted?.left !== undefined && (
+                      <>
+                        {" "}
+                        · {f.after} · {amount(accepted.left, unit)}
+                      </>
+                    )}
+                  </p>
+                )}
+                {accepted?.error && (
+                  <p role="alert">
+                    {accepted.error === "excess" ? f.excess : t.invalid}
+                  </p>
+                )}
+              </div>
+            )}
             {op.kind === "RESERVE" && (
               <>
                 {op.line.individual &&

@@ -59,7 +59,7 @@ async function load(view: SupplyView, tenant: string, signal: AbortSignal) {
       role === "WH" && view !== "catalog" && view !== "inventory"
         ? access.queryReservations({ tenantId }, signal).then(unwrap)
         : null,
-      view === "catalog" || view === "inventory"
+      view === "inventory"
         ? null
         : access
             .queryTransfers(
@@ -67,6 +67,12 @@ async function load(view: SupplyView, tenant: string, signal: AbortSignal) {
                 tenantId,
                 viewRole: role,
                 ...(isTransferView(view) ? { routing: true } : {}),
+                ...(role === "WH" &&
+                (view === "receipts" ||
+                  view === "equipment" ||
+                  view === "catalog")
+                  ? { fulfillments: true }
+                  : {}),
               },
               signal,
             )

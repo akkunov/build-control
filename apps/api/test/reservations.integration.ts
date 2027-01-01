@@ -1,5 +1,6 @@
 import { directorJournal } from "../src/modules/audit/journal.js";
 import { exerciseSupplier } from "./supplier.integration.js";
+import { fulfillmentChecks } from "./fulfillment.integration.js";
 import { readAudit } from "../src/modules/audit/service.js";
 import { readPowers } from "../src/modules/access/powers.js";
 import { downloadAttachment } from "../src/modules/attachments/service.js";
@@ -705,6 +706,16 @@ export async function exerciseReservations(
   assert.equal(beforeHold.material.free, "1009.5");
   assert.equal(afterHold.free, "709.5");
   assert.equal(afterHold.shortage, "490.5");
+  const receiving = fulfillmentChecks(
+    owner,
+    db,
+    dir,
+    wh,
+    tenantId,
+    foreign,
+    warehouseId,
+  );
+  let tracked: string;
   {
     // The same central warehouses serve a second project. Its requirement
     // cannot use stock earmarked for the first project.
@@ -894,6 +905,7 @@ export async function exerciseReservations(
     assert.equal(committed.draft?.current, true);
     const siteDraft = (await readPlanNeeds(db, dir, scope)).replenishment;
     assert.ok(siteDraft?.draft?.current);
+    tracked = await receiving.start(scope.projectId);
     const verifyStaleFiles = await exerciseSupplier(
       owner,
       db,
@@ -1846,8 +1858,13 @@ export async function exerciseReservations(
     reason: "QA",
   };
   await assert.rejects(transfer(incoming), { status: 403 });
-  const ext = await transfer(incoming, wh);
-  assert.deepEqual(await transfer(incoming, wh), ext);
+  const linked = {
+    ...incoming,
+    fulfillment: { revisionId: tracked, version: 0 },
+  };
+  const ext = await transfer(linked, wh);
+  assert.deepEqual(await transfer(linked, wh), ext);
+  await receiving.verify(tracked, "15", "75.5", "0");
   await assert.rejects(
     transfer(
       { ...incoming, ...key(), expectedVersion: 1, document: "ext-1" },
@@ -2478,6 +2495,7 @@ export async function exerciseReservations(
   >`SELECT fact_id AS id FROM supply_external WHERE tenant_id=${tenantId}::uuid AND id=${ext.id}::uuid`;
   assert.ok(original);
   await settle("DOCUMENT", "REVERSE", null, original.id);
+  await receiving.verify(tracked, "13", "77.5", "2");
   await checkStock("14", "0");
   await settle("SHORTAGE", "WRITE_OFF");
   await checkStock("12", "0");
@@ -3582,6 +3600,22 @@ export async function exerciseReservations(
   console.log(
     "OPS-18 AT-31 scoped extension, asset number, single dispatch, no consumption, group partial receipt, return only through transfer PASS",
   );
+  const deliveryPlace = async (name: string) =>
+    (
+      await storage({
+        kind: "LOCATION",
+        type: "TEMP",
+        name,
+        warehouseId,
+        brigadeId: null,
+      })
+    ).id;
+  const revoked = await receiving.finish(
+    tracked,
+    incoming,
+    await deliveryPlace("QA 31 A"),
+    await deliveryPlace("QA 31 B"),
+  );
   await changeAssignment(db, dir, {
     ...grant,
     commandKey: randomUUID(),
@@ -3590,6 +3624,7 @@ export async function exerciseReservations(
     expectedVersion: grantResult.version,
   });
   await assert.rejects(readPhoto(wh, photoCase), { status: 404 });
+  await revoked();
   assert.deepEqual(await keeperInbox(), []);
   assert.deepEqual(await keeperProfile(), []);
   console.log(

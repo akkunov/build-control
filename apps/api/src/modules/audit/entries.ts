@@ -71,7 +71,7 @@ export function auditEntries(tenant: string, asOf: string) {
            WHEN sr.id IS NOT NULL OR sup.id IS NOT NULL THEN 'request'
            WHEN ce.id IS NOT NULL THEN 'count' ELSE a.domain END AS family,
       coalesce(external_receipt.document,delivery.document,disp.document,early_issue.document,mismatch.document,step.document,mv.document,cs.document,sc.document,ce.document,st.document,doc.reference,ext.document,req.document,dec.document,svc.document) AS document,
-      CASE WHEN a.imported IS NULL THEN coalesce(we.snapshot->>'label',wt.label,brig.label,job.query->>'report',mat.name,loc.name,
+      CASE WHEN a.imported IS NULL THEN coalesce(receiving.name,we.snapshot->>'label',wt.label,brig.label,job.query->>'report',mat.name,loc.name,
         CASE WHEN ae.id IS NOT NULL THEN ae.role::text END) END AS subject,
       coalesce(nr.verification_basis,mn.reason,ae.payload->>'reason',pe.detail->>'reason',we.reason,task.obstacle,wr.reason,er.reason,ed.reason,
         external_receipt.reason,delivery.reason,early.reason,mismatch.reason,step.reason,mv.reason,cs.reason,sc.reason,ce.reason,st.reason,sup.reason,
@@ -132,9 +132,12 @@ export function auditEntries(tenant: string, asOf: string) {
     LEFT JOIN inventory_fact movement ON movement.tenant_id=a.tenant_id AND movement.id=coalesce(external_receipt.fact_id,step.fact_id,mv.hold_id,delivery.fact_id)
     LEFT JOIN stock_location loc ON loc.tenant_id=a.tenant_id AND loc.id=coalesce(ce.location_id,early_issue.location_id,mv.target_id,sc.location_id,st.target_id,svc.location_id,movement.to_id,movement.from_id)
     LEFT JOIN material_norm nr ON a.operation='norms.APPROVE' AND (nr.tenant_id,nr.id)=(a.tenant_id,a.fact_id)
+    LEFT JOIN replenishment_tracking tracked ON a.operation='norms.TRACK' AND (tracked.tenant_id,tracked.revision_id)=(a.tenant_id,a.fact_id)
+    LEFT JOIN replenishment_revision draft ON (draft.tenant_id,draft.id)=(tracked.tenant_id,tracked.revision_id)
+    LEFT JOIN storage_warehouse receiving ON (receiving.tenant_id,receiving.id)=(tracked.tenant_id,tracked.warehouse_id)
     LEFT JOIN material_need mn ON a.operation IN ('norms.CALCULATE','norms.MANUAL') AND (mn.tenant_id,mn.id)=(a.tenant_id,a.fact_id)
     LEFT JOIN catalog_material mat ON mat.tenant_id=a.tenant_id AND mat.id=coalesce(nr.material_id,mn.material_id,sr.material_id,early_issue.material_id,sc.material_id,al.material_id,cr.material_id,cat.target_id,movement.material_id)
-    LEFT JOIN project p ON p.tenant_id=a.tenant_id AND p.id=coalesce(CASE WHEN a.operation IN ('norms.SAVE_PLAN','norms.REPLENISH') THEN a.scope_id END,nr.project_id,mn.project_id,pe.project_id,task.project_id,pl.project_id,
+    LEFT JOIN project p ON p.tenant_id=a.tenant_id AND p.id=coalesce(CASE WHEN a.operation IN ('norms.SAVE_PLAN','norms.REPLENISH') THEN a.scope_id END,draft.project_id,nr.project_id,mn.project_id,pe.project_id,task.project_id,pl.project_id,
       supply.project_id,al.project_id,cr.project_id,loc.project_id,ae.resource_id,(job.query->>'projectId')::uuid)
     LEFT JOIN access_resource ar ON ar.tenant_id=ae.tenant_id AND ae.kind='project' AND ar.kind='project' AND ar.id=ae.resource_id
     LEFT JOIN iam_membership target ON target.tenant_id=a.tenant_id AND target.id=coalesce(ae.membership_id,

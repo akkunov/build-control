@@ -53,7 +53,7 @@ WITH base AS MATERIALIZED (
  SELECT 1 FROM supply_event old WHERE old.tenant_id=a.t AND old.request_id=a.s AND old.version<=a.version AND old.state='REVIEW')
  OR EXISTS (SELECT 1 FROM count_line cl WHERE cl.tenant_id=a.t AND cl.event_id=cnt.id AND cl.actual<>cl.expected),false) deviation,
  x.membership_id target, person.display_name subject,
- coalesce(p.detail->>'name',pr.name,resource.label,br.label,crew.label,w.snapshot->>'label',job.query->>'report',nullif(concat_ws(' → ',origin_site.name,destination_site.name),''),material.name) name,
+ coalesce(p.detail->>'name',receiving.name,pr.name,resource.label,br.label,crew.label,w.snapshot->>'label',job.query->>'report',nullif(concat_ws(' → ',origin_site.name,destination_site.name),''),material.name) name,
  coalesce(pr.id,r.project_id,origin_site.id,destination_site.id) project,
  concat_ws(' ',pr.name,origin_site.name,destination_site.name,CASE WHEN x.kind='project' THEN resource.label END) sites,
  concat_ws(' ',br.label,crew.label,recipient_crew.label,sender_crew.label,destination_crew.label,CASE WHEN x.kind='crew' THEN resource.label END) crews,
@@ -85,8 +85,11 @@ WITH base AS MATERIALIZED (
  LEFT JOIN supply_line sl ON (sl.tenant_id,sl.id)=(a.t,hold.line_id)
  LEFT JOIN supply_request r ON (r.tenant_id,r.id)=(a.t,coalesce(se.request_id,sl.request_id))
  LEFT JOIN material_norm nr ON a.operation='norms.APPROVE' AND (nr.tenant_id,nr.id)=(a.t,a.f)
+ LEFT JOIN replenishment_tracking tracked ON a.operation='norms.TRACK' AND (tracked.tenant_id,tracked.revision_id)=(a.t,a.f)
+ LEFT JOIN replenishment_revision draft ON (draft.tenant_id,draft.id)=(tracked.tenant_id,tracked.revision_id)
+ LEFT JOIN storage_warehouse receiving ON (receiving.tenant_id,receiving.id)=(tracked.tenant_id,tracked.warehouse_id)
  LEFT JOIN material_need mn ON a.operation IN ('norms.CALCULATE','norms.MANUAL') AND (mn.tenant_id,mn.id)=(a.t,a.f)
- LEFT JOIN project pr ON pr.tenant_id=a.t AND pr.id=CASE WHEN a.operation IN ('norms.SAVE_PLAN','norms.REPLENISH') THEN a.s WHEN a.family='norms' THEN coalesce(nr.project_id,mn.project_id) WHEN a.family IN ('projects','plans','brigades') THEN a.s ELSE r.project_id END
+ LEFT JOIN project pr ON pr.tenant_id=a.t AND pr.id=CASE WHEN a.operation IN ('norms.SAVE_PLAN','norms.REPLENISH') THEN a.s WHEN a.family='norms' THEN coalesce(draft.project_id,nr.project_id,mn.project_id) WHEN a.family IN ('projects','plans','brigades') THEN a.s ELSE r.project_id END
  LEFT JOIN project_work_event w ON (w.tenant_id,w.work_id,w.id)=(a.t,a.line,a.f)
  LEFT JOIN project_work_event wp ON (wp.tenant_id,wp.work_id,wp.version)=(a.t,w.work_id,w.version-1)
  LEFT JOIN project_plan_revision rev ON (rev.tenant_id,rev.project_id,rev.line_id,rev.revision)=(a.t,a.s,a.line,a.version)

@@ -236,6 +236,9 @@ export const transfersCommand = z.discriminatedUnion("kind", [
   }),
   z.strictObject({
     kind: z.literal("EXTERNAL"),
+    fulfillment: z
+      .strictObject({ revisionId: id, version: z.int().nonnegative() })
+      .optional(),
     additionalAssets: z
       .array(z.strictObject({ inventoryNumber: document, kit: reason }))
       .min(1)
@@ -323,6 +326,7 @@ export const transfersReceipt = z.strictObject({
   quantity,
 });
 export const transfersQuery = z.strictObject({
+  fulfillments: z.boolean().optional(),
   routing: z.boolean().optional(),
   viewRole: z.enum(["DIR", "ENG", "BRG", "WH"]).optional(),
   tenantId: id,
@@ -339,6 +343,20 @@ const movementHistory = z.array(
   }),
 );
 export const transfersPage = z.strictObject({
+  fulfillments: z
+    .array(
+      z.strictObject({
+        revisionId: id,
+        warehouseId: id,
+        materialId: id,
+        project: z.string().nullable(),
+        revision: z.int().positive(),
+        version: z.int().nonnegative(),
+        scale: z.int().nonnegative(),
+        remaining: quantity,
+      }),
+    )
+    .optional(),
   stockOptions: z
     .array(
       z.strictObject({

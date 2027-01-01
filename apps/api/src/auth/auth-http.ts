@@ -23,6 +23,10 @@ import {
   readConsolidated,
   writeConsolidated,
 } from "../modules/norms/consolidated.js";
+import {
+  readFulfillment,
+  startTracking,
+} from "../modules/norms/fulfillment.js";
 import { readNorms, writeNorms } from "../modules/norms/service.js";
 import { delivery } from "../modules/delivery/service.js";
 import { auditResponse } from "../modules/audit/document-export.js";
@@ -316,6 +320,8 @@ export function createAuthHttp(
         | "replenishment"
         | "consolidated"
         | "consolidatedCommand"
+        | "fulfillment"
+        | "startTracking"
         | "norms"
         | "normsCommand"
         | "delivery"
@@ -408,6 +414,14 @@ export function createAuthHttp(
           );
         if (operation === "planNeeds")
           return respond(res, 200, await readPlanNeeds(db, id, body));
+        if (operation === "fulfillment")
+          return respond(res, 200, await readFulfillment(db, id, body));
+        if (operation === "startTracking")
+          return respond(
+            res,
+            200,
+            await startTracking(db, id, body, correlationId),
+          );
         if (operation === "consolidated")
           return respond(res, 200, await readConsolidated(db, id, body));
         if (operation === "consolidatedCommand")

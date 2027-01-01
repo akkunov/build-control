@@ -14,7 +14,7 @@ import { Handover } from "./handover";
 import { SearchBar } from "./search";
 import { Picker, Filters, Tabs } from "../../work/controls";
 import { workLabels, type Language } from "../../work/labels";
-import { Journal, Catalog, WarehouseList } from "./warehouse";
+import { Journal, Catalog, WarehouseList, ExpectedSupplies } from "./warehouse";
 import { Materials, Side } from "./materials";
 import { Orders, Reservations } from "./orders";
 import { Dialog } from "./dialog";
@@ -47,6 +47,13 @@ function Results({ m }: { m: Screen }) {
   const { d, tab, l } = m;
   if (d.role === "ENG" || d.role === "BRG") return <Materials m={m} />;
   if (d.view === "catalog") return <Catalog m={m} />;
+  if (d.view === "receipts" && tab === "incoming")
+    return (
+      <>
+        <ExpectedSupplies m={m} />
+        <WarehouseList m={m} />
+      </>
+    );
   if (tab === "drafts") {
     const draft = readDraft(d.draftKey);
     return (

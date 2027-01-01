@@ -2,6 +2,7 @@ import { writeMaintenance } from "./maintenance.js";
 import { handleLoan, readEquipment, registerAsset } from "./equipment.js";
 import { readCases, writeCase } from "./cases.js";
 import { stockOptions } from "./routing.js";
+import { receivingOrders, validateOrderLine } from "./fulfillment.js";
 import { readMoves, writeMove } from "./custody.js";
 import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
@@ -75,6 +76,9 @@ ${source} JOIN supply_reservation_event dispatch ON dispatch.tenant_id=s.tenant_
         )}) ORDER BY s.id`;
       return transfersPage.parse({
         transfers,
+        ...(parsed.data.fulfillments && role === "WH" && roles[0]
+          ? { fulfillments: await receivingOrders(tx, t, roles[0].id) }
+          : {}),
         ...(parsed.data.routing && (role === "WH" || role === "BRG")
           ? { stockOptions: await stockOptions(tx, t, roles) }
           : {}),
@@ -125,6 +129,7 @@ export async function writeTransfers(
       scopeId: d.locationId,
       commandKey: d.commandKey,
       operation: "transfer." + d.kind,
+      exclusiveTenant: d.kind === "EXTERNAL" && !!d.fulfillment,
       correlationId,
       payload: d,
       parseResult: (v) => transfersReceipt.parse(v),
@@ -154,6 +159,7 @@ export async function writeTransfers(
             }),
           };
         }
+        if (d.fulfillment) await validateOrderLine(tx, d, d.fulfillment);
         const additional = d.additionalAssets ?? [];
         if (
           additional.length &&
@@ -201,6 +207,9 @@ export async function writeTransfers(
           !(await tx.$executeRaw`INSERT INTO supply_external(tenant_id,id,supplier,document,reason,fact_id) VALUES(${t}::uuid,${id}::uuid,${d.supplier},${d.document},${d.reason},${fact}::uuid) ON CONFLICT DO NOTHING`)
         )
           conflict();
+        if (d.fulfillment)
+          await tx.$executeRaw`INSERT INTO replenishment_receipt(tenant_id,external_id,revision_id,material_id)
+          VALUES(${t}::uuid,${id}::uuid,${d.fulfillment.revisionId}::uuid,${d.materialId}::uuid)`;
         return {
           factId: id,
           result: transfersReceipt.parse({

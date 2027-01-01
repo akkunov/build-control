@@ -181,6 +181,59 @@ export const replenishmentPage = z.strictObject({
     .nullable(),
 });
 export const consolidatedQuery = z.strictObject({ tenantId: id });
+export const fulfillmentQuery = z.strictObject({
+  tenantId: id,
+  filter: z.enum(["ALL", "PENDING", "CLOSED", "DRAFT"]),
+  page: z.int().min(0).max(1000000),
+});
+export const trackingCommand = z.strictObject({
+  tenantId: id,
+  commandKey: id,
+  revisionId: id,
+  warehouseId: id,
+  version: revision,
+});
+export const trackingReceipt = z.strictObject({ id, version: revision });
+export const fulfillmentPage = z.strictObject({
+  warehouses: z.array(
+    z.strictObject({ id, name: z.string(), projectId: id.nullable() }),
+  ),
+  more: z.boolean(),
+  orders: z.array(
+    z.strictObject({
+      id,
+      projectId: id.nullable(),
+      project: z.string().nullable(),
+      version: revision,
+      state: z.enum(["DRAFT", "ARCHIVED", "OPEN", "PARTIAL", "CLOSED"]),
+      warehouse: z.string().nullable(),
+      savedAt: z.string(),
+      startedAt: z.string().nullable(),
+      items: z.array(
+        z.strictObject({
+          materialId: id,
+          name: z.string(),
+          nameKy: z.string().nullable(),
+          symbol: z.string(),
+          ordered: decimal,
+          delivered: decimal,
+          remaining: decimal,
+          precise: z.boolean(),
+          receipts: z.array(
+            z.strictObject({
+              id,
+              supplier: z.string(),
+              document: z.string(),
+              postedAt: z.string(),
+              received: decimal,
+              corrected: decimal,
+            }),
+          ),
+        }),
+      ),
+    }),
+  ),
+});
 export const consolidatedCommand = replenishmentCommand.omit({
   projectId: true,
 });
