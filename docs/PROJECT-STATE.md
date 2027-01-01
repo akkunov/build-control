@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 01.01.2027 · ROLE-MATERIAL-SHORTAGE-28 · IN_PROGRESS. [Этап 27 опубликован](https://github.com/akkunov/build-control/commit/a2bffb3f9048ca7c2591226a89669afbb6163d69). Удалённая ветка совпала с локальным SHA, Actions не запускались, main без изменений. Новая ветка `codex/role-material-shortage-28`. Следующий шаг по утверждённому плану — расчёт дефицита и проект заявки на пополнение, затем локальные проверки. Публикация этапа 28 и запуск пилота не разрешены.
+
 > 01.01.2027 · [ROLE-WORK-MATERIALS-27](reviews/ROLE-WORK-MATERIALS-27.md) · ACCEPTED. Владелец принял этап на `ecb5ba2dd5f2302c5e7423864261db75acf67f1c` и разрешил публикацию ветки. Повторно сверены 4 952 файла подтверждений и результаты 48 сценариев. Согласован этап 28 по расчёту дефицита материалов и подготовке проекта заявки. Пилот закрыт.
 
 > 01.01.2027 · [ROLE-WORK-MATERIALS-27](reviews/ROLE-WORK-MATERIALS-27.md) · IN_REVIEW. От [публикации этапа 26](https://github.com/akkunov/build-control/commit/f04c40c955bca370c0a26cd3a35f77c5640c83da) создана локальная ветка `codex/role-work-materials-27`. SHA этапа 26 на GitHub совпал, 0 запусков Actions, main без изменений. Код этапа 27 проверен на `0e3573cc90492b9f6b93fbe46a7cbc9c123df7ef`.
