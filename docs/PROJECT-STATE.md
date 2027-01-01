@@ -1,6 +1,8 @@
 # PROJECT-STATE — BUILD CONTROL
 
-> 01.01.2027 · ROLE-MATERIAL-SHORTAGE-28 · IN_PROGRESS. [Этап 27 опубликован](https://github.com/akkunov/build-control/commit/a2bffb3f9048ca7c2591226a89669afbb6163d69). Удалённая ветка совпала с локальным SHA, Actions не запускались, main без изменений. Новая ветка `codex/role-material-shortage-28`. Следующий шаг по утверждённому плану — расчёт дефицита и проект заявки на пополнение, затем локальные проверки. Публикация этапа 28 и запуск пилота не разрешены.
+> 01.01.2027 · [ROLE-MATERIAL-SHORTAGE-28](reviews/ROLE-MATERIAL-SHORTAGE-28.md) · IN_REVIEW. Локальная ветка `codex/role-material-shortage-28` от [публикации этапа 27](https://github.com/akkunov/build-control/commit/a2bffb3f9048ca7c2591226a89669afbb6163d69). Удалённый SHA совпал с локальным, 0 запусков Actions, main без изменений. Проверенный код этапа 28 `f4a6a3b21d31633b2285389dd306c41bdb46a3a4`.
+>
+> В [сводке материалов объекта](acceptance/ROLE-MATERIAL-SHORTAGE-28.md) директор видит дефицит по материалу, свободный запас, резервы и расшифровку. Сохраняется один актуальный проект заявки на пополнение с историей. Без автоматической отправки, выдачи или изменения остатков. Пройдены 115 тестов, миграции на чистой и обновляемой PostgreSQL, 164 состояния формы и [48 из 48 сценариев](../.foundation-cache/role-stage28/rc/review.html). [Локальная передача](../.foundation-cache/role-stage28/checkpoint.txt). Этап 28 не опубликован. GitHub CI NOT_RUN. Пилот закрыт. Далее приёмка владельцем.
 
 > 01.01.2027 · [ROLE-WORK-MATERIALS-27](reviews/ROLE-WORK-MATERIALS-27.md) · ACCEPTED. Владелец принял этап на `ecb5ba2dd5f2302c5e7423864261db75acf67f1c` и разрешил публикацию ветки. Повторно сверены 4 952 файла подтверждений и результаты 48 сценариев. Согласован этап 28 по расчёту дефицита материалов и подготовке проекта заявки. Пилот закрыт.
 
