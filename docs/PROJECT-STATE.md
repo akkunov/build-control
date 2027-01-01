@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 01.01.2027 · ROLE-WORK-MATERIALS-27 · IN_PROGRESS. [Этап 26 опубликован](https://github.com/akkunov/build-control/commit/f04c40c955bca370c0a26cd3a35f77c5640c83da) в `codex/role-material-norms-26`. SHA подтверждён, 0 запусков Actions, main без изменений. В локальной ветке `codex/role-work-materials-27` от этого коммита выполняется [согласованное дополнение](specifications/APPROVALS.md) для оставшихся 654 работ. Критерии в [реестре](tasks/registry.json). Публикация этапа 27 и пилот не запрошены.
+
 > 01.01.2027 · [ROLE-MATERIAL-NORMS-26](reviews/ROLE-MATERIAL-NORMS-26.md) · ACCEPTED. Владелец принял `b60a26948bbffa1654183de4d3de0e22c9f53219` и поручил опубликовать ветку `codex/role-material-norms-26`. Сверены 4 798 контрольных сумм, 7 журналов и 48 локальных сценариев. Согласованный план 23–26 выполнен. Следующее поручение — этап 27, его содержание в прежнем плане не указано. Пилот закрыт.
 
 > 01.01.2027 · [ROLE-MATERIAL-NORMS-26](reviews/ROLE-MATERIAL-NORMS-26.md) · IN_REVIEW. Ветка `codex/role-material-norms-26` от [опубликованного этапа 25](https://github.com/akkunov/build-control/commit/4f72ed6d0e0dbe7d38ec2ee3e889fd9fc1a60a12). SHA на GitHub совпал, main без изменений, запусков Actions для публикации нет. Локально проверен код `5b32861b94d89cf5b3a645a7a0ff10437733b9d4`.
