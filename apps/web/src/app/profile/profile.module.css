@@ -96,6 +96,10 @@
   align-items: center;
   gap: 12px;
 }
+/* Keep the title spacing independent of the shell stylesheet load order. */
+.page .top h1 {
+  margin: 0;
+}
 .top p {
   margin-top: 6px;
   font-size: 15px;
