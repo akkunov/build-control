@@ -135,8 +135,54 @@ const approved = z.strictObject({
   includesLoss: z.boolean(),
   basis: z.string().nullable(),
 });
+const draftVersion = z.int().nonnegative();
+export const replenishmentCommand = z.strictObject({
+  tenantId: id,
+  projectId: id,
+  commandKey: id,
+  version: draftVersion,
+  snapshot,
+  kind: z.enum(["DRAFT", "DISCARD"]),
+  materialIds: z.array(id),
+});
+export const replenishmentReceipt = z.strictObject({
+  id,
+  version: revision,
+  saved: z.int().nonnegative(),
+});
+const stock = z.strictObject({
+  materialId: id,
+  physical: decimal,
+  held: decimal,
+  free: decimal,
+  atCrews: decimal,
+  reserved: decimal,
+  unreserved: decimal,
+  transit: decimal,
+  allocated: decimal,
+  reviewing: decimal,
+  consumed: decimal,
+  closed: decimal,
+  pendingLoss: decimal,
+  remaining: decimal,
+  shortage: decimal,
+  needsPrecisionReview: z.boolean(),
+});
+export const replenishmentPage = z.strictObject({
+  snapshot,
+  version: draftVersion,
+  rows: z.array(stock),
+  draft: z
+    .strictObject({
+      current: z.boolean(),
+      createdAt: z.string(),
+      items: z.array(z.strictObject({ ...material, quantity: decimal })),
+    })
+    .nullable(),
+});
 export const planNeedsPage = z.strictObject({
   project: z.string(),
+  replenishment: replenishmentPage.nullable(),
   snapshot,
   pending: z.int().nonnegative(),
   lines: z.array(

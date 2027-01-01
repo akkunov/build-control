@@ -23,6 +23,8 @@ import {
   planNeedsPage,
   savePlanNeeds,
   planNeedsReceipt,
+  replenishmentCommand,
+  replenishmentReceipt,
   normsQuery,
   normsCommand,
   normsPage,
@@ -234,6 +236,17 @@ export class AuthController {
     @Body() body: unknown,
   ) {
     return this.auth.access(req, res, body, "planNeedsCommand");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(replenishmentCommand) })
+  @ApiOkResponse({ schema: projectSchema(replenishmentReceipt) })
+  @Post("projects/norms/replenishment")
+  replenishment(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "replenishment");
   }
   @accessErrors()
   @ApiBody({ schema: projectSchema(normsQuery) })

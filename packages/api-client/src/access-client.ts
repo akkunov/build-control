@@ -323,6 +323,27 @@ export function accessClient(
         };
       return { ok: true as const, data: schemas.planNeedsReceipt.parse(value) };
     },
+    async writeReplenishment(
+      body: z.input<typeof schemas.replenishmentCommand>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/norms/replenishment",
+        signal,
+        schemas.replenishmentCommand.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return {
+        ok: true as const,
+        data: schemas.replenishmentReceipt.parse(value),
+      };
+    },
     async queryNorms(
       body: z.input<typeof schemas.normsQuery>,
       signal: AbortSignal,

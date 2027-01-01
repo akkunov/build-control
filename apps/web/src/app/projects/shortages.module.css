@@ -1,0 +1,92 @@
+.section {
+  margin: 16px 0 24px;
+  font-variant-numeric: tabular-nums;
+}
+.section h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.draft {
+  padding: 16px;
+  border: 1px solid var(--bc-border-default);
+  border-radius: 12px;
+  margin: 0 0 16px;
+}
+.material {
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--bc-border-default);
+}
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: center;
+}
+.head div {
+  display: grid;
+  gap: 4px;
+  text-align: right;
+}
+.head span,
+.choice p,
+.material details {
+  color: var(--bc-text-secondary);
+  font-size: 14px;
+}
+.head .need strong,
+.material summary {
+  color: var(--bc-action-link);
+}
+.material summary {
+  width: fit-content;
+  min-height: 44px;
+  padding: 12px 0;
+  box-sizing: border-box;
+  font-weight: 600;
+}
+.material dl {
+  margin: 0 0 12px;
+  display: grid;
+  gap: 6px;
+  max-width: 640px;
+}
+.material dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.material dd {
+  flex: 0 0 auto;
+  max-width: 48%;
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  color: var(--bc-text-primary);
+}
+.choice {
+  border-top: 1px solid var(--bc-border-default);
+  margin: 8px 0;
+}
+.choice label {
+  margin: 0;
+}
+@container (max-width:640px) {
+  .head {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    align-items: start;
+  }
+  .head > strong {
+    grid-column: 1/-1;
+  }
+  .head div {
+    text-align: left;
+    font-size: 14px;
+  }
+  .head span {
+    font-size: 13px;
+  }
+  .draft {
+    padding: 10px;
+  }
+}

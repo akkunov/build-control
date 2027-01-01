@@ -6,6 +6,8 @@ import {
   planNeedsQuery,
   savePlanNeeds,
   planNeedsReceipt,
+  replenishmentCommand,
+  replenishmentReceipt,
 } from "@build-control/contracts/access";
 import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
 import { CommandError, executeCommand } from "../../common/command.js";
@@ -20,6 +22,7 @@ import {
   materialSelection,
 } from "./suggestions.js";
 import { byCode as library } from "../catalog/library/index.js";
+import { recordDraft, replenishment } from "./shortage.js";
 
 type Tx = Prisma.TransactionClient;
 type Query = z.output<typeof planNeedsQuery>;
@@ -234,6 +237,9 @@ export async function readPlanNeeds(
           : { candidates: [], matches: 0, suggested: 0, suggestedSections: [] };
       return planNeedsPage.parse({
         project,
+        replenishment: q.lineId
+          ? null
+          : await replenishment(tx, q, { amounts, snapshot }),
         lines,
         totals: [...totals.values()],
         pending: pending.length,
@@ -243,6 +249,45 @@ export async function readPlanNeeds(
     },
     { isolationLevel: "RepeatableRead" },
   );
+}
+
+export async function writeReplenishment(
+  db: PrismaClient,
+  actor: Identity,
+  input: unknown,
+  correlationId: string = randomUUID(),
+) {
+  const parsed = replenishmentCommand.safeParse(input);
+  if (!parsed.success) invalid();
+  const d = parsed.data;
+  return executeCommand(db, {
+    actorId: actor.actorId,
+    tenantId: d.tenantId,
+    scopeId: d.projectId,
+    operation: "norms.REPLENISH",
+    commandKey: d.commandKey,
+    correlationId,
+    payload: d,
+    parseResult: (value) => replenishmentReceipt.parse(value),
+    authorize: async (tx) => {
+      await projectDirector(tx, actor, d.tenantId, null);
+      const [active] = await tx.$queryRaw<
+        { id: string }[]
+      >`SELECT id FROM project WHERE tenant_id=${d.tenantId}::uuid AND id=${d.projectId}::uuid AND status='ACTIVE' FOR UPDATE`;
+      if (!active) unavailable();
+      return "DIR";
+    },
+    apply: async (tx) => {
+      const plan = await calculate(tx, d, false);
+      return recordDraft(
+        tx,
+        actor.actorId,
+        d,
+        await replenishment(tx, d, plan),
+        plan.pending.length,
+      );
+    },
+  });
 }
 
 export async function writePlanNeeds(

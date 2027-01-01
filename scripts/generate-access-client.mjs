@@ -137,6 +137,12 @@ export function attachmentClient(send:(path:string,options:RequestInit)=>Promise
     ["requests/command", "writeRequests", "requestsCommand", "requestsReceipt"],
     ["norms/plan", "queryPlanNeeds", "planNeedsQuery", "planNeedsPage"],
     ["norms/save-plan", "savePlanNeeds", "savePlanNeeds", "planNeedsReceipt"],
+    [
+      "norms/replenishment",
+      "writeReplenishment",
+      "replenishmentCommand",
+      "replenishmentReceipt",
+    ],
     ["norms/query", "queryNorms", "normsQuery", "normsPage"],
     ["norms/command", "writeNorms", "normsCommand", "normsReceipt"],
     ["delivery", "delivery", "deliveryRequest", "deliveryResponse"],

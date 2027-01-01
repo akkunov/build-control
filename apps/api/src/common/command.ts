@@ -36,8 +36,12 @@ export function executeCommand<T extends { version: number }>(
 ) {
   return db.$transaction(
     async (tx) => {
-      // Freeze only this tenant's writers while evaluating project closure.
-      if (command.operation === "projects.close")
+      // These cross-module snapshots span multiple reads, including absent
+      // stock rows. Exclude concurrent writers only for this tenant.
+      if (
+        command.operation === "projects.close" ||
+        command.operation === "norms.REPLENISH"
+      )
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${command.tenantId}::uuid::text,67814))`;
       else
         await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtextextended(${command.tenantId}::uuid::text,67814))`;

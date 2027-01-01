@@ -40,7 +40,15 @@ import {
   writeReservations,
   dispatchReserved,
 } from "../src/modules/reservations/service.js";
+import { writePlan } from "../src/modules/projects/plans.js";
+import {
+  readPlanNeeds,
+  writePlanNeeds,
+  writeReplenishment,
+} from "../src/modules/norms/plan.js";
+
 type Member = Identity & { membershipId: string };
+
 export async function exerciseReservations(
   owner: PrismaClient,
   db: PrismaClient,
@@ -587,6 +595,16 @@ export async function exerciseReservations(
     ],
   };
   await postInventory(db, wh, opening, async () => opening);
+  const shortages = async () => {
+    const summary = (await readPlanNeeds(db, dir, { tenantId, projectId }))
+      .replenishment;
+    const material = summary?.rows.find((r) => r.materialId === materialId);
+    assert.ok(summary && material);
+    return { summary, material };
+  };
+  const beforeHold = await shortages();
+  assert.equal(beforeHold.material.unreserved, "1500");
+  assert.equal(beforeHold.material.remaining, "1500");
   const stock = async () => {
     const snapshot = await readStorage(db, dir, { tenantId });
     const b = snapshot.balances.find(
@@ -672,6 +690,133 @@ export async function exerciseReservations(
     2,
   );
   const held = await post(initial);
+  const afterHold = (await shortages()).material;
+  assert.equal(afterHold.reserved, "300");
+  assert.equal(afterHold.unreserved, "1200");
+  assert.equal(afterHold.remaining, "1200");
+  assert.equal(afterHold.physical, beforeHold.material.physical);
+  assert.equal(afterHold.shortage, beforeHold.material.shortage);
+  // Another eligible warehouse has 9.5 units from the inventory exercise.
+  assert.equal(beforeHold.material.free, "1009.5");
+  assert.equal(afterHold.free, "709.5");
+  assert.equal(afterHold.shortage, "490.5");
+  {
+    // The same central warehouses serve a second project. Its requirement
+    // cannot use stock earmarked for the first project.
+    const { projectId: second } = await writeProject(db, dir, {
+      ...key(),
+      kind: "CREATE",
+      name: "QA replenishment",
+      address: "QA",
+      foremanId: null,
+      layout: { blocks: 1, floors: 1, numbering: { start: 1, skipZero: true } },
+    });
+    const scope = { tenantId, projectId: second };
+    const floor = (await readProjects(db, dir, scope)).nodes?.find(
+      (n) => n.level === "FLOOR",
+    );
+    assert.ok(floor);
+    const { nodeId: zoneId } = await writeProject(db, dir, {
+      ...key(),
+      ...scope,
+      kind: "ADD_NODE",
+      level: "ZONE",
+      label: "QA",
+      parentId: floor.id,
+      expectedVersion: 1,
+    });
+    await writeProject(db, dir, {
+      ...key(),
+      ...scope,
+      kind: "ACTIVATE",
+      expectedVersion: 2,
+    });
+    const [type] = await db.$queryRaw<
+      { id: string }[]
+    >`SELECT work_type_id AS id FROM project_plan_line WHERE tenant_id=${tenantId}::uuid AND project_id=${projectId}::uuid AND id=${work}::uuid`;
+    assert.ok(type);
+    const { id: lineId } = await writePlan(db, dir, {
+      ...key(),
+      ...scope,
+      kind: "APPROVE",
+      workTypeId: type.id,
+      zoneId,
+      quantity: "1",
+      deadline: "2099-01-01",
+      note: null,
+    });
+    const all = await readPlanNeeds(db, dir, scope);
+    if (all.pending)
+      await writePlanNeeds(db, dir, {
+        ...key(),
+        ...scope,
+        snapshot: all.snapshot,
+      });
+    const compare = async (quantity: string) => {
+      await writeNorms(db, dir, {
+        ...key(),
+        ...scope,
+        lineId,
+        materialId,
+        planRevision: 1,
+        kind: "MANUAL",
+        quantity,
+        reason: "QA",
+      });
+      const page = await readPlanNeeds(db, dir, scope);
+      assert.equal(page.pending, 0);
+      const summary = page.replenishment;
+      const row = summary?.rows.find((i) => i.materialId === materialId);
+      assert.ok(summary && row);
+      assert.deepEqual(
+        [row.reserved, row.free, row.unreserved],
+        ["0", "709.5", "0"],
+      );
+      return { summary, row };
+    };
+    const partial = await compare("800");
+    assert.equal(partial.row.shortage, "90.5");
+    await writeReplenishment(db, dir, {
+      ...key(),
+      ...scope,
+      kind: "DRAFT",
+      snapshot: partial.summary.snapshot,
+      version: 0,
+      materialIds: [materialId],
+    });
+    const saved = (await readPlanNeeds(db, dir, scope)).replenishment?.draft;
+    assert.equal(saved?.items[0]?.quantity, "90.5");
+    const full = await compare("709.5");
+    assert.equal(full.summary.draft?.current, false);
+    assert.equal(full.row.shortage, "0");
+    await assert.rejects(
+      writeReplenishment(db, dir, {
+        ...key(),
+        ...scope,
+        kind: "DRAFT",
+        snapshot: full.summary.snapshot,
+        version: 1,
+        materialIds: [materialId],
+      }),
+      { status: 422 },
+    );
+    assert.equal((await compare("1")).row.shortage, "0");
+    assert.deepEqual((await shortages()).material, afterHold);
+    console.log(
+      "ROLE-MATERIAL-SHORTAGE-28 shared warehouses, foreign reserve, covered item refused, surplus clamped PASS",
+    );
+  }
+  await assert.rejects(
+    writeReplenishment(db, dir, {
+      ...key(),
+      projectId,
+      kind: "DRAFT",
+      version: beforeHold.summary.version,
+      snapshot: beforeHold.summary.snapshot,
+      materialIds: [materialId],
+    }),
+    { status: 409 },
+  );
   const updated = await keeperInbox(),
     changed = updated.find((n) => n.caseId === lineId);
   assert.ok(changed && !changed.read && changed.version > a.version);
@@ -759,6 +904,11 @@ export async function exerciseReservations(
   });
   await assert.rejects(post(send(held.holdId, 3, "10")), { status: 422 });
   await dispatchReserved(db, wh, send(held.holdId, 3, "100"));
+  const inTransit = (await shortages()).material;
+  assert.equal(inTransit.reserved, "200");
+  assert.equal(inTransit.transit, "100");
+  assert.equal(inTransit.free, afterHold.free);
+  assert.equal(inTransit.shortage, afterHold.shortage);
   assert.deepEqual(await stock(), ["900", "200", "700", 2]);
   await post(release(held.holdId, 4, "200"));
   const timeout = await post(reserve(5, "200", 1800));
@@ -1092,6 +1242,7 @@ export async function exerciseReservations(
   };
   await assert.rejects(transfer(loss), { status: 403 });
   await transfer(loss, dir);
+  assert.equal((await shortages()).material.pendingLoss, "10");
   await compareDispatch(["300", "290", "5", "0", "10"]);
   console.log(
     "ROLE-FLOWS-19 four scoped dispatch journals and open transit after split, refusal and loss PASS",
@@ -1111,6 +1262,8 @@ export async function exerciseReservations(
   );
   const close = { ...event(6), kind: "CLOSE", reason: "QA" };
   await transfer(close, eng);
+  assert.equal((await shortages()).material.closed, "10");
+  assert.equal((await shortages()).material.pendingLoss, "0");
   assert.equal((await inspect()).pending, "0");
   const settledLine = (await readRequests(db, dir, { tenantId })).requests.find(
     (r) => r.id === full.requestId,
@@ -1247,6 +1400,10 @@ export async function exerciseReservations(
       ],
       ["285", held, available, allocated, expense],
     );
+    const row = (await shortages()).material;
+    assert.equal(row.allocated, allocated);
+    assert.equal(row.reviewing, expense);
+    assert.equal(row.atCrews, available);
     assert.deepEqual(page.movements, snapshot.movements);
   };
   await verify("165", "120", "120", "0");
@@ -1360,6 +1517,9 @@ export async function exerciseReservations(
   ]);
   assert.equal(outcomes.filter((x) => x.status === "fulfilled").length, 1);
   await verify("185", "100", "50", "50");
+  console.log(
+    "ROLE-MATERIAL-SHORTAGE-28 real stock, partial reserve, transit, loss decision, allocations and unposted expense PASS",
+  );
   const crossLine = await submit("1");
   await writeNorms(db, dir, {
     ...key(),

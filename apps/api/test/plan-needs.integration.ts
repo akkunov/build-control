@@ -9,7 +9,11 @@ import { writePlan } from "../src/modules/projects/plans.js";
 import { writeCatalog } from "../src/modules/catalog/service.js";
 import { edition as materialEdition } from "../src/modules/catalog/library/index.js";
 import { writeNorms, readNorms } from "../src/modules/norms/service.js";
-import { readPlanNeeds, writePlanNeeds } from "../src/modules/norms/plan.js";
+import {
+  readPlanNeeds,
+  writePlanNeeds,
+  writeReplenishment,
+} from "../src/modules/norms/plan.js";
 
 export async function exercisePlanNeeds(
   owner: PrismaClient,
@@ -223,6 +227,100 @@ export async function exercisePlanNeeds(
     { status: 403 },
   );
   assert.equal((await overview()).pending, 0);
+  assert.equal((await query()).replenishment, null);
+  const ready = (await overview()).replenishment;
+  assert.ok(ready && next.replenishment);
+  assert.equal(ready.draft, null);
+  assert.equal(ready.version, 0);
+  const concreteRow = ready.rows.find((r) => r.materialId === concrete.id);
+  assert.equal(concreteRow?.shortage, "12.17035");
+  const draft = {
+    ...scope,
+    kind: "DRAFT",
+    version: 0,
+    snapshot: ready.snapshot,
+    materialIds: [concrete.id, sand.id],
+    commandKey: randomUUID(),
+  };
+  const store = (patch: object = {}) =>
+    writeReplenishment(db, dir, { ...draft, ...patch });
+  await assert.rejects(store({ snapshot: next.replenishment.snapshot }), {
+    status: 409,
+  });
+  await assert.rejects(store({ materialIds: [randomUUID()] }), { status: 422 });
+  await assert.rejects(store({ materialIds: [sand.id, sand.id] }), {
+    status: 422,
+  });
+  await assert.rejects(store({ quantity: "12" }), { status: 422 });
+  await assert.rejects(store({ materialIds: [] }), { status: 422 });
+  await assert.rejects(store({ tenantId: foreign }), { status: 403 });
+  await assert.rejects(store({ projectId: randomUUID() }), { status: 404 });
+  await assert.rejects(writeReplenishment(db, eng, draft), { status: 403 });
+  await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_draft_fail CHECK(false) NOT VALID`;
+  try {
+    await assert.rejects(store());
+  } finally {
+    await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_draft_fail`;
+  }
+  assert.deepEqual((await overview()).replenishment, ready);
+  const attempt = await Promise.allSettled([
+    store(),
+    store({ commandKey: randomUUID() }),
+  ]);
+  assert.equal(attempt.filter((x) => x.status === "fulfilled").length, 1);
+  const result = attempt.find((x) => x.status === "fulfilled");
+  assert.ok(result);
+  assert.equal(result.value.saved, 2);
+  const [receipt] = await owner.$queryRaw<
+    { id: string; key: string }[]
+  >`SELECT a.id,a.command_key AS key FROM command_audit a
+    JOIN command_outbox o ON o.event_id=a.id WHERE a.tenant_id=${tenantId}::uuid AND a.fact_id=${result.value.id}::uuid`;
+  assert.ok(receipt);
+  const key = { commandKey: receipt.key };
+  assert.deepEqual(await store(key), result.value);
+  await assert.rejects(store({ ...key, materialIds: [concrete.id] }), {
+    status: 409,
+  });
+  await assert.rejects(
+    writeReplenishment(
+      db,
+      { ...dir, sessionId: randomUUID() },
+      { ...draft, ...key },
+    ),
+    { status: 403 },
+  );
+  for (const row of [
+    (
+      await directorJournal(db, dir, {
+        tenantId,
+        mode: "detail",
+        event: receipt.id,
+      })
+    ).events[0],
+    (await readAudit(db, dir, { tenantId, entryId: receipt.id })).events[0],
+  ]) {
+    assert.equal(row?.action, "REPLENISH");
+    assert.equal(row.after, "2");
+  }
+  const current = (await overview()).replenishment;
+  assert.ok(current?.draft?.current);
+  assert.equal(
+    current.draft.items.find((i) => i.materialId === concrete.id)?.quantity,
+    "12.17035",
+  );
+  await assert.rejects(store({ commandKey: randomUUID(), version: 1 }), {
+    status: 409,
+  });
+  assert.equal(
+    (
+      await store({
+        commandKey: randomUUID(),
+        version: 1,
+        materialIds: [sand.id],
+      })
+    ).version,
+    2,
+  );
   const history = () =>
     readNorms(db, dir, { tenantId, materialId: concrete.id });
   const prior = await history();
@@ -231,6 +329,27 @@ export async function exercisePlanNeeds(
   await send({ ...norm, rate: "1.02", expectedVersion: 1 });
   const changed = await overview();
   assert.equal(changed.pending, 1);
+  assert.equal(changed.replenishment?.draft?.current, false);
+  assert.equal(changed.replenishment?.draft?.items.length, 1);
+  await assert.rejects(store({ commandKey: randomUUID(), version: 2 }), {
+    status: 409,
+  });
+  const latest = {
+    version: 2,
+    snapshot: changed.replenishment?.snapshot,
+    commandKey: randomUUID(),
+  };
+  await assert.rejects(store(latest), { status: 422 });
+  assert.equal(
+    (await store({ ...latest, kind: "DISCARD", materialIds: [] })).saved,
+    0,
+  );
+  assert.equal((await overview()).replenishment?.draft, null);
+  assert.deepEqual(await store(key), result.value);
+  assert.equal((await overview()).replenishment?.version, 3);
+  console.log(
+    "ROLE-MATERIAL-SHORTAGE-28 exact multi-line needs, draft, revisions, stale selection, actor, audit/outbox, replay, race, rollback PASS",
+  );
   assert.deepEqual((await history()).history, prior.history);
   await writePlan(db, dir, {
     ...single,

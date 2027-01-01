@@ -10,7 +10,7 @@ WITH base AS MATERIALIZED (
         a.occurred_at stamp, a.version, a.correlation_id correlation,
         a.actor_role "actorRole", m.id "membershipId", u.display_name actor,
         a.result->>'state' state, a.result->>'outcome' outcome,
-        CASE WHEN a.operation='norms.SAVE_PLAN' THEN a.result->>'saved' END saved,
+        CASE WHEN a.operation IN ('norms.SAVE_PLAN','norms.REPLENISH') THEN a.result->>'saved' END saved,
         CASE WHEN a.operation IN ('plans.write','catalog.write') THEN a.result->>'added' END imported,
         CASE WHEN a.operation='plans.write' THEN (a.result->>'id')::uuid END line
  FROM command_audit a

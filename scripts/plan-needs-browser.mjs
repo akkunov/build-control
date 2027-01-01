@@ -14,6 +14,8 @@ export async function testPlanNeeds(page, origin) {
   const button = (name, root = main) =>
     root.getByRole("button", { name, exact: true });
   const text = (name) => panel.getByText(name, { exact: true });
+  const planned = (value) =>
+    panel.locator("[data-planned]").filter({ hasText: value });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.name));
   page.on("console", (m) => {
@@ -157,11 +159,11 @@ export async function testPlanNeeds(page, origin) {
     assert.equal(await panel.locator("article").count(), 5);
     await page.addScriptTag({ path: axe });
   }
-  async function matrix(lang, theme, state) {
+  async function matrix(lang, theme, state, anchor = panel) {
     for (const width of [320, 390, 768, 1440]) {
       const id = [state, lang, theme, width].join("-");
       await page.setViewportSize({ width, height: width < 500 ? 844 : 960 });
-      await panel.evaluate(async (el) => {
+      await anchor.evaluate(async (el) => {
         await document.fonts.ready;
         el.scrollIntoView({ block: "start" });
         await new Promise((r) =>
@@ -314,8 +316,9 @@ export async function testPlanNeeds(page, origin) {
     await button("Сохранить вручную", panel).click();
     await text("4,25 кг").waitFor();
     await button("Весь объект").click();
-    await text("170 кг").waitFor();
+    await planned("170 кг").waitFor();
     await matrix("ru", "light", "totals");
+    assert.equal(await button("Подготовить проект заявки").count(), 0);
     await button("Сохранить расчёт").click();
     // Use the browser's pinned HTTPS transport and lose only the first
     // response after the server committed. Replaying must reuse the key.
@@ -348,9 +351,81 @@ export async function testPlanNeeds(page, origin) {
     assert.equal(keys.length, 2);
     assert.equal(keys[0], keys[1]);
     await open("ru", "light");
-    await text("170 кг").waitFor();
-    await text("4,25 кг").waitFor();
+    await planned("170 кг").waitFor();
+    await planned("4,25 кг").waitFor();
     await text("Все расчёты сохранены").waitFor();
+    const stock = panel.locator("[data-stock]").first();
+    const selection = panel.locator("[data-selection]");
+    const draft = panel.locator("[data-draft]");
+    for (const lang of ["ru", "ky"])
+      for (const theme of ["light", "dark"]) {
+        await open(lang, theme);
+        await stock.locator("summary").click();
+        await stock.locator("dl").waitFor();
+        await matrix(lang, theme, "stock", stock);
+        await button(
+          lang === "ru"
+            ? "Подготовить проект заявки"
+            : "Өтүнмөнүн долбоорун даярдоо",
+        ).click();
+        assert.equal(
+          await selection.getByRole("checkbox", { checked: true }).count(),
+          2,
+        );
+        await matrix(lang, theme, "prepare", selection);
+      }
+    await open("ru", "light");
+    await button("Подготовить проект заявки").click();
+    await button("Снять выбор").click();
+    assert.ok(await button("Сохранить проект").isDisabled());
+    await button("Выбрать все").click();
+    await selection.getByRole("checkbox").first().uncheck();
+    const chosen = await selection
+      .locator("label")
+      .filter({ has: page.locator("input:checked") })
+      .locator("strong")
+      .innerText();
+    const attempts = [];
+    page.on("request", (req) => {
+      if (req.url().endsWith("/projects/norms/replenishment"))
+        attempts.push(req.postDataJSON());
+    });
+    await page.evaluate(() => {
+      const send = window.fetch;
+      window.fetch = async (...args) => {
+        const res = await send(...args);
+        if (res.url.endsWith("/projects/norms/replenishment") && res.ok) {
+          window.fetch = send;
+          await res.arrayBuffer();
+          throw new TypeError("Failed to fetch");
+        }
+        return res;
+      };
+    });
+    await button("Сохранить проект").click();
+    await button("Повторить", panel).click();
+    await draft.waitFor();
+    assert.equal(attempts.length, 2);
+    assert.deepEqual(attempts[0], attempts[1]);
+    assert.equal(attempts[0].materialIds.length, 1);
+    assert.equal(attempts[0].quantity, undefined);
+    assert.deepEqual(await draft.locator("strong").allInnerTexts(), [chosen]);
+    for (const lang of ["ru", "ky"])
+      for (const theme of ["light", "dark"]) {
+        await open(lang, theme);
+        await draft.waitFor();
+        assert.deepEqual(await draft.locator("strong").allInnerTexts(), [
+          chosen,
+        ]);
+        await matrix(lang, theme, "draft", draft);
+      }
+    await open("ru", "light");
+    await button("Изменить состав").click();
+    assert.ok(await button("Обновить проект").isDisabled());
+    await button("Выбрать все").click();
+    await button("Обновить проект").click();
+    await draft.locator("strong").nth(1).waitFor();
+    assert.equal(await draft.locator("strong").count(), 2);
     await panel
       .locator("article")
       .filter({ hasText: "Бетонирование колонн" })
@@ -382,11 +457,29 @@ export async function testPlanNeeds(page, origin) {
     await button("Сохранить вручную", panel).click();
     await text("0,75 кг").waitFor();
     await open("ru", "light");
-    await text("0,75 кг").waitFor();
-    await text("170 кг").waitFor();
+    await planned("0,75 кг").waitFor();
+    await planned("170 кг").waitFor();
     assert.equal(await text("Обычно без расходных материалов").count(), 0);
     assert.equal(await panel.getByText("Без расходников").count(), 0);
     await matrix("ru", "light", "exception");
+    await draft.getByRole("status").waitFor();
+    await matrix("ru", "light", "stale", draft);
+    await button("Обновить проект").click();
+    assert.equal(
+      await selection.getByRole("checkbox", { checked: true }).count(),
+      3,
+    );
+    await button("Обновить проект").click();
+    await draft.locator("strong").nth(2).waitFor();
+    assert.equal(await draft.getByRole("status").count(), 0);
+    await button("Снять проект").click();
+    await button("Подтвердить снятие").click();
+    await button("Подготовить проект заявки").waitFor();
+    await open("ru", "light");
+    assert.equal(await draft.count(), 0);
+    console.log(
+      "Stage 28 HTTPS: shortage, partial selection, lost reply replay, reload, stale draft, revision and withdrawal RU/KY + axe PASS",
+    );
     assert.deepEqual(errors, []);
     console.log(
       "Plan needs HTTPS: 5280 + 334 rows, 5 lines, 2 alternatives pages, reviewed PROJECT 8.5 × (12+8) = 170, manual 4.25, lost response and replay, reload PASS",

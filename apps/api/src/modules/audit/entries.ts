@@ -7,7 +7,7 @@ export function auditEntries(tenant: string, asOf: string) {
   scoped AS (
     SELECT a.id,a.tenant_id,a.actor_id,a.actor_role,a.operation,a.version,a.fact_id,a.scope_id,a.occurred_at,
       a.result->>'state' AS state,a.result->>'outcome' AS outcome,a.result->>'quantity' AS quantity,
-      CASE WHEN a.operation='norms.SAVE_PLAN' THEN a.result->>'saved' END AS saved,
+      CASE WHEN a.operation IN ('norms.SAVE_PLAN','norms.REPLENISH') THEN a.result->>'saved' END AS saved,
       CASE WHEN a.operation IN ('plans.write','catalog.write') THEN a.result->>'added' END AS imported,
       CASE WHEN a.operation='plans.write' THEN (a.result->>'id')::uuid END AS plan_id,
       split_part(a.operation,'.',1) AS domain,split_part(a.operation,'.',2) AS verb

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { access } from "../login/auth-request";
 import { needsLabels, type NeedsLabels } from "./needs-labels";
+import { Shortages, type DraftCommand } from "./shortages";
 import {
   fmt,
   materialName,
@@ -14,11 +15,19 @@ import s from "./needs.module.css";
 
 type Query = Parameters<typeof access.queryPlanNeeds>[0];
 type Command =
+  | DraftCommand
   | Parameters<typeof access.writeNorms>[0]
   | Parameters<typeof access.savePlanNeeds>[0];
 type Notice = keyof Pick<
   NeedsLabels,
-  "approved" | "manualSaved" | "failed" | "conflict" | "invalid" | "saved"
+  | "approved"
+  | "manualSaved"
+  | "failed"
+  | "conflict"
+  | "invalid"
+  | "saved"
+  | "draftSaved"
+  | "draftDropped"
 >;
 type Action = { query: Query; command?: Command; inspect?: Item };
 type View = { page: Page; query: Query; review?: Review };
@@ -78,9 +87,11 @@ export function PlanNeeds({
       try {
         if (command) {
           const response =
-            "snapshot" in command
-              ? await access.savePlanNeeds(command, signal)
-              : await access.writeNorms(command, signal);
+            "materialIds" in command
+              ? await access.writeReplenishment(command, signal)
+              : "snapshot" in command
+                ? await access.savePlanNeeds(command, signal)
+                : await access.writeNorms(command, signal);
           if (signal.aborted) return;
           if (!response.ok) {
             if (denied(response.status)) {
@@ -95,11 +106,15 @@ export function PlanNeeds({
             message = "conflict";
           } else
             message =
-              "snapshot" in command
-                ? "saved"
-                : command.kind === "APPROVE"
-                  ? "approved"
-                  : "manualSaved";
+              "materialIds" in command
+                ? command.kind === "DISCARD"
+                  ? "draftDropped"
+                  : "draftSaved"
+                : "snapshot" in command
+                  ? "saved"
+                  : command.kind === "APPROVE"
+                    ? "approved"
+                    : "manualSaved";
           // Once acknowledged, retries can only refresh the read model.
           pending = { query };
         }
@@ -354,16 +369,7 @@ export function PlanNeeds({
                     </button>
                   </article>
                 ))
-              ) : (
-                page.totals.map((item) => (
-                  <div className={s.total} key={item.materialId}>
-                    <span>{materialName(item, ky)}</span>
-                    <strong>
-                      {fmt(item.quantity)} {item.symbol}
-                    </strong>
-                  </div>
-                ))
-              )}
+              ) : null}
               {page.pending > 0 ? (
                 <div className={s.save}>
                   <span>
@@ -403,6 +409,29 @@ export function PlanNeeds({
               ) : (
                 page.totals.length > 0 && <p>{l.current}</p>
               )}
+              {page.replenishment &&
+                (page.totals.length > 0 || page.replenishment.draft) && (
+                  <Shortages
+                    key={
+                      page.replenishment.snapshot +
+                      ":" +
+                      page.replenishment.version
+                    }
+                    data={page.replenishment}
+                    totals={page.totals}
+                    pending={page.pending > 0}
+                    incomplete={missing > 0}
+                    language={language}
+                    onSave={(change) =>
+                      save({
+                        tenantId,
+                        projectId,
+                        commandKey: crypto.randomUUID(),
+                        ...change,
+                      })
+                    }
+                  />
+                )}
               {line ? (
                 <div className={s.picker}>
                   <h3>
