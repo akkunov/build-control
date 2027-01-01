@@ -13,8 +13,9 @@ import { fasteners } from "./fasteners.js";
 import { consumables } from "./consumables.js";
 import { hand } from "./hand.js";
 import { equipment } from "./equipment.js";
+import { workMaterials } from "./work-materials.js";
 
-export const edition = "2027.01";
+export const edition = "2027.01.2";
 export const sections: readonly Section[] = [
   ...metals,
   ...structure,
@@ -29,6 +30,7 @@ export const sections: readonly Section[] = [
   ...consumables,
   ...hand,
   ...equipment,
+  ...workMaterials,
 ];
 
 export function normalizeLabel(value: string) {

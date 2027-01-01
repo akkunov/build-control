@@ -1,13 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { normsCommand } from "@build-control/contracts/access";
 import {
   recommendations,
+  materialSelection,
   libraryMaterial,
 } from "../src/modules/norms/suggestions.js";
 import { works } from "../src/modules/projects/work-library/index.js";
-import { byCode } from "../src/modules/catalog/library/index.js";
+import { byCode, items } from "../src/modules/catalog/library/index.js";
+import { workSelections } from "../src/modules/norms/work-materials.js";
 import { units } from "../src/modules/catalog/library/model.js";
 import { savePlanNeeds } from "@build-control/contracts/access";
 const key = {
@@ -61,10 +63,14 @@ test("OPS-09 rate and allowance are exact plain decimals", () => {
     assert.ok(!normsCommand.safeParse({ ...base, ...override }).success);
 });
 
-test("stage 26 suggestions stay bound to published jobs, alternatives and consumable units", () => {
+test("all 945 work codes have an explicit policy, preserving the stage 26 suggestions and rates", () => {
   const linked = new Set<string>(),
     materials = new Set<string>();
   const references: string[] = [];
+  const original: unknown[] = [];
+  const noSupplies = new Set<string>();
+  assert.equal(workSelections.size, 654);
+  assert.equal(works.length, 945);
   let pairs = 0,
     variable = 0;
   for (const w of works) {
@@ -75,15 +81,40 @@ test("stage 26 suggestions stay bound to published jobs, alternatives and consum
       workUnit: units[w.unit].symbol,
     };
     const links = recommendations(row);
-    if (!links.size) continue;
-    linked.add(w.code);
+    const selection = workSelections.get(w.code);
+    if (!selection) original.push([w.code, [...links]]);
+    assert.equal(
+      materialSelection(row),
+      selection?.kind ?? "MATERIALS",
+      w.code,
+    );
+    assert.equal(materialSelection({ ...row, work: "Custom" }), "UNLISTED");
+    assert.equal(materialSelection({ ...row, workKy: "Custom" }), "UNLISTED");
+    assert.equal(materialSelection({ ...row, workUnit: "л" }), "UNLISTED");
     assert.equal(recommendations({ ...row, work: "Custom name" }).size, 0);
     assert.equal(recommendations({ ...row, workUnit: "л" }).size, 0);
+    if (selection?.kind === "NO_CONSUMABLES") {
+      assert.equal(links.size, 0, w.code);
+      noSupplies.add(w.code);
+      continue;
+    }
+    assert.ok(links.size, w.code);
+    linked.add(w.code);
+    if (selection) {
+      assert.deepEqual(
+        new Set(
+          [...links.keys()].map((x) => x.split(".").slice(0, 2).join(".")),
+        ),
+        new Set(selection.families),
+        w.code,
+      );
+    }
     for (const [code, hint] of links) {
       const item = byCode.get(code);
       assert.ok(item);
       assert.equal(item.usageType, "CONSUMABLE");
       assert.equal(item.trackingMode, "QUANTITY");
+      if (selection) assert.equal(hint.rate, null, w.code);
       assert.equal(
         libraryMaterial({ name: item.names.ky, symbol: item.unit.symbol, code })
           ?.code,
@@ -115,9 +146,18 @@ test("stage 26 suggestions stay bound to published jobs, alternatives and consum
   ]);
   assert.deepEqual(
     [linked.size, materials.size, pairs, variable],
-    [291, 2077, 5362, 2218],
+    [795, 3269, 11039, 7895],
   );
-  assert.ok(!linked.has("BC-W04-001"));
+  assert.equal(original.length, 291);
+  assert.equal(
+    createHash("sha256").update(JSON.stringify(original)).digest("hex"),
+    "54cc16c7b8282fdf8be3728f912ba44c9202992ca5d84cf15b47232e1553e448",
+  );
+  assert.equal(noSupplies.size, 150);
+  for (const code of ["BC-W04-001", "BC-W02-001", "BC-W42-013"])
+    assert(noSupplies.has(code));
+  for (const item of items.slice(5280))
+    assert.ok(materials.has(item.code), item.code);
 });
 
 test("stage 26 calculation accepts a version token, never user quantities or author overrides", () => {

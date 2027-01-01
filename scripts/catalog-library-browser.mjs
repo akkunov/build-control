@@ -25,7 +25,7 @@ export async function testLibrary(page, origin) {
     const title = ky ? "Даяр маалымдама" : "Готовый справочник";
     await button(title).click();
     await heading(title).waitFor();
-    await heading((ky ? "Табылды" : "Найдено") + " · 5280").waitFor();
+    await heading((ky ? "Табылды" : "Найдено") + " · 5614").waitFor();
   }
   async function search(text) {
     await main.getByLabel("Название или размер", { exact: true }).fill(text);
@@ -60,7 +60,7 @@ export async function testLibrary(page, origin) {
         await page.locator("html").getAttribute("data-theme"),
         theme,
       );
-      assert.equal(await main.locator("form select option").count(), 86);
+      assert.equal(await main.locator("form select option").count(), 101);
       assert.equal(await main.locator("section ul > li").count(), 20);
       await page.addScriptTag({ path: axe });
       for (const width of [320, 390, 768, 1440]) {
@@ -120,7 +120,7 @@ export async function testLibrary(page, origin) {
   await main.locator("form select").selectOption("drilling");
   await button("Добавить · Перфоратор SDS-plus 800 Вт").waitFor();
   await button("Сбросить фильтры").click();
-  await heading("Найдено · 5280").waitFor();
+  await heading("Найдено · 5614").waitFor();
   await search("___absent___");
   await main.getByText("Ничего не найдено", { exact: true }).waitFor();
   await search("600 x 300 х 200 газоблок");

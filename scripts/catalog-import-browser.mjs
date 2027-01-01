@@ -97,7 +97,7 @@ export async function testCatalogImport(page, origin) {
           : "Заполнить каталог",
     ).click();
     await ready(ky ? "Баарын тандоо" : "Выбрать все");
-    assert.equal(await main.getByRole("checkbox").count(), work ? 42 : 85);
+    assert.equal(await main.getByRole("checkbox").count(), work ? 42 : 100);
   }
   async function matrix(language, theme, prefix) {
     const section = main
@@ -143,7 +143,7 @@ export async function testCatalogImport(page, origin) {
         const counts = panel.locator(
           'label:has(input[type="checkbox"]) strong',
         );
-        assert.equal(await counts.count(), prefix === "works" ? 42 : 85, id);
+        assert.equal(await counts.count(), prefix === "works" ? 42 : 100, id);
         assert.deepEqual(
           await counts.evaluateAll((elements) =>
             elements
@@ -262,18 +262,18 @@ export async function testCatalogImport(page, origin) {
     await field("Поиск по разделам").fill("");
     await button("Снять выбор").click();
     await button("Импорт Excel").click();
-    await upload(await fixture(false), 5280);
-    await inspect(5280);
+    await upload(await fixture(false), 5614);
+    await inspect(5614);
     console.log("OPS-08 complete Excel preview on an empty company PASS");
     await button("К выбору данных").click();
     await button("Готовые разделы").click();
     await button("Выбрать все").click();
-    await inspect(5280);
+    await inspect(5614);
     await matrix("ru", "light", "preview");
     await field("Название, код или раздел").fill("арматура A500C 6");
     await main.getByText("Арматура А500С Ø6 мм", { exact: true }).waitFor();
     await page.context().setOffline(true);
-    await button("Добавить новые · 5280").click();
+    await button("Добавить новые · 5614").click();
     await main
       .getByRole("alert")
       .filter({ hasText: "Нет подтверждения" })
@@ -293,14 +293,14 @@ export async function testCatalogImport(page, origin) {
       .first()
       .waitFor();
     console.log(
-      "OPS-08 sections, offline retry, 5280 committed + bilingual search PASS",
+      "OPS-08 sections, offline retry, 5614 committed + bilingual search PASS",
     );
     await button("Заполнить каталог").click();
     await button("Импорт Excel").click();
     await template(false);
     await upload(excel(Buffer.from("invalid")), 0);
-    await upload(await fixture(false), 5280);
-    await inspect(0, 5280);
+    await upload(await fixture(false), 5614);
+    await inspect(0, 5614);
     await button("К выбору данных").click();
     const { workbook } =
       await import("../apps/api/dist/modules/delivery/render.js");
@@ -346,7 +346,7 @@ export async function testCatalogImport(page, origin) {
     await button("Добавить новые · 2").click();
     await text("Справочник обновлён").waitFor();
     console.log(
-      "OPS-08 template, 5280 Excel matches, malformed file, duplicate selection and edited unit PASS",
+      "OPS-08 template, 5614 Excel matches, malformed file, duplicate selection and edited unit PASS",
     );
     await open(true);
     await button("Импорт Excel").click();

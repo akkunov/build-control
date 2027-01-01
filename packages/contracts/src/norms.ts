@@ -150,6 +150,7 @@ export const planNeedsPage = z.strictObject({
       location: z.string(),
       volume: decimal,
       planRevision: revision,
+      selection: z.enum(["MATERIALS", "NO_CONSUMABLES", "UNLISTED"]),
       entries: z.array(
         z.strictObject({
           ...material,
@@ -167,4 +168,7 @@ export const planNeedsPage = z.strictObject({
   ),
   matches: z.int().nonnegative(),
   suggested: z.int().nonnegative(),
+  suggestedSections: z.array(
+    z.strictObject({ code: z.string(), ru: z.string(), ky: z.string() }),
+  ),
 });

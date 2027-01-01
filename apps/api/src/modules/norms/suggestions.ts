@@ -5,6 +5,7 @@ import {
 import { units } from "../catalog/library/model.js";
 import { symbolKey } from "../catalog/library-units.js";
 import { byCode as works } from "../projects/work-library/index.js";
+import { workSelections } from "./work-materials.js";
 
 // Stable published work codes → alternative material families. One covering
 // layer, route, net volume or installed piece only. Never sum alternatives.
@@ -165,7 +166,6 @@ link(36, [3, 5], "sewer.pvc", "sewer.sn8", "sewer.double");
 link(37, [1, 2, 3], "power.armor");
 link(37, [4], "conduit.pe");
 link(38, [11], "landscape.tile");
-link(38, [13], "landscape.tactile");
 link(40, [21], "landscape.rubber");
 link(41, [20], "precast.lintel");
 
@@ -312,13 +312,45 @@ const sheets = [
     rule: "PASTA",
   },
 ] as const;
-export function recommendations(work: {
+type WorkCard = {
   code: string | null;
   work: string;
   workKy: string | null;
   workUnit: string;
-}) {
+};
+function original(work: WorkCard) {
   const ref = work.code ? works.get(work.code) : undefined;
+  if (
+    !ref ||
+    normalizeLabel(ref.label) !== normalizeLabel(work.work) ||
+    (work.workKy !== null &&
+      normalizeLabel(ref.labelKy) !== normalizeLabel(work.workKy)) ||
+    symbolKey(units[ref.unit].symbol) !== symbolKey(work.workUnit)
+  )
+    return;
+  return ref;
+}
+
+export function materialSelection(work: WorkCard) {
+  const ref = original(work);
+  if (!ref) return "UNLISTED";
+  return workSelections.get(ref.code)?.kind ?? "MATERIALS";
+}
+
+// Match only catalog families. Unknown names or incompatible units must never
+// acquire the policy of a published work merely by reusing its code.
+const componentsByFamily = new Map<string, string[]>();
+for (const [code, item] of materials) {
+  if (item.usageType !== "CONSUMABLE" || item.trackingMode !== "QUANTITY")
+    continue;
+  const family = code.split(".").slice(0, 2).join(".");
+  const list = componentsByFamily.get(family) ?? [];
+  list.push(code);
+  componentsByFamily.set(family, list);
+}
+
+export function recommendations(work: WorkCard) {
+  const ref = original(work);
   const result = new Map<
     string,
     {
@@ -329,14 +361,16 @@ export function recommendations(work: {
         | (typeof sheets)[number]["rule"];
     }
   >();
-  if (
-    !ref ||
-    normalizeLabel(ref.label) !== normalizeLabel(work.work) ||
-    (work.workKy !== null &&
-      normalizeLabel(ref.labelKy) !== normalizeLabel(work.workKy)) ||
-    symbolKey(units[ref.unit].symbol) !== symbolKey(work.workUnit)
-  )
+  if (!ref) return result;
+  const selection = workSelections.get(ref.code);
+  if (selection) {
+    if (selection.kind === "MATERIALS") {
+      for (const family of selection.families)
+        for (const code of componentsByFamily.get(family) ?? [])
+          result.set(code, { rate: null, rule: selection.rule });
+    }
     return result;
+  }
   const sheet = sheets.find((f) => f.code === ref.code);
   if (
     sheet &&

@@ -5,7 +5,7 @@ import { join } from "node:path";
 const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 
 export async function testPlanNeeds(page, origin) {
-  const { sections } =
+  const { sections, edition } =
     await import("../apps/api/dist/modules/catalog/library/index.js");
   const folder = process.env.BC_NEEDS_SHOTS;
   if (folder) await mkdir(folder, { recursive: true });
@@ -25,110 +25,118 @@ export async function testPlanNeeds(page, origin) {
       console.log("HTTP", r.status(), new URL(r.url()).pathname);
   });
   page.setDefaultTimeout(16000);
-  const total = await page.evaluate(
-    async (sections) => {
-      const session = await (await fetch("/api/v1/auth/session")).json();
-      const tenantId = session.principal.memberships[0].tenantId;
-      async function post(path, values, command = false) {
-        const res = await fetch("/api/v1/auth/" + path, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            tenantId,
-            ...values,
-            ...(command ? { commandKey: crypto.randomUUID() } : {}),
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw Error(path + " " + res.status + " " + data.code);
-        return data;
-      }
-      const { projectId } = await post(
-        "projects/command",
-        {
-          kind: "CREATE",
-          name: "QA Norms",
-          address: "Ош",
-          foremanId: null,
-          layout: {
-            blocks: 1,
-            floors: 1,
-            numbering: { start: 1, skipZero: true },
-          },
+  const populate = async ({ sections, edition, upgrade }) => {
+    const session = await (await fetch("/api/v1/auth/session")).json();
+    const tenantId = session.principal.memberships[0].tenantId;
+    async function post(path, values, command = false) {
+      const res = await fetch("/api/v1/auth/" + path, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          tenantId,
+          ...values,
+          ...(command ? { commandKey: crypto.randomUUID() } : {}),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw Error(path + " " + res.status + " " + data.code);
+      return data;
+    }
+    const input = {
+      language: "ru",
+      skip: [],
+      target: { kind: "MATERIALS" },
+      source: { kind: "SECTIONS", edition, sections },
+    };
+    const { digest } = await post("catalog/import/preview", input);
+    const { added } = await post(
+      "catalog/import/apply",
+      { ...input, digest },
+      true,
+    );
+    if (upgrade) return added;
+    const { projectId } = await post(
+      "projects/command",
+      {
+        kind: "CREATE",
+        name: "QA Norms",
+        address: "Ош",
+        foremanId: null,
+        layout: {
+          blocks: 1,
+          floors: 1,
+          numbering: { start: 1, skipZero: true },
         },
-        true,
-      );
-      const { nodes } = await post("projects/query", { projectId });
-      const { nodeId: zoneId } = await post(
-        "projects/command",
-        {
-          projectId,
-          kind: "ADD_NODE",
-          level: "ZONE",
-          label: "Зал",
-          parentId: nodes.find((n) => n.level === "FLOOR").id,
-          expectedVersion: 1,
-        },
-        true,
-      );
-      await post(
-        "projects/command",
-        { kind: "ACTIVATE", expectedVersion: 2, projectId },
-        true,
-      );
-      const input = {
+      },
+      true,
+    );
+    const { nodes } = await post("projects/query", { projectId });
+    const { nodeId: zoneId } = await post(
+      "projects/command",
+      {
+        projectId,
+        kind: "ADD_NODE",
+        level: "ZONE",
+        label: "Зал",
+        parentId: nodes.find((n) => n.level === "FLOOR").id,
+        expectedVersion: 1,
+      },
+      true,
+    );
+    await post(
+      "projects/command",
+      { kind: "ACTIVATE", expectedVersion: 2, projectId },
+      true,
+    );
+    for (const [code, volumes] of [
+      ["BC-W23-010", ["12", "8"]],
+      ["BC-W12-001", ["10"]],
+      ["BC-W07-009", ["17"]],
+      ["BC-W42-013", ["3"]],
+    ]) {
+      const { items, edition } = await post("projects/plans/library", {
+        projectId,
         language: "ru",
-        skip: [],
-        target: { kind: "MATERIALS" },
-        source: { kind: "SECTIONS", edition: "2027.01", sections },
-      };
-      const { digest } = await post("catalog/import/preview", input);
-      const { added } = await post(
-        "catalog/import/apply",
-        { ...input, digest },
+        search: code,
+      });
+      const { id: workTypeId } = await post(
+        "projects/plans/command",
+        {
+          projectId,
+          kind: "ADOPT_WORK",
+          code,
+          edition,
+          language: "ru",
+          expectedUnitId: items[0].unitId,
+        },
         true,
       );
-      for (const [code, volumes] of [
-        ["BC-W23-010", ["12", "8"]],
-        ["BC-W12-001", ["10"]],
-      ]) {
-        const { items, edition } = await post("projects/plans/library", {
-          projectId,
-          language: "ru",
-          search: code,
-        });
-        const { id: workTypeId } = await post(
+      for (const quantity of volumes)
+        await post(
           "projects/plans/command",
           {
             projectId,
-            kind: "ADOPT_WORK",
-            code,
-            edition,
-            language: "ru",
-            expectedUnitId: items[0].unitId,
+            kind: "APPROVE",
+            zoneId,
+            workTypeId,
+            quantity,
+            deadline: "2099-01-01",
+            note: null,
           },
           true,
         );
-        for (const quantity of volumes)
-          await post(
-            "projects/plans/command",
-            {
-              projectId,
-              kind: "APPROVE",
-              zoneId,
-              workTypeId,
-              quantity,
-              deadline: "2099-01-01",
-              note: null,
-            },
-            true,
-          );
-      }
-      return added;
-    },
-    sections.map((s) => s.code),
+    }
+    return added;
+  };
+  const codes = sections.map((s) => s.code);
+  assert.equal(
+    await page.evaluate(populate, {
+      sections: codes.slice(0, 85),
+      edition,
+      upgrade: false,
+    }),
+    5280,
   );
-  assert.equal(total, 5280);
   async function open(language, theme) {
     await page.context().addCookies([
       { name: "bc-language", value: language, url: origin },
@@ -146,7 +154,7 @@ export async function testPlanNeeds(page, origin) {
       language === "ru" ? "Материалы по плану" : "План боюнча материалдар",
     ).click();
     await panel.locator("article").first().waitFor();
-    assert.equal(await panel.locator("article").count(), 3);
+    assert.equal(await panel.locator("article").count(), 5);
     await page.addScriptTag({ path: axe });
   }
   async function matrix(lang, theme, state) {
@@ -197,10 +205,67 @@ export async function testPlanNeeds(page, origin) {
     }
   }
   const work = panel.locator("article").filter({ hasText: "12 м²" });
+  const drain = panel.locator("article").filter({ hasText: "17 м" });
+  const optional = panel.locator("article").filter({ hasText: "3 шт" });
   try {
+    for (const lang of ["ru", "ky"]) {
+      await open(lang, lang === "ru" ? "light" : "dark");
+      await drain.getByRole("button").click();
+      await text(
+        lang === "ru"
+          ? "Подготовка участка и дренаж"
+          : "Аянтты даярдоо жана дренаж",
+      ).waitFor();
+      assert.equal(await panel.getByRole("article").count(), 0);
+      await matrix(lang, lang === "ru" ? "light" : "dark", "section");
+    }
+    assert.equal(
+      await page.evaluate(populate, {
+        sections: codes,
+        edition,
+        upgrade: true,
+      }),
+      334,
+    );
     for (const lang of ["ky", "ru"])
       for (const theme of ["dark", "light"]) {
         await open(lang, theme);
+        const back = lang === "ru" ? "Весь объект" : "Бүт объект";
+        const none =
+          lang === "ru"
+            ? "Обычно без расходных материалов"
+            : "Адатта сарпталма материал талап кылынбайт";
+        await text(none).waitFor();
+        assert.equal(
+          await panel
+            .getByText(lang === "ru" ? "Без расчёта" : "Эсепсиз")
+            .locator("strong")
+            .innerText(),
+          "4",
+        );
+        await matrix(lang, theme, "overview");
+        await optional.getByRole("button").click();
+        await panel.getByRole("searchbox").waitFor();
+        await text(none).waitFor();
+        assert.equal(await panel.locator("article").count(), 0);
+        await matrix(lang, theme, "optional");
+        await button(back, panel).click();
+        await drain.getByRole("button").click();
+        await text(
+          lang === "ru"
+            ? "Труба дренажная перфорированная без фильтра"
+            : "Чыпкасыз тешиктүү дренаж түтүгү",
+        ).waitFor();
+        assert.equal(await panel.getByRole("article").count(), 1);
+        await matrix(lang, theme, "drain");
+        await button(lang === "ru" ? "Проверить" : "Текшерүү", panel).click();
+        assert.equal(await panel.locator('[name="rate"]').inputValue(), "");
+        assert.equal(
+          await panel.locator('[name="verified"]').isChecked(),
+          false,
+        );
+        await matrix(lang, theme, "unverified");
+        await button(back, panel).click();
         await work.getByRole("button").click();
         await text("8,5 кг/м²").waitFor();
         assert.equal(await panel.getByRole("article").count(), 1);
@@ -299,9 +364,35 @@ export async function testPlanNeeds(page, origin) {
     await panel.getByRole("searchbox").fill("М300 бетону");
     await button("Найти", panel).click();
     await text("Бетон М300").waitFor();
+    await button("Весь объект", panel).click();
+    await optional.getByRole("button").click();
+    await panel.getByRole("searchbox").fill("protection.cloth");
+    await button("Найти", panel).click();
+    await button("Проверить", panel).click();
+    await button("Ввести вручную без нормы").click();
+    await panel.locator('[name="amount"]').fill("0,75");
+    await button("Сохранить вручную", panel).click();
+    assert.equal(
+      await panel
+        .locator('[name="reason"]')
+        .evaluate((el) => el.validity.valueMissing),
+      true,
+    );
+    await panel.locator('[name="reason"]').fill("QA 27");
+    await button("Сохранить вручную", panel).click();
+    await text("0,75 кг").waitFor();
+    await open("ru", "light");
+    await text("0,75 кг").waitFor();
+    await text("170 кг").waitFor();
+    assert.equal(await text("Обычно без расходных материалов").count(), 0);
+    assert.equal(await panel.getByText("Без расходников").count(), 0);
+    await matrix("ru", "light", "exception");
     assert.deepEqual(errors, []);
     console.log(
-      "Plan needs HTTPS: 5280 rows, 3 lines, 2 alternatives pages, reviewed PROJECT 8.5 × (12+8) = 170, manual 4.25, lost response and replay, reload PASS",
+      "Plan needs HTTPS: 5280 + 334 rows, 5 lines, 2 alternatives pages, reviewed PROJECT 8.5 × (12+8) = 170, manual 4.25, lost response and replay, reload PASS",
+    );
+    console.log(
+      "Stage 27 HTTPS: missing section, optional search + manual exception 0.75, exact unfiltered pipe, blank rate, RU/KY light/dark + axe PASS",
     );
   } catch (e) {
     if (folder) await page.screenshot({ path: join(folder, "failure.png") });

@@ -14,7 +14,12 @@ import {
   projectViewer,
   type Identity,
 } from "../access/service.js";
-import { recommendations, libraryMaterial } from "./suggestions.js";
+import {
+  recommendations,
+  libraryMaterial,
+  materialSelection,
+} from "./suggestions.js";
+import { byCode as library } from "../catalog/library/index.js";
 
 type Tx = Prisma.TransactionClient;
 type Query = z.output<typeof planNeedsQuery>;
@@ -22,7 +27,10 @@ type Page = z.output<typeof planNeedsPage>;
 type Line = Page["lines"][number];
 type Entry = Line["entries"][number];
 type Material = Omit<Page["totals"][number], "quantity" | "nameKy">;
-type Work = Omit<Line, "entries"> & { code: string | null; active: boolean };
+type Work = Omit<Line, "entries" | "selection"> & {
+  code: string | null;
+  active: boolean;
+};
 type Amount = Material & {
   lineId: string;
   norm: Entry["norm"];
@@ -61,6 +69,13 @@ async function options(tx: Tx, q: Query, work: Work, used: Set<string>) {
     .split(/\s+/u)
     .filter(Boolean);
   const choices: Page["candidates"] = [];
+  const empty = {
+    candidates: [],
+    matches: 0,
+    suggested: 0,
+    suggestedSections: [],
+  };
+  if (!words.length && !refs?.size) return empty;
   let suggested = 0;
   const rows = await tx.$queryRaw<Material[]>`SELECT ${columns}
  FROM catalog_material m JOIN catalog_measurement_unit u ON (u.tenant_id,u.id)=(m.tenant_id,m.unit_id)
@@ -80,7 +95,18 @@ async function options(tx: Tx, q: Query, work: Work, used: Set<string>) {
     (a, b) => Number(Boolean(b.suggestion)) - Number(Boolean(a.suggestion)),
   );
   const skip = q.offset ?? 0;
+  const sections = new Map<string, Page["suggestedSections"][number]>();
+  if (refs && !suggested && !used.size) {
+    for (const code of refs.keys()) {
+      const section = library.get(code)?.section;
+      if (section) {
+        const { code: id, ru, ky } = section;
+        sections.set(id, { code: id, ru, ky });
+      }
+    }
+  }
   return {
+    suggestedSections: [...sections.values()],
     candidates: choices.slice(skip, skip + 12),
     matches: choices.length,
     suggested,
@@ -197,34 +223,15 @@ export async function readPlanNeeds(
         });
         entries.set(a.lineId, rows);
       }
-      const lines = works.map(
-        ({
-          lineId,
-          workId,
-          workVersion,
-          work,
-          workKy,
-          workUnit,
-          location,
-          volume,
-          planRevision,
-        }) => ({
-          lineId,
-          workId,
-          workVersion,
-          work,
-          workKy,
-          workUnit,
-          location,
-          volume,
-          planRevision,
-          entries: entries.get(lineId) ?? [],
-        }),
-      );
+      const lines = works.map(({ code, active, ...row }) => ({
+        ...row,
+        selection: active ? materialSelection({ code, ...row }) : "UNLISTED",
+        entries: entries.get(row.lineId) ?? [],
+      }));
       const choices =
         q.lineId && works[0]
           ? await options(tx, q, works[0], new Set(totals.keys()))
-          : { candidates: [], matches: 0, suggested: 0 };
+          : { candidates: [], matches: 0, suggested: 0, suggestedSections: [] };
       return planNeedsPage.parse({
         project,
         lines,

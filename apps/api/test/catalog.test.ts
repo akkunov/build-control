@@ -6,14 +6,17 @@ import {
   type Basis,
 } from "../src/modules/catalog/quantity.js";
 import { catalogCommand } from "@build-control/contracts/access";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { fillQuery, fillCommand } from "@build-control/contracts/access";
 import {
   planFill,
   type Request,
   type Existing,
 } from "../src/modules/catalog/fill.js";
-import { groups } from "../src/modules/projects/work-library/index.js";
+import {
+  groups,
+  edition as workEdition,
+} from "../src/modules/projects/work-library/index.js";
 import {
   items,
   byCode,
@@ -37,17 +40,17 @@ test("OPS-02/08: every approved section can populate a new organization in both 
           : { kind: "MATERIALS" },
         source: {
           kind: "SECTIONS",
-          edition,
+          edition: work ? workEdition : edition,
           sections: (work ? groups : sections).map((g) => g.code),
         },
       });
       const plan = planFill(input, blank);
       assert.ok(plan);
       assert.deepEqual(plan.totals, {
-        added: work ? 945 : 5280,
+        added: work ? 945 : 5614,
         skipped: 0,
         units: work ? 6 : 14,
-        categories: work ? 0 : 85,
+        categories: work ? 0 : 100,
       });
       const workbook: Request = {
         ...input,
@@ -111,6 +114,70 @@ test("OPS-02/08: every approved section can populate a new organization in both 
       );
     }
   }
+});
+test("stage 27 sections can be added independently without replacing renamed or archived company data", () => {
+  const selected: Request = {
+    tenantId: randomUUID(),
+    language: "ky",
+    target: { kind: "MATERIALS" },
+    source: { kind: "SECTIONS", edition, sections: ["siteworks"] },
+    skip: [],
+  };
+  const existing: Existing = {
+    categories: [{ id: "site", name: "Подготовка участка и дренаж" }],
+    units: [{ id: "metres", symbol: "м", scale: 3 }],
+    entries: [
+      {
+        id: "edited",
+        code: "siteworks.notice",
+        label: "Custom sign",
+        labelKy: null,
+        active: true,
+        version: 2,
+      },
+      {
+        id: "old",
+        code: "siteworks.slab",
+        label: "Archived slab",
+        labelKy: null,
+        active: false,
+        version: 4,
+      },
+    ],
+  };
+  const before = structuredClone(existing);
+  const plan = planFill(selected, existing);
+  assert.ok(plan);
+  assert.equal(plan.totals.categories, 0);
+  assert.equal(plan.totals.added, 18);
+  assert.equal(plan.totals.skipped, 2);
+  assert.equal(
+    plan.preview.rows.find((r) => r.code === "siteworks.notice")?.state,
+    "EXISTS",
+  );
+  assert.equal(
+    plan.preview.rows.find((r) => r.code === "siteworks.slab")?.state,
+    "INACTIVE",
+  );
+  const drain = plan.additions.find((x) => x.row.code === "siteworks.bare");
+  assert.equal(drain?.unitId, "metres");
+  assert.equal(drain?.categoryId, "site");
+  assert.ok(plan.additions.every((x) => x.row.code.startsWith("siteworks.")));
+  assert.deepEqual(existing, before);
+  assert.equal(
+    planFill(
+      {
+        ...selected,
+        source: {
+          kind: "SECTIONS",
+          edition: "2027.01",
+          sections: ["siteworks"],
+        },
+      },
+      existing,
+    ),
+    undefined,
+  );
 });
 test("OPS-08: alternative duplicate, generated key, bilingual aliases, invalid basis and precise units", () => {
   const first = {
@@ -235,12 +302,27 @@ test("OPS-08: alternative duplicate, generated key, bilingual aliases, invalid b
 });
 
 test("OPS-08: approved library ranges, unique bilingual cards and invariant specifications", () => {
-  assert.equal(edition, "2027.01");
+  assert.equal(edition, "2027.01.2");
   assert.equal(Object.keys(units).length, 32);
   assert.equal(new Set(Object.values(units).map((u) => u.symbol)).size, 32);
-  assert.equal(sections.length, 85);
+  assert.equal(sections.length, 100);
   assert.equal(new Set(sections.map((s) => s.code)).size, sections.length);
-  assert.equal(items.length, 5280);
+  assert.equal(items.length, 5614);
+  // Lock the entire prior edition, including both labels and accounting bases.
+  const prior = items
+    .slice(0, 5280)
+    .map((x) => [
+      x.code,
+      x.section.code,
+      x.unit.symbol,
+      x.names,
+      x.usageType,
+      x.trackingMode,
+    ]);
+  assert.equal(
+    createHash("sha256").update(JSON.stringify(prior)).digest("hex"),
+    "6aae727791e0a7bee029ad5005ff2cab8177e8f37f0a5c4f01b453b5c9d4e4b1",
+  );
   assert.equal(byCode.size, items.length);
   for (const lang of ["ru", "ky"] as const) {
     assert.equal(
@@ -280,7 +362,7 @@ test("OPS-08: approved library ranges, unique bilingual cards and invariant spec
       );
     }
   }
-  assert.deepEqual(counts, { MATERIAL: 3193, SUPPLY: 1323, EQUIPMENT: 764 });
+  assert.deepEqual(counts, { MATERIAL: 3527, SUPPLY: 1323, EQUIPMENT: 764 });
 });
 test("OPS-08: codes are independent of translation, spelling of dimensions and order", () => {
   const codes = (query: string) => filterLibrary({ query }).map((r) => r.code);

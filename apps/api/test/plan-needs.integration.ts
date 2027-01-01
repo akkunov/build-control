@@ -7,6 +7,7 @@ import { readAudit } from "../src/modules/audit/service.js";
 import { readWorkLibrary } from "../src/modules/projects/work-library-service.js";
 import { writePlan } from "../src/modules/projects/plans.js";
 import { writeCatalog } from "../src/modules/catalog/service.js";
+import { edition as materialEdition } from "../src/modules/catalog/library/index.js";
 import { writeNorms, readNorms } from "../src/modules/norms/service.js";
 import { readPlanNeeds, writePlanNeeds } from "../src/modules/norms/plan.js";
 
@@ -41,10 +42,10 @@ export async function exercisePlanNeeds(
     edition: library.edition,
     commandKey: randomUUID(),
   });
-  const approve = (quantity: string) =>
+  const approve = (quantity: string, workTypeId = w.id) =>
     writePlan(db, dir, {
       ...scope,
-      workTypeId: w.id,
+      workTypeId,
       zoneId,
       kind: "APPROVE",
       quantity,
@@ -59,7 +60,7 @@ export async function exercisePlanNeeds(
       tenantId,
       commandKey: randomUUID(),
       kind: "ADOPT",
-      edition: "2027.01",
+      edition: materialEdition,
       language: "ru",
       code,
     });
@@ -258,5 +259,112 @@ export async function exercisePlanNeeds(
   assert.deepEqual(await facts(), stock);
   console.log(
     "OPS-09 stage 26: recommendations, totals, effective overrides, manual replacement, access, stale versions, concurrent save, replay, audit/outbox rollback, archive and immutable history PASS",
+  );
+
+  async function addWork(code: string) {
+    const result = await readWorkLibrary(db, dir, {
+      ...scope,
+      search: code,
+      language: "ky",
+    });
+    const card = result.items.find((x) => x.code === code);
+    assert.ok(card);
+    const record = await writePlan(db, dir, {
+      ...scope,
+      kind: "ADOPT_WORK",
+      code,
+      expectedUnitId: card.unitId,
+      language: "ky",
+      edition: result.edition,
+      commandKey: randomUUID(),
+    });
+    const line = await approve("7", record.id);
+    return { ...scope, lineId: line.id };
+  }
+  // The catalog conflict fixture deliberately leaves two piece aliases.
+  // Use an area task here. The browser also covers the piece-based inspection.
+  const optional = await addWork("BC-W04-001");
+  const drain = await addWork("BC-W07-009");
+  const absent = await readPlanNeeds(db, dir, drain);
+  assert.equal(absent.lines[0]?.selection, "MATERIALS");
+  assert.deepEqual(
+    absent.suggestedSections.map((x) => x.code),
+    ["siteworks"],
+  );
+  assert.equal(absent.suggested, 0);
+  assert.equal(absent.pending, 0);
+  assert.deepEqual(absent.totals, []);
+  const empty = await readPlanNeeds(db, dir, optional);
+  assert.equal(empty.lines[0]?.selection, "NO_CONSUMABLES");
+  assert.equal(empty.matches, 0);
+  assert.equal(empty.pending, 0);
+  assert.deepEqual(empty.suggestedSections, []);
+  await assert.rejects(readPlanNeeds(db, eng, drain), { status: 403 });
+  await assert.rejects(
+    readPlanNeeds(db, dir, { ...drain, selection: "NO_CONSUMABLES" }),
+    { status: 422 },
+  );
+  const pipe = await adopt("siteworks.bare");
+  const offered = await readPlanNeeds(db, dir, drain);
+  assert.equal(offered.suggested, 1);
+  assert.equal(offered.candidates[0]?.materialId, pipe.id);
+  assert.deepEqual(offered.candidates[0]?.suggestion, {
+    rule: "DRAWING",
+    rate: null,
+  });
+  assert.deepEqual(offered.suggestedSections, []);
+  assert.deepEqual(offered.totals, []);
+  const approval = {
+    ...norm,
+    ...drain,
+    planRevision: 1,
+    materialId: pipe.id,
+    commandKey: randomUUID(),
+    basis: "QA 27",
+    level: "LINE",
+    rate: "1.2",
+    reserve: "0",
+  };
+  await assert.rejects(writeNorms(db, dir, { ...approval, verified: false }), {
+    status: 422,
+  });
+  await assert.rejects(writeNorms(db, dir, { ...approval, basis: " " }), {
+    status: 422,
+  });
+  await assert.rejects(writeNorms(db, eng, approval), { status: 403 });
+  assert.equal((await readPlanNeeds(db, dir, drain)).pending, 0);
+  await writeNorms(db, dir, approval);
+  const checked = await readPlanNeeds(db, dir, drain);
+  assert.equal(checked.totals[0]?.quantity, "8.4");
+  assert.equal(checked.pending, 1);
+  const custom = await readPlanNeeds(db, dir, {
+    ...optional,
+    search: "siteworks.bare",
+  });
+  assert.equal(custom.candidates[0]?.suggestion, null);
+  assert.equal(custom.candidates[0]?.materialId, pipe.id);
+  const overrideAmount = {
+    ...optional,
+    planRevision: 1,
+    materialId: pipe.id,
+    kind: "MANUAL",
+    commandKey: randomUUID(),
+    quantity: "0.5",
+    reason: "QA 27",
+  };
+  await assert.rejects(writeNorms(db, dir, { ...overrideAmount, reason: "" }), {
+    status: 422,
+  });
+  await writeNorms(db, dir, overrideAmount);
+  const exception = await readPlanNeeds(db, dir, optional);
+  assert.equal(exception.lines[0]?.entries[0]?.quantity, "0.5");
+  assert.equal(exception.lines[0]?.entries[0]?.norm, null);
+  assert.equal(
+    (await overview()).totals.find((x) => x.materialId === pipe.id)?.quantity,
+    "8.9",
+  );
+  assert.deepEqual(await facts(), stock);
+  console.log(
+    "OPS-09 stage 27: missing section, exact drain, empty rate, verified approval, no-consumables exception, role and no stock PASS",
   );
 }

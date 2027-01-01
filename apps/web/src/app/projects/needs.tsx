@@ -178,7 +178,13 @@ export function PlanNeeds({
   const { page, query, review } = view ?? {};
   const line = query?.lineId ? page?.lines[0] : undefined;
   const offset = query?.offset ?? 0;
-  const missing = page?.lines.filter((row) => !row.entries.length).length ?? 0;
+  const blank = page?.lines.filter((row) => !row.entries.length) ?? [];
+  const optional = blank.filter(
+    (row) => row.selection === "NO_CONSUMABLES",
+  ).length;
+  const missing = blank.length - optional;
+  const noSupplies =
+    line?.selection === "NO_CONSUMABLES" && !line.entries.length;
   const label = (item: Item) => materialName(item, ky);
   const heading = review
     ? label(review.item)
@@ -274,7 +280,11 @@ export function PlanNeeds({
           ) : (
             <>
               {!line && (
-                <div className={s.stats}>
+                <div
+                  className={
+                    optional ? `${s.stats} ${s.withOptional}` : s.stats
+                  }
+                >
                   <div>
                     {l.works}
                     <strong>{page.lines.length}</strong>
@@ -287,11 +297,22 @@ export function PlanNeeds({
                     {l.missing}
                     <strong>{missing}</strong>
                   </div>
+                  {optional > 0 && (
+                    <div>
+                      {l.noSupplies}
+                      <strong>{optional}</strong>
+                    </div>
+                  )}
                 </div>
               )}
               <h3>{l.estimate}</h3>
               <p className={s.secondary}>{l.projectNote}</p>
-              {page.totals.length === 0 ? (
+              {noSupplies ? (
+                <div className={s.hint}>
+                  <strong>{l.normallyNone}</strong>
+                  <span>{l.optional}</span>
+                </div>
+              ) : page.totals.length === 0 ? (
                 <p>
                   {!page.lines.length
                     ? l.empty
@@ -385,7 +406,9 @@ export function PlanNeeds({
               {line ? (
                 <div className={s.picker}>
                   <h3>
-                    {l.candidates} · {page.suggested}
+                    {page.suggested
+                      ? l.candidates + " · " + page.suggested
+                      : l.lookup}
                   </h3>
                   <form
                     className={s.search}
@@ -421,8 +444,17 @@ export function PlanNeeds({
                     <p className={s.secondary}>
                       {l.matches} · {page.matches}. {l.choose}
                     </p>
-                  ) : (
-                    <p>{query.search ? l.noMatch : l.noChoice}</p>
+                  ) : query.search ? (
+                    <p>{l.noMatch}</p>
+                  ) : page.suggestedSections.length ? (
+                    <div className={s.hint}>
+                      <strong>{l.sections}</strong>
+                      {page.suggestedSections.map((item) => (
+                        <span key={item.code}>{ky ? item.ky : item.ru}</span>
+                      ))}
+                    </div>
+                  ) : noSupplies ? null : (
+                    <p>{l.noChoice}</p>
                   )}
                   {page.candidates.map((item) => (
                     <article key={item.materialId} className={s.row}>
@@ -500,13 +532,18 @@ export function PlanNeeds({
                         <span>
                           {row.entries.length
                             ? l.materials + " · " + row.entries.length
-                            : l.noEntries}
+                            : row.selection === "NO_CONSUMABLES"
+                              ? l.normallyNone
+                              : l.noEntries}
                         </span>
                         <button
                           type="button"
                           onClick={() => navigate(row.lineId)}
                         >
-                          {l.open}
+                          {row.selection === "NO_CONSUMABLES" &&
+                          !row.entries.length
+                            ? l.extra
+                            : l.open}
                         </button>
                       </article>
                     ))}

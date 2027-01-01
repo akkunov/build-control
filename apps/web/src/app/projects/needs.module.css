@@ -64,6 +64,9 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 16px 0 24px;
 }
+.withOptional {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 .stats > div,
 .hint,
 .save {
@@ -144,6 +147,9 @@
   width: fit-content;
 }
 @container (max-width:640px) {
+  .withOptional {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .fields,
   .search {
     grid-template-columns: 1fr;
