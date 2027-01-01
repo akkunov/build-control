@@ -420,6 +420,10 @@ export function PlanNeeds({
                       page.replenishment.version
                     }
                     data={page.replenishment}
+                    tenantId={tenantId}
+                    projectId={projectId}
+                    projectName={page.project}
+                    onDenied={onDenied}
                     totals={page.totals}
                     pending={page.pending > 0}
                     incomplete={missing > 0}

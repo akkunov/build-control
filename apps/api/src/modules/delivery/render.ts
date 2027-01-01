@@ -1,18 +1,24 @@
-import { crc32, deflateRawSync } from "node:zlib";
+import { escape, packWorksheet, spreadsheet as main } from "./archive.js";
+import { supplierWorkbook, supplierHtml } from "./supplier-render.js";
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import {
   reportCopy,
+  supplierForm,
   type reportsPage,
   type reportsQuery,
 } from "@build-control/contracts/reports";
 
-export const sheet = z.object({
+const reportSheet = z.object({
   title: z.string(),
   subtitle: z.string(),
   head: z.array(z.string()),
   rows: z.array(z.array(z.string())),
 });
-type Sheet = z.infer<typeof sheet>;
+export const sheet = z.union([supplierForm, reportSheet]);
+export const digest = (v: z.output<typeof sheet>) =>
+  createHash("sha256").update(JSON.stringify(v)).digest("hex");
+type Sheet = z.infer<typeof reportSheet>;
 type Page = z.infer<typeof reportsPage>;
 // Export a fixed set of business fields. Never serialize the API response,
 // user names, free-form notes, attachment metadata or internal identifiers.
@@ -90,50 +96,7 @@ export function projectSheet(
     ),
   };
 }
-const escape = (s: string) =>
-  s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-// Small ZIP32 archive with UTF-8 XML entries and no externally supplied paths.
-function zip(files: Record<string, string>) {
-  const parts: Buffer[] = [],
-    directory: Buffer[] = [];
-  let offset = 0;
-  for (const [path, xml] of Object.entries(files)) {
-    const name = Buffer.from(path),
-      raw = Buffer.from(xml),
-      data = deflateRawSync(raw);
-    const h = Buffer.alloc(30);
-    h.writeUInt32LE(0x04034b50);
-    h.writeUInt16LE(20, 4);
-    h.writeUInt16LE(8, 8);
-    h.writeUInt16LE(33, 12);
-    h.writeUInt32LE(crc32(raw), 14);
-    h.writeUInt32LE(data.length, 18);
-    h.writeUInt32LE(raw.length, 22);
-    h.writeUInt16LE(name.length, 26);
-    const c = Buffer.alloc(46);
-    c.writeUInt32LE(0x02014b50);
-    c.writeUInt16LE(20, 4);
-    h.copy(c, 6, 4);
-    c.writeUInt32LE(offset, 42);
-    parts.push(h, name, data);
-    directory.push(c, name);
-    offset += h.length + name.length + data.length;
-  }
-  const end = Buffer.alloc(22),
-    central = Buffer.concat(directory);
-  end.writeUInt32LE(0x06054b50);
-  end.writeUInt16LE(directory.length / 2, 8);
-  end.writeUInt16LE(directory.length / 2, 10);
-  end.writeUInt32LE(central.length, 12);
-  end.writeUInt32LE(offset, 16);
-  return Buffer.concat([...parts, central, end]);
-}
 export function workbook(s: Sheet) {
-  const ns = "http://schemas.openxmlformats.org",
-    rel = ns + "/officeDocument/2006/relationships",
-    main = ns + "/spreadsheetml/2006/main";
-  const link = (type: string, path: string) =>
-    `<Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/${type}" Target="${path}"/></Relationships>`;
   const rows = [[s.title], [s.subtitle], s.head, ...s.rows];
   if (rows.length > 1048576) throw Error("sheet limit");
   const cells = rows
@@ -158,16 +121,14 @@ export function workbook(s: Sheet) {
         "</row>",
     )
     .join("");
-  return zip({
-    "[Content_Types].xml": `<Types xmlns="${ns}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`,
-    "_rels/.rels": link("officeDocument", "xl/workbook.xml"),
-    "xl/workbook.xml": `<workbook xmlns="${main}" xmlns:r="${rel}"><sheets><sheet name="${s.title.slice(0, 3)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
-    "xl/_rels/workbook.xml.rels": link("worksheet", "worksheets/sheet1.xml"),
-    "xl/worksheets/sheet1.xml": `<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" state="frozen"/></sheetView></sheetViews><cols>${[36, 12, 45, 40, 100, 24, 68].map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join("")}</cols><sheetData>${cells}</sheetData><autoFilter ref="A3:G${rows.length}"/></worksheet>`,
-  });
+  return packWorksheet(
+    s.title.slice(0, 3),
+    `<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" state="frozen"/></sheetView></sheetViews><cols>${[36, 12, 45, 40, 100, 24, 68].map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join("")}</cols><sheetData>${cells}</sheetData><autoFilter ref="A3:G${rows.length}"/></worksheet>`,
+  );
 }
-export async function render(format: "PDF" | "XLSX", s: Sheet) {
-  if (format === "XLSX") return workbook(s);
+export async function render(format: "PDF" | "XLSX", s: z.infer<typeof sheet>) {
+  const supplier = "kind" in s;
+  if (format === "XLSX") return supplier ? supplierWorkbook(s) : workbook(s);
   const { chromium } = await import("playwright");
   const browser = await chromium.launch({ headless: true });
   try {
@@ -178,11 +139,13 @@ export async function render(format: "PDF" | "XLSX", s: Sheet) {
     const cells = (row: string[]) =>
       "<tr>" + row.map((v) => "<td>" + escape(v) + "</td>").join("") + "</tr>";
     await page.setContent(
-      `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{font:12px Arial,sans-serif;color:#142843}h1{font-size:22px}table{width:100%;border-collapse:collapse;table-layout:fixed}td{overflow-wrap:anywhere;padding:8px;vertical-align:top;border-bottom:1px solid #cad4df}tr{break-inside:avoid}thead{display:table-header-group;font-weight:bold;color:white;background:#164494}td:nth-child(2){width:6%}td:nth-child(5){width:23%}tbody tr:nth-child(even){background:#f3f6fb}</style><h1>${escape(s.title)}</h1><p>${escape(s.subtitle)}</p><table><thead>${cells(s.head)}</thead><tbody>${s.rows.map(cells).join("")}</tbody></table>`,
+      supplier
+        ? supplierHtml(s)
+        : `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{font:12px Arial,sans-serif;color:#142843}h1{font-size:22px}table{width:100%;border-collapse:collapse;table-layout:fixed}td{overflow-wrap:anywhere;padding:8px;vertical-align:top;border-bottom:1px solid #cad4df}tr{break-inside:avoid}thead{display:table-header-group;font-weight:bold;color:white;background:#164494}td:nth-child(2){width:6%}td:nth-child(5){width:23%}tbody tr:nth-child(even){background:#f3f6fb}</style><h1>${escape(s.title)}</h1><p>${escape(s.subtitle)}</p><table><thead>${cells(s.head)}</thead><tbody>${s.rows.map(cells).join("")}</tbody></table>`,
     );
     return await page.pdf({
       format: "A4",
-      landscape: true,
+      landscape: !supplier,
       printBackground: true,
       margin: { top: "14mm", bottom: "14mm", left: "12mm", right: "12mm" },
     });

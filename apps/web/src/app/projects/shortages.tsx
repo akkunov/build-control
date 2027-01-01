@@ -3,6 +3,7 @@ import type { access } from "../login/auth-request";
 import { fmt, materialName, type Page } from "./needs-editor";
 import { shortageLabels } from "./shortage-labels";
 import { consolidatedLabels } from "./consolidated-labels";
+import { SupplierDocuments } from "./supplier-documents";
 import s from "./needs.module.css";
 import css from "./shortages.module.css";
 
@@ -29,6 +30,10 @@ const fields = [
 ] as const;
 
 export function Shortages({
+  tenantId,
+  projectId,
+  projectName,
+  onDenied,
   data,
   totals,
   pending,
@@ -36,6 +41,10 @@ export function Shortages({
   language,
   onSave,
 }: {
+  tenantId: string;
+  projectId: string | null;
+  projectName: string | null;
+  onDenied: () => void;
   data: Data;
   totals: Page["totals"];
   pending: boolean;
@@ -117,6 +126,18 @@ export function Shortages({
             </div>
           ))}
           <p className={s.secondary}>{l.notice}</p>
+          {draft.current && mode === "view" && !pending && (
+            <SupplierDocuments
+              key={language + tenantId + (projectId ?? "")}
+              tenantId={tenantId}
+              projectId={projectId}
+              projectName={projectName}
+              language={language}
+              snapshot={snapshot}
+              version={version}
+              onDenied={onDenied}
+            />
+          )}
           {mode === "discard" && <p>{l.discardNote}</p>}
           {mode !== "choose" && (
             <div className={s.buttons}>

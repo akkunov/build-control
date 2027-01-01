@@ -36,8 +36,7 @@ export async function exportFile(
   const current = unwrap(verified);
   signal.throwIfAborted();
   if (JSON.stringify(page) !== JSON.stringify(current)) return "changed";
-  progress("queued");
-  const queued = await access.delivery(
+  return deliverFile(
     {
       action: "EXPORT",
       commandKey,
@@ -46,24 +45,60 @@ export async function exportFile(
       query: frozen,
       format: kind === "PDF" ? "PDF" : "XLSX",
     },
+    page.report,
     signal,
+    progress,
   );
-  if (!queued.ok && queued.status === 409) return "changed";
+}
+type Request = Extract<
+  Parameters<typeof access.delivery>[0],
+  { action: "EXPORT" }
+>;
+type Response = Extract<
+  Awaited<ReturnType<typeof access.delivery>>,
+  { ok: true }
+>["data"];
+export type PrintForm = NonNullable<
+  Extract<Response, { action: "DOWNLOAD" }>["form"]
+>;
+export async function deliverFile(
+  request: Request,
+  filename: string,
+  signal: AbortSignal,
+  progress: (state: DeliveryState) => void,
+  print?: (form: PrintForm) => void,
+): Promise<DeliveryState> {
+  const { tenantId } = request;
+  const changed = (status: number) =>
+    status === 409 || (status === 404 && "document" in request.query);
+  progress("queued");
+  const queued = await access.delivery(request, signal);
+  signal.throwIfAborted();
+  if (!queued.ok && changed(queued.status)) return "changed";
   const job = unwrap(queued);
   if (job.action !== "EXPORT") throw Error();
   for (let i = 0; i < 60; i++) {
     await new Promise((resolve) => setTimeout(resolve, i < 3 ? 600 : 1500));
     signal.throwIfAborted();
     const reply = await access.delivery(
-      { action: "DOWNLOAD", tenantId, jobId: job.id },
+      {
+        action: "DOWNLOAD",
+        tenantId,
+        jobId: job.id,
+        ...(print ? { forPrint: true } : {}),
+      },
       signal,
     );
-    if (!reply.ok && reply.status === 409) return "changed";
+    if (!reply.ok && changed(reply.status)) return "changed";
     const res = unwrap(reply);
     signal.throwIfAborted();
-    if (res.action !== "DOWNLOAD") throw Error();
-    if (res.state === "READY" && res.content) {
-      downloadSheet(page.report, res.format, res.content);
+    if (res.action !== "DOWNLOAD" || res.format !== request.format)
+      throw Error();
+    if (res.state === "READY") {
+      if (print && res.form) print(res.form);
+      else if (!print && res.content)
+        downloadSheet(filename, res.format, res.content);
+      else throw Error();
       return "ready";
     }
     if (res.state === "EXPIRED") return "expiredFile";

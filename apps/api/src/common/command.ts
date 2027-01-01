@@ -27,6 +27,7 @@ export function executeCommand<T extends { version: number }>(
     operation: string;
     commandKey: string;
     scopeId: string;
+    exclusiveTenant?: boolean;
     correlationId: string;
     payload: object;
     authorize: (tx: Tx) => Promise<IamRole>;
@@ -39,6 +40,7 @@ export function executeCommand<T extends { version: number }>(
       // These cross-module snapshots span multiple reads, including absent
       // stock rows. Exclude concurrent writers only for this tenant.
       if (
+        command.exclusiveTenant ||
         command.operation === "projects.close" ||
         command.operation === "norms.REPLENISH" ||
         command.operation === "norms.CONSOLIDATE"

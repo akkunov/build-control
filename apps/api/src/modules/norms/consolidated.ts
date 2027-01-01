@@ -20,7 +20,10 @@ const projection = consolidatedPage.pick({ projects: true, rows: true });
 
 // A single tenant-wide statement, independent of UI filters and individual
 // project drafts. Do not assign priority to any site when pooling free stock.
-async function calculate(tx: Prisma.TransactionClient, t: string) {
+export async function consolidatedSnapshot(
+  tx: Prisma.TransactionClient,
+  t: string,
+) {
   const [result] = await tx.$queryRaw<
     { projects: unknown; rows: unknown; source: string }[]
   >`
@@ -111,7 +114,7 @@ export async function readConsolidated(
     async (tx) => {
       if (!(await projectViewer(tx, actor, tenantId)).director)
         throw new CommandError(403, "FORBIDDEN");
-      return calculate(tx, tenantId);
+      return consolidatedSnapshot(tx, tenantId);
     },
     { isolationLevel: "RepeatableRead" },
   );
@@ -140,7 +143,7 @@ export async function writeConsolidated(
       return "DIR";
     },
     apply: async (tx) => {
-      const summary = await calculate(tx, d.tenantId);
+      const summary = await consolidatedSnapshot(tx, d.tenantId);
       return recordDraft(
         tx,
         actor.actorId,

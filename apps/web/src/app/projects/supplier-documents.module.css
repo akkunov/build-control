@@ -1,0 +1,85 @@
+.documents {
+  border-block: 1px solid var(--bc-border-default);
+  margin: 12px 0;
+  padding: 12px 0;
+}
+.documents h5 {
+  display: block;
+  margin: 0 0 4px;
+  font-size: inherit;
+  color: var(--bc-text-primary);
+}
+.documents p[role="status"] {
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+.paper {
+  display: none;
+}
+@media print {
+  :global(html):has(.paper),
+  :global(body):has(> .paper) {
+    display: block !important;
+    background: white !important;
+    color-scheme: light;
+    height: auto !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+  :global(body):has(> .paper) > :not(.paper) {
+    display: none !important;
+  }
+  .paper {
+    display: block;
+    color: black;
+    font:
+      11pt/1.4 Arial,
+      sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .paper header {
+    break-inside: avoid;
+    break-after: avoid;
+    margin-bottom: 18px;
+  }
+  .paper h1 {
+    font-size: 20pt;
+    margin: 12px 0 8px;
+  }
+  .paper p {
+    margin: 5px 0;
+  }
+  .paper table {
+    border-collapse: collapse;
+    table-layout: fixed;
+    width: 100%;
+  }
+  .paper th,
+  .paper td {
+    padding: 8px;
+    border-bottom: 1px solid;
+    vertical-align: top;
+    text-align: left;
+  }
+  .paper thead th:first-child {
+    width: 9%;
+  }
+  .paper thead th:nth-child(3) {
+    width: 24%;
+  }
+  .paper thead th:nth-child(4) {
+    width: 16%;
+  }
+  .paper tr > :nth-child(3) {
+    text-align: right;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+  }
+  .paper tr,
+  .paper tbody {
+    break-inside: avoid;
+  }
+  .paper tbody th {
+    border-bottom: 2px solid;
+  }
+}

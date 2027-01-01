@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { testSupplier } from "./supplier-browser.mjs";
 import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
 
 // A second signed-in browser records genuine stock on the disposable stand.
@@ -257,12 +258,21 @@ export async function testConsolidation({
           ["0,75 кг", "80 кг"],
         );
         await matrix(lang, theme, "combinedDraft", draft);
+        await testSupplier({
+          page,
+          draft,
+          lang,
+          theme,
+          matrix,
+          combined: true,
+        });
       }
     await open("ru", "light");
     await receive(plaster, central, "80", "QA29-4", 1);
     await button("Обновить").click();
     await draft.getByRole("status").waitFor();
     await matrix("ru", "light", "combinedStale", draft);
+    assert.equal(await draft.locator("[data-supplier]").count(), 0);
     await button("Обновить заявку").click();
     assert.equal(await selection.getByRole("checkbox").count(), 1);
     await button("Обновить заявку").click();

@@ -203,6 +203,10 @@ function Overview({
             <Shortages
               key={page.snapshot + ":" + page.version}
               data={page}
+              tenantId={tenantId}
+              projectId={null}
+              projectName={null}
+              onDenied={onDenied}
               totals={page.rows}
               language={language}
               pending={pending}

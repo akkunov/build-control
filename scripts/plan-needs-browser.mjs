@@ -5,6 +5,7 @@ import { join } from "node:path";
 const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 
 import { testConsolidation } from "./consolidated-browser.mjs";
+import { testSupplier } from "./supplier-browser.mjs";
 export async function testPlanNeeds(page, origin, browser, password) {
   const { sections, edition } =
     await import("../apps/api/dist/modules/catalog/library/index.js");
@@ -419,6 +420,14 @@ export async function testPlanNeeds(page, origin, browser, password) {
           chosen,
         ]);
         await matrix(lang, theme, "draft", draft);
+        await testSupplier({
+          page,
+          draft,
+          lang,
+          theme,
+          matrix,
+          combined: false,
+        });
       }
     await open("ru", "light");
     await button("Изменить состав").click();
@@ -465,6 +474,7 @@ export async function testPlanNeeds(page, origin, browser, password) {
     await matrix("ru", "light", "exception");
     await draft.getByRole("status").waitFor();
     await matrix("ru", "light", "stale", draft);
+    assert.equal(await draft.locator("[data-supplier]").count(), 0);
     await button("Обновить проект").click();
     assert.equal(
       await selection.getByRole("checkbox", { checked: true }).count(),

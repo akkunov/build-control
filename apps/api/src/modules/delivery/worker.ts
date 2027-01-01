@@ -1,6 +1,6 @@
 import type { PrismaClient } from "../../generated/prisma/client.js";
 import { deliverNext } from "../../common/outbox.js";
-import { render, sheet } from "./render.js";
+import { digest, render, sheet } from "./render.js";
 
 export async function processExport(
   db: PrismaClient,
@@ -9,11 +9,13 @@ export async function processExport(
   generate = render,
 ) {
   const [job] = await db.$queryRaw<
-    { format: "PDF" | "XLSX"; snapshot: unknown }[]
-  >`SELECT format,snapshot FROM report_job WHERE tenant_id=${t}::uuid AND id=${id}::uuid AND expires_at>clock_timestamp() AND snapshot IS NOT NULL AND failures<3`;
+    { format: "PDF" | "XLSX"; snapshot: unknown; digest: string }[]
+  >`SELECT format,snapshot,digest FROM report_job WHERE tenant_id=${t}::uuid AND id=${id}::uuid AND expires_at>clock_timestamp() AND snapshot IS NOT NULL AND failures<3`;
   if (!job) return;
   try {
-    const bytes = await generate(job.format, sheet.parse(job.snapshot));
+    const frozen = sheet.parse(job.snapshot);
+    if (digest(frozen) !== job.digest) throw Error("invalid export snapshot");
+    const bytes = await generate(job.format, frozen);
     if (!bytes.length) throw Error("empty export");
     if (bytes.length > 16 * 1024 * 1024) {
       // Generating the same frozen sheet again cannot reduce its size.

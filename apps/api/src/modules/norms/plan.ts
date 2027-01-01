@@ -230,6 +230,18 @@ export async function readPlanNeeds(
   );
 }
 
+export async function projectSnapshot(
+  tx: Tx,
+  scope: { tenantId: string; projectId: string },
+) {
+  const plan = await calculate(tx, scope, false);
+  return {
+    project: plan.project,
+    summary: await replenishment(tx, scope, plan),
+    pending: plan.pending.length,
+  };
+}
+
 export async function writeReplenishment(
   db: PrismaClient,
   actor: Identity,
@@ -257,14 +269,8 @@ export async function writeReplenishment(
       return "DIR";
     },
     apply: async (tx) => {
-      const plan = await calculate(tx, d, false);
-      return recordDraft(
-        tx,
-        actor.actorId,
-        d,
-        await replenishment(tx, d, plan),
-        plan.pending.length,
-      );
+      const { summary, pending } = await projectSnapshot(tx, d);
+      return recordDraft(tx, actor.actorId, d, summary, pending);
     },
   });
 }

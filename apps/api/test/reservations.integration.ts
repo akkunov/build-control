@@ -1,4 +1,5 @@
 import { directorJournal } from "../src/modules/audit/journal.js";
+import { exerciseSupplier } from "./supplier.integration.js";
 import { readAudit } from "../src/modules/audit/service.js";
 import { readPowers } from "../src/modules/access/powers.js";
 import { downloadAttachment } from "../src/modules/attachments/service.js";
@@ -891,6 +892,19 @@ export async function exerciseReservations(
     const committed = await overview();
     assert.equal(committed.draft?.items[0]?.quantity, "1290.5");
     assert.equal(committed.draft?.current, true);
+    const siteDraft = (await readPlanNeeds(db, dir, scope)).replenishment;
+    assert.ok(siteDraft?.draft?.current);
+    const verifyStaleFiles = await exerciseSupplier(
+      owner,
+      db,
+      dir,
+      wh,
+      tenantId,
+      foreign,
+      scope.projectId,
+      committed,
+      siteDraft,
+    );
     assert.deepEqual(
       (await readPlanNeeds(db, dir, scope)).replenishment?.draft,
       saved,
@@ -900,6 +914,7 @@ export async function exerciseReservations(
       "ROLE-CONSOLIDATED-REPLENISHMENT-29 two projects, 2300 planned, 300 reserved, shared 709.5 once, shortage 1290.5, isolated drafts, access, race, audit and rollback PASS",
     );
     const full = await compare("709.5");
+    await verifyStaleFiles();
     assert.equal((await overview()).draft?.current, false);
     await assert.rejects(send(prepare(committed)), { status: 409 });
     assert.deepEqual(await send(replay), outcome.value);

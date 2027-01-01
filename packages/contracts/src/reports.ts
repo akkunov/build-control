@@ -268,6 +268,38 @@ export const homeSnapshot = z.strictObject({
   tasks: z.array(task),
   supply: z.array(supply),
 });
+// A supplier document is always reconstructed from a saved draft.
+export const supplierQuery = z.strictObject({
+  document: z.literal("REPLENISHMENT"),
+  tenantId: id,
+  projectId: id.nullable(),
+  version: z.int().positive(),
+  snapshot: z.string().regex(/^[a-f0-9]{64}$/),
+});
+export const supplierForm = z.strictObject({
+  kind: z.literal("REPLENISHMENT"),
+  language: z.enum(["ru", "ky"]),
+  title: z.string(),
+  organization: z.string(),
+  scope: z.string(),
+  subtitle: z.string(),
+  labels: z.strictObject({
+    category: z.string(),
+    material: z.string(),
+    unit: z.string(),
+    quantity: z.string(),
+  }),
+  rows: z
+    .array(
+      z.strictObject({
+        category: z.string(),
+        material: z.string(),
+        unit: z.string(),
+        quantity: z.string().regex(/^(0|[1-9]\d*)(\.\d+)?$/),
+      }),
+    )
+    .min(1),
+});
 export const deliveryRequest = z.discriminatedUnion("action", [
   z.strictObject({
     tenantId: id,
@@ -289,9 +321,14 @@ export const deliveryRequest = z.discriminatedUnion("action", [
     commandKey: id,
     format,
     language: z.enum(["ru", "ky"]),
-    query: reportsQuery,
+    query: z.union([reportsQuery, supplierQuery]),
   }),
-  z.strictObject({ tenantId: id, action: z.literal("DOWNLOAD"), jobId: id }),
+  z.strictObject({
+    tenantId: id,
+    action: z.literal("DOWNLOAD"),
+    jobId: id,
+    forPrint: z.literal(true).optional(),
+  }),
   z.strictObject({
     action: z.literal("PROFILE"),
     tenantId: id,
@@ -374,6 +411,7 @@ export const deliveryResponse = z.discriminatedUnion("action", [
     ]),
     format,
     content: z.string().nullable(),
+    form: supplierForm.optional(),
   }),
   z.strictObject({
     action: z.literal("PROFILE"),

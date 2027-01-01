@@ -1,18 +1,18 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import {
   deliveryRequest,
   deliveryResponse,
   reportsQuery,
+  supplierQuery,
 } from "@build-control/contracts/access";
-import type { PrismaClient } from "../../generated/prisma/client.js";
+import type { Prisma, PrismaClient } from "../../generated/prisma/client.js";
 import { memberships, type Identity } from "../access/service.js";
 import { CommandError, executeCommand } from "../../common/command.js";
 import { readReports } from "../reports/service.js";
 import { inbox } from "./inbox.js";
 import { readProfile } from "./profile.js";
-import { projectSheet } from "./render.js";
-const digest = (v: unknown) =>
-  createHash("sha256").update(JSON.stringify(v)).digest("hex");
+import { digest, projectSheet } from "./render.js";
+import { supplierDocument } from "../norms/supplier.js";
 function invalid(): never {
   throw new CommandError(422, "INVALID_REQUEST");
 }
@@ -58,11 +58,8 @@ export async function delivery(
       }[]
     >`SELECT query,locale,digest,format,expires_at<=clock_timestamp() expired,failures,too_large,content IS NOT NULL ready FROM report_job WHERE tenant_id=${t}::uuid AND actor_id=${user}::uuid AND id=${d.jobId}::uuid`;
     if (!job) deny();
-    const query = reportsQuery.parse(job.query);
-    if (query.tenantId !== t) deny();
-    // Ownership alone is insufficient: re-evaluate every row against live scopes.
-    const current = await readReports(db, actor, query);
-    if (digest(projectSheet(current, query, job.locale)) !== job.digest) deny();
+    const order = supplierQuery.safeParse(job.query);
+    if (d.forPrint && (!order.success || job.format !== "PDF")) invalid();
     const state = job.expired
       ? "EXPIRED"
       : job.too_large
@@ -74,29 +71,57 @@ export async function delivery(
             : job.failures
               ? "RETRY"
               : "WAITING";
-    let content: string | null = null;
-    if (state === "READY") {
-      const [file] = await db.$queryRaw<
-        { content: Uint8Array }[]
-      >`SELECT content FROM report_job WHERE tenant_id=${t}::uuid AND actor_id=${user}::uuid AND id=${d.jobId}::uuid AND expires_at>clock_timestamp() AND content IS NOT NULL`;
-      if (!file) deny();
-      content = Buffer.from(file.content).toString("base64");
+    const download = async (
+      tx: Prisma.TransactionClient,
+      form?: Awaited<ReturnType<typeof supplierDocument>>,
+    ) => {
+      let content: string | null = null;
+      if (state === "READY") {
+        const [file] = await tx.$queryRaw<
+          { content: Uint8Array }[]
+        >`SELECT content FROM report_job WHERE tenant_id=${t}::uuid AND actor_id=${user}::uuid AND id=${d.jobId}::uuid AND expires_at>clock_timestamp() AND content IS NOT NULL`;
+        if (!file) deny();
+        if (!d.forPrint) content = Buffer.from(file.content).toString("base64");
+      }
+      return deliveryResponse.options[3].parse({
+        action: d.action,
+        state,
+        format: job.format,
+        content,
+        ...(form && d.forPrint && state === "READY" ? { form } : {}),
+      });
+    };
+    if (order.success) {
+      if (order.data.tenantId !== t) deny();
+      return db.$transaction(
+        async (tx) => {
+          const form = await supplierDocument(
+            tx,
+            actor,
+            order.data,
+            job.locale,
+          );
+          if (digest(form) !== job.digest)
+            throw new CommandError(409, "VERSION_CONFLICT");
+          return download(tx, form);
+        },
+        { isolationLevel: "RepeatableRead" },
+      );
     }
-    return deliveryResponse.options[3].parse({
-      action: d.action,
-      state,
-      format: job.format,
-      content,
-    });
+    const query = reportsQuery.parse(job.query);
+    if (query.tenantId !== t) deny();
+    // Ownership alone is insufficient: re-evaluate every row against live scopes.
+    const current = await readReports(db, actor, query);
+    if (digest(projectSheet(current, query, job.locale)) !== job.digest) deny();
+    return download(db);
   }
-  if (
-    d.action === "EXPORT" &&
-    (d.query.tenantId !== t || !d.query.asOf || d.query.export)
-  )
-    invalid();
+  if (d.action === "EXPORT" && d.query.tenantId !== t) invalid();
+  const report = d.action === "EXPORT" && "report" in d.query ? d.query : null;
+  const order = d.action === "EXPORT" && "document" in d.query ? d.query : null;
+  if (report && (!report.asOf || report.export)) invalid();
   const snapshot =
-    d.action === "EXPORT"
-      ? projectSheet(await readReports(db, actor, d.query), d.query, d.language)
+    report && d.action === "EXPORT"
+      ? projectSheet(await readReports(db, actor, report), report, d.language)
       : null;
   // Only explicit, versioned rows from the displayed WH selection are eligible.
   // Sorting the write set also avoids deadlocks between overlapping selections.
@@ -126,12 +151,17 @@ export async function delivery(
     operation: "delivery." + d.action,
     commandKey: d.commandKey,
     correlationId,
-    scopeId: d.action === "READ" ? d.caseId : t,
+    scopeId: d.action === "READ" ? d.caseId : (order?.projectId ?? t),
+    exclusiveTenant: !!order,
     payload: d,
     parseResult: (v) =>
       deliveryResponse.options[1].or(deliveryResponse.options[2]).parse(v),
     authorize: async (tx) => {
       const roles = await memberships(tx, actor, t);
+      if (order) {
+        if (!roles.some((row) => row.role === "DIR")) deny();
+        return "DIR";
+      }
       if (d.action === "READ") {
         const view = await inbox(tx, actor, t, d.viewAs);
         const current = new Map(view.items.map((n) => [n.kind + n.caseId, n]));
@@ -162,7 +192,11 @@ export async function delivery(
           result: { id: read.id, version: d.version, action: d.action },
         };
       }
-      await tx.$executeRaw`INSERT INTO report_job(tenant_id,id,actor_id,query,locale,format,digest,snapshot) VALUES(${t}::uuid,${id}::uuid,${user}::uuid,${JSON.stringify(d.query)}::jsonb,${d.language},${d.format},${digest(snapshot)},${JSON.stringify(snapshot)}::jsonb)`;
+      const frozen = order
+        ? await supplierDocument(tx, actor, order, d.language)
+        : snapshot;
+      if (!frozen) invalid();
+      await tx.$executeRaw`INSERT INTO report_job(tenant_id,id,actor_id,query,locale,format,digest,snapshot) VALUES(${t}::uuid,${id}::uuid,${user}::uuid,${JSON.stringify(d.query)}::jsonb,${d.language},${d.format},${digest(frozen)},${JSON.stringify(frozen)}::jsonb)`;
       return {
         factId: id,
         result: { id, version: 1 as const, action: d.action },
