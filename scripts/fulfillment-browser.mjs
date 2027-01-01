@@ -90,6 +90,13 @@ export async function testFulfillment({
     const select = form.locator('[name="fulfillment"]');
     const pending = wh.locator("[data-expected-list]");
     await pending.waitFor();
+    const action = pending.locator('[data-expected="' + materialId + '"]');
+    if (doc !== "QA31-2")
+      await pending
+        .locator("details")
+        .filter({ has: action })
+        .locator("summary")
+        .click();
     if (doc === "QA31-1") await matrix(lang, theme, "deliveryPending", pending);
     if (doc === "QA31-2") {
       await wh
@@ -104,7 +111,7 @@ export async function testFulfillment({
     } else {
       if (doc === "QA31-3")
         assert.equal(await pending.locator("[data-expected]").count(), 1);
-      await pending.locator('[data-expected="' + materialId + '"]').click();
+      await action.click();
       await select.waitFor();
       assert.equal(
         await form.locator('[name="material"]').inputValue(),

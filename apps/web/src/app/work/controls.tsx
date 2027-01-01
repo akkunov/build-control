@@ -121,14 +121,17 @@ export function Badge({
     </span>
   );
 }
-export function Avatar({ name }: { name: string }) {
-  const letters = name
+export function avatarInitials(name: string) {
+  return name
     .trim()
     .split(/\s+/)
     .slice(0, 2)
     .map((v) => Array.from(v)[0])
     .join("")
     .toUpperCase();
+}
+export function Avatar({ name }: { name: string }) {
+  const letters = avatarInitials(name);
   return (
     <span className={s.avatar} aria-hidden>
       {letters}
