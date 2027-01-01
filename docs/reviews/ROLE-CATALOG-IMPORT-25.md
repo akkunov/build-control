@@ -1,6 +1,6 @@
 # ROLE-CATALOG-IMPORT-25. Заполнение справочников организации
 
-01.01.2027 · **IN_REVIEW** · [Инструкция для директора](../acceptance/ROLE-CATALOG-IMPORT-25.md) · [Интерактивная проверка](../../.foundation-cache/role-stage25/rc3/review.html)
+01.01.2027 · **ACCEPTED** · Владелец принял этап на `b17c4589000570a1b5ce046ded2f17033773348d` и поручил опубликовать ветку. Далее сохранено состояние при передаче. [Инструкция для директора](../acceptance/ROLE-CATALOG-IMPORT-25.md) · [Интерактивная проверка](../../.foundation-cache/role-stage25/rc3/review.html)
 
 Владелец принял этап 24 на `0ff7291b93ac8994ecd096df77db8b585a09eaa4`. Ветка [codex/role-work-library-24](https://github.com/akkunov/build-control/tree/codex/role-work-library-24) опубликована на [d912df6](https://github.com/akkunov/build-control/commit/d912df672f636986388322a851e5e0d6d877e3f6). После отправки сервер вернул тот же SHA. На эту публикацию GitHub Actions не запускались. Основная ветка не менялась.
 
