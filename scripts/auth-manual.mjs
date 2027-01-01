@@ -5,6 +5,7 @@ import { testStorage } from "./storage-browser.mjs";
 import { testCatalog } from "./catalog-browser.mjs";
 import { testLibrary } from "./catalog-library-browser.mjs";
 import { testWorkLibrary } from "./work-library-browser.mjs";
+import { testCatalogImport } from "./catalog-import-browser.mjs";
 import { seedDirectorDemo } from "./director-demo.mjs";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -142,7 +143,13 @@ export async function runManualAuthQa({
       assert.equal(await projects.locator("main form").count(), 0);
     }
     await projects.goto(business + "/login");
-    await projects.getByLabel(ru.auth.email).fill("rbac-dir@example.invalid");
+    await projects
+      .getByLabel(ru.auth.email)
+      .fill(
+        process.argv.includes("--catalog-import")
+          ? "rbac-dir-import@example.invalid"
+          : "rbac-dir@example.invalid",
+      );
     await projects
       .getByLabel(ru.auth.password)
       .and(projects.locator("input"))
@@ -156,6 +163,10 @@ export async function runManualAuthQa({
     await projects.getByLabel(ru.projects.search, { exact: true }).waitFor();
     await projects.locator('[data-director="true"]').first().waitFor();
     if (smoke) {
+      if (process.argv.includes("--catalog-import")) {
+        await testCatalogImport(projects, business);
+        return;
+      }
       if (process.argv.includes("--catalog-library")) {
         await testLibrary(projects, business);
         return;

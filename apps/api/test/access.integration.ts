@@ -15,6 +15,7 @@ import { exerciseInventory } from "./inventory.integration.js";
 import { exerciseStorage } from "./storage.integration.js";
 import { exerciseCatalog } from "./catalog.integration.js";
 import { exerciseWorkLibrary } from "./work-library.integration.js";
+import { exerciseFill } from "./fill.integration.js";
 import {
   readBrigades,
   writeBrigade,
@@ -60,7 +61,7 @@ export async function exerciseAccess(
     })
   ).id;
   const passwordHash = password ? await hashPassword(password) : null;
-  async function actor(role: Role, suffix = "") {
+  async function actor(role: Role, suffix = "", organization = tenantId) {
     const user = await owner.user.create({
       data: {
         displayName:
@@ -73,10 +74,10 @@ export async function exerciseAccess(
       },
     });
     const membership = await owner.membership.create({
-      data: { tenantId, userId: user.id, isActive: true },
+      data: { tenantId: organization, userId: user.id, isActive: true },
     });
     await owner.membershipRole.create({
-      data: { tenantId, membershipId: membership.id, role },
+      data: { tenantId: organization, membershipId: membership.id, role },
     });
     await owner.authUser.create({
       data: {
@@ -1480,6 +1481,8 @@ export async function exerciseAccess(
         foreign,
         pid,
       );
+    if (!password)
+      await exerciseFill(owner, auth, director, eng, tenantId, foreign, pid);
     const issue = {
       ...scope,
       kind: "ASSIGN",
@@ -2431,5 +2434,11 @@ export async function exerciseAccess(
     );
   }
   if (password) await actor("ENG", "-reserve");
+  if (password && process.env.FOUNDATION_TEST_IMPORT_FIXTURE === "1") {
+    const org = await owner.organization.create({
+      data: { name: "Import QA", isActive: true },
+    });
+    await actor("DIR", "-import", org.id);
+  }
   await assert.rejects(auth.accessEvent.deleteMany({ where: { tenantId } }));
 }

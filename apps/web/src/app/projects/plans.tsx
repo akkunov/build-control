@@ -2,6 +2,8 @@ import { DateField, displayDate } from "../date-field";
 import { planCommand } from "@build-control/contracts/access";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { WorkLibrary } from "./work-library";
+import { CatalogFill } from "../catalog-fill/fill";
+import { fillLabels, matchesSearch } from "../catalog-fill/labels";
 import { access } from "../login/auth-request";
 import type { NodeRow } from "./projects";
 import { Approve } from "./approve";
@@ -178,7 +180,14 @@ export function Plans({
     [busy, wait] = useState(false),
     [epoch, reload] = useState(0),
     [mode, open] = useState<
-      "library" | "unit" | "work" | "status" | "line" | "history" | null
+      | "fill"
+      | "library"
+      | "unit"
+      | "work"
+      | "status"
+      | "line"
+      | "history"
+      | null
     >(null),
     [selected, select] = useState<Line>(),
     [past, history] = useState<Line[]>([]),
@@ -316,6 +325,27 @@ export function Plans({
         {issue && <button onClick={refresh}>{l.retry}</button>}
       </div>
     );
+  const language = l === ky ? "ky" : "ru";
+  if (mode === "fill")
+    return (
+      <CatalogFill
+        key={tenantId + projectId + language}
+        tenantId={tenantId}
+        projectId={projectId}
+        language={language}
+        onDenied={denied}
+        lock={lock}
+        onExit={(saved) => {
+          if (saved) {
+            search("");
+            show("");
+            filter("");
+            move(0);
+            refresh();
+          } else close();
+        }}
+      />
+    );
   if (mode === "library")
     return (
       <WorkLibrary
@@ -373,14 +403,12 @@ export function Plans({
       </section>
     );
   const active = page.works.filter((w) => w.active);
-  const needle = query.trim().normalize().toLowerCase();
+  const matches = matchesSearch(query);
   const matching = page.works.filter(
     (w) =>
       (!category || w.category === category) &&
       (!status || String(w.active) === status) &&
-      [w.label, w.labelKy, w.code, w.category, unit(w.unitId)].some((v) =>
-        v?.normalize().toLowerCase().includes(needle),
-      ),
+      matches([w.label, w.labelKy, w.code, w.category, unit(w.unitId)]),
   );
   const size = 12;
   const pages = Math.max(1, Math.ceil(matching.length / size));
@@ -408,6 +436,9 @@ export function Plans({
         {!mode && (
           <>
             <div className={s.row}>
+              <button type="button" onClick={() => open("fill")}>
+                {fillLabels[language].works}
+              </button>
               <button type="button" onClick={() => open("library")}>
                 {l.library}
               </button>

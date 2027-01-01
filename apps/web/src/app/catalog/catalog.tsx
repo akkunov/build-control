@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { Equipment } from "./equipment";
 import { Library } from "./library";
+import { CatalogFill } from "../catalog-fill/fill";
+import { fillLabels, matchesSearch } from "../catalog-fill/labels";
 import { Norms } from "./norms";
 import {
   useCallback,
@@ -30,6 +32,7 @@ type Mode =
   | "category"
   | "unit"
   | "archive"
+  | "fill"
   | "library";
 const emptyDraft = {
   name: "",
@@ -56,6 +59,7 @@ export function Catalog({
     [error, fail] = useState(""),
     [saved, done] = useState(false);
   const [query, search] = useState(""),
+    [index, move] = useState(0),
     [category, filter] = useState(""),
     [status, scope] = useState("active");
   const [retry, remember] = useState<Command | null>(null);
@@ -69,6 +73,7 @@ export function Catalog({
   const pending = useRef<AbortController | null>(null),
     panel = useRef<HTMLElement>(null);
   function reset() {
+    move(0);
     search("");
     filter("");
     scope("active");
@@ -187,6 +192,13 @@ export function Catalog({
         if (!after) {
           materials.sort((a, b) => a.name.localeCompare(b.name, language));
           setData({ ...response.data, materials });
+          if (focus)
+            move(
+              Math.max(
+                0,
+                Math.floor(materials.findIndex((m) => m.id === focus) / 40),
+              ),
+            );
           select(focus);
           if (resumeDraft) open("create");
           if (cmd) done(true);
@@ -221,14 +233,24 @@ export function Catalog({
   }, []);
   const categories = new Map(data?.categories.map((c) => [c.id, c.name])),
     units = new Map(data?.units.map((u) => [u.id, u]));
+  const matches = matchesSearch(query);
   const list =
     data?.materials.filter(
       (m) =>
         (!category || category === m.categoryId) &&
         (status === "all" || m.active === (status === "active")) &&
-        m.name.toLowerCase().includes(query.trim().toLowerCase()),
+        matches([
+          m.name,
+          m.sourceCode,
+          ...m.aliases,
+          categories.get(m.categoryId),
+          units.get(m.unitId)?.symbol,
+        ]),
     ) ?? [];
-  const item = list.find((x) => x.id === selected) ?? list[0];
+  const pages = Math.max(1, Math.ceil(list.length / 40)),
+    current = Math.min(index, pages - 1);
+  const visible = list.slice(current * 40, (current + 1) * 40);
+  const item = visible.find((x) => x.id === selected) ?? visible[0];
   const unit = item ? units.get(item.unitId) : undefined;
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -318,9 +340,18 @@ export function Catalog({
             </small>
           </div>
           {mode === "list" && data && (
-            <Button disabled={locked} onClick={() => open("library")}>
-              {l.library}
-            </Button>
+            <div className={s.actions}>
+              <Button disabled={locked} onClick={() => open("fill")}>
+                {fillLabels[language].materials}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={locked}
+                onClick={() => open("library")}
+              >
+                {l.library}
+              </Button>
+            </div>
           )}
           {mode === "library" && data && (
             <button disabled={locked} onClick={() => open("list")}>
@@ -368,7 +399,22 @@ export function Catalog({
                 </select>
               </label>
             )}
-            {mode === "library" ? (
+            {mode === "fill" ? (
+              <CatalogFill
+                key={tenant + language}
+                tenantId={tenant}
+                language={language}
+                onDenied={deny}
+                onExit={(saved) => {
+                  open("list");
+                  if (saved) {
+                    reset();
+                    select("");
+                    void load(tenant);
+                  }
+                }}
+              />
+            ) : mode === "library" ? (
               <Library
                 key={tenant + language}
                 tenant={tenant}
@@ -539,6 +585,7 @@ export function Catalog({
                             value={category}
                             onChange={(e) => {
                               filter(e.target.value);
+                              move(0);
                               setMode("list");
                             }}
                           >
@@ -554,6 +601,7 @@ export function Catalog({
                             value={query}
                             onChange={(e) => {
                               search(e.target.value);
+                              move(0);
                               setMode("list");
                             }}
                           />
@@ -564,6 +612,7 @@ export function Catalog({
                             value={status}
                             onChange={(e) => {
                               scope(e.target.value);
+                              move(0);
                               setMode("list");
                             }}
                           >
@@ -588,27 +637,51 @@ export function Catalog({
                           )}
                         </div>
                       ) : (
-                        <div className={s.rows}>
-                          {list.map((m) => (
-                            <button
-                              key={m.id}
-                              aria-pressed={item?.id === m.id}
-                              onClick={() => {
-                                select(m.id);
-                                open("list");
-                              }}
-                            >
+                        <>
+                          {pages > 1 && (
+                            <div className={s.actions}>
+                              <button
+                                type="button"
+                                disabled={!current}
+                                onClick={() => move(current - 1)}
+                              >
+                                {l.previous}
+                              </button>
                               <span>
-                                <b>{m.name}</b>
-                                <small>
-                                  {categories.get(m.categoryId)} ·{" "}
-                                  {m.active ? l[m.usageType] : l.archive}
-                                </small>
+                                {current + 1} / {pages}
                               </span>
-                              <b>{units.get(m.unitId)?.symbol}</b>
-                            </button>
-                          ))}
-                        </div>
+                              <button
+                                type="button"
+                                disabled={current + 1 === pages}
+                                onClick={() => move(current + 1)}
+                              >
+                                {l.next}
+                              </button>
+                            </div>
+                          )}
+                          <div className={s.rows} key={current}>
+                            {visible.map((m) => (
+                              <button
+                                key={m.id}
+                                aria-pressed={item?.id === m.id}
+                                onClick={() => {
+                                  select(m.id);
+                                  open("list");
+                                }}
+                              >
+                                <span>
+                                  <b>{m.name}</b>
+                                  <small>
+                                    {categories.get(m.categoryId)} ·{" "}
+                                    {m.active ? l[m.usageType] : l.archive}
+                                    {m.sourceCode && " · " + m.sourceCode}
+                                  </small>
+                                </span>
+                                <b>{units.get(m.unitId)?.symbol}</b>
+                              </button>
+                            ))}
+                          </div>
+                        </>
                       )}
                     </section>
                   )}{" "}

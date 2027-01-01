@@ -6,6 +6,91 @@ const edition = z.string().min(1).max(32);
 const libraryCode = z.string().min(1).max(100);
 const language = z.enum(["ru", "ky"]);
 const sectionKind = z.enum(["MATERIAL", "SUPPLY", "EQUIPMENT"]);
+const line = z.int().min(1).max(1048576);
+const field = z
+  .string()
+  .trim()
+  .normalize()
+  .max(512)
+  .refine((v) => !v.includes("\0"));
+const excelRow = z.strictObject({
+  line,
+  code: field,
+  label: field,
+  labelKy: field,
+  category: field,
+  symbol: field,
+  usageType: z.enum(["CONSUMABLE", "RETURNABLE", "INVALID", ""]),
+  trackingMode: z.enum(["QUANTITY", "INDIVIDUAL", "INVALID", ""]),
+});
+const fill = {
+  tenantId,
+  language,
+  target: z.discriminatedUnion("kind", [
+    z.strictObject({ kind: z.literal("MATERIALS") }),
+    z.strictObject({ kind: z.literal("WORKS"), projectId: z.uuid() }),
+  ]),
+  source: z.discriminatedUnion("kind", [
+    z.strictObject({
+      kind: z.literal("SECTIONS"),
+      edition,
+      sections: z.array(libraryCode).min(1).max(100),
+    }),
+    z.strictObject({
+      kind: z.literal("EXCEL"),
+      rows: z.array(excelRow).min(1).max(6000),
+    }),
+  ]),
+  skip: z.array(line).max(6000),
+};
+const digest = z.string().regex(/^[0-9a-f]{64}$/);
+const totals = {
+  added: z.int().nonnegative(),
+  skipped: z.int().nonnegative(),
+  units: z.int().nonnegative(),
+  categories: z.int().nonnegative(),
+};
+export const fillQuery = z.strictObject(fill);
+export const fillCommand = z.strictObject({
+  ...fill,
+  commandKey: z.uuid(),
+  digest,
+});
+export const fillReceipt = z.strictObject({ ...totals, version: z.literal(1) });
+export const fillPreview = z.strictObject({
+  ...totals,
+  digest,
+  rows: z
+    .array(
+      z.strictObject({
+        line,
+        code: z.string(),
+        label: z.string(),
+        labelKy: z.string(),
+        category: z.string(),
+        symbol: z.string(),
+        scale: z.int().nullable(),
+        usageType: excelRow.shape.usageType,
+        trackingMode: excelRow.shape.trackingMode,
+        state: z.enum([
+          "NEW",
+          "SKIP",
+          "EXISTS",
+          "INACTIVE",
+          "NAME",
+          "DUPLICATE",
+          "CATEGORY",
+          "UNIT",
+          "REQUIRED",
+          "LENGTH",
+          "BASIS",
+          "RESERVED",
+        ]),
+        match: z.string().nullable(),
+      }),
+    )
+    .max(6000),
+});
 const description = {
   name: z.string().trim().min(1).max(160),
   categoryId: z.uuid(),
@@ -104,7 +189,13 @@ export const catalogPage = z.strictObject({
     }),
   ),
   materials: z.array(
-    catalogReceipt.extend({ ...description, ...basis, active: z.boolean() }),
+    catalogReceipt.extend({
+      ...description,
+      ...basis,
+      active: z.boolean(),
+      sourceCode: libraryCode.nullable(),
+      aliases: z.array(z.string()),
+    }),
   ),
   next: z.uuid().nullable(),
 });

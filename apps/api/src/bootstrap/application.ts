@@ -1,6 +1,8 @@
 import "reflect-metadata";
 import { Module } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
+import { NestFactory, type NestApplication } from "@nestjs/core";
+import type { NestExpressBodyParserOptions } from "@nestjs/platform-express/interfaces/nest-express-body-parser-options.interface.js";
+import type { IncomingMessage } from "node:http";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { AUTH_HTTP, AuthController } from "../auth/auth-controller.js";
 import type { AuthHttp } from "../auth/auth-http.js";
@@ -39,11 +41,23 @@ export async function createApplication(
   })
   class ApplicationModule {}
 
-  const app = await NestFactory.create(ApplicationModule, {
+  const app = await NestFactory.create<NestApplication>(ApplicationModule, {
     abortOnError: false,
     logger: ["warn", "error"],
   });
   app.setGlobalPrefix("api/v1");
+  // Only the two bounded row batches can exceed the usual 100 KiB JSON limit.
+  app.useBodyParser("json", {
+    limit: "5mb",
+    inflate: false,
+    type: (req: IncomingMessage) =>
+      req.method === "POST" &&
+      /^\/api\/v1\/auth\/catalog\/import\/(preview|apply)$/.test(
+        req.url ?? "",
+      ) &&
+      /^application\/json(?:\s*;|$)/i.test(req.headers["content-type"] ?? ""),
+  } satisfies NestExpressBodyParserOptions);
+  app.useBodyParser("json", { limit: "100kb" });
   const options = new DocumentBuilder()
     .setTitle("BUILD CONTROL Health API")
     .setVersion("1.0.0")

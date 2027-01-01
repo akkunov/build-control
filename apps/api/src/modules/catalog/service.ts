@@ -18,6 +18,7 @@ import {
 } from "../../common/command.js";
 import { isPiece } from "./quantity.js";
 import { adoptItem } from "./library-service.js";
+import { byCode } from "./library/index.js";
 
 function invalid(): never {
   throw new CommandError(422, "INVALID_REQUEST");
@@ -43,12 +44,27 @@ export async function readCatalog(
         { id: string; symbol: string; scale: number }[]
       >`SELECT id,symbol,scale FROM catalog_measurement_unit WHERE tenant_id=${t}::uuid ORDER BY symbol,id`;
       const rows = await tx.$queryRaw<
-        { id: string }[]
-      >`SELECT id,name,category_id AS "categoryId",unit_id AS "unitId",usage_type AS "usageType",tracking_mode AS "trackingMode",active,version FROM catalog_material WHERE tenant_id=${t}::uuid AND (${after ?? null}::uuid IS NULL OR id>${after ?? null}::uuid) ORDER BY id LIMIT 101`;
+        {
+          id: string;
+          sourceCode: string | null;
+          ru: string | null;
+          ky: string | null;
+        }[]
+      >`SELECT m.id,name,category_id AS "categoryId",unit_id AS "unitId",usage_type AS "usageType",tracking_mode AS "trackingMode",active,m.version,source_code AS "sourceCode",e.payload->>'label' AS ru,e.payload->>'labelKy' AS ky
+      FROM catalog_material m LEFT JOIN catalog_event e ON e.tenant_id=m.tenant_id AND e.target_id=m.id AND e.version=1 AND e.kind='CREATE'
+      WHERE m.tenant_id=${t}::uuid AND (${after ?? null}::uuid IS NULL OR m.id>${after ?? null}::uuid) ORDER BY m.id LIMIT 101`;
       return catalogPage.parse({
         categories,
         units: units.map((u) => (isPiece(u.symbol) ? { ...u, scale: 0 } : u)),
-        materials: rows.slice(0, 100),
+        materials: rows.slice(0, 100).map(({ ru, ky, ...row }) => {
+          const names = row.sourceCode
+            ? byCode.get(row.sourceCode)?.names
+            : undefined;
+          return {
+            ...row,
+            aliases: [names?.ru ?? ru, names?.ky ?? ky].filter(Boolean),
+          };
+        }),
         next: rows.length > 100 ? rows[99]?.id : null,
       });
     },

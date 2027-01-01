@@ -1,0 +1,171 @@
+.panel {
+  margin: 16px 0;
+  padding: clamp(12px, 2vw, 22px);
+  border-radius: 12px;
+  border: 1px solid var(--bc-border-default);
+  color: var(--bc-text-primary);
+  background: var(--bc-surface-card);
+  container-type: inline-size;
+}
+.panel h2,
+.panel h3,
+.panel p,
+.panel dd {
+  margin: 0;
+}
+.panel small {
+  display: block;
+  color: var(--bc-text-secondary);
+  font-size: 13px;
+}
+.panel a {
+  color: var(--bc-action-link);
+  text-decoration: underline;
+}
+.header,
+.tools {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.header {
+  margin-top: 0;
+  justify-content: space-between;
+}
+.tools label,
+.grid label {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--bc-text-secondary);
+}
+.panel .tools {
+  align-items: end;
+}
+.tools > * {
+  max-width: 100%;
+}
+.tools span,
+.tools a {
+  align-self: center;
+}
+.panel .tools label {
+  flex: 0 1 220px;
+}
+.panel .tools .search {
+  flex: 1 1 220px;
+}
+.panel .tools button[aria-pressed="true"] {
+  color: var(--bc-action-link);
+  border-color: var(--bc-action-link);
+  background: var(--bc-surface-selected);
+}
+.panel .tools input,
+.panel .tools select,
+.grid label input {
+  margin: 0;
+}
+.panel button:disabled {
+  cursor: default;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(244px, 100%), 1fr));
+  gap: 10px;
+}
+.grid label.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--bc-border-default);
+  border-radius: 9px;
+  color: var(--bc-text-primary);
+  font-size: 14px;
+  cursor: pointer;
+}
+.grid .choice:has(:checked) {
+  background: var(--bc-surface-selected);
+  border-color: var(--bc-action-link);
+}
+.grid label.choice input {
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--bc-action-link);
+  cursor: pointer;
+}
+.choice strong {
+  margin-left: auto;
+}
+.panel .stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.panel .stats div {
+  display: block;
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--bc-surface-selected);
+}
+.stats dt {
+  color: var(--bc-text-secondary);
+  font-size: 13px;
+}
+.stats dd {
+  font-weight: 600;
+  font-size: 20px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 2fr minmax(132px, 1fr) minmax(200px, auto);
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid var(--bc-border-default);
+}
+.row b,
+.row strong {
+  display: block;
+  font-weight: 600;
+}
+.row .tools {
+  margin: 0;
+  justify-content: flex-end;
+}
+.editor h3 {
+  margin-bottom: 14px;
+}
+@container (max-width:720px) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .row .tools {
+    justify-content: flex-start;
+  }
+  .row .tools:empty {
+    display: none;
+  }
+  .panel .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width:360px) {
+  .panel .tools button {
+    white-space: normal;
+    height: auto;
+    min-height: 42px;
+  }
+  .grid label.choice {
+    gap: 8px;
+    padding: 10px;
+  }
+}

@@ -35,6 +35,10 @@ import {
   storageReceipt,
   catalogQuery,
   libraryQuery,
+  fillQuery,
+  fillCommand,
+  fillPreview,
+  fillReceipt,
   libraryPage,
   catalogPage,
   catalogCommand,
@@ -292,6 +296,28 @@ export class AuthController {
     @Body() body: unknown,
   ) {
     return this.auth.access(req, res, body, "library");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(fillQuery) })
+  @ApiOkResponse({ schema: projectSchema(fillPreview) })
+  @Post("catalog/import/preview")
+  previewFill(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "fillPreview");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(fillCommand) })
+  @ApiOkResponse({ schema: projectSchema(fillReceipt) })
+  @Post("catalog/import/apply")
+  applyFill(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "fillCommand");
   }
 
   @accessErrors()

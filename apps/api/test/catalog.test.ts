@@ -7,6 +7,13 @@ import {
 } from "../src/modules/catalog/quantity.js";
 import { catalogCommand } from "@build-control/contracts/access";
 import { randomUUID } from "node:crypto";
+import { fillQuery, fillCommand } from "@build-control/contracts/access";
+import {
+  planFill,
+  type Request,
+  type Existing,
+} from "../src/modules/catalog/fill.js";
+import { groups } from "../src/modules/projects/work-library/index.js";
 import {
   items,
   byCode,
@@ -16,6 +23,216 @@ import {
   edition,
 } from "../src/modules/catalog/library/index.js";
 import { units } from "../src/modules/catalog/library/model.js";
+
+const blank: Existing = { units: [], categories: [], entries: [] };
+test("OPS-02/08: every approved section can populate a new organization in both languages", () => {
+  for (const language of ["ru", "ky"] as const) {
+    for (const work of [false, true]) {
+      const input = fillQuery.parse({
+        tenantId: randomUUID(),
+        language,
+        skip: [],
+        target: work
+          ? { kind: "WORKS", projectId: randomUUID() }
+          : { kind: "MATERIALS" },
+        source: {
+          kind: "SECTIONS",
+          edition,
+          sections: (work ? groups : sections).map((g) => g.code),
+        },
+      });
+      const plan = planFill(input, blank);
+      assert.ok(plan);
+      assert.deepEqual(plan.totals, {
+        added: work ? 945 : 5280,
+        skipped: 0,
+        units: work ? 6 : 14,
+        categories: work ? 0 : 85,
+      });
+      const workbook: Request = {
+        ...input,
+        source: {
+          kind: "EXCEL",
+          rows: plan.preview.rows.map(
+            ({
+              line,
+              code,
+              label,
+              labelKy,
+              category,
+              symbol,
+              usageType,
+              trackingMode,
+            }) => ({
+              line,
+              code,
+              label,
+              labelKy,
+              category,
+              symbol,
+              usageType,
+              trackingMode,
+            }),
+          ),
+        },
+      };
+      assert.deepEqual(planFill(workbook, blank)?.totals, plan.totals);
+      assert.equal(
+        planFill(
+          {
+            ...input,
+            source: { kind: "SECTIONS", edition, sections: ["missing"] },
+          },
+          blank,
+        ),
+        undefined,
+      );
+      assert.equal(
+        planFill(
+          {
+            ...input,
+            source: { kind: "SECTIONS", edition: "old", sections: ["W01"] },
+          },
+          blank,
+        ),
+        undefined,
+      );
+      assert.equal(
+        fillQuery.safeParse({ ...input, actorId: randomUUID() }).success,
+        false,
+      );
+      assert.equal(
+        fillCommand.safeParse({
+          ...input,
+          commandKey: randomUUID(),
+          digest: "invalid",
+        }).success,
+        false,
+      );
+    }
+  }
+});
+test("OPS-08: alternative duplicate, generated key, bilingual aliases, invalid basis and precise units", () => {
+  const first = {
+    line: 2,
+    code: "",
+    label: " Прут Ø12,5 х 30 ",
+    labelKy: "Чыбык",
+    symbol: "кг",
+    category: "Тест",
+    usageType: "CONSUMABLE",
+    trackingMode: "QUANTITY",
+  };
+  const query = fillQuery.parse({
+    tenantId: randomUUID(),
+    target: { kind: "MATERIALS" },
+    language: "ru",
+    skip: [],
+    source: {
+      kind: "EXCEL",
+      rows: [
+        first,
+        {
+          ...first,
+          line: 3,
+          label: "ПРУТ 12.5×30",
+          labelKy: "Экинчи",
+          code: "alt",
+        },
+        { ...first, line: 4, label: "", labelKy: "" },
+        { ...first, line: 5, usageType: "INVALID" },
+        { ...first, line: 6, code: items[0]?.code },
+        { ...first, line: 7, label: "Тара", labelKy: "", symbol: "???" },
+        {
+          ...first,
+          line: 8,
+          label: "Другое",
+          labelKy: "",
+          symbol: "Килограмм",
+        },
+        { ...first, line: 9, label: "Иное", labelKy: "я".repeat(161) },
+      ],
+    },
+  });
+  const plan = planFill(query, blank);
+  assert.ok(plan);
+  assert.match(plan.preview.rows[0]?.code ?? "", /^EX-[0-9a-f]{32}$/);
+  assert.deepEqual(
+    plan.preview.rows.map((r) => r.state),
+    [
+      "NEW",
+      "DUPLICATE",
+      "REQUIRED",
+      "BASIS",
+      "RESERVED",
+      "UNIT",
+      "NEW",
+      "LENGTH",
+    ],
+  );
+  assert.equal(plan.preview.rows[1]?.match, "2");
+  assert.deepEqual(plan.totals, {
+    added: 2,
+    skipped: 6,
+    categories: 1,
+    units: 1,
+  });
+  const choice = planFill({ ...query, skip: [2] }, blank);
+  assert.equal(choice?.preview.rows[1]?.state, "NEW");
+  assert.notEqual(choice?.preview.digest, plan.preview.digest);
+  assert.equal(planFill({ ...query, skip: [1] }, blank), undefined);
+  assert.equal(planFill({ ...query, skip: [2, 2] }, blank), undefined);
+  if (query.source.kind === "EXCEL")
+    assert.equal(
+      planFill(
+        {
+          ...query,
+          source: {
+            kind: "EXCEL",
+            rows: [...query.source.rows, ...query.source.rows],
+          },
+        },
+        blank,
+      ),
+      undefined,
+    );
+  const prior: Existing = {
+    ...blank,
+    units: [{ id: randomUUID(), symbol: "кг", scale: 1 }],
+    entries: [
+      {
+        id: randomUUID(),
+        code: "ALT",
+        active: false,
+        version: 3,
+        label: "Старый",
+        labelKy: null,
+      },
+      {
+        id: randomUUID(),
+        code: null,
+        active: true,
+        version: 2,
+        label: "чыбык",
+        labelKy: null,
+      },
+    ],
+  };
+  const check = planFill(query, prior);
+  assert.equal(check?.preview.rows[0]?.state, "NAME");
+  assert.equal(check?.preview.rows[1]?.state, "INACTIVE");
+  assert.equal(check?.preview.rows[6]?.state, "UNIT");
+  assert.equal(
+    planFill(query, {
+      ...blank,
+      categories: [
+        { id: "a", name: "Тест" },
+        { id: "b", name: "ТЕСТ" },
+      ],
+    })?.preview.rows[0]?.state,
+    "CATEGORY",
+  );
+});
 
 test("OPS-08: approved library ranges, unique bilingual cards and invariant specifications", () => {
   assert.equal(edition, "2027.01");

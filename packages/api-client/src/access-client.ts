@@ -449,6 +449,42 @@ export function accessClient(
         };
       return { ok: true as const, data: schemas.libraryPage.parse(value) };
     },
+    async previewFill(
+      body: z.input<typeof schemas.fillQuery>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/catalog/import/preview",
+        signal,
+        schemas.fillQuery.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.fillPreview.parse(value) };
+    },
+    async applyFill(
+      body: z.input<typeof schemas.fillCommand>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/catalog/import/apply",
+        signal,
+        schemas.fillCommand.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.fillReceipt.parse(value) };
+    },
     async writeCatalog(
       body: z.input<typeof schemas.catalogCommand>,
       signal: AbortSignal,

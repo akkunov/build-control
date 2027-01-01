@@ -21,6 +21,7 @@ import { readReports } from "../modules/reports/service.js";
 import { readStorage, writeStorage } from "../modules/storage/service.js";
 import { readCatalog, writeCatalog } from "../modules/catalog/service.js";
 import { readLibrary } from "../modules/catalog/library-service.js";
+import { previewFill, applyFill } from "../modules/catalog/fill-service.js";
 import { readBrigades, writeBrigade } from "../modules/projects/brigades.js";
 import { readPlan, writePlan } from "../modules/projects/plans.js";
 import { readWorkLibrary } from "../modules/projects/work-library-service.js";
@@ -289,6 +290,8 @@ export function createAuthHttp(
         | "scopes"
         | "catalog"
         | "library"
+        | "fillPreview"
+        | "fillCommand"
         | "consumption"
         | "consumptionCommand"
         | "allocations"
@@ -413,6 +416,14 @@ export function createAuthHttp(
           );
         if (operation === "library")
           return respond(res, 200, await readLibrary(db, id, body));
+        if (operation === "fillPreview")
+          return respond(res, 200, await previewFill(db, id, body));
+        if (operation === "fillCommand")
+          return respond(
+            res,
+            200,
+            await applyFill(db, id, body, correlationId),
+          );
         if (operation === "catalog")
           return respond(res, 200, await readCatalog(db, id, body));
         if (operation === "catalogCommand")

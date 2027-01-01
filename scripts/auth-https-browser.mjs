@@ -48,6 +48,8 @@ const authRoutes = new Map([
   ["/api/v1/auth/projects/storage/command", "POST"],
   ["/api/v1/auth/catalog/query", "POST"],
   ["/api/v1/auth/catalog/library", "POST"],
+  ["/api/v1/auth/catalog/import/preview", "POST"],
+  ["/api/v1/auth/catalog/import/apply", "POST"],
   ["/api/v1/auth/catalog/command", "POST"],
   ["/api/v1/auth/projects/query", "POST"],
   ["/api/v1/auth/projects/plans/query", "POST"],
@@ -211,6 +213,8 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
             "/projects",
             "/brigades",
           ].includes(webPath)) ||
+        (!admin &&
+          ["/catalog-materials.xlsx", "/catalog-works.xlsx"].includes(path)) ||
         path === "/health" ||
         path.startsWith("/_next/static/");
       // Next's existing language preference action; same-origin page POST only.
