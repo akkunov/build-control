@@ -555,6 +555,48 @@ const workFields = {
   category: z.string().trim().normalize().min(1).max(100),
   code: z.string().trim().normalize().min(1).max(48),
 };
+const workCode = z.string().regex(/^BC-W[0-9]{2}-[0-9]{3}$/);
+const workSection = z.string().regex(/^W[0-9]{2}$/);
+const workLanguage = z.enum(["ru", "ky"]);
+const workEdition = z.string().regex(/^[0-9]{4}\.[0-9]{2}$/);
+export const workLibraryQuery = z.strictObject({
+  ...planScope,
+  language: workLanguage,
+  search: z.string().trim().max(180).optional(),
+  category: workSection.optional(),
+  after: workCode.optional(),
+});
+export const workLibraryPage = z.strictObject({
+  edition: workEdition,
+  size: z.number().int().positive(),
+  total: z.number().int().nonnegative(),
+  categories: z.array(
+    z.strictObject({
+      code: workSection,
+      name: workFields.category,
+      count: z.number().int().positive(),
+    }),
+  ),
+  items: z
+    .array(
+      z.strictObject({
+        ...workFields,
+        code: workCode,
+        unitId: z.uuid().nullable(),
+        symbol: z.string().min(1).max(32),
+        scale: z.number().int().min(0).max(16383),
+        state: z.enum([
+          "AVAILABLE",
+          "EXISTS",
+          "INACTIVE",
+          "CONFLICT",
+          "UNIT_CONFLICT",
+        ]),
+      }),
+    )
+    .max(20),
+  next: workCode.nullable(),
+});
 const workChange = {
   ...planKey,
   workTypeId: z.uuid(),
@@ -562,6 +604,14 @@ const workChange = {
   reason: z.string().trim().min(1).max(500),
 };
 export const planCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...planKey,
+    kind: z.literal("ADOPT_WORK"),
+    code: workCode,
+    edition: workEdition,
+    language: workLanguage,
+    expectedUnitId: z.uuid().nullable(),
+  }),
   z.strictObject({
     ...planKey,
     kind: z.literal("UNIT"),

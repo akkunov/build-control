@@ -1,6 +1,7 @@
 import { DateField, displayDate } from "../date-field";
 import { planCommand } from "@build-control/contracts/access";
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
+import { WorkLibrary } from "./work-library";
 import { access } from "../login/auth-request";
 import type { NodeRow } from "./projects";
 import { Approve } from "./approve";
@@ -10,6 +11,7 @@ import s from "./projects.module.css";
 const ru = {
   total: "Всего видов",
   registry: "Виды строительных работ",
+  library: "Выбрать из справочника",
   found: "Найдено",
   reset: "Сбросить",
   next: "Далее",
@@ -61,6 +63,7 @@ const ru = {
 const ky: typeof ru = {
   total: "Жалпы түрлөр",
   registry: "Курулуш иштеринин түрлөрү",
+  library: "Маалымдамадан тандоо",
   found: "Табылды",
   reset: "Тазалоо",
   next: "Кийинки",
@@ -175,7 +178,7 @@ export function Plans({
     [busy, wait] = useState(false),
     [epoch, reload] = useState(0),
     [mode, open] = useState<
-      "unit" | "work" | "status" | "line" | "history" | null
+      "library" | "unit" | "work" | "status" | "line" | "history" | null
     >(null),
     [selected, select] = useState<Line>(),
     [past, history] = useState<Line[]>([]),
@@ -186,6 +189,11 @@ export function Plans({
     [status, show] = useState(""),
     [editing, edit] = useState<Page["works"][number]>();
   const request = useRef<AbortController | null>(null);
+  const denied = useCallback(() => {
+    open(null);
+    set(undefined);
+    error(l.denied);
+  }, [l]);
   useEffect(() => {
     const ac = new AbortController();
     request.current = ac;
@@ -308,6 +316,25 @@ export function Plans({
         {issue && <button onClick={refresh}>{l.retry}</button>}
       </div>
     );
+  if (mode === "library")
+    return (
+      <WorkLibrary
+        tenantId={tenantId}
+        projectId={projectId}
+        language={l === ky ? "ky" : "ru"}
+        onBack={close}
+        onDenied={denied}
+        lock={lock}
+        onSaved={(code) => {
+          search(code);
+          show("");
+          filter("");
+          move(0);
+          refresh();
+          error(l.saved);
+        }}
+      />
+    );
   const zones = nodes.filter((n) => n.level === "ZONE");
   const location = (id: string) => {
     const zone = zones.find((n) => n.id === id),
@@ -381,6 +408,9 @@ export function Plans({
         {!mode && (
           <>
             <div className={s.row}>
+              <button type="button" onClick={() => open("library")}>
+                {l.library}
+              </button>
               <button onClick={() => open("unit")}>{l.unit}</button>
               <button
                 disabled={!page.units.length}

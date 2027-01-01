@@ -17,6 +17,7 @@ import {
   planPage,
 } from "@build-control/contracts/access";
 import { reviseLine, type ApprovedLine } from "./plan.js";
+import { resolveWork } from "./work-library-service.js";
 
 function missing(): never {
   throw new CommandError(404, "TARGET_UNAVAILABLE");
@@ -33,15 +34,15 @@ export async function writePlan(
 ) {
   const parsed = planCommand.safeParse(input);
   if (!parsed.success) return invalid();
-  const data = parsed.data;
-  const { tenantId: t, projectId: p, commandKey } = data;
+  const request = parsed.data;
+  const { tenantId: t, projectId: p, commandKey } = request;
   return executeCommand(db, {
     tenantId: t,
     commandKey,
     scopeId: p,
     actorId: identity.actorId,
     operation: "plans.write",
-    payload: data,
+    payload: request,
     correlationId,
     parseResult: (value) => planReceipt.parse(value),
     authorize: async (tx) => {
@@ -53,6 +54,10 @@ export async function writePlan(
       return "DIR";
     },
     apply: async (tx) => {
+      const data =
+        request.kind === "ADOPT_WORK"
+          ? await resolveWork(tx, request)
+          : request;
       const id =
         data.kind === "REVISE"
           ? data.lineId

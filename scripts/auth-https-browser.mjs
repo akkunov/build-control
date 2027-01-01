@@ -51,6 +51,7 @@ const authRoutes = new Map([
   ["/api/v1/auth/catalog/command", "POST"],
   ["/api/v1/auth/projects/query", "POST"],
   ["/api/v1/auth/projects/plans/query", "POST"],
+  ["/api/v1/auth/projects/plans/library", "POST"],
   ["/api/v1/auth/projects/plans/command", "POST"],
   ["/api/v1/auth/projects/brigades/command", "POST"],
   ["/api/v1/auth/projects/brigades/query", "POST"],

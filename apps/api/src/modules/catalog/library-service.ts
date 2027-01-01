@@ -14,21 +14,13 @@ import {
   sections,
   filterLibrary,
   edition,
-  normalizeLabel,
 } from "./library/index.js";
 import { units } from "./library/model.js";
-import { isPiece } from "./quantity.js";
+import { existingUnits, symbolKey } from "./library-units.js";
 
 type Tx = Prisma.TransactionClient;
 type Adopt = Extract<z.infer<typeof catalogCommand>, { kind: "ADOPT" }>;
 const limit = 20;
-const symbolKey = (s: string) =>
-  isPiece(s.trim()) ? "шт" : normalizeLabel(s).replace(/\.$/, "");
-function existingUnits(tx: Tx, t: string) {
-  return tx.$queryRaw<
-    { id: string; symbol: string; scale: number }[]
-  >`SELECT id,symbol,scale FROM catalog_measurement_unit WHERE tenant_id=${t}::uuid ORDER BY symbol,id`;
-}
 
 export async function readLibrary(
   db: PrismaClient,

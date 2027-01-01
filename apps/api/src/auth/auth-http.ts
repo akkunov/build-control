@@ -23,6 +23,7 @@ import { readCatalog, writeCatalog } from "../modules/catalog/service.js";
 import { readLibrary } from "../modules/catalog/library-service.js";
 import { readBrigades, writeBrigade } from "../modules/projects/brigades.js";
 import { readPlan, writePlan } from "../modules/projects/plans.js";
+import { readWorkLibrary } from "../modules/projects/work-library-service.js";
 import { readProjects, writeProject } from "../modules/projects/service.js";
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -309,6 +310,7 @@ export function createAuthHttp(
         | "projects"
         | "projectCommand"
         | "plans"
+        | "workLibrary"
         | "planCommand"
         | "brigadeQuery"
         | "brigadeCommand",
@@ -331,6 +333,8 @@ export function createAuthHttp(
         };
         if (operation === "plans")
           return respond(res, 200, await readPlan(db, id, body));
+        if (operation === "workLibrary")
+          return respond(res, 200, await readWorkLibrary(db, id, body));
         if (operation === "brigadeQuery")
           return respond(res, 200, await readBrigades(db, id, body));
         if (operation === "brigadeCommand")

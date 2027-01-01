@@ -521,6 +521,24 @@ export function accessClient(
         };
       return { ok: true as const, data: schemas.planPage.parse(value) };
     },
+    async queryWorkLibrary(
+      body: z.input<typeof schemas.workLibraryQuery>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/plans/library",
+        signal,
+        schemas.workLibraryQuery.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.workLibraryPage.parse(value) };
+    },
     async writePlan(
       body: z.input<typeof schemas.planCommand>,
       signal: AbortSignal,

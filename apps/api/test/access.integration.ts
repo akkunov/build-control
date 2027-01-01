@@ -14,6 +14,7 @@ import { exerciseReservations } from "./reservations.integration.js";
 import { exerciseInventory } from "./inventory.integration.js";
 import { exerciseStorage } from "./storage.integration.js";
 import { exerciseCatalog } from "./catalog.integration.js";
+import { exerciseWorkLibrary } from "./work-library.integration.js";
 import {
   readBrigades,
   writeBrigade,
@@ -1469,6 +1470,16 @@ export async function exerciseAccess(
       plan100.id,
       await exerciseCatalog(owner, auth, director, eng, tenantId, foreign),
     );
+    if (!password)
+      await exerciseWorkLibrary(
+        owner,
+        auth,
+        director,
+        eng,
+        tenantId,
+        foreign,
+        pid,
+      );
     const issue = {
       ...scope,
       kind: "ASSIGN",

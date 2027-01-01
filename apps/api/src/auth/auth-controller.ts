@@ -45,6 +45,8 @@ import {
   brigadeReceipt,
   planCommand,
   planQuery,
+  workLibraryQuery,
+  workLibraryPage,
   planReceipt,
   planPage,
 } from "@build-control/contracts/access";
@@ -453,6 +455,17 @@ export class AuthController {
     @Body() body: unknown,
   ) {
     return this.auth.access(req, res, body, "plans");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(workLibraryQuery) })
+  @ApiOkResponse({ schema: projectSchema(workLibraryPage) })
+  @Post("projects/plans/library")
+  workLibrary(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "workLibrary");
   }
   @accessErrors()
   @ApiBody({ schema: projectSchema(planCommand) })

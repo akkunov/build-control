@@ -4,6 +4,7 @@ import { testReports } from "./reports-browser.mjs";
 import { testStorage } from "./storage-browser.mjs";
 import { testCatalog } from "./catalog-browser.mjs";
 import { testLibrary } from "./catalog-library-browser.mjs";
+import { testWorkLibrary } from "./work-library-browser.mjs";
 import { seedDirectorDemo } from "./director-demo.mjs";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -157,6 +158,10 @@ export async function runManualAuthQa({
     if (smoke) {
       if (process.argv.includes("--catalog-library")) {
         await testLibrary(projects, business);
+        return;
+      }
+      if (process.argv.includes("--work-library")) {
+        await testWorkLibrary(projects, business);
         return;
       }
       for (const page of [...pages, projects])

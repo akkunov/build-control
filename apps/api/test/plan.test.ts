@@ -1,5 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { planCommand } from "@build-control/contracts/access";
+import { workUnit } from "../src/modules/catalog/library-units.js";
+import {
+  works,
+  groups,
+  filterWorks,
+  byCode,
+} from "../src/modules/projects/work-library/index.js";
 import {
   checkAssignmentCapacity,
   checkHandover,
@@ -20,6 +29,97 @@ const line = Object.freeze({
   quantity: "100",
 });
 const amount = (quantity: string) => ({ ...line, quantity });
+
+test("OPS-02 work templates have distinct durable codes, two names and valid unit bases", () => {
+  assert.equal(groups.length, 42);
+  assert.equal(new Set(groups.map((group) => group.code)).size, groups.length);
+  assert.equal(works.length, 945);
+  assert.equal(byCode.size, works.length);
+  const names = new Set<string>();
+  const bases = new Set<string>();
+  for (const row of works) {
+    const { label, labelKy, code, group } = row;
+    assert.match(code, /^BC-W\d{2}-\d{3}$/);
+    assert.equal(code.slice(3, 6), group.code);
+    for (const name of [label, labelKy]) {
+      const key = name
+        .normalize("NFKC")
+        .toLowerCase()
+        .replaceAll("ё", "е")
+        .replace(/\s+/gu, " ")
+        .trim();
+      assert.equal(names.has(key), false, code + " " + key);
+      names.add(key);
+    }
+    for (const category of [group.ru, group.ky]) {
+      planCommand.parse({
+        tenantId: randomUUID(),
+        projectId: randomUUID(),
+        commandKey: randomUUID(),
+        kind: "WORK",
+        code,
+        label,
+        labelKy,
+        category,
+        unitId: randomUUID(),
+      });
+    }
+    const basis = workUnit(row.unit, []);
+    assert.equal(basis.conflict, false);
+    bases.add(basis.symbol);
+  }
+  assert.deepEqual(bases, new Set(["шт", "м", "м²", "м³", "т", "га"]));
+});
+
+test("work search matches both languages, groups, code, multiple terms and spelling", () => {
+  const code = "BC-W12-001";
+  for (const search of [
+    "   КОЛОНН  бетонир  ",
+    "мамычаларды БЕТОНДОО",
+    code.toLowerCase(),
+  ]) {
+    assert.deepEqual(
+      filterWorks({ search, category: "W12" }).map((w) => w.code),
+      [code],
+    );
+  }
+  assert.equal(
+    filterWorks({ search: "бетонирование", category: "W01" }).length,
+    0,
+  );
+  assert.equal(
+    filterWorks({ search: "съемка участка" })[0]?.code,
+    "BC-W02-001",
+  );
+  for (const group of groups) {
+    assert.deepEqual(
+      filterWorks({ category: group.code }).map((w) => w.code),
+      group.rows.map((row) => row[0]),
+    );
+  }
+});
+
+test("work units preserve a sole metric precision and refuse ambiguous or fractional pieces", () => {
+  const m = { id: "area", symbol: "М2.", scale: 2 };
+  const pc = { id: "piece", symbol: "шт.", scale: 0 };
+  const f = { id: "old", symbol: "шт", scale: 2 };
+  assert.deepEqual(workUnit("m2", [m]), {
+    unitId: m.id,
+    symbol: m.symbol,
+    scale: 2,
+    conflict: false,
+  });
+  assert.equal(
+    workUnit("m2", [m, { ...m, id: "second", symbol: "м²" }]).conflict,
+    true,
+  );
+  assert.equal(workUnit("pc", [f, pc]).unitId, pc.id);
+  assert.equal(workUnit("pc", [f]).conflict, true);
+  assert.equal(
+    workUnit("pc", [pc, { ...pc, id: "other", symbol: "даана" }]).conflict,
+    true,
+  );
+});
 
 test("accepted floor is inclusive, stale revisions cannot overwrite it", () => {
   const accepted = amount("60.000001");

@@ -148,6 +148,12 @@ export function attachmentClient(send:(path:string,options:RequestInit)=>Promise
     ["query", "queryProjects", "projectQuery", "projectPage"],
     ["command", "writeProject", "projectCommand", "projectReceipt"],
     ["plans/query", "queryPlans", "planQuery", "planPage"],
+    [
+      "plans/library",
+      "queryWorkLibrary",
+      "workLibraryQuery",
+      "workLibraryPage",
+    ],
     ["plans/command", "writePlan", "planCommand", "planReceipt"],
     ["brigades/command", "writeBrigade", "brigadeCommand", "brigadeReceipt"],
     ["brigades/query", "queryBrigades", "brigadeQuery", "brigadePage"],
