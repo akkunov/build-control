@@ -102,6 +102,8 @@
 }
 .choice strong {
   margin-left: auto;
+  flex: none;
+  white-space: nowrap;
 }
 .panel .stats {
   display: grid;

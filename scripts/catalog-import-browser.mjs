@@ -139,6 +139,28 @@ export async function testCatalogImport(page, origin) {
         id,
       );
       if (folder) await page.screenshot({ path: join(folder, id + ".png") });
+      if (prefix !== "preview") {
+        const counts = panel.locator(
+          'label:has(input[type="checkbox"]) strong',
+        );
+        assert.equal(await counts.count(), prefix === "works" ? 42 : 85, id);
+        assert.deepEqual(
+          await counts.evaluateAll((elements) =>
+            elements
+              .filter((el) => {
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                return (
+                  range.getClientRects().length !== 1 ||
+                  el.scrollWidth > el.clientWidth + 1
+                );
+              })
+              .map((el) => el.parentElement.innerText),
+          ),
+          [],
+          id + " wrapped or clipped section counts",
+        );
+      }
       const violations = await page.evaluate(async () => {
         const result = await window.axe.run({
           runOnly: {
@@ -170,7 +192,11 @@ export async function testCatalogImport(page, origin) {
     assert.equal(await file.failure(), null);
   }
   async function upload(file, rows) {
-    await main.locator('input[type="file"]').setInputFiles(file);
+    const picker = page.waitForEvent("filechooser");
+    await main
+      .getByRole("button", { name: /^(Выберите файл \.xlsx|Заменить файл)$/ })
+      .click();
+    await (await picker).setFiles(file);
     if (rows) await main.getByText("Строк в файле " + rows).waitFor();
     else
       await main

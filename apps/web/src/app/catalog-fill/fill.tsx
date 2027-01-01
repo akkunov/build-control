@@ -61,6 +61,7 @@ export function CatalogFill({
     [receipt, done] = useState<Receipt>();
   const current = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const upload = useRef<HTMLInputElement>(null);
   const notice = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const ac = new AbortController();
@@ -306,10 +307,14 @@ export function CatalogFill({
                   >
                     {l.download}
                   </a>
-                  <label className={s.search}>
-                    {l.file}
+                  <button type="button" onClick={() => upload.current?.click()}>
+                    {fileName ? l.replaceFile : l.file}
+                  </button>
+                  <div hidden>
                     <input
+                      ref={upload}
                       type="file"
+                      aria-label={l.file}
                       accept=".xlsx"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
@@ -317,10 +322,10 @@ export function CatalogFill({
                         if (file) void selectFile(file);
                       }}
                     />
-                  </label>
+                  </div>
                 </div>
                 {fileName && (
-                  <p>
+                  <p role="status">
                     {fileName} · {l.lines} {rows.length}
                   </p>
                 )}
