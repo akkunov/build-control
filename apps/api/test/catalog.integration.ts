@@ -90,6 +90,10 @@ export async function exerciseCatalog(
   console.log(
     "OPS-08 catalog: scope, replay, race, archive guards, rollback PASS",
   );
+  // A legacy work-plan unit may coexist with the whole-piece inventory unit.
+  const planUnit = randomUUID();
+  await owner.$executeRaw`INSERT INTO catalog_measurement_unit(tenant_id,id,symbol,scale)
+    VALUES (${tenantId}::uuid,${planUnit}::uuid,'шт',2)`;
   const inputLibrary = { tenantId, language: "ru", kind: "EQUIPMENT" };
   const library = await readLibrary(db, dir, inputLibrary);
   assert.equal(library.total, 764);
@@ -164,6 +168,7 @@ export async function exerciseCatalog(
   const created = (await page()).materials.find((r) => r.id === one.id);
   assert.equal(created?.name, "Перфоратор SDS-plus 800 Вт");
   assert.equal(created?.unitId, unit.id);
+  assert.equal((await page()).units.find((u) => u.id === planUnit)?.scale, 2);
   assert.equal(created?.trackingMode, "INDIVIDUAL");
   assert.equal(created?.usageType, "RETURNABLE");
   await assert.rejects(writeCatalog(db, eng, adopt), { status: 403 });
@@ -241,8 +246,19 @@ export async function exerciseCatalog(
   }
   assert.ok(unchanged.materials.some((row) => row.id === custom.id));
   assert.deepEqual(await page(), unchanged);
+  await write({ kind: "UNIT", symbol: "даана", scale: 0 });
+  const ambiguous = await page();
+  await assert.rejects(
+    writeCatalog(db, dir, {
+      ...adopt,
+      code: "drilling.rotary.750",
+      commandKey: randomUUID(),
+    }),
+    { code: "VERSION_CONFLICT" },
+  );
+  assert.deepEqual(await page(), ambiguous);
   console.log(
-    "OPS-08 library: bilingual adoption, director scope, idempotent replay, archive, simultaneous copies, name and precision conflicts, audit/outbox rollback, no stock PASS",
+    "OPS-08 library: bilingual adoption, director scope, idempotent replay, archive, simultaneous copies, compatible and ambiguous unit aliases, name and precision conflicts, audit/outbox rollback, no stock PASS",
   );
   return item.id;
 }

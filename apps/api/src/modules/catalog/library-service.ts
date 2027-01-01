@@ -107,11 +107,13 @@ export async function adoptItem(tx: Tx, id: string, data: Adopt) {
   >`SELECT id FROM catalog_material
    WHERE tenant_id=${t}::uuid AND (source_code=${code} OR lower(btrim(name)) IN (lower(${names.ru}),lower(${names.ky}))) LIMIT 1`;
   if (duplicate) conflict();
-  const matches = (await existingUnits(tx, t)).filter(
+  const equivalents = (await existingUnits(tx, t)).filter(
     (u) => symbolKey(u.symbol) === symbolKey(unit.symbol),
   );
-  if (matches.length > 1 || (matches[0] && matches[0].scale !== unit.scale))
-    conflict();
+  // A work plan can use fractional "шт" alongside an integral "шт." for stock.
+  // Reuse only the single compatible unit, without changing either definition.
+  const matches = equivalents.filter((u) => u.scale === unit.scale);
+  if (equivalents.length && matches.length !== 1) conflict();
   const categories = await tx.$queryRaw<
     { id: string }[]
   >`SELECT id FROM catalog_category WHERE tenant_id=${t}::uuid
