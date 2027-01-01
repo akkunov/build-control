@@ -42,6 +42,10 @@ import {
 } from "../src/modules/reservations/service.js";
 import { writePlan } from "../src/modules/projects/plans.js";
 import {
+  readConsolidated,
+  writeConsolidated,
+} from "../src/modules/norms/consolidated.js";
+import {
   readPlanNeeds,
   writePlanNeeds,
   writeReplenishment,
@@ -786,7 +790,136 @@ export async function exerciseReservations(
     });
     const saved = (await readPlanNeeds(db, dir, scope)).replenishment?.draft;
     assert.equal(saved?.items[0]?.quantity, "90.5");
+    const overview = () => readConsolidated(db, dir, { tenantId });
+    await assert.rejects(readConsolidated(db, eng, { tenantId }), {
+      status: 403,
+    });
+    await assert.rejects(readConsolidated(db, dir, { tenantId: foreign }), {
+      status: 403,
+    });
+    await assert.rejects(readConsolidated(db, dir, scope), { status: 422 });
+    const company = await overview();
+    const row = company.rows.find((x) => x.materialId === materialId);
+    assert.ok(row);
+    assert.deepEqual(
+      [row.quantity, row.reserved, row.remaining, row.free, row.shortage],
+      ["2300", "300", "2000", "709.5", "1290.5"],
+    );
+    assert.equal(row.sites.length, 2);
+    assert.equal(
+      row.sites.find((s) => s.projectId === projectId)?.required,
+      "1200",
+    );
+    assert.equal(
+      row.sites.find((s) => s.projectId === second)?.required,
+      "800",
+    );
+    assert.equal(company.draft, null);
+    const prepare = (page: typeof company) => ({
+      ...key(),
+      kind: "DRAFT",
+      version: page.version,
+      snapshot: page.snapshot,
+      materialIds: [materialId],
+    });
+    const send = (d: object) => writeConsolidated(db, dir, d);
+    const pending = company.projects.filter((x) => x.pending);
+    if (pending.length)
+      await assert.rejects(send(prepare(company)), { status: 422 });
+    for (const active of pending) {
+      const target = { tenantId, projectId: active.projectId };
+      const plan = await readPlanNeeds(db, dir, target);
+      await writePlanNeeds(db, dir, {
+        ...key(),
+        ...target,
+        snapshot: plan.snapshot,
+      });
+    }
+    const ready = await overview();
+    assert.ok(ready.projects.every((x) => !x.pending));
+    const command = prepare(ready);
+    await assert.rejects(writeConsolidated(db, wh, command), { status: 403 });
+    await assert.rejects(send({ ...command, tenantId: foreign }), {
+      status: 403,
+    });
+    await assert.rejects(send({ ...command, projectId }), { status: 422 });
+    await assert.rejects(send({ ...command, quantity: "3" }), { status: 422 });
+    await assert.rejects(
+      send({ ...command, materialIds: [materialId, materialId] }),
+      { status: 422 },
+    );
+    await assert.rejects(send({ ...command, materialIds: [randomUUID()] }), {
+      status: 422,
+    });
+    await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_company_fail CHECK(false) NOT VALID`;
+    try {
+      await assert.rejects(send(command));
+    } finally {
+      await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_company_fail`;
+    }
+    assert.deepEqual(await overview(), ready);
+    const operations = [command, prepare(ready)];
+    const race = await Promise.allSettled(operations.map(send));
+    assert.equal(race.filter((x) => x.status === "fulfilled").length, 1);
+    const outcome = race.find((x) => x.status === "fulfilled");
+    assert.ok(outcome);
+    const replay = operations[race.indexOf(outcome)];
+    assert.ok(replay);
+    assert.deepEqual(await send(replay), outcome.value);
+    await assert.rejects(send({ ...replay, materialIds: [] }), { status: 409 });
+    await assert.rejects(
+      writeConsolidated(db, { ...dir, sessionId: randomUUID() }, replay),
+      { status: 403 },
+    );
+    const [receipt] = await owner.$queryRaw<
+      { id: string }[]
+    >`SELECT a.id FROM command_audit a JOIN command_outbox o ON o.event_id=a.id WHERE a.tenant_id=${tenantId}::uuid AND a.fact_id=${outcome.value.id}::uuid`;
+    assert.ok(receipt);
+    for (const event of [
+      (
+        await directorJournal(db, dir, {
+          tenantId,
+          mode: "detail",
+          event: receipt.id,
+        })
+      ).events[0],
+      (await readAudit(db, dir, { tenantId, entryId: receipt.id })).events[0],
+    ]) {
+      assert.equal(event?.action, "CONSOLIDATE");
+      assert.equal(event.after, "1");
+    }
+    const committed = await overview();
+    assert.equal(committed.draft?.items[0]?.quantity, "1290.5");
+    assert.equal(committed.draft?.current, true);
+    assert.deepEqual(
+      (await readPlanNeeds(db, dir, scope)).replenishment?.draft,
+      saved,
+    );
+    assert.deepEqual((await shortages()).material, afterHold);
+    console.log(
+      "ROLE-CONSOLIDATED-REPLENISHMENT-29 two projects, 2300 planned, 300 reserved, shared 709.5 once, shortage 1290.5, isolated drafts, access, race, audit and rollback PASS",
+    );
     const full = await compare("709.5");
+    assert.equal((await overview()).draft?.current, false);
+    await assert.rejects(send(prepare(committed)), { status: 409 });
+    assert.deepEqual(await send(replay), outcome.value);
+    const revised = await overview();
+    assert.equal(
+      revised.rows.find((x) => x.materialId === materialId)?.shortage,
+      "1200",
+    );
+    assert.equal((await send(prepare(revised))).version, 2);
+    assert.equal(
+      (
+        await send({
+          ...prepare(await overview()),
+          kind: "DISCARD",
+          materialIds: [],
+        })
+      ).version,
+      3,
+    );
+    assert.equal((await overview()).draft, null);
     assert.equal(full.summary.draft?.current, false);
     assert.equal(full.row.shortage, "0");
     await assert.rejects(
@@ -802,6 +935,104 @@ export async function exerciseReservations(
     );
     assert.equal((await compare("1")).row.shortage, "0");
     assert.deepEqual((await shortages()).material, afterHold);
+    const isolated = (
+      await catalog({
+        kind: "CREATE",
+        unitId,
+        categoryId,
+        name: "QA local surplus",
+        usageType: "CONSUMABLE",
+        trackingMode: "QUANTITY",
+      })
+    ).id;
+    const need = async (p: string, line: string, quantity: string) =>
+      writeNorms(db, dir, {
+        ...key(),
+        projectId: p,
+        lineId: line,
+        planRevision: 1,
+        materialId: isolated,
+        kind: "MANUAL",
+        quantity,
+        reason: "QA",
+      });
+    await need(projectId, work, "600.25");
+    await need(second, lineId, "400.25");
+    const local = (
+      await storage({
+        kind: "WAREHOUSE",
+        name: "QA second site",
+        projectId: second,
+      })
+    ).id;
+    await changeAssignment(db, dir, { ...grant, ...key(), resourceId: local });
+    const place = async (warehouseId: string, type: string) =>
+      (
+        await storage({
+          kind: "LOCATION",
+          type,
+          warehouseId,
+          name: "QA " + type,
+          brigadeId: null,
+        })
+      ).id;
+    const site = await place(local, "TEMP");
+    const central = await place(warehouseId, "ZONE");
+    const baseline = await overview();
+    const inbound = {
+      ...key(),
+      sourceId: randomUUID(),
+      reference: "QA-29",
+      effectiveAt: new Date().toISOString(),
+      lines: [
+        { to: site, quantity: "530.25" },
+        { to: central, quantity: "100.125" },
+      ].map((line) => ({
+        ...line,
+        lineId: randomUUID(),
+        materialId: isolated,
+        unitId,
+        assetId: null,
+        from: null,
+        fromVersion: 0,
+        toVersion: 0,
+        kind: "OPENING",
+      })),
+    };
+    await postInventory(db, wh, inbound, async () => inbound);
+    await assert.rejects(
+      send({ ...prepare(baseline), materialIds: [isolated] }),
+      { status: 409 },
+    );
+    const exact = (await overview()).rows.find(
+      (x) => x.materialId === isolated,
+    );
+    assert.ok(exact);
+    assert.deepEqual(
+      [exact.quantity, exact.remaining, exact.free, exact.shortage],
+      ["1000.5", "600.25", "100.125", "500.125"],
+    );
+    assert.equal(
+      exact.sites.find((x) => x.projectId === second)?.required,
+      "0",
+    );
+    assert.equal(
+      exact.sites.find((x) => x.projectId === second)?.localFree,
+      "530.25",
+    );
+    await need(projectId, work, "100.125");
+    const covered = await overview();
+    assert.equal(
+      covered.rows.find((x) => x.materialId === isolated)?.shortage,
+      "0",
+    );
+    await assert.rejects(
+      send({ ...prepare(covered), materialIds: [isolated] }),
+      { status: 422 },
+    );
+    console.log(
+      "ROLE-CONSOLIDATED-REPLENISHMENT-29 exact decimal, local surplus stays local, changed plan and stock, covered items, revision and withdrawal PASS",
+    );
     console.log(
       "ROLE-MATERIAL-SHORTAGE-28 shared warehouses, foreign reserve, covered item refused, surplus clamped PASS",
     );

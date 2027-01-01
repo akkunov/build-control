@@ -166,7 +166,7 @@ export async function runManualAuthQa({
     await projects.locator('[data-director="true"]').first().waitFor();
     if (smoke) {
       if (process.argv.includes("--plan-needs")) {
-        await testPlanNeeds(projects, business);
+        await testPlanNeeds(projects, business, browser, browserPassword);
         return;
       }
       if (process.argv.includes("--catalog-import")) {

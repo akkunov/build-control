@@ -19,6 +19,10 @@ import {
   writePlanNeeds,
   writeReplenishment,
 } from "../modules/norms/plan.js";
+import {
+  readConsolidated,
+  writeConsolidated,
+} from "../modules/norms/consolidated.js";
 import { readNorms, writeNorms } from "../modules/norms/service.js";
 import { delivery } from "../modules/delivery/service.js";
 import { auditResponse } from "../modules/audit/document-export.js";
@@ -310,6 +314,8 @@ export function createAuthHttp(
         | "planNeeds"
         | "planNeedsCommand"
         | "replenishment"
+        | "consolidated"
+        | "consolidatedCommand"
         | "norms"
         | "normsCommand"
         | "delivery"
@@ -402,6 +408,14 @@ export function createAuthHttp(
           );
         if (operation === "planNeeds")
           return respond(res, 200, await readPlanNeeds(db, id, body));
+        if (operation === "consolidated")
+          return respond(res, 200, await readConsolidated(db, id, body));
+        if (operation === "consolidatedCommand")
+          return respond(
+            res,
+            200,
+            await writeConsolidated(db, id, body, correlationId),
+          );
         if (operation === "replenishment")
           return respond(
             res,

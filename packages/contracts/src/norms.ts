@@ -180,6 +180,38 @@ export const replenishmentPage = z.strictObject({
     })
     .nullable(),
 });
+export const consolidatedQuery = z.strictObject({ tenantId: id });
+export const consolidatedCommand = replenishmentCommand.omit({
+  projectId: true,
+});
+export const consolidatedPage = replenishmentPage.extend({
+  projects: z.array(
+    z.strictObject({
+      projectId: id,
+      name: z.string(),
+      address: z.string().nullable(),
+      lines: z.int().nonnegative(),
+      calculated: z.int().nonnegative(),
+      pending: z.int().nonnegative(),
+    }),
+  ),
+  rows: z.array(
+    stock.extend({
+      ...material,
+      quantity: decimal,
+      sites: z.array(
+        z.strictObject({
+          projectId: id,
+          quantity: decimal,
+          reserved: decimal,
+          remaining: decimal,
+          localFree: decimal,
+          required: decimal,
+        }),
+      ),
+    }),
+  ),
+});
 export const planNeedsPage = z.strictObject({
   project: z.string(),
   replenishment: replenishmentPage.nullable(),

@@ -33,6 +33,7 @@ type Action = { query: Query; command?: Command; inspect?: Item };
 type View = { page: Page; query: Query; review?: Review };
 
 export function PlanNeeds({
+  backLabel,
   tenantId,
   projectId,
   initial,
@@ -42,6 +43,7 @@ export function PlanNeeds({
   onDenied,
 }: {
   tenantId: string;
+  backLabel?: string;
   projectId: string;
   initial: string | undefined;
   language: "ru" | "ky";
@@ -227,7 +229,7 @@ export function PlanNeeds({
     >
       <div className={s.buttons}>
         <button type="button" disabled={busy} onClick={onBack}>
-          {l.back}
+          {backLabel ?? l.back}
         </button>
         {line && (
           <button type="button" disabled={busy} onClick={() => navigate()}>

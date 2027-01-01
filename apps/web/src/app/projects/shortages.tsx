@@ -2,11 +2,16 @@ import { useState } from "react";
 import type { access } from "../login/auth-request";
 import { fmt, materialName, type Page } from "./needs-editor";
 import { shortageLabels } from "./shortage-labels";
+import { consolidatedLabels } from "./consolidated-labels";
 import s from "./needs.module.css";
 import css from "./shortages.module.css";
 
 export type DraftCommand = Parameters<typeof access.writeReplenishment>[0];
-type Data = NonNullable<Page["replenishment"]>;
+export type ConsolidatedPage = Extract<
+  Awaited<ReturnType<typeof access.queryConsolidated>>,
+  { ok: true }
+>["data"];
+type Data = NonNullable<Page["replenishment"]> | ConsolidatedPage;
 const fields = [
   "physical",
   "held",
@@ -40,10 +45,19 @@ export function Shortages({
     d: Omit<DraftCommand, "tenantId" | "projectId" | "commandKey">,
   ) => void;
 }) {
-  const l = shortageLabels[language],
+  const c = consolidatedLabels[language];
+  const projects =
+    "projects" in data
+      ? new Map(data.projects.map((p) => [p.projectId, p]))
+      : null;
+  const l = projects
+      ? { ...shortageLabels[language], ...c.stock }
+      : shortageLabels[language],
     ky = language === "ky";
   const { rows, draft, version, snapshot } = data;
-  const byId = new Map(rows.map((row) => [row.materialId, row]));
+  const byId = new Map<string, Data["rows"][number]>(
+    rows.map((row) => [row.materialId, row]),
+  );
   const missing = totals.filter(
     (item) => (byId.get(item.materialId)?.shortage ?? "0") !== "0",
   );
@@ -249,6 +263,45 @@ export function Shortages({
                 <details>
                   <summary>{l.details}</summary>
                   <p className={s.secondary}>{l.method}</p>
+                  {"sites" in row &&
+                    row.sites.map((site) => {
+                      const project = projects?.get(site.projectId);
+                      return (
+                        <div
+                          key={site.projectId}
+                          className={css.site}
+                          data-site
+                        >
+                          <strong>{project?.name}</strong>
+                          {project?.address && <p>{project.address}</p>}
+                          <dl>
+                            <div>
+                              <dt>{l.plan}</dt>
+                              <dd>{amount(site.quantity)}</dd>
+                            </div>
+                            {site.reserved !== "0" && (
+                              <div>
+                                <dt>{l.reserved}</dt>
+                                <dd>{amount(site.reserved)}</dd>
+                              </div>
+                            )}
+                            <div>
+                              <dt>{c.remaining}</dt>
+                              <dd>{amount(site.remaining)}</dd>
+                            </div>
+                            <div>
+                              <dt>{c.local}</dt>
+                              <dd>{amount(site.localFree)}</dd>
+                            </div>
+                            <div>
+                              <dt>{c.required}</dt>
+                              <dd>{amount(site.required)}</dd>
+                            </div>
+                          </dl>
+                        </div>
+                      );
+                    })}
+                  {projects && <strong>{c.aggregate}</strong>}
                   <dl>
                     {fields.map((k) =>
                       row[k] !== "0" ||

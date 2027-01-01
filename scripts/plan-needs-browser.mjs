@@ -4,7 +4,8 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 
-export async function testPlanNeeds(page, origin) {
+import { testConsolidation } from "./consolidated-browser.mjs";
+export async function testPlanNeeds(page, origin, browser, password) {
   const { sections, edition } =
     await import("../apps/api/dist/modules/catalog/library/index.js");
   const folder = process.env.BC_NEEDS_SHOTS;
@@ -480,6 +481,7 @@ export async function testPlanNeeds(page, origin) {
     console.log(
       "Stage 28 HTTPS: shortage, partial selection, lost reply replay, reload, stale draft, revision and withdrawal RU/KY + axe PASS",
     );
+    await testConsolidation({ page, origin, browser, password, axe, matrix });
     assert.deepEqual(errors, []);
     console.log(
       "Plan needs HTTPS: 5280 + 334 rows, 5 lines, 2 alternatives pages, reviewed PROJECT 8.5 × (12+8) = 170, manual 4.25, lost response and replay, reload PASS",

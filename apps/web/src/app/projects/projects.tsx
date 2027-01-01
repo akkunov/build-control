@@ -2,8 +2,9 @@
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Registry } from "./registry";
+import { Consolidated } from "./consolidated";
 import w from "../work/work.module.css";
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import type { ProjectLabels, AccessLabels } from "@build-control/i18n/messages";
 import type { Directory } from "@build-control/contracts/access";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
@@ -87,8 +88,15 @@ export function Projects({
   const [created, setCreated] = useState("");
   const [matrix, setMatrix] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [combined, consolidate] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
+  const denyConsolidation = useCallback(() => {
+    consolidate(false);
+    setData(null);
+    setBusy(false);
+    setMessage(nav.forbidden);
+  }, [nav.forbidden]);
   const [retry, setRetry] = useState<Command | null>(null);
   const [location, selectLocation] = useState({ block: "", floor: "" });
   const restoreZone = useRef(false);
@@ -102,6 +110,7 @@ export function Projects({
   const [progress, report] = useState("");
   const pending = useRef<AbortController | null>(null);
   function go(tenant = "", id = "", saved = false, board = false) {
+    consolidate(false);
     report("");
     sequence.current = [];
     setCreated("");
@@ -311,7 +320,7 @@ export function Projects({
     !matrix &&
     showHistory === "closure" &&
     (data?.rows[0]?.status === "CLOSED" ? target.saved : reviewing);
-  const listing = !!data && !data.detail && !creating && !matrix;
+  const listing = !!data && !data.detail && !creating && !matrix && !combined;
   return (
     <ApplicationShell
       pending={busy}
@@ -401,7 +410,16 @@ export function Projects({
                 </select>
               </label>
             )}
-            {creating ? (
+            {combined ? (
+              <Consolidated
+                tenantId={data.tenant}
+                key={data.tenant}
+                language={language}
+                lock={setBusy}
+                onBack={() => go(data.tenant)}
+                onDenied={denyConsolidation}
+              />
+            ) : creating ? (
               <Create
                 {...props}
                 language={language}
@@ -581,6 +599,7 @@ export function Projects({
               </>
             ) : (
               <Registry
+                consolidate={() => consolidate(true)}
                 create={() => setCreating(true)}
                 {...props}
                 rows={data.rows}

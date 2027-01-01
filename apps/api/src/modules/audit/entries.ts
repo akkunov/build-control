@@ -7,7 +7,7 @@ export function auditEntries(tenant: string, asOf: string) {
   scoped AS (
     SELECT a.id,a.tenant_id,a.actor_id,a.actor_role,a.operation,a.version,a.fact_id,a.scope_id,a.occurred_at,
       a.result->>'state' AS state,a.result->>'outcome' AS outcome,a.result->>'quantity' AS quantity,
-      CASE WHEN a.operation IN ('norms.SAVE_PLAN','norms.REPLENISH') THEN a.result->>'saved' END AS saved,
+      CASE WHEN a.operation IN ('norms.SAVE_PLAN','norms.REPLENISH','norms.CONSOLIDATE') THEN a.result->>'saved' END AS saved,
       CASE WHEN a.operation IN ('plans.write','catalog.write') THEN a.result->>'added' END AS imported,
       CASE WHEN a.operation='plans.write' THEN (a.result->>'id')::uuid END AS plan_id,
       split_part(a.operation,'.',1) AS domain,split_part(a.operation,'.',2) AS verb
@@ -134,7 +134,7 @@ export function auditEntries(tenant: string, asOf: string) {
     LEFT JOIN material_norm nr ON a.operation='norms.APPROVE' AND (nr.tenant_id,nr.id)=(a.tenant_id,a.fact_id)
     LEFT JOIN material_need mn ON a.operation IN ('norms.CALCULATE','norms.MANUAL') AND (mn.tenant_id,mn.id)=(a.tenant_id,a.fact_id)
     LEFT JOIN catalog_material mat ON mat.tenant_id=a.tenant_id AND mat.id=coalesce(nr.material_id,mn.material_id,sr.material_id,early_issue.material_id,sc.material_id,al.material_id,cr.material_id,cat.target_id,movement.material_id)
-    LEFT JOIN project p ON p.tenant_id=a.tenant_id AND p.id=coalesce(CASE WHEN a.saved IS NOT NULL THEN a.scope_id END,nr.project_id,mn.project_id,pe.project_id,task.project_id,pl.project_id,
+    LEFT JOIN project p ON p.tenant_id=a.tenant_id AND p.id=coalesce(CASE WHEN a.operation IN ('norms.SAVE_PLAN','norms.REPLENISH') THEN a.scope_id END,nr.project_id,mn.project_id,pe.project_id,task.project_id,pl.project_id,
       supply.project_id,al.project_id,cr.project_id,loc.project_id,ae.resource_id,(job.query->>'projectId')::uuid)
     LEFT JOIN access_resource ar ON ar.tenant_id=ae.tenant_id AND ae.kind='project' AND ar.kind='project' AND ar.id=ae.resource_id
     LEFT JOIN iam_membership target ON target.tenant_id=a.tenant_id AND target.id=coalesce(ae.membership_id,

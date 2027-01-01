@@ -40,7 +40,8 @@ export function executeCommand<T extends { version: number }>(
       // stock rows. Exclude concurrent writers only for this tenant.
       if (
         command.operation === "projects.close" ||
-        command.operation === "norms.REPLENISH"
+        command.operation === "norms.REPLENISH" ||
+        command.operation === "norms.CONSOLIDATE"
       )
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${command.tenantId}::uuid::text,67814))`;
       else

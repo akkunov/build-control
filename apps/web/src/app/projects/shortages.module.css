@@ -50,6 +50,21 @@
   gap: 6px;
   max-width: 640px;
 }
+.site {
+  padding: 12px;
+  background: var(--bc-surface-subtle);
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.site strong {
+  color: var(--bc-text-primary);
+}
+.site dl {
+  margin: 8px 0 0;
+}
+.site > p {
+  margin: 4px 0;
+}
 .material dl div {
   display: flex;
   justify-content: space-between;

@@ -22,6 +22,7 @@ import {
   materialSelection,
 } from "./suggestions.js";
 import { byCode as library } from "../catalog/library/index.js";
+import { currentLines, selectedNeeds } from "./projection.js";
 import { recordDraft, replenishment } from "./shortage.js";
 
 type Tx = Prisma.TransactionClient;
@@ -116,8 +117,6 @@ async function options(tx: Tx, q: Query, work: Work, used: Set<string>) {
   };
 }
 
-// Only the last need for this exact revision can count. An effective norm
-// replaces an earlier manual input. A pending estimate is never a stock fact.
 async function calculate(tx: Tx, q: Query, writing: boolean) {
   const { tenantId: t, projectId: p, lineId } = q;
   const [project] = await tx.$queryRaw<
@@ -126,12 +125,7 @@ async function calculate(tx: Tx, q: Query, writing: boolean) {
  WHERE tenant_id=${t}::uuid AND id=${p}::uuid AND status='ACTIVE'
  ${writing ? Prisma.sql`FOR UPDATE` : Prisma.empty}`;
   if (!project) unavailable();
-  const lines = Prisma.sql`SELECT l.tenant_id,l.project_id,l.id,l.work_type_id,l.zone_id,l.unit_id,r.revision,r.quantity
- FROM project_plan_line l CROSS JOIN LATERAL (
-   SELECT revision,quantity FROM project_plan_revision
-   WHERE (tenant_id,project_id,line_id)=(l.tenant_id,l.project_id,l.id) ORDER BY revision DESC LIMIT 1
- ) r WHERE l.tenant_id=${t}::uuid AND l.project_id=${p}::uuid AND r.quantity>0
- ${lineId ? Prisma.sql`AND l.id=${lineId}::uuid` : Prisma.empty}`;
+  const lines = currentLines(t, p, lineId);
   const works = await tx.$queryRaw<Work[]>`WITH current_lines AS (${lines})
  SELECT l.id AS "lineId",w.id AS "workId",w.version AS "workVersion",w.label AS work,w.label_ky AS "workKy",
  w.active,w.code,u.symbol AS "workUnit",concat_ws(' · ',b.label,f.label,z.label) AS location,
@@ -144,22 +138,7 @@ async function calculate(tx: Tx, q: Query, writing: boolean) {
  ORDER BY b.label,f.label,z.label,w.label,l.id`;
   if (lineId && !works.length) unavailable();
   const amounts = await tx.$queryRaw<Amount[]>`WITH current_lines AS (${lines}),
- latest AS (
-  SELECT DISTINCT ON (n.line_id,n.material_id) n.line_id,n.material_id,n.norm_id,n.id,n.quantity,n.reason
-  FROM current_lines l JOIN material_need n ON
-  (n.tenant_id,n.project_id,n.line_id,n.plan_revision)=(l.tenant_id,l.project_id,l.id,l.revision)
-  ORDER BY n.line_id,n.material_id,n.created_at DESC,n.id DESC
- ), effective AS (
-  SELECT e.line_id,e.material_id,e.norm_id,l.quantity*e.rate*(1+e.reserve*0.01) AS qty
-  FROM current_lines l JOIN effective_material_norm e ON (e.tenant_id,e.project_id,e.line_id)=(l.tenant_id,l.project_id,l.id)
-  WHERE e.tenant_id=${t}::uuid AND e.project_id=${p}::uuid
- ), selected AS (
-  SELECT line_id,material_id,e.norm_id,h.id AS need_id,coalesce(e.qty,h.quantity) AS qty,
-  CASE WHEN e.norm_id IS NULL THEN h.reason END AS reason,
-  h.id IS NOT NULL AND h.norm_id IS NOT DISTINCT FROM e.norm_id AND h.quantity=coalesce(e.qty,h.quantity) AS saved
-  FROM effective e FULL JOIN latest h USING(line_id,material_id)
-  WHERE e.norm_id IS NOT NULL OR h.norm_id IS NULL
- )
+ ${selectedNeeds(t, p)}
  SELECT ${columns},a.line_id AS "lineId",a.reason,a.saved,a.need_id AS "needId",
  trim_scale(a.qty)::text AS quantity,trim_scale(sum(a.qty) OVER (PARTITION BY m.id,u.id))::text AS total,
  CASE WHEN n.id IS NOT NULL THEN jsonb_build_object('id',n.id,'level',CASE

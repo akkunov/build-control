@@ -25,6 +25,9 @@ import {
   planNeedsReceipt,
   replenishmentCommand,
   replenishmentReceipt,
+  consolidatedQuery,
+  consolidatedCommand,
+  consolidatedPage,
   normsQuery,
   normsCommand,
   normsPage,
@@ -247,6 +250,28 @@ export class AuthController {
     @Body() body: unknown,
   ) {
     return this.auth.access(req, res, body, "replenishment");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(consolidatedQuery) })
+  @ApiOkResponse({ schema: projectSchema(consolidatedPage) })
+  @Post("projects/norms/consolidated")
+  consolidated(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "consolidated");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(consolidatedCommand) })
+  @ApiOkResponse({ schema: projectSchema(replenishmentReceipt) })
+  @Post("projects/norms/consolidated/command")
+  consolidatedCommand(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "consolidatedCommand");
   }
   @accessErrors()
   @ApiBody({ schema: projectSchema(normsQuery) })

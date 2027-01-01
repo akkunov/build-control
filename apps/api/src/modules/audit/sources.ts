@@ -10,7 +10,7 @@ WITH base AS MATERIALIZED (
         a.occurred_at stamp, a.version, a.correlation_id correlation,
         a.actor_role "actorRole", m.id "membershipId", u.display_name actor,
         a.result->>'state' state, a.result->>'outcome' outcome,
-        CASE WHEN a.operation IN ('norms.SAVE_PLAN','norms.REPLENISH') THEN a.result->>'saved' END saved,
+        CASE WHEN a.operation IN ('norms.SAVE_PLAN','norms.REPLENISH','norms.CONSOLIDATE') THEN a.result->>'saved' END saved,
         CASE WHEN a.operation IN ('plans.write','catalog.write') THEN a.result->>'added' END imported,
         CASE WHEN a.operation='plans.write' THEN (a.result->>'id')::uuid END line
  FROM command_audit a
@@ -86,7 +86,7 @@ WITH base AS MATERIALIZED (
  LEFT JOIN supply_request r ON (r.tenant_id,r.id)=(a.t,coalesce(se.request_id,sl.request_id))
  LEFT JOIN material_norm nr ON a.operation='norms.APPROVE' AND (nr.tenant_id,nr.id)=(a.t,a.f)
  LEFT JOIN material_need mn ON a.operation IN ('norms.CALCULATE','norms.MANUAL') AND (mn.tenant_id,mn.id)=(a.t,a.f)
- LEFT JOIN project pr ON pr.tenant_id=a.t AND pr.id=CASE WHEN a.saved IS NOT NULL THEN a.s WHEN a.family='norms' THEN coalesce(nr.project_id,mn.project_id) WHEN a.family IN ('projects','plans','brigades') THEN a.s ELSE r.project_id END
+ LEFT JOIN project pr ON pr.tenant_id=a.t AND pr.id=CASE WHEN a.operation IN ('norms.SAVE_PLAN','norms.REPLENISH') THEN a.s WHEN a.family='norms' THEN coalesce(nr.project_id,mn.project_id) WHEN a.family IN ('projects','plans','brigades') THEN a.s ELSE r.project_id END
  LEFT JOIN project_work_event w ON (w.tenant_id,w.work_id,w.id)=(a.t,a.line,a.f)
  LEFT JOIN project_work_event wp ON (wp.tenant_id,wp.work_id,wp.version)=(a.t,w.work_id,w.version-1)
  LEFT JOIN project_plan_revision rev ON (rev.tenant_id,rev.project_id,rev.line_id,rev.revision)=(a.t,a.s,a.line,a.version)

@@ -13,6 +13,16 @@
 .panel fieldset {
   min-inline-size: 0;
 }
+.sources summary {
+  padding: 12px 0;
+  min-height: 44px;
+  color: var(--bc-action-link);
+  font-weight: 600;
+}
+.sources {
+  margin: 12px 0;
+  border-bottom: 1px solid var(--bc-border-default);
+}
 .panel .buttons,
 .tabs,
 .save,

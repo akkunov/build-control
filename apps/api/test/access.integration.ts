@@ -2451,6 +2451,8 @@ export async function exerciseAccess(
       data: { name: "Import QA", isActive: true },
     });
     await actor("DIR", "-import", org.id);
+    if (process.env.FOUNDATION_TEST_PLAN_FIXTURE === "1")
+      await actor("WH", "-import", org.id);
   }
   await assert.rejects(auth.accessEvent.deleteMany({ where: { tenantId } }));
 }
