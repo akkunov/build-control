@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 01.01.2027 · ROLE-SUPPLIER-DOCUMENTS-30 · IN_PROGRESS. [Этап 29 опубликован](https://github.com/akkunov/build-control/commit/dcf58883377ded52eee3aad61ce8e1b8422f9a01). Локальный и удалённый SHA совпали, запусков Actions нет, main не менялся. Ветка `codex/role-supplier-documents-30`. Далее экспорт сохранённого состава для организации и объекта, печатная форма и проверки. Пилот закрыт.
+
 > 01.01.2027 · [ROLE-CONSOLIDATED-REPLENISHMENT-29](reviews/ROLE-CONSOLIDATED-REPLENISHMENT-29.md) · ACCEPTED. Владелец принял этап на `92f5132021c36c74c93eb91d5ebeef03f358c247`, поручил опубликовать ветку и утвердил этап 30 для подготовки документов поставщику. Сверены 8 199 локальных файлов и 48 из 48 сценариев.
 
 > 01.01.2027 · [ROLE-CONSOLIDATED-REPLENISHMENT-29](reviews/ROLE-CONSOLIDATED-REPLENISHMENT-29.md) · IN_REVIEW. Локальная ветка `codex/role-consolidated-replenishment-29` от [публикации этапа 28](https://github.com/akkunov/build-control/commit/c8ca8e2e7ae6321f126309a7363a0cd5e64c59bf). SHA на GitHub совпал с локальным, Actions не запускались, main без изменений. Проверенный код этапа 29 `d9fa1d5a5f5a1a7065f10b55ed2fef342b60a60c`.
