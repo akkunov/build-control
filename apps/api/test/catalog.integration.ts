@@ -168,7 +168,12 @@ export async function exerciseCatalog(
   const created = (await page()).materials.find((r) => r.id === one.id);
   assert.equal(created?.name, "Перфоратор SDS-plus 800 Вт");
   assert.equal(created?.unitId, unit.id);
-  assert.equal((await page()).units.find((u) => u.id === planUnit)?.scale, 2);
+  // Stock exposes only whole pieces, while the underlying plan keeps its precision.
+  assert.equal((await page()).units.find((u) => u.id === planUnit)?.scale, 0);
+  const [workBasis] = await owner.$queryRaw<{ scale: number }[]>`
+    SELECT scale FROM catalog_measurement_unit
+    WHERE tenant_id=${tenantId}::uuid AND id=${planUnit}::uuid AND symbol='шт'`;
+  assert.equal(workBasis?.scale, 2);
   assert.equal(created?.trackingMode, "INDIVIDUAL");
   assert.equal(created?.usageType, "RETURNABLE");
   await assert.rejects(writeCatalog(db, eng, adopt), { status: 403 });
