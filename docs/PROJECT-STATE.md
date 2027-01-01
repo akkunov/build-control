@@ -1,6 +1,8 @@
 # PROJECT-STATE — BUILD CONTROL
 
-> 01.01.2027 · ROLE-CONSOLIDATED-REPLENISHMENT-29 · IN_PROGRESS. [Ветка этапа 28 опубликована](https://github.com/akkunov/build-control/commit/c8ca8e2e7ae6321f126309a7363a0cd5e64c59bf) с фиксацией приёмки. SHA на GitHub совпал с локальным, Actions не запускались, main без изменений. Этап 29 выполняется в локальной ветке `codex/role-consolidated-replenishment-29`. Далее расчёт по организации, единый проект заявки и проверки. Пилот закрыт.
+> 01.01.2027 · [ROLE-CONSOLIDATED-REPLENISHMENT-29](reviews/ROLE-CONSOLIDATED-REPLENISHMENT-29.md) · IN_REVIEW. Локальная ветка `codex/role-consolidated-replenishment-29` от [публикации этапа 28](https://github.com/akkunov/build-control/commit/c8ca8e2e7ae6321f126309a7363a0cd5e64c59bf). SHA на GitHub совпал с локальным, Actions не запускались, main без изменений. Проверенный код этапа 29 `d9fa1d5a5f5a1a7065f10b55ed2fef342b60a60c`.
+>
+> [Общее пополнение](acceptance/ROLE-CONSOLIDATED-REPLENISHMENT-29.md) объединяет потребности активных объектов. Местный остаток учитывается только на своём объекте. Запас общих складов вычитается один раз. Заявка сохраняется как черновик организации с историей, без отправки и изменений склада. Проверены 115 тестов, 45 объектов, PostgreSQL 18.7 с 53 миграциями, 216 состояний формы и [48 из 48 приёмочных сценариев](../.foundation-cache/role-stage29/rc2/review.html). Первый прогон остановился на уведомлениях кладовщика, повторный комплект пройден без изменения кода. [Локальная передача](../.foundation-cache/role-stage29/checkpoint.txt). Этап 29 не опубликован. GitHub CI NOT_RUN, пилот закрыт. Далее приёмка владельцем.
 
 > 01.01.2027 · [ROLE-MATERIAL-SHORTAGE-28](reviews/ROLE-MATERIAL-SHORTAGE-28.md) · ACCEPTED. Этап принят на `0082e1b388507996b83ce6400724ef26920a1d52`. Перед публикацией повторно сверены 5 126 файлов свидетельств и 48 приёмочных сценариев. Владелец поручил опубликовать ветку и согласовал объединение потребностей объектов в этапе 29.
 
