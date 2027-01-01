@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 01.01.2027 · [ROLE-WORK-MATERIALS-27](reviews/ROLE-WORK-MATERIALS-27.md) · ACCEPTED. Владелец принял этап на `ecb5ba2dd5f2302c5e7423864261db75acf67f1c` и разрешил публикацию ветки. Повторно сверены 4 952 файла подтверждений и результаты 48 сценариев. Согласован этап 28 по расчёту дефицита материалов и подготовке проекта заявки. Пилот закрыт.
+
 > 01.01.2027 · [ROLE-WORK-MATERIALS-27](reviews/ROLE-WORK-MATERIALS-27.md) · IN_REVIEW. От [публикации этапа 26](https://github.com/akkunov/build-control/commit/f04c40c955bca370c0a26cd3a35f77c5640c83da) создана локальная ветка `codex/role-work-materials-27`. SHA этапа 26 на GitHub совпал, 0 запусков Actions, main без изменений. Код этапа 27 проверен на `0e3573cc90492b9f6b93fbe46a7cbc9c123df7ef`.
 >
 > Все 945 видов работ [доступны для сверки](../.foundation-cache/role-stage27/coverage.html). Подбор добавлен для 504 видов работ и сохранён для 291. Ещё 150 работ обычно обходятся без расходных материалов. [Обновление каталога](acceptance/ROLE-WORK-MATERIALS-27.md) добавляет до 334 карточек в 15 новых разделах. Для утверждения нормы по-прежнему нужны основание и проверка специалиста. Пройдены 115 модульных тестов, PostgreSQL, 112 состояний формы и [48 из 48 приёмочных сценариев](../.foundation-cache/role-stage27/rc/review.html). [Локальная передача](../.foundation-cache/role-stage27/checkpoint.txt). Этап 27 не опубликован. GitHub CI NOT_RUN, пилот закрыт. Далее приёмка владельцем.
