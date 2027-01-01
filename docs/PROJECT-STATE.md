@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 01.01.2027 · ROLE-SUPPLY-FULFILLMENT-31 · IN_PROGRESS. [Этап 30 опубликован](https://github.com/akkunov/build-control/commit/38d5171c8aaf2444e3c34d8ceb68dd4d6438a075), SHA совпал с локальным. Запусков Actions нет, main не менялся. Ветка `codex/role-supply-fulfillment-31`. План и критерии указаны в реестре. Следующий шаг — журнал поставок и связь с существующим приходом с проверкой на PostgreSQL. Пилот закрыт.
+
 > 01.01.2027 · [ROLE-SUPPLIER-DOCUMENTS-30](reviews/ROLE-SUPPLIER-DOCUMENTS-30.md) · ACCEPTED. Владелец принял этап на `3789b56c8790a861a248d09ca09db40e81bd190c`, поручил опубликовать ветку и утвердил этап 31 «Контроль поставок». Локально повторно сверены 5 206 файлов подтверждений и 48 сценариев. Пилот закрыт.
 
 > 01.01.2027 · [ROLE-CONSOLIDATED-REPLENISHMENT-29](reviews/ROLE-CONSOLIDATED-REPLENISHMENT-29.md) · ACCEPTED. Владелец принял этап на `92f5132021c36c74c93eb91d5ebeef03f358c247`, поручил опубликовать ветку и утвердил этап 30 для подготовки документов поставщику. Сверены 8 199 локальных файлов и 48 из 48 сценариев.
