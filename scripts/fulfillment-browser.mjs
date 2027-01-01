@@ -90,7 +90,7 @@ export async function testFulfillment({
     const select = form.locator('[name="fulfillment"]');
     const pending = wh.locator("[data-expected-list]");
     await pending.waitFor();
-    const action = pending.locator('[data-expected="' + materialId + '"]');
+    const action = wh.locator('[data-expected="' + materialId + '"]');
     if (doc !== "QA31-2")
       await pending
         .locator("details")
