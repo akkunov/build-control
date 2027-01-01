@@ -60,7 +60,8 @@ export function PlanNeeds({
     notify(undefined);
     remember(undefined);
     ask(false);
-    request(next);
+    // The same command must start a new attempt while retaining its key.
+    request({ ...next });
   }
   function navigate(lineId?: string) {
     type("");
