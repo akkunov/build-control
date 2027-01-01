@@ -5,6 +5,8 @@ import type { Identity } from "../src/modules/access/service.js";
 import { applyFill, previewFill } from "../src/modules/catalog/fill-service.js";
 import { writeCatalog } from "../src/modules/catalog/service.js";
 import { readPlan } from "../src/modules/projects/plans.js";
+import { directorJournal } from "../src/modules/audit/journal.js";
+import { readAudit } from "../src/modules/audit/service.js";
 
 export async function exerciseFill(
   owner: PrismaClient,
@@ -178,6 +180,24 @@ export async function exerciseFill(
  JOIN command_outbox o ON o.event_id=a.id
  WHERE e.tenant_id=${tenantId}::uuid AND e.snapshot->>'code'='QA-W25' AND e.snapshot->>'importId'=e.id::text`;
   assert.equal(history[0]?.n, 1n);
+  const events = await owner.$queryRaw<{ id: string; operation: string }[]>`
+    SELECT id,operation FROM command_audit WHERE tenant_id=${tenantId}::uuid AND actor_id=${dir.actorId}::uuid
+    AND operation IN ('plans.write','catalog.write') AND result->>'added' IS NOT NULL`;
+  assert.equal(events.length, 2);
+  for (const { id, operation } of events) {
+    const expected =
+      operation === "plans.write" ? "WORK_IMPORT" : "CATALOG_IMPORT";
+    const detail = await directorJournal(db, dir, {
+      tenantId,
+      mode: "detail",
+      event: id,
+    });
+    const entry = await readAudit(db, dir, { tenantId, entryId: id });
+    for (const record of [detail.events[0], entry.events[0]]) {
+      assert.equal(record?.action, expected);
+      assert.equal(record.after, "1");
+    }
+  }
   assert.deepEqual((await plans()).lines, prior.lines);
   assert.deepEqual(await inventory(), stock);
   console.log(

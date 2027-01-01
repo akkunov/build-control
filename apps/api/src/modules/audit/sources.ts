@@ -10,6 +10,7 @@ WITH base AS MATERIALIZED (
         a.occurred_at stamp, a.version, a.correlation_id correlation,
         a.actor_role "actorRole", m.id "membershipId", u.display_name actor,
         a.result->>'state' state, a.result->>'outcome' outcome,
+        CASE WHEN a.operation IN ('plans.write','catalog.write') THEN a.result->>'added' END imported,
         CASE WHEN a.operation='plans.write' THEN (a.result->>'id')::uuid END line
  FROM command_audit a
  JOIN iam_membership m ON (m.tenant_id,m.user_id)=(a.tenant_id,a.actor_id)
@@ -31,6 +32,7 @@ WITH base AS MATERIALIZED (
  CASE WHEN x.id IS NOT NULL THEN CASE WHEN x.payload->>'active'='false' THEN 'REVOKE'
         WHEN xp.payload->>'active'='true' THEN 'CHANGE_ACCESS' ELSE 'GRANT' END
       WHEN p.id IS NOT NULL THEN p.kind WHEN a.outcome='EXCESS' THEN 'EXCESS'
+      WHEN a.imported IS NOT NULL THEN CASE WHEN a.family='plans' THEN 'WORK_IMPORT' ELSE 'CATALOG_IMPORT' END
       WHEN w.id IS NOT NULL THEN 'WORK'
       WHEN rev.line_id IS NOT NULL THEN CASE WHEN rev.revision=1 THEN 'APPROVE_PLAN' ELSE 'REVISE' END
       WHEN a.family='plans' THEN 'UNIT'
@@ -60,11 +62,11 @@ WITH base AS MATERIALIZED (
  sd.reason,ext.reason,early.reason,mismatch.reason,cs.reason,cm.reason,sc.reason,sc0.reason,cnt.reason,st.reason,es.reason,ce.reason) reason,
  coalesce(CASE WHEN sd.kind IN ('GOOD','DAMAGED','LOSS') THEN trim_scale(transit.shipped-delivered.prior)::text || ' ' || mu.symbol END,p.detail->>'oldName',CASE WHEN p.kind='ASSIGN_FOREMAN' THEN p.detail->>'prior' END,wp.snapshot->>'label',prev.quantity::text || ' ' || unit.symbol,
  CASE WHEN xp.id IS NOT NULL THEN xp.payload->>'active' END) "before",
- coalesce(p.detail->>'name',CASE WHEN p.kind='ASSIGN_FOREMAN' THEN p.detail->>'next' END,w.snapshot->>'label',rev.quantity::text || ' ' || unit.symbol,
+ coalesce(a.imported,p.detail->>'name',CASE WHEN p.kind='ASSIGN_FOREMAN' THEN p.detail->>'next' END,w.snapshot->>'label',rev.quantity::text || ' ' || unit.symbol,
  x.payload->>'active',CASE WHEN sd.kind IN ('GOOD','DAMAGED','LOSS') THEN trim_scale(transit.shipped-delivered.prior-sd.quantity)::text || ' ' || mu.symbol END,trim_scale(coalesce(sd.quantity,ce.quantity,move.quantity))::text || ' ' || mu.symbol) "after",
  CASE WHEN x.id IS NOT NULL THEN concat_ws('/',a.family,x.membership_id,x.role,x.kind,x.resource_id)
       WHEN sl.request_id IS NOT NULL THEN concat_ws('/','supply',sl.request_id)
-      WHEN a.family='delivery' OR a.verb IN ('EXTERNAL','REGISTER_ASSET') THEN a.id::text
+      WHEN a.imported IS NOT NULL OR a.family='delivery' OR a.verb IN ('EXTERNAL','REGISTER_ASSET') THEN a.id::text
       WHEN a.family='storage' AND cnt.session_id IS NULL AND cnt.id IS NOT NULL THEN a.id::text
       ELSE concat_ws('/',a.family,coalesce(ae.assignment_id,a.line,cs.move_id,cm.id,
       sc.case_id,sc0.id,cnt.session_id,a.s)) END chain
