@@ -1,6 +1,6 @@
 # ROLE-CATALOG-23. Готовый строительный справочник
 
-01.01.2027 · IN_REVIEW · ветка `codex/role-catalog-23`. [Как проверить результат](../acceptance/ROLE-CATALOG-23.md). [Локальный отчёт с поиском по 48 сценариям](../../.foundation-cache/role-stage23/verified/review.html).
+01.01.2027 · **ACCEPTED** · Владелец принял `3cf94e5e38caa8958680ef68ed1f847cf558d15b` и поручил опубликовать `codex/role-catalog-23`. Ниже сохранено состояние при передаче. [Как проверить результат](../acceptance/ROLE-CATALOG-23.md). [Локальный отчёт с поиском по 48 сценариям](../../.foundation-cache/role-stage23/verified/review.html).
 
 Владелец принял [этап 22](ROLE-AUTH-22.md) и [план 23–26](../DEV-PLAN.md). Ветка `codex/role-auth-22` опубликована на [3f95e3c](https://github.com/akkunov/build-control/commit/3f95e3cddb700f7d2a457eb774ef4ec6c832cc18). Сервер подтвердил SHA. Запусков Actions для этой публикации нет. `main` осталась на `812aab0c8c96c9ac1c5cced60bc8b070d5e764e8`. Эта работа начата от опубликованной ветки. DEV-05.2, DEV-08.1, ROLE-MATERIALS-04 и ROLE-AUTH-22 [приняты](../tasks/registry.json).
 
