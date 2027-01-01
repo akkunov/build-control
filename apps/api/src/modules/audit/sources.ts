@@ -10,6 +10,7 @@ WITH base AS MATERIALIZED (
         a.occurred_at stamp, a.version, a.correlation_id correlation,
         a.actor_role "actorRole", m.id "membershipId", u.display_name actor,
         a.result->>'state' state, a.result->>'outcome' outcome,
+        CASE WHEN a.operation='norms.SAVE_PLAN' THEN a.result->>'saved' END saved,
         CASE WHEN a.operation IN ('plans.write','catalog.write') THEN a.result->>'added' END imported,
         CASE WHEN a.operation='plans.write' THEN (a.result->>'id')::uuid END line
  FROM command_audit a
@@ -32,6 +33,7 @@ WITH base AS MATERIALIZED (
  CASE WHEN x.id IS NOT NULL THEN CASE WHEN x.payload->>'active'='false' THEN 'REVOKE'
         WHEN xp.payload->>'active'='true' THEN 'CHANGE_ACCESS' ELSE 'GRANT' END
       WHEN p.id IS NOT NULL THEN p.kind WHEN a.outcome='EXCESS' THEN 'EXCESS'
+      WHEN a.operation='norms.APPROVE' THEN 'NORM_APPROVAL'
       WHEN a.imported IS NOT NULL THEN CASE WHEN a.family='plans' THEN 'WORK_IMPORT' ELSE 'CATALOG_IMPORT' END
       WHEN w.id IS NOT NULL THEN 'WORK'
       WHEN rev.line_id IS NOT NULL THEN CASE WHEN rev.revision=1 THEN 'APPROVE_PLAN' ELSE 'REVISE' END
@@ -58,15 +60,15 @@ WITH base AS MATERIALIZED (
  origin_site.id<>destination_site.id AS intersite,
  coalesce(sd.document,dx.document,ext.document,early_issue.document,mismatch.document,cs.document,cm.document,sc.document,sc0.document,
  cnt.document,st.document,inv.reference,es.document,wt.label,crew.label,material.name) document,
- coalesce(x.payload->>'reason',p.detail->>'reason',w.reason,wr.reason,extra.reason,decision.reason,ae.obstacle,se.reason,
+ coalesce(nr.verification_basis,mn.reason,x.payload->>'reason',p.detail->>'reason',w.reason,wr.reason,extra.reason,decision.reason,ae.obstacle,se.reason,
  sd.reason,ext.reason,early.reason,mismatch.reason,cs.reason,cm.reason,sc.reason,sc0.reason,cnt.reason,st.reason,es.reason,ce.reason) reason,
  coalesce(CASE WHEN sd.kind IN ('GOOD','DAMAGED','LOSS') THEN trim_scale(transit.shipped-delivered.prior)::text || ' ' || mu.symbol END,p.detail->>'oldName',CASE WHEN p.kind='ASSIGN_FOREMAN' THEN p.detail->>'prior' END,wp.snapshot->>'label',prev.quantity::text || ' ' || unit.symbol,
  CASE WHEN xp.id IS NOT NULL THEN xp.payload->>'active' END) "before",
- coalesce(a.imported,p.detail->>'name',CASE WHEN p.kind='ASSIGN_FOREMAN' THEN p.detail->>'next' END,w.snapshot->>'label',rev.quantity::text || ' ' || unit.symbol,
+ coalesce(a.saved,nr.rate::text,mn.quantity::text,a.imported,p.detail->>'name',CASE WHEN p.kind='ASSIGN_FOREMAN' THEN p.detail->>'next' END,w.snapshot->>'label',rev.quantity::text || ' ' || unit.symbol,
  x.payload->>'active',CASE WHEN sd.kind IN ('GOOD','DAMAGED','LOSS') THEN trim_scale(transit.shipped-delivered.prior-sd.quantity)::text || ' ' || mu.symbol END,trim_scale(coalesce(sd.quantity,ce.quantity,move.quantity))::text || ' ' || mu.symbol) "after",
  CASE WHEN x.id IS NOT NULL THEN concat_ws('/',a.family,x.membership_id,x.role,x.kind,x.resource_id)
       WHEN sl.request_id IS NOT NULL THEN concat_ws('/','supply',sl.request_id)
-      WHEN a.imported IS NOT NULL OR a.family='delivery' OR a.verb IN ('EXTERNAL','REGISTER_ASSET') THEN a.id::text
+      WHEN a.saved IS NOT NULL OR a.imported IS NOT NULL OR a.family='delivery' OR a.verb IN ('EXTERNAL','REGISTER_ASSET') THEN a.id::text
       WHEN a.family='storage' AND cnt.session_id IS NULL AND cnt.id IS NOT NULL THEN a.id::text
       ELSE concat_ws('/',a.family,coalesce(ae.assignment_id,a.line,cs.move_id,cm.id,
       sc.case_id,sc0.id,cnt.session_id,a.s)) END chain
@@ -82,7 +84,9 @@ WITH base AS MATERIALIZED (
  LEFT JOIN supply_reservation_event hold ON (hold.tenant_id,hold.id)=(a.t,CASE WHEN a.family='reservation' THEN a.f ELSE sd.dispatch_id END)
  LEFT JOIN supply_line sl ON (sl.tenant_id,sl.id)=(a.t,hold.line_id)
  LEFT JOIN supply_request r ON (r.tenant_id,r.id)=(a.t,coalesce(se.request_id,sl.request_id))
- LEFT JOIN project pr ON pr.tenant_id=a.t AND pr.id=CASE WHEN a.family IN ('projects','plans','brigades') THEN a.s ELSE r.project_id END
+ LEFT JOIN material_norm nr ON a.operation='norms.APPROVE' AND (nr.tenant_id,nr.id)=(a.t,a.f)
+ LEFT JOIN material_need mn ON a.operation IN ('norms.CALCULATE','norms.MANUAL') AND (mn.tenant_id,mn.id)=(a.t,a.f)
+ LEFT JOIN project pr ON pr.tenant_id=a.t AND pr.id=CASE WHEN a.saved IS NOT NULL THEN a.s WHEN a.family='norms' THEN coalesce(nr.project_id,mn.project_id) WHEN a.family IN ('projects','plans','brigades') THEN a.s ELSE r.project_id END
  LEFT JOIN project_work_event w ON (w.tenant_id,w.work_id,w.id)=(a.t,a.line,a.f)
  LEFT JOIN project_work_event wp ON (wp.tenant_id,wp.work_id,wp.version)=(a.t,w.work_id,w.version-1)
  LEFT JOIN project_plan_revision rev ON (rev.tenant_id,rev.project_id,rev.line_id,rev.revision)=(a.t,a.s,a.line,a.version)
@@ -117,7 +121,7 @@ WITH base AS MATERIALIZED (
  LEFT JOIN consumption_event ce ON a.family='consumption' AND (ce.tenant_id,ce.id)=(a.t,a.f)
  LEFT JOIN inventory_fact move ON (move.tenant_id,move.id)=(a.t,coalesce(sd.fact_id,hold.fact_id,ext.fact_id,cs.fact_id,ce.fact_id))
  LEFT JOIN consumption_report cr ON a.family='consumption' AND (cr.tenant_id,cr.id)=(a.t,a.s)
- LEFT JOIN catalog_material material ON (material.tenant_id,material.id)=(a.t,coalesce(move.material_id,early_issue.material_id,sl.material_id,cr.material_id,sc0.material_id))
+ LEFT JOIN catalog_material material ON (material.tenant_id,material.id)=(a.t,coalesce(nr.material_id,mn.material_id,move.material_id,early_issue.material_id,sl.material_id,cr.material_id,sc0.material_id))
  LEFT JOIN catalog_measurement_unit mu ON (mu.tenant_id,mu.id)=(a.t,material.unit_id)
  LEFT JOIN inventory_fact initial_hold ON (initial_hold.tenant_id,initial_hold.id)=(a.t,cm.hold_id)
  LEFT JOIN stock_location source_place ON (source_place.tenant_id,source_place.id)=(a.t,coalesce(initial_hold.from_id,early_issue.location_id,cr.location_id,sc0.location_id,cnt.location_id,move.from_id))

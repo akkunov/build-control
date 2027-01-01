@@ -243,6 +243,11 @@ export async function testCatalog(page, origin) {
   await panel.locator('[name="rate"]').fill("0,5");
   await panel.locator('[name="reserve"]').fill("10");
   await captureDirector(page, "norms", panel.locator('[name="rate"]'));
+  assert.equal(await panel.locator('[name="verified"]').isChecked(), false);
+  await panel
+    .locator('[name="basis"]')
+    .fill("Проверка специалиста, тестовый расчёт");
+  await panel.locator('[name="verified"]').check();
   await saveNorm("Утвердить норму");
   await saveNorm("Рассчитать потребность");
   {

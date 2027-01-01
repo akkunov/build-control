@@ -7,6 +7,7 @@ export function auditEntries(tenant: string, asOf: string) {
   scoped AS (
     SELECT a.id,a.tenant_id,a.actor_id,a.actor_role,a.operation,a.version,a.fact_id,a.scope_id,a.occurred_at,
       a.result->>'state' AS state,a.result->>'outcome' AS outcome,a.result->>'quantity' AS quantity,
+      CASE WHEN a.operation='norms.SAVE_PLAN' THEN a.result->>'saved' END AS saved,
       CASE WHEN a.operation IN ('plans.write','catalog.write') THEN a.result->>'added' END AS imported,
       CASE WHEN a.operation='plans.write' THEN (a.result->>'id')::uuid END AS plan_id,
       split_part(a.operation,'.',1) AS domain,split_part(a.operation,'.',2) AS verb
@@ -28,6 +29,7 @@ export function auditEntries(tenant: string, asOf: string) {
       CASE WHEN ae.id IS NOT NULL THEN CASE WHEN ae.payload->>'active'='false' THEN 'REVOKE'
             WHEN prev.payload->>'active'='true' THEN 'POLICY' ELSE 'GRANT' END
            WHEN pe.id IS NOT NULL THEN pe.kind
+           WHEN a.operation='norms.APPROVE' THEN 'NORM_APPROVAL'
            WHEN a.imported IS NOT NULL THEN CASE WHEN a.domain='plans' THEN 'WORK_IMPORT' ELSE 'CATALOG_IMPORT' END
            WHEN pl.id IS NOT NULL THEN CASE WHEN a.version>1 THEN 'REVISE' ELSE 'PLAN' END
            WHEN we.id IS NOT NULL THEN 'WORK_TYPE'
@@ -61,7 +63,7 @@ export function auditEntries(tenant: string, asOf: string) {
           SELECT 1 FROM count_event e JOIN count_line cl ON cl.tenant_id=e.tenant_id AND cl.event_id=e.id
           WHERE e.tenant_id=a.tenant_id AND e.session_id=ce.session_id AND e.warehouse_id=ce.warehouse_id
             AND e.version<=ce.version AND cl.actual<>cl.expected)),false) AS deviation,
-      coalesce(CASE WHEN a.imported IS NOT NULL THEN a.fact_id END,ae.resource_id,pe.project_id,a.plan_id,task.assignment_id,ce.session_id,
+      coalesce(CASE WHEN a.imported IS NOT NULL OR a.saved IS NOT NULL THEN a.fact_id END,ae.resource_id,pe.project_id,a.plan_id,task.assignment_id,ce.session_id,
         disp.id,sr.request_id,sup.request_id,mv.id,sc.id,job.id,doc.id,al.assignment_id,cr.assignment_id,
         CASE WHEN a.domain='brigades' OR external_receipt.id IS NOT NULL THEN a.fact_id END,a.scope_id) AS source_id,
       CASE WHEN ae.id IS NOT NULL THEN concat_ws('/',ae.membership_id,ae.role,ae.kind)
@@ -71,13 +73,13 @@ export function auditEntries(tenant: string, asOf: string) {
       coalesce(external_receipt.document,delivery.document,disp.document,early_issue.document,mismatch.document,step.document,mv.document,cs.document,sc.document,ce.document,st.document,doc.reference,ext.document,req.document,dec.document,svc.document) AS document,
       CASE WHEN a.imported IS NULL THEN coalesce(we.snapshot->>'label',wt.label,brig.label,job.query->>'report',mat.name,loc.name,
         CASE WHEN ae.id IS NOT NULL THEN ae.role::text END) END AS subject,
-      coalesce(ae.payload->>'reason',pe.detail->>'reason',we.reason,task.obstacle,wr.reason,er.reason,ed.reason,
+      coalesce(nr.verification_basis,mn.reason,ae.payload->>'reason',pe.detail->>'reason',we.reason,task.obstacle,wr.reason,er.reason,ed.reason,
         external_receipt.reason,delivery.reason,early.reason,mismatch.reason,step.reason,mv.reason,cs.reason,sc.reason,ce.reason,st.reason,sup.reason,
         al.reason,cons.reason,ext.reason,req.reason,dec.reason,svc.reason) AS reason,
       coalesce(CASE WHEN ae.payload->>'active'='true' AND prev.payload->>'active'='true' THEN
         (SELECT string_agg(concat_ws(' ',v->>'absolute',v->>'unit'),', ') FROM jsonb_array_elements(prev.payload->'policies') v WHERE v ? 'absolute') END, prev.payload->>'active',CASE WHEN pe.kind='ASSIGN_FOREMAN' THEN pe.detail->>'prior' END,
         pe.detail->>'oldName',old.quantity::text,req.current_due::text,requested.current_due::text) AS before,
-      coalesce(a.imported,CASE WHEN ae.payload->>'active'='true' THEN
+      coalesce(a.saved,nr.rate::text,mn.quantity::text,a.imported,CASE WHEN ae.payload->>'active'='true' THEN
         (SELECT string_agg(concat_ws(' ',v->>'absolute',v->>'unit'),', ') FROM jsonb_array_elements(ae.payload->'policies') v WHERE v ? 'absolute') END,ae.payload->>'active',CASE WHEN pe.kind='ASSIGN_FOREMAN' THEN pe.detail->>'next' END,
         pe.detail->>'name',rev.quantity::text,req.requested_due::text,
         CASE WHEN dec.approved THEN requested.requested_due::text ELSE requested.current_due::text END,ext.due::text,ws.quantity::text,wr.accepted::text,
@@ -129,8 +131,10 @@ export function auditEntries(tenant: string, asOf: string) {
     LEFT JOIN report_job job ON a.operation='delivery.EXPORT' AND job.tenant_id=a.tenant_id AND job.id=a.fact_id
     LEFT JOIN inventory_fact movement ON movement.tenant_id=a.tenant_id AND movement.id=coalesce(external_receipt.fact_id,step.fact_id,mv.hold_id,delivery.fact_id)
     LEFT JOIN stock_location loc ON loc.tenant_id=a.tenant_id AND loc.id=coalesce(ce.location_id,early_issue.location_id,mv.target_id,sc.location_id,st.target_id,svc.location_id,movement.to_id,movement.from_id)
-    LEFT JOIN catalog_material mat ON mat.tenant_id=a.tenant_id AND mat.id=coalesce(sr.material_id,early_issue.material_id,sc.material_id,al.material_id,cr.material_id,cat.target_id,movement.material_id)
-    LEFT JOIN project p ON p.tenant_id=a.tenant_id AND p.id=coalesce(pe.project_id,task.project_id,pl.project_id,
+    LEFT JOIN material_norm nr ON a.operation='norms.APPROVE' AND (nr.tenant_id,nr.id)=(a.tenant_id,a.fact_id)
+    LEFT JOIN material_need mn ON a.operation IN ('norms.CALCULATE','norms.MANUAL') AND (mn.tenant_id,mn.id)=(a.tenant_id,a.fact_id)
+    LEFT JOIN catalog_material mat ON mat.tenant_id=a.tenant_id AND mat.id=coalesce(nr.material_id,mn.material_id,sr.material_id,early_issue.material_id,sc.material_id,al.material_id,cr.material_id,cat.target_id,movement.material_id)
+    LEFT JOIN project p ON p.tenant_id=a.tenant_id AND p.id=coalesce(CASE WHEN a.saved IS NOT NULL THEN a.scope_id END,nr.project_id,mn.project_id,pe.project_id,task.project_id,pl.project_id,
       supply.project_id,al.project_id,cr.project_id,loc.project_id,ae.resource_id,(job.query->>'projectId')::uuid)
     LEFT JOIN access_resource ar ON ar.tenant_id=ae.tenant_id AND ae.kind='project' AND ar.kind='project' AND ar.id=ae.resource_id
     LEFT JOIN iam_membership target ON target.tenant_id=a.tenant_id AND target.id=coalesce(ae.membership_id,

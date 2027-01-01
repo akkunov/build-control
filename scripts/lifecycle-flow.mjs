@@ -147,6 +147,10 @@ export async function exercise(send, read, uuid, page, origin, tenant, roles) {
     rate: "2",
     reserve: "0",
     includesLoss: false,
+    verified: true,
+    basis: "QA",
+    materialVersion: 1,
+    workVersion: 1,
     expectedVersion: 0,
   });
   const need = await norm(cement, { kind: "CALCULATE", normId: approved.id });

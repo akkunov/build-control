@@ -530,6 +530,7 @@ export function Projects({
                 </div>
                 {showHistory === "plans" ? (
                   <Plans
+                    activeProject={data.rows[0]?.status === "ACTIVE"}
                     lock={setBusy}
                     key={data.tenant + target.id}
                     tenantId={data.tenant}

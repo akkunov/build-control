@@ -9,6 +9,7 @@ import { readAudit } from "../src/modules/audit/service.js";
 import { exerciseClosure } from "./closure.integration.js";
 import { exerciseConsumption } from "./consumption.integration.js";
 import { exerciseRequests } from "./requests.integration.js";
+import { exercisePlanNeeds } from "./plan-needs.integration.js";
 import { exerciseNorms } from "./norms.integration.js";
 import { exerciseReservations } from "./reservations.integration.js";
 import { exerciseInventory } from "./inventory.integration.js";
@@ -1483,6 +1484,17 @@ export async function exerciseAccess(
       );
     if (!password)
       await exerciseFill(owner, auth, director, eng, tenantId, foreign, pid);
+    if (!password)
+      await exercisePlanNeeds(
+        owner,
+        auth,
+        director,
+        eng,
+        tenantId,
+        foreign,
+        pid,
+        zoneId,
+      );
     const issue = {
       ...scope,
       kind: "ASSIGN",

@@ -19,6 +19,10 @@ import {
   requestsCommand,
   requestsPage,
   requestsReceipt,
+  planNeedsQuery,
+  planNeedsPage,
+  savePlanNeeds,
+  planNeedsReceipt,
   normsQuery,
   normsCommand,
   normsPage,
@@ -208,6 +212,28 @@ export class AuthController {
     @Body() body: unknown,
   ) {
     return this.auth.access(req, res, body, "requestsCommand");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(planNeedsQuery) })
+  @ApiOkResponse({ schema: projectSchema(planNeedsPage) })
+  @Post("projects/norms/plan")
+  planNeeds(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "planNeeds");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(savePlanNeeds) })
+  @ApiOkResponse({ schema: projectSchema(planNeedsReceipt) })
+  @Post("projects/norms/save-plan")
+  planNeedsCommand(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "planNeedsCommand");
   }
   @accessErrors()
   @ApiBody({ schema: projectSchema(normsQuery) })

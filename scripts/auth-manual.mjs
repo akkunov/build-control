@@ -5,6 +5,7 @@ import { testStorage } from "./storage-browser.mjs";
 import { testCatalog } from "./catalog-browser.mjs";
 import { testLibrary } from "./catalog-library-browser.mjs";
 import { testWorkLibrary } from "./work-library-browser.mjs";
+import { testPlanNeeds } from "./plan-needs-browser.mjs";
 import { testCatalogImport } from "./catalog-import-browser.mjs";
 import { seedDirectorDemo } from "./director-demo.mjs";
 import assert from "node:assert/strict";
@@ -146,7 +147,8 @@ export async function runManualAuthQa({
     await projects
       .getByLabel(ru.auth.email)
       .fill(
-        process.argv.includes("--catalog-import")
+        process.argv.includes("--catalog-import") ||
+          process.argv.includes("--plan-needs")
           ? "rbac-dir-import@example.invalid"
           : "rbac-dir@example.invalid",
       );
@@ -163,6 +165,10 @@ export async function runManualAuthQa({
     await projects.getByLabel(ru.projects.search, { exact: true }).waitFor();
     await projects.locator('[data-director="true"]').first().waitFor();
     if (smoke) {
+      if (process.argv.includes("--plan-needs")) {
+        await testPlanNeeds(projects, business);
+        return;
+      }
       if (process.argv.includes("--catalog-import")) {
         await testCatalogImport(projects, business);
         return;

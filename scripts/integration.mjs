@@ -218,7 +218,10 @@ async function runExistingSuite() {
   const testEnv = { ...env, FOUNDATION_LIFECYCLE: lifecycle ? "1" : "0" };
   delete testEnv.FOUNDATION_TEST_INVENTORY_FIXTURE;
   delete testEnv.FOUNDATION_TEST_IMPORT_FIXTURE;
-  if (process.argv.includes("--catalog-import"))
+  if (
+    process.argv.includes("--catalog-import") ||
+    process.argv.includes("--plan-needs")
+  )
     testEnv.FOUNDATION_TEST_IMPORT_FIXTURE = "1";
   if (process.argv.includes("--auth-manual-smoke"))
     testEnv.FOUNDATION_TEST_INVENTORY_FIXTURE = "1";

@@ -44,13 +44,17 @@ export async function readNorms(
     async (tx) => {
       if (!(await projectViewer(tx, actor, t)).director)
         throw new CommandError(403, "FORBIDDEN");
+      const [material] = await tx.$queryRaw<
+        { version: number }[]
+      >`SELECT version FROM catalog_material WHERE tenant_id=${t}::uuid AND id=${m}::uuid`;
+      if (!material) throw new CommandError(404, "TARGET_UNAVAILABLE");
       const lines =
-        await tx.$queryRaw`SELECT l.project_id AS "projectId",l.id AS "lineId",w.id AS "workId",u.symbol AS "workUnit",trim_scale(r.quantity*e.rate*(1+e.reserve*0.01))::text AS estimate,${label},r.quantity::text AS volume,r.revision AS "planRevision",e.norm_id AS "normId" ${lineJoins}
+        await tx.$queryRaw`SELECT l.project_id AS "projectId",l.id AS "lineId",w.id AS "workId",w.version AS "workVersion",u.symbol AS "workUnit",trim_scale(r.quantity*e.rate*(1+e.reserve*0.01))::text AS estimate,${label},r.quantity::text AS volume,r.revision AS "planRevision",e.norm_id AS "normId" ${lineJoins}
  CROSS JOIN LATERAL (SELECT quantity,revision FROM project_plan_revision WHERE tenant_id=l.tenant_id AND project_id=l.project_id AND line_id=l.id ORDER BY revision DESC LIMIT 1) r
  LEFT JOIN effective_material_norm e ON e.tenant_id=l.tenant_id AND e.project_id=l.project_id AND e.line_id=l.id AND e.material_id=${m}::uuid
  WHERE l.tenant_id=${t}::uuid AND p.status='ACTIVE' AND r.quantity>0 ORDER BY p.name,b.label,f.label,z.label,w.label,l.id`;
       const revisions =
-        await tx.$queryRaw`SELECT n.id,n.work_type_id AS "workId",n.project_id AS "projectId",n.line_id AS "lineId",n.revision,to_char(n.created_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY') AS date,n.rate::text,n.reserve::text,n.includes_loss AS "includesLoss",concat_ws(' · ',p.name,b.label,f.label,z.label,w.label,u.symbol) AS label,
+        await tx.$queryRaw`SELECT n.id,n.verification_basis AS basis,n.work_type_id AS "workId",n.project_id AS "projectId",n.line_id AS "lineId",n.revision,to_char(n.created_at AT TIME ZONE 'Asia/Bishkek','DD.MM.YYYY') AS date,n.rate::text,n.reserve::text,n.includes_loss AS "includesLoss",concat_ws(' · ',p.name,b.label,f.label,z.label,w.label,u.symbol) AS label,
  CASE WHEN n.line_id IS NOT NULL THEN 'LINE' WHEN n.project_id IS NOT NULL THEN 'PROJECT' ELSE 'BASE' END AS level
  FROM material_norm n JOIN project_work_type w ON w.tenant_id=n.tenant_id AND w.id=n.work_type_id
  JOIN catalog_measurement_unit u ON u.tenant_id=w.tenant_id AND u.id=w.unit_id
@@ -65,7 +69,12 @@ export async function readNorms(
  JOIN material_need h ON h.tenant_id=l.tenant_id AND h.project_id=l.project_id AND h.line_id=l.id
  JOIN project_plan_revision r ON r.tenant_id=l.tenant_id AND r.project_id=l.project_id AND r.line_id=l.id AND r.revision=h.plan_revision
  WHERE h.tenant_id=${t}::uuid AND h.material_id=${m}::uuid ORDER BY h.created_at DESC,h.id`;
-      return normsPage.parse({ lines, revisions, history });
+      return normsPage.parse({
+        materialVersion: material.version,
+        lines,
+        revisions,
+        history,
+      });
     },
     { isolationLevel: "RepeatableRead" },
   );
@@ -100,16 +109,23 @@ export async function writeNorms(
       >`SELECT id FROM project WHERE tenant_id=${t}::uuid AND id=${p}::uuid AND status='ACTIVE' FOR UPDATE`;
       if (!project) invalid();
       const [material] = await tx.$queryRaw<
-        Basis[]
-      >`SELECT u.symbol,u.scale,m.tracking_mode AS "trackingMode" FROM catalog_material m JOIN catalog_measurement_unit u ON u.tenant_id=m.tenant_id AND u.id=m.unit_id WHERE m.tenant_id=${t}::uuid AND m.id=${m}::uuid AND m.active FOR UPDATE OF m`;
+        (Basis & { version: number })[]
+      >`SELECT m.version,u.symbol,u.scale,m.tracking_mode AS "trackingMode" FROM catalog_material m JOIN catalog_measurement_unit u ON u.tenant_id=m.tenant_id AND u.id=m.unit_id WHERE m.tenant_id=${t}::uuid AND m.id=${m}::uuid AND m.active FOR UPDATE OF m`;
       if (!material) invalid();
       const [line] = await tx.$queryRaw<
-        { work: string; revision: number; positive: boolean }[]
-      >`SELECT l.work_type_id AS work,r.revision,r.quantity>0 AS positive FROM project_plan_line l JOIN project_plan_revision r ON r.tenant_id=l.tenant_id AND r.project_id=l.project_id AND r.line_id=l.id WHERE l.tenant_id=${t}::uuid AND l.project_id=${p}::uuid AND l.id=${l}::uuid ORDER BY r.revision DESC LIMIT 1`;
+        {
+          work: string;
+          revision: number;
+          positive: boolean;
+          workVersion: number;
+        }[]
+      >`SELECT l.work_type_id AS work,w.version AS "workVersion",r.revision,r.quantity>0 AS positive FROM project_plan_line l JOIN project_work_type w ON w.tenant_id=l.tenant_id AND w.id=l.work_type_id JOIN project_plan_revision r ON r.tenant_id=l.tenant_id AND r.project_id=l.project_id AND r.line_id=l.id WHERE l.tenant_id=${t}::uuid AND l.project_id=${p}::uuid AND l.id=${l}::uuid ORDER BY r.revision DESC LIMIT 1`;
       if (!line || !line.positive) invalid();
       checkVersion(line.revision, d.planRevision);
       let version = 1;
       if (d.kind === "APPROVE") {
+        checkVersion(material.version, d.materialVersion);
+        checkVersion(line.workVersion, d.workVersion);
         if (d.includesLoss && /[1-9]/.test(d.reserve)) invalid();
         const projectId = d.level === "BASE" ? null : p,
           lineId = d.level === "LINE" ? l : null;
@@ -118,8 +134,14 @@ export async function writeNorms(
         >`SELECT revision FROM material_norm WHERE tenant_id=${t}::uuid AND material_id=${m}::uuid AND work_type_id=${line.work}::uuid AND project_id IS NOT DISTINCT FROM ${projectId}::uuid AND line_id IS NOT DISTINCT FROM ${lineId}::uuid ORDER BY revision DESC LIMIT 1`;
         checkVersion(prev?.revision ?? 0, d.expectedVersion);
         version = d.expectedVersion + 1;
-        await tx.$executeRaw`INSERT INTO material_norm(tenant_id,id,material_id,work_type_id,project_id,line_id,revision,rate,reserve,includes_loss,actor_id) VALUES(${t}::uuid,${id}::uuid,${m}::uuid,${line.work}::uuid,${projectId}::uuid,${lineId}::uuid,${version}::int,${d.rate}::numeric,${d.reserve}::numeric,${d.includesLoss},${actor.actorId}::uuid)`;
+        await tx.$executeRaw`INSERT INTO material_norm(tenant_id,id,material_id,work_type_id,project_id,line_id,revision,rate,reserve,includes_loss,actor_id,verification_basis,material_version,work_version) VALUES(${t}::uuid,${id}::uuid,${m}::uuid,${line.work}::uuid,${projectId}::uuid,${lineId}::uuid,${version}::int,${d.rate}::numeric,${d.reserve}::numeric,${d.includesLoss},${actor.actorId}::uuid,${d.basis},${material.version}::int,${line.workVersion}::int)`;
       } else {
+        if (d.kind === "MANUAL") {
+          if (d.materialVersion !== undefined)
+            checkVersion(material.version, d.materialVersion);
+          if (d.workVersion !== undefined)
+            checkVersion(line.workVersion, d.workVersion);
+        }
         const [norm] = await tx.$queryRaw<
           { id: string; qty: string }[]
         >`SELECT e.norm_id AS id,trim_scale(r.quantity*e.rate*(1+e.reserve*0.01))::text AS qty FROM effective_material_norm e JOIN project_plan_revision r ON r.tenant_id=e.tenant_id AND r.project_id=e.project_id AND r.line_id=e.line_id WHERE e.tenant_id=${t}::uuid AND e.project_id=${p}::uuid AND e.line_id=${l}::uuid AND e.material_id=${m}::uuid AND r.revision=${d.planRevision}::int`;

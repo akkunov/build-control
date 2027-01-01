@@ -1,0 +1,521 @@
+import { useEffect, useRef, useState } from "react";
+import { access } from "../login/auth-request";
+import { needsLabels, type NeedsLabels } from "./needs-labels";
+import {
+  fmt,
+  materialName,
+  NeedsEditor,
+  type Review,
+  type Item,
+  type Page,
+} from "./needs-editor";
+import shared from "./projects.module.css";
+import s from "./needs.module.css";
+
+type Query = Parameters<typeof access.queryPlanNeeds>[0];
+type Command =
+  | Parameters<typeof access.writeNorms>[0]
+  | Parameters<typeof access.savePlanNeeds>[0];
+type Notice = keyof Pick<
+  NeedsLabels,
+  "approved" | "manualSaved" | "failed" | "conflict" | "invalid" | "saved"
+>;
+type Action = { query: Query; command?: Command; inspect?: Item };
+type View = { page: Page; query: Query; review?: Review };
+
+export function PlanNeeds({
+  tenantId,
+  projectId,
+  initial,
+  language,
+  lock,
+  onBack,
+  onDenied,
+}: {
+  tenantId: string;
+  projectId: string;
+  initial: string | undefined;
+  language: "ru" | "ky";
+  lock: (v: boolean) => void;
+  onBack: () => void;
+  onDenied: () => void;
+}) {
+  const l = needsLabels[language],
+    ky = language === "ky";
+  const title = useRef<HTMLHeadingElement>(null);
+  const [action, request] = useState<Action>(() => ({
+    query: { tenantId, projectId, ...(initial ? { lineId: initial } : {}) },
+  }));
+  const [view, show] = useState<View>();
+  const [busy, wait] = useState(true);
+  const [notice, notify] = useState<Notice>();
+  const [retry, remember] = useState<Action>();
+  const [search, type] = useState("");
+  const [confirm, ask] = useState(false);
+  const changing = useRef(false);
+  function start(next: Action) {
+    if (changing.current) return;
+    changing.current = true;
+    wait(true);
+    notify(undefined);
+    remember(undefined);
+    ask(false);
+    request(next);
+  }
+  function navigate(lineId?: string) {
+    type("");
+    start({ query: { tenantId, projectId, ...(lineId ? { lineId } : {}) } });
+  }
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    const { query, command, inspect } = action;
+    let pending: Action = action;
+    async function load() {
+      let message: Notice | undefined;
+      const denied = (status: number) => [401, 403, 404].includes(status);
+      try {
+        if (command) {
+          const response =
+            "snapshot" in command
+              ? await access.savePlanNeeds(command, signal)
+              : await access.writeNorms(command, signal);
+          if (signal.aborted) return;
+          if (!response.ok) {
+            if (denied(response.status)) {
+              onDenied();
+              return;
+            }
+            if (response.status >= 500) throw Error();
+            if (response.status !== 409) {
+              notify("invalid");
+              return;
+            }
+            message = "conflict";
+          } else
+            message =
+              "snapshot" in command
+                ? "saved"
+                : command.kind === "APPROVE"
+                  ? "approved"
+                  : "manualSaved";
+          // Once acknowledged, retries can only refresh the read model.
+          pending = { query };
+        }
+        if (inspect) {
+          const response = await access.queryNorms(
+            { tenantId: query.tenantId, materialId: inspect.materialId },
+            signal,
+          );
+          if (signal.aborted) return;
+          if (!response.ok) {
+            if (denied(response.status)) {
+              onDenied();
+              return;
+            }
+            throw Error();
+          }
+          const current = response.data.lines.find(
+            (row) =>
+              row.lineId === query.lineId && row.projectId === query.projectId,
+          );
+          const seen = "norm" in inspect ? (inspect.norm?.id ?? null) : null;
+          if (
+            current &&
+            current.normId === seen &&
+            response.data.materialVersion === inspect.materialVersion
+          ) {
+            const versions = response.data.revisions.filter(
+              (n) =>
+                n.workId === current.workId &&
+                (!n.projectId || n.projectId === query.projectId) &&
+                (!n.lineId || n.lineId === query.lineId),
+            );
+            show((old) =>
+              old ? { ...old, review: { item: inspect, versions } } : old,
+            );
+            return;
+          }
+          message = "conflict";
+          pending = { query };
+        }
+        const result = await access.queryPlanNeeds(query, signal);
+        if (signal.aborted) return;
+        if (!result.ok) {
+          if (denied(result.status)) {
+            onDenied();
+            return;
+          }
+          throw Error();
+        }
+        show({ page: result.data, query });
+        notify(message);
+      } catch {
+        if (!signal.aborted) {
+          notify("failed");
+          remember(pending);
+        }
+      } finally {
+        if (!signal.aborted) {
+          changing.current = false;
+          wait(false);
+          if (command) lock(false);
+          requestAnimationFrame(() => {
+            if (!signal.aborted) title.current?.focus();
+          });
+        }
+      }
+    }
+    if (command) lock(true);
+    void load();
+    return () => {
+      controller.abort();
+      if (command) lock(false);
+    };
+  }, [action, onDenied, lock]);
+
+  const { page, query, review } = view ?? {};
+  const line = query?.lineId ? page?.lines[0] : undefined;
+  const offset = query?.offset ?? 0;
+  const missing = page?.lines.filter((row) => !row.entries.length).length ?? 0;
+  const label = (item: Item) => materialName(item, ky);
+  const heading = review
+    ? label(review.item)
+    : line
+      ? ky
+        ? (line.workKy ?? line.work)
+        : line.work
+      : l.title;
+  function save(command: Command) {
+    if (!query) return;
+    type("");
+    start({
+      query: {
+        tenantId,
+        projectId,
+        ...(query.lineId ? { lineId: query.lineId } : {}),
+      },
+      command,
+    });
+  }
+  return (
+    <section
+      className={shared.card + " " + s.panel}
+      aria-labelledby="plan-needs"
+    >
+      <div className={s.buttons}>
+        <button type="button" disabled={busy} onClick={onBack}>
+          {l.back}
+        </button>
+        {line && (
+          <button type="button" disabled={busy} onClick={() => navigate()}>
+            {l.summary}
+          </button>
+        )}
+        {query && !review && !retry && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => start({ query })}
+          >
+            {l.reload}
+          </button>
+        )}
+      </div>
+      {page && (
+        <p className={s.secondary}>
+          {page.project}
+          {line && " · " + line.location}
+        </p>
+      )}
+      <h2 id="plan-needs" tabIndex={-1}>
+        {heading}
+      </h2>
+      {line && (
+        <p className={s.secondary}>
+          {review && <>{ky ? (line.workKy ?? line.work) : line.work} · </>}
+          {l.version} {line.planRevision} · {fmt(line.volume)} {line.workUnit}
+        </p>
+      )}
+      {busy && <p role="status">{l.loading}</p>}
+      {notice && (
+        <p
+          role={
+            ["invalid", "failed", "conflict"].includes(notice)
+              ? "alert"
+              : "status"
+          }
+        >
+          {l[notice]}
+        </p>
+      )}
+      {retry && (
+        <button type="button" disabled={busy} onClick={() => start(retry)}>
+          {l.retry}
+        </button>
+      )}
+      {page && query && (
+        <fieldset disabled={busy || !!retry} aria-busy={busy}>
+          {review && line ? (
+            <NeedsEditor
+              review={review}
+              tenantId={tenantId}
+              projectId={projectId}
+              line={line}
+              l={l}
+              onSave={save}
+              onBack={() => {
+                show({ query, page });
+                notify(undefined);
+                title.current?.focus();
+              }}
+            />
+          ) : (
+            <>
+              {!line && (
+                <div className={s.stats}>
+                  <div>
+                    {l.works}
+                    <strong>{page.lines.length}</strong>
+                  </div>
+                  <div>
+                    {l.materials}
+                    <strong>{page.totals.length}</strong>
+                  </div>
+                  <div>
+                    {l.missing}
+                    <strong>{missing}</strong>
+                  </div>
+                </div>
+              )}
+              <h3>{l.estimate}</h3>
+              <p className={s.secondary}>{l.projectNote}</p>
+              {page.totals.length === 0 ? (
+                <p>
+                  {!page.lines.length
+                    ? l.empty
+                    : line
+                      ? l.emptyLine
+                      : l.noEntries}
+                </p>
+              ) : line ? (
+                line.entries.map((item) => (
+                  <article className={s.row} key={item.materialId}>
+                    <div className={s.info}>
+                      <strong>{label(item)}</strong>
+                      <span>
+                        {item.norm ? (
+                          <>
+                            {l[item.norm.level]} №{item.norm.revision} ·{" "}
+                            {fmt(line.volume)} × {fmt(item.norm.rate)} ·{" "}
+                            {item.norm.includesLoss
+                              ? l.loss
+                              : "+" + fmt(item.norm.reserve) + "%"}
+                          </>
+                        ) : (
+                          l.manualLabel
+                        )}
+                      </span>
+                      <span>{item.norm?.basis ?? item.reason}</span>
+                    </div>
+                    <div className={s.amount}>
+                      <strong>
+                        {fmt(item.quantity)} {item.symbol}
+                      </strong>
+                      <span>{item.saved ? l.ready : l.addition}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => start({ query, inspect: item })}
+                    >
+                      {l.edit}
+                    </button>
+                  </article>
+                ))
+              ) : (
+                page.totals.map((item) => (
+                  <div className={s.total} key={item.materialId}>
+                    <span>{materialName(item, ky)}</span>
+                    <strong>
+                      {fmt(item.quantity)} {item.symbol}
+                    </strong>
+                  </div>
+                ))
+              )}
+              {page.pending > 0 ? (
+                <div className={s.save}>
+                  <span>
+                    {l.pending} · {page.pending}
+                  </span>
+                  {confirm ? (
+                    <div className={s.buttons}>
+                      <button type="button" onClick={() => ask(false)}>
+                        {l.cancel}
+                      </button>
+                      <button
+                        className={s.primary}
+                        type="button"
+                        onClick={() =>
+                          save({
+                            tenantId,
+                            projectId,
+                            ...(query.lineId ? { lineId: query.lineId } : {}),
+                            snapshot: page.snapshot,
+                            commandKey: crypto.randomUUID(),
+                          })
+                        }
+                      >
+                        {l.save} · {page.pending}
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className={s.primary}
+                      onClick={() => ask(true)}
+                    >
+                      {l.save}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                page.totals.length > 0 && <p>{l.current}</p>
+              )}
+              {line ? (
+                <div className={s.picker}>
+                  <h3>
+                    {l.candidates} · {page.suggested}
+                  </h3>
+                  <form
+                    className={s.search}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      start({
+                        query: { ...query, offset: 0, search: search.trim() },
+                      });
+                    }}
+                  >
+                    <label>
+                      {l.search}
+                      <input
+                        type="search"
+                        value={search}
+                        maxLength={120}
+                        onChange={(e) => type(e.target.value)}
+                      />
+                    </label>
+                    <div className={s.buttons}>
+                      <button type="submit">{l.find}</button>
+                      {(query.search || search) && (
+                        <button
+                          type="button"
+                          onClick={() => navigate(line.lineId)}
+                        >
+                          {l.reset}
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                  {page.matches ? (
+                    <p className={s.secondary}>
+                      {l.matches} · {page.matches}. {l.choose}
+                    </p>
+                  ) : (
+                    <p>{query.search ? l.noMatch : l.noChoice}</p>
+                  )}
+                  {page.candidates.map((item) => (
+                    <article key={item.materialId} className={s.row}>
+                      <div className={s.info}>
+                        <strong>{label(item)}</strong>
+                        <span>{item.code}</span>
+                      </div>
+                      <div className={s.amount}>
+                        {item.suggestion?.rate ? (
+                          <>
+                            <strong>
+                              {fmt(item.suggestion.rate)} {item.symbol}/
+                              {line.workUnit}
+                            </strong>
+                            <span>{l.proposal}</span>
+                          </>
+                        ) : item.suggestion ? (
+                          <>
+                            <strong>{item.symbol}</strong>
+                            <span>{l.specify}</span>
+                          </>
+                        ) : (
+                          item.symbol
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => start({ query, inspect: item })}
+                      >
+                        {l.details}
+                      </button>
+                    </article>
+                  ))}
+                  {page.matches > 12 && (
+                    <div className={s.buttons}>
+                      <button
+                        disabled={!offset}
+                        type="button"
+                        onClick={() =>
+                          start({ query: { ...query, offset: offset - 12 } })
+                        }
+                      >
+                        {l.prev}
+                      </button>
+                      <span>
+                        {offset + 1}–{offset + page.candidates.length} /{" "}
+                        {page.matches}
+                      </span>
+                      <button
+                        disabled={offset + 12 >= page.matches}
+                        type="button"
+                        onClick={() =>
+                          start({ query: { ...query, offset: offset + 12 } })
+                        }
+                      >
+                        {l.next}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                page.lines.length > 0 && (
+                  <>
+                    <h3>{l.works}</h3>
+                    {page.lines.map((row) => (
+                      <article className={s.row} key={row.lineId}>
+                        <div className={s.info}>
+                          <strong>
+                            {ky ? (row.workKy ?? row.work) : row.work}
+                          </strong>
+                          <span>
+                            {row.location} · {fmt(row.volume)} {row.workUnit}
+                          </span>
+                        </div>
+                        <span>
+                          {row.entries.length
+                            ? l.materials + " · " + row.entries.length
+                            : l.noEntries}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => navigate(row.lineId)}
+                        >
+                          {l.open}
+                        </button>
+                      </article>
+                    ))}
+                  </>
+                )
+              )}
+            </>
+          )}
+        </fieldset>
+      )}
+    </section>
+  );
+}

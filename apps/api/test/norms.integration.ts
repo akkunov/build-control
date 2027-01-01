@@ -36,7 +36,13 @@ export async function exerciseNorms(
   await assert.rejects(send({ ...manual, reason: " " }), { status: 422 });
   await assert.rejects(send({ ...manual, quantity: "1.1" }), { status: 422 });
   await send(manual);
+  const initial = await read();
   const base = {
+    verified: true,
+    basis: "QA",
+    materialVersion: initial.materialVersion,
+    workVersion: initial.lines.find((row) => row.lineId === lineId)
+      ?.workVersion,
     kind: "APPROVE",
     level: "BASE",
     expectedVersion: 0,
@@ -45,6 +51,12 @@ export async function exerciseNorms(
     includesLoss: false,
   };
   await assert.rejects(send({ ...base, includesLoss: true }), { status: 422 });
+  await assert.rejects(send({ ...base, verified: false }), { status: 422 });
+  await assert.rejects(send({ ...base, basis: " " }), { status: 422 });
+  await assert.rejects(send({ ...base, workVersion: 999 }), { status: 409 });
+  await assert.rejects(send({ ...base, materialVersion: 999 }), {
+    status: 409,
+  });
   const first = command(base);
   const a = await writeNorms(db, dir, first);
   assert.deepEqual(await writeNorms(db, dir, first), a);

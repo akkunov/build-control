@@ -1,6 +1,8 @@
 import { DateField, displayDate } from "../date-field";
 import { planCommand } from "@build-control/contracts/access";
 import { useCallback, useEffect, useState, useRef } from "react";
+import { PlanNeeds } from "./needs";
+import { needsLabels } from "./needs-labels";
 import { WorkLibrary } from "./work-library";
 import { CatalogFill } from "../catalog-fill/fill";
 import { fillLabels, matchesSearch } from "../catalog-fill/labels";
@@ -161,12 +163,14 @@ export async function fetchPage(
 }
 
 export function Plans({
+  activeProject,
   lock,
   tenantId,
   projectId,
   nodes,
   l,
 }: {
+  activeProject: boolean;
   lock: (v: boolean) => void;
   tenantId: string;
   projectId: string;
@@ -180,6 +184,7 @@ export function Plans({
     [busy, wait] = useState(false),
     [epoch, reload] = useState(0),
     [mode, open] = useState<
+      | "needs"
       | "fill"
       | "library"
       | "unit"
@@ -326,6 +331,19 @@ export function Plans({
       </div>
     );
   const language = l === ky ? "ky" : "ru";
+  if (mode === "needs" && activeProject)
+    return (
+      <PlanNeeds
+        key={tenantId + projectId + language}
+        tenantId={tenantId}
+        projectId={projectId}
+        initial={selected?.id}
+        language={language}
+        onBack={refresh}
+        onDenied={denied}
+        lock={lock}
+      />
+    );
   if (mode === "fill")
     return (
       <CatalogFill
@@ -436,6 +454,13 @@ export function Plans({
         {!mode && (
           <>
             <div className={s.row}>
+              {activeProject ? (
+                <button type="button" onClick={() => open("needs")}>
+                  {needsLabels[language].title}
+                </button>
+              ) : (
+                <span>{needsLabels[language].inactive}</span>
+              )}
               <button type="button" onClick={() => open("fill")}>
                 {fillLabels[language].works}
               </button>
@@ -610,6 +635,17 @@ export function Plans({
                   {l.change}
                 </button>
                 <button onClick={() => void run(row)}>{l.history}</button>
+                {activeProject && /[1-9]/.test(row.quantity) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      select(row);
+                      open("needs");
+                    }}
+                  >
+                    {needsLabels[language].line}
+                  </button>
+                )}
               </div>
             )}
           </article>

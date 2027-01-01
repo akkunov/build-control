@@ -1,4 +1,5 @@
 "use client";
+import { resetVerification } from "./verification";
 import { displayDate } from "../date-field";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -6,6 +7,8 @@ import { access } from "../login/auth-request";
 import { Button } from "@build-control/ui";
 import s from "./norms.module.css";
 const ru = {
+  basis: "Основание проверки (документ или расчёт специалиста)",
+  verified: "Специалист проверил норму, единицы и учёт потерь",
   expand: "Развернуть",
   collapse: "Свернуть карточку",
   title: "Нормы и потребность",
@@ -45,6 +48,9 @@ const ru = {
   revision: "Версия плана",
 };
 const ky: Record<keyof typeof ru, string> = {
+  basis: "Текшерүүнүн негизи (документ же адистин эсеби)",
+  verified:
+    "Адис ченемди, бирдиктерди жана жоготууларды эсепке алууну текшерди",
   expand: "Кеңейтүү",
   collapse: "Карточканы жыйноо",
   title: "Ченемдер жана керектөө",
@@ -173,7 +179,7 @@ export function Norms({
   );
   function submit(e: FormEvent<HTMLFormElement>, approve: boolean) {
     e.preventDefault();
-    if (!line || busy) return;
+    if (!page || !line || busy) return;
     const data = new FormData(e.currentTarget);
     const value = (k: string) => String(data.get(k) ?? "").trim();
     const decimal = (k: string) => value(k).replace(",", ".");
@@ -184,7 +190,10 @@ export function Norms({
       (zero || /[1-9]/.test(decimal(k)));
     if (
       approve
-        ? !valid("rate") || (!loss && !valid("reserve", true))
+        ? !data.has("verified") ||
+          !value("basis") ||
+          !valid("rate") ||
+          (!loss && !valid("reserve", true))
         : !norm && (!valid("quantity") || !value("reason"))
     ) {
       show("invalid");
@@ -203,6 +212,10 @@ export function Norms({
         ? {
             ...base,
             kind: "APPROVE",
+            verified: true,
+            basis: value("basis"),
+            materialVersion: page.materialVersion,
+            workVersion: line.workVersion,
             expectedVersion: previous?.revision ?? 0,
             rate: decimal("rate"),
             reserve: loss ? "0" : decimal("reserve"),
@@ -214,6 +227,8 @@ export function Norms({
           : {
               ...base,
               kind: "MANUAL",
+              workVersion: line.workVersion,
+              materialVersion: page.materialVersion,
               quantity: decimal("quantity"),
               reason: value("reason"),
             },
@@ -359,7 +374,15 @@ export function Norms({
                 <details>
                   <summary>{l.new}</summary>
                   <form
-                    key={keyOf(line) + level + previous?.revision}
+                    key={[
+                      keyOf(line),
+                      level,
+                      previous?.revision,
+                      page.materialVersion,
+                      line.workVersion,
+                      line.planRevision,
+                    ].join("/")}
+                    onChange={resetVerification}
                     onSubmit={(e) => submit(e, true)}
                   >
                     <label>
@@ -404,6 +427,14 @@ export function Norms({
                         />
                       </label>
                     )}
+                    <label>
+                      {l.basis}
+                      <input name="basis" maxLength={500} required />
+                    </label>
+                    <label className={s.loss}>
+                      <input name="verified" required type="checkbox" />
+                      {l.verified}
+                    </label>
                     <Button type="submit">{l.approve}</Button>
                   </form>
                 </details>
@@ -443,6 +474,7 @@ export function Norms({
                   {n.label}
                   <small>
                     {displayDate(n.date)} · {describe(n)}
+                    {n.basis && <> · {n.basis}</>}
                   </small>
                 </article>
               ))}

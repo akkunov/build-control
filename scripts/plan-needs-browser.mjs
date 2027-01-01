@@ -1,0 +1,315 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
+const axe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+
+export async function testPlanNeeds(page, origin) {
+  const { sections } =
+    await import("../apps/api/dist/modules/catalog/library/index.js");
+  const folder = process.env.BC_NEEDS_SHOTS;
+  if (folder) await mkdir(folder, { recursive: true });
+  const main = page.getByRole("main");
+  const panel = main.locator('section[aria-labelledby="plan-needs"]');
+  const button = (name, root = main) =>
+    root.getByRole("button", { name, exact: true });
+  const text = (name) => panel.getByText(name, { exact: true });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.name));
+  page.on("console", (m) => {
+    if (["warning", "error"].includes(m.type()))
+      errors.push(m.text().slice(0, 150));
+  });
+  page.on("response", (r) => {
+    if (r.status() >= 400)
+      console.log("HTTP", r.status(), new URL(r.url()).pathname);
+  });
+  page.setDefaultTimeout(16000);
+  const total = await page.evaluate(
+    async (sections) => {
+      const session = await (await fetch("/api/v1/auth/session")).json();
+      const tenantId = session.principal.memberships[0].tenantId;
+      async function post(path, values, command = false) {
+        const res = await fetch("/api/v1/auth/" + path, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            tenantId,
+            ...values,
+            ...(command ? { commandKey: crypto.randomUUID() } : {}),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw Error(path + " " + res.status + " " + data.code);
+        return data;
+      }
+      const { projectId } = await post(
+        "projects/command",
+        {
+          kind: "CREATE",
+          name: "QA Norms",
+          address: "Ош",
+          foremanId: null,
+          layout: {
+            blocks: 1,
+            floors: 1,
+            numbering: { start: 1, skipZero: true },
+          },
+        },
+        true,
+      );
+      const { nodes } = await post("projects/query", { projectId });
+      const { nodeId: zoneId } = await post(
+        "projects/command",
+        {
+          projectId,
+          kind: "ADD_NODE",
+          level: "ZONE",
+          label: "Зал",
+          parentId: nodes.find((n) => n.level === "FLOOR").id,
+          expectedVersion: 1,
+        },
+        true,
+      );
+      await post(
+        "projects/command",
+        { kind: "ACTIVATE", expectedVersion: 2, projectId },
+        true,
+      );
+      const input = {
+        language: "ru",
+        skip: [],
+        target: { kind: "MATERIALS" },
+        source: { kind: "SECTIONS", edition: "2027.01", sections },
+      };
+      const { digest } = await post("catalog/import/preview", input);
+      const { added } = await post(
+        "catalog/import/apply",
+        { ...input, digest },
+        true,
+      );
+      for (const [code, volumes] of [
+        ["BC-W23-010", ["12", "8"]],
+        ["BC-W12-001", ["10"]],
+      ]) {
+        const { items, edition } = await post("projects/plans/library", {
+          projectId,
+          language: "ru",
+          search: code,
+        });
+        const { id: workTypeId } = await post(
+          "projects/plans/command",
+          {
+            projectId,
+            kind: "ADOPT_WORK",
+            code,
+            edition,
+            language: "ru",
+            expectedUnitId: items[0].unitId,
+          },
+          true,
+        );
+        for (const quantity of volumes)
+          await post(
+            "projects/plans/command",
+            {
+              projectId,
+              kind: "APPROVE",
+              zoneId,
+              workTypeId,
+              quantity,
+              deadline: "2099-01-01",
+              note: null,
+            },
+            true,
+          );
+      }
+      return added;
+    },
+    sections.map((s) => s.code),
+  );
+  assert.equal(total, 5280);
+  async function open(language, theme) {
+    await page.context().addCookies([
+      { name: "bc-language", value: language, url: origin },
+      { name: "bc-theme", value: theme, url: origin },
+    ]);
+    await page.goto(origin + "/projects");
+    assert.equal(new URL(page.url()).pathname, "/projects");
+    assert.ok(await page.title());
+    await main
+      .locator("[data-project-card] h2 button")
+      .filter({ hasText: "QA Norms" })
+      .click();
+    await button(language === "ru" ? "План работ" : "Иш планы").click();
+    await button(
+      language === "ru" ? "Материалы по плану" : "План боюнча материалдар",
+    ).click();
+    await panel.locator("article").first().waitFor();
+    assert.equal(await panel.locator("article").count(), 3);
+    await page.addScriptTag({ path: axe });
+  }
+  async function matrix(lang, theme, state) {
+    for (const width of [320, 390, 768, 1440]) {
+      const id = [state, lang, theme, width].join("-");
+      await page.setViewportSize({ width, height: width < 500 ? 844 : 960 });
+      await panel.evaluate(async (el) => {
+        await document.fonts.ready;
+        el.scrollIntoView({ block: "start" });
+        await new Promise((r) =>
+          requestAnimationFrame(() => requestAnimationFrame(r)),
+        );
+      });
+      if (folder)
+        await page.screenshot({
+          path: join(folder, id + ".png"),
+          animations: "disabled",
+        });
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        true,
+        id,
+      );
+      assert.equal(
+        await page.locator("nextjs-portal [data-nextjs-dialog]").count(),
+        0,
+      );
+      const checks = await page.evaluate(async () => {
+        const result = await window.axe.run({
+          runOnly: {
+            type: "tag",
+            values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+          },
+        });
+        return result.violations.map((v) => [
+          v.id,
+          v.nodes.map((n) => n.target),
+        ]);
+      });
+      assert.deepEqual(
+        checks,
+        [],
+        id + " " + JSON.stringify(checks).slice(0, 300),
+      );
+      console.log("HTTPS layout + axe PASS", id);
+    }
+  }
+  const work = panel.locator("article").filter({ hasText: "12 м²" });
+  try {
+    for (const lang of ["ky", "ru"])
+      for (const theme of ["dark", "light"]) {
+        await open(lang, theme);
+        await work.getByRole("button").click();
+        await text("8,5 кг/м²").waitFor();
+        assert.equal(await panel.getByRole("article").count(), 1);
+        await matrix(lang, theme, "choices");
+        await button(lang === "ru" ? "Проверить" : "Текшерүү", panel).click();
+        await panel.locator('[name="rate"]').waitFor();
+        assert.equal(await panel.locator('[name="rate"]').inputValue(), "8,5");
+        assert.equal(
+          await panel.locator('[name="verified"]').isChecked(),
+          false,
+        );
+        assert.match(
+          await panel.getByRole("link").getAttribute("href"),
+          /knauf.com.*#page=5/,
+        );
+        await matrix(lang, theme, "verification");
+      }
+    await button("Утвердить норму", panel).click();
+    assert.equal(
+      await panel
+        .locator('[name="basis"]')
+        .evaluate((el) => el.validity.valueMissing),
+      true,
+    );
+    await panel.locator("select").selectOption("PROJECT");
+    await panel.locator('[name="basis"]').fill("Проверка QA, слой 10 мм");
+    await button("Утвердить норму", panel).click();
+    assert.equal(
+      await panel
+        .locator('[name="verified"]')
+        .evaluate((el) => el.validity.valueMissing),
+      true,
+    );
+    await panel.locator('[name="verified"]').check();
+    await panel.locator('[name="rate"]').fill("8,50");
+    assert.equal(await panel.locator('[name="verified"]').isChecked(), false);
+    await panel.locator('[name="verified"]').check();
+    await button("Утвердить норму", panel).click();
+    await text("102 кг").waitFor();
+    await panel.getByRole("searchbox").fill("coating.contact");
+    await button("Найти", panel).click();
+    await button("Проверить", panel).click();
+    await button("Ввести вручную без нормы").click();
+    await panel.locator('[name="amount"]').fill("4,25");
+    await panel.locator('[name="reason"]').fill("Проверка ручного обоснования");
+    await button("Сохранить вручную", panel).click();
+    await text("4,25 кг").waitFor();
+    await button("Весь объект").click();
+    await text("170 кг").waitFor();
+    await matrix("ru", "light", "totals");
+    await button("Сохранить расчёт").click();
+    // Use the browser's pinned HTTPS transport and lose only the first
+    // response after the server committed. Replaying must reuse the key.
+    const keys = [];
+    const replies = [];
+    page.on("request", (req) => {
+      if (req.url().endsWith("/projects/norms/save-plan"))
+        keys.push(req.postDataJSON().commandKey);
+    });
+    page.on("response", (r) => {
+      if (r.url().endsWith("/projects/norms/save-plan"))
+        replies.push(r.status());
+    });
+    await page.evaluate(() => {
+      const send = window.fetch;
+      window.fetch = async (...args) => {
+        const res = await send(...args);
+        if (res.url.endsWith("/projects/norms/save-plan") && res.ok) {
+          window.fetch = send;
+          await res.arrayBuffer();
+          throw new TypeError("Failed to fetch");
+        }
+        return res;
+      };
+    });
+    await button("Сохранить расчёт · 2").click();
+    await button("Повторить", panel).click();
+    await text("Расчёт сохранён").waitFor();
+    assert.deepEqual(replies, [200, 200]);
+    assert.equal(keys.length, 2);
+    assert.equal(keys[0], keys[1]);
+    await open("ru", "light");
+    await text("170 кг").waitFor();
+    await text("4,25 кг").waitFor();
+    await text("Все расчёты сохранены").waitFor();
+    await panel
+      .locator("article")
+      .filter({ hasText: "Бетонирование колонн" })
+      .getByRole("button")
+      .click();
+    await text("Предложения из каталога · 14").waitFor();
+    await button("Далее", panel).click();
+    await text("13–14 / 14").waitFor();
+    await button("Назад", panel).click();
+    await text("1–12 / 14").waitFor();
+    await panel.getByRole("searchbox").fill("М300 бетону");
+    await button("Найти", panel).click();
+    await text("Бетон М300").waitFor();
+    assert.deepEqual(errors, []);
+    console.log(
+      "Plan needs HTTPS: 5280 rows, 3 lines, 2 alternatives pages, reviewed PROJECT 8.5 × (12+8) = 170, manual 4.25, lost response and replay, reload PASS",
+    );
+  } catch (e) {
+    if (folder) await page.screenshot({ path: join(folder, "failure.png") });
+    console.log(
+      "Last view",
+      (await main.innerText()).slice(0, 580),
+      errors.slice(0, 3),
+    );
+    throw e;
+  }
+}

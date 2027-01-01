@@ -18,6 +18,10 @@ export const normsCommand = z.discriminatedUnion("kind", [
   z.strictObject({
     ...key,
     kind: z.literal("APPROVE"),
+    verified: z.literal(true),
+    basis: z.string().trim().min(1).max(500),
+    materialVersion: revision,
+    workVersion: revision,
     level,
     expectedVersion: z.int().nonnegative(),
     rate: decimal.regex(/[1-9]/),
@@ -28,18 +32,22 @@ export const normsCommand = z.discriminatedUnion("kind", [
   z.strictObject({
     ...key,
     kind: z.literal("MANUAL"),
+    materialVersion: revision.optional(),
+    workVersion: revision.optional(),
     quantity: decimal.regex(/[1-9]/),
     reason: z.string().trim().min(1).max(500),
   }),
 ]);
 export const normsReceipt = z.strictObject({ id, version: revision });
 export const normsPage = z.strictObject({
+  materialVersion: revision,
   lines: z.array(
     z.strictObject({
       projectId: id,
       lineId: id,
       workId: id,
       workUnit: z.string(),
+      workVersion: revision,
       estimate: z.string().nullable(),
       label: z.string(),
       volume: z.string(),
@@ -56,6 +64,7 @@ export const normsPage = z.strictObject({
       lineId: id.nullable(),
       revision,
       date: z.string(),
+      basis: z.string().nullable(),
       rate: z.string(),
       reserve: z.string(),
       includesLoss: z.boolean(),
@@ -75,4 +84,87 @@ export const normsPage = z.strictObject({
       reason: z.string().nullable(),
     }),
   ),
+});
+
+const planScope = { tenantId: id, projectId: id, lineId: id.optional() };
+export const planNeedsQuery = z.strictObject({
+  ...planScope,
+  search: z.string().trim().max(120).optional(),
+  offset: z.int().min(0).max(1_000_000).optional(),
+});
+const snapshot = z.string().regex(/^[a-f0-9]{64}$/);
+export const savePlanNeeds = z.strictObject({
+  ...planScope,
+  commandKey: id,
+  snapshot,
+});
+export const planNeedsReceipt = z.strictObject({
+  id,
+  version: revision,
+  saved: revision,
+});
+const material = {
+  materialId: id,
+  name: z.string(),
+  nameKy: z.string().nullable(),
+  code: z.string().nullable(),
+  symbol: z.string(),
+  materialVersion: revision,
+};
+const check = z.strictObject({
+  rate: decimal.nullable(),
+  rule: z.enum([
+    "DRAWING",
+    "SHEET",
+    "MASONRY",
+    "AREA",
+    "LENGTH",
+    "VOLUME",
+    "PIECE",
+    "ROTBAND",
+    "BETOKONTAKT",
+    "PASTA",
+  ]),
+});
+const approved = z.strictObject({
+  id,
+  level,
+  revision,
+  rate: decimal,
+  reserve: decimal,
+  includesLoss: z.boolean(),
+  basis: z.string().nullable(),
+});
+export const planNeedsPage = z.strictObject({
+  project: z.string(),
+  snapshot,
+  pending: z.int().nonnegative(),
+  lines: z.array(
+    z.strictObject({
+      lineId: id,
+      workId: id,
+      workVersion: revision,
+      work: z.string(),
+      workKy: z.string().nullable(),
+      workUnit: z.string(),
+      location: z.string(),
+      volume: decimal,
+      planRevision: revision,
+      entries: z.array(
+        z.strictObject({
+          ...material,
+          norm: approved.nullable(),
+          quantity: decimal,
+          reason: z.string().nullable(),
+          saved: z.boolean(),
+        }),
+      ),
+    }),
+  ),
+  totals: z.array(z.strictObject({ ...material, quantity: decimal })),
+  candidates: z.array(
+    z.strictObject({ ...material, suggestion: check.nullable() }),
+  ),
+  matches: z.int().nonnegative(),
+  suggested: z.int().nonnegative(),
 });

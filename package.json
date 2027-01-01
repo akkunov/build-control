@@ -58,6 +58,7 @@
     "test:domain": "node scripts/generate-auth-client.mjs --check && node scripts/integration.mjs --domain",
     "test:catalog": "node scripts/integration.mjs --auth-manual-smoke --catalog-library",
     "test:work-library": "node scripts/integration.mjs --auth-manual-smoke --work-library",
+    "test:plan-needs": "node scripts/integration.mjs --auth-manual-smoke --plan-needs",
     "test:catalog-import": "node scripts/integration.mjs --auth-manual-smoke --catalog-import",
     "test:smoke": "node scripts/smoke.mjs",
     "qa:director": "pnpm db:generate && pnpm build && node scripts/integration.mjs --auth-manual-smoke --director-review",

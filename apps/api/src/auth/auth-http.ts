@@ -14,6 +14,7 @@ import {
   writeReservations,
 } from "../modules/reservations/service.js";
 import { readRequests, writeRequests } from "../modules/requests/service.js";
+import { readPlanNeeds, writePlanNeeds } from "../modules/norms/plan.js";
 import { readNorms, writeNorms } from "../modules/norms/service.js";
 import { delivery } from "../modules/delivery/service.js";
 import { auditResponse } from "../modules/audit/document-export.js";
@@ -302,6 +303,8 @@ export function createAuthHttp(
         | "reservationsCommand"
         | "requests"
         | "requestsCommand"
+        | "planNeeds"
+        | "planNeedsCommand"
         | "norms"
         | "normsCommand"
         | "delivery"
@@ -391,6 +394,14 @@ export function createAuthHttp(
             res,
             200,
             await writeRequests(db, id, body, correlationId),
+          );
+        if (operation === "planNeeds")
+          return respond(res, 200, await readPlanNeeds(db, id, body));
+        if (operation === "planNeedsCommand")
+          return respond(
+            res,
+            200,
+            await writePlanNeeds(db, id, body, correlationId),
           );
         if (operation === "norms")
           return respond(res, 200, await readNorms(db, id, body));

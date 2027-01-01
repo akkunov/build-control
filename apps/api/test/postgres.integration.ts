@@ -149,6 +149,7 @@ test("real PostgreSQL migration evidence, interactive rollback and runtime grant
     { migration_name: "20261231133000_report_size", finished: true },
     { migration_name: "20270101010000_admin_factor", finished: true },
     { migration_name: "20270101070000_catalog_source", finished: true },
+    { migration_name: "20270101104500_norm_verification", finished: true },
   ]);
 
   await verifyCommandUpgrade(testUrl("MIGRATION_DATABASE_URL"));
