@@ -31,10 +31,16 @@ const fields: Record<Field, string[]> = {
   trackingMode: ["Способ учёта", "Учёт", "Эсепке алуу ыкмасы", "Эсепке алуу"],
 };
 const headers = new Map<string, Field>();
-for (const [field, values] of Object.entries(fields)) {
-  if (field in fields)
-    for (const value of values) headers.set(key(value), field as Field);
-}
+for (const field of [
+  "label",
+  "labelKy",
+  "category",
+  "symbol",
+  "code",
+  "usageType",
+  "trackingMode",
+] as const)
+  for (const value of fields[field]) headers.set(key(value), field);
 const usage = new Map<string, ExcelRow["usageType"]>();
 const tracking = new Map<string, ExcelRow["trackingMode"]>();
 for (const l of [labels.ru, labels.ky]) {

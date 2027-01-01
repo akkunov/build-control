@@ -40,12 +40,16 @@ async function collisions(tx: Tx, t: string, rows: readonly Template[]) {
     ky: labelKy,
   }));
   const hits = await tx.$queryRaw<{ code: string; known: boolean | null }[]>`
-    SELECT k.code,bool_or(w.active) FILTER(WHERE work_key(w.code)=work_key(k.code)) AS known
-    FROM jsonb_to_recordset(${JSON.stringify(keys)}::jsonb) AS k(code text,ru text,ky text)
-    JOIN project_work_type w ON w.tenant_id=${t}::uuid AND (
-       work_key(w.code)=work_key(k.code)
-       OR work_key(w.label) IN (work_key(k.ru),work_key(k.ky))
-       OR work_key(w.label_ky) IN (work_key(k.ru),work_key(k.ky)))
+    WITH requested AS MATERIALIZED (
+      SELECT code,work_key(code) AS key,work_key(ru) AS ru,work_key(ky) AS ky
+      FROM jsonb_to_recordset(${JSON.stringify(keys)}::jsonb) AS r(code text,ru text,ky text)
+    ), existing AS MATERIALIZED (
+      SELECT work_key(code) AS key,work_key(label) AS ru,work_key(label_ky) AS ky,active
+      FROM project_work_type WHERE tenant_id=${t}::uuid
+    )
+    SELECT k.code,bool_or(w.active) FILTER(WHERE w.key=k.key) AS known
+    FROM requested k JOIN existing w ON (
+       w.key=k.key OR w.ru IN (k.ru,k.ky) OR w.ky IN (k.ru,k.ky))
     GROUP BY k.code`;
   return new Map(hits.map((h) => [h.code, h.known]));
 }

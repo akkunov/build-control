@@ -1,4 +1,5 @@
 import { units, type Section } from "./model.js";
+import { catalogSearchKey } from "@build-control/contracts/catalog";
 import { metals } from "./metals.js";
 import { structure } from "./structure.js";
 import { plumbing } from "./plumbing.js";
@@ -53,8 +54,8 @@ function expand(section: Section) {
     (specs?.split(" ") ?? [""]).map((spec) => {
       const code = [section.code, family, spec].filter(Boolean).join(".");
       const names = { ru: ru.replace("#", spec), ky: ky.replace("#", spec) };
-      const match = normalizeLabel(
-        [names.ru, names.ky, section.ru, section.ky].join(" "),
+      const match = catalogSearchKey(
+        [names.ru, names.ky, section.ru, section.ky, code].join(" "),
       );
       return {
         code,
@@ -81,8 +82,8 @@ export function filterLibrary(input: {
   category?: string | undefined;
   query?: string | undefined;
 }) {
-  const words = normalizeLabel(input.query ?? "")
-    .split(" ")
+  const words = catalogSearchKey(input.query ?? "")
+    .split(/\s+/u)
     .filter(Boolean);
   return items.filter(
     (row) =>

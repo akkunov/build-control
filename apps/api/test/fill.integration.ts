@@ -21,7 +21,7 @@ export async function exerciseFill(
     label: "Тест импорта 25",
     labelKy: "Импорт сыноосу 25",
     category: "Отдельный раздел 25",
-    symbol: "га",
+    symbol: "км",
     usageType: "CONSUMABLE",
     trackingMode: "QUANTITY",
   };
@@ -37,6 +37,7 @@ export async function exerciseFill(
   const check = await preview(input);
   assert.equal(check.rows[1]?.state, "DUPLICATE");
   assert.equal(check.added, 1);
+  assert.equal(check.units, 1);
   const cmd = { ...input, digest: check.digest, commandKey: randomUUID() };
   const work = {
     ...input,
@@ -158,6 +159,7 @@ export async function exerciseFill(
   const changed = await preview(work);
   assert.equal(changed.added, 1);
   assert.equal(changed.units, 0);
+  assert.notEqual(changed.digest, works.digest);
   await assert.rejects(save(works), { status: 409 });
   const race = await Promise.allSettled([
     save({ ...works, digest: changed.digest }),

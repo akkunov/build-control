@@ -135,7 +135,22 @@ export const catalogCommand = z.discriminatedUnion("kind", [
 export const catalogQuery = z.strictObject({
   tenantId,
   after: z.uuid().optional(),
+  pageSize: z.literal(500).optional(),
 });
+
+// Presentation-only spelling variants. Codes and persisted names remain intact.
+export function catalogSearchKey(text: string) {
+  return text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replaceAll("ё", "е")
+    .replace(/(\d)\s*[xх×]\s*(?=\d)/gu, "$1×")
+    .replace(/(\d),(?=\d)/gu, "$1.")
+    .replaceAll("ø", "")
+    .replace(/(?<![\p{L}\p{N}])a(?=\d{2,4})/gu, "а")
+    .replace(/(?<![\p{L}\p{N}])m(?=\d{2,4})/gu, "м")
+    .replace(/(\d)c(?![\p{L}\p{N}])/gu, "$1с");
+}
 export const libraryQuery = z.strictObject({
   tenantId,
   language,

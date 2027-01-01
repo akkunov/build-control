@@ -235,11 +235,17 @@ export async function testCatalogImport(page, origin) {
     assert.ok(await main.getByRole("checkbox", { checked: true }).count());
     await field("Поиск по разделам").fill("");
     await button("Снять выбор").click();
+    await button("Импорт Excel").click();
+    await upload(await fixture(false), 5280);
+    await inspect(5280);
+    console.log("OPS-08 complete Excel preview on an empty company PASS");
+    await button("К выбору данных").click();
+    await button("Готовые разделы").click();
     await button("Выбрать все").click();
     await inspect(5280);
     await matrix("ru", "light", "preview");
-    await field("Название, код или раздел").fill("арматура 6");
-    await main.getByText("Арматура A500C Ø6 мм", { exact: true }).waitFor();
+    await field("Название, код или раздел").fill("арматура A500C 6");
+    await main.getByText("Арматура А500С Ø6 мм", { exact: true }).waitFor();
     await page.context().setOffline(true);
     await button("Добавить новые · 5280").click();
     await main
@@ -252,12 +258,12 @@ export async function testCatalogImport(page, origin) {
     await button("Вернуться").click();
     await field("Поиск материала").fill("reinforcement.a500.6");
     await main
-      .getByText("Арматура A500C Ø6 мм", { exact: true })
+      .getByText("Арматура А500С Ø6 мм", { exact: true })
       .first()
       .waitFor();
     await field("Поиск материала").fill("арматурасы 6 мм");
     await main
-      .getByText("Арматура A500C Ø6 мм", { exact: true })
+      .getByText("Арматура А500С Ø6 мм", { exact: true })
       .first()
       .waitFor();
     console.log(

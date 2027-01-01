@@ -285,6 +285,12 @@ test("OPS-08: approved library ranges, unique bilingual cards and invariant spec
 test("OPS-08: codes are independent of translation, spelling of dimensions and order", () => {
   const codes = (query: string) => filterLibrary({ query }).map((r) => r.code);
   assert.ok(codes("арматура А500С 12 мм").includes("reinforcement.a500.12"));
+  assert.deepEqual(
+    codes("арматура A500C 12 мм"),
+    codes("арматура А500С 12 мм"),
+  );
+  assert.deepEqual(codes("бетон M300"), codes("бетон М300"));
+  assert.ok(codes("reinforcement.a500.12").includes("reinforcement.a500.12"));
   assert.deepEqual(codes("600 x 300 х 200 газоблок"), [
     "masonry.aerated.600×300×200",
   ]);

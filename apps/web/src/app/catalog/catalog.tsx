@@ -179,7 +179,7 @@ export function Catalog({
       do {
         const response: Awaited<ReturnType<typeof access.queryCatalog>> =
           await access.queryCatalog(
-            { tenantId, ...(after ? { after } : {}) },
+            { tenantId, pageSize: 500, ...(after ? { after } : {}) },
             signal,
           );
         if (signal.aborted) return;
@@ -190,7 +190,8 @@ export function Catalog({
         materials.push(...response.data.materials);
         after = response.data.next;
         if (!after) {
-          materials.sort((a, b) => a.name.localeCompare(b.name, language));
+          const order = new Intl.Collator(language);
+          materials.sort((a, b) => order.compare(a.name, b.name));
           setData({ ...response.data, materials });
           if (focus)
             move(

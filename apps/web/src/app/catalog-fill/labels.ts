@@ -1,3 +1,4 @@
+import { catalogSearchKey } from "@build-control/contracts/catalog";
 const ru = {
   materials: "Заполнить каталог",
   works: "Заполнить виды работ",
@@ -167,20 +168,11 @@ const ky: typeof ru = {
   RESERVED: "Код башка позицияга бекитилген",
 };
 export const fillLabels = { ru, ky };
-export function searchable(text: string) {
-  return text
-    .normalize("NFKC")
-    .toLowerCase()
-    .replaceAll("ё", "е")
-    .replace(/(\d)\s*[xх×]\s*(?=\d)/gu, "$1×")
-    .replace(/(\d),(?=\d)/gu, "$1.")
-    .replaceAll("ø", "");
-}
 export function matchesSearch(query: string) {
-  const words = searchable(query).trim().split(/\s+/u);
+  const words = catalogSearchKey(query).trim().split(/\s+/u);
   return (values: readonly (string | null | undefined)[]) => {
     if (!query.trim()) return true;
-    const target = searchable(values.join(" "));
+    const target = catalogSearchKey(values.join(" "));
     return words.every((w) => target.includes(w));
   };
 }

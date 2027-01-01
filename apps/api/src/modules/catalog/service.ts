@@ -33,7 +33,7 @@ export async function readCatalog(
 ) {
   const parsed = catalogQuery.safeParse(input);
   if (!parsed.success) invalid();
-  const { tenantId: t, after } = parsed.data;
+  const { tenantId: t, after, pageSize = 100 } = parsed.data;
   return db.$transaction(
     async (tx) => {
       if (!(await projectViewer(tx, identity, t)).director)
@@ -52,11 +52,11 @@ export async function readCatalog(
         }[]
       >`SELECT m.id,name,category_id AS "categoryId",unit_id AS "unitId",usage_type AS "usageType",tracking_mode AS "trackingMode",active,m.version,source_code AS "sourceCode",e.payload->>'label' AS ru,e.payload->>'labelKy' AS ky
       FROM catalog_material m LEFT JOIN catalog_event e ON e.tenant_id=m.tenant_id AND e.target_id=m.id AND e.version=1 AND e.kind='CREATE'
-      WHERE m.tenant_id=${t}::uuid AND (${after ?? null}::uuid IS NULL OR m.id>${after ?? null}::uuid) ORDER BY m.id LIMIT 101`;
+      WHERE m.tenant_id=${t}::uuid AND (${after ?? null}::uuid IS NULL OR m.id>${after ?? null}::uuid) ORDER BY m.id LIMIT ${pageSize + 1}`;
       return catalogPage.parse({
         categories,
         units: units.map((u) => (isPiece(u.symbol) ? { ...u, scale: 0 } : u)),
-        materials: rows.slice(0, 100).map(({ ru, ky, ...row }) => {
+        materials: rows.slice(0, pageSize).map(({ ru, ky, ...row }) => {
           const names = row.sourceCode
             ? byCode.get(row.sourceCode)?.names
             : undefined;
@@ -65,7 +65,7 @@ export async function readCatalog(
             aliases: [names?.ru ?? ru, names?.ky ?? ky].filter(Boolean),
           };
         }),
-        next: rows.length > 100 ? rows[99]?.id : null,
+        next: rows.length > pageSize ? rows[pageSize - 1]?.id : null,
       });
     },
     { isolationLevel: "RepeatableRead" },
