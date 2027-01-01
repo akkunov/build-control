@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "../src/generated/prisma/client.js";
 import type { Identity } from "../src/modules/access/service.js";
 import { readCatalog, writeCatalog } from "../src/modules/catalog/service.js";
+import { readLibrary } from "../src/modules/catalog/library-service.js";
 export async function exerciseCatalog(
   owner: PrismaClient,
   db: PrismaClient,
@@ -88,6 +89,160 @@ export async function exerciseCatalog(
   );
   console.log(
     "OPS-08 catalog: scope, replay, race, archive guards, rollback PASS",
+  );
+  const inputLibrary = { tenantId, language: "ru", kind: "EQUIPMENT" };
+  const library = await readLibrary(db, dir, inputLibrary);
+  assert.equal(library.total, 764);
+  assert.equal(library.items.length, 20);
+  assert.equal(
+    library.units.filter((u) => u.symbol === "шт" && u.present).length,
+    1,
+  );
+  assert.ok(library.next);
+  const empty = await readLibrary(db, dir, {
+    ...inputLibrary,
+    query: "__absent__",
+  });
+  assert.deepEqual([empty.total, empty.next, empty.items], [0, null, []]);
+  const second = await readLibrary(db, dir, {
+    ...inputLibrary,
+    after: library.next,
+  });
+  assert.ok(
+    second.items.every(
+      (row) => !library.items.some((x) => x.code === row.code),
+    ),
+  );
+  await assert.rejects(readLibrary(db, eng, inputLibrary), { status: 403 });
+  await assert.rejects(
+    readLibrary(db, dir, { ...inputLibrary, tenantId: foreign }),
+    { status: 403 },
+  );
+  await assert.rejects(
+    readLibrary(db, dir, { ...inputLibrary, after: "unknown" }),
+    { status: 422 },
+  );
+  const adopt = command({
+    kind: "ADOPT",
+    code: "drilling.rotary.800",
+    edition: library.edition,
+    language: "ru",
+  });
+  await assert.rejects(writeCatalog(db, eng, adopt), { status: 403 });
+  await assert.rejects(writeCatalog(db, dir, { ...adopt, tenantId: foreign }), {
+    status: 403,
+  });
+  await assert.rejects(writeCatalog(db, dir, { ...adopt, edition: "older" }), {
+    status: 409,
+  });
+  await assert.rejects(writeCatalog(db, dir, { ...adopt, code: "unknown" }), {
+    status: 422,
+  });
+  await assert.rejects(
+    writeCatalog(db, dir, { ...adopt, usageType: "CONSUMABLE" }),
+    { status: 422 },
+  );
+  const fresh = command({
+    kind: "ADOPT",
+    code: "concrete.ready.300",
+    edition: library.edition,
+    language: "ky",
+  });
+  const before = await page();
+  await owner.$executeRaw`ALTER TABLE command_outbox ADD CONSTRAINT qa_library_rollback CHECK(false) NOT VALID`;
+  try {
+    await assert.rejects(writeCatalog(db, dir, fresh), { code: "P2010" });
+  } finally {
+    await owner.$executeRaw`ALTER TABLE command_outbox DROP CONSTRAINT qa_library_rollback`;
+  }
+  assert.deepEqual(await page(), before);
+  const [one, two] = await Promise.all([
+    writeCatalog(db, dir, adopt),
+    writeCatalog(db, dir, adopt),
+  ]);
+  assert.deepEqual(one, two);
+  const created = (await page()).materials.find((r) => r.id === one.id);
+  assert.equal(created?.name, "Перфоратор SDS-plus 800 Вт");
+  assert.equal(created?.unitId, unit.id);
+  assert.equal(created?.trackingMode, "INDIVIDUAL");
+  assert.equal(created?.usageType, "RETURNABLE");
+  await assert.rejects(writeCatalog(db, eng, adopt), { status: 403 });
+  await assert.rejects(writeCatalog(db, dir, { ...adopt, language: "ky" }), {
+    code: "KEY_CONFLICT",
+  });
+  const parallel = await Promise.allSettled([
+    writeCatalog(db, dir, fresh),
+    writeCatalog(db, dir, { ...fresh, commandKey: randomUUID() }),
+  ]);
+  assert.equal(parallel.filter((r) => r.status === "fulfilled").length, 1);
+  const rejected = parallel.find((r) => r.status === "rejected");
+  assert.ok(rejected && rejected.reason.code === "VERSION_CONFLICT");
+  assert.equal(
+    (await page()).materials.filter((r) => r.name === "М300 бетону").length,
+    1,
+  );
+  const result = await readLibrary(db, dir, {
+    tenantId,
+    language: "ru",
+    query: "бетон м300",
+  });
+  assert.equal(
+    result.items.find((r) => r.code === "concrete.ready.300")?.present,
+    true,
+  );
+  await write({
+    ...edit,
+    id: one.id,
+    name: "Индивидуальное название",
+    categoryId: cat.id,
+  });
+  await write({ ...archive, id: one.id });
+  await assert.rejects(
+    writeCatalog(db, dir, {
+      ...adopt,
+      language: "ky",
+      commandKey: randomUUID(),
+    }),
+    { status: 409 },
+  );
+  assert.equal(
+    (await page()).materials.find((r) => r.id === one.id)?.active,
+    false,
+  );
+  const [events] = await owner.$queryRaw<
+    { n: number }[]
+  >`SELECT count(*)::int AS n FROM command_audit a JOIN command_outbox o ON a.id=o.event_id WHERE a.tenant_id=${tenantId}::uuid AND a.command_key=${adopt.commandKey}::uuid`;
+  assert.equal(events?.n, 1);
+  const [inventory] = await owner.$queryRaw<
+    { facts: number; balances: number }[]
+  >`
+    SELECT (SELECT count(*)::int FROM inventory_fact f JOIN catalog_material m
+      ON f.tenant_id=m.tenant_id AND f.material_id=m.id WHERE m.tenant_id=${tenantId}::uuid AND m.source_code IS NOT NULL) AS facts,
+      (SELECT count(*)::int FROM inventory_balance b JOIN catalog_material m
+      ON b.tenant_id=m.tenant_id AND b.material_id=m.id WHERE m.tenant_id=${tenantId}::uuid AND m.source_code IS NOT NULL) AS balances`;
+  assert.deepEqual(inventory, { facts: 0, balances: 0 });
+  await write({ kind: "UNIT", symbol: "кг", scale: 1 });
+  const custom = await write({
+    ...input,
+    commandKey: randomUUID(),
+    name: "Перфоратор SDS-plus 780 Вт",
+  });
+  const unchanged = await page();
+  for (const code of ["cement.pc.400", "drilling.rotary.780"]) {
+    await assert.rejects(
+      writeCatalog(db, dir, {
+        ...adopt,
+        code,
+        language: "ky",
+        commandKey: randomUUID(),
+      }),
+      { code: "VERSION_CONFLICT" },
+    );
+  }
+  assert.ok(unchanged.materials.some((row) => row.id === custom.id));
+  assert.deepEqual(await page(), unchanged);
+  console.log(
+    "OPS-08 library: bilingual adoption, director scope, idempotent replay, archive, simultaneous copies, name and precision conflicts, audit/outbox rollback, no stock PASS",
   );
   return item.id;
 }

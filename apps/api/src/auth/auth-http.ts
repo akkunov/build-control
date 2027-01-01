@@ -20,6 +20,7 @@ import { auditResponse } from "../modules/audit/document-export.js";
 import { readReports } from "../modules/reports/service.js";
 import { readStorage, writeStorage } from "../modules/storage/service.js";
 import { readCatalog, writeCatalog } from "../modules/catalog/service.js";
+import { readLibrary } from "../modules/catalog/library-service.js";
 import { readBrigades, writeBrigade } from "../modules/projects/brigades.js";
 import { readPlan, writePlan } from "../modules/projects/plans.js";
 import { readProjects, writeProject } from "../modules/projects/service.js";
@@ -286,6 +287,7 @@ export function createAuthHttp(
         | "assignment"
         | "scopes"
         | "catalog"
+        | "library"
         | "consumption"
         | "consumptionCommand"
         | "allocations"
@@ -405,6 +407,8 @@ export function createAuthHttp(
             200,
             await writeStorage(db, id, body, correlationId),
           );
+        if (operation === "library")
+          return respond(res, 200, await readLibrary(db, id, body));
         if (operation === "catalog")
           return respond(res, 200, await readCatalog(db, id, body));
         if (operation === "catalogCommand")

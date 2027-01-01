@@ -17,6 +17,7 @@ import {
   CommandError,
 } from "../../common/command.js";
 import { isPiece } from "./quantity.js";
+import { adoptItem } from "./library-service.js";
 
 function invalid(): never {
   throw new CommandError(422, "INVALID_REQUEST");
@@ -80,6 +81,7 @@ export async function writeCatalog(
       return "DIR";
     },
     apply: async (tx) => {
+      if (data.kind === "ADOPT") return adoptItem(tx, id, data);
       let version = 1;
       if ("categoryId" in data) {
         const [category] = await tx.$queryRaw<

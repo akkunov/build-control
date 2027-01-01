@@ -34,6 +34,8 @@ import {
   storagePage,
   storageReceipt,
   catalogQuery,
+  libraryQuery,
+  libraryPage,
   catalogPage,
   catalogCommand,
   catalogReceipt,
@@ -278,6 +280,18 @@ export class AuthController {
   ) {
     return this.auth.access(req, res, body, "storageCommand");
   }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(libraryQuery) })
+  @ApiOkResponse({ schema: projectSchema(libraryPage) })
+  @Post("catalog/library")
+  library(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "library");
+  }
+
   @accessErrors()
   @ApiBody({ schema: projectSchema(catalogQuery) })
   @ApiOkResponse({ schema: projectSchema(catalogPage) })

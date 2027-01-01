@@ -431,6 +431,24 @@ export function accessClient(
         };
       return { ok: true as const, data: schemas.catalogPage.parse(value) };
     },
+    async queryLibrary(
+      body: z.input<typeof schemas.libraryQuery>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/catalog/library",
+        signal,
+        schemas.libraryQuery.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.libraryPage.parse(value) };
+    },
     async writeCatalog(
       body: z.input<typeof schemas.catalogCommand>,
       signal: AbortSignal,

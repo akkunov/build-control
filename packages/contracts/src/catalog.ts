@@ -2,6 +2,10 @@ import { z } from "zod";
 const tenantId = z.uuid();
 const key = { tenantId, commandKey: z.uuid() };
 const change = { ...key, id: z.uuid(), expectedVersion: z.int().positive() };
+const edition = z.string().min(1).max(32);
+const libraryCode = z.string().min(1).max(100);
+const language = z.enum(["ru", "ky"]);
+const sectionKind = z.enum(["MATERIAL", "SUPPLY", "EQUIPMENT"]);
 const description = {
   name: z.string().trim().min(1).max(160),
   categoryId: z.uuid(),
@@ -12,6 +16,13 @@ const basis = {
   trackingMode: z.enum(["QUANTITY", "INDIVIDUAL"]),
 };
 export const catalogCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...key,
+    kind: z.literal("ADOPT"),
+    code: libraryCode,
+    edition,
+    language,
+  }),
   z.strictObject({
     ...key,
     kind: z.literal("CATEGORY"),
@@ -39,6 +50,45 @@ export const catalogCommand = z.discriminatedUnion("kind", [
 export const catalogQuery = z.strictObject({
   tenantId,
   after: z.uuid().optional(),
+});
+export const libraryQuery = z.strictObject({
+  tenantId,
+  language,
+  kind: sectionKind.optional(),
+  category: libraryCode.optional(),
+  query: z.string().trim().max(100).optional(),
+  after: libraryCode.optional(),
+});
+const unitInfo = z.strictObject({
+  symbol: z.string(),
+  scale: z.int().nonnegative(),
+  name: z.string(),
+});
+export const libraryPage = z.strictObject({
+  edition,
+  total: z.int().nonnegative(),
+  size: z.int().positive(),
+  categories: z.array(
+    z.strictObject({
+      code: libraryCode,
+      name: z.string(),
+      kind: sectionKind,
+      count: z.int().positive(),
+    }),
+  ),
+  units: z.array(unitInfo.extend({ present: z.boolean() })),
+  items: z.array(
+    z.strictObject({
+      code: libraryCode,
+      category: libraryCode,
+      name: z.string(),
+      unit: unitInfo,
+      usageType: basis.usageType,
+      trackingMode: basis.trackingMode,
+      present: z.boolean(),
+    }),
+  ),
+  next: libraryCode.nullable(),
 });
 export const catalogReceipt = z.strictObject({
   id: z.uuid(),

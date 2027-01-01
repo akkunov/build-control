@@ -3,6 +3,7 @@ import { testRequests } from "./requests-browser.mjs";
 import { testReports } from "./reports-browser.mjs";
 import { testStorage } from "./storage-browser.mjs";
 import { testCatalog } from "./catalog-browser.mjs";
+import { testLibrary } from "./catalog-library-browser.mjs";
 import { seedDirectorDemo } from "./director-demo.mjs";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -154,6 +155,10 @@ export async function runManualAuthQa({
     await projects.getByLabel(ru.projects.search, { exact: true }).waitFor();
     await projects.locator('[data-director="true"]').first().waitFor();
     if (smoke) {
+      if (process.argv.includes("--catalog-library")) {
+        await testLibrary(projects, business);
+        return;
+      }
       for (const page of [...pages, projects])
         assert.equal(page.viewportSize(), null);
       await projects.goto(business + "/access");
@@ -256,6 +261,7 @@ export async function runManualAuthQa({
       await testReports(ready, business);
       await testClosure(ready, business);
       if (verifyReturn) await verifyReturn();
+      await testLibrary(ready, business);
       if (!process.argv.includes("--director-review")) return;
       // Keep credentials only in memory. Share just the director's disposable business session.
       const state = await director.storageState();

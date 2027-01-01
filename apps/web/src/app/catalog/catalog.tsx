@@ -1,8 +1,15 @@
 "use client";
 import Link from "next/link";
 import { Equipment } from "./equipment";
+import { Library } from "./library";
 import { Norms } from "./norms";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { Button } from "@build-control/ui";
 import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import type { DirectorConfig } from "../../widgets/shell/director";
@@ -16,7 +23,14 @@ type Page = Extract<
   { ok: true }
 >["data"];
 type Mode =
-  "units" | "list" | "create" | "edit" | "category" | "unit" | "archive";
+  | "units"
+  | "list"
+  | "create"
+  | "edit"
+  | "category"
+  | "unit"
+  | "archive"
+  | "library";
 const emptyDraft = {
   name: "",
   categoryId: "",
@@ -73,6 +87,12 @@ export function Catalog({
       panel.current?.scrollIntoView({ block: "nearest" });
     });
   }
+  const deny = useCallback(() => {
+    setData(null);
+    setOrgs([]);
+    remember(null);
+    fail(nav.forbidden);
+  }, [nav.forbidden]);
   async function load(requested = "", cmd?: Command) {
     pending.current?.abort();
     const controller = new AbortController();
@@ -115,12 +135,18 @@ export function Catalog({
             code === "NODE_IN_USE"
               ? l.blocked
               : code === "VERSION_CONFLICT"
-                ? l.conflict
+                ? cmd.kind === "ADOPT"
+                  ? l.libraryConflict
+                  : l.conflict
                 : l.invalid,
           );
           return;
         }
-        if (cmd.kind === "CREATE" || cmd.kind === "EDIT") {
+        if (
+          cmd.kind === "CREATE" ||
+          cmd.kind === "EDIT" ||
+          cmd.kind === "ADOPT"
+        ) {
           focus = result.data.id;
           reset();
         }
@@ -177,10 +203,7 @@ export function Catalog({
         e instanceof AuthInterruption &&
         (e.state === "denied" || e.state === "expired")
       ) {
-        setData(null);
-        setOrgs([]);
-        remember(null);
-        fail(nav.forbidden);
+        deny();
       } else if (cmd && uncertain) {
         remember(cmd);
         fail(l.unknown);
@@ -278,14 +301,32 @@ export function Catalog({
         <div className={s.top}>
           <div>
             <h1>
-              {mode === "units"
-                ? l.units
-                : mode === "create"
-                  ? l.newItem
-                  : l.title}
+              {mode === "library"
+                ? l.library
+                : mode === "units"
+                  ? l.units
+                  : mode === "create"
+                    ? l.newItem
+                    : l.title}
             </h1>
-            <small>{mode === "create" ? l.title : l.intro}</small>
+            <small>
+              {mode === "library"
+                ? l.libraryIntro
+                : mode === "create"
+                  ? l.title
+                  : l.intro}
+            </small>
           </div>
+          {mode === "list" && data && (
+            <Button disabled={locked} onClick={() => open("library")}>
+              {l.library}
+            </Button>
+          )}
+          {mode === "library" && data && (
+            <button disabled={locked} onClick={() => open("list")}>
+              {l.back}
+            </button>
+          )}
         </div>
         {busy && <p role="status">{l.busy}</p>}
         {saved && <p role="status">{l.saved}</p>}
@@ -327,7 +368,34 @@ export function Catalog({
                 </select>
               </label>
             )}
-            {mode === "units" ? (
+            {mode === "library" ? (
+              <Library
+                key={tenant + language}
+                tenant={tenant}
+                language={language}
+                panel={panel}
+                onDenied={deny}
+                onAdd={(code, edition) =>
+                  void load(tenant, {
+                    kind: "ADOPT",
+                    tenantId: tenant,
+                    commandKey: crypto.randomUUID(),
+                    language,
+                    code,
+                    edition,
+                  })
+                }
+                onUnit={({ symbol, scale }) =>
+                  void load(tenant, {
+                    kind: "UNIT",
+                    tenantId: tenant,
+                    commandKey: crypto.randomUUID(),
+                    symbol,
+                    scale,
+                  })
+                }
+              />
+            ) : mode === "units" ? (
               <div className={s.grid}>
                 <section className={s.card} ref={panel} tabIndex={-1}>
                   <h2>{l.units}</h2>

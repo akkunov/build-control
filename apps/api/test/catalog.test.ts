@@ -7,6 +7,84 @@ import {
 } from "../src/modules/catalog/quantity.js";
 import { catalogCommand } from "@build-control/contracts/access";
 import { randomUUID } from "node:crypto";
+import {
+  items,
+  byCode,
+  sections,
+  filterLibrary,
+  normalizeLabel,
+  edition,
+} from "../src/modules/catalog/library/index.js";
+import { units } from "../src/modules/catalog/library/model.js";
+
+test("OPS-08: approved library ranges, unique bilingual cards and invariant specifications", () => {
+  assert.equal(edition, "2027.01");
+  assert.equal(Object.keys(units).length, 32);
+  assert.equal(new Set(Object.values(units).map((u) => u.symbol)).size, 32);
+  assert.equal(sections.length, 85);
+  assert.equal(new Set(sections.map((s) => s.code)).size, sections.length);
+  assert.equal(items.length, 5280);
+  assert.equal(byCode.size, items.length);
+  for (const lang of ["ru", "ky"] as const) {
+    assert.equal(
+      new Set(items.map((r) => normalizeLabel(r.names[lang]))).size,
+      items.length,
+    );
+    assert.equal(
+      new Set(sections.map((r) => normalizeLabel(r[lang]))).size,
+      sections.length,
+    );
+    for (const u of Object.values(units))
+      assert.ok(u[lang].trim() && u.scale >= 0 && u.scale <= 6);
+    for (const s of sections) {
+      assert.ok(s.items.length && s[lang].trim() && s[lang].length <= 100);
+      for (const [, , ru, ky, specs] of s.items) {
+        assert.equal(ru.split("#").length, specs ? 2 : 1);
+        assert.equal(ky.split("#").length, specs ? 2 : 1);
+      }
+    }
+  }
+  const counts = { MATERIAL: 0, SUPPLY: 0, EQUIPMENT: 0 };
+  for (const r of items) {
+    counts[r.section.kind]++;
+    assert.ok(r.code.length <= 100);
+    assert.equal(
+      r.usageType,
+      r.section.kind === "EQUIPMENT" ? "RETURNABLE" : "CONSUMABLE",
+    );
+    if (r.trackingMode === "INDIVIDUAL")
+      assert.ok(r.usageType === "RETURNABLE" && r.unit === units.pc);
+    const dimensions = (s: string) => s.match(/\d+(?:[.,]\d+)?/g)?.sort();
+    assert.deepEqual(dimensions(r.names.ru), dimensions(r.names.ky), r.code);
+    for (const n of Object.values(r.names)) {
+      assert.ok(
+        n.trim() === n && n.length > 1 && n.length <= 160 && !/[#\r\n]/.test(n),
+        r.code,
+      );
+    }
+  }
+  assert.deepEqual(counts, { MATERIAL: 3193, SUPPLY: 1323, EQUIPMENT: 764 });
+});
+test("OPS-08: codes are independent of translation, spelling of dimensions and order", () => {
+  const codes = (query: string) => filterLibrary({ query }).map((r) => r.code);
+  assert.ok(codes("арматура А500С 12 мм").includes("reinforcement.a500.12"));
+  assert.deepEqual(codes("600 x 300 х 200 газоблок"), [
+    "masonry.aerated.600×300×200",
+  ]);
+  assert.deepEqual(
+    codes("гипсокартон 2500х1200х12.5"),
+    codes("ГИПСОКАРТОН 2500×1200×12,5"),
+  );
+  assert.deepEqual(codes("бетону м300"), [
+    "concrete.ready.300",
+    "concrete.sand.300",
+  ]);
+  assert.deepEqual(codes("М300 кум бетону"), ["concrete.sand.300"]);
+  assert.equal(
+    filterLibrary({ kind: "SUPPLY", category: "concrete" }).length,
+    0,
+  );
+});
 const kg: Basis = { symbol: "кг", scale: 3, trackingMode: "QUANTITY" };
 test("OPS-08: decimal quantities keep unit precision without binary conversion", () => {
   for (const n of ["0", "0.125", "1234567890123456789.999"])
