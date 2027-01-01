@@ -1,5 +1,7 @@
 # PROJECT-STATE — BUILD CONTROL
 
+> 01.01.2027 · ROLE-CATALOG-IMPORT-25 · IN_PROGRESS. Приёмка и [публикация этапа 24](https://github.com/akkunov/build-control/commit/d912df672f636986388322a851e5e0d6d877e3f6) подтверждены. SHA удалённой ветки совпал. GitHub Actions для публикации не запускались. Локальная ветка `codex/role-catalog-import-25`. Цель — автоматическое наполнение из выбранных разделов и импорт Excel с поиском и обработкой совпадений. Нормы и расчёт потребности остаются на этапе 26.
+
 > 01.01.2027 · [ROLE-WORK-LIBRARY-24](reviews/ROLE-WORK-LIBRARY-24.md) · ACCEPTED. Принято на `0ff7291b93ac8994ecd096df77db8b585a09eaa4`, повторно сверены 9 435 контрольных сумм. Владелец поручил опубликовать `codex/role-work-library-24` и завершить этап 25. В него входят наполнение организации по разделам, поиск, импорт Excel и обработка дублей с сохранением правок пользователей.
 
 > 01.01.2027 · [ROLE-WORK-LIBRARY-24](reviews/ROLE-WORK-LIBRARY-24.md) · IN_REVIEW. Этап 23 [опубликован](https://github.com/akkunov/build-control/commit/79e4e85ddea09b3b3fa737b952139e7b8524a94a) в `codex/role-catalog-23`. SHA сервера совпал, основная ветка не менялась, запусков Actions для публикации нет.
