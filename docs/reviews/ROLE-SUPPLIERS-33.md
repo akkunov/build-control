@@ -1,6 +1,6 @@
 # ROLE-SUPPLIERS-33 — управление поставщиками
 
-02.01.2027 · IN_REVIEW · Ветка `codex/role-suppliers-33`. База [`bf20633145ec880e4c2f349ef396b668db2e0bc0`](https://github.com/akkunov/build-control/commit/bf20633145ec880e4c2f349ef396b668db2e0bc0). Код `3c0814ced07d1763c359218555a847b5b11e81a7`. [Отпечаток исходников SHA-256](../../.foundation-cache/role-stage33/proof/sources.sha256) `c9d415014dfb0e9095d3f4a1c5db8a15a3f09710e4d840ec574753018835da1a`.
+02.01.2027 · ACCEPTED по [решению владельца](../specifications/APPROVALS.md) на `dd7fd6f` · Ветка `codex/role-suppliers-33`. База [`bf20633145ec880e4c2f349ef396b668db2e0bc0`](https://github.com/akkunov/build-control/commit/bf20633145ec880e4c2f349ef396b668db2e0bc0). Код `3c0814ced07d1763c359218555a847b5b11e81a7`. [Отпечаток исходников SHA-256](../../.foundation-cache/role-stage33/proof/sources.sha256) `c9d415014dfb0e9095d3f4a1c5db8a15a3f09710e4d840ec574753018835da1a`.
 
 [Инструкция для двух ролей](../acceptance/ROLE-SUPPLIERS-33.md) · [Семь шагов на экранах приложения](../../.foundation-cache/role-stage33/proof/review.html) · [Контрольная точка](../../.foundation-cache/role-stage33/checkpoint.txt)
 

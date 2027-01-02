@@ -1,6 +1,6 @@
 # Этапы 1–33 в main · проверка готовности
 
-02.01.2027 · IN_REVIEW. [Поручение владельца](../specifications/APPROVALS.md) · [Этап 33](ROLE-SUPPLIERS-33.md) · [Полный цикл в 11 снимках](../../.foundation-cache/role-stage33/main/integrated.html) · [48 сценариев](../../.foundation-cache/role-stage33/proof/review.html).
+02.01.2027 · ACCEPTED по [решению владельца](../specifications/APPROVALS.md) на `dd7fd6f`. [Поручение владельца](../specifications/APPROVALS.md) · [Этап 33](ROLE-SUPPLIERS-33.md) · [Полный цикл в 11 снимках](../../.foundation-cache/role-stage33/main/integrated.html) · [48 сценариев](../../.foundation-cache/role-stage33/proof/review.html).
 
 **Рекомендация** — использовать проверенную версию для демонстрации на тестовых данных. Запуск с реальными остатками пока не подтверждён. Технические сценарии прошли на изолированном стенде. До пилота остаются проверки условий эксплуатации и решение владельца.
 
