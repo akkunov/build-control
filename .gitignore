@@ -14,4 +14,7 @@ apps/api/src/generated/
 .env.*
 !.env.example
 .foundation-cache/
+/output/BUILD-CONTROL.html
+/output/BUILD-CONTROL-kit.zip
+/output/pdf/BUILD-CONTROL.pdf
 .foundation-metadata.json

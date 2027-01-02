@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>BUILD CONTROL · Подготовка одного объекта</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font:
+          16px/1.5 "Segoe UI",
+          Arial,
+          sans-serif;
+        color: #112e49;
+        background: #edf3f9;
+        --blue: #174fae;
+        --muted: #455f76;
+        --line: #cbd7e5;
+      }
+      body,
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      header {
+        background: #102942;
+        color: white;
+        padding: 28px 0 32px;
+      }
+      .wrap {
+        width: min(1080px, 94%);
+        margin: auto;
+      }
+      header b,
+      .num {
+        font-size: 0.82rem;
+        letter-spacing: 0.075em;
+        font-weight: 750;
+      }
+      header b {
+        color: #a7d6ff;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        letter-spacing: -0.035em;
+        margin: 7px 0 6px;
+        line-height: 1.1;
+      }
+      h2 {
+        font-size: 1.39rem;
+        line-height: 1.25;
+        letter-spacing: -0.016em;
+      }
+      header p {
+        max-width: 800px;
+        color: #e2edff;
+      }
+      .tools,
+      .actions,
+      .rowtitle,
+      .bar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .tools {
+        margin-block: 18px;
+      }
+      .bar,
+      .rowtitle {
+        justify-content: space-between;
+      }
+      .bar {
+        margin-bottom: 12px;
+      }
+      .bar span {
+        color: var(--muted);
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button,
+      input,
+      select {
+        border: 1px solid #9fb4ce;
+        border-radius: 8px;
+        min-height: 44px;
+        background: white;
+        color: #112e49;
+        padding: 0.6rem 0.8rem;
+        max-width: 100%;
+      }
+      button {
+        color: var(--blue);
+        cursor: pointer;
+        font-weight: 650;
+        font-size: 0.92rem;
+      }
+      button:hover {
+        background: #e4f0ff;
+      }
+      .main {
+        background: var(--blue);
+        color: white;
+        border-color: var(--blue);
+      }
+      .main:hover {
+        background: #0c3984;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #a45300;
+        outline-offset: 2px;
+      }
+      section,
+      .note,
+      .status {
+        background: white;
+        padding: clamp(16px, 2.3vw, 28px);
+        margin-bottom: 16px;
+        border-radius: 14px;
+        border: 1px solid #d8e3ef;
+      }
+      .num {
+        display: block;
+        color: var(--blue);
+        margin-bottom: 6px;
+      }
+      section > p,
+      .note {
+        color: var(--muted);
+        margin-top: 7px;
+      }
+      .note {
+        margin-top: 17px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 214px), 1fr));
+        gap: 15px;
+        margin-top: 17px;
+      }
+      .grid label {
+        display: flex;
+        flex-direction: column;
+        justify-content: end;
+        gap: 5px;
+        min-width: 0;
+        font-weight: 600;
+        font-size: 0.92rem;
+      }
+      .grid input,
+      .grid select {
+        font-size: 1rem;
+        font-weight: 400;
+        min-width: 0;
+        width: 100%;
+      }
+      input::placeholder {
+        color: #5b6e83;
+      }
+      fieldset {
+        min-width: 0;
+        margin: 20px 0 14px;
+        border: 1px solid var(--line);
+        padding: 14px;
+        border-radius: 10px;
+        background: #f9fbff;
+      }
+      legend {
+        font-weight: 650;
+        color: var(--blue);
+        padding: 0 0.5rem;
+      }
+      fieldset .grid {
+        margin-top: 2px;
+      }
+      fieldset button {
+        margin-top: 12px;
+        color: #87400e;
+        min-height: 38px;
+        padding: 0.35rem 0.8rem;
+      }
+      #mode {
+        font-weight: 650;
+        color: #075d52;
+      }
+      #mode[data-kind="demo"] {
+        color: #804004;
+      }
+      [aria-invalid="true"] {
+        border: 2px solid #b62733;
+        background: #fff7f7;
+      }
+      .status {
+        border-left: 5px solid #087461;
+        margin-top: 15px;
+        overflow-wrap: anywhere;
+      }
+      .status[data-problem="true"] {
+        border-color: #b02131;
+        color: #902334;
+      }
+      .status ul {
+        margin-bottom: 0;
+        padding-left: 22px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      footer {
+        padding-bottom: 2rem;
+        color: var(--muted);
+      }
+      .printval {
+        display: none;
+      }
+      @media (max-width: 560px) {
+        .tools button,
+        .actions button {
+          width: 100%;
+        }
+        .bar {
+          font-size: 0.93rem;
+        }
+        header {
+          padding-block: 23px;
+        }
+      }
+      @page {
+        size: A4;
+        margin: 11mm;
+      }
+      @media print {
+        :root {
+          background: white;
+          font-size: 10pt;
+        }
+        .wrap {
+          width: 100%;
+        }
+        header {
+          padding: 0 0 3mm;
+          background: white;
+        }
+        header,
+        header b,
+        header p {
+          color: #112e49;
+        }
+        h1 {
+          font-size: 19pt;
+        }
+        h2 {
+          font-size: 14pt;
+        }
+        .tools,
+        button,
+        .note,
+        .actions,
+        .grid input,
+        .grid select,
+        footer {
+          display: none;
+        }
+        section {
+          padding: 3mm;
+          margin-block: 3mm;
+          break-inside: auto;
+        }
+        fieldset,
+        .grid label,
+        .status,
+        section > p {
+          break-inside: avoid;
+        }
+        fieldset {
+          margin-block: 2mm;
+          padding: 2.5mm;
+        }
+        .grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1mm 4mm;
+          margin-top: 2mm;
+        }
+        #house,
+        #staff,
+        #works .grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        form:has(#works fieldset:only-child) section[aria-labelledby="stock-title"] {
+          break-before: page;
+        }
+        .printval {
+          display: block;
+          color: #172d45;
+          min-height: 7mm;
+          padding-block: 1mm;
+          border-bottom: 1px solid #688098;
+          overflow-wrap: anywhere;
+          white-space: pre-wrap;
+          font-weight: 400;
+        }
+        .num {
+          margin-bottom: 1mm;
+        }
+        .grid label {
+          justify-content: start;
+        }
+        h2,
+        .num,
+        section > p {
+          break-after: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <b>BUILD CONTROL &nbsp; / &nbsp; ПОДГОТОВКА ПИЛОТА</b>
+        <h1>Карточка пилотного объекта</h1>
+        <p>
+          Согласуйте один объект, работы, ответственных и складские остатки. Заполнение этой формы не
+          создаёт записи в приложении.
+        </p>
+      </div>
+    </header>
+    <main class="wrap">
+      <p class="note">
+        Используйте условные обозначения сотрудников. Пароли, коды доступа, телефоны и паспортные
+        данные сюда не вносят. Форма работает на этом устройстве. Поля со звёздочкой нужны для сверки.
+        До закрытия вкладки сохраните черновик в файл.
+      </p>
+      <div class="tools">
+        <button id="sample" type="button">Учебный пример</button>
+        <button id="blank" type="button">Новая форма</button>
+        <button id="load" type="button">Открыть черновик</button>
+        <input
+          type="file"
+          id="file"
+          accept=".json,application/json"
+          aria-label="Файл черновика"
+          hidden
+        />
+      </div>
+      <noscript
+        >Откройте форму в браузере с поддержкой JavaScript для добавления строк и сохранения
+        черновика.</noscript
+      >
+      <div class="bar"><strong id="mode"></strong><span id="counts"></span></div>
+      <form autocomplete="off" novalidate>
+        <section aria-labelledby="house-title">
+          <div class="num">01 / ОБЪЕКТ</div>
+          <h2 id="house-title">Как устроен дом</h2>
+          <p>
+            Укажите одинаковое начальное число этажей для всех блоков. Особенности нумерации и блоки
+            разной высоты укажите в примечании.
+          </p>
+          <div id="house" class="grid"></div>
+        </section>
+        <section aria-labelledby="staff-title">
+          <div class="num">02 / ЛЮДИ</div>
+          <h2 id="staff-title">Кто за что отвечает</h2>
+          <p>
+            Запишите коды участников пилота. Для передачи на другой склад укажите место приёмки и
+            отдельного получателя. Если передачи не будет, оставьте эти два поля пустыми.
+          </p>
+          <div id="staff" class="grid"></div>
+        </section>
+        <section aria-labelledby="works-title">
+          <div class="num">03 / ПЛАН</div>
+          <h2 id="works-title">Где и что сделать</h2>
+          <p>
+            Для каждой зоны укажите собственный объём. Выберите единицу по справочнику. Специалист
+            проверяет нормы расхода отдельно.
+          </p>
+          <div id="works"></div>
+          <button type="button" id="addWork">+ Добавить работу</button>
+        </section>
+        <section aria-labelledby="stock-title">
+          <div class="num">04 / СКЛАД</div>
+          <h2 id="stock-title">Что есть перед началом работ</h2>
+          <p>
+            Пересчитайте фактический остаток по местам хранения и единицам. Для каждого номерного
+            инструмента заполните отдельную строку на одну штуку. Если склад пуст, уберите все строки
+            и укажите подтверждение нулевого остатка.
+          </p>
+          <div id="inventory" class="grid"></div>
+          <div id="stock"></div>
+          <button type="button" id="addStock">+ Добавить позицию</button>
+        </section>
+        <section aria-labelledby="check-title">
+          <div class="num">05 / СВЕРКА</div>
+          <h2 id="check-title">Перед передачей ответственному</h2>
+          <p>
+            Проверьте назначение сотрудников, единицы и подписанную ведомость. В черновик можно
+            сохранить незавершённые строки. Файл содержит ваши данные в открытом виде, храните его в
+            разрешённом месте.
+          </p>
+          <div id="notes" class="grid"></div>
+          <div class="actions" style="margin-top: 18px">
+            <button class="main" id="check" type="submit">Проверить данные</button>
+            <button type="button" id="save">Сохранить черновик</button>
+            <button type="button" id="print">Печать формы</button>
+          </div>
+          <div id="status" class="status" role="status" tabindex="-1" hidden></div>
+        </section>
+      </form>
+    </main>
+    <footer class="wrap">
+      Черновик для сверки. Допуск сотрудников и перенос остатков в рабочую среду согласуются отдельно.
+    </footer>
+    <script>
+      "use strict";
+      const get = (id) => document.getElementById(id);
+      const form = document.querySelector("form");
+      const schema = {
+        house: [
+          ["company", "Организация или код"],
+          ["project", "Название объекта"],
+          ["address", "Место / условный адрес", "optional"],
+          ["blocks", "Блоков", "positive"],
+          ["levels", "Этажей в блоке", "positive"],
+          ["start", "Первый номер этажа", "floor"],
+          ["skip", "Пропустить нулевой этаж", ["Да", "Нет"]],
+          ["extra", "Примечание к структуре", "optional"],
+        ],
+        staff: [
+          ["director", "Директор"],
+          ["foreman", "Прораб"],
+          ["crew", "Бригада"],
+          ["leader", "Бригадир"],
+          ["warehouse", "Склад объекта"],
+          ["keeper", "Кладовщик объекта"],
+          ["depot", "Принимающий склад", "optional"],
+          ["receiver", "Получатель на складе", "optional"],
+        ],
+        works: [
+          ["block", "Номер блока", "positive"],
+          ["level", "Номер этажа", "floor"],
+          ["zone", "Квартира или зона"],
+          ["work", "Вид работы"],
+          ["unit", "Единица работы"],
+          ["volume", "Объём", "decimal"],
+          ["due", "Срок", "date"],
+        ],
+        inventory: [
+          ["date", "Дата пересчёта", "date"],
+          ["document", "Основание / ведомость"],
+          ["checker", "Кто проверяет пересчёт"],
+          ["empty", "Подтверждение пустого склада", "optional"],
+        ],
+        stock: [
+          ["location", "Место хранения"],
+          ["item", "Наименование"],
+          ["kind", "Вид учёта", ["Материал", "Возвратное имущество", "Номерной инструмент"]],
+          ["unit", "Единица остатка"],
+          ["amount", "Количество", "decimal"],
+          ["serial", "Инвентарный номер", "optional"],
+        ],
+        notes: [
+          ["owner", "Кто сверяет форму"],
+          ["memo", "Что осталось уточнить", "optional"],
+        ],
+      };
+      const groups = Object.keys(schema);
+      const many = (id) => id === "works" || id === "stock";
+      const description = { works: "Работа", stock: "Позиция" };
+      const example = {
+        template: "bc-pilot-1",
+        mode: "demo",
+        house: {
+          company: "Учебная организация",
+          project: "ЖК «Ала-Тоо»",
+          address: "Бишкек",
+          blocks: "1",
+          levels: "3",
+          start: "1",
+          skip: "Да",
+          extra: "",
+        },
+        staff: {
+          director: "Д-01",
+          foreman: "П-01",
+          crew: "Бригада отделки",
+          leader: "Б-01",
+          warehouse: "Склад объекта",
+          keeper: "К-01",
+          depot: "Центральный склад",
+          receiver: "К-02",
+        },
+        works: [
+          {
+            block: "1",
+            level: "3",
+            zone: "Секция А",
+            work: "Отделка",
+            unit: "м²",
+            volume: "100",
+            due: "2099-06-01",
+          },
+        ],
+        inventory: { date: "2026-01-01", document: "LC-count-0", checker: "Д-01", empty: "" },
+        stock: [
+          {
+            location: "Основная зона",
+            item: "Цемент",
+            kind: "Материал",
+            unit: "меш.",
+            amount: "1000",
+            serial: "",
+          },
+          {
+            location: "Основная зона",
+            item: "Перфоратор",
+            kind: "Номерной инструмент",
+            unit: "шт.",
+            amount: "1",
+            serial: "INV-00128",
+          },
+        ],
+        notes: {
+          owner: "Д-01",
+          memo: "Учебные даты и количества. Согласовать реальные данные отдельно.",
+        },
+      };
+      let mode = "draft",
+        dirty = false;
+      function fields(container, id, values = {}) {
+        for (const [key, label, type] of schema[id]) {
+          const wrapper = document.createElement("label");
+          wrapper.append(label + (type === "optional" ? "" : " *"));
+          const control = document.createElement(Array.isArray(type) ? "select" : "input");
+          if (Array.isArray(type)) {
+            for (const text of type) control.add(new Option(text, text));
+          } else if (type === "date") control.type = "date";
+          else if (type === "positive") control.inputMode = "numeric";
+          else if (type === "decimal") control.inputMode = "decimal";
+          control.name = id + "_" + key;
+          control.dataset.key = key;
+          control.required = type !== "optional";
+          if (values[key] !== undefined) control.value = values[key];
+          const printed = document.createElement("span");
+          printed.className = "printval";
+          printed.setAttribute("aria-hidden", "true");
+          wrapper.append(control, printed);
+          container.append(wrapper);
+        }
+      }
+      const rows = (id) => Array.from(get(id).querySelectorAll("fieldset"));
+      const control = (id, key, i = 0) =>
+        (many(id) ? rows(id)[i] : get(id)).querySelector('[data-key="' + key + '"]');
+      function describe() {
+        for (const id of ["works", "stock"]) {
+          const items = rows(id);
+          items.forEach((r, i) => {
+            r.querySelector("legend").textContent = description[id] + " " + (i + 1);
+            const btn = r.querySelector("button");
+            btn.textContent = "Убрать строку " + (i + 1);
+            btn.disabled = id === "works" && items.length === 1;
+          });
+        }
+        get("counts").textContent =
+          "Работы · " + rows("works").length + "     /     Остатки · " + rows("stock").length;
+        get("mode").dataset.kind = mode;
+        get("mode").textContent =
+          mode === "demo" ? "Учебный пример · данные условные" : "Черновик для сверки";
+      }
+      function invalidate() {
+        dirty = true;
+        get("status").hidden = true;
+        form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+      }
+      function add(id, values) {
+        const row = document.createElement("fieldset"),
+          grid = document.createElement("div");
+        grid.className = "grid";
+        fields(grid, id, values);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.onclick = () => {
+          if (
+            [...row.querySelectorAll("input")].some((f) => f.value.trim()) &&
+            !confirm("Убрать заполненную строку из черновика?")
+          )
+            return;
+          row.remove();
+          invalidate();
+          describe();
+          get(id === "works" ? "addWork" : "addStock").focus();
+        };
+        row.append(document.createElement("legend"), grid, remove);
+        get(id).append(row);
+        return row;
+      }
+      function render(data) {
+        mode = data?.mode ?? "draft";
+        for (const id of groups) {
+          get(id).replaceChildren();
+          if (many(id)) (data?.[id] ?? [{}]).forEach((row) => add(id, row));
+          else fields(get(id), id, data?.[id]);
+        }
+        describe();
+        invalidate();
+        dirty = false;
+      }
+      function readRow(row) {
+        return Object.fromEntries(
+          Array.from(row.querySelectorAll("[data-key]"), (field) => [field.dataset.key, field.value]),
+        );
+      }
+      function collect() {
+        return {
+          template: "bc-pilot-1",
+          mode,
+          ...Object.fromEntries(
+            groups.map((id) => [id, many(id) ? rows(id).map(readRow) : readRow(get(id))]),
+          ),
+        };
+      }
+      const safeRecord = (x, keys) =>
+        x !== null &&
+        typeof x === "object" &&
+        !Array.isArray(x) &&
+        Object.keys(x).length === keys.length &&
+        keys.every((k) => Object.hasOwn(x, k));
+      function compatible(data) {
+        if (
+          !safeRecord(data, ["template", "mode", ...groups]) ||
+          data.template !== "bc-pilot-1" ||
+          !["demo", "draft"].includes(data.mode)
+        )
+          return false;
+        return groups.every((id) => {
+          const lines = many(id) ? data[id] : [data[id]];
+          return (
+            Array.isArray(lines) &&
+            (id === "stock" || lines.length > 0) &&
+            lines.every((line) => {
+              if (
+                !safeRecord(
+                  line,
+                  schema[id].map((f) => f[0]),
+                )
+              )
+                return false;
+              return schema[id].every(([key, , type]) => {
+                const text = line[key];
+                if (typeof text !== "string" || /[\r\n]/.test(text)) return false;
+                if (Array.isArray(type)) return type.includes(text);
+                if (type !== "date") return true;
+                const input = document.createElement("input");
+                input.type = "date";
+                input.value = text;
+                return input.value === text;
+              });
+            })
+          );
+        });
+      }
+      const canonical = (text) => text.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
+      const isPositive = (text) => /^[0-9]+$/.test(text) && /[1-9]/.test(text);
+      const isFloor = (text) => /^-?[0-9]+$/.test(text);
+      const isQuantity = (text) => /^[0-9]+([.,][0-9]+)?$/.test(text) && /[1-9]/.test(text);
+      function review() {
+        const data = collect(),
+          issues = [];
+        const { house: h, staff: s, works, stock, inventory } = data;
+        const issue = (id, key, index, message) => {
+          const field = control(id, key, index);
+          field.setAttribute("aria-invalid", "true");
+          const label = schema[id].find(([k]) => k === key)[1];
+          issues.push({
+            field,
+            text:
+              (many(id) ? description[id] + " " + (index + 1) + ". " : "") + label + " — " + message,
+          });
+        };
+        form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+        for (const id of groups) {
+          const lines = many(id) ? data[id] : [data[id]];
+          lines.forEach((row, i) => {
+            for (const [key, , type] of schema[id]) {
+              const value = row[key].trim();
+              if (!value && type !== "optional") issue(id, key, i, "заполните поле");
+              else if (type === "positive" && !isPositive(value))
+                issue(id, key, i, "укажите целое число больше нуля");
+              else if (type === "floor" && !isFloor(value))
+                issue(id, key, i, "укажите целый номер этажа");
+              else if (type === "decimal" && !isQuantity(value))
+                issue(id, key, i, "введите положительное число, например 7,25");
+            }
+          });
+        }
+        if (h.skip === "Да" && isFloor(h.start.trim()) && BigInt(h.start) === 0n)
+          issue("house", "start", 0, "нулевой этаж пропущен, проверьте нумерацию");
+        works.forEach((w, i) => {
+          if (
+            isPositive(w.block.trim()) &&
+            isPositive(h.blocks.trim()) &&
+            BigInt(w.block) > BigInt(h.blocks)
+          )
+            issue("works", "block", i, "такого блока нет в структуре");
+          if (isFloor(w.level.trim()) && isFloor(h.start.trim()) && isPositive(h.levels.trim())) {
+            const n = BigInt(w.level),
+              start = BigInt(h.start),
+              skip = h.skip === "Да";
+            const offset = n - start - (skip && start < 0n && n > 0n ? 1n : 0n);
+            if (offset < 0n || offset >= BigInt(h.levels) || (skip && n === 0n))
+              issue("works", "level", i, "сверьте номер с этажами и пропуском нулевого этажа");
+          }
+        });
+        if (s.depot.trim() && !s.receiver.trim())
+          issue("staff", "receiver", 0, "укажите получателя на принимающем складе");
+        if (!s.depot.trim() && s.receiver.trim())
+          issue("staff", "depot", 0, "укажите принимающий склад");
+        if (s.receiver.trim() && canonical(s.receiver) === canonical(s.keeper))
+          issue("staff", "receiver", 0, "получение подтверждает другой сотрудник");
+        if (s.keeper.trim() && canonical(s.keeper) === canonical(inventory.checker))
+          issue("inventory", "checker", 0, "укажите независимого проверяющего");
+        if (!stock.length && !inventory.empty.trim())
+          issue("inventory", "empty", 0, "подтвердите нулевой остаток либо добавьте позиции");
+        if (stock.length && inventory.empty.trim())
+          issue("inventory", "empty", 0, "указаны позиции, уточните остаток");
+        const serials = new Set();
+        stock.forEach((r, i) => {
+          const q = r.amount.trim(),
+            id = canonical(r.serial),
+            numbered = r.kind === "Номерной инструмент";
+          if (numbered) {
+            if (!id) issue("stock", "serial", i, "укажите номер инструмента");
+            if (!/^0*1([.,]0+)?$/.test(q) && isQuantity(q))
+              issue("stock", "amount", i, "для одного номера нужна одна единица");
+          }
+          if (!numbered && id)
+            issue("stock", "kind", i, "для номерной позиции выберите «Номерной инструмент»");
+          if (id && serials.has(id)) issue("stock", "serial", i, "этот номер уже указан");
+          if (id) serials.add(id);
+          if (["шт", "шт.", "штука", "даана"].includes(canonical(r.unit)) && /[.,]\d*[1-9]/.test(q))
+            issue("stock", "amount", i, "поштучный остаток должен быть целым");
+        });
+        return issues;
+      }
+      function message(text, problem = false) {
+        const box = get("status");
+        box.replaceChildren(text);
+        box.hidden = false;
+        box.dataset.problem = String(problem);
+        return box;
+      }
+      function check() {
+        const issues = review();
+        if (!issues.length) {
+          message(
+            "Поля заполнены. Сверьте сведения с документами и ответственными сотрудниками. Решение о допуске принимается отдельно.",
+          );
+          return;
+        }
+        const box = message("Требуют внимания · " + issues.length, true),
+          list = document.createElement("ul");
+        for (const { text } of issues) {
+          const li = document.createElement("li");
+          li.textContent = text;
+          list.append(li);
+        }
+        box.append(list);
+      }
+      form.addEventListener("input", invalidate);
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        check();
+        get("status").focus();
+      };
+      get("addWork").onclick = () => {
+        const row = add("works");
+        invalidate();
+        describe();
+        row.querySelector("input").focus();
+      };
+      get("addStock").onclick = () => {
+        const row = add("stock");
+        invalidate();
+        describe();
+        row.querySelector("input").focus();
+      };
+      const canReplace = () =>
+        !dirty ||
+        confirm("Заменить текущие данные формы? Изменения, не сохранённые в файл, будут потеряны.");
+      get("sample").onclick = () => {
+        if (canReplace()) render(example);
+      };
+      get("blank").onclick = () => {
+        if (canReplace()) render();
+      };
+      get("save").onclick = () => {
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(collect(), null, 2)], { type: "application/json" }),
+        );
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = mode === "demo" ? "BC-demo.json" : "BC-object.json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        message(
+          "Запрошено сохранение черновика. Перед закрытием вкладки проверьте файл в загрузках. Открывайте его через «Открыть черновик» в этой форме.",
+        );
+      };
+      get("load").onclick = () => get("file").click();
+      get("file").onchange = async (event) => {
+        const file = event.target.files[0];
+        event.target.value = "";
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          if (!compatible(data)) throw Error("format");
+          if (canReplace()) render(data);
+        } catch {
+          message(
+            "Не удалось прочитать черновик. Выберите исходный JSON из этой формы. Введённые данные сохранены на странице.",
+            true,
+          ).focus();
+        }
+      };
+      function preparePrint() {
+        form
+          .querySelectorAll("[data-key]")
+          .forEach((field) => (field.nextElementSibling.textContent = field.value || " "));
+      }
+      window.addEventListener("beforeprint", preparePrint);
+      get("print").onclick = () => {
+        preparePrint();
+        window.print();
+      };
+      render();
+    </script>
+  </body>
+</html>

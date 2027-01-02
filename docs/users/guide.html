@@ -1,0 +1,1512 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>BUILD CONTROL · От создания объекта до закрытия</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #112944;
+        --muted: #496177;
+        --accent: #1552c6;
+        --wash: #eef3fa;
+        --rule: #cfdbea;
+        --deep: #0e243e;
+        color-scheme: light;
+        font:
+          16px/1.46 "Segoe UI",
+          Arial,
+          sans-serif;
+        color: var(--ink);
+        background: var(--wash);
+      }
+      body {
+        margin: 0;
+      }
+      button,
+      select {
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      button,
+      select,
+      summary {
+        border: 1px solid #b2c4d9;
+        background: white;
+        border-radius: 8px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        min-height: 44px;
+        padding: 0.65rem 1rem;
+      }
+      :focus-visible {
+        outline: 3px solid #c15a00;
+        outline-offset: 3px;
+      }
+      button:enabled:hover,
+      select:hover {
+        border-color: #1d5bd4;
+        background: #f2f7ff;
+        color: #103886;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.48;
+      }
+      .top,
+      .nav,
+      .stage,
+      .bottom {
+        max-width: 1380px;
+        margin-inline: auto;
+        padding-inline: clamp(16px, 4vw, 60px);
+      }
+      header {
+        background: var(--deep);
+        color: white;
+      }
+      .top,
+      .nav,
+      .bottom,
+      .folio,
+      .progress,
+      .brand,
+      .tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .top {
+        min-height: 78px;
+      }
+      .brand {
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        font-size: 1rem;
+        gap: 12px;
+        line-height: 1.2;
+      }
+      .brand small {
+        display: block;
+        font-size: 0.77rem;
+        letter-spacing: 0.025em;
+        color: #c9dbf7;
+        font-weight: 400;
+        margin-top: 4px;
+      }
+      .brand svg {
+        width: 34px;
+        height: 40px;
+        flex: none;
+        color: #7cb5ff;
+      }
+      .top button {
+        border-color: #527899;
+        color: white;
+        background: transparent;
+      }
+      .nav {
+        padding-block: 18px;
+        align-items: end;
+      }
+      .nav label {
+        display: grid;
+        gap: 5px;
+        flex: 1 1 25%;
+        min-width: 0;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .nav select {
+        min-width: 0;
+        max-width: 100%;
+        width: 100%;
+        color: var(--ink);
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .nav label:last-child {
+        flex: 2 1 50%;
+      }
+      section {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 3px 18px #1026440c;
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+      section:not(:first-of-type) {
+        margin-top: 14px;
+      }
+      .live section {
+        display: none;
+        margin-block: 0;
+      }
+      .live section.active {
+        display: block;
+      }
+      .folio {
+        padding: 18px clamp(20px, 3vw, 40px);
+        border-bottom: 1px solid var(--rule);
+        font-size: 0.85rem;
+        font-weight: 600;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .folio b {
+        color: var(--accent);
+        font-size: 0.9rem;
+      }
+      .folio span:last-child {
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+        margin-left: auto;
+      }
+      .scene {
+        display: grid;
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+      }
+      .scene.wide {
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      }
+      .copy {
+        align-self: center;
+        padding: clamp(18px, 2.6vw, 42px);
+      }
+      h1,
+      h2,
+      p,
+      figure {
+        margin: 0;
+      }
+      h2 {
+        font-size: clamp(1.8rem, 2.8vw, 2.7rem);
+        line-height: 1.09;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+      }
+      .route {
+        font-size: 0.94rem;
+        color: var(--accent);
+        font-weight: 650;
+        line-height: 1.4;
+        margin: 14px 0 22px;
+      }
+      ol {
+        padding: 0;
+        margin: 0;
+        list-style: none;
+        counter-reset: step;
+        display: grid;
+        gap: 14px;
+      }
+      li {
+        position: relative;
+        padding-left: 33px;
+        color: #223d55;
+      }
+      li:before {
+        counter-increment: step;
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: 0.07em;
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        font-size: 0.79em;
+        background: #eaf2ff;
+        color: var(--accent);
+        border-radius: 50%;
+        font-weight: 700;
+      }
+      .result {
+        margin-top: 22px;
+        border-top: 1px solid var(--rule);
+        padding-top: 17px;
+      }
+      .result strong {
+        display: block;
+        font-size: clamp(1.14rem, 1.5vw, 1.4rem);
+        line-height: 1.2;
+        color: #086259;
+      }
+      .result p {
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 0.98rem;
+      }
+      figure {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #e4ecf8;
+        padding: 18px;
+        gap: 10px;
+      }
+      .shot {
+        cursor: zoom-in;
+        background: none;
+        display: block;
+        border: 0;
+        padding: 0;
+        max-width: 100%;
+        min-height: 0;
+      }
+      .shot img {
+        width: auto;
+        height: auto;
+        display: block;
+        max-height: clamp(450px, 61vh, 696px);
+        max-width: 100%;
+        box-shadow: 0 6px 20px #14478024;
+        border-radius: 7px;
+      }
+      figcaption {
+        font-size: 0.79rem;
+        color: #304f6b;
+        text-align: center;
+      }
+      .zoomHint {
+        display: block;
+        font-size: 0.78rem;
+        text-align: center;
+        color: #224a83;
+      }
+      .bottom {
+        padding-top: 17px;
+        padding-bottom: 24px;
+      }
+      .progress {
+        flex: 1 1 auto;
+        max-width: 480px;
+        font-size: 0.92rem;
+        white-space: nowrap;
+      }
+      progress {
+        height: 10px;
+        accent-color: var(--accent);
+        width: 100%;
+        min-width: 0;
+      }
+      #next {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+      }
+      #next:hover {
+        background: #133e92;
+      }
+      .screenReader {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .noscript {
+        padding: 22px;
+      }
+      dialog {
+        border: 0;
+        border-radius: 12px;
+        padding: 0;
+        max-width: 96vw;
+        max-height: 95vh;
+        width: max-content;
+        color: inherit;
+      }
+      dialog::backdrop {
+        background: #091f39cf;
+      }
+      .viewer {
+        position: sticky;
+        left: 0;
+        top: 0;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px;
+        gap: 10px;
+      }
+      dialog img {
+        display: block;
+        margin: auto;
+        max-width: none;
+        width: auto;
+      }
+      dialog.fit img {
+        max-width: 92vw;
+        max-height: 80vh;
+        object-fit: contain;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 930px) {
+        .scene,
+        .scene.wide {
+          grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+        }
+        .scene.wide {
+          display: flex;
+          flex-direction: column;
+        }
+        .copy {
+          padding: 24px;
+        }
+        .nav label {
+          flex: 1 1 34%;
+        }
+        .top,
+        .nav,
+        .stage,
+        .bottom {
+          padding-inline: 18px;
+        }
+        .shot img {
+          max-height: 550px;
+        }
+      }
+      @media (max-width: 700px) {
+        .scene,
+        .scene.wide {
+          display: flex;
+          flex-direction: column;
+        }
+        .top {
+          min-height: 72px;
+        }
+        .brand {
+          font-size: 0.85rem;
+          letter-spacing: 0.03em;
+        }
+        .brand small {
+          font-size: 0.69rem;
+        }
+        .brand svg {
+          width: 25px;
+        }
+        .top button {
+          padding-inline: 10px;
+          font-size: 0.85rem;
+        }
+        .top,
+        .nav,
+        .stage,
+        .bottom {
+          padding-inline: 12px;
+        }
+        .nav {
+          flex-wrap: wrap;
+          gap: 9px;
+          padding-block: 12px;
+        }
+        .nav label,
+        .nav label:last-child {
+          flex-basis: 100%;
+        }
+        .nav label {
+          gap: 3px;
+        }
+        .folio {
+          padding: 13px 17px;
+          font-size: 0.79rem;
+        }
+        .folio b {
+          font-size: 0.8rem;
+        }
+        .copy {
+          padding: 20px 16px;
+        }
+        .shot img {
+          max-height: 620px;
+        }
+        .bottom {
+          background: var(--wash);
+          padding-block: 10px;
+          gap: 8px;
+        }
+        .bottom button {
+          padding: 9px 13px;
+        }
+        .progress {
+          justify-content: center;
+        }
+        progress {
+          display: none;
+        }
+        li {
+          padding-left: 29px;
+        }
+        h2 {
+          font-size: 1.79rem;
+        }
+        .viewer {
+          flex-wrap: wrap;
+        }
+      }
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      @media print {
+        * {
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+        html,
+        body {
+          background: white;
+          font-size: 11.8pt;
+        }
+        header,
+        .nav,
+        .bottom,
+        dialog,
+        .zoomHint,
+        .noscript {
+          display: none !important;
+        }
+        .stage {
+          padding: 0;
+          max-width: none;
+        }
+        .live section,
+        section,
+        section:not(:first-of-type) {
+          display: block;
+          margin: 0;
+          break-after: page;
+          height: 209.5mm;
+          border-radius: 0;
+          box-shadow: none;
+          padding: 10mm 12mm;
+          overflow: visible;
+        }
+        section:last-child {
+          break-after: auto;
+        }
+        .folio {
+          padding: 0 0 5mm;
+          border-bottom: 1.5pt solid var(--accent);
+          font-size: 10.5pt;
+          height: 12mm;
+        }
+        .folio b {
+          font-size: 10.5pt;
+        }
+        .scene,
+        .scene.wide {
+          display: grid;
+          grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+          height: 170mm;
+          margin-top: 6mm;
+        }
+        .scene.wide {
+          grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr);
+        }
+        .copy {
+          padding: 1mm 9mm 1mm 0;
+          align-self: center;
+        }
+        h2 {
+          font-size: 23pt;
+        }
+        .route {
+          font-size: 11pt;
+          margin: 4mm 0 6mm;
+        }
+        .result strong {
+          font-size: 15pt;
+        }
+        figure {
+          padding: 3mm;
+          border-radius: 2mm;
+          gap: 2mm;
+        }
+        .shot img {
+          max-height: 158mm;
+          box-shadow: none;
+          border-radius: 1mm;
+        }
+        .wide .shot img {
+          max-height: 130mm;
+        }
+        figcaption {
+          font-size: 9.4pt;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <h1 class="brand">
+          <svg
+            viewBox="0 0 36 40"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            aria-hidden="true"
+          >
+            <path d="M2 35h32M7 35V6l14-3v32m0-23 9 3v20M12 12h4m-4 7h4m-4 7h4m9-5h2m-2 6h2" /></svg
+          ><span>BUILD CONTROL<small>От создания объекта до закрытия</small></span>
+        </h1>
+        <button type="button" id="print" hidden>Печать</button>
+      </div>
+    </header>
+    <main>
+      <nav class="nav" aria-label="Навигация по руководству" hidden>
+        <label
+          >Маршрут показа<select id="filter">
+            <option value="all">Весь путь · 19 шагов</option>
+            <option value="short">Показ за 5 минут</option>
+            <option value="dir">Директор</option>
+            <option value="eng">Прораб</option>
+            <option value="brg">Бригадир</option>
+            <option value="wh">Кладовщик</option>
+            <option value="supplier">Пример с поставщиком</option>
+          </select></label
+        >
+        <label>Перейти к шагу<select id="chapter"></select></label>
+      </nav>
+      <noscript
+        ><p class="noscript">
+          Руководство открыто целиком. Для перехода к следующему шагу прокрутите страницу.
+        </p></noscript
+      >
+      <div class="stage">
+        <section data-role="dir" aria-labelledby="s1">
+          <div class="folio">
+            <b>Директор</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 01 из 19</span>
+          </div>
+          <div class="scene wide">
+            <div class="copy">
+              <h2 id="s1">Создать объект</h2>
+              <p class="route">Объекты → + Новый объект</p>
+              <ol>
+                <li>
+                  Впишите ЖК «Ала-Тоо» и город Бишкек. Укажите один блок, три этажа и первый номер
+                  этажа 1. Прораба можно выбрать позже.
+                </li>
+                <li>
+                  Сверьте номера 01, 02, 03 в предпросмотре. Нажмите «Проверить», затем «Сохранить
+                  черновик». На узком экране прокрутите форму вниз.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>1 блок · 3 этажа</strong>
+                <p>Пока это черновик. У директора есть время проверить структуру до начала работ.</p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Форма создания ЖК «Ала-Тоо» перед сохранением"
+              >
+                <img src="screens/house.png" alt="Форма создания ЖК «Ала-Тоо» перед сохранением" />
+              </button>
+
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="dir" aria-labelledby="s2">
+          <div class="folio">
+            <b>Директор</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 02 из 19</span>
+          </div>
+          <div class="scene wide">
+            <div class="copy">
+              <h2 id="s2">Где именно пойдут работы</h2>
+              <p class="route">Открыть шахматку → этаж → Открыть этаж</p>
+              <ol>
+                <li>
+                  Выберите этаж 03 и нажмите «Добавить зону». Введите «Секция А» и нажмите «Добавить».
+                  В «Основных данных» сверьте сводку, активируйте объект и назначьте ответственного
+                  прораба.
+                </li>
+                <li>
+                  Откройте «План работ». Выберите вид из справочника. В «Утвердить план» отметьте
+                  секцию, укажите 100 м² отделки и срок. Проверьте итог перед подтверждением.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>100 м² в одной зоне</strong>
+                <p>
+                  При выборе нескольких зон введённый объём повторится в каждой. Проверьте число
+                  отметок.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. После сохранения доступны шахматка, карточка и список объектов"
+              >
+                <img
+                  src="screens/created.png"
+                  alt="После сохранения доступны шахматка, карточка и список объектов"
+                />
+              </button>
+
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="dir" aria-labelledby="s3">
+          <div class="folio">
+            <b>Директор</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 03 из 19</span>
+          </div>
+          <div class="scene wide">
+            <div class="copy">
+              <h2 id="s3">Кто отвечает за результат</h2>
+              <p class="route">План работ → Материалы по плану</p>
+              <ol>
+                <li>
+                  Проверьте вид работ, единицу и подбор материалов. Предложенную норму расхода сначала
+                  проверяет специалист. Зафиксируйте основание и утвердите только проверенные данные.
+                </li>
+                <li>
+                  Назначьте бригадира для бригады и кладовщика для склада. На главной откройте объект
+                  в «Принято по объектам». Здесь виден результат приёмки.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>0 из 1 задания принято</strong>
+                <p>
+                  У задания может уже быть исполнитель и материалы. Прогресс появится после решения по
+                  работе.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Главная директора в момент выдачи материалов, принято 0 из 1 задания"
+              >
+                <img
+                  src="screens/director.png"
+                  alt="Главная директора в момент выдачи материалов, принято 0 из 1 задания"
+                />
+              </button>
+
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="wh" aria-labelledby="s4">
+          <div class="folio">
+            <b>Кладовщик</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 04 из 19</span>
+          </div>
+          <div class="scene phone">
+            <div class="copy">
+              <h2 id="s4">С чего начать учёт</h2>
+              <p class="route">Склад → Инвентаризация</p>
+              <ol>
+                <li>
+                  Проведите начальный пересчёт по местам хранения. Сверьте единицу и фактическое
+                  количество. Для номерного инструмента запишите каждую единицу с её номером.
+                </li>
+                <li>
+                  Проверьте документ и основание. Директор подтверждает результаты пересчёта. Сверьте
+                  остаток после подтверждения. В примере это 1 000 мешков цемента и перфоратор
+                  INV-00128.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>1 000 мешков и 1 инструмент</strong>
+                <p>
+                  В форме пересчёта остаток может быть скрыт. Вводите то, что пересчитали на месте,
+                  включая резерв.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Пример ввода фактического количества без подсказки учётного остатка"
+              >
+                <img
+                  src="screens/count.png"
+                  alt="Пример ввода фактического количества без подсказки учётного остатка"
+                />
+              </button>
+              <figcaption>Пример формы пересчёта с другого склада</figcaption>
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="eng" aria-labelledby="s5">
+          <div class="folio">
+            <b>Прораб</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 05 из 19</span>
+          </div>
+          <div class="scene tablet">
+            <div class="copy">
+              <h2 id="s5">Как дать задание бригаде</h2>
+              <p class="route">Главная → Назначить работу</p>
+              <ol>
+                <li>
+                  Выберите объект, строку плана и бригаду отделки. Укажите участок «Секция А», работу
+                  «Отделка стен», объём 100 м² и срок. Проверьте задание и отправьте.
+                </li>
+                <li>
+                  Откройте «Задания», чтобы увидеть статус. Для материалов используйте заявку по
+                  потребности. В нашем примере бригаде предстоит получить 300 мешков.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>1 задание · 100 м²</strong>
+                <p>
+                  Задание связывает конкретную бригаду с участком. Теперь бригадир видит, что ему
+                  предстоит сделать.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Кабинет прораба с назначением работы, приёмкой и проверкой расхода"
+              >
+                <img
+                  src="screens/foreman.png"
+                  alt="Кабинет прораба с назначением работы, приёмкой и проверкой расхода"
+                />
+              </button>
+
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="brg" aria-labelledby="s6">
+          <div class="folio">
+            <b>Бригадир</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 06 из 19</span>
+          </div>
+          <div class="scene phone">
+            <div class="copy">
+              <h2 id="s6">Как начать работу</h2>
+              <p class="route">Мои задания → карточка задания</p>
+              <ol>
+                <li>
+                  Проверьте объект, участок, объём и срок. Подтвердите получение задания и начало
+                  работы. Если начать нельзя, сообщите прорабу, что мешает.
+                </li>
+                <li>
+                  Проверьте статус в «Моих заданиях». При отсутствии материалов найдите ожидаемую
+                  поставку. Сверьте название и документ до приёмки.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>Секция А · отделка стен</strong>
+                <p>
+                  Подтверждение задания показывает, что бригада взяла работу. Получение материалов
+                  оформляется отдельно.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Задание на отделку в секции А у бригадира"
+              >
+                <img src="screens/assignment.png" alt="Задание на отделку в секции А у бригадира" />
+              </button>
+
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="wh" aria-labelledby="s7">
+          <div class="folio">
+            <b>Кладовщик</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 07 из 19</span>
+          </div>
+          <div class="scene phone">
+            <div class="copy">
+              <h2 id="s7">Что означает «В пути»</h2>
+              <p class="route">Главная → К выдаче → резерв</p>
+              <ol>
+                <li>
+                  Проверьте заявку, склад, материал и получателя. При резерве 300 из 1 000 мешков
+                  физически на складе остаётся 1 000. Свободны для других заявок 700.
+                </li>
+                <li>
+                  Оформите выдачу по документу М-1. После отправки на складе остаётся 700 мешков. В «В
+                  пути» появляется одна поставка на 300 мешков.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>700 на складе + 300 в пути</strong>
+                <p>
+                  По документу М-1 бригадир сможет найти ту же партию. Расход ещё не зарегистрирован.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Главная кладовщика с документом М-1 на 300 мешков в пути"
+              >
+                <img
+                  src="screens/dispatch.png"
+                  alt="Главная кладовщика с документом М-1 на 300 мешков в пути"
+                />
+              </button>
+
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="brg" aria-labelledby="s8">
+          <div class="folio">
+            <b>Бригадир</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 08 из 19</span>
+          </div>
+          <div class="scene phone">
+            <div class="copy">
+              <h2 id="s8">Привезли только часть</h2>
+              <p class="route">Главная → Встретить поставку</p>
+              <ol>
+                <li>
+                  Откройте М-1 и пересчитайте цемент. Если из 300 мешков доставили 280 годных, укажите
+                  280, место получения и документ. Подтвердите фактическую приёмку.
+                </li>
+                <li>
+                  Оставшиеся 20 пока числятся в пути. Проверьте остаток после ответа сервера. Для
+                  повреждённых материалов оформите расхождение отдельно.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>280 у бригады + 20 в пути</strong>
+                <p>
+                  На экране видна партия до приёмки. После пересчёта ни один из недостающих мешков не
+                  попадёт к бригаде автоматически.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Главная бригадира перед приёмкой по М-1 на 300 мешков"
+              >
+                <img
+                  src="screens/receive.png"
+                  alt="Главная бригадира перед приёмкой по М-1 на 300 мешков"
+                />
+              </button>
+
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="brg" aria-labelledby="s9">
+          <div class="folio">
+            <b>Бригадир</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 09 из 19</span>
+          </div>
+          <div class="scene phone">
+            <div class="copy">
+              <h2 id="s9">Как сдать работы</h2>
+              <p class="route">Сдача и замечания → Сдать работу</p>
+              <ol>
+                <li>
+                  Выберите задание по секции А. Замените предложенные даты на фактический период
+                  работ. Укажите 100 м² и комментарий. При необходимости приложите фото или документ.
+                </li>
+                <li>
+                  Через «Добавить расход» укажите фактические 200 мешков цемента и место хранения.
+                  Проверьте данные и отправьте. Дождитесь статуса «На проверке».
+                </li>
+              </ol>
+              <div class="result">
+                <strong>100 м² сдано · 200 мешков заявлено</strong>
+                <p>
+                  Если связь пропала, найдите черновик и проверьте статус после подключения. Не
+                  отправляйте ту же сдачу второй раз.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Сдача бригадиром объёма 100 м² по заданию на отделку"
+              >
+                <img
+                  src="screens/submit.png"
+                  alt="Сдача бригадиром объёма 100 м² по заданию на отделку"
+                />
+              </button>
+              <figcaption>
+                Период работ в учебном отчёте — 1–2 января 2026 года.
+              </figcaption>
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="eng" aria-labelledby="s10">
+          <div class="folio">
+            <b>Прораб</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 10 из 19</span>
+          </div>
+          <div class="scene phone">
+            <div class="copy">
+              <h2 id="s10">Принять только готовую часть</h2>
+              <p class="route">Приёмка → отчёт бригадира</p>
+              <ol>
+                <li>
+                  Осмотрите участок. Выберите «Принять часть». Введите 80 м², укажите принятую часть
+                  участка, причину возврата остальных 20 м² и срок исправления. Проверьте решение и
+                  подтвердите его.
+                </li>
+                <li>
+                  Отдельно проверьте расход. В этом примере подтверждены 200 мешков. Принятый объём и
+                  израсходованные материалы учитываются раздельно.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>80 м² принято · 20 м² на исправлении</strong>
+                <p>
+                  Даже при подтверждённом расходе бригада должна устранить замечание. В прогрессе пока
+                  только 80 м².
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Частичная приёмка с полями принятого объёма, участка и причины возврата"
+              >
+                <img
+                  src="screens/partial.png"
+                  alt="Частичная приёмка с полями принятого объёма, участка и причины возврата"
+                />
+              </button>
+
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="brg" aria-labelledby="s11">
+          <div class="folio">
+            <b>Бригадир</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 11 из 19</span>
+          </div>
+          <div class="scene phone">
+            <div class="copy">
+              <h2 id="s11">Исправить замечание</h2>
+              <p class="route">Сдача и замечания → Замечание</p>
+              <ol>
+                <li>
+                  Откройте замечание по исходной сдаче. Исправьте участок и укажите период,
+                  комментарий и объём исправления. Сдайте повторно только возвращённые 20 м².
+                </li>
+                <li>
+                  Укажите дополнительные 20 мешков и причину расхода. Прораб проверяет исправление и
+                  расход, директор рассматривает отклонение. После приёмки сверяйте общий итог.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>80 + 20 = 100 м²</strong>
+                <p>
+                  Первые 80 м² зачтены один раз. Общий расход составил 220 мешков. У своего объекта
+                  будут свои нормы, проверенные специалистом.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Замечание по отделке с возвращённым объёмом 20 м²"
+              >
+                <img
+                  src="screens/correction.png"
+                  alt="Замечание по отделке с возвращённым объёмом 20 м²"
+                />
+              </button>
+
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="wh" aria-labelledby="s12">
+          <div class="folio">
+            <b>Кладовщик</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 12 из 19</span>
+          </div>
+          <div class="scene phone">
+            <div class="copy">
+              <h2 id="s12">Сверить всё, что вернулось</h2>
+              <p class="route">Инструменты → Выданы</p>
+              <ol>
+                <li>
+                  Сверьте возврат 30 мешков. Из 20 в пути ещё 5 приняты бригадой, 5 помещены в
+                  карантин. Потерю остальных 10 подтвердил директор. Проверьте документы по каждому
+                  расхождению.
+                </li>
+                <li>
+                  В «Выданы» найдите перфоратор. При возврате сверьте INV-00128, комплектность и
+                  состояние. Приёмку подтверждает получатель. До передачи остатков завершите проверку
+                  инструмента и разбор карантина.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>730 на складе · 35 у бригады · 5 в карантине</strong>
+                <p>
+                  К этому моменту из 1 000 мешков 220 израсходованы, 10 потеряны и 770 учтены
+                  физически. Перфоратор учитывается по номеру.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Раздел выданных инструментов и срок возврата"
+              >
+                <img src="screens/tool.png" alt="Раздел выданных инструментов и срок возврата" />
+              </button>
+              <figcaption>Пример экрана инструментов с другим инвентарным номером</figcaption>
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="dir" aria-labelledby="s13">
+          <div class="folio">
+            <b>Директор</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 13 из 19</span>
+          </div>
+          <div class="scene wide">
+            <div class="copy">
+              <h2 id="s13">Почему объект пока открыт</h2>
+              <p class="route">Объекты → ЖК «Ала-Тоо» → Закрытие объекта</p>
+              <ol>
+                <li>
+                  Откройте контрольный список. Раскройте строку, у которой ещё нет отметки «Готово».
+                  На снимке осталась итоговая инвентаризация.
+                </li>
+                <li>
+                  К этому моменту 770 мешков и перфоратор переданы на центральный склад. Получение
+                  подтвердил его кладовщик. Кладовщик объекта завершает итоговый пересчёт и сверяет
+                  документ.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>Пройдено 7 из 8 проверок</strong>
+                <p>
+                  Работы уже приняты. Пока не подтверждена итоговая инвентаризация, кнопка закрытия
+                  остаётся недоступной.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Контрольный список с одной незавершённой проверкой"
+              >
+                <img
+                  src="screens/checks.png"
+                  alt="Контрольный список с одной незавершённой проверкой"
+                />
+              </button>
+
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="eng" aria-labelledby="s14">
+          <div class="folio">
+            <b>Прораб</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 14 из 19</span>
+          </div>
+          <div class="scene phone">
+            <div class="copy">
+              <h2 id="s14">Передать решение директору</h2>
+              <p class="route">Уведомления → Закрытие объекта</p>
+              <ol>
+                <li>
+                  Выберите ЖК «Ала-Тоо» и опишите основание. Укажите, что работы приняты, остатки
+                  переданы и инструмент возвращён. Проверьте адресата и нажмите «Отправить запрос».
+                </li>
+                <li>
+                  Кладовщик также может направить запрос. Если директор попросит уточнения, откройте
+                  уведомление, проверьте документ и ответьте в том же запросе.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>Запрос у директора</strong>
+                <p>
+                  Инициатор сообщает, что его часть выполнена. За окончательное закрытие отвечает
+                  директор.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Уведомления прораба с основанием и адресатом запроса"
+              >
+                <img
+                  src="screens/request.png"
+                  alt="Уведомления прораба с основанием и адресатом запроса"
+                />
+              </button>
+
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="dir" aria-labelledby="s15">
+          <div class="folio">
+            <b>Директор</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 15 из 19</span>
+          </div>
+          <div class="scene phone">
+            <div class="copy">
+              <h2 id="s15">Закрыть объект</h2>
+              <p class="route">Согласования → Закрыть объект</p>
+              <ol>
+                <li>
+                  Сверьте объект, принятые 100 м², отсутствие открытых замечаний и состояние склада.
+                  Изучите «Лист закрытия» и «Ход запроса». Если информации мало, запросите уточнение.
+                </li>
+                <li>
+                  После восьми проверок нажмите «Закрыть объект». Проверьте основание и подтвердите
+                  решение. Дождитесь ответа системы.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>Пройдены все 8 проверок</strong>
+                <p>
+                  Директор видит результат работ и сверку склада в одном месте. Здесь же он решает,
+                  достаточно ли оснований для закрытия.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Решение директора по заявке с восемью успешными проверками"
+              >
+                <img
+                  src="screens/approval.png"
+                  alt="Решение директора по заявке с восемью успешными проверками"
+                />
+              </button>
+
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="dir" aria-labelledby="s16">
+          <div class="folio">
+            <b>Директор</b><span>Учебный ЖК «Ала-Тоо»</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 16 из 19</span>
+          </div>
+          <div class="scene phone">
+            <div class="copy">
+              <h2 id="s16">Найти документы после закрытия</h2>
+              <p class="route">Объекты → Закрытые → ЖК «Ала-Тоо»</p>
+              <ol>
+                <li>
+                  Откройте карточку, проверьте статус «Закрыт», основание, принятый объём и номер
+                  итоговой инвентаризации. Для просмотра решений откройте «История».
+                </li>
+                <li>
+                  Подведите итог. Приняты 100 м². Все 1 000 мешков прослеживаются от начального
+                  остатка до расхода, потери или передачи. Инструмент вернулся на склад.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>220 + 10 + 770 = 1 000 мешков</strong>
+                <p>
+                  После закрытия сохраняются история и документы. По ним можно объяснить, кто
+                  подтвердил каждую операцию.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Закрытая карточка ЖК «Ала-Тоо» с итогом в 100 м²"
+              >
+                <img
+                  src="screens/closed.png"
+                  alt="Закрытая карточка ЖК «Ала-Тоо» с итогом в 100 м²"
+                />
+              </button>
+
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="wh" aria-labelledby="s17">
+          <div class="folio">
+            <b>Кладовщик</b><span>Поставщик · отдельный пример</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 17 из 19</span>
+          </div>
+          <div class="scene phone">
+            <div class="copy">
+              <h2 id="s17">Если не хватило товара</h2>
+              <p class="route">Поступления → Новая накладная</p>
+              <ol>
+                <li>
+                  Выберите поставщика и склад. По накладной должно быть 20 кг штукатурки. Пришло 7,25
+                  кг. Внесите оба количества и причину, проверьте документ и проведите накладную.
+                </li>
+                <li>
+                  На склад поступит 7,25 кг. В разделе «Поставщики» включите «Только с
+                  недопоставками», откройте строку и укажите согласованный срок довоза.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>20 − 7,25 = 12,75 кг</strong>
+                <p>
+                  Это отдельная ситуация с поставщиком. Важно сохранить оба числа, чтобы знать,
+                  сколько ещё должны привезти.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Сравнение количества по накладной и фактически принятой штукатурки"
+              >
+                <img
+                  src="screens/invoice.png"
+                  alt="Сравнение количества по накладной и фактически принятой штукатурки"
+                />
+              </button>
+              <figcaption>Отдельный пример со штукатуркой</figcaption>
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="wh" aria-labelledby="s18">
+          <div class="folio">
+            <b>Кладовщик</b><span>Поставщик · отдельный пример</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 18 из 19</span>
+          </div>
+          <div class="scene phone">
+            <div class="copy">
+              <h2 id="s18">Зачесть довоз один раз</h2>
+              <p class="route">Поступления → Поставщики → недопоставка</p>
+              <ol>
+                <li>
+                  Когда привезут оставшиеся 12,75 кг, оформите фактический приход второй накладной.
+                  Вернитесь к исходной недопоставке и найдите «Довоз из накладной».
+                </li>
+                <li>
+                  Проверьте поставщика, склад, материал и количество. Выберите строку второй накладной
+                  и нажмите «Зачесть довоз». Сверьте остаток к довозу.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>7,25 + 12,75 = 20 кг</strong>
+                <p>
+                  Вторая накладная уже увеличила остаток. Зачёт связывает две записи и закрывает
+                  недопоставку без повторного прихода.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. Выбор второй накладной для зачёта 12,75 кг"
+              >
+                <img src="screens/makeup.png" alt="Выбор второй накладной для зачёта 12,75 кг" />
+              </button>
+              <figcaption>Отдельный пример со штукатуркой</figcaption>
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+        <section data-role="dir" aria-labelledby="s19">
+          <div class="folio">
+            <b>Директор</b><span>Поставщик · отдельный пример</span
+            ><span>BUILD CONTROL &nbsp; / &nbsp; 19 из 19</span>
+          </div>
+          <div class="scene phone">
+            <div class="copy">
+              <h2 id="s19">Проверить историю поставщика</h2>
+              <p class="route">Объекты → Контроль поставок → Поставщики</p>
+              <ol>
+                <li>
+                  Найдите поставщика по названию, контакту или ИНН. Для новой компании нажмите
+                  «Добавить поставщика», укажите название для накладных, проверьте реквизиты и
+                  закрепите материалы.
+                </li>
+                <li>
+                  В карточке откройте историю расхождений. Сопоставьте исходную накладную, срок, дату
+                  и документ довоза. Для этой строки осталось довезти 0 кг.
+                </li>
+              </ol>
+              <div class="result">
+                <strong>Недопоставка устранена</strong>
+                <p>
+                  Склад видит свои поставки. Директор может оценить исполнение по всей организации и
+                  проверить, как устранили недостачу.
+                </p>
+              </div>
+            </div>
+            <figure>
+              <button
+                class="shot"
+                type="button"
+                aria-label="Увеличить снимок. История по поставщику с зачтённым довозом 12,75 кг"
+              >
+                <img
+                  src="screens/supplier.png"
+                  alt="История по поставщику с зачтённым довозом 12,75 кг"
+                />
+              </button>
+              <figcaption>Отдельный пример со штукатуркой</figcaption>
+              <span class="zoomHint">Нажмите на снимок, чтобы увеличить</span>
+            </figure>
+          </div>
+        </section>
+      </div>
+    </main>
+    <nav class="bottom" aria-label="Перелистывание" hidden>
+      <button id="prev" type="button">← Назад</button>
+      <div class="progress">
+        <progress aria-label="Прогресс по маршруту" id="meter" value="1" max="19"></progress
+        ><span id="position"></span>
+      </div>
+      <button id="next" type="button">Далее →</button>
+    </nav>
+    <div class="screenReader" role="status" id="status"></div>
+    <dialog id="zoom" aria-label="Увеличенный снимок приложения" class="fit">
+      <div class="viewer">
+        <button type="button" id="scale">В полном размере</button
+        ><button type="button" id="close" autofocus>Закрыть</button>
+      </div>
+      <img alt="" id="large" />
+    </dialog>
+    <script>
+      "use strict";
+      const byId = (id) => document.getElementById(id);
+      const list = Array.from(document.querySelectorAll(".stage section"));
+      const filter = byId("filter"),
+        chapter = byId("chapter"),
+        modal = byId("zoom");
+      const back = byId("prev"),
+        next = byId("next"),
+        meter = byId("meter");
+      const quick = [1, 5, 7, 8, 10, 11, 13, 16];
+      let pages = list,
+        cursor = 0;
+      const title = (s) => s.querySelector("h2").textContent;
+      function show(index, scroll = true) {
+        cursor = index;
+        list.forEach((s) => s.classList.toggle("active", s === pages[cursor]));
+        chapter.selectedIndex = cursor;
+        back.disabled = cursor === 0;
+        next.textContent = cursor === pages.length - 1 ? "В начало" : "Далее →";
+        meter.max = pages.length;
+        meter.value = cursor + 1;
+        byId("position").textContent = cursor + 1 + " из " + pages.length;
+        byId("status").textContent = byId("position").textContent + ". " + title(pages[cursor]);
+        if (scroll) window.scrollTo(0, 0);
+      }
+      function choose() {
+        const route = filter.value;
+        pages = list.filter(
+          (s, i) =>
+            route === "all" ||
+            s.dataset.role === route ||
+            (route === "short" && quick.includes(i + 1)) ||
+            (route === "supplier" && i >= 16),
+        );
+        chapter.replaceChildren(
+          ...pages.map(
+            (s) => new Option(String(list.indexOf(s) + 1).padStart(2, "0") + " · " + title(s)),
+          ),
+        );
+        show(0);
+      }
+      function resetZoom(fit) {
+        modal.classList.toggle("fit", fit);
+        byId("scale").textContent = fit ? "В полном размере" : "Вписать в окно";
+        modal.scrollTo(0, 0);
+      }
+      filter.addEventListener("change", choose);
+      chapter.addEventListener("change", () => show(chapter.selectedIndex));
+      back.addEventListener("click", () => show(Math.max(0, cursor - 1)));
+      next.addEventListener("click", () => show((cursor + 1) % pages.length));
+      document.addEventListener("keydown", (e) => {
+        if (
+          modal.open ||
+          e.target.closest("select") ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey ||
+          e.shiftKey
+        )
+          return;
+        if (e.key === "ArrowLeft" && cursor > 0) {
+          e.preventDefault();
+          show(cursor - 1);
+        }
+        if (e.key === "ArrowRight" && cursor < pages.length - 1) {
+          e.preventDefault();
+          show(cursor + 1);
+        }
+      });
+      document.querySelectorAll(".shot").forEach((button) =>
+        button.addEventListener("click", () => {
+          const image = button.querySelector("img");
+          byId("large").src = image.src;
+          byId("large").alt = image.alt;
+          resetZoom(true);
+          modal.showModal();
+        }),
+      );
+      byId("scale").addEventListener("click", () => resetZoom(!modal.classList.contains("fit")));
+      byId("close").addEventListener("click", () => modal.close());
+      modal.addEventListener("close", () => byId("large").removeAttribute("src"));
+      byId("print").addEventListener("click", () => window.print());
+      document.querySelectorAll("[hidden]").forEach((node) => (node.hidden = false));
+      document.body.classList.add("live");
+      filter.value = "all";
+      choose();
+    </script>
+  </body>
+</html>
