@@ -130,6 +130,9 @@ export function avatarInitials(name: string) {
     .join("")
     .toUpperCase();
 }
+export function avatarLinkLabel(label: string, name: string) {
+  return [label, avatarInitials(name)].filter(Boolean).join(" · ");
+}
 export function Avatar({ name }: { name: string }) {
   const letters = avatarInitials(name);
   return (

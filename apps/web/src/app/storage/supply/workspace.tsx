@@ -21,7 +21,7 @@ import {
   profileHref,
   powersTitle,
 } from "../../work/sections";
-import { Avatar, avatarInitials } from "../../work/controls";
+import { Avatar, avatarLinkLabel } from "../../work/controls";
 import { useSupply } from "./use-supply";
 import { Board } from "./board";
 import { supplyLabels } from "./labels";
@@ -81,12 +81,10 @@ export function SupplyWorkspace({
             </Link>
             <Link
               prefetch={false}
-              aria-label={[
+              aria-label={avatarLinkLabel(
                 role === "ENG" ? powersTitle[language] : nav.account,
-                avatarInitials(d.name),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
+                d.name,
+              )}
               href={profileHref(role, d.tenantId)}
             >
               <Avatar name={d.name} />

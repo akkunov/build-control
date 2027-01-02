@@ -18,7 +18,7 @@ import {
   profileHref,
   powersTitle,
 } from "../../work/sections";
-import { Avatar } from "../../work/controls";
+import { Avatar, avatarLinkLabel } from "../../work/controls";
 import { useWorkIndex } from "./use-work-index";
 import { workModel, type Model } from "./model";
 import { WorkList, TeamList } from "./director-lists";
@@ -101,7 +101,10 @@ export function WorkIndex({
             <Link
               href={profileHref(role, m.data.tenant)}
               prefetch={false}
-              aria-label={role === "ENG" ? powersTitle[language] : nav.account}
+              aria-label={avatarLinkLabel(
+                role === "ENG" ? powersTitle[language] : nav.account,
+                m.data.name,
+              )}
             >
               <Avatar name={m.data.name} />
             </Link>

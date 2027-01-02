@@ -53,7 +53,10 @@ async function inspect(page, panel, tag, width, deep) {
     const violations = await page.evaluate(async () =>
       (
         await window.axe.run(document, {
-          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] },
+          runOnly: {
+            type: "tag",
+            values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+          },
         })
       ).violations.map((v) => [
         v.id,

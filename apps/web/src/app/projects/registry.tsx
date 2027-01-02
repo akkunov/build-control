@@ -90,7 +90,8 @@ export function Registry({
     <button
       className={w.link}
       onClick={() => open(p.id, true)}
-      aria-label={copy.board}
+      aria-label={copy.matrix + " · " + p.name}
+      title={copy.board}
     >
       {copy.matrix}
       <Icon icon={icon_chevron_right} size={16} decorative />

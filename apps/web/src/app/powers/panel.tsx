@@ -13,7 +13,7 @@ import { ApplicationShell, type ShellLabels } from "../../widgets/shell/shell";
 import { supplySections } from "../../widgets/shell/supply-routes";
 import { workSections } from "../work/sections";
 import { workLabels } from "../work/labels";
-import { Avatar } from "../work/controls";
+import { Avatar, avatarLinkLabel } from "../work/controls";
 import { access, readCabinet, AuthInterruption } from "../login/auth-request";
 import { clearReports } from "../brigades/queue";
 import { copy } from "./labels";
@@ -177,7 +177,10 @@ export function PowersPanel({
           {theme}
           {ready && (
             <button
-              aria-label={l.title + " · " + ready.name}
+              aria-label={avatarLinkLabel(
+                l.title + " · " + ready.name,
+                ready.name,
+              )}
               onClick={() => go(home)}
             >
               <Avatar name={ready.name} />

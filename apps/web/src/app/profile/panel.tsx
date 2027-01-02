@@ -9,7 +9,7 @@ import { access, readCabinet, AuthInterruption } from "../login/auth-request";
 import { selectReportScope, clearReports } from "../brigades/queue";
 import { workSections, accountHref } from "../work/sections";
 import { workLabels } from "../work/labels";
-import { Avatar } from "../work/controls";
+import { Avatar, avatarLinkLabel } from "../work/controls";
 import {
   model,
   type ResultState,
@@ -271,7 +271,10 @@ export function ProfilePanel(props: Props) {
             </Link>
             <button
               onClick={() => go("overview")}
-              aria-label={l.title + " · " + ctx.profile.name}
+              aria-label={avatarLinkLabel(
+                l.title + " · " + ctx.profile.name,
+                ctx.profile.name,
+              )}
             >
               <Avatar name={ctx.profile.name} />
             </button>

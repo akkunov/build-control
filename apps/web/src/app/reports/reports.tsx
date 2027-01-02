@@ -12,7 +12,7 @@ import {
   profileHref,
   powersTitle,
 } from "../work/sections";
-import { Avatar } from "../work/controls";
+import { Avatar, avatarLinkLabel } from "../work/controls";
 import { homeLabels } from "../inbox/overview";
 import { copy } from "./labels";
 import { info, overviewTime } from "./model";
@@ -73,7 +73,10 @@ export function Reports({
             </Link>
             <Link
               prefetch={false}
-              aria-label={role === "ENG" ? powersTitle[language] : nav.account}
+              aria-label={avatarLinkLabel(
+                role === "ENG" ? powersTitle[language] : nav.account,
+                scope.name,
+              )}
               href={profileHref(role, tenant)}
             >
               <Avatar name={scope.name} />

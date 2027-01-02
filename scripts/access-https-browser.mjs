@@ -1193,7 +1193,7 @@ export async function testAccessBrowser(browser, origin, password) {
     await openProjectList(director, origin, "ru", "light");
     await director.addScriptTag({ path: axePath });
     await main.getByLabel(t.search, { exact: true }).fill("HTTPS project");
-    await click("Открыть шахматку");
+    await click("Шахматка · HTTPS project");
     await main.locator("[data-plan='2'][data-floor]").first().waitFor();
     await main
       .getByRole("combobox", { name: "Вид работы", exact: true })
@@ -1621,7 +1621,7 @@ export async function testAccessBrowser(browser, origin, password) {
             exact: true,
           })
           .fill("HTTPS project");
-        await click(lang === "ru" ? "Открыть шахматку" : "Шахматканы ачуу");
+        await click("Шахматка · HTTPS project");
         await main.locator('[data-floor][data-plan="6"]').first().click();
         const zone = main.locator(
           '[data-zone-detail="' + zoneResult.body.nodeId + '"]',

@@ -117,7 +117,7 @@ export async function checkWorkViews(context, origin, role, tenant) {
                   await window.axe.run(document, {
                     runOnly: {
                       type: "tag",
-                      values: ["wcag2a", "wcag2aa", "wcag21aa"],
+                      values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
                     },
                   })
                 ).violations.map((v) => [
