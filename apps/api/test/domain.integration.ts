@@ -11,6 +11,8 @@ import {
 } from "../src/auth/admin-factor.js";
 import {
   createIdentityLifecycle,
+  bootstrapPilot,
+  IdentityDenied,
   bootstrapSystemAdmin,
 } from "../src/auth/identity-lifecycle.js";
 import { readDomainEnvironment } from "../src/auth/domain-environment.js";
@@ -85,13 +87,67 @@ test("administrator proof, shared limits, concurrent consumption, rollback, devi
   const device = process.env.BC_TEST_DEVICE;
   assert.ok(password && factorKey && device);
   const login = { email, password };
-  const { userId } = await bootstrapSystemAdmin(db, {
+  const initial = {
     ...login,
     displayName: "QA Admin",
-  });
-  const org = await db.organization.create({
-    data: { name: "Build test", isActive: true },
-  });
+    organization: " Учебная организация ",
+  };
+  const forbidden = { code: "DENIED" };
+  await assert.rejects(bootstrapSystemAdmin(db, initial), { code: "INVALID" });
+  await assert.rejects(bootstrapPilot(identity.prisma, initial), forbidden);
+  for (const organization of [" ", "A\nB", "X".repeat(121)]) {
+    await assert.rejects(bootstrapPilot(db, { ...initial, organization }), {
+      code: "INVALID",
+    });
+  }
+  const inactive = await db.organization.create({ data: { name: "Existing" } });
+  await assert.rejects(bootstrapPilot(db, initial), forbidden);
+  await db.organization.delete({ where: { id: inactive.id } });
+  await db.$executeRaw`ALTER TABLE auth_admin_event ADD CONSTRAINT qa_fail_bootstrap CHECK (kind <> 'ADMIN_BOOTSTRAPPED')`;
+  try {
+    await assert.rejects(bootstrapPilot(db, initial), /qa_fail_bootstrap/);
+    assert.equal(await db.organization.count(), 0);
+    assert.equal(await db.systemAdmin.count(), 0);
+    assert.equal(await db.user.count(), 0);
+  } finally {
+    await db.$executeRaw`ALTER TABLE auth_admin_event DROP CONSTRAINT qa_fail_bootstrap`;
+  }
+  const attempts = await Promise.allSettled([
+    bootstrapPilot(db, initial),
+    bootstrapPilot(db, initial),
+  ]);
+  const winners = attempts.filter((result) => result.status === "fulfilled");
+  assert.equal(winners.length, 1);
+  assert.ok(
+    attempts.some(
+      (result) =>
+        result.status === "rejected" &&
+        result.reason instanceof IdentityDenied &&
+        ["DENIED", "BUSY"].includes(result.reason.code),
+    ),
+  );
+  await assert.rejects(bootstrapPilot(db, initial), forbidden);
+  const winner = winners[0];
+  assert.ok(winner?.value.tenantId);
+  const { userId, tenantId } = winner.value;
+  const org = await db.organization.findFirstOrThrow();
+  assert.equal(org.id, tenantId);
+  assert.equal(org.name, "Учебная организация");
+  assert.equal(org.isActive, true);
+  assert.equal(await db.organization.count(), 1);
+  assert.equal(await db.systemAdmin.count(), 1);
+  assert.equal(await db.membership.count(), 0);
+  assert.equal(
+    await db.authAdminEvent.count({
+      where: {
+        actorId: userId,
+        targetId: userId,
+        kind: "ADMIN_BOOTSTRAPPED",
+        tenantId: org.id,
+      },
+    }),
+    1,
+  );
   const settings = { origin, recoveryOrigin, secret: key(), factorKey };
   const factor = await createAdminFactor(identity.prisma, settings);
   const second = await createAdminFactor(identity.prisma, settings);

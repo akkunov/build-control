@@ -38,6 +38,12 @@ try {
     );
   };
   await check("Организация", "Кто проверяет");
+  const pilot = JSON.parse(await readFile(new URL("../../scripts/pilot/kok-zhar.json",import.meta.url),"utf8"));
+  await open(pilot);
+  await check();
+  assert.equal(await field("house_project").inputValue(), "ЖК «Көк-Жар»");
+  assert.equal(await field("stock_amount").inputValue(), "75");
+  assert.equal(await field("stock_serial", 1).inputValue(), "KJ-0001");
   await page.locator("#sample").click();
   await check();
   assert.equal(await field("stock_amount").inputValue(), "1000");

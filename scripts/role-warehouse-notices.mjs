@@ -191,6 +191,24 @@ export async function checkWarehouseNotices(context, origin, tenant, fixture) {
         await shot(page, "wh-" + view + "-ru-light-1440");
         await page.goBack();
         await detail.waitFor();
+        if (kind === "ESCALATED") {
+          // Move focus as soon as the list reappears, before the next paint.
+          await panel.evaluate((root, event) => {
+            const observer = new MutationObserver(() => {
+              const row = root.querySelector(
+                '[data-feed="list"] [data-event="' + event + '"]',
+              );
+              if (!row) return;
+              observer.disconnect();
+              row.focus();
+            });
+            observer.observe(root, {
+              subtree: true,
+              childList: true,
+              attributes: true,
+            });
+          }, specific.kind);
+        }
         await reverse();
         await ready();
         console.log("ROLE-NOTIFICATIONS-17 register and back PASS", kind);
@@ -199,7 +217,19 @@ export async function checkWarehouseNotices(context, origin, tenant, fixture) {
     const selected = list
       .locator('[data-event="' + specific.kind + '"]')
       .first();
-    await selected.focus();
+    if (fixture) await selected.focus();
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => resolve(true)),
+          ),
+        ),
+    );
+    assert.ok(await selected.evaluate((row) => row === document.activeElement));
+    assert.equal(new URL(page.url()).pathname, "/inbox");
+    assert.ok((await page.title()).trim());
+    assert.deepEqual(issues, []);
     await page.keyboard.press("Enter");
     await detail.waitFor();
     assert.match(new URL(page.url()).hash, /^#notice-/);

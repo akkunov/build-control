@@ -2,7 +2,10 @@ import { stdin, stdout } from "node:process";
 import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
 import { manageAdminFactor, newFactorSecret } from "../auth/admin-factor.js";
-import { bootstrapSystemAdmin } from "../auth/identity-lifecycle.js";
+import {
+  bootstrapPilot,
+  bootstrapSystemAdmin,
+} from "../auth/identity-lifecycle.js";
 import { createDatabase } from "../common/database.js";
 
 // An attended, private DBA terminal only. No credentials in argv or history.
@@ -18,6 +21,7 @@ async function main() {
     !/^[a-f0-9]{64}$/.test(factorKey) ||
     extra.length ||
     (kind !== "bootstrap" &&
+      kind !== "bootstrap-pilot" &&
       kind !== "enroll" &&
       kind !== "replace" &&
       kind !== "revoke")
@@ -48,10 +52,19 @@ async function main() {
       throw new Error();
     const email = (await ask("Электронная почта")).trim().toLowerCase();
     const password = await ask("Пароль администратора");
-    if (kind === "bootstrap") {
+    if (kind === "bootstrap" || kind === "bootstrap-pilot") {
       const displayName = await ask("Имя администратора");
       if (password !== (await ask("Повторите пароль"))) throw new Error();
-      await bootstrapSystemAdmin(db.prisma, { email, password, displayName });
+      const admin = { email, password, displayName };
+      if (kind === "bootstrap-pilot") {
+        const organization = await ask("Название первой организации");
+        if (organization !== (await ask("Повторите название организации")))
+          throw new Error();
+        await bootstrapPilot(db.prisma, { ...admin, organization });
+        stdout.write("Первая организация создана.\n");
+      } else {
+        await bootstrapSystemAdmin(db.prisma, admin);
+      }
       stdout.write(
         "Учётная запись создана. Для входа привяжите приложение командой enroll.\n",
       );

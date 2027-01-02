@@ -383,6 +383,7 @@ try {
   if (process.argv.includes("--domain")) {
     const { testDomain } = await import("./domain-browser.mjs");
     await testDomain(env, await findOpenSSL());
+    if (drill) await drill();
   } else await runExistingSuite();
 } finally {
   try {

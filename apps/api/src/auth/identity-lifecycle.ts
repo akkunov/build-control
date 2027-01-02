@@ -79,8 +79,31 @@ async function createProfile(
 
 // Explicit offline DBA operation. Never import into the HTTP bootstrap.
 // Email verification here is an operator attestation, not email delivery.
+const administrator = z.strictObject({ email, displayName, password });
+const pilot = administrator.extend({
+  organization: z
+    .string()
+    .trim()
+    .min(1)
+    .max(120)
+    .regex(/^[^\p{Cc}]+$/u),
+});
+
 export async function bootstrapSystemAdmin(db: PrismaClient, input: unknown) {
-  const data = parse(z.strictObject({ email, displayName, password }), input);
+  const { userId } = await initialize(db, parse(administrator, input));
+  return { userId };
+}
+
+export async function bootstrapPilot(db: PrismaClient, input: unknown) {
+  const { organization, ...admin } = parse(pilot, input);
+  return initialize(db, admin, organization);
+}
+
+async function initialize(
+  db: PrismaClient,
+  data: z.infer<typeof administrator>,
+  organization?: string,
+) {
   const role = await db.$queryRaw<{ allowed: boolean }[]>`
     SELECT current_user = 'foundation_migrate'
       AND session_user = current_user AS allowed
@@ -94,10 +117,20 @@ export async function bootstrapSystemAdmin(db: PrismaClient, input: unknown) {
     if (lock[0]?.locked !== true) throw new IdentityDenied("BUSY");
     if ((await tx.systemAdmin.count()) !== 0)
       throw new IdentityDenied("DENIED");
+    let tenantId: string | null = null;
+    if (organization !== undefined) {
+      await tx.$executeRaw`LOCK TABLE "iam_organization" IN SHARE ROW EXCLUSIVE MODE NOWAIT`;
+      if ((await tx.organization.count()) !== 0)
+        throw new IdentityDenied("DENIED");
+      const tenant = await tx.organization.create({
+        data: { name: organization, isActive: true },
+      });
+      tenantId = tenant.id;
+    }
     const userId = await createProfile(tx, data, hashed);
     await tx.systemAdmin.create({ data: { userId, isActive: true } });
-    await audit(tx, userId, userId, "ADMIN_BOOTSTRAPPED");
-    return { userId };
+    await audit(tx, userId, userId, "ADMIN_BOOTSTRAPPED", tenantId);
+    return { userId, tenantId };
   });
 }
 

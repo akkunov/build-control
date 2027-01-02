@@ -1,6 +1,6 @@
 import { warehouseTarget } from "../storage/warehouse-target";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@build-control/ui";
 import {
   icon_bell,
@@ -207,6 +207,7 @@ export function WarehouseFeed({
   const [help, explain] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const last = useRef<HTMLButtonElement | null>(null);
+  const restoreFocus = useRef(false);
   const title = (n: Notice) =>
     n.urgent ? l.urgent : partial(n) ? l.partial : c[n.kind];
   const entries = (key: "warehouseId" | "projectId" | "kind") =>
@@ -278,15 +279,19 @@ export function WarehouseFeed({
       heading.current?.scrollIntoView({ block: "start" });
     });
   }
+  // Restore focus with the list commit, before the user can select another row.
+  useLayoutEffect(() => {
+    if (!restoreFocus.current) return;
+    restoreFocus.current = false;
+    if (last.current?.isConnected) last.current.focus();
+    else heading.current?.focus();
+  }, [confirmation, hash]);
   function back() {
+    restoreFocus.current = true;
     const fromDialog = !!confirmation;
     confirm(undefined);
     remember(undefined);
     if (!fromDialog) go(tab === "all" ? "" : tab);
-    requestAnimationFrame(() => {
-      if (last.current?.isConnected) last.current.focus();
-      else heading.current?.focus();
-    });
   }
   function open(n: Notice, button: HTMLButtonElement) {
     last.current = button;

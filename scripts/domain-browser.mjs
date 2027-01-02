@@ -12,6 +12,8 @@ import { runPnpm, run, startServer, freeLoopbackPort } from "./process.mjs";
 import { newFactorSecret } from "../apps/api/dist/auth/admin-factor.js";
 import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
 import { catalog as ky } from "../packages/i18n/src/dictionaries/ky.ts";
+import { onboard } from "./pilot/onboarding.mjs";
+import pilot from "./pilot/kok-zhar.json" with { type: "json" };
 
 const key = () => randomBytes(32).toString("hex");
 const apiRequire = createRequire(
@@ -219,9 +221,9 @@ async function exercise(browser, ops, staff, password, device) {
         "MFA challenge, rejection, session and cookie isolation verified",
       );
       phase = "verified creation";
-      await adminPage
+      const [tenantId] = await adminPage
         .locator("select#admin-organization")
-        .selectOption({ label: "Build test" });
+        .selectOption({ label: pilot.house.company });
       await adminPage.locator("[name=name]").fill("QA Employee");
       await adminPage.locator("[name=email]").fill(email);
       await adminPage.getByLabel(a.eng, { exact: true }).check();
@@ -323,6 +325,9 @@ async function exercise(browser, ops, staff, password, device) {
       await login(updated, 401);
       await login(nextPassword, 200);
       await button(user, auth.logout).waitFor();
+      phase = "pilot onboarding";
+      await onboard(browser, adminPage, staff, tenantId);
+      phase = "logout";
       await submit(adminPage, auth.logout, adminPath + "logout", 200);
       assert.equal(await post(adminPage, adminPath + "session"), 401);
       for (const page of [adminPage, user])
@@ -346,7 +351,9 @@ async function exercise(browser, ops, staff, password, device) {
       "Domain browser failed at",
       phase,
       error.name,
-      error.stack?.match(/domain-browser\.mjs:\d+:\d+/)?.[0],
+      error.stack?.match(
+        /(?:domain-browser|onboarding|site)\.mjs:\d+:\d+/,
+      )?.[0],
     );
     if (error.name === "AssertionError") throw error;
     throw new Error("Domain browser check failed at " + phase);
@@ -380,7 +387,8 @@ export async function testDomain(env, openssl) {
       if (
         (privileged || employee) &&
         (path.startsWith("/_next/") ||
-          path === (privileged ? "/admin" : "/login"))
+          path === (privileged ? "/admin" : "/login") ||
+          (employee && ["/projects", "/home"].includes(path.split("?")[0])))
       )
         target = web;
       if (
