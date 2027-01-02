@@ -151,7 +151,7 @@ export function useSave(
     }
   }
   const notice = busy ? (
-    <p role="status">{f.sending}</p>
+    <p role="status">{l.saving}</p>
   ) : error ? (
     <div role="alert">
       {error}{" "}

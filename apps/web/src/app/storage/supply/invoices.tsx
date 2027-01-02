@@ -151,7 +151,7 @@ export function Invoices(props: Props) {
               {error}{" "}
               <button
                 type="button"
-                onClick={() => go(query.supplier, query.page)}
+                onClick={() => go(query.supplier, query.page, query.partnerId)}
               >
                 {l.retry}
               </button>

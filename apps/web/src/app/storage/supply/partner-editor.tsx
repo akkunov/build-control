@@ -212,7 +212,7 @@ export function PartnerEditor({
                 }}
               >
                 <option value="">
-                  {f.choose} · {options.length}
+                  {l.chooseMaterial} · {options.length}
                 </option>
                 {options.map((m) => (
                   <option value={m.id} key={m.id}>

@@ -75,6 +75,10 @@ export async function testPartners({
   for (const material of [plaster, primer])
     await field(edit, "link").selectOption(material.materialId);
   assert.equal(await edit.locator("[data-linked-material]").count(), 2);
+  assert.match(
+    await field(edit, "link").locator("option:checked").innerText(),
+    /^Выберите материал/,
+  );
   await matrix("ru", "light", "partnerEdit", edit);
   const profile = await apply(page, edit.locator("[type=submit]"));
   await overview(page).getByText("001033", { exact: true }).waitFor();
@@ -119,6 +123,15 @@ export async function testPartners({
       await open(wh, lang, theme);
       await inspect(wh);
       assert.equal(await wh.locator("[data-partner-editor]").count(), 0);
+      assert.equal(
+        await field(
+          wh.locator('[data-shortage="' + source.externalId + '"]'),
+          "delivery",
+        )
+          .locator("option:checked")
+          .textContent(),
+        lang === "ru" ? "Выберите накладную" : "Коштомо кагазды тандаңыз",
+      );
       await matrix(lang, theme, "partnerCard", overview(wh));
     }
   const issue = wh.locator('[data-shortage="' + source.externalId + '"]');
@@ -249,5 +262,45 @@ export async function testPartners({
   await matrix("ru", "light", "partnerSnapshot", snapshot);
   console.log(
     "Stage 33 HTTPS autofill by material, preserved profile, exact supplier history and director review PASS",
+  );
+
+  await open(page, "ru", "light");
+  await directory(page)
+    .locator("[data-partner-card]")
+    .filter({ hasText: "QA Север" })
+    .locator("[data-open-partner]")
+    .click();
+  await overview(page).getByText("QA33", { exact: true }).waitFor();
+  await button(directory(page), "Изменить карточку").click();
+  await field(edit, "link").selectOption(plaster.materialId);
+  await apply(page, edit.locator("[type=submit]"));
+  await overview(page).waitFor();
+
+  await open(wh, "ru", "light");
+  await button(wh, "Новая накладная").click();
+  await field(form, "location").selectOption(central);
+  await field(form, "material").selectOption(plaster.materialId);
+  const picker = form.locator("[data-partner-picker]");
+  await button(picker, "QA Север").waitFor();
+  await button(picker, "Поставка 32 · 001034").waitFor();
+  assert.equal(await field(form, "supplier").inputValue(), "");
+  await matrix("ru", "light", "partnerPicker", picker);
+  await button(picker, "QA Север").click();
+  assert.equal(await field(form, "supplier").inputValue(), "QA Север");
+  await button(form, "Выбрать другого").click();
+  await picker.getByRole("searchbox").fill("001034");
+  await button(picker, "Найти").click();
+  await button(picker, "QA Север").waitFor({ state: "detached" });
+  await button(picker, "Поставка 32 · 001034").click();
+  await form
+    .locator("[data-selected-partner]")
+    .getByText("001034", { exact: true })
+    .waitFor();
+  assert.equal(await field(form, "supplier").inputValue(), name);
+  await button(form, "Отмена").click();
+  await form.waitFor({ state: "detached" });
+  assert.equal((await state()).cards[0].documents, 4);
+  console.log(
+    "Stage 33 HTTPS two eligible suppliers, explicit choice, replacement via registration and cancellation without a receipt PASS",
   );
 }

@@ -172,7 +172,7 @@ function Issue({
                     value={key}
                     onChange={(e) => select(e.target.value)}
                   >
-                    <option value="">{f.choose}</option>
+                    <option value="">{l.chooseInvoice}</option>
                     {x.candidates.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.document} · {qty(c.amount)}
