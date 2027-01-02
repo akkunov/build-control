@@ -70,6 +70,9 @@ jobs:
         run: node scripts/generate-access-client.mjs --check
       - name: Build static Storybook
         run: pnpm build:storybook
+      # The supplier integration test renders a real PDF in headless Chromium.
+      - name: Install Chromium for PDF rendering and browser tests
+        run: pnpm exec playwright install --with-deps chromium
       - &attachment-scan
         name: Start isolated ClamAV for attachment checks
         run: |
@@ -89,9 +92,7 @@ jobs:
       - name: Smoke test production web build
         run: pnpm test:smoke
       - name: Test i18n in Chromium
-        run: |
-          pnpm exec playwright install --with-deps chromium
-          pnpm test:i18n:browser
+        run: pnpm test:i18n:browser
       - name: Verify static Overlay stories in Chromium
         env:
           BC_STORYBOOK_EVIDENCE: ${{ runner.temp }}/storybook-visual
@@ -324,7 +325,11 @@ jobs:
 
   auth-qa:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [sessions, workspaces, access]
     env:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
@@ -353,18 +358,22 @@ jobs:
         run: pnpm test:auth:browser
       - *attachment-scan
       - name: Verify real PostgreSQL and HTTPS auth matrix
+        if: matrix.suite == 'sessions'
         run: pnpm test:auth:e2e
       - name: Verify configured HTTPS origins, administrator TOTP and personal recovery
+        if: matrix.suite == 'sessions'
         run: pnpm test:domain
-      - name: Verify manual stand employee and administrator login
+      - name: Verify employee and administrator login and role workflows
+        if: matrix.suite == 'workspaces'
         run: pnpm test:auth:manual
       - name: Verify DIR-15 shell, RBAC and delegation with PostgreSQL and HTTPS
+        if: matrix.suite == 'access'
         run: pnpm test:access:e2e
       - name: Preserve auth screenshots and audit results
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: auth-qa-${{ github.sha }}-${{ github.run_attempt }}
+          name: auth-qa-${{ matrix.suite }}-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/auth-qa
           if-no-files-found: error
           retention-days: 30
