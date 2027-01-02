@@ -2,7 +2,7 @@ BEGIN;
 -- A supplier document is still unique. Each material can discharge one order line.
 ALTER TABLE replenishment_receipt DROP CONSTRAINT replenishment_receipt_pkey,
   ADD PRIMARY KEY (tenant_id,external_id,material_id);
-CREATE TABLE supply_invoice_line (
+CREATE TABLE supply_receipt_line (
   tenant_id uuid NOT NULL, external_id uuid NOT NULL,
   material_id uuid NOT NULL, unit_id uuid NOT NULL,
   position integer NOT NULL CHECK(position>0),
@@ -13,8 +13,8 @@ CREATE TABLE supply_invoice_line (
   FOREIGN KEY(tenant_id,external_id) REFERENCES supply_external(tenant_id,id),
   FOREIGN KEY(tenant_id,material_id,unit_id) REFERENCES catalog_material(tenant_id,id,unit_id)
 );
-REVOKE ALL ON supply_invoice_line FROM PUBLIC,foundation_runtime,foundation_identity,foundation_auth;
-GRANT SELECT,INSERT ON supply_invoice_line TO foundation_auth;
+REVOKE ALL ON supply_receipt_line FROM PUBLIC,foundation_runtime,foundation_identity,foundation_auth;
+GRANT SELECT,INSERT ON supply_receipt_line TO foundation_auth;
 
 ALTER TABLE attachment_parent DROP CONSTRAINT attachment_parent_kind_check,
   ADD CONSTRAINT attachment_parent_kind_check CHECK(kind IN ('submission','defect','variance','assignment','stockCase','invoice'));

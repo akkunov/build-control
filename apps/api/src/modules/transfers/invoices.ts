@@ -158,7 +158,7 @@ export async function receiveInvoice(
       )
         conflict();
       for (const [index, row] of d.lines.entries()) {
-        await tx.$executeRaw`INSERT INTO supply_invoice_line(tenant_id,external_id,material_id,unit_id,position,declared,note)
+        await tx.$executeRaw`INSERT INTO supply_receipt_line(tenant_id,external_id,material_id,unit_id,position,declared,note)
         VALUES(${t}::uuid,${id}::uuid,${row.materialId}::uuid,${row.unitId}::uuid,${index + 1},${row.declared}::numeric,${row.note ?? null})`;
         if (d.revisionId)
           await tx.$executeRaw`INSERT INTO replenishment_receipt(tenant_id,external_id,revision_id,material_id)
@@ -214,12 +214,12 @@ export async function readInvoices(
         'net',trim_scale(b.received-b.corrected)::text,'numbers',b.numbers,'note',i.note,'revision',r.revision,'project',pr.name)
         ORDER BY i.position,m.name,m.id)
         FROM (
-          SELECT material_id,unit_id FROM supply_invoice_line WHERE (tenant_id,external_id)=(d.tenant_id,d.id)
+          SELECT material_id,unit_id FROM supply_receipt_line WHERE (tenant_id,external_id)=(d.tenant_id,d.id)
           UNION SELECT material_id,unit_id FROM inventory_fact WHERE (tenant_id,document_id)=(d.tenant_id,d.doc) AND kind='RECEIPT'
         ) keys
         JOIN catalog_material m ON m.tenant_id=d.tenant_id AND m.id=keys.material_id
         JOIN catalog_measurement_unit u ON u.tenant_id=d.tenant_id AND u.id=keys.unit_id
-        LEFT JOIN supply_invoice_line i ON (i.tenant_id,i.external_id,i.material_id)=(d.tenant_id,d.id,m.id)
+        LEFT JOIN supply_receipt_line i ON (i.tenant_id,i.external_id,i.material_id)=(d.tenant_id,d.id,m.id)
         LEFT JOIN replenishment_receipt rr ON (rr.tenant_id,rr.external_id,rr.material_id)=(d.tenant_id,d.id,m.id)
         LEFT JOIN replenishment_revision r ON (r.tenant_id,r.id)=(rr.tenant_id,rr.revision_id)
         LEFT JOIN project pr ON (pr.tenant_id,pr.id)=(r.tenant_id,r.project_id)

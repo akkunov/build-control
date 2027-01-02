@@ -264,7 +264,7 @@ export async function exerciseInvoices(
     [],
   );
   await assert.rejects(
-    db.$executeRaw`DELETE FROM supply_invoice_line WHERE false`,
+    db.$executeRaw`DELETE FROM supply_receipt_line WHERE false`,
     /42501/,
   );
   return async () => {
