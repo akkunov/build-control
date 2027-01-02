@@ -26,19 +26,22 @@ try {
       assert.ok(msg.includes(text), text + " / " + msg);
   };
   const open = async (data) => {
-    await page
-      .locator("#file")
-      .setInputFiles({
-        name: "test.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(data)),
-      });
+    await page.locator("#file").setInputFiles({
+      name: "test.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
     await page.waitForFunction(
       () => document.querySelector("#file").files.length === 0,
     );
   };
   await check("Организация", "Кто проверяет");
-  const pilot = JSON.parse(await readFile(new URL("../../scripts/pilot/kok-zhar.json",import.meta.url),"utf8"));
+  const pilot = JSON.parse(
+    await readFile(
+      new URL("../../scripts/pilot/kok-zhar.json", import.meta.url),
+      "utf8",
+    ),
+  );
   await open(pilot);
   await check();
   assert.equal(await field("house_project").inputValue(), "ЖК «Көк-Жар»");
