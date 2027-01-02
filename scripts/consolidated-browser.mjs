@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { testInvoices } from "./invoice-browser.mjs";
 import { testSupplier } from "./supplier-browser.mjs";
 import { testFulfillment } from "./fulfillment-browser.mjs";
 import { catalog as ru } from "../packages/i18n/src/dictionaries/ru.ts";
@@ -317,6 +318,19 @@ export async function testConsolidation({
       "Stage 29 HTTPS: two sessions, registry filters, 280 planned, site 20, common 180 once, shortage 80, covered items excluded, replay, receipt, stale draft and withdrawal PASS",
     );
     await finish();
+    await testInvoices({
+      page,
+      wh,
+      origin,
+      tenantId,
+      post,
+      axe,
+      matrix,
+      plaster,
+      primer,
+      central,
+      work,
+    });
   } finally {
     await context.close();
   }

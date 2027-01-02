@@ -7,6 +7,10 @@ import {
   allocationsCommand,
   allocationsPage,
   allocationsReceipt,
+  invoiceQuery,
+  invoicePage,
+  invoiceCommand,
+  invoiceReceipt,
   transfersQuery,
   transfersCommand,
   transfersPage,
@@ -276,6 +280,28 @@ export class AuthController {
     @Body() body: unknown,
   ) {
     return this.auth.access(req, res, body, "consolidatedCommand");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(invoiceQuery) })
+  @ApiOkResponse({ schema: projectSchema(invoicePage) })
+  @Post("projects/transfers/invoices")
+  invoices(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "invoices");
+  }
+  @accessErrors()
+  @ApiBody({ schema: projectSchema(invoiceCommand) })
+  @ApiOkResponse({ schema: projectSchema(invoiceReceipt) })
+  @Post("projects/transfers/invoices/receive")
+  receiveInvoice(
+    @Req() req: IncomingMessage,
+    @Res() res: ServerResponse,
+    @Body() body: unknown,
+  ) {
+    return this.auth.access(req, res, body, "receiveInvoice");
   }
   @accessErrors()
   @ApiBody({ schema: projectSchema(fulfillmentQuery) })

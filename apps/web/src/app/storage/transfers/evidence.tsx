@@ -23,7 +23,45 @@ export function Evidence({
   files: Dispute["attachments"];
   onSaved: (files: Dispute["attachments"]) => void;
 }) {
-  const q = quarantineLabels[m.language];
+  return (
+    <FileEvidence
+      language={m.language}
+      tenantId={m.d.tenantId}
+      kind="stockCase"
+      record={record}
+      files={files}
+      onSaved={onSaved}
+      offline={m.l.offline}
+      title={quarantineLabels[m.language].evidence}
+      saved={quarantineLabels[m.language].saved}
+    />
+  );
+}
+
+export function FileEvidence({
+  language,
+  tenantId,
+  kind,
+  record,
+  files,
+  onSaved,
+  offline,
+  title,
+  saved,
+  onBusy,
+}: {
+  language: "ru" | "ky";
+  tenantId: string;
+  kind: "stockCase" | "invoice";
+  record: Pick<Dispute, "id" | "canAttach">;
+  files: Dispute["attachments"];
+  onSaved: (files: Dispute["attachments"]) => void;
+  offline: string;
+  title: string;
+  saved: string;
+  onBusy?: (active: boolean) => void;
+}) {
+  const q = quarantineLabels[language];
   const [pending, select] = useState<{ file: File; key: string }>();
   const [note, tell] = useState("");
   const [error, warn] = useState("");
@@ -32,8 +70,8 @@ export function Evidence({
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
   const parent = {
-    tenantId: m.d.tenantId,
-    kind: "stockCase" as const,
+    tenantId,
+    kind,
     parentId: record.id,
   };
   async function send(id?: string) {
@@ -42,11 +80,12 @@ export function Evidence({
     const { signal } = task;
     controller.current = task;
     setBusy(true);
+    onBusy?.(true);
     tell("");
     warn("");
     try {
       if (!navigator.onLine) {
-        warn(m.l.offline);
+        warn(offline);
         return;
       }
       if (id) {
@@ -102,19 +141,22 @@ export function Evidence({
       }
       if (!files.some((f) => f.id === result.data.id))
         onSaved([...files, { id: result.data.id, mediaType: file.type }]);
-      tell(q.saved);
+      tell(saved);
     } catch {
       if (!signal.aborted) warn(q.failure);
     } finally {
       controller.current = null;
-      if (!signal.aborted) setBusy(false);
+      if (!signal.aborted) {
+        setBusy(false);
+        onBusy?.(false);
+      }
     }
   }
   if (!record.canAttach && !files.length) return null;
   return (
     <div className={styles.files} data-case-files="" aria-busy={busy}>
       <strong>
-        {q.evidence} · {files.length}
+        {title} · {files.length}
       </strong>
       {files.map((f, i) => (
         <button

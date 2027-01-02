@@ -135,6 +135,7 @@ export const storagePage = z.strictObject({
         name: z.string(),
         unitId: id,
         unit: z.string(),
+        scale: z.int().nonnegative(),
         category: z.string(),
         individual: z.boolean(),
         returnable: z.boolean(),

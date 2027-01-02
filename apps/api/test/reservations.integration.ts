@@ -1,3 +1,4 @@
+import { exerciseInvoices } from "./invoices.integration.js";
 import { directorJournal } from "../src/modules/audit/journal.js";
 import { exerciseSupplier } from "./supplier.integration.js";
 import { fulfillmentChecks } from "./fulfillment.integration.js";
@@ -3616,6 +3617,19 @@ export async function exerciseReservations(
     await deliveryPlace("QA 31 A"),
     await deliveryPlace("QA 31 B"),
   );
+  const verifyInvoices = await exerciseInvoices(
+    owner,
+    db,
+    dir,
+    wh,
+    eng,
+    tenantId,
+    foreign,
+    warehouseId,
+    await deliveryPlace("Invoice QA"),
+    materialId,
+    unitId,
+  );
   await changeAssignment(db, dir, {
     ...grant,
     commandKey: randomUUID(),
@@ -3625,6 +3639,7 @@ export async function exerciseReservations(
   });
   await assert.rejects(readPhoto(wh, photoCase), { status: 404 });
   await revoked();
+  await verifyInvoices();
   assert.deepEqual(await keeperInbox(), []);
   assert.deepEqual(await keeperProfile(), []);
   console.log(

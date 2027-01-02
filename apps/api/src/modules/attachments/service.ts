@@ -8,7 +8,13 @@ import { readAttachment, scanAttachment, type MediaType } from "./content.js";
 import { z } from "zod";
 
 export type AttachmentParent = {
-  kind: "submission" | "defect" | "variance" | "assignment" | "stockCase";
+  kind:
+    | "submission"
+    | "defect"
+    | "variance"
+    | "assignment"
+    | "stockCase"
+    | "invoice";
   id: string;
 };
 
@@ -35,14 +41,14 @@ async function checkParent(
   parent: AttachmentParent,
   operation: "upload" | "download",
 ) {
-  const target = await resolve(tx, identity, tenantId, parent, operation);
-  if (
-    !target ||
-    target.facts.tenantId !== tenantId ||
-    !target.facts.scopes.length
-  )
-    throw new CommandError(404, "TARGET_UNAVAILABLE");
   try {
+    const target = await resolve(tx, identity, tenantId, parent, operation);
+    if (
+      !target ||
+      target.facts.tenantId !== tenantId ||
+      !target.facts.scopes.length
+    )
+      throw new CommandError(404, "TARGET_UNAVAILABLE");
     return await authorizeRole(
       tx,
       identity,

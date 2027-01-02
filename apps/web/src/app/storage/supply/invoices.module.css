@@ -1,0 +1,138 @@
+.wrap,
+.stack,
+.detail,
+.search label {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.wrap {
+  margin-block: 12px;
+}
+.wrap h2,
+.wrap p,
+.wrap dl,
+.wrap dd {
+  margin: 0;
+}
+.wrap .actions,
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wrap button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--bc-border-default);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--bc-action-link);
+  background: var(--bc-surface-card);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.wrap button.primary,
+.wrap button[aria-expanded="true"] {
+  background: var(--bc-action-primary);
+  color: var(--bc-text-on-action);
+  border-color: var(--bc-action-primary);
+}
+.wrap button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.wrap :is(button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--bc-action-link);
+  outline-offset: 2px;
+}
+.wrap small,
+.wrap dt {
+  color: var(--bc-text-secondary);
+  font-size: 14px;
+}
+.wrap dd {
+  font-weight: 600;
+}
+.wrap .delta {
+  color: var(--bc-action-link);
+}
+.wrap fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wrap fieldset.line,
+.card {
+  background: var(--bc-surface-card);
+  border: 1px solid var(--bc-border-default);
+  padding: 14px;
+  border-radius: 12px;
+}
+.line legend {
+  font-weight: 600;
+  padding: 0 5px;
+  max-width: 100%;
+}
+.detail {
+  border-top: 1px solid var(--bc-border-default);
+  padding-top: 12px;
+  gap: 6px;
+}
+.card summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+.card summary small {
+  display: block;
+  margin-top: 4px;
+}
+.card > .stack {
+  margin-top: 12px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.search {
+  align-items: end;
+}
+.search label {
+  flex: 1 1 188px;
+  gap: 6px;
+}
+.line textarea {
+  font: inherit;
+  resize: vertical;
+}
+.line textarea,
+.search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  background: var(--bc-surface-card);
+  color: var(--bc-text-primary);
+  border: 1px solid var(--bc-border-default);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font: inherit;
+}
+@media (max-width: 440px) {
+  .wrap .actions button {
+    flex: 1 1 150px;
+  }
+  .wrap form .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wrap .card {
+    padding: 12px;
+  }
+}

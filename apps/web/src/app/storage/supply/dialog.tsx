@@ -20,7 +20,10 @@ export function Dialog({
       aria-label={title}
       className={css.dialog}
       ref={ref}
-      onCancel={close}
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
     >
       {children}
     </dialog>

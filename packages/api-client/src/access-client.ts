@@ -305,6 +305,42 @@ export function accessClient(
         };
       return { ok: true as const, data: schemas.planNeedsPage.parse(value) };
     },
+    async queryInvoices(
+      body: z.input<typeof schemas.invoiceQuery>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/transfers/invoices",
+        signal,
+        schemas.invoiceQuery.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.invoicePage.parse(value) };
+    },
+    async receiveInvoice(
+      body: z.input<typeof schemas.invoiceCommand>,
+      signal: AbortSignal,
+    ) {
+      const response = await send(
+        "/api/v1/auth/projects/transfers/invoices/receive",
+        signal,
+        schemas.invoiceCommand.parse(body),
+      );
+      const value: unknown = await response.json();
+      if (!response.ok)
+        return {
+          ok: false as const,
+          status: response.status,
+          error: schemas.commandFailure.parse(value),
+        };
+      return { ok: true as const, data: schemas.invoiceReceipt.parse(value) };
+    },
     async queryFulfillment(
       body: z.input<typeof schemas.fulfillmentQuery>,
       signal: AbortSignal,

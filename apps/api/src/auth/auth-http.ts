@@ -8,6 +8,7 @@ import {
   readAllocations,
   writeAllocations,
 } from "../modules/allocations/service.js";
+import { readInvoices, receiveInvoice } from "../modules/transfers/invoices.js";
 import { readTransfers, writeTransfers } from "../modules/transfers/service.js";
 import {
   readReservations,
@@ -82,7 +83,14 @@ const attachmentMedia = z.enum(["image/jpeg", "image/png", "application/pdf"]);
 const attachmentId = z.uuid().toLowerCase();
 const parentPath = z.object({
   tenantId: attachmentId,
-  kind: z.enum(["submission", "defect", "variance", "assignment", "stockCase"]),
+  kind: z.enum([
+    "submission",
+    "defect",
+    "variance",
+    "assignment",
+    "stockCase",
+    "invoice",
+  ]),
   parentId: attachmentId,
 });
 const cookieName = "__Secure-build-control.session_token";
@@ -320,6 +328,8 @@ export function createAuthHttp(
         | "replenishment"
         | "consolidated"
         | "consolidatedCommand"
+        | "invoices"
+        | "receiveInvoice"
         | "fulfillment"
         | "startTracking"
         | "norms"
@@ -414,6 +424,14 @@ export function createAuthHttp(
           );
         if (operation === "planNeeds")
           return respond(res, 200, await readPlanNeeds(db, id, body));
+        if (operation === "invoices")
+          return respond(res, 200, await readInvoices(db, id, body));
+        if (operation === "receiveInvoice")
+          return respond(
+            res,
+            200,
+            await receiveInvoice(db, id, body, correlationId),
+          );
         if (operation === "fulfillment")
           return respond(res, 200, await readFulfillment(db, id, body));
         if (operation === "startTracking")

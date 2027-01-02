@@ -121,7 +121,7 @@ WHERE e.tenant_id=${t}::uuid AND ${allowed} ORDER BY e.version DESC`;
       // The warehouse picker exposes no administrative catalog controls.
       const catalog =
         role === "WH"
-          ? await tx.$queryRaw`SELECT m.id,m.name,m.unit_id AS "unitId",u.symbol AS unit,c.name AS category,
+          ? await tx.$queryRaw`SELECT m.id,m.name,m.unit_id AS "unitId",u.symbol AS unit,u.scale,c.name AS category,
  m.tracking_mode='INDIVIDUAL' AS individual,m.usage_type='RETURNABLE' AS returnable,m.active
  FROM catalog_material m JOIN catalog_measurement_unit u ON u.tenant_id=m.tenant_id AND u.id=m.unit_id
  JOIN catalog_category c ON c.tenant_id=m.tenant_id AND c.id=m.category_id

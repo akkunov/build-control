@@ -58,6 +58,80 @@ const moveKey = {
 };
 const step = { ...moveKey, moveId: id, confirmed: z.literal(true) };
 export const maxReceiptAssets = 50;
+const invoiceQuantity = z
+  .string()
+  .max(128)
+  .regex(/^(0|[1-9]\d*)(\.\d+)?$/);
+export const invoiceCommand = z.strictObject({
+  tenantId: id,
+  commandKey: id,
+  locationId: id,
+  supplier: document,
+  document,
+  reason,
+  confirmed: z.literal(true),
+  revisionId: id.optional(),
+  lines: z
+    .array(
+      z.strictObject({
+        materialId: id,
+        unitId: id,
+        expectedVersion: key.expectedVersion,
+        orderVersion: key.expectedVersion.optional(),
+        declared: invoiceQuantity,
+        quantity: invoiceQuantity,
+        note: reason.optional(),
+        assets: z
+          .array(z.strictObject({ inventoryNumber: document, kit: reason }))
+          .min(1)
+          .max(maxReceiptAssets)
+          .optional(),
+      }),
+    )
+    .min(1),
+});
+export const invoiceReceipt = z.strictObject({
+  id,
+  version: z.literal(1),
+  positions: z.int().positive(),
+});
+export const invoiceQuery = z.strictObject({
+  tenantId: id,
+  viewRole: z.enum(["WH", "DIR"]),
+  supplier: z.string().trim().max(160),
+  page: z.int().min(0).max(1000000),
+});
+export const invoicePage = z.strictObject({
+  more: z.boolean(),
+  invoices: z.array(
+    z.strictObject({
+      id,
+      supplier: document,
+      document,
+      reason,
+      warehouse: z.string(),
+      location: z.string(),
+      postedAt: z.iso.datetime(),
+      canAttach: z.boolean(),
+      attachments: z.array(z.strictObject({ id, mediaType: z.string() })),
+      lines: z.array(
+        z.strictObject({
+          materialId: id,
+          name: z.string(),
+          symbol: z.string(),
+          declared: invoiceQuantity.nullable(),
+          received: invoiceQuantity,
+          corrected: invoiceQuantity,
+          net: invoiceQuantity,
+          note: z.string().nullable(),
+          project: z.string().nullable(),
+          revision: z.int().nullable(),
+          numbers: z.array(z.string()),
+        }),
+      ),
+    }),
+  ),
+});
 export function normalizeInventoryNumber(value: string) {
   return value.normalize("NFKC").trim().replace(/\s+/gu, " ").toUpperCase();
 }

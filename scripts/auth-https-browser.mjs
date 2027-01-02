@@ -33,6 +33,8 @@ const authRoutes = new Map([
   ["/api/v1/auth/projects/consumption/command", "POST"],
   ["/api/v1/auth/projects/allocations/query", "POST"],
   ["/api/v1/auth/projects/allocations/command", "POST"],
+  ["/api/v1/auth/projects/transfers/invoices", "POST"],
+  ["/api/v1/auth/projects/transfers/invoices/receive", "POST"],
   ["/api/v1/auth/projects/transfers/query", "POST"],
   ["/api/v1/auth/projects/transfers/command", "POST"],
   ["/api/v1/auth/projects/reservations/query", "POST"],
@@ -133,7 +135,7 @@ export async function startAuthQaProxy(apiPort, webPort, admin = false) {
       }
       const attachmentPath =
         !admin &&
-        /^\/api\/v1\/auth\/attachments\/[0-9a-f-]{36}\/(?:assignment|submission|defect|stockCase)\/[0-9a-f-]{36}(\/[0-9a-f-]{36})?$/.exec(
+        /^\/api\/v1\/auth\/attachments\/[0-9a-f-]{36}\/(?:assignment|submission|defect|stockCase|invoice)\/[0-9a-f-]{36}(\/[0-9a-f-]{36})?$/.exec(
           path,
         );
       const auth = attachmentPath

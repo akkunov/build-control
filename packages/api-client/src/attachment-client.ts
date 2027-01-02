@@ -9,7 +9,13 @@ const receipt = z.object({
 const mediaType = z.enum(["image/png", "image/jpeg", "application/pdf"]);
 type Parent = {
   tenantId: string;
-  kind: "submission" | "defect" | "variance" | "assignment" | "stockCase";
+  kind:
+    | "submission"
+    | "defect"
+    | "variance"
+    | "assignment"
+    | "stockCase"
+    | "invoice";
   parentId: string;
 };
 function path(template: string, parent: Parent) {
@@ -18,7 +24,14 @@ function path(template: string, parent: Parent) {
     .replace(
       "{kind}",
       z
-        .enum(["submission", "defect", "variance", "assignment", "stockCase"])
+        .enum([
+          "submission",
+          "defect",
+          "variance",
+          "assignment",
+          "stockCase",
+          "invoice",
+        ])
         .parse(parent.kind),
     )
     .replace("{parentId}", z.uuid().parse(parent.parentId));

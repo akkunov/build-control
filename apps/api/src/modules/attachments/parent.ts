@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { memberships } from "../access/service.js";
 import type { ResolveParent } from "./service.js";
 import type { Intent, Scope } from "../access/matrix.js";
 
@@ -17,6 +18,32 @@ export const resolveAttachmentParent: ResolveParent = async (
 ) => {
   // Registration, revocation and assignment changes share the tenant lock.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${tenantId}::uuid::text,67812))`;
+  if (parent.kind === "invoice") {
+    const [invoice] = await tx.$queryRaw<
+      { warehouse: string; open: boolean }[]
+    >`
+      SELECT l.warehouse_id AS warehouse, (l.active AND l.successor_id IS NULL AND (l.project_id IS NULL OR p.status='ACTIVE')) IS TRUE AS open
+      FROM supply_external x JOIN inventory_fact f ON (f.tenant_id,f.id)=(x.tenant_id,x.fact_id)
+      JOIN stock_location l ON (l.tenant_id,l.id)=(f.tenant_id,f.to_id)
+      LEFT JOIN project p ON (p.tenant_id,p.id)=(l.tenant_id,l.project_id)
+      WHERE x.tenant_id=${tenantId}::uuid AND x.id=${parent.id}::uuid AND f.kind='RECEIPT' FOR SHARE OF l`;
+    if (!invoice || (operation === "upload" && !invoice.open)) return null;
+    const director =
+      operation === "download" &&
+      (await memberships(tx, _identity, tenantId)).some(
+        (m) => m.role === "DIR",
+      );
+    return {
+      action: "warehouseIssue",
+      intent: director ? "read" : "execute",
+      facts: {
+        tenantId,
+        scopes: [{ tenantId, kind: "warehouse", id: invoice.warehouse }],
+        conditions: new Set(),
+        explicitlyDenied: false,
+      },
+    };
+  }
   if (parent.kind === "stockCase") {
     // Bind evidence to a warehouse act, never to a location or a parent supplied by the browser alone.
     const [act] = await tx.$queryRaw<

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Invoices } from "./invoices";
 import { Icon } from "@build-control/ui";
 import { icon_settings } from "@build-control/ui/icons";
 import { useState, useEffect } from "react";
@@ -459,6 +460,16 @@ function StockBoard({
           </label>
           <small>{l.periodHelp}</small>
         </div>
+      )}
+      {wh && view === "receipts" && tab !== "drafts" && (
+        <Invoices
+          role="WH"
+          d={d}
+          key={d.tenantId}
+          language={language}
+          tenantId={d.tenantId}
+          done={done}
+        />
       )}
       <Results m={m} />
       {view === "stock" && tab === "materials" && (

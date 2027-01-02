@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { access, AuthInterruption } from "../login/auth-request";
+import { Invoices } from "../storage/supply/invoices";
 import { fulfillmentLabels } from "./fulfillment-labels";
 import { needsLabels } from "./needs-labels";
 import { consolidatedLabels } from "./consolidated-labels";
@@ -129,6 +130,7 @@ export function FulfillmentJournal({
         {l.title}
       </h2>
       <p className={s.secondary}>{l.intro}</p>
+      <Invoices tenantId={tenantId} language={language} role="DIR" />
       {busy && <p role="status">{n.loading}</p>}
       {error && (
         <p role={error === "startedOk" ? "status" : "alert"}>
