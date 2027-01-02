@@ -1,3 +1,4 @@
+import { testPartners } from "./partners-browser.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 
@@ -287,6 +288,7 @@ export async function testInvoices(params) {
     downloaded.push(file.suggestedFilename().split(".").at(-1));
   }
   assert.deepEqual(downloaded.sort(), ["pdf", "png"]);
+  await testPartners(params);
   assert.deepEqual(errors, []);
   console.log(
     "Stage 32 HTTPS final receipt, manual zero and excess, supplier history, private PNG + PDF and director downloads PASS",

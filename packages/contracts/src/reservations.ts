@@ -62,7 +62,113 @@ const invoiceQuantity = z
   .string()
   .max(128)
   .regex(/^(0|[1-9]\d*)(\.\d+)?$/);
+const supplierKey = z.strictObject({ id, version: key.expectedVersion });
+const details = {
+  legalName: z.string().trim().min(1).max(250).nullable(),
+  registration: document.nullable(),
+  address: z.string().trim().min(1).max(500).nullable(),
+  contact: document.nullable(),
+  phone: z.string().trim().min(1).max(80).nullable(),
+  email: z.email().max(254).nullable(),
+};
+const supplierProfile = z.strictObject(details);
+export const supplierDirectoryQuery = z.strictObject({
+  tenantId: id,
+  viewRole: z.enum(["WH", "DIR"]),
+  search: z.string().trim().max(160),
+  page: z.int().min(0).max(1000000),
+  partnerId: id.optional(),
+  openOnly: z.boolean().optional(),
+  materialIds: z.array(id).optional(),
+});
+const editSupplier = {
+  tenantId: id,
+  commandKey: id,
+  expectedVersion: key.expectedVersion,
+};
+const followup = { ...editSupplier, externalId: id, materialId: id };
+export const supplierCommand = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...editSupplier,
+    kind: z.literal("PARTNER"),
+    partnerId: id.nullable(),
+    name: document,
+    ...details,
+    materialIds: z.array(id),
+  }),
+  z.strictObject({
+    ...followup,
+    kind: z.literal("PROMISE"),
+    due: z.iso.date(),
+  }),
+  z.strictObject({
+    ...followup,
+    kind: z.literal("MAKEUP"),
+    deliveryId: id,
+    quantity: invoiceQuantity,
+  }),
+]);
+export const supplierReceipt = z.strictObject({
+  id,
+  version: z.int().positive(),
+});
+const n = z.int().nonnegative();
+const candidate = z.strictObject({ id, document, amount: invoiceQuantity });
+export const supplierPage = z.strictObject({
+  more: z.boolean(),
+  today: z.iso.date(),
+  cards: z.array(
+    supplierKey.extend({
+      name: document,
+      ...details,
+      materials: z.array(
+        z.strictObject({
+          id,
+          name: z.string(),
+          unit: z.string(),
+          active: z.boolean(),
+        }),
+      ),
+      documents: n,
+      compared: n,
+      matched: n,
+      open: n,
+      overdue: n,
+      timed: n,
+      onTime: n,
+    }),
+  ),
+  differences: z.array(
+    z.strictObject({
+      externalId: id,
+      materialId: id,
+      material: z.string(),
+      unit: z.string(),
+      warehouse: z.string(),
+      document,
+      date: z.iso.date(),
+      declared: invoiceQuantity,
+      received: invoiceQuantity,
+      note: z.string().nullable(),
+      remaining: invoiceQuantity,
+      credited: invoiceQuantity,
+      version: n,
+      due: z.iso.date().nullable(),
+      delivered: z.iso.date().nullable(),
+      events: z.array(
+        z.strictObject({
+          due: z.iso.date().nullable(),
+          document: document.nullable(),
+          amount: invoiceQuantity.nullable(),
+          date: z.iso.date(),
+        }),
+      ),
+      candidates: z.array(candidate),
+    }),
+  ),
+});
 export const invoiceCommand = z.strictObject({
+  partner: supplierKey.optional(),
   tenantId: id,
   commandKey: id,
   locationId: id,
@@ -96,6 +202,7 @@ export const invoiceReceipt = z.strictObject({
   positions: z.int().positive(),
 });
 export const invoiceQuery = z.strictObject({
+  partnerId: id.optional(),
   tenantId: id,
   viewRole: z.enum(["WH", "DIR"]),
   supplier: z.string().trim().max(160),
@@ -107,6 +214,7 @@ export const invoicePage = z.strictObject({
     z.strictObject({
       id,
       supplier: document,
+      profile: supplierProfile.nullable(),
       document,
       reason,
       warehouse: z.string(),

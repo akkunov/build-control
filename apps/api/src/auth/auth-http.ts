@@ -8,6 +8,10 @@ import {
   readAllocations,
   writeAllocations,
 } from "../modules/allocations/service.js";
+import {
+  readSuppliers,
+  writeSupplier,
+} from "../modules/transfers/suppliers.js";
 import { readInvoices, receiveInvoice } from "../modules/transfers/invoices.js";
 import { readTransfers, writeTransfers } from "../modules/transfers/service.js";
 import {
@@ -328,6 +332,8 @@ export function createAuthHttp(
         | "replenishment"
         | "consolidated"
         | "consolidatedCommand"
+        | "suppliers"
+        | "supplierCommand"
         | "invoices"
         | "receiveInvoice"
         | "fulfillment"
@@ -424,6 +430,14 @@ export function createAuthHttp(
           );
         if (operation === "planNeeds")
           return respond(res, 200, await readPlanNeeds(db, id, body));
+        if (operation === "suppliers")
+          return respond(res, 200, await readSuppliers(db, id, body));
+        if (operation === "supplierCommand")
+          return respond(
+            res,
+            200,
+            await writeSupplier(db, id, body, correlationId),
+          );
         if (operation === "invoices")
           return respond(res, 200, await readInvoices(db, id, body));
         if (operation === "receiveInvoice")

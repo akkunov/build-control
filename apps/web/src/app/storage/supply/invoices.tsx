@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { access, AuthInterruption } from "../../login/auth-request";
 import { fulfillmentLabels } from "../../projects/fulfillment-labels";
 import { FileEvidence } from "../transfers/evidence";
+import { Partners } from "./partners";
+import { Facts } from "./partner-data";
+import { partnerLabels } from "./partner-labels";
 import { InvoiceEditor } from "./invoice-editor";
 import { invoiceLabels } from "./invoice-labels";
 import { difference } from "./invoice-line";
@@ -21,15 +24,21 @@ export function Invoices(props: Props) {
   const { tenantId, language, role } = props,
     l = invoiceLabels[language];
   const [create, setCreate] = useState(false);
-  const [query, search] = useState<{ supplier: string; page: number }>();
+  const [directory, browse] = useState(false);
+  const [query, search] = useState<{
+    supplier: string;
+    page: number;
+    partnerId?: string;
+  }>();
   const [term, type] = useState("");
   const [results, set] = useState<Page>();
   const [error, display] = useState("");
-  function go(supplier: string, page = 0) {
+  function go(supplier: string, page = 0, partnerId?: string) {
+    browse(false);
     set(undefined);
     display("");
     type(supplier);
-    search({ supplier, page });
+    search({ supplier, page, ...(partnerId ? { partnerId } : {}) });
   }
   useEffect(() => {
     if (!query) return;
@@ -79,7 +88,26 @@ export function Invoices(props: Props) {
         >
           {l.history}
         </button>
+        <button
+          type="button"
+          data-partners-toggle=""
+          aria-pressed={directory}
+          onClick={() => {
+            search(undefined);
+            browse(!directory);
+          }}
+        >
+          {partnerLabels[language].directory}
+        </button>
       </div>
+      {directory && (
+        <Partners
+          tenantId={tenantId}
+          language={language}
+          role={role}
+          history={(c) => go(c.name, 0, c.id)}
+        />
+      )}
       {role === "WH" && create && (
         <InvoiceEditor
           language={language}
@@ -147,7 +175,9 @@ export function Invoices(props: Props) {
                   <button
                     type="button"
                     disabled={!query.page}
-                    onClick={() => go(query.supplier, query.page - 1)}
+                    onClick={() =>
+                      go(query.supplier, query.page - 1, query.partnerId)
+                    }
                   >
                     {l.prev}
                   </button>
@@ -157,7 +187,9 @@ export function Invoices(props: Props) {
                   <button
                     type="button"
                     disabled={!results.more}
-                    onClick={() => go(query.supplier, query.page + 1)}
+                    onClick={() =>
+                      go(query.supplier, query.page + 1, query.partnerId)
+                    }
                   >
                     {l.next}
                   </button>
@@ -219,6 +251,12 @@ function InvoiceCard({
         <span>
           {l.reason} · {invoice.reason}
         </span>
+        {invoice.profile && (
+          <details data-snapshot="">
+            <summary>{partnerLabels[language].snapshot}</summary>
+            <Facts card={invoice.profile} language={language} />
+          </details>
+        )}
         {invoice.lines.map((row) => {
           const q = (v: string) => amount(v, row.symbol);
           const diff =

@@ -1,3 +1,4 @@
+import { exerciseSuppliers } from "./suppliers.integration.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "../src/generated/prisma/client.js";
@@ -267,7 +268,21 @@ export async function exerciseInvoices(
     db.$executeRaw`DELETE FROM supply_receipt_line WHERE false`,
     /42501/,
   );
+  const verifyPartner = await exerciseSuppliers(
+    owner,
+    db,
+    dir,
+    wh,
+    eng,
+    tenantId,
+    foreign,
+    locationId,
+    materialId,
+    unitId,
+    first.id,
+  );
   return async () => {
+    await verifyPartner();
     await assert.rejects(post(winner), { status: 403 });
     assert.deepEqual((await history()).invoices, []);
     await assert.rejects(file(wh), { status: 404 });

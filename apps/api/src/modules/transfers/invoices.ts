@@ -11,6 +11,7 @@ import { lockActors, memberships, type Identity } from "../access/service.js";
 import { validQuantity, type Basis } from "../catalog/quantity.js";
 import { inventoryDocument, recordInventory } from "../inventory/ledger.js";
 import { registerAsset } from "./equipment.js";
+import { checkSupplier } from "./suppliers.js";
 import { validateOrderLine } from "./fulfillment.js";
 
 function invalid(): never {
@@ -71,6 +72,7 @@ export async function receiveInvoice(
     parseResult: (v) => invoiceReceipt.parse(v),
     authorize: (tx) => authorizeReceiver(tx, actor, t, locationId),
     apply: async (tx) => {
+      if (d.partner) await checkSupplier(tx, actor, t, d.partner, d.supplier);
       const id = randomUUID();
       const bases = await tx.$queryRaw<
         (Basis & { id: string; unitId: string })[]
@@ -184,7 +186,7 @@ export async function readInvoices(
 ) {
   const parsed = invoiceQuery.safeParse(input);
   if (!parsed.success) invalid();
-  const { tenantId: t, viewRole, supplier, page } = parsed.data;
+  const { tenantId: t, viewRole, supplier, page, partnerId } = parsed.data;
   return db.$transaction(
     async (tx) => {
       const member = (await memberships(tx, actor, t)).find(
@@ -196,17 +198,21 @@ export async function readInvoices(
       WITH docs AS (
         SELECT x.tenant_id,x.id,x.supplier,x.document,x.reason,d.id AS doc,d.posted_at,w.name AS warehouse,l.name AS location,
          (NOT ${director} AND l.active AND l.successor_id IS NULL AND (l.project_id IS NULL OR p.status='ACTIVE')) IS TRUE AS can_attach
-        FROM supply_external x JOIN inventory_fact f ON (f.tenant_id,f.id)=(x.tenant_id,x.fact_id) AND f.kind='RECEIPT'
+        ,CASE WHEN cp.version IS NULL THEN NULL ELSE jsonb_build_object('legalName',cp.legal_name,'registration',cp.registration,
+          'address',cp.address,'contact',cp.contact,'phone',cp.phone,'email',cp.email) END AS profile
+        FROM supply_external x JOIN supply_partner_document link ON (link.tenant_id,link.external_id)=(x.tenant_id,x.id)
+        LEFT JOIN supply_partner_profile cp ON (cp.tenant_id,cp.partner_id,cp.version)=(link.tenant_id,link.partner_id,link.version)
+        JOIN inventory_fact f ON (f.tenant_id,f.id)=(x.tenant_id,x.fact_id) AND f.kind='RECEIPT'
         JOIN inventory_document d ON (d.tenant_id,d.id,d.source_id)=(x.tenant_id,f.document_id,x.id)
         JOIN stock_location l ON (l.tenant_id,l.id)=(x.tenant_id,f.to_id)
         JOIN storage_warehouse w ON (w.tenant_id,w.id)=(l.tenant_id,l.warehouse_id)
         LEFT JOIN project p ON (p.tenant_id,p.id)=(l.tenant_id,l.project_id)
-        WHERE x.tenant_id=${t}::uuid AND strpos(lower(x.supplier),lower(${supplier}))>0
+        WHERE x.tenant_id=${t}::uuid AND (${partnerId ?? null}::uuid IS NULL OR link.partner_id=${partnerId ?? null}::uuid) AND strpos(lower(x.supplier),lower(${supplier}))>0
         AND (${director} OR EXISTS(SELECT 1 FROM access_assignment a WHERE a.tenant_id=x.tenant_id
           AND a.membership_id=${member.id}::uuid AND a.role='WH' AND a.kind='warehouse' AND a.active AND a.resource_id=l.warehouse_id))
         ORDER BY d.posted_at DESC,x.id DESC LIMIT ${pageSize + 1} OFFSET ${page * pageSize}
       )
-      SELECT d.id,d.supplier,d.document,d.reason,d.warehouse,d.location,d.posted_at AS "postedAt",d.can_attach AS "canAttach",
+      SELECT d.id,d.supplier,d.profile,d.document,d.reason,d.warehouse,d.location,d.posted_at AS "postedAt",d.can_attach AS "canAttach",
        coalesce((SELECT jsonb_agg(jsonb_build_object('id',a.id,'mediaType',a.media_type) ORDER BY a.id)
         FROM clean_attachment_content a WHERE (a.tenant_id,a.parent_id)=(d.tenant_id,d.id) AND a.parent_kind='invoice'),'[]') AS attachments,
        (SELECT jsonb_agg(jsonb_build_object('materialId',m.id,'name',m.name,'symbol',u.symbol,

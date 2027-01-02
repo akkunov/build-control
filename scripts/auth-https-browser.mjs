@@ -33,6 +33,8 @@ const authRoutes = new Map([
   ["/api/v1/auth/projects/consumption/command", "POST"],
   ["/api/v1/auth/projects/allocations/query", "POST"],
   ["/api/v1/auth/projects/allocations/command", "POST"],
+  ["/api/v1/auth/projects/transfers/suppliers", "POST"],
+  ["/api/v1/auth/projects/transfers/suppliers/command", "POST"],
   ["/api/v1/auth/projects/transfers/invoices", "POST"],
   ["/api/v1/auth/projects/transfers/invoices/receive", "POST"],
   ["/api/v1/auth/projects/transfers/query", "POST"],

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { PartnerPicker, type Card } from "./partner-data";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { normalizeInventoryNumber } from "@build-control/contracts/access";
 import { access, AuthInterruption } from "../../login/auth-request";
 import { fulfillmentLabels } from "../../projects/fulfillment-labels";
@@ -39,6 +40,8 @@ export function InvoiceEditor({ d, language, close, done }: Props) {
   const [supplier, setSupplier] = useState(""),
     [number, setNumber] = useState(""),
     [reason, setReason] = useState("");
+  const [partner, pick] = useState<Card>(),
+    [typed, manual] = useState(false);
   const [rows, edit] = useState<Row[]>([]),
     [checked, confirm] = useState(false);
   const [busy, wait] = useState(false),
@@ -81,7 +84,26 @@ export function InvoiceEditor({ d, language, close, done }: Props) {
     !duplicate &&
     !missing &&
     rows.every((r) => validate(r, l).valid);
+  const choosePartner = useCallback(
+    (card: Card | undefined, automatic: boolean) => {
+      pick(card);
+      manual(!automatic);
+      setSupplier(card?.name ?? "");
+      confirm(false);
+      warn("");
+    },
+    [],
+  );
   function update(next: Row[]) {
+    if (
+      partner &&
+      !typed &&
+      (next.length !== rows.length ||
+        next.some((r, i) => r.material.id !== rows[i]?.material.id))
+    ) {
+      pick(undefined);
+      setSupplier("");
+    }
     edit(next);
     confirm(false);
     warn("");
@@ -125,6 +147,9 @@ export function InvoiceEditor({ d, language, close, done }: Props) {
       commandKey: crypto.randomUUID(),
       locationId: where,
       supplier,
+      ...(partner
+        ? { partner: { id: partner.id, version: partner.version } }
+        : {}),
       document: number,
       reason,
       confirmed: true,
@@ -275,6 +300,19 @@ export function InvoiceEditor({ d, language, close, done }: Props) {
                 </select>
               </label>
               {!places.length && <p role="alert">{l.blocked}</p>}
+              {!!places.length && (
+                <PartnerPicker
+                  tenantId={d.tenantId}
+                  language={language}
+                  selected={partner}
+                  typed={typed || busy || !!retry || checked}
+                  choose={choosePartner}
+                  ids={rows
+                    .map((r) => r.material.id)
+                    .sort()
+                    .join(",")}
+                />
+              )}
               <div className={css.pair}>
                 <label>
                   {l.supplier}
@@ -283,7 +321,11 @@ export function InvoiceEditor({ d, language, close, done }: Props) {
                     required
                     maxLength={160}
                     value={supplier}
-                    onChange={(e) => setSupplier(e.target.value)}
+                    readOnly={!!partner}
+                    onChange={(e) => {
+                      manual(true);
+                      setSupplier(e.target.value);
+                    }}
                   />
                 </label>
                 <label>

@@ -136,6 +136,18 @@ export function attachmentClient(send:(path:string,options:RequestInit)=>Promise
     ["requests/query", "queryRequests", "requestsQuery", "requestsPage"],
     ["requests/command", "writeRequests", "requestsCommand", "requestsReceipt"],
     ["norms/plan", "queryPlanNeeds", "planNeedsQuery", "planNeedsPage"],
+    [
+      "transfers/suppliers",
+      "querySuppliers",
+      "supplierDirectoryQuery",
+      "supplierPage",
+    ],
+    [
+      "transfers/suppliers/command",
+      "writeSupplier",
+      "supplierCommand",
+      "supplierReceipt",
+    ],
     ["transfers/invoices", "queryInvoices", "invoiceQuery", "invoicePage"],
     [
       "transfers/invoices/receive",
